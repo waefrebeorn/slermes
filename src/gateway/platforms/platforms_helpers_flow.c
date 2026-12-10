@@ -46,6 +46,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdbool.h>
@@ -73,16 +74,7 @@ static bool phf_is_raise(const json_t *v) {
 }
 
 /* Python truthiness: None/False/0/""/empty containers are falsy. */
-static bool phf_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool phf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *phf_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
@@ -118,12 +110,7 @@ static bool phf_is_attributeerror(const json_t *r) {
     return phf_is_raise(r) && strcmp(json_get_str(r, "__raise__", ""), "AttributeError") == 0;
 }
 
-static json_t *phf_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *phf_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 /* Materialize a scripted raise spec exactly as the oracle's make_exc does. */
 static json_t *phf_make_exc(const json_t *spec) {

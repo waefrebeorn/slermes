@@ -4,6 +4,7 @@
  * PoP: w8_plugindecla_451f92_declaration_external @ pm/plugin_declarations.py:PythonDeclaration.external
  */
 #include "noc_w8_plugindecla_451f92.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -20,13 +21,7 @@ static int truthy(const json_t *v) {
         default:          return v->c.count ? 1 : 0;
     }
 }
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *py_str(const json_t *v) {
     if (!v || v->type == JSON_NULL) return dupstr("None");
     switch (v->type) {

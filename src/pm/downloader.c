@@ -12,6 +12,7 @@
  * PoP: w5_downloader_69e11a_strong_etag @ pm/downloader.py:_strong_etag
  */
 #include "noc_w5_downloader_69e11a.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,11 +33,7 @@ static void w5d_run_push(w5d_runs *s, w5d_run r) {
     }
     s->v[s->n++] = r;
 }
-static char *w5d_dupn(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *w5d_dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static char *w5d_lower(const char *s, size_t n) {
     char *p = w5d_dupn(s, n);
     if (p) for (size_t i = 0; i < n; i++) p[i] = (char)tolower((unsigned char)p[i]);

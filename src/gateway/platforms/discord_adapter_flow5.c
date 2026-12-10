@@ -64,6 +64,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -92,16 +93,7 @@ static const char *da5_raise_kind(const json_t *v) {
 static bool da5_is_null(const json_t *v) {
     return !v || v->type == JSON_NULL;
 }
-static bool da5_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool da5_truthy(const json_t *v) { return slermes_json_truthy(v); }
 /* OBJECT attribute doubles are always truthy (SimpleNamespace semantics). */
 static bool da5_attr_truthy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return false;
@@ -259,13 +251,7 @@ static json_t *da5_call(da5_ctx_t *ctx, const char *name, json_t *args) {
 }
 
 /* -- string helpers -- */
-static char *da5_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *da5_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static json_t *da5_snode(const char *s) { return json_string(s ? s : ""); }
 static unsigned int da5_decode_cp(const unsigned char *p) {
     if (p[0] < 0x80) return p[0];

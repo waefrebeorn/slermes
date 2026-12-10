@@ -8,23 +8,14 @@
  * PoP: w10_agentinit_2749c4_publish_session_id @ agent/agent_init_session.py:_publish_session_id
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w10_agentinit_2749c4.h"
 #include <string.h>
 
 static int is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
 
 /* Python truthiness for JSON values. */
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w10_agentinit_2749c4_writer_interface(const json_t *persistence, const json_t *store) {
     /* persistence if store is not None and persistence is not None and not persistence.read_only */

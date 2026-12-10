@@ -13,6 +13,7 @@
  * documents a partial success produces, and the path-word relevance query.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,18 +30,7 @@ static const char *const PRX_KEY_URL = "https://www.perplexity.ai/account/api";
 #define PRX_QUERY_MAX 500
 
 /* Python truthiness of a JSON value. */
-static int prx_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int prx_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python `value or ""`: falsy collapses to the empty string, else the value. */
 static json_t *prx_or_empty(const json_t *v) {

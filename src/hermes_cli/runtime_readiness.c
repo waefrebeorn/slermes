@@ -7,20 +7,12 @@
  * PoP: w16_runtimerea_133542_readiness_failure @ hermes_cli/runtime_readiness.py:readiness_failure
  */
 #include "noc_w16_runtimerea_133542.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int is_space_c(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';

@@ -64,6 +64,7 @@
 #define _GNU_SOURCE
 #endif
 #include "libjson/json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -132,17 +133,7 @@ typedef struct cs_io_t {
 
 /* ── Python-faithful micro helpers ────────────────────────────────────────── */
 static bool cs_is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
-static bool cs_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool cs_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool cs_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 static const char *cs_str(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
@@ -310,12 +301,7 @@ static bool cs_title_invisible_cp(unsigned int cp) {
 static bool cs_surrogate_cp(unsigned int cp) { return cp >= 0xD800 && cp <= 0xDFFF; }
 
 /* ── exception helpers ────────────────────────────────────────────────────── */
-static json_t *cs_make_raise(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set(e, "__raise__", json_string(type));
-    json_set(e, "message", json_string(message ? message : ""));
-    return e;
-}
+static json_t *cs_make_raise(const char *type, const char *message) { return slermes_raise_spec_s(type, message); }
 static bool cs_raised(const json_t *v) {
     return v && v->type == JSON_OBJECT && json_obj_get(v, "__raise__") != NULL;
 }

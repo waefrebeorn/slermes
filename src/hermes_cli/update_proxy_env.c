@@ -12,6 +12,7 @@
  * is read or mutated.
  */
 #include "noc_w15_updateprox_a557fe.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -26,13 +27,7 @@ static const char *const ADDED_KEYS[] = {
 };
 static const char *const NO_PROXY_KEYS[] = { "NO_PROXY", "no_proxy" };
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int ieq(const char *a, const char *b) {
     if (!a || !b) return 0;

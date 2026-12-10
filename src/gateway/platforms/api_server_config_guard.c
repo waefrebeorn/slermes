@@ -11,6 +11,7 @@
  * response are seams; the decision and the payload are ported verbatim.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_apiserverc_6e486b.h"
 
 #include <math.h>
@@ -18,16 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *ap_6e486b_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ap_6e486b_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str(value) for the scalar shapes an error `code` carries. A container would
  * need Python's repr; wire codes are scalars, so it degrades to "" there. */

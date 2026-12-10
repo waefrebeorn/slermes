@@ -19,6 +19,7 @@
  * through the same normalizer, so the separator never decides anything.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w23_gatewaywin_830338.h"
 
 #include <ctype.h>
@@ -33,16 +34,7 @@
 #define GWL830_BARE W23_GATEWAYWIN_830338_TASK_NAME_DEFAULT
 #define GWL830_MAX_ARTIFACTS 5
 
-static char *gwl830_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *gwl830_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip() over the ASCII whitespace config/paths carry. */
 static char *gwl830_strip(const char *s) {

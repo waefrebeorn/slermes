@@ -10,6 +10,7 @@
  * intentionally not ported here; the deterministic decision/pure helpers are.
  */
 #include "noc_w14_localpromp_2504b2.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <errno.h>
@@ -18,17 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python int(x) for JSON scalar x. 0 on failure to parse (fixtures avoid overflow). */
 static int py_int(const json_t *v, int64_t *out) {

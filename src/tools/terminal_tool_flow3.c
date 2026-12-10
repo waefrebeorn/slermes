@@ -45,6 +45,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -64,25 +65,10 @@ static json_t *tt3_call(const tt3_seams_t *s, const char *name, json_t *args) {
     json_free(args);
     return r;
 }
-static bool tt3_raised(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return false;
-    const json_t *k = json_obj_get(r, "__raise__");
-    return k && k->type == JSON_STRING;
-}
-static const char *tt3_kind(const json_t *r) {
-    const json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
-static const char *tt3_emsg(const json_t *r) {
-    const json_t *k = json_obj_get(r, "msg");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
-static json_t *tt3_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static bool tt3_raised(const json_t *r) { return slermes_raised_string(r); }
+static const char *tt3_kind(const json_t *r) { return slermes_raise_kind(r); }
+static const char *tt3_emsg(const json_t *r) { return slermes_raise_kind(r); }
+static json_t *tt3_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static json_t *tt3_args(void) { return json_object(); }
 static void tt3_s(json_t *a, const char *k, const char *v) {
     json_set(a, k, v ? json_string(v) : json_null());
@@ -187,18 +173,7 @@ static bool tt3_exc_is(const char *kind, const char *base) {
 }
 
 /* ── Python value helpers ── */
-static bool tt3_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool tt3_truth(const json_t *v) { return slermes_json_truthy(v); }
 static bool tt3_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static const char *tt3_strval(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;

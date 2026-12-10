@@ -12,19 +12,14 @@
  * error is reported as {"__raise__":"AuthorityRefusal","msg":"invalid_params"}.
  */
 #include "noc_w10_sessioncom_c9451d.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
-static char *xstrdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 static void lower_ascii(char *s) { for (; *s; s++) *s = (char)tolower((unsigned char)*s); }
 static int in_set(const char *s, const char *const *set, size_t n) {
     if (!s) return 0;

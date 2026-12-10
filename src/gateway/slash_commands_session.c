@@ -5,15 +5,10 @@
  * PoP: w18_slashcomma_782bf8_telegram_private_chat_owner @ gateway/slash_commands_session.py:_telegram_private_chat_owner
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w18_slashcomma_782bf8.h"
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int is_ws(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';

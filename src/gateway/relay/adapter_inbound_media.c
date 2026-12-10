@@ -12,6 +12,7 @@
  * unflagged normalization to [].
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_adapterinb_940828.h"
 
 #include <stdio.h>
@@ -36,18 +37,7 @@ static size_t adapterinb_count(const json_t *arr) {
 }
 
 /* Python truthiness of a decoded value; absent reads as None. */
-static int adapterinb_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL: return 0;
-    case JSON_BOOL: return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int adapterinb_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *adapterinb_string_at(const json_t *arr, size_t i) {
     json_t *v = (arr && arr->type == JSON_ARRAY && i < arr->c.count) ? arr->c.items[i] : NULL;

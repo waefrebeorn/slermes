@@ -67,6 +67,7 @@
  *                                        (one leading UTF-8 BOM stripped by both dispatchers)
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -140,17 +141,7 @@ static json_t *ws2_seam(const char *name, json_t *args) {
 
 /* ── truthiness / types ── */
 
-static int ws2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-        default: return 0;
-    }
-}
+static int ws2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int ws2_is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
 static int ws2_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }

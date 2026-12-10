@@ -5,6 +5,7 @@
  * PoP: w11_statusrepo_0555a2_status_lines @ hermes_cli/status_report.py:status_lines
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w11_statusrepo_0555a2.h"
 #include <stdio.h>
 #include <string.h>
@@ -24,17 +25,7 @@ static const char *label_for(const char *key) {
 }
 
 /* Python truthiness of a JSON value. */
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str() coercion of a JSON value (used by the f-string value interpolation). */
 static void py_str(const json_t *v, char *buf, size_t n) {

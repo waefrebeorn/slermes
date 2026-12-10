@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -189,11 +190,7 @@ static json_t *r2_raise(const char *type, const char *msg) {
     json_set_hdr(e, "message", msg ? msg : "");
     return e;
 }
-static const char *r2_raise_kind(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return NULL;
-    json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : NULL;
-}
+static const char *r2_raise_kind(const json_t *r) { return slermes_raise_kind_null(r); }
 static const char *r2_raise_msg(const json_t *r) {
     if (!r || r->type != JSON_OBJECT) return "";
     return json_get_str(r, "message", "");

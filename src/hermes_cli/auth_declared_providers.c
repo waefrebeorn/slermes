@@ -20,6 +20,7 @@
  * ASCII source: the module carries no literal text.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_authdeclar_1a88fd.h"
 
 #include <ctype.h>
@@ -101,18 +102,7 @@ static char *ad_py_str(const json_t *v) {
     }
 }
 
-static int ad_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int ad_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static void ad_lower(char *s) {
     if (!s) return;

@@ -53,6 +53,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -96,18 +97,7 @@ static json_t *gf3_call1(const gf3_seams_t *s, const char *name, const char *k, 
 
 /* -- JSON value helpers -- */
 
-static bool gf3_jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool gf3_jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static const char *gf3_jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
 }
@@ -159,12 +149,7 @@ static const char *gf3_raise_class(const json_t *r) {
 }
 static bool gf3_is_raise(const json_t *r) { return gf3_raise_class(r) != NULL; }
 
-static json_t *gf3_raise_spec(const char *cls, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(cls));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *gf3_raise_spec(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 
 /* FULL builtin exception parent hierarchy (audited against the py3.14.9
  * quarry interpreter's builtins; IOError/EnvironmentError/WindowsError are

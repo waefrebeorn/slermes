@@ -18,6 +18,7 @@
  * the two slug candidates are re-spelled here because this gate links alone.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,18 +62,7 @@ static int br_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static int br_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }
 
 /* Python truthiness of a JSON value. */
-static int br_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int br_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str() of a number: shortest text that round-trips (what Python prints). */
 static void br_num_text(double v, char *out, size_t cap) {

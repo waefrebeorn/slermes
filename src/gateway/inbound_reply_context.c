@@ -12,6 +12,7 @@
  * module's real logic is reproduced here without importing the gateway stack.
  */
 #include "noc_w17_inboundrep_dae3a2.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -123,11 +124,7 @@ static void append_scalar_field(json_t *ids, json_t *obj, const char *key) {
     json_append(ids, v ? json_copy(v) : json_null());
 }
 /* local bounded strdup clone used by first_line */
-static char *dupstr_len(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr_len(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static char *first_line(const char *text) {
     const char *p = text, *e = text;
     if (!text) return dupstr("");

@@ -65,6 +65,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -94,18 +95,7 @@ static bool bt_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 static bool bt_is_num(const json_t *v) { return v && v->type == JSON_NUMBER; }
 static bool bt_is_bool(const json_t *v) { return v && v->type == JSON_BOOL; }
 
-static bool bt_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool bt_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *bt_jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
 }

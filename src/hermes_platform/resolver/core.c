@@ -14,6 +14,7 @@
  * only the ladder and the derived views.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w23_core_082b31.h"
@@ -69,16 +70,7 @@ static int core_space(char ch)
 }
 
 static char *core_dup(const char *s)
-{
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+{ return slermes_strdup_or_empty(s); }
 
 /* str.strip() */
 static char *core_strip_dup(const char *s)

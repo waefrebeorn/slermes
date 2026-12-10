@@ -7,6 +7,7 @@
  * DB-free seams: callers supply the parent rows instead of a sqlite connection.
  */
 #include "noc_w13_kanbandbg_30158b.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdarg.h>
@@ -14,17 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL: return 0;
-        case JSON_BOOL: return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;

@@ -15,6 +15,7 @@
  * insertion order of survivors and the first-seen tie break of min().
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_refreshsin_e3dbfd.h"
 
 #include <stdint.h>
@@ -120,16 +121,7 @@ static void refreshsin_sha256_final(refreshsin_sha256 *c, unsigned char out[32])
     }
 }
 
-static char *refreshsin_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *refreshsin_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void refreshsin_body_hex(const unsigned char body[32], char out[65]) {
     static const char HEX[] = "0123456789abcdef";

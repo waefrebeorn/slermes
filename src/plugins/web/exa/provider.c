@@ -15,6 +15,7 @@
  * everything here is a pure function of the SDK's decoded answer.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_provider_8219de.h"
 
 #include <ctype.h>
@@ -23,16 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *exap_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *exap_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int exap_is_int(const json_t *v) {
     double d;
@@ -60,18 +52,7 @@ static char *exap_str(const json_t *v) {
     return exap_dup("");
 }
 
-static int exap_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int exap_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* `v or default` for scalars: returns the value when truthy, else default. */
 static char *exap_or(const json_t *v, const char *def) {

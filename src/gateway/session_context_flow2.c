@@ -75,6 +75,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdarg.h>
 #include <stdbool.h>
@@ -118,13 +119,7 @@ static bool scx2_str_eq(const json_t *v, const char *s) {
     return t && s && strcmp(t, s) == 0;
 }
 
-static char *scx2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *scx2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *scx2_fmt(const char *fmt, ...) {
     va_list ap, ap2;
@@ -139,12 +134,7 @@ static char *scx2_fmt(const char *fmt, ...) {
     return buf ? buf : scx2_strdup("");
 }
 
-static json_t *scx2_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *scx2_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 static const char *scx2_typename(const json_t *v) {
     if (scx2_is_null(v)) return "NoneType";

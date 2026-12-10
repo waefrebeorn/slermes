@@ -6,6 +6,7 @@
  * PoP: w26_display_756d88_constants @ hermes_cli/web_routers/display.py:<close codes and budgets>
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w26_display_756d88.h"
@@ -21,18 +22,7 @@
 static const char *wd_safe(const char *s) { return s ? s : ""; }
 
 /* Python truthiness over the shapes `held["ever"]` can hold. */
-static int wd_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int wd_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w26_display_756d88_should_evict(const json_t *req) {
     const json_t *held, *lease, *holder, *lviewer, *viewer;

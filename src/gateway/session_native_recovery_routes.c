@@ -20,6 +20,7 @@
  * set.  Those become the arguments (payload, refused) and the returned plan.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w24_sessionnat_5f7f78.h"
@@ -27,18 +28,7 @@
 /* _RECOVERY_RETRY_DELAYS */
 static const double SR_RETRY_DELAYS[W24_SESSIONNAT_5F7F78_RETRY_DELAYS] = { 5, 30, 120, 300 };
 
-static int sr_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int sr_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python '==': None == None, True == 1, 1 == 1.0; str never equals a number. */
 static int sr_equal(const json_t *a, const json_t *b) {

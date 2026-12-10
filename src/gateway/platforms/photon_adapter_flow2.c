@@ -105,6 +105,7 @@
  * PoP annotations credit plugins/platforms/photon/adapter.py per function.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -230,16 +231,7 @@ static const char *ph2_kind(const json_t *v) {
     const json_t *k = v ? json_obj_get(v, "__raise__") : NULL;
     return (k && k->type == JSON_STRING) ? k->str_val : "";
 }
-static bool ph2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool ph2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *ph2_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
@@ -247,12 +239,7 @@ static bool ph2_str_eq(const json_t *v, const char *s) {
     const char *t = ph2_str(v);
     return t && s && strcmp(t, s) == 0;
 }
-static json_t *ph2_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *ph2_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 static json_t *ph2_make_exc(const json_t *spec) {
     const char *type = json_get_str(spec, "type", "RuntimeError");
     const char *msg = json_get_str(spec, "message", "");
@@ -320,13 +307,7 @@ static json_t *ph2_attr_absent(const char *k) {
     return ph2_err("AttributeError", msg);
 }
 /* ── string helpers ── */
-static char *ph2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ph2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static uint32_t *ph2_utf8_decode(const char *s, size_t *n) {
     if (!s) s = "";
     size_t len = strlen(s);

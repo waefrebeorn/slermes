@@ -38,6 +38,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -74,16 +75,7 @@ static bool tf2_is_list(const json_t *v) { return v && v->type == JSON_ARRAY; }
 static bool tf2_is_dict(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static const char *tf2_str(const json_t *v) { return tf2_is_str(v) ? v->str_val : NULL; }
 
-static bool tf2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool tf2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python == on the representation (numeric cross-type, deep list/dict). */
 static bool tf2_eq(const json_t *a, const json_t *b) {
@@ -137,12 +129,7 @@ static json_t *tf2_attr_err(const json_t *v, const char *attr) {
 }
 
 /* -- exceptions -- */
-static json_t *tf2_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *tf2_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 /* FULL builtin exception hierarchy (py3.14). Unknown names parent to
  * Exception; BaseException-only escapes pass every except-Exception clause. */

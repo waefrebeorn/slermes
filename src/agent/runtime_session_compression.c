@@ -14,6 +14,7 @@
  * PoP: w19_runtimeses_1b971e_session_readable @ agent/runtime_session_compression.py:RuntimeSessionCompressionMixin.get_session
  */
 #include "noc_w19_runtimeses_1b971e.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,17 +44,7 @@ static int in_fields(const char *k, int allow_db_persisted) {
     return 0;
 }
 
-static int truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static json_t *error_obj(const char *text) {
     json_t *out = json_object();

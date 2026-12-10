@@ -17,6 +17,7 @@
 #define REDACT_FLOW2_C
 
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -122,17 +123,7 @@ static bool rdf2_catches(const json_t *r, const char *const *bases) {
 
 /* ── scalar / string helpers ──────────────────────────────────────────── */
 static json_t *rdf2_get(const json_t *obj, const char *key) { return (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL; }
-static bool rdf2_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool rdf2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool rdf2_is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
 static const char *rdf2_str(const json_t *obj, const char *key, const char *def) {
     json_t *v = rdf2_get(obj, key);

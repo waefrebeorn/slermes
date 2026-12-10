@@ -12,19 +12,14 @@
  * Python truthiness of a row dict = non-empty dict; empty {} is falsy.
  */
 #include "noc_w17_pluginspro_9aefdd.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int truthy(const json_t *v) {
     if (!v) return 0;

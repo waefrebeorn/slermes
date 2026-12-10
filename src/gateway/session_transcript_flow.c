@@ -82,6 +82,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdbool.h>
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -108,18 +109,7 @@ static json_t *stx_call(stx_env *e, const char *name, json_t *args) {
 }
 
 /* ── small JSON helpers ───────────────────────────────────────────────────── */
-static bool stx_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool stx_truth(const json_t *v) { return slermes_json_truthy(v); }
 static bool stx_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool stx_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }
 static bool stx_is_str(const json_t *v) { return v && v->type == JSON_STRING; }

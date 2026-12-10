@@ -49,6 +49,7 @@
 #define DISPLAY_FLOW2_C
 
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -95,17 +96,7 @@ static bool df2_is_import_error(const json_t *r) {
 }
 
 /* ── truthiness / type predicates ──────────────────────────────────────── */
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static bool j_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool j_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }
 static bool j_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }

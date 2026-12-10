@@ -5,6 +5,7 @@
  * PoP: w17_redactappr_569956_sanitize @ agent/redact_approval_display.py:sanitize_command_for_display
  */
 #include "noc_w17_redactappr_569956.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -13,15 +14,7 @@
 
 typedef struct { uint32_t *v; size_t n, cap; } Cps;
 
-static char *dupstr(const char *s) {
-    size_t n; char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void cps_push(Cps *a, uint32_t cp) {
     if (a->n == a->cap) {

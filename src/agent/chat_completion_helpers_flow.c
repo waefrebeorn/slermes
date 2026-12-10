@@ -19,6 +19,7 @@
  */
 
 #include "hermes_cch_flow.h"
+#include "slermes_py_helpers.h"
 #include "port_chat_completion_helpers.h"
 
 #include <ctype.h>
@@ -32,14 +33,7 @@
 
 /* Python bool(x) over a json_t value: None/null/0/""/[]/{}/False -> 0. */
 static int jtruth(const json_t *v)
-{
-    if (!v || v->type == JSON_NULL) return 0;
-    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
-    if (v->type == JSON_NUMBER) return v->num_val != 0.0 ? 1 : 0;
-    if (v->type == JSON_STRING) return (v->str_val && v->str_val[0]) ? 1 : 0;
-    if (v->type == JSON_ARRAY || v->type == JSON_OBJECT) return v->c.count > 0 ? 1 : 0;
-    return 0;
-}
+{ return slermes_json_truthy(v); }
 
 static const char *jstrv(const json_t *v)
 {
@@ -2173,14 +2167,7 @@ typedef struct cch2_io {
 /* ---- truthiness / accessors ---- */
 
 static int cch2_truth(const json_t *v)
-{
-    if (!v || v->type == JSON_NULL) return 0;
-    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
-    if (v->type == JSON_NUMBER) return v->num_val != 0.0 ? 1 : 0;
-    if (v->type == JSON_STRING) return (v->str_val && v->str_val[0]) ? 1 : 0;
-    if (v->type == JSON_ARRAY || v->type == JSON_OBJECT) return v->c.count > 0 ? 1 : 0;
-    return 0;
-}
+{ return slermes_json_truthy(v); }
 
 /* Object-double truthiness: an object is always truthy in Python; only
  * None (NULL / json_null) is falsy. Used for pool/compressor/transport. */
@@ -2234,12 +2221,7 @@ static int cch2_is_base(const char *kind)
 }
 
 static json_t *cch2_mkraise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 
 static json_t *cch2_attr_raise(const char *name)
 {

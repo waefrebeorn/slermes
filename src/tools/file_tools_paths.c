@@ -7,18 +7,13 @@
  * PoP: w9_filetoolsp_5a4ce8_expand_tilde @ tools/file_tools_paths.py:_expand_tilde
  */
 #include "noc_w9_filetoolsp_5a4ce8.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Faithful port of posixpath.normpath (PurePosixPath(str) is the same). */
 char *w9_filetoolsp_5a4ce8_normalize_posix(const char *path) {

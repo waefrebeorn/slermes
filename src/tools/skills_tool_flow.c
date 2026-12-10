@@ -121,6 +121,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -170,18 +171,7 @@ static const char *skt_str(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
 }
 static const char *skt_sval(const json_t *v) { const char *s = skt_str(v); return s ? s : ""; }
-static bool skt_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool skt_truth(const json_t *v) { return slermes_json_truthy(v); }
 static const char *skt_type_name(const json_t *v) {
     if (!v || v->type == JSON_NULL) return "NoneType";
     switch (v->type) {
@@ -203,12 +193,7 @@ static bool skt_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && skt_is_str(json_obj_get(r, "__raise__"));
 }
 static const char *skt_kind(const json_t *r) { return json_get_str(r, "__raise__", ""); }
-static json_t *skt_raise_spec(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "message", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *skt_raise_spec(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static json_t *skt_attr_raise(const json_t *v, const char *attr) {
     char buf[256];
     snprintf(buf, sizeof(buf), "'%s' object has no attribute '%s'", skt_type_name(v), attr);

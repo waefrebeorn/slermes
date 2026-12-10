@@ -30,6 +30,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -51,16 +52,7 @@ static bool tmv2_is_raise(const json_t *v) {
 static const char *tmv2_raise_kind(const json_t *v) {
     return tmv2_is_raise(v) ? json_get_str(v, "__raise__", "") : NULL;
 }
-static bool tmv2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool tmv2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static json_t *tmv2_err_spec(const char *type, const char *message) {
     json_t *e = json_object();
     json_set_hdr(e, "__raise__", type ? type : "RuntimeError");

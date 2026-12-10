@@ -7,31 +7,15 @@
  * PoP: w11_turnfinal_45ceb6_pop_ephemeral_scaffolding @ agent/turn_final_response.py:finish_text_response
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w11_turnfinal_45ceb6.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dup_cstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *dup_cstr(const char *s) { return slermes_strdup_or_empty(s); }
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* ---- _bare_marker_after_reply ---- */
 int w11_turnfinal_45ceb6_bare_marker_after_reply(

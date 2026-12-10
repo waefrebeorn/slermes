@@ -11,6 +11,7 @@
  * ANSI stripping is limited to the CSI form injected by the oracle's strip_ansi seam.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,13 +21,7 @@
 
 #define PREVIEW_CHARS 80
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Basic CSI stripping: ESC '[' params/intermediates then one final byte 0x40..0x7e.
  * Also drops ESC followed by one byte 0x30..0x7e. Matches the simple escape

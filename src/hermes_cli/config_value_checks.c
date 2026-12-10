@@ -10,6 +10,7 @@
  * zoneinfo availability and the valid zone set are explicit injected seams.
  */
 #include "noc_w18_configvalu_4986b6.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 
@@ -19,14 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *cv_dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *cv_dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip() over the ASCII whitespace encountered in config values. */
 static char *cv_strip(const char *s) {

@@ -18,6 +18,7 @@
  * touched.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,12 +26,7 @@
 
 /* ---- small text helpers --------------------------------------------- */
 
-static char *anp_dup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *anp_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *anp_lower_dup(const char *s) {
     char *p = anp_dup(s);

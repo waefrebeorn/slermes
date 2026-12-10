@@ -9,6 +9,7 @@
  * transcript it emits is the observable behaviour.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_cliautomai_c467ab.h"
 
 #include <ctype.h>
@@ -51,18 +52,7 @@ static char *cam_cat3(const char *a, const char *b, const char *c) {
     return out;
 }
 
-static int cam_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int cam_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* type(x).__name__ for Python's error text. */
 static const char *cam_type_name(const json_t *v) {

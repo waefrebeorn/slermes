@@ -40,6 +40,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -70,16 +71,7 @@ static bool da11_is_base_exc(const char *kind) {
 static bool da11_raise_is_base(const json_t *r) {
     return da11_is_raise(r) && da11_is_base_exc(json_get_str(r, "__raise__", ""));
 }
-static bool da11_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool da11_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *da11_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
@@ -93,12 +85,7 @@ static const char *da11_str_or(const json_t *v, const char *d) {
     const char *s = da11_str(v);
     return s ? s : d;
 }
-static json_t *da11_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *da11_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 static json_t *da11_make_exc(const json_t *spec) {
     return da11_err(json_get_str(spec, "type", "RuntimeError"),
                     json_get_str(spec, "message", ""));

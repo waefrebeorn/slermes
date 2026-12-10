@@ -87,6 +87,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -95,18 +96,7 @@
 #include "json.h"
 
 /* ── JSON / Python-value helpers ── */
-static bool cd2_jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool cd2_jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static bool cd2_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static char *cd2_xsf(const char *fmt, ...) {
     va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
@@ -163,12 +153,7 @@ typedef struct cd2_seams {
     json_t *(*call)(void *ctx, const char *name, const json_t *args);
 } cd2_seams_t;
 
-static json_t *cd2_raise(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *cd2_raise(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static bool cd2_is_raise(const json_t *r) {
     return cd2_is_obj(r) && json_obj_get(r, "__raise__") != NULL;
 }

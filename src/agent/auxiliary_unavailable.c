@@ -12,6 +12,7 @@
  * logic itself is the real port.
  */
 #include "noc_w14_auxiliaryu_c855f2.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -25,18 +26,7 @@ static char *dupstr(const char *s) {
     return p;
 }
 
-static bool py_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static char *py_str(const json_t *v) {
     if (!v || v->type == JSON_NULL) return dupstr("None");

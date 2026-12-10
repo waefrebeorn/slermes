@@ -8,18 +8,13 @@
  * expression are real; no managed endpoint is invented.
  */
 #include "noc_auxlocal.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dup_str(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dup_str(const char *s) { return slermes_strdup(s); }
 
 /* Python str.strip() over ASCII whitespace + str.lower(), into a new buffer. */
 static char *py_strip_lower(const char *s) {

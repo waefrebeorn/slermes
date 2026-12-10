@@ -38,6 +38,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -94,19 +95,8 @@ static bool sa5_truthy(const json_t *v) {
 static const char *sa5_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
-static char *sa5_strdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
-static json_t *sa5_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set(e, "__raise__", json_string(type));
-    json_set(e, "message", json_string(message ? message : ""));
-    return e;
-}
+static char *sa5_strdup(const char *s) { return slermes_strdup(s); }
+static json_t *sa5_err(const char *type, const char *message) { return slermes_raise_spec_s(type, message); }
 static json_t *sa5_make_exc(const json_t *spec) {
     const char *type = json_get_str(spec, "type", "RuntimeError");
     const char *msg = json_get_str(spec, "message", "");

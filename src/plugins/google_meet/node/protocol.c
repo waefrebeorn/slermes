@@ -19,6 +19,7 @@
  * them.  uuid4() never runs here: its hex arrives through the uuid_hex seam.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w24_protocol_13d3cf.h"
@@ -127,18 +128,7 @@ static char *pr_pystr(const json_t *v) {
 }
 
 /* Python truthiness. */
-static int pr_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int pr_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int pr_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 

@@ -12,6 +12,7 @@
  * resolution order and the stderr report, byte for byte.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -75,18 +76,7 @@ static char *kb_field(const json_t *obj, const char *key, const char *absent) {
     return kb_str(v);
 }
 
-static int kb_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int kb_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* _chat_threads(subs, args): thread ids (None = root lane) for the target chat. */
 static json_t *kb_chat_threads(const json_t *subs, const char *platform,

@@ -112,6 +112,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -159,17 +160,7 @@ static json_t *ul2_raise(const char *type, const char *message) {
 }
 
 /* ── Python truthiness / type tests ──────────────────────────────────────── */
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static bool j_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 static bool j_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool j_is_num(const json_t *v) { return v && v->type == JSON_NUMBER; }

@@ -17,6 +17,7 @@
  * cache is not a decision.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w24_runtime_d45154.h"
@@ -30,18 +31,7 @@ static const char *const RT_ROOT_MARKERS[W24_RUNTIME_D45154_ROOT_MARKERS] = {
     "kubepods", "containerd", "crio",
 };
 
-static int rt_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int rt_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* os.getenv(name, ""): a non-string env value is str()'d by Python only when it
  * came from a dict, so the shapes a fixture can carry are accepted as text. */

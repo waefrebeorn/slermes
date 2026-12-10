@@ -5,20 +5,12 @@
  * PoP: w17_chatcomple_3345ab_capture_headers @ agent/chat_completion_headers.py:_chat_completion_capturing_headers
  */
 #include "noc_w17_chatcomple_3345ab.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 json_t *w17_chatcomple_3345ab_capture_headers(
     const char *provider, int has_state, json_t *is_usage_window,

@@ -68,6 +68,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -77,18 +78,7 @@
 
 /* ── JSON / Python-value helpers ── */
 
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 /* Python `x is not None` (a present, non-null node). */
 static bool jpresent(const json_t *v) { return v && v->type != JSON_NULL; }
 static bool is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
@@ -253,12 +243,7 @@ static const char *orf_raise_class(const json_t *r) {
 }
 static bool orf_is_raise(const json_t *r) { return orf_raise_class(r) != NULL; }
 
-static json_t *raise_obj(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *raise_obj(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static json_t *raise_type(const char *msg) { return raise_obj("TypeError", msg); }
 static json_t *raise_value(const char *msg) { return raise_obj("ValueError", msg); }
 static json_t *raise_attr(const json_t *v, const char *attr) {

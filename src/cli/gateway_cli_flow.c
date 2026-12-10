@@ -99,6 +99,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -107,18 +108,7 @@
 #include "json.h"
 
 /* ── JSON / Python-value helpers ── */
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static bool jpresent(const json_t *v) { return v && v->type != JSON_NULL; }
 static bool is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }
@@ -167,12 +157,7 @@ static void gc_trace_add(gc_trace_t *t, json_t *ev) {
     if (!t->events) t->events = json_array();
     json_append(t->events, ev);
 }
-static json_t *gc_raise(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *gc_raise(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static bool gc_is_raise(const json_t *r) {
     return is_obj(r) && json_obj_get(r, "__raise__") != NULL;
 }

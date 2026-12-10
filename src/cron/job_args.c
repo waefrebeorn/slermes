@@ -11,6 +11,7 @@
  * PoP: w5_jobargs_45f9c5_base_url_refused @ cron/job_args.py:_base_url_refused
  */
 #include "noc_w5_jobargs_45f9c5.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,11 +19,7 @@
 #include <ctype.h>
 #include <strings.h>
 
-static char *w5j_dupn(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *w5j_dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 
 static char *w5j_strip(const char *s) {
     if (!s) return w5j_dupn("", 0);

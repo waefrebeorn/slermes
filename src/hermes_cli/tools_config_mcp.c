@@ -5,6 +5,7 @@
  * PoP: w15_toolsconfi_129c58_apply_mcp_change @ hermes_cli/tools_config_mcp.py:_apply_mcp_change
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -13,12 +14,7 @@
 
 #define CAP 4096
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* fnmatch.fnmatchcase, recursive `* ? [seq] [!seq]` matcher. */
 static int glob_here(const char *s, const char *p) {

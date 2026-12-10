@@ -41,6 +41,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -68,14 +69,7 @@ static int cc3_is_bool(const json_t *v) { return v && v->type == JSON_BOOL; }
 
 /* Python truthiness of a JSON value. */
 static int cc3_truth(const json_t *v)
-{
-    if (!v || v->type == JSON_NULL) return 0;
-    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
-    if (v->type == JSON_NUMBER) return v->num_val != 0.0 ? 1 : 0;
-    if (v->type == JSON_STRING) return (v->str_val && v->str_val[0]) ? 1 : 0;
-    if (v->type == JSON_ARRAY || v->type == JSON_OBJECT) return v->c.count > 0 ? 1 : 0;
-    return 0;
-}
+{ return slermes_json_truthy(v); }
 
 static const char *cc3_str(const json_t *v)
 {
@@ -216,12 +210,7 @@ static char *cc3_extract_num(const char *text, const char *key, int allow_neg)
 
 /* ── raise specs ── */
 static json_t *cc3_mkraise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 
 static int cc3_is_raise(const json_t *r)
 {

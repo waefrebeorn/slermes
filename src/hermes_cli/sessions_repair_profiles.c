@@ -26,6 +26,7 @@
  * verdict.
  */
 #include <stdarg.h>
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,30 +96,13 @@ static char *sr_take(sr_buf *b)
 }
 
 static char *sr_dup(const char *s)
-{
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+{ return slermes_strdup_or_empty(s); }
 
 /* ── Python value views ───────────────────────────────────────────────────── */
 
 /* Python truthiness of a JSON value. */
 static int sr_truthy(const json_t *v)
-{
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+{ return slermes_json_truthy(v); }
 
 /* str(int) / str(float): an integral value has no ".0" (json.loads made it an
  * int), the rest print at the shortest precision that round-trips. */

@@ -14,6 +14,7 @@
  * documented slot rules so one wire shape can be rebuilt here.
  */
 #include "noc_w20_chatcomple_449db3.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,16 +24,7 @@
 
 /* --- allocation helpers --------------------------------------------------- */
 
-static char *rly_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *rly_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void rly_free(void *p) { free(p); }
 

@@ -12,6 +12,7 @@
  * decision shaping around it with the child's stdout injected.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_command_79acbf.h"
 
 #include <math.h>
@@ -19,16 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *cmd79_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *cmd79_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int cmd79_is_space(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';

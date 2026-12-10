@@ -12,6 +12,7 @@
  * PoP: w19_telegramva_544569_filter_allows @ plugins/platforms/telegram/telegram_vault_code.py:_DropPendingCodeUpdates.filter
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_telegramva_544569.h"
 #include <math.h>
 #include <stdio.h>
@@ -24,17 +25,7 @@
 
 static const char *jstr(json_t *v) { return (v && v->type == JSON_STRING) ? v->str_val : NULL; }
 
-static int jtruthy(json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int jtruthy(json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str() of a scalar id (int chat ids arrive as strings upstream; either way str()). */
 static const char *pystr(json_t *v, char *buf, size_t n) {

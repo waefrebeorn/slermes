@@ -14,6 +14,7 @@
  * messages module (a pure reader of the row's `display_metadata` column).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_compaction_8a06a1.h"
 
 #include <stdio.h>
@@ -23,16 +24,7 @@
 /* session_rules/turns.py:MODEL_ONLY_DISPLAY_METADATA_KEY */
 static const char *const CMP806_MODEL_ONLY_KEY = "model_only";
 
-static char *cmp806_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *cmp806_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* `_sql_literal(text)`: "'" + text.replace("'", "''") + "'". Caller appends. */
 static size_t cmp806_sql_literal(char *out, size_t cap, const char *text) {

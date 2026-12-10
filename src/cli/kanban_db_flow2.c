@@ -72,6 +72,7 @@
  * never freed. A NULL json_t* input models Python None.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -96,12 +97,7 @@ typedef struct kd2_io_t {
 static bool kd2_raised(const json_t *v) {
     return v && v->type == JSON_OBJECT && json_obj_get(v, "__raise__") != NULL;
 }
-static json_t *kd2_raise(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set(e, "__raise__", json_string(type));
-    json_set(e, "message", json_string(message ? message : ""));
-    return e;
-}
+static json_t *kd2_raise(const char *type, const char *message) { return slermes_raise_spec_s(type, message); }
 static json_t *kd2_raise_from_spec(const json_t *spec) {
     const char *t = json_get_str(spec, "type", "Exception");
     const char *m = json_get_str(spec, "message", "");
@@ -269,17 +265,7 @@ static json_t *kd2_seam(kd2_io_t *io, const char *name, json_t *args) {
 
 /* ── Python-faithful micro helpers ────────────────────────────────────────── */
 static bool kd2_is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
-static bool kd2_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool kd2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *kd2_str(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
 }

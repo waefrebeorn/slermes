@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -86,18 +87,7 @@ static const char *pr_session_str(const json_t *session, const char *key,
 }
 
 /* Python truthiness over a JSON value (None/null, 0, "", [], {} are falsy). */
-static bool pr_json_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default:          return false;
-    }
-}
+static bool pr_json_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Shortest round-trip %g form of a non-integral double (Python float repr). */
 static void pr_fmt_float(char *buf, size_t cap, double d) {

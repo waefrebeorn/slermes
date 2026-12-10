@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -49,26 +50,14 @@ static json_t *gw2_call(const gw2_seams_t *s, const char *name, json_t *args) {
     json_free(args);
     return r;
 }
-static bool gw2_raised(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return false;
-    const json_t *k = json_obj_get(r, "__raise__");
-    return k && k->type == JSON_STRING;
-}
-static const char *gw2_raise_kind(const json_t *r) {
-    const json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
+static bool gw2_raised(const json_t *r) { return slermes_raised_string(r); }
+static const char *gw2_raise_kind(const json_t *r) { return slermes_raise_kind(r); }
 /* BaseException kinds that `except Exception` does NOT catch. */
 static bool gw2_is_base_exc(const char *kind) {
     return strcmp(kind, "SystemExit") == 0 || strcmp(kind, "KeyboardInterrupt") == 0
         || strcmp(kind, "CancelledError") == 0 || strcmp(kind, "GeneratorExit") == 0;
 }
-static json_t *gw2_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *gw2_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static json_t *gw2_args(void) { return json_object(); }
 static void gw2_aset_s(json_t *a, const char *k, const char *v) {
     json_set(a, k, v ? json_string(v) : json_null());

@@ -7,21 +7,13 @@
  * PoP: w16_sourcecomp_caf511_lock_wait_seconds @ hermes_cli/source_completion.py:INSTALLER_LOCK_WAIT_SECONDS
  */
 #include "noc_w16_sourcecomp_caf511.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 char *w16_sourcecomp_caf511_prepared_flag(void) { return dupstr("--prepared"); }
 

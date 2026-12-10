@@ -11,18 +11,13 @@
  * PoP: w19_usageanaly_6ec515_insight_wait @ persistence/sqlite/conversation/usage_analytics.py:_insight_wait
  */
 #include "noc_w19_usageanaly_6ec515.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* str.replace(pat, rep) over every occurrence. */
 static char *str_replace(const char *s, const char *pat, const char *rep) {
@@ -161,17 +156,7 @@ json_t *w19_usageanaly_6ec515_query_sql(const char *base, int has_index, int loc
     return out;
 }
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w19_usageanaly_6ec515_query_params(json_t *cutoff, json_t *source, int local_surfaces) {
     json_t *out = json_array();

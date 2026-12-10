@@ -7,6 +7,7 @@
  * PoP: w17_browserses_dec4eb_constants @ tools/browser_session_sandbox.py:GONE/_GONE_RC/_NOT_OURS_RC/_CONFIRMED_TTL_S/_LAUNCH_TIMEOUT_S/_START_TIME_OF_P/_STOP_SCRIPT
  */
 #include "noc_w17_browserses_dec4eb.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,13 +28,7 @@ static const char STOP_SCRIPT[] =
     "ok=; while IFS= read -r -d \"\" a; do [ \"$a\" = \"$3\" ] && ok=1; done < /proc/\"$p\"/cmdline; "
     "[ -n \"$ok\" ] || exit 4; kill -TERM \"$p\"";
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 static char *strip(const char *s) {
     while (*s && isspace((unsigned char)*s)) s++;
     size_t n = strlen(s);

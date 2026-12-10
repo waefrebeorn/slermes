@@ -13,6 +13,7 @@
  * PoP: w19_profilerep_3b4c1c_import_moved @ persistence/sqlite/admin/profile_repair.py:import_moved_session
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_profilerep_3b4c1c.h"
 #include <math.h>
 #include <stdio.h>
@@ -26,17 +27,7 @@ static int is_ws(char c) {
 }
 
 /* Python truthiness of a JSON value. */
-static int jtruthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int jtruthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str() of a scalar (the values these rows carry). Caller buffer >= 512. */
 static const char *pystr(const json_t *v, char *buf, size_t n) {

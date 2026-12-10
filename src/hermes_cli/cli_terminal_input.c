@@ -16,15 +16,12 @@
  * json_t nodes before building results; no interior pointer is ever freed.
  */
 #include "noc_w17_clitermina_e2aba1.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *noc_ct_dupstr_len(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *noc_ct_dupstr_len(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static char *noc_ct_dupstr(const char *s) {
     return noc_ct_dupstr_len(s, strlen(s));
 }

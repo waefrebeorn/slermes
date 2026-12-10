@@ -13,6 +13,7 @@
  * Everything the function decides about the edited text is here.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_telegramre_8bc0fe.h"
 
 #include <stdio.h>
@@ -28,16 +29,7 @@ typedef struct {
     int failed;
 } tg18_buf;
 
-static char *tg18_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *tg18_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void tg18_init(tg18_buf *b) {
     b->p = NULL;

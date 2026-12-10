@@ -5,6 +5,7 @@
  * PoP: w15_sshworkspa_85e9cc_normalize @ hermes_cli/ssh_workspace_fs.py:SshWorkspaceFs.normalize
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -14,12 +15,7 @@
 
 #define CAP 8192
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip() for the ASCII whitespace our fixtures use. */
 static void strip_range(const char *s, size_t len, char *buf, size_t cap) {

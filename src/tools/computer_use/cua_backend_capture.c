@@ -20,6 +20,7 @@
  * discovery, target selection, payload normalisation and app= resolution.
  */
 #include <stdarg.h>
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -110,16 +111,7 @@ static char *sb_take(sb_t *b) {
     return out;
 }
 
-static char *cu_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *cu_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ------------------------------------------------------------------ */
 /* Python str() / repr() coercions                                     */

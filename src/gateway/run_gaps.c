@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -52,21 +53,9 @@ static json_t *grg_call(const grg_seams_t *s, const char *name, json_t *args) {
     json_free(args);
     return r;
 }
-static bool grg_raised(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return false;
-    const json_t *k = json_obj_get(r, "__raise__");
-    return k && k->type == JSON_STRING;
-}
-static const char *grg_raise_kind(const json_t *r) {
-    const json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
-static json_t *grg_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static bool grg_raised(const json_t *r) { return slermes_raised_string(r); }
+static const char *grg_raise_kind(const json_t *r) { return slermes_raise_kind(r); }
+static json_t *grg_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static bool grg_is_cancelled(const json_t *r) {
     return grg_raised(r) && strcmp(grg_raise_kind(r), "CancelledError") == 0;
 }

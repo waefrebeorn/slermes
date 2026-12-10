@@ -11,6 +11,7 @@
  * PoP: w17_onboarding_4983bc_constants @ session_rules/onboarding_flow.py:PENDING/SHOWN/DONE/SKIPPED/ONBOARDING/COMPLETE/PHASE_SKIPPED/CARD_TIMEOUT_S/MAX_PLUGINS/BEAT_IDS/LAYOUT_OPTIONS/TOUR_OPTIONS
  */
 #include "noc_w17_onboarding_4983bc.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,13 +28,7 @@ static const size_t BEAT_COUNT = sizeof(BEAT_IDS) / sizeof(BEAT_IDS[0]);
 static const char *const LAYOUT_IDS[] = { "sidebar-left", "terminal-deck" };
 static const char *const TOUR_IDS[] = { "quick", "full", "skip" };
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 static bool is_space_str(const char *s) {
     if (!s) return true;
     while (*s) { if (!isspace((unsigned char)*s)) return false; s++; }

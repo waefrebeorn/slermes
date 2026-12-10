@@ -16,6 +16,7 @@
  *
  */
 #include "libpath/path.h"
+#include "slermes_py_helpers.h"
 #include "lsp_common.h"
 #include "hermes_json.h"
 #include <stdlib.h>
@@ -56,13 +57,7 @@ struct lsp_service {
 
 /* ── helpers ──────────────────────────────────────────────────────────── */
 static char *xstrdup_m(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+{ return slermes_strdup(s); }
 
 /* key for a (server_id, ws_root) pair */
 static char *make_key(const char *server_id, const char *ws_root)

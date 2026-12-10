@@ -135,6 +135,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdbool.h>
@@ -175,16 +176,7 @@ static bool tm_is_store_failure(const char *kind) {
 }
 
 /* Python truthiness: None/False/0/""/empty containers are falsy. */
-static bool tm_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool tm_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* A SimpleNamespace double is ALWAYS truthy (even {}); raw non-dict script
  * values keep their own truthiness. */
@@ -197,12 +189,7 @@ static const char *tm_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
 
-static json_t *tm_err_spec(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *tm_err_spec(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 /* Python type name for a JSON value (fixture scalar/container domain). */
 static const char *tm_type_name(const json_t *v) {
@@ -220,13 +207,7 @@ static const char *tm_type_name(const json_t *v) {
     }
 }
 
-static char *tm_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *tm_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() for scalars (containers are outside the str()-projection
  * fixture domain). */

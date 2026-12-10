@@ -93,6 +93,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -343,12 +344,7 @@ static json_t *ge2_scall(const ge2_seams_t *s, const char *name, json_t *args) {
     return r;
 }
 
-static json_t *ge2_raise_obj(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *ge2_raise_obj(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static json_t *ge2_raise_attr(const char *type_name, const char *attr) {
     char *m = ge2_xsf("'%s' object has no attribute '%s'", type_name, attr);
     json_t *r = ge2_raise_obj("AttributeError", m);

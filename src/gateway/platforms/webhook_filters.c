@@ -3,6 +3,7 @@
  */
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -279,17 +280,7 @@ static bool wf_op_regex(const json_t *value, const json_t *pattern) {
     return rc == 0;
 }
 
-static bool wf_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-    case JSON_NULL: return false;
-    case JSON_BOOL: return v->bool_val;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool wf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* PoP: wf_filter_matches @ gateway/platforms/webhook_filters.py:filter_matches */
 bool wf_filter_matches(const json_t *spec, const json_t *payload,

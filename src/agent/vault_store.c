@@ -14,6 +14,7 @@
  * these are its deterministic, secret-free helpers.
  */
 #include "noc_w6_vaultstore_6d2c23.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -43,13 +44,7 @@ static void badd(buf_t *b, const char *s) { baddn(b, s, strlen(s)); }
 static char *bdone(buf_t *b) { return b->p ? b->p : (char *)calloc(1, 1); }
 
 static char *dupstr(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+{ return slermes_strdup(s); }
 
 static int truthy(const struct json_t *v)
 {

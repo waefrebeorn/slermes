@@ -10,19 +10,14 @@
  * de-duplication, truncation and role filtering is reproduced exactly.
  */
 #include "noc_w15_agentcallb_f310a6.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static char *py_strip(const char *s) {
     if (!s) return dupstr("");

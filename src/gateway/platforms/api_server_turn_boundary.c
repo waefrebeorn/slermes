@@ -15,6 +15,7 @@
  * caller hands the per-row views in, and the ranking walk over them is ported.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_apiservert_4998c3.h"
 
 #include <math.h>
@@ -73,18 +74,7 @@ static int ab_field_eq(const json_t *got, const json_t *want, const char *key) {
 }
 
 /* Python truthiness of a decoded value. */
-static int ab_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int ab_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python iteration over the shapes a transcript can be: a list, a str (its
  * characters) or a dict (its keys). Elements are materialised without

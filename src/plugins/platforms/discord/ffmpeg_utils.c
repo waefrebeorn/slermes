@@ -10,6 +10,7 @@
  * PoP: w22_ffmpegutil_86b841_resolve @ plugins/platforms/discord/ffmpeg_utils.py:resolve_ffmpeg_executable
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_ffmpegutil_86b841.h"
 
 #include <dirent.h>
@@ -20,16 +21,7 @@
 
 #define FU_MAX_PATH 4096
 
-static char *fu_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *fu_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *fu_trim(const char *s) {
     const char *end;

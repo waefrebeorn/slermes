@@ -13,6 +13,7 @@
  * the rest, then .strip(":") trims colons from both ends only.
  */
 #include "noc_w21_adapterrea_e0609e.h"
+#include "slermes_py_helpers.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -71,16 +72,7 @@ static char *ar_sb_take(ar_sb *b) {
     return p;
 }
 
-static char *ar_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ar_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness for a decoded JSON value; absent (NULL) reads as None. */
 static int ar_truthy(const json_t *v) {

@@ -11,17 +11,13 @@
  * env.execute() is a data seam: the fixture supplies its result; no subprocess runs.
  */
 #include "noc_w11_codeexecut_b29647.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static json_t *raise_obj(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *raise_obj(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 
 /* shlex.quote (POSIX): _find_unsafe = [^\w@%+=:,./-] with re.ASCII. */
 static int shlex_safe_char(unsigned char c) {

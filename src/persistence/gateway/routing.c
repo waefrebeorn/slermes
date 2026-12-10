@@ -11,6 +11,7 @@
  * PoP: w19_routing_b4d479_constants @ persistence/gateway/routing.py:<module>
  */
 #include "noc_w19_routing_b4d479.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,16 +35,7 @@ static char *py_strip(const char *s) {
     return out;
 }
 
-static char *py_strdup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *py_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str(value): the string copy, "" for null/absent, a decimal for a number. */
 static char *py_str_value(const json_t *v) {
@@ -61,17 +53,7 @@ static char *py_str_value(const json_t *v) {
 }
 
 /* Python truthiness of a JSON value. */
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static void ascii_lower(char *s) {
     for (; s && *s; s++) if (*s >= 'A' && *s <= 'Z') *s = (char)(*s - 'A' + 'a');

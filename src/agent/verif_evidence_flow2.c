@@ -25,6 +25,7 @@
  */
 
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -67,16 +68,7 @@ static bool ve2_strs_has(const json_t *a, const char *s) {
 static json_t *ve2_strs_json(const json_t *a) { return ve2_copy(a); }
 
 /* Python truthiness for the JSON domain. */
-static bool ve2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool ve2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* ── universal seam + context ─────────────────────────────────────────── */
 typedef struct ve2_ctx {

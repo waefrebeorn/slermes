@@ -56,6 +56,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -75,16 +76,7 @@ static bool hrf_is_raise(const json_t *v) {
     return v && v->type == JSON_OBJECT && json_obj_get(v, "__raise__") != NULL;
 }
 static bool hrf_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
-static bool hrf_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool hrf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *hrf_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
@@ -92,19 +84,8 @@ static bool hrf_str_eq(const json_t *v, const char *s) {
     const char *t = hrf_str(v);
     return t && s && strcmp(t, s) == 0;
 }
-static char *hrf_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
-static json_t *hrf_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static char *hrf_strdup(const char *s) { return slermes_strdup_or_empty(s); }
+static json_t *hrf_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 /* str(KeyError(k)) == repr(k); the keys here are strings. */
 static json_t *hrf_keyerror(const char *key) {
     size_t n = strlen(key ? key : "");

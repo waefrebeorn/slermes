@@ -77,6 +77,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -111,16 +112,7 @@ static const char *ta2_raise_kind(const json_t *v) {
 }
 
 /* Python truthiness: None/False/0/""/empty containers are falsy. */
-static bool ta2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool ta2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Object-carrier presence (SimpleNamespace doubles are always truthy). */
 static bool ta2_present(const json_t *v) {
@@ -135,12 +127,7 @@ static const char *ta2_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
 
-static json_t *ta2_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *ta2_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 static const char *ta2_type_name(const json_t *v) {
     if (!v || v->type == JSON_NULL) return "NoneType";
@@ -216,13 +203,7 @@ static const json_t *ta2dictget(const json_t *obj, const char *key, json_t **err
 }
 
 /* ── string helpers ── */
-static char *ta2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ta2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static unsigned long ta2_next_cp(const char **p) {
     const unsigned char *s = (const unsigned char *)*p;

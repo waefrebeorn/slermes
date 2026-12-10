@@ -13,6 +13,7 @@
  * overridable — a constant is not a call, so seaming one would trace a token the reference never records.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -51,17 +52,7 @@ static char *sdu_strdup(const char *s) {
 static const char *sdu_sval(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
 }
-static bool sdu_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool sdu_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool sdu_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
 }

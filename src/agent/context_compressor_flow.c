@@ -11,6 +11,7 @@
  * seam/ownership contract. Every definition carries a PoP provenance tag.
  */
 #include "context_compressor_flow.h"
+#include "slermes_py_helpers.h"
 #include "context_compressor_constants.h"
 
 #include <stdlib.h>
@@ -103,9 +104,7 @@ json_t *cc_flow_call(cc_flow_io_t *io, const char *name, json_t *args) {
 }
 
 /* PoP: cc_flow_raised @ agent/context_compressor.py:<exception sentinel> */
-bool cc_flow_raised(const json_t *result) {
-    return result && result->type == JSON_OBJECT && json_obj_get(result, "__raise__") != NULL;
-}
+bool cc_flow_raised(const json_t *result) { return slermes_raised_present(result); }
 
 /* Call a seam, record its name in the trace, free args, return owned result. */
 static json_t *seam(cc_flow_io_t *io, const char *name, json_t *args) {

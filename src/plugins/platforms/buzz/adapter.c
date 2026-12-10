@@ -40,6 +40,7 @@
  * the caller; nothing here opens a socket, a file or a subprocess.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -144,18 +145,7 @@ static int w_all_digits(const char *s, size_t n) {
 }
 
 /* Python truthiness of a JSON value. */
-static int w_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int w_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str(value or "") for the shapes these helpers receive. */
 static char *w_pystr(const json_t *v) {

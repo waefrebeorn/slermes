@@ -9,6 +9,7 @@
  * PoP: w20_updatecmds_2cdfe8_signal_stale_survivors @ hermes_cli/update_cmd_stale_survivors.py:signal_stale_fleet_survivors
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_updatecmds_2cdfe8.h"
 
 #include <math.h>
@@ -61,18 +62,7 @@ static int uc2c_is_int(const json_t *v, long long *out) {
     return 1;
 }
 
-static int uc2c_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int uc2c_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str(value) for the scalar shapes a fleet row can carry. */
 static void uc2c_number_text(char *dst, size_t cap, double d) {

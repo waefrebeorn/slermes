@@ -15,6 +15,7 @@
  * PoP: w20_store_ef85f3_record_receipt @ plugins/teams_pipeline/store.py:TeamsPipelineStore.record_notification_receipt
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_store_ef85f3.h"
 
 #include <math.h>
@@ -27,16 +28,7 @@ static const char *const STORE_BUCKETS[W20_STORE_EF85F3_BUCKET_COUNT] = {
     "subscriptions", "notification_receipts", "event_timestamps", "jobs", "sink_records"
 };
 
-static char *st85_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *st85_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 const char *w20_store_ef85f3_bucket_name(int i) {
     if (i < 0 || i >= W20_STORE_EF85F3_BUCKET_COUNT) return NULL;

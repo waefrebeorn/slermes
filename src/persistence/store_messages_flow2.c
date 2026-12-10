@@ -47,6 +47,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -187,12 +188,7 @@ static bool sm2_eq(const json_t *a, const json_t *b) {
 }
 
 /* -- exceptions -- */
-static json_t *sm2_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *sm2_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 static json_t *sm2_err_fmt(const char *type, const char *fmt, ...) {
     char buf[512];
     va_list ap;

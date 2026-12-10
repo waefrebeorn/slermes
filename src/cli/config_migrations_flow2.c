@@ -54,6 +54,7 @@
  * (flagged via *fresh, caller frees) otherwise — mirroring live aliasing.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -327,17 +328,7 @@ static const char *cmg2_raise_type(const json_t *r) {
     return spec ? json_get_str(spec, "type", "") : "";
 }
 /* ── Python-faithful value helpers ───────────────────────────────────────── */
-static bool cmg2_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool cmg2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool cmg2_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static bool cmg2_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 static bool cmg2_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }

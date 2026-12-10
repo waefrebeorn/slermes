@@ -10,6 +10,7 @@
  * driver; agent/subprocess orchestration in the live module is out of scope.
  */
 #include "noc_w15_clisingle_3677f3.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <limits.h>
@@ -18,18 +19,7 @@
 #include <string.h>
 
 /* Python truthiness for a JSON value. */
-static int json_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL:   return 0;
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default:          return 0;
-    }
-}
+static int json_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python `a != b` for the value shapes our callers can see. */
 static int py_equal(const json_t *a, const json_t *b) {

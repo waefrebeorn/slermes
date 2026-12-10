@@ -8,6 +8,7 @@
  */
 
 #include "hermes_logger.h"
+#include "slermes_py_helpers.h"
 #include "libjson/json.h"
 #include "port_models_net.h"
 #include <stdio.h>
@@ -125,13 +126,7 @@ static double now_mono(void) {
     return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* ═══════════════════════════════════════════════════════════════════
  * hermes_cli/models.py

@@ -7,6 +7,7 @@
 /* PoP: cron jobs (port of cron/jobs) */
 
 #include "hermes_core_types.h"
+#include "slermes_py_helpers.h"
 
 /* defined near the bottom of this file; declared here because the first use is far above it */
 static int jstr_eq(const json_t *node, const char *s);
@@ -245,13 +246,7 @@ char *cronjobs_validate_job_mode_invariants(const char *monitor_script,
 
 static char *cfg_str_id_text(const json_t *v);
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
  char *set_err(char **err, const char *msg) {
     if (err) *err = xstrdup(msg);

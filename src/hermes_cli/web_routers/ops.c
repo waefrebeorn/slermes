@@ -26,6 +26,7 @@
  * exception, so a fixture flags the outcome the route would have produced.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,18 +66,7 @@ static void ops_upper(char *s) {
 }
 
 /* Python truthiness of a JSON value. */
-static int ops_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int ops_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* ``d.get(key, default)`` -- the default is used only when the key is absent. */
 static json_t *ops_field_or(const json_t *obj, const char *key, const char *def) {

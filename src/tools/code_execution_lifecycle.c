@@ -23,6 +23,7 @@
  * and stays upstream; its two predicates are arguments here.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_codeexecut_b10023.h"
 
 #include <ctype.h>
@@ -33,16 +34,7 @@
 #define CEV_MAX_TOK 512
 #define CEV_MAX_BOUND 256
 
-static char *cev_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *cev_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *cev_dupn(const char *s, size_t n) {
     char *out = (char *)malloc(n + 1);

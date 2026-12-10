@@ -28,6 +28,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdbool.h>
@@ -144,12 +145,7 @@ static char *mb_take(ma6_buf_t *b) {
     b->b[b->n] = '\0';
     char *r = b->b; b->b = NULL; b->n = b->cap = 0; return r;
 }
-static char *ma6_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s); char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ma6_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char ma6_tolower(char c) { return (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c; }
 static char *ma6_strip(const char *s) {
     if (!s) return ma6_strdup("");

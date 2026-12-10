@@ -14,6 +14,7 @@
  */
 
 #include "cron_notepad.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_logger.h"
 #include "hermes_json.h"
@@ -40,13 +41,7 @@ static const char *home_fallback_dir(const char *dotdir) {
 }
 
 /* mirror of port_cron_jobs.c xstrdup (not shared across TUs; local copy). */
-static char *np_xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *np_xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* ── Constants (mirror cron/notepad.py) ────────────────────────────── */
 #define NOTEPAD_MAX_VALUE_BYTES   (16 * 1024)

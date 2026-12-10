@@ -98,6 +98,7 @@
  * fully static and never co-linked).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -165,17 +166,7 @@ static json_t *md2_raise_desc(const char *type, const char *message) {
 
 /* ── Python truthiness / type tests ────────────────────────────────────── */
 
-static bool md2_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool md2_truth(const json_t *v) { return slermes_json_truthy(v); }
 static bool md2_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 static bool md2_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool md2_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }

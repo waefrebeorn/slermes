@@ -162,6 +162,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -195,21 +196,13 @@ static char *cpy_fmt(const char *fmt, ...) {
     return buf;
 }
 
-static json_t *cpy_mk_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *cpy_mk_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 
 static bool cpy_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
 }
 
-static const char *cpy_raise_kind(const json_t *r) {
-    const json_t *k = r ? json_obj_get(r, "__raise__") : NULL;
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
+static const char *cpy_raise_kind(const json_t *r) { return slermes_raise_kind(r); }
 
 static const char *cpy_raise_msg(const json_t *r) {
     const json_t *m = r ? json_obj_get(r, "msg") : NULL;
@@ -348,17 +341,7 @@ static char *cpy_exc_str(const char *kind, const char *msg) {
 
 /* -- JSON / Python value helpers -- */
 
-static bool cpy_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool cpy_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *cpy_type_name(const json_t *v) {
     if (!v) return "NoneType";

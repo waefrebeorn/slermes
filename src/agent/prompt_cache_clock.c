@@ -35,6 +35,7 @@
  * #includes "agent/prompt_cache_clock_flow.c".
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,18 +59,7 @@ static bool pccf_str_eq(const char *a, const char *b) {
 
 static bool pccf_is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
 
-static bool pccf_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool pccf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *pccf_jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";

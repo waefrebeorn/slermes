@@ -29,6 +29,7 @@
  * arguments become argv.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w33_servers_a4580e.h"
@@ -221,18 +222,7 @@ static char *w33_lower_dup(const char *s) {
 }
 
 /* Python truthiness over the JSON shapes a config value can hold. */
-static int w33_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int w33_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str() over the scalars a description/language_id can hold.
  * Container values would need repr(); no fixture carries one. */

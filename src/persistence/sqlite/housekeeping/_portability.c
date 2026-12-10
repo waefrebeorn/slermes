@@ -38,6 +38,7 @@
  * check in front of every write rejects anything wider.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w33_portabilit_b54bb9.h"
 
 #include <math.h>
@@ -1265,12 +1266,7 @@ static json_t *pb_core_foreign_match(const json_t *rows, const json_t *origin, p
 typedef struct { char *key; char *val; } pb_kv;
 typedef struct { pb_kv *items; size_t n, cap; } pb_map;
 
-static char *pb_strdup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *pb_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void pb_map_set(pb_map *m, const char *k, const char *v) {
     size_t i;

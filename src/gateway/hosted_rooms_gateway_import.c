@@ -14,6 +14,7 @@
  * not).
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w26_hostedroom_f8aecd.h"
@@ -29,18 +30,7 @@ static const char *const HOSTEDROOM_INFO_TEMPLATE =
     "hosted rooms: imported %d standalone Group Chat(s) from %s";
 
 /* Python truthiness of a JSON value. */
-static int hr_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int hr_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w26_hostedroom_f8aecd_source_for(const char *target_name, int sibling_exists) {
     if (!target_name || strcmp(target_name, "state.db") != 0) return json_null();

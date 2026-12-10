@@ -26,6 +26,7 @@
  * Code-only port (winlibs gcc -fsyntax-only); no build/, registry.json or libjson edits.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -159,17 +160,7 @@ static char *sd2_strdup(const char *s) {
     if (o) memcpy(o, p, n + 1);
     return o;
 }
-static bool sd2_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool sd2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *sd2_get_str(const json_t *o, const char *k, const char *d) {
     return json_get_str(o, k, d);
 }

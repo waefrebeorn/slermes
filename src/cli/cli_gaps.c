@@ -19,6 +19,7 @@
  */
 
 #include "hermes_core_types.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <math.h>
 #include <stdio.h>
@@ -1461,17 +1462,7 @@ static json_t *cg2_seam(cg2_io_t *io, const char *name, json_t *args) {
 }
 
 /* Python truthiness: None/False/0/""/empty containers are falsy. */
-static int cg2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-        default: return 0;
-    }
-}
+static int cg2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int cg2_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 
@@ -1835,12 +1826,7 @@ static char *cg2_repr_key(const char *s) {
     return r;
 }
 
-static json_t *cg2_raise_spec(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *cg2_raise_spec(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 /* ── SHA-256 (self-contained; no new link dependency for cli_gaps.o) ── */
 

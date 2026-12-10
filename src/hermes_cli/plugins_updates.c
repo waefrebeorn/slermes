@@ -6,6 +6,7 @@
  * PoP: w13_pluginsupd_a7336f_check_result_json @ hermes_cli/plugins_updates.py:CheckResult.to_json
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,14 +22,7 @@ static char *dups_sub(const char *s, size_t n) {
     p[n] = '\0';
     return p;
 }
-static char *dups(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *dups(const char *s) { return slermes_strdup_or_empty(s); }
 static bool truthy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return false;
     if (v->type == JSON_BOOL) return v->bool_val;

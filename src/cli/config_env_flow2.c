@@ -131,6 +131,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -232,12 +233,7 @@ typedef struct ce3_seams {
     json_t *(*call)(void *ctx, const char *name, const json_t *args);
 } ce3_seams_t;
 
-static json_t *ce3_raise(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *ce3_raise(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 /* HTTPException raise spec: msg == detail, plus status_code (live projection). */
 static json_t *ce3_http_exc(int status, const char *detail) {
     json_t *o = ce3_raise("HTTPException", detail);

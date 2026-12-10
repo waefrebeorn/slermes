@@ -30,6 +30,7 @@
  * live quarry modules (drift => FATAL, never a silent mismatch).
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -79,12 +80,7 @@ static json_t *ws1_state = NULL;
 void ws1_state_install(json_t *st) { ws1_state = st; }
 
 static json_t *ws1_raise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 
 static int ws1_is_raise(const json_t *v)
 {

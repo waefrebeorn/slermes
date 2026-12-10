@@ -49,6 +49,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -88,12 +89,7 @@ typedef struct prn2_seams {
     json_t *(*call)(void *ctx, const char *name, const json_t *args);
 } prn2_seams_t;
 
-static json_t *prn2_raise(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *prn2_raise(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static bool prn2_is_raise(const json_t *r) {
     return prn2_is_obj(r) && json_obj_get(r, "__raise__") != NULL;
 }

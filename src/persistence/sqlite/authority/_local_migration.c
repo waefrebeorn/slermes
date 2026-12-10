@@ -13,6 +13,7 @@
  * port runs the real guard ladder and shapes the two statements verbatim.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_localmigra_5dcdb5.h"
 
 #include <math.h>
@@ -241,18 +242,7 @@ static json_t *lm5cdb_key_error(const char *key) {
     return lm5cdb_raised("KeyError", msg);
 }
 
-static int lm5cdb_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int lm5cdb_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* A scene string field, "" when absent or not a string. */
 static const char *lm5cdb_scene_str(const json_t *scene, const char *key) {

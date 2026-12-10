@@ -64,6 +64,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_matrix_catch_up.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <limits.h>
@@ -167,13 +168,7 @@ static const json_t *hmcu_get(const json_t *obj, const char *key) {
     return (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;
 }
 
-static char *hmcu_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *hmcu_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str(x) for the handful of JSON shapes the reference stringifies. */
 static char *hmcu_py_str(const json_t *v, const char *absent) {

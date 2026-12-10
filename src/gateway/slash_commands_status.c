@@ -9,17 +9,13 @@
  * PoP: w17_slashcomma_7fa9bc_routes_for_default @ gateway/slash_commands_status.py:_routes_for_default
  */
 #include "noc_w17_slashcomma_7fa9bc.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip() default set (ASCII subset used by fixtures). */
 static int is_py_ws(unsigned char c) {

@@ -6,20 +6,14 @@
  * PoP: w11_turnrespon_df1eeb_derive_finish_reason @ agent/turn_response_check.py:_derive_finish_reason
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w11_turnrespon_df1eeb.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dup_cstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *dup_cstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str(value).strip().lower() for the JSON scalar shapes a reason can take. */
 static char *reason_str(const json_t *v) {

@@ -11,23 +11,14 @@
  * normalization are ported verbatim.
  */
 #include "noc_w11_slashworke_1620bb.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
 
-static char *sw_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
-static char *sw_dupn(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *sw_dup(const char *s) { return slermes_strdup(s); }
+static char *sw_dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 
 char *w11_slashworke_1620bb_slash_base(const char *command) {
     const char *p = command ? command : "";

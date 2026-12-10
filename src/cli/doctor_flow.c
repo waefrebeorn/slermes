@@ -48,6 +48,7 @@
  * function returns a NEW reference (or a raise sentinel).
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -171,17 +172,7 @@ static json_t *doc_seam(doc_flow_io_t *io, const char *name, json_t *args) {
 }
 
 /* ── Python-faithful helpers ───────────────────────────────────────────── */
-static bool doc_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool doc_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static bool doc_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static bool doc_is_str(const json_t *v) { return v && v->type == JSON_STRING; }

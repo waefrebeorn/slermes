@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -55,11 +56,7 @@ static int mm_jtruth(const json_t *v) {
     }
 }
 
-static const char *mm_raise_kind(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return NULL;
-    json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : NULL;
-}
+static const char *mm_raise_kind(const json_t *r) { return slermes_raise_kind_null(r); }
 
 static int mm_is_base_exc(const char *kind) {
     return kind && (strcmp(kind, "SystemExit") == 0 ||

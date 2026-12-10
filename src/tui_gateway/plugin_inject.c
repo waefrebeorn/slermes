@@ -6,21 +6,12 @@
  * Faithful routing decision; session store and background helpers are seams.
  */
 #include "noc_w13_plugininje_70086e.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <string.h>
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static int is_ws(char c) { return c==' '||c=='\t'||c=='\n'||c=='\r'||c=='\f'||c=='\v'; }
 static int blank_str(const char *s) {
     if (!s) return 1;

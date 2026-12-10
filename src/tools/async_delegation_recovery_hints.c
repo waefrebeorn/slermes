@@ -13,6 +13,7 @@
  * strip / truncate arithmetic and the one-line git snapshot format.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w25_asyncdeleg_9f3438.h"
@@ -217,18 +218,7 @@ static char *ad_strip(const char *s) {
     return out;
 }
 
-static int ad_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int ad_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w25_asyncdeleg_9f3438_git_hint(const json_t *head, const json_t *branch,
                                        const json_t *status, const json_t *cwd,

@@ -8,6 +8,7 @@
  * PoP: w9_approvalcon_d5abfd_prompt_authority @ tools/approval_context.py:prompt_authority
  */
 #include "noc_w9_approvalcon_d5abfd.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <errno.h>
@@ -16,13 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str(value).lower().strip() for JSON scalars. */
 static char *lower_strip(const char *s) {

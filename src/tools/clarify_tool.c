@@ -1,3 +1,4 @@
+#include "slermes_py_helpers.h"
 /*
  * clarify_tool.c — Interactive clarifying-question schema, validation, and
  * batch dispatch for the clarify tool.
@@ -26,13 +27,7 @@
 /* small helpers                                                       */
 /* ------------------------------------------------------------------ */
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 static void str_strip_inplace(char *s) {
     if (!s) return;

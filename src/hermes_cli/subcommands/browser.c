@@ -12,6 +12,7 @@
  * its return code, and argparse's own help text is reported as "<HELP>".
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_browser_30d956.h"
 
 #include <stdio.h>
@@ -41,18 +42,7 @@ json_t *w21_browser_30d956_parser_shape(void) {
 
 /* --- dispatch -------------------------------------------------------------- */
 
-static int brs_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int brs_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* `getattr(ns, name, None)`: NULL for an absent or explicitly null attribute. */
 static const json_t *brs_attr(const json_t *req, const char *name) {

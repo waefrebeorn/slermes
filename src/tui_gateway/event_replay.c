@@ -14,6 +14,7 @@
  * ASCII corpus used by the differential fixtures.
  */
 #include "noc_w11_eventrepla_0d019f.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -48,13 +49,7 @@ static long long g_cap_sessions = 64;
 static long long g_cap_bytes_session = 4L * 1024L * 1024L;
 static long long g_cap_bytes_process = 64L * 1024L * 1024L;
 
-static char *er_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *er_dup(const char *s) { return slermes_strdup(s); }
 
 void w11_eventrepla_0d019f_reset(void) {
     for (size_t i = 0; i < g_nev; i++) {

@@ -59,6 +59,7 @@
  * never freed. A NULL json_t* input models Python None.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -89,12 +90,7 @@ static const char *ktf_raise_msg(const json_t *v) {
     return json_get_str(v, "message", "");
 }
 
-static json_t *ktf_raise(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set(e, "__raise__", json_string(type));
-    json_set(e, "message", json_string(message ? message : ""));
-    return e;
-}
+static json_t *ktf_raise(const char *type, const char *message) { return slermes_raise_spec_s(type, message); }
 
 /* BaseException-only kinds pass through every `except Exception` site. */
 static bool ktf_is_base_exc(const char *kind) {
@@ -125,17 +121,7 @@ static bool ktf_is_none(const json_t *v) {
     return !v || v->type == JSON_NULL;
 }
 
-static bool ktf_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool ktf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static char *ktf_xstrdup(const char *s) {
     size_t n = strlen(s ? s : "");

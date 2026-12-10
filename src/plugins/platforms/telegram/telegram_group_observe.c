@@ -17,6 +17,7 @@
  * that tells a later turn how to open a cached file on demand.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w24_telegramgr_e8bd89.h"
@@ -34,18 +35,7 @@ static const json_t *tgo_arg(const json_t *req, const char *key) {
 }
 
 /* Python truthiness of a JSON value. */
-static int tgo_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int tgo_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str(value) the way an f-string renders it; None renders as "None". */
 static char *tgo_text(const json_t *v) {

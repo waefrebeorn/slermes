@@ -14,6 +14,7 @@
  * ASCII while the emitted prompt is identical to Python's.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_prompts_c0fcfd.h"
 
 #include <ctype.h>
@@ -24,16 +25,7 @@
 
 #define PR20_EM "\xe2\x80\x94" /* U+2014 EM DASH, immediately followed by a space */
 
-static char *pr20_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *pr20_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* --- STATE_ACTIONS -------------------------------------------------------- */
 

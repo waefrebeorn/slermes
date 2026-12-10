@@ -37,6 +37,7 @@
  * noc_w31_compressio_220b6d_p1.h / _p2.h declare its two halves.
  */
 #include <stddef.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -47,18 +48,7 @@
 /* ------------------------------------------------------------------ values */
 
 /* Python truthiness of a JSON value. */
-static int zc_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int zc_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *zc_str(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
@@ -164,14 +154,7 @@ static int zc_eq(const json_t *a, const json_t *b) {
     return 0;
 }
 
-static char *zc_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *zc_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int zc_seen(char **seen, size_t n, const char *id) {
     size_t i;

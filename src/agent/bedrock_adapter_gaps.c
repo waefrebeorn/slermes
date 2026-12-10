@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -44,17 +45,7 @@ static json_t *ba_raise(const char *type, const char *msg) {
     return e;
 }
 
-static int ba_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-        default: return 0;
-    }
-}
+static int ba_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *ba_typename(const json_t *v) {
     if (!v || v->type == JSON_NULL) return "NoneType";

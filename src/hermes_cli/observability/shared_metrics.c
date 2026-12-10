@@ -63,6 +63,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -202,12 +203,7 @@ static bool shm_is_oserror(const char *kind)
     return false;
 }
 static json_t *shm_mkraise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 static char *shm_xfmt(const char *fmt, ...)
 {
     va_list ap;

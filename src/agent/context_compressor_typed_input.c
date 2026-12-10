@@ -11,6 +11,7 @@
  * network, the clock or the store.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_contextcom_971c8d.h"
 
 #include <stdio.h>
@@ -93,18 +94,7 @@ static void ccti_group(long long v, char *buf, size_t n) {
     buf[k] = '\0';
 }
 
-static int ccti_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int ccti_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *ccti_str_at(const json_t *arr, size_t i) {
     json_t *v = json_get(arr, i);

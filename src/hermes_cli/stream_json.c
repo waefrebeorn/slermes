@@ -5,6 +5,7 @@
  * PoP: w8_streamjson_4c9aec_result_payload @ hermes_cli/stream_json.py:StreamJsonEmitter.emit_result
  */
 #include "noc_w8_streamjson_4c9aec.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,13 +21,7 @@ static int truthy(const json_t *v) {
         default:          return v->c.count ? 1 : 0;
     }
 }
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *py_str(const json_t *v) {
     if (!v) return dupstr("");
     switch (v->type) {

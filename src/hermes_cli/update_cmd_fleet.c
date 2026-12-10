@@ -7,6 +7,7 @@
  * PoP: w15_updatecmd_1b7d31_restart_phase_failure_is_incomplete @ hermes_cli/update_cmd_fleet.py:_restart_phase_failure_is_incomplete
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,27 +15,13 @@
 
 #include "noc_w15_updatecmd_1b7d31.h"
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int is_none(const json_t *v) {
     return !v || v->type == JSON_NULL;
 }
 
-static int truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w15_updatecmd_1b7d31_is_serve_or_dashboard_unit(const char *unit) {
     const char *u = unit ? unit : "";

@@ -7,19 +7,14 @@
  * PoP: w15_voicemode_7ad9c5_voice_stop_hint @ tools/voice_mode_transcript.py:voice_stop_hint
  */
 #include "noc_w15_voicemode_7ad9c5.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Python str.strip() for ASCII input. */
 static char *py_strip(const char *s) {

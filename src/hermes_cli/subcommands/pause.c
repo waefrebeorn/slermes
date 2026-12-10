@@ -14,6 +14,7 @@
  * become inputs here, so no file is written and no process state is read.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w24_pause_6e1faf.h"
@@ -54,18 +55,7 @@ static void tb_add(tbuf *b, const char *s) {
 }
 
 /* Python truthiness of a JSON value. */
-static int py_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str() of the shapes an estop reason can hold. */
 static char *py_str(const json_t *v) {

@@ -9,6 +9,7 @@
 #define _GNU_SOURCE
 #endif
 #include "port_gateway_status_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -317,12 +318,7 @@ const char *gsf_raise_class(const json_t *r) {
 }
 bool gsf_is_raise(const json_t *r) { return gsf_raise_class(r) != NULL; }
 
-static json_t *raise_obj(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *raise_obj(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static json_t *raise_typeerror(const char *msg) { return raise_obj("TypeError", msg); }
 static json_t *raise_attributeerror(const char *msg) { return raise_obj("AttributeError", msg); }
 static json_t *raise_attr(const json_t *v, const char *attr) {

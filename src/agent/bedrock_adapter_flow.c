@@ -29,6 +29,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -58,17 +59,7 @@ typedef struct {
 } brd_flow_seams_t;
 
 /* ── small helpers ── */
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static const json_t *jobj(const json_t *o, const char *k) {
     return json_obj_get(o, k);
 }

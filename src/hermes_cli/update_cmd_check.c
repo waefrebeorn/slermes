@@ -6,6 +6,7 @@
  * PoP: w15_updatecmd_78c8c3_compare_ref_exists @ hermes_cli/update_cmd_check.py:compare_ref_exists
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -16,12 +17,7 @@
 
 #define CAP 8192
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void strip_copy(const char *s, char *buf, size_t cap) {
     size_t n = strlen(s ? s : "");

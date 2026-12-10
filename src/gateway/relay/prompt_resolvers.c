@@ -16,6 +16,7 @@
  * decision is here.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_promptreso_7bfabf.h"
 
 #include <math.h>
@@ -36,18 +37,7 @@ static char *pr7_dup(const char *s) {
     return out;
 }
 
-static int pr7_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int pr7_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* `type(x) is int` for a decoded JSON number. */
 static int pr7_is_py_int(const json_t *v) {

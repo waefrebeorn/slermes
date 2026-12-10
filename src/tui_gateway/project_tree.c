@@ -12,6 +12,7 @@
  * segments (fixtures use ASCII, where NFC is the identity).
  */
 #include "noc_w11_projecttre_cfc189.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -26,11 +27,7 @@ static char *pt_dup(const char *s) {
     if (p) memcpy(p, s, n);
     return p;
 }
-static char *pt_dupn(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *pt_dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static const char *pt_s(const char *s) { return s ? s : ""; }
 /* json_get_str() only works on objects; array elements are scalar nodes. */
 static const char *pt_jstr(const json_t *v) {

@@ -23,6 +23,7 @@
  * io->trace / io->state are owned by the harness. seam() frees its args.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -96,9 +97,7 @@ json_t *cp_flow_call(cp_flow_io_t *io, const char *name, json_t *args) {
 }
 
 /* PoP: cp_flow_raised @ agent/credential_pool.py:<exception sentinel> */
-bool cp_flow_raised(const json_t *result) {
-    return result && result->type == JSON_OBJECT && json_obj_get(result, "__raise__") != NULL;
-}
+bool cp_flow_raised(const json_t *result) { return slermes_raised_present(result); }
 
 static json_t *seam(cp_flow_io_t *io, const char *name, json_t *args) {
     cp_flow_trace(io, name);
@@ -108,17 +107,7 @@ static json_t *seam(cp_flow_io_t *io, const char *name, json_t *args) {
 }
 
 /* ── Python-faithful helpers ───────────────────────────────────────────── */
-static bool cp_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool cp_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int cp_is_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

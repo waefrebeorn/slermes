@@ -6,19 +6,10 @@
  * PoP: w11_welcometri_be5319_inference_available @ hermes_cli/welcome_trial.py:inference_available
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w11_welcometri_be5319.h"
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Cheapest-first claim ladder. cfg_present/cfg_val mirror the caller's
  * ``configured`` Optional[bool]; when absent the blocker walks provider_configured. */

@@ -17,6 +17,7 @@
  * Launch policy, verdict text and the attach decision path are the ported code.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_gatewayrun_a66bb8.h"
 
 #include <math.h>
@@ -92,18 +93,7 @@ static double gwa_num_or(const json_t *obj, const char *key, double def) {
 }
 
 /* Python truthiness of a decoded value; absent reads as None. */
-static int gwa_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int gwa_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str(x) for the scalar shapes a receipt detail can carry. */
 static void gwa_scalar_text(const json_t *v, char *buf, size_t cap) {

@@ -10,6 +10,7 @@
 #define _GNU_SOURCE
 #endif
 #include "port_gateway_migrate_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,18 +25,7 @@
 
 /* ── JSON / Python-value helpers ── */
 
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static bool jpresent(const json_t *v) { return v && v->type != JSON_NULL; }
 static bool is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }
@@ -194,12 +184,7 @@ static json_t *scall(const gmf_seams_t *s, const char *name, json_t *args) {
     return r;
 }
 
-static json_t *raise_obj(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *raise_obj(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static json_t *raise_attr(const json_t *v, const char *attr) {
     char *m = xsf("'%s' object has no attribute '%s'", py_type_name(v), attr);
     json_t *r = raise_obj("AttributeError", m);

@@ -97,6 +97,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -168,18 +169,7 @@ static const char *as2_str(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
 }
 static const char *as2_sval(const json_t *v) { const char *s = as2_str(v); return s ? s : ""; }
-static bool as2_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool as2_truth(const json_t *v) { return slermes_json_truthy(v); }
 /* present and not JSON null (models `x is not None` on a getattr/get result). */
 static bool as2_nonnull(const json_t *v) { return v && v->type != JSON_NULL; }
 static const char *as2_type_name(const json_t *v) {
@@ -204,12 +194,7 @@ static bool as2_is_raise(const json_t *r) {
 }
 static const char *as2_kind(const json_t *r) { return json_get_str(r, "__raise__", ""); }
 static const char *as2_msg(const json_t *r) { return json_get_str(r, "message", ""); }
-static json_t *as2_raise_spec(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "message", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *as2_raise_spec(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 /* FULL builtin hierarchy (child -> parent). Custom _ProviderAuthResolutionError
  * and asyncio.CancelledError included. */
 static const struct { const char *c, *p; } AS2_EXC_PARENT[] = {

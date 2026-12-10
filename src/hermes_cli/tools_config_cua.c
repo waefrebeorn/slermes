@@ -8,6 +8,7 @@
  */
 #define _GNU_SOURCE
 #include "tools_config_cua.h"
+#include "slermes_py_helpers.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -56,13 +57,7 @@ void tcc_free_list(char **list, size_t n) {
     free(list);
 }
 
-static char *tcc_strdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *tcc_strdup(const char *s) { return slermes_strdup(s); }
 
 static char *tcc_join(const char *a, const char *b) {
     /* os.path.join with a POSIX separator; b never starts with '/' here. */

@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -75,11 +76,7 @@ static asg_io_t *g_asg_io;
 static json_t *g_asg_ctx;            /* borrowed call-context object */
 static json_t *g_asg_pending_raise;  /* owned parked raise spec */
 
-static const char *asg_raise_kind(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return NULL;
-    json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : NULL;
-}
+static const char *asg_raise_kind(const json_t *r) { return slermes_raise_kind_null(r); }
 
 static int asg_is_base_exc(const char *kind) {
     return kind && (strcmp(kind, "SystemExit") == 0 ||
@@ -123,12 +120,7 @@ static int asg_is_store_failure(const char *kind) {
                     strcmp(kind, "StoreReplaced") == 0);
 }
 
-static json_t *asg_raise_spec(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *asg_raise_spec(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 static void asg_park(json_t *spec) {
     json_free(g_asg_pending_raise);
@@ -151,17 +143,7 @@ static json_t *asg_seam(const char *name, json_t *args) {
 }
 
 /* Python truthiness over a JSON value. */
-static int asg_truth(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL: return 0;
-        case JSON_BOOL: return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int asg_truth(const json_t *v) { return slermes_json_truthy(v); }
 
 static int asg_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 

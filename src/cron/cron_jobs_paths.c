@@ -5,6 +5,7 @@
  * construction plus the directory lock. No file-scope state.
  */
 #include "cron_jobs_paths.h"
+#include "slermes_py_helpers.h"
 #include "cron_jobs.h"
 #include "cron_jobs_time.h"
 #include "hermes_strutil.h"
@@ -49,13 +50,7 @@ static const char *home_fallback_dir(const char *dotdir) {
 
 
 
-/* ── small utilities ──────────────────────────────────────────────── */ char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+/* ── small utilities ──────────────────────────────────────────────── */ char *xstrdup(const char *s) { return slermes_strdup(s); }
  char *set_err(char **err, const char *msg) {
     if (err) *err = xstrdup(msg);
     return NULL;

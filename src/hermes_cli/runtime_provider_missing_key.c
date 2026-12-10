@@ -20,6 +20,7 @@
  * seams.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_runtimepro_eb8ed1.h"
 
 #include <ctype.h>
@@ -30,16 +31,7 @@
 static const char *const RPK8E_NO_KEY_PLACEHOLDER = "no-key-required";
 static const char *const RPK8E_CUSTOM_POOL_PREFIX = "custom:";
 
-static char *rpk8e_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *rpk8e_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip()/str.lower() for the ASCII shapes config carries. */
 static char *rpk8e_strip(const char *s) {

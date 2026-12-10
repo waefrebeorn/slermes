@@ -26,6 +26,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdbool.h>
@@ -64,27 +65,13 @@ static bool da14_is_raise(const json_t *v) {
 static const char *da14_raise_kind(const json_t *v) {
     return da14_is_raise(v) ? json_get_str(v, "__raise__", "") : NULL;
 }
-static bool da14_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool da14_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool da14_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static const char *da14_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
 static json_t *da14_copyv(const json_t *v) { return v ? json_copy((json_t *)v) : json_null(); }
-static json_t *da14_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *da14_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 static const json_t *da14_arg(const json_t *args, const char *key) {
     return args ? json_obj_get(args, key) : NULL;
 }
@@ -132,13 +119,7 @@ static bool da14_json_eq(const json_t *a, const json_t *b) {
         default: return false;
     }
 }
-static char *da14_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *da14_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *da14_lower(const char *s) {
     char *o = da14_strdup(s);
     if (o) for (char *p = o; *p; p++) *p = (char)tolower((unsigned char)*p);

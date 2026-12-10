@@ -21,6 +21,7 @@
  * "important" answer.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w24_telegramou_2e8580.h"
@@ -35,18 +36,7 @@ static const unsigned int TG_INVISIBLE[W24_TELEGRAMOU_2E8580_INVISIBLE_COUNT] = 
     0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069,
 };
 
-static int tg_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int tg_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str.isspace() over the code points Python strips: ASCII whitespace, the
  * file/group/record separators, NEL, NBSP, OGHAM SPACE MARK, the EN QUAD..HAIR

@@ -14,6 +14,7 @@
  * module; this port decides the pair it is asked about and the override triple.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_methodsses_5b7963.h"
 
 #include <math.h>
@@ -46,16 +47,7 @@ static const char *const MS_TRUTHY_STRINGS[] = {"1", "true", "yes", "on", NULL};
 
 /* --- helpers ------------------------------------------------------------- */
 
-static char *ms_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ms_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() for the scalar shapes a create param carries. */
 static char *ms_str_of(const json_t *v) {
@@ -77,18 +69,7 @@ static char *ms_str_of(const json_t *v) {
     return ms_dup("");
 }
 
-static int ms_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int ms_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str.strip() over ASCII whitespace, in place; returns the start pointer. */
 static char *ms_strip_inplace(char *s) {

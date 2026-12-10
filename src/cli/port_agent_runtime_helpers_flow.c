@@ -3,6 +3,7 @@
  * representation contract. libjson-only; no real I/O inside the decision core.
  */
 #include "port_agent_runtime_helpers_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,9 +21,7 @@ json_t *arhf_call(arhf_io_t *io, const char *name, json_t *args) {
     return io->call(io, name, args);
 }
 
-bool arhf_raised(const json_t *result) {
-    return result && result->type == JSON_OBJECT && json_obj_get(result, "__raise__") != NULL;
-}
+bool arhf_raised(const json_t *result) { return slermes_raised_present(result); }
 
 /* ── Python truthiness / scalar str() ──────────────────────────────────── */
 static bool jtruth(const json_t *v) {

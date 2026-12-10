@@ -72,6 +72,7 @@
  * replaced key are copied first.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -111,9 +112,7 @@ static json_t *mof_call(mof_io_t *io, const char *name, json_t *args) {
     return json_null();
 }
 
-static bool mof_raised(const json_t *result) {
-    return result && result->type == JSON_OBJECT && json_obj_get(result, "__raise__") != NULL;
-}
+static bool mof_raised(const json_t *result) { return slermes_raised_present(result); }
 
 static json_t *seam(mof_io_t *io, const char *name, json_t *args) {
     mof_trace(io, name);
@@ -133,17 +132,7 @@ static const char *mof_get_str(const json_t *obj, const char *key, const char *d
     return def;
 }
 
-static bool mof_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool mof_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* `x is not None` — absent (NULL) and JSON_NULL both model None. */
 static bool mof_not_none(const json_t *v) {

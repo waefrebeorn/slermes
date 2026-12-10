@@ -14,6 +14,7 @@
  * module's f-string blocks carry.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_telegram_15532d.h"
 
 #include <math.h>
@@ -26,16 +27,7 @@ static int tg155_space(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
 }
 
-static char *tg155_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *tg155_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python `str(x)` for the scalars this module's arguments carry. */
 static char *tg155_str(const json_t *v) {
@@ -56,18 +48,7 @@ static char *tg155_str(const json_t *v) {
 }
 
 /* Truthiness of the decoded argument: what `profile_name or ""` tests. */
-static int tg155_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int tg155_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 char *w21_telegram_15532d_normalize_profile(const json_t *profile_name) {
     char *s;

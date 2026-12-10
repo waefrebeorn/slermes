@@ -13,6 +13,7 @@
  * `\sshadowcopy\b.*\sdelete\b` DOTALL/IGNORECASE segment pattern.
  */
 #include "noc_w7_approvalwmi_9d4dd1.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,11 +35,7 @@ static int ci_prefix(const char *s, const char *lit, size_t *len_out) {
     return 1;
 }
 
-static char *dup_range(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dup_range(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 
 /* Python `str.rstrip()` (whitespace). */
 static char *rstrip_ws(const char *s) {

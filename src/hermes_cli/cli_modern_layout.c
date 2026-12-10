@@ -8,18 +8,13 @@
  * PoP: w16_climodern_279cc8_constants @ hermes_cli/cli_modern_layout.py:_SPIN/_RST/_BOLD/_DIM/_RED/_SEPARATOR_WIDTH/_REASONING_PREVIEW_LINES
  */
 #include "noc_w16_climodern_279cc8.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 static bool py_truthy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return false;
     switch (v->type) {

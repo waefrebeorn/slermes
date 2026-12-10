@@ -6,6 +6,7 @@
  * PoP: w10_sessiontui_131199_admit_valid @ gateway/session_tui_side.py:_admit
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w10_sessiontui_131199.h"
 #include <ctype.h>
 #include <stdlib.h>
@@ -15,17 +16,7 @@ static int ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
 }
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w10_sessiontui_131199_abandoned(const struct json_t *holder) {
     if (!holder || holder->type != JSON_ARRAY || holder->c.count == 0) return json_bool(false);

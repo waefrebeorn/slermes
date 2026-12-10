@@ -26,6 +26,7 @@
  * wrapper frees them.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -66,9 +67,7 @@ json_t *sf_flow_call(sf_flow_io_t *io, const char *name, json_t *args) {
 }
 
 /* PoP: sf_flow_raised @ cron/scheduler.py:<exception sentinel> */
-bool sf_flow_raised(const json_t *result) {
-    return result && result->type == JSON_OBJECT && json_obj_get(result, "__raise__") != NULL;
-}
+bool sf_flow_raised(const json_t *result) { return slermes_raised_present(result); }
 
 /* Call a seam, record its name in the trace, free args, return owned result. */
 static json_t *seam(sf_flow_io_t *io, const char *name, json_t *args) {
@@ -79,17 +78,7 @@ static json_t *seam(sf_flow_io_t *io, const char *name, json_t *args) {
 }
 
 /* ── Python-faithful helpers ───────────────────────────────────────────── */
-static bool sf_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool sf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int sf_is_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

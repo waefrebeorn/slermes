@@ -7,6 +7,7 @@
  * PoP: w15_updatecmd_05d181_stash_apply_failed_only_on_existing_untracked @ hermes_cli/update_cmd_stash.py:_stash_apply_failed_only_on_existing_untracked
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -17,12 +18,7 @@
 
 #define CAP 8192
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void ascii_lower_inplace(char *s) {
     for (; *s; s++) *s = (char)tolower((unsigned char)*s);

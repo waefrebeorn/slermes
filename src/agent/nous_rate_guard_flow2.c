@@ -70,6 +70,7 @@
  * =========================================================================== */
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -162,12 +163,7 @@ static const char *nrg2_kind(const json_t *r)
 }
 
 static json_t *nrg2_mkraise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 
 static char *nrg2_xfmt(const char *fmt, ...)
 {

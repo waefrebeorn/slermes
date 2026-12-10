@@ -80,6 +80,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -90,18 +91,7 @@
 
 /* ── JSON / Python-value helpers ── */
 
-static bool gm2_jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool gm2_jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static bool gm2_jpresent(const json_t *v) { return v && v->type != JSON_NULL; }
 static bool gm2_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool gm2_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }
@@ -352,12 +342,7 @@ static json_t *gm2_scall(const gm2_seams_t *s, const char *name, json_t *args) {
     return r;
 }
 
-static json_t *gm2_raise_obj(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *gm2_raise_obj(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static json_t *gm2_raise_attr(const char *type_name, const char *attr) {
     char *m = gm2_xsf("'%s' object has no attribute '%s'", type_name, attr);
     json_t *r = gm2_raise_obj("AttributeError", m);

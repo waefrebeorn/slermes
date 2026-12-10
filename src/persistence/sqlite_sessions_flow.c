@@ -57,6 +57,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,16 +73,7 @@ typedef struct ss_io {
 
 /* ── Python value semantics ── */
 
-static bool ss_truth(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool ss_truth(const json_t *v) { return slermes_json_truthy(v); }
 
 static bool ss_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 

@@ -8,6 +8,7 @@
  * existing key in either metadata dict.
  */
 #include "noc_w18_schedulerd_934af8.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,13 +25,7 @@ static bool truthy(const json_t *v) {
     }
 }
 /* Never name a helper `dup` — `dupstr` only. */
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 /* Python str() for the scalar discriminator values we stamp. */
 static char *py_str(const json_t *v) {
     if (!v || v->type == JSON_NULL) return dupstr("None");

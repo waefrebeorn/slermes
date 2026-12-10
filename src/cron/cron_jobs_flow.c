@@ -40,6 +40,7 @@
  * json objects (updates/claim/jobs/recent) are borrowed and mutated in place.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -126,17 +127,7 @@ static bool cjf_oserror_kind(const char *k) {
 }
 
 /* ── Python-faithful value helpers ─────────────────────────────────────── */
-static bool cjf_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool cjf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static char *cjf_strdup(const char *s) {
     const char *p = s ? s : "";

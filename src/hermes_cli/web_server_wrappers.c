@@ -8,6 +8,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -30,13 +31,7 @@
 
 /* xstrdup — local (mirrors libjson/libhttp per-TU pattern; no shared header
  * owns it). malloc'd null-safe duplicate. */
-char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* ── _topology cache (port of _TOPOLOGY_CACHE / _TOPOLOGY_CACHE_LOCK / TTL) ── */
 /* A void* fn pointer stands in for Python's identity-based `fn is fn`

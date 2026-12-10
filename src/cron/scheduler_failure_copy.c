@@ -9,18 +9,14 @@
  * PoP: w14_schedulerf_f67f6c_provider_notice @ cron/scheduler_failure_copy.py:provider_failure_notice
  */
 #include "noc_w14_schedulerf_f67f6c.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 char *w14_schedulerf_f67f6c_output_dir(const char *job_id, const char *home) {
     size_t n = strlen(home ? home : "") + strlen("/cron/output/") +

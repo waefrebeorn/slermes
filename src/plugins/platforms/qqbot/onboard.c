@@ -22,6 +22,7 @@
  * key.  Each becomes a value handed in: the response bodies, the expiry counter.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w24_onboard_d18acb.h"
@@ -40,18 +41,7 @@ static const char *const ON_STATUS_NAME[W24_ONBOARD_D18ACB_STATUS_COUNT] = {
     "NONE", "PENDING", "COMPLETED", "EXPIRED",
 };
 
-static int on_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int on_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str(): None -> "None", the scalar shapes verbatim; NULL for a container. */
 static char *on_pystr(const json_t *v) {

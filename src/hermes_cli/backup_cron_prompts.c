@@ -7,6 +7,7 @@
  * PoP: w18_backupcron_66b2ef_restore_degraded_prompts @ hermes_cli/backup_cron_prompts.py:_restore_degraded_prompts
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <math.h>
 #include "noc_w18_backupcron_66b2ef.h"
@@ -15,13 +16,7 @@ static int is_ws(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
 }
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static char *py_strip(const char *s) {
     if (!s) return dupstr("");

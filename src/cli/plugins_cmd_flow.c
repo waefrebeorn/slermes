@@ -116,6 +116,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -137,10 +138,7 @@ static int plc_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
 }
 
-static const char *plc_raise_kind(const json_t *r) {
-    const json_t *k = r ? json_obj_get(r, "__raise__") : NULL;
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
+static const char *plc_raise_kind(const json_t *r) { return slermes_raise_kind(r); }
 
 static const char *plc_raise_msg(const json_t *r) {
     return json_get_str(r, "msg", "");
@@ -251,12 +249,7 @@ static int plc_is_keyboardinterrupt(const char *k) { return plc_kind_is_a(k, "Ke
 static int plc_is_plugin_operation_error(const char *k) { return plc_kind_is_a(k, "PluginOperationError"); }
 static int plc_is_plugin_scan_blocked(const char *k) { return plc_kind_is_a(k, "PluginScanBlocked"); }
 
-static json_t *plc_raise(const char *kind, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *plc_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 
 static json_t *plc_raise_fmt(const char *kind, const char *fmt, ...) {
     char buf[2048];
@@ -297,18 +290,7 @@ static json_t *plc_call(plc_io_t *io, const char *name, json_t *args) {
 }
 
 /* Python truthiness: None/False/0/""/empty containers are falsy. */
-static int plc_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL:   return 0;
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int plc_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int plc_present(const json_t *v) { return v && v->type != JSON_NULL; }
 

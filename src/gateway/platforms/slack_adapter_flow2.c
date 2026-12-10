@@ -60,6 +60,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -143,12 +144,7 @@ static const char *sa2_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
 
-static json_t *sa2_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set(e, "__raise__", json_string(type));
-    json_set(e, "message", json_string(message ? message : ""));
-    return e;
-}
+static json_t *sa2_err(const char *type, const char *message) { return slermes_raise_spec_s(type, message); }
 
 static json_t *sa2_make_exc(const json_t *spec) {
     const char *type = json_get_str(spec, "type", "RuntimeError");

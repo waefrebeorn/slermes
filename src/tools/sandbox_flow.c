@@ -91,6 +91,7 @@
 #define SANDBOX_FLOW_C
 
 #include "libjson/json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -111,12 +112,7 @@ static bool sb_is_raise(const json_t *v) {
     const json_t *k = json_obj_get(v, "__raise__");
     return k && k->type == JSON_STRING;
 }
-static json_t *sb_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *sb_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static json_t *sb_raise_fmt(const char *kind, const char *fmt, ...) {
     char buf[2048];
     va_list ap;
@@ -134,18 +130,7 @@ static bool sb_is_base_exc(const char *kind) {
 }
 
 /* ── Python truthiness / None ── */
-static bool sb_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool sb_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool sb_is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
 
 /* ── seam call (takes ownership of args; NULL result normalized to null) ── */

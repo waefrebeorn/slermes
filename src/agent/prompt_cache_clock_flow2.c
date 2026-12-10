@@ -22,6 +22,7 @@
  * libjson-only. Self-contained: harness #includes "agent/prompt_cache_clock_flow2.c".
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,17 +61,7 @@ static double pcc2_num(const json_t *v) {
     if (pcc2_is_bool(v)) return v->bool_val ? 1.0 : 0.0;
     return 0.0;
 }
-static bool pcc2_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool pcc2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 /* field fetch: missing key OR JSON null both read None. */
 static json_t *pcc2_get(const json_t *obj, const char *key) {
     if (!pcc2_is_obj(obj)) return NULL;

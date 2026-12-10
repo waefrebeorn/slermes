@@ -10,6 +10,7 @@
  * replay_for_agent) are resolved by the caller; the data URL map is injected.
  */
 #include "noc_w6_imagereplay_7778b4.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,11 +18,7 @@
 
 #define IR_DEFAULT_REPLAY_RECENT_IMAGES 3
 
-static char *ir_ndup(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *ir_ndup(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 
 json_t *imagereplay_resolve_recent(const json_t *cfg) {
     int raw_is_default = 1;

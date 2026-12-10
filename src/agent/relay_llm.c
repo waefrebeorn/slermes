@@ -21,6 +21,7 @@
 #define _GNU_SOURCE
 
 #include "port_agent_relay_llm.h"
+#include "slermes_py_helpers.h"
 
 #include <pthread.h>
 #include <stdio.h>
@@ -55,13 +56,7 @@ static const char *const CODE_MODES[] = {
 /* ── small helpers ────────────────────────────────────────────────────── */
 
 static char *rl_strdup(const char *s)
-{
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+{ return slermes_strdup_or_empty(s); }
 
 /* ── _jsonable ────────────────────────────────────────────────────────── */
 

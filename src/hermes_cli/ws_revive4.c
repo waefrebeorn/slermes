@@ -52,6 +52,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -105,11 +106,7 @@ static json_t *ws4_raise(const char *type, const char *msg) {
     return e;
 }
 
-static const char *ws4_raise_kind(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return NULL;
-    json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : NULL;
-}
+static const char *ws4_raise_kind(const json_t *r) { return slermes_raise_kind_null(r); }
 
 static int ws4_is_base_exc(const char *kind) {
     return kind && (strcmp(kind, "SystemExit") == 0 ||

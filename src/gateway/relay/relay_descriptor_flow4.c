@@ -42,6 +42,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -89,12 +90,7 @@ static const char *rd4_raise_class(const json_t *r) {
 #define RD4_RAISED(r) (rd4_raise_class(r) != NULL)
 static void rd4_park(json_t *r) { rd4_pending = r; }
 static json_t *rd4_take_pending(void) { json_t *r = rd4_pending; rd4_pending = NULL; return r; }
-static json_t *rd4_make_raise(const char *cls, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(cls));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *rd4_make_raise(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static void rd4_park_new(const char *cls, const char *msg) {
     rd4_park(rd4_make_raise(cls, msg));
 }

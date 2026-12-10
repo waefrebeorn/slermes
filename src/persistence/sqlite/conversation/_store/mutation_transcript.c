@@ -12,6 +12,7 @@
  * statement this module issues, and every bound parameter, is emitted in order.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_mutationtr_f4b296.h"
 
 #include <math.h>
@@ -27,16 +28,7 @@ static const char MT_SET_COUNTERS_SQL[] =
 
 /* --- helpers ------------------------------------------------------------- */
 
-static char *mt_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *mt_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* int(value) for the integral scalars an id can be. */
 static long long mt_int_of(const json_t *v) {

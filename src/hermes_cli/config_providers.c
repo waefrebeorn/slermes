@@ -16,6 +16,7 @@
  * stubbed in the oracle and unused by these helpers.
  */
 #include "noc_w15_configprov_34dd3f.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -45,18 +46,7 @@ static char *lower_dup(const char *s) {
     return p;
 }
 
-static int json_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL:   return 0;
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default:          return 0;
-    }
-}
+static int json_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int is_blank_str(const json_t *v) {
     if (!v || v->type != JSON_STRING) return 0;

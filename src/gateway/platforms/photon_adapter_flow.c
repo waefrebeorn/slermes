@@ -96,6 +96,7 @@
  * PoP annotations credit plugins/platforms/photon/adapter.py per function.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -124,16 +125,7 @@ static bool ph_is_base_exc(const char *kind) {
     return strcmp(kind, "SystemExit") == 0 || strcmp(kind, "KeyboardInterrupt") == 0
         || strcmp(kind, "CancelledError") == 0 || strcmp(kind, "GeneratorExit") == 0;
 }
-static bool ph_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool ph_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *ph_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
@@ -141,12 +133,7 @@ static bool ph_str_eq(const json_t *v, const char *s) {
     const char *t = ph_str(v);
     return t && s && strcmp(t, s) == 0;
 }
-static json_t *ph_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *ph_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 /* Materialize a scripted raise spec, preserving EVERY extra key (error_class /
  * retryable for PhotonSidecarError) so _post_send can read them and the trace
  * ret matches the oracle's spec projection. */
@@ -226,13 +213,7 @@ static json_t *ph_state_obj(ph_ctx_t *ctx, const char *k) {
     return v;
 }
 /* ── string helpers ── */
-static char *ph_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ph_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static uint32_t *ph_utf8_decode(const char *s, size_t *n) {
     if (!s) s = "";
     size_t len = strlen(s);

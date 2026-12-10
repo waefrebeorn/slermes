@@ -137,6 +137,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -156,10 +157,7 @@ static int co2_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
 }
 
-static const char *co2_raise_kind(const json_t *r) {
-    const json_t *k = r ? json_obj_get(r, "__raise__") : NULL;
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
+static const char *co2_raise_kind(const json_t *r) { return slermes_raise_kind(r); }
 
 static const char *co2_raise_msg(const json_t *r) {
     return json_get_str(r, "msg", "");
@@ -266,12 +264,7 @@ static int co2_caught_by_exception(const char *k) {
     return !co2_kind_is_base_only(k);
 }
 
-static json_t *co2_raise(const char *kind, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *co2_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 
 static json_t *co2_raise_fmt(const char *kind, const char *fmt, ...) {
     char buf[512];

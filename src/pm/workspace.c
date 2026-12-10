@@ -11,6 +11,7 @@
  * and is represented by explicit fixture seams here.
  */
 #include "noc_w5_workspace_b403c1.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,11 +34,7 @@ static void w5w_free(w5w_strvec *s) {
     for (size_t i = 0; i < s->n; i++) free(s->v[i]);
     free(s->v); s->v = NULL; s->n = s->cap = 0;
 }
-static char *w5w_dupn(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *w5w_dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static char *w5w_strip(const char *s) {
     if (!s) return NULL;
     size_t a = 0, b = strlen(s);

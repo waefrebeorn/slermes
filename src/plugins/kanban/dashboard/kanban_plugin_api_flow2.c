@@ -31,6 +31,7 @@
  */
 
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -70,12 +71,7 @@ static const char *kpa2_raise_type(const json_t *v) {
 static const char *kpa2_raise_msg(const json_t *v) {
     return json_get_str(v, "message", "");
 }
-static json_t *kpa2_make_raise(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set(e, "__raise__", json_string(type));
-    json_set(e, "message", json_string(message ? message : ""));
-    return e;
-}
+static json_t *kpa2_make_raise(const char *type, const char *message) { return slermes_raise_spec_s(type, message); }
 /* Build a sentinel from a scripted {"type","message",...} spec, preserving the
  * extra fields HTTPException / SystemExit / ModuleNotFoundError carry. */
 static json_t *kpa2_raise_from_spec(const json_t *spec) {
@@ -145,17 +141,7 @@ static json_t *kpa2_seam(kpa2_io_t *io, const char *name, json_t *args) {
 
 /* ── Python-faithful micro helpers ────────────────────────────────────────── */
 static bool kpa2_is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
-static bool kpa2_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool kpa2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static char *kpa2_strdup(const char *s) {
     size_t n = strlen(s) + 1; char *p = malloc(n); if (p) memcpy(p, s, n); return p;
 }

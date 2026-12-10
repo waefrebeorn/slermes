@@ -11,6 +11,7 @@
  * PoP: w19_prunerewri_17bd63_held_row_mismatches @ persistence/sqlite/conversation/_store/prune_rewrite.py:held_row_mismatches
  */
 #include "noc_w19_prunerewri_17bd63.h"
+#include "slermes_py_helpers.h"
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,17 +34,7 @@ static char *dupstr(const char *s) {
     return out;
 }
 
-static int obj_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int obj_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int is_model_role(const char *role) {
     return role && (!strcmp(role, "user") || !strcmp(role, "assistant") || !strcmp(role, "tool"));

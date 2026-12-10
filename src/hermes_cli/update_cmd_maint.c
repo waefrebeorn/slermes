@@ -6,6 +6,7 @@
  * PoP: w15_updatecmd_d274f9_profile_skill_sync_status @ hermes_cli/update_cmd_maint.py:_profile_skill_sync_status
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -16,12 +17,7 @@
 
 #define CAP 8192
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static const char *shown(const char *v, char *buf, size_t cap) {
     if (!v || !v[0]) return "";

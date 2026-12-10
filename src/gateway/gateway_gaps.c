@@ -47,6 +47,7 @@
  */
 
 #include "hermes_core_types.h"
+#include "slermes_py_helpers.h"
 #include "hermes_gateway_core.h"
 #include "hermes_json.h"
 #include "gateway_lifecycle_flow.h"
@@ -63,26 +64,14 @@ static json_t *gwg_call(const gwg_seams_t *s, const char *name, json_t *args) {
     json_free(args);
     return r;
 }
-static bool gwg_raised(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return false;
-    const json_t *k = json_obj_get(r, "__raise__");
-    return k && k->type == JSON_STRING;
-}
-static const char *gwg_raise_kind(const json_t *r) {
-    const json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
+static bool gwg_raised(const json_t *r) { return slermes_raised_string(r); }
+static const char *gwg_raise_kind(const json_t *r) { return slermes_raise_kind(r); }
 /* BaseException kinds that `except Exception` does NOT catch. */
 static bool gwg_is_base_exc(const char *kind) {
     return strcmp(kind, "SystemExit") == 0 || strcmp(kind, "KeyboardInterrupt") == 0
         || strcmp(kind, "CancelledError") == 0 || strcmp(kind, "GeneratorExit") == 0;
 }
-static json_t *gwg_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *gwg_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static json_t *gwg_args(void) { return json_object(); }
 static void gwg_aset_s(json_t *a, const char *k, const char *v) {
     json_set(a, k, v ? json_string(v) : json_null());

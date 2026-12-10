@@ -15,6 +15,7 @@
  * data-mx-maths in text nodes only (in an attribute they revert to $tex$).
  */
 #include "noc_w20_adapterhtm_fd926b.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -72,16 +73,7 @@ static char *ada_sb_take(ada_sb *b) {
     return out;
 }
 
-static char *ada_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ada_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int ada_isspace(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

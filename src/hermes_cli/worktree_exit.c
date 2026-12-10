@@ -6,20 +6,11 @@
  * PoP: w11_worktreeex_93e054_ask_exit_choice @ hermes_cli/worktree_exit.py:ask_exit_choice
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w11_worktreeex_93e054.h"
 #include <string.h>
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 const char *w11_worktreeex_93e054_worktree_state(const struct json_t *info,
                                                  int is_dir, int is_dirty,

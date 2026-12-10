@@ -11,6 +11,7 @@
  * the thread/sleep plumbing of _run_retirement_watchdog is modelled as counts.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_webservero_94d6ca.h"
 
 #include <math.h>
@@ -28,16 +29,7 @@ static const double WO_DEFAULT_OWNER_POLL_S = 15.0;
 static const char WO_MESSAGE_FMT[] =
     "SSH-isolated backend %s was superseded by spawn %s; retiring.";
 
-static char *wo_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *wo_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* f-string str() of a JSON scalar. */
 static char *wo_str_of(const json_t *v) {

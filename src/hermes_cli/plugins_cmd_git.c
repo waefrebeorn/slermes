@@ -8,20 +8,14 @@
  * PoP: w13_pluginscmd_56fc85_canonical_source @ hermes_cli/plugins_cmd_git.py:_canonical_source
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w13_pluginscmd_56fc85.h"
 
-static char *dups(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *dups(const char *s) { return slermes_strdup_or_empty(s); }
 static bool is_true(const json_t *v) { return v && v->type == JSON_BOOL && v->bool_val; }
 static const json_t *pinned_rev(const json_t *in) {
     const char *name = json_get_str(in, "name", "");

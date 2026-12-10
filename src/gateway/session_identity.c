@@ -8,6 +8,7 @@
  * PoP: w10_sessionide_e2126e_is_authenticated_identity @ gateway/session_identity.py:is_authenticated_identity
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w10_sessionide_e2126e.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -36,17 +37,7 @@ static char *strip_dup(const char *s) {
     return out;
 }
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str() coercion for the JSON scalar values used in identity fields. */
 static char *py_str(const json_t *v) {

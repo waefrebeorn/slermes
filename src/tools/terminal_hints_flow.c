@@ -49,6 +49,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -66,25 +67,10 @@ static json_t *th_call(const th_seams_t *s, const char *name, json_t *args) {
     json_free(args);
     return r;
 }
-static bool th_raised(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return false;
-    const json_t *k = json_obj_get(r, "__raise__");
-    return k && k->type == JSON_STRING;
-}
-static const char *th_kind(const json_t *r) {
-    const json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
-static const char *th_emsg(const json_t *r) {
-    const json_t *k = json_obj_get(r, "msg");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
-static json_t *th_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static bool th_raised(const json_t *r) { return slermes_raised_string(r); }
+static const char *th_kind(const json_t *r) { return slermes_raise_kind(r); }
+static const char *th_emsg(const json_t *r) { return slermes_raise_kind(r); }
+static json_t *th_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static json_t *th_args(void) { return json_object(); }
 static void th_s(json_t *a, const char *k, const char *v) {
     json_set(a, k, v ? json_string(v) : json_null());

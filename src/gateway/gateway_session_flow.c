@@ -57,6 +57,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -108,12 +109,7 @@ static bool gse_is_base_exc(const json_t *r) {
         || strcmp(t, "GeneratorExit") == 0;
 }
 
-static json_t *gse_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *gse_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 static const char *gse_typename(const json_t *v) {
     if (gse_is_null(v)) return "NoneType";
@@ -139,13 +135,7 @@ static json_t *gse_self_attr_error(const char *attr) {
     return gse_err("AttributeError", msg);
 }
 
-static char *gse_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *gse_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *gse_fmt(const char *fmt, ...) {
     va_list ap, ap2;

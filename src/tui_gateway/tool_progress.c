@@ -14,6 +14,7 @@
  * fixtures use ASCII so byte length == Python code-point length (documented caveat).
  */
 #include "noc_w13_toolprogre_d54862.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -23,11 +24,7 @@
 #include <string.h>
 
 static int is_ws(char c) { return c==' '||c=='\t'||c=='\n'||c=='\r'||c=='\f'||c=='\v'; }
-static char *dupn(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static char *py_str(const json_t *v) {
     char buf[64];
     if (!v) return dupn("", 0);

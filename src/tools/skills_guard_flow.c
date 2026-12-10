@@ -83,6 +83,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -131,18 +132,7 @@ static const char *sg_sval(const json_t *v) { const char *s = sg_str(v); return 
 static double sg_numdef(const json_t *v, double def) {
     return (v && v->type == JSON_NUMBER) ? v->num_val : def;
 }
-static bool sg_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool sg_truth(const json_t *v) { return slermes_json_truthy(v); }
 static const char *sg_type_name(const json_t *v) {
     if (!v || v->type == JSON_NULL) return "NoneType";
     switch (v->type) {
@@ -164,12 +154,7 @@ static bool sg_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && sg_is_str(json_obj_get(r, "__raise__"));
 }
 static const char *sg_kind(const json_t *r) { return json_get_str(r, "__raise__", ""); }
-static json_t *sg_raise_spec(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "message", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *sg_raise_spec(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 
 /* ── FULL builtin exception hierarchy ─────────────────────────────────────── */
 static const char *sg_exc_parent(const char *c) {

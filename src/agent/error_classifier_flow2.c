@@ -50,6 +50,7 @@
  *   - verdict constants + _IMAGE_SHRINK_TARGET_BYTES are scripted in io.
  * =========================================================================== */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -254,12 +255,7 @@ static int ec2_is_raise(const json_t *r)
 }
 
 static json_t *ec2_mkraise(const char *kind, const char *msg)
-{
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "message", json_string(msg ? msg : ""));
-    return r;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 
 /* ---- universal seam call ---- */
 static json_t *ec2_call(ec2_io_t *io, const char *name, json_t *args)

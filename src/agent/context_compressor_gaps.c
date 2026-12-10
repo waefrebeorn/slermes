@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -88,18 +89,7 @@ void ccg_seams_install(tail1_seam_fn fn, void *ctx)
 }
 
 static int ccg_jtruth(const json_t *v)
-{
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-    }
-    return 0;
-}
+{ return slermes_json_truthy(v); }
 
 static int ccg_is_raise(const json_t *v)
 {
@@ -117,12 +107,7 @@ static int ccg_is_base_exc(const json_t *v)
 }
 
 static json_t *ccg_raise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 
 static json_t *ccg_seam(const char *name, json_t *args)
 {

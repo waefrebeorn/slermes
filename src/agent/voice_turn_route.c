@@ -9,18 +9,14 @@
  * mirroring the stubs registered by tests/oracle_w8_voiceturnr_3c1c02.py.
  */
 #include "noc_w8_voiceturnr_3c1c02.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *xstrdup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *py_strip(const char *s) {
     if (!s) return xstrdup("");
     const char *a = s, *b = s + strlen(s);

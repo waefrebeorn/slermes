@@ -8,19 +8,14 @@
  * PoP: w9_mcptoolcon_4e294e_resource_filename @ tools/mcp_tool_content.py:_mcp_resource_filename
  */
 #include "noc_w9_mcptoolcon_4e294e.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *to_lower(const char *s) {
     char *p = dupstr(s);

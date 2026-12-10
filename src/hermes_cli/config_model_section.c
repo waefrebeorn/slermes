@@ -11,6 +11,7 @@
  * signature list, which is exactly what that helper's dedupe key holds.
  */
 #include "noc_w20_configmode_b2613d.h"
+#include "slermes_py_helpers.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -19,16 +20,7 @@
 
 /* --- small helpers -------------------------------------------------------- */
 
-static char *cm2613_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *cm2613_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness of a decoded JSON value; absent (NULL) reads as None. */
 static int cm2613_truthy(const json_t *v) {

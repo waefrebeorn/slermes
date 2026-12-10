@@ -63,6 +63,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -100,18 +101,7 @@ static const char *asr2_str(const json_t *v) {
 }
 static const char *asr2_sval(const json_t *v) { const char *s = asr2_str(v); return s ? s : ""; }
 static bool asr2_nonnull(const json_t *v) { return v && v->type != JSON_NULL; }
-static bool asr2_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool asr2_truth(const json_t *v) { return slermes_json_truthy(v); }
 static void asr2_free(json_t *v) { if (v) json_free(v); }
 
 /* ── raise specs + FULL builtin exception hierarchy ──────────────────────── */
@@ -120,12 +110,7 @@ static bool asr2_is_raise(const json_t *r) {
 }
 static const char *asr2_kind(const json_t *r) { return json_get_str(r, "__raise__", ""); }
 static const char *asr2_msg(const json_t *r) { return json_get_str(r, "message", ""); }
-static json_t *asr2_raise_spec(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "message", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *asr2_raise_spec(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 /* child -> parent; mirrors Python's builtin BaseException tree (plus the
  * asyncio.CancelledError leaf and the custom ProviderAuthResolutionError). */
 static const struct { const char *c, *p; } ASR2_EXC_PARENT[] = {

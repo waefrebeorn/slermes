@@ -15,6 +15,7 @@
  * candidate home's answer is the one that counts.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -68,18 +69,7 @@ static char *gl_buf_take(gl_buf *b) {
 static void gl_buf_free(gl_buf *b) { free(b->p); b->p = NULL; b->n = b->cap = 0; }
 
 /* ------------------------------------------------------------ python values */
-static int gl_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int gl_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* str(v) for the scalars an f-string interpolates; containers degrade to JSON. */
 static void gl_py_str(gl_buf *b, const json_t *v) {

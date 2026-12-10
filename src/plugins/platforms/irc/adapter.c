@@ -39,6 +39,7 @@
  * so fixtures express \x00 only at end-of-string).
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w33_adapter_eaa5eb_p1.h"
@@ -147,16 +148,7 @@ static char *a_dup_strip(const char *s, size_t n, int left, int right) {
     return out;
 }
 
-static char *a_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *a_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python '\w' (ASCII plus any non-ASCII byte, which stands for a letter). */
 static int a_isword(unsigned char c) {
@@ -189,18 +181,7 @@ static int a_lower_prefix(const char *text, const char *prefix) {
 }
 
 /* Python truthiness of a JSON value. */
-static int a_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int a_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Object member as a C string (missing / non-string -> def). */
 static const char *a_str(const json_t *obj, const char *key, const char *def) {

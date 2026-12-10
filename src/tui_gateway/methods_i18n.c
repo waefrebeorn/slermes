@@ -12,19 +12,14 @@
  * harness as seams, exactly as the oracle stubs them on the live module.
  */
 #include "noc_w11_methodsi18_f41712.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
 const char *w11_methodsi18_f41712_i18n_err(void) { return "5400"; }
 
-static char *mi_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *mi_dup(const char *s) { return slermes_strdup(s); }
 
 static json_t *mi_string(const char *s) { return json_string(s ? s : ""); }
 

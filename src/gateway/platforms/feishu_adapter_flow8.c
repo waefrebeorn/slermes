@@ -49,6 +49,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -76,16 +77,7 @@ static bool fa8_is_base_exc(const char *kind) {
         || strcmp(kind, "KeyboardInterrupt") == 0 || strcmp(kind, "GeneratorExit") == 0
         || strcmp(kind, "CancelledError") == 0 || strcmp(kind, "asyncio.CancelledError") == 0);
 }
-static bool fa8_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool fa8_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *fa8_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
@@ -93,12 +85,7 @@ static const char *fa8_str_or(const json_t *v, const char *d) {
     const char *s = fa8_str(v);
     return s ? s : d;
 }
-static json_t *fa8_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *fa8_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 static json_t *fa8_make_exc(const json_t *spec) {
     const char *type = json_get_str(spec, "type", "RuntimeError");
     const char *msg = json_get_str(spec, "message", "");

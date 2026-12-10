@@ -7,6 +7,7 @@
  * PoP: w14_auxiliaryt_39927b_layer_over_inherited @ agent/auxiliary_task_config.py:_layer_over_inherited
  */
 #include "noc_w14_auxiliaryt_39927b.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -21,18 +22,7 @@ static char *dupstr(const char *s) {
     return p;
 }
 
-static bool py_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str() for the JSON types used in config coercion fields. */
 static char *py_str(const json_t *v) {

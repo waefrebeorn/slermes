@@ -10,17 +10,12 @@
  * the lazy prompt fallback and the two user-visible timeout messages.
  */
 #include "noc_w10_compression_e64919.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *xstrdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 char *w10_compression_e64919_timeout_fallback_prompt(const char *cached, int build_ok,
                                                      const char *built, const char *system_message) {

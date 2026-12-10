@@ -33,6 +33,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -64,18 +65,7 @@ static bool ts2_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static const char *ts2_str(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
 }
-static bool ts2_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool ts2_truth(const json_t *v) { return slermes_json_truthy(v); }
 static const char *ts2_type_name(const json_t *v) {
     if (!v || v->type == JSON_NULL) return "NoneType";
     switch (v->type) {
@@ -156,12 +146,7 @@ static bool ts2_exc_is(const char *k, const char *anc) {
     }
     return false;
 }
-static json_t *ts2_raise_spec(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "message", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *ts2_raise_spec(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static json_t *ts2_attr_raise(const json_t *v, const char *attr) {
     char buf[192];
     snprintf(buf, sizeof(buf), "'%s' object has no attribute '%s'", ts2_type_name(v), attr);

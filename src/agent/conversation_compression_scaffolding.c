@@ -11,33 +11,17 @@
  * non-integral float is not represented; json doubles would lose the distinction).
  */
 #include "noc_convscaf.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dup_str(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dup_str(const char *s) { return slermes_strdup(s); }
 
 /* Python truthiness of a JSON value. */
-static int py_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL:   return 0;
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default:          return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str() for the scalar domain used by text parts. */
 static char *py_str(const json_t *v) {

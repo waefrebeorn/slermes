@@ -14,6 +14,7 @@
  * PoP: w19_contextcom_da88c1_begin_telemetry @ agent/context_compressor_telemetry.py:CompressionTelemetryMixin._begin_compression_telemetry
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_contextcom_da88c1.h"
 
 static json_t *jget(json_t *o, const char *k) {
@@ -22,17 +23,7 @@ static json_t *jget(json_t *o, const char *k) {
 
 static json_t *cp(json_t *v) { return v ? json_copy(v) : json_null(); }
 
-static int truthy(json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int truthy(json_t *v) { return slermes_json_truthy(v); }
 
 static int py_space(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

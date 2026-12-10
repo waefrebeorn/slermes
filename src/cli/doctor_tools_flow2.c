@@ -43,6 +43,7 @@
  * reference (or a raise sentinel); every seam arg object is freed by dt2_seam.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -100,17 +101,7 @@ static const char *dt2_exc_msg(const json_t *r) {
 }
 
 /* ── Python-faithful helpers ───────────────────────────────────────────── */
-static bool dt2_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool dt2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool dt2_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static bool dt2_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool dt2_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }

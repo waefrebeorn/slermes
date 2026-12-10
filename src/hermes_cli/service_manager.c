@@ -5,6 +5,7 @@
  */
 
 #include "hermes.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -129,13 +130,7 @@ void sm_get_service_manager(char *out, size_t out_sz) {
 /* Declared in src/hermes_cli/gateway_wrappers.c (no public header). */
 extern int cgw_systemd_restart(const char *arg);
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 #define MAX_PROFILE_LEN 64
 

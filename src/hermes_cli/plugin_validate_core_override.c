@@ -33,6 +33,7 @@
  * receiver chain is named and judged, and the report message the lint ships.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w32_pluginvali_b2daaa_p1.h"
 #include "noc_w32_pluginvali_b2daaa_p2.h"
 
@@ -91,16 +92,7 @@ static int pv_endswith(const char *s, const char *suffix) {
     return n >= m && memcmp(s + n - m, suffix, m) == 0;
 }
 
-static char *pv_strdup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *pv_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ---- path parts (Python PurePath.parts, minus ".." folding) --------------- */
 

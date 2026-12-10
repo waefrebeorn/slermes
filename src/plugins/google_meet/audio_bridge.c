@@ -13,6 +13,7 @@
  * dict or RuntimeError, plus the argv of each process it would have spawned.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_audiobridg_4173c4.h"
 
 #include <stdio.h>
@@ -32,18 +33,7 @@ static char *ab_dup(const char *s) {
     return out;
 }
 
-static int ab_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int ab_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const json_t *ab_get(const json_t *obj, const char *key) {
     return (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;

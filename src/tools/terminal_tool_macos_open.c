@@ -14,6 +14,7 @@
  * executes later -- so the whole module is portable and testable off macOS.
  */
 #include "noc_w20_terminalto_4615fc.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -31,16 +32,7 @@ typedef struct {
     size_t cap;
 } to_sb;
 
-static char *to_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *to_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void to_sb_init(to_sb *sb) {
     sb->cap = 128;

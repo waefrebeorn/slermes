@@ -9,6 +9,7 @@
  * the selection and every printed byte are the port's own work.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_gatewaycha_3d5133.h"
 
 #include <ctype.h>
@@ -21,29 +22,9 @@
 #define GA_NAME_LEN 128
 #define GA_DESC_LEN 512
 
-static char *ga_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ga_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
-static int ga_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int ga_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static void ga_strip_copy(const char *value, char *out, size_t cap) {
     size_t len, start = 0, j = 0;

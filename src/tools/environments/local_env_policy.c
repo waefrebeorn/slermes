@@ -26,6 +26,7 @@
  * be on the platforms this policy guards.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w31_localenvpo_3ff534.h"
@@ -202,18 +203,7 @@ static int lv_contains(const char *s, const char *needle)
 
 /* Python truthiness. */
 static int lv_truthy(const json_t *v)
-{
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+{ return slermes_json_truthy(v); }
 
 /* Python str(value) for the shapes an env dict holds.  Containers fall back to
  * their JSON text (upstream would render a Python repr); env values are strings. */

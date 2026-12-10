@@ -148,6 +148,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -168,10 +169,7 @@ static int i18n2_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
 }
 
-static const char *i18n2_raise_kind(const json_t *r) {
-    const json_t *k = r ? json_obj_get(r, "__raise__") : NULL;
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
+static const char *i18n2_raise_kind(const json_t *r) { return slermes_raise_kind(r); }
 
 /* Full builtin exception parent table (Python 3.14) + the quarry's
  * UnscopedSecretError(RuntimeError). Drives i18n2_kind_is_base_only. */
@@ -281,12 +279,7 @@ static int i18n2_caught_by_exception(const char *k) {
     return !i18n2_kind_is_base_only(k);
 }
 
-static json_t *i18n2_raise(const char *kind, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *i18n2_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 
 static json_t *i18n2_raise_fmt(const char *kind, const char *fmt, ...) {
     char buf[512];

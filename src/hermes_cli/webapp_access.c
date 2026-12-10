@@ -8,21 +8,12 @@
  * PoP: w11_webappacce_9bd4bc_write_config @ hermes_cli/webapp_access.py:_write_config
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w11_webappacce_9bd4bc.h"
 #include <stdlib.h>
 #include <string.h>
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w11_webappacce_9bd4bc_sign_in_client(const json_t *record) {
     json_t *own = json_obj_get(record, "own_client");

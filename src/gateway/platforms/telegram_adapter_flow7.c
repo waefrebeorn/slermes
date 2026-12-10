@@ -55,6 +55,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdbool.h>
@@ -78,27 +79,13 @@ static bool ta7_is_raise(const json_t *v) {
 static const char *ta7_raise_kind(const json_t *v) {
     return ta7_is_raise(v) ? json_get_str(v, "__raise__", "") : NULL;
 }
-static bool ta7_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool ta7_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool ta7_present(const json_t *v) { return v && v->type != JSON_NULL; }
 static bool ta7_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static const char *ta7_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
-static json_t *ta7_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *ta7_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 static const char *ta7_type_name(const json_t *v) {
     if (!v || v->type == JSON_NULL) return "NoneType";
     switch (v->type) {
@@ -142,13 +129,7 @@ static const json_t *ta7_attr(const json_t *obj, const char *key,
 }
 
 /* ── string helpers ── */
-static char *ta7_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ta7_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *ta7_lower(const char *s) {
     char *o = ta7_strdup(s);
     if (!o) return NULL;

@@ -13,6 +13,7 @@
  * home-channel post (`notify`) stays upstream -- it drives live transports.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_runinbound_92c923.h"
 
 #include <math.h>
@@ -51,16 +52,7 @@ static const long RI_MAX_SENDER_NAME_CHARS = 64;
 
 /* --- tiny helpers -------------------------------------------------------- */
 
-static char *ri_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ri_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* malloc'd concatenation of four parts (NULL reads as ""). */
 static char *ri_cat4(const char *a, const char *b, const char *c, const char *d) {

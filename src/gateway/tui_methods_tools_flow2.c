@@ -64,6 +64,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -115,16 +116,7 @@ static bool tmt2_is_not_owned(const char *k) {
     return k && !strcmp(k, "SessionNotOwned");
 }
 /* Python truthiness on the fixture domain. */
-static bool tmt2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool tmt2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *tmt2_sv(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
@@ -139,11 +131,7 @@ static const char *tmt2_type_name(const json_t *v) {
         default: return "object";
     }
 }
-static char *tmt2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s); char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1); return o;
-}
+static char *tmt2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *tmt2_pystr(const json_t *v) {
     if (!v || v->type == JSON_NULL) return tmt2_strdup("None");
     switch (v->type) {

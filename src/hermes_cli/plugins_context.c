@@ -4,6 +4,7 @@
  * PoP: w13_pluginscon_affd9c_mcp_envelope @ hermes_cli/plugins_context.py:PluginContext._mcp_envelope
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,14 +12,7 @@
 
 #define MCP_CAP 65536
 
-static char *dups(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *dups(const char *s) { return slermes_strdup_or_empty(s); }
 static size_t cp_count(const char *s) {
     size_t n = 0;
     for (; s && *s; s++) if (((unsigned char)*s & 0xC0) != 0x80) n++;

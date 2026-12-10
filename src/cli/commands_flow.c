@@ -92,6 +92,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -107,18 +108,7 @@ typedef struct cf_seams {
 
 static json_t *cf_pending = NULL;  /* parked uncaught raise spec */
 
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 /* Python `x is not None` (a present, non-null node). */
 static bool jpresent(const json_t *v) { return v && v->type != JSON_NULL; }
 static const char *jstr(const json_t *v) {
@@ -157,12 +147,7 @@ static const char *cf_raise_class(const json_t *r) {
 static void cf_park(json_t *r) { cf_pending = r; }
 static json_t *cf_take_pending(void) { json_t *r = cf_pending; cf_pending = NULL; return r; }
 
-static json_t *cf_make_raise(const char *cls, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(cls));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *cf_make_raise(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static void cf_park_new(const char *cls, const char *msg) {
     cf_park(cf_make_raise(cls, msg));
 }

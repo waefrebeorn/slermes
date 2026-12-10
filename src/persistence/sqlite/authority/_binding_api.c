@@ -13,6 +13,7 @@
  * holder rolls the transaction back on a refusal, and so does this port.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_bindingapi_eaedd9.h"
 
 #include <stdio.h>
@@ -23,16 +24,7 @@
 #define BAED_DECLARED_PREFIX "gateway.api.conversation.v1."
 #define BAED_RETIRED_PREFIX  "gateway.retired_session.v1."
 
-static char *baed_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *baed_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *baed_cat(const char *a, const char *b) {
     size_t na = a ? strlen(a) : 0, nb = b ? strlen(b) : 0;
@@ -60,18 +52,7 @@ static const char *baed_param(const json_t *req, const char *key, const char *de
 static int baed_is_object(const json_t *v) { return v && v->type == JSON_OBJECT; }
 
 /* Python truthiness for the values this ladder branches on. */
-static int baed_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int baed_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *baed_type_name(const json_t *v) {
     if (!v) return "NoneType";

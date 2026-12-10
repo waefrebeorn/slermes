@@ -11,6 +11,7 @@
  * PoP: w15_pluginsman_9202a1_version_satisfies @ hermes_cli/plugins_manifest.py:version_satisfies
  */
 #include "noc_w15_pluginsman_9202a1.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -24,11 +25,7 @@ static char *dupstr(const char *s) {
     if (p) memcpy(p, s, n);
     return p;
 }
-static char *dupnstr(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupnstr(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 
 typedef struct { char *p; size_t n, cap; } lbuf_t;
 static int lb_reserve(lbuf_t *b, size_t extra) {

@@ -11,6 +11,7 @@
  * the three early-return decisions.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_runtime_49223c.h"
 
 #include <ctype.h>
@@ -23,18 +24,7 @@ static const char *const DELIVERY_KEYS[] = {
     "incoming_webhook_url", "access_token", "team_id", "channel_id", "chat_id", NULL
 };
 
-static int rt_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int rt_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static json_t *rt_get(const json_t *obj, const char *key) {
     if (!obj || obj->type != JSON_OBJECT) return NULL;

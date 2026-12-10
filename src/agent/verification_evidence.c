@@ -4,6 +4,7 @@
  */
 
 #include "verification_evidence.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include "hermes_util_str.h"
 #include <dirent.h>
@@ -21,13 +22,7 @@ const char *VERIFY_AD_HOC_PREFIXES[VERIFY_AD_HOC_PREFIX_COUNT] = {
 
 /* ── helpers ────────────────────────────────────────────────────── */
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* Minimal POSIX-shell tokenizer (shlex.split-equivalent for typical commands):
  * splits on whitespace, honours single/double quotes and backslash escapes,

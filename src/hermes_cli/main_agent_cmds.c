@@ -9,23 +9,14 @@
  * Pure command-shape seams; no filesystem or process side effects.
  */
 #include "noc_w13_mainagent_07d4b1.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static int truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL: return 0;
-        case JSON_BOOL: return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;

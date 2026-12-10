@@ -21,6 +21,7 @@
  * PoP: w20_standalone_ced4f0_chat_id @ plugins/platforms/signal/standalone.py:_send_signal
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_standalone_ced4f0.h"
 
 #include <math.h>
@@ -52,16 +53,7 @@ static void c4f_put(sc_ced_buf *b, const char *s, size_t n) {
 static void c4f_puts(sc_ced_buf *b, const char *s) { c4f_put(b, s, strlen(s)); }
 static void c4f_putc(sc_ced_buf *b, char c) { c4f_put(b, &c, 1); }
 
-static char *c4f_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *c4f_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void c4f_repr(sc_ced_buf *b, const json_t *v);
 

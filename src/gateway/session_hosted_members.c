@@ -23,6 +23,7 @@
  *    homes/refused objects carry the same key order as the live dicts.
  */
 #include "noc_w18_sessionhos_a3f189.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -33,16 +34,7 @@
 /* ------------------------------------------------------------------ basics */
 
 static char *dupstr(const char *s)
-{
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+{ return slermes_strdup_or_empty(s); }
 
 static char *dupstr_n(const char *s, size_t n)
 {

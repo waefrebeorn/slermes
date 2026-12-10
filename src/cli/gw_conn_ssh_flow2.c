@@ -44,6 +44,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include "noc_w5_hermesconst_b6148b.h"
 #include <stdlib.h>
 #include <string.h>
@@ -111,17 +112,7 @@ static char *gcs2_btake(gcs2_buf *b) {
 }
 
 /* ── JSON value helpers ── */
-static bool gcs2_jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool gcs2_jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static bool gcs2_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static const char *gcs2_jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
@@ -157,12 +148,7 @@ static const char *gcs2_raise_class(const json_t *r) {
     return NULL;
 }
 static bool gcs2_is_raise(const json_t *r) { return gcs2_raise_class(r) != NULL; }
-static json_t *gcs2_raise_spec(const char *cls, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(cls));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *gcs2_raise_spec(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 /* BaseException-only (never caught by except Exception/OSError/ValueError/...) */
 static bool gcs2_base_only(const char *k) {
     return !strcmp(k, "BaseException") || !strcmp(k, "KeyboardInterrupt") ||

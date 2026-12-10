@@ -59,6 +59,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdarg.h>
 #include <stdbool.h>
@@ -91,13 +92,7 @@ static bool sts2_truthy(const json_t *v) {
 static const char *sts2_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
-static char *sts2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *sts2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *sts2_fmt(const char *fmt, ...) {
     va_list ap, ap2;
     va_start(ap, fmt);
@@ -110,12 +105,7 @@ static char *sts2_fmt(const char *fmt, ...) {
     va_end(ap2);
     return buf ? buf : sts2_strdup("");
 }
-static json_t *sts2_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *sts2_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 static json_t *sts2_val(const json_t *v) { return v ? json_copy(v) : json_null(); }
 
 /* Scalars-only equality (matches fixture-domain values). */

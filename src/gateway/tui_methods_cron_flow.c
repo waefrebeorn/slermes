@@ -82,6 +82,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdbool.h>
@@ -113,27 +114,13 @@ static bool tmc2_is_base_exc(const char *kind) {
 }
 
 /* Python truthiness: None/False/0/""/empty containers are falsy. */
-static bool tmc2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool tmc2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static const char *tmc2_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
 
-static json_t *tmc2_err_spec(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *tmc2_err_spec(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 /* Python type name for a JSON value (fixture scalar/container domain). */
 static const char *tmc2_type_name(const json_t *v) {
@@ -171,13 +158,7 @@ static char *tmc2_pystr(const json_t *v) {
     }
 }
 
-static char *tmc2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *tmc2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static bool tmc2_is_ascii_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

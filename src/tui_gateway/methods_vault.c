@@ -11,6 +11,7 @@
  * The stubbed _ok is identity; _err is {code, error}.
  */
 #include "noc_w13_methodsvau_26674a.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -18,11 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupn(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static char *dupstr(const char *s) { return dupn(s ? s : "", strlen(s ? s : "")); }
 static int truthy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return 0;

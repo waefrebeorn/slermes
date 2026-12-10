@@ -10,6 +10,7 @@
  * the header); no process global/contextvar state is used.
  */
 #include "noc_w14_primaryaut_c69abc.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -74,16 +75,7 @@ static void py_str_of(const json_t *v, char *buf, size_t n) {
     free(s);
 }
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 const char *w14_primaryaut_c69abc_primary_auth_lead(const struct json_t *failure,
         const char *backup, const struct json_t *failure_reason, const struct json_t *error) {

@@ -15,6 +15,7 @@
  * queueing decision, the token decision and the envelope shapes.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_server_266a25.h"
 
 #include <stdio.h>
@@ -25,18 +26,7 @@ static const char *const NODE_START_BOT_KEYS[] = {
     "url", "guest_name", "duration", "headed", "auth_state", "session_id", "out_dir", NULL
 };
 
-static int node_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int node_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w20_server_266a25_start_bot_keys(void) {
     json_t *arr = json_array();

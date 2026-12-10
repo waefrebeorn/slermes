@@ -24,6 +24,7 @@
  * PoP: w19_clistatusb_91df97_field_set @ hermes_cli/cli_status_bar_mixin.py:_get_status_bar_field_set
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_clistatusb_91df97.h"
 #include <math.h>
 #include <stdarg.h>
@@ -103,17 +104,7 @@ static char *py_rstrip_dup(const char *s) {
     return o;
 }
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Display cells for the status bar: one column per Unicode codepoint (ASCII text plus the
  * single-cell box/gear glyphs above - never a raw byte count). */

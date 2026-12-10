@@ -11,6 +11,7 @@
  * out of input nodes before any tree is freed; no input node is mutated.
  */
 #include "noc_w15_routeentri_26892c.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -19,13 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static const char *jstr(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;

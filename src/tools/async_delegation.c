@@ -9,6 +9,7 @@
  */
 
 #include "async_delegation.h"
+#include "slermes_py_helpers.h"
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "libuuid/uuid.h"
@@ -78,13 +79,7 @@ static double now_sec(void) {
     return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
 }
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* Free all heap-owned fields of a record (does NOT free `rec` itself or its
  * thread; used by prune/shutdown/reset). Caller must hold g_lock if freeing

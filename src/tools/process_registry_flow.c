@@ -11,6 +11,7 @@
  */
 
 #include "process_registry_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -81,18 +82,7 @@ const char *prf_raise_msg(const json_t *r) {
 }
 
 /* ── Python truthiness / None ── */
-static bool prf_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool prf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool prf_is_none(const json_t *v) {
     return !v || v->type == JSON_NULL;
 }

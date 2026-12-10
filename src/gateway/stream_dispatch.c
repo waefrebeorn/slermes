@@ -58,6 +58,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -75,21 +76,12 @@ static json_t *sd2_call(const sd2_seams_t *s, const char *name, json_t *args) {
     json_free(args);
     return r;
 }
-static bool sd2_raised(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return false;
-    const json_t *k = json_obj_get(r, "__raise__");
-    return k && k->type == JSON_STRING;
-}
+static bool sd2_raised(const json_t *r) { return slermes_raised_string(r); }
 static const char *sd2_kind(const json_t *r) {
     const json_t *k = r ? json_obj_get(r, "__raise__") : NULL;
     return (k && k->type == JSON_STRING && k->str_val) ? k->str_val : "";
 }
-static json_t *sd2_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *sd2_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 
 /* ── FULL builtin exception hierarchy (CPython 3.14) ──
  * {name, parent}. A kind passes through `except Exception` iff walking its
@@ -182,18 +174,7 @@ static bool sd2_is_base_exc(const char *kind) {
     return false;
 }
 
-static bool sd2_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool sd2_truth(const json_t *v) { return slermes_json_truthy(v); }
 static const char *sd2_sval(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
 }

@@ -62,6 +62,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -91,18 +92,7 @@ static json_t *bk2_seam(const bk2_seams_t *s, const char *name, const json_t *ar
 
 /* ── JSON value helpers ── */
 
-static bool bk2_jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool bk2_jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static const char *bk2_jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
 }
@@ -145,12 +135,7 @@ static const char *bk2_raise_msg(const json_t *r) {
     const char *m = bk2_jstr(json_obj_get(r, "msg"));
     return m ? m : "";
 }
-static json_t *bk2_raise_spec(const char *cls, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(cls));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *bk2_raise_spec(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static bool bk2_in_names(const char *k, const char *const *names) {
     if (!k) return false;
     for (size_t i = 0; names[i]; i++) if (!strcmp(k, names[i])) return true;

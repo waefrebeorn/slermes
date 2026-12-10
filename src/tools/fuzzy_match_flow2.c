@@ -33,6 +33,7 @@
  */
 
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -256,16 +257,7 @@ typedef struct fm2_ctx {
 static bool fm2_is_raise(const json_t *v) {
     return v && v->type == JSON_OBJECT && json_obj_get(v, "__raise__") != NULL;
 }
-static bool fm2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool fm2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static void fm2_raise(fm2_ctx *c, const char *cls, const char *msg) {
     if (!c) return;
     if (c->exc) json_free(c->exc);

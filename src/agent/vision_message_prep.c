@@ -10,20 +10,14 @@
  * PoP: w11_visionmess_0cd4b2_is_qwen_portal @ agent/vision_message_prep.py:VisionMessagePrepMixin._is_qwen_portal
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w11_visionmess_0cd4b2.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dup_cstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *dup_cstr(const char *s) { return slermes_strdup_or_empty(s); }
 static int is_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
 }

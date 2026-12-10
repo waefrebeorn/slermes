@@ -84,6 +84,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -109,25 +110,10 @@ static json_t *rn2_call(const rn2_seams_t *s, const char *name, json_t *args) {
     }
     return r;
 }
-static bool rn2_raised(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return false;
-    const json_t *k = json_obj_get(r, "__raise__");
-    return k && k->type == JSON_STRING;
-}
-static const char *rn2_kind(const json_t *r) {
-    const json_t *k = json_obj_get(r, "__raise__");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
-static const char *rn2_msg(const json_t *r) {
-    const json_t *k = json_obj_get(r, "msg");
-    return (k && k->type == JSON_STRING) ? k->str_val : "";
-}
-static json_t *rn2_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static bool rn2_raised(const json_t *r) { return slermes_raised_string(r); }
+static const char *rn2_kind(const json_t *r) { return slermes_raise_kind(r); }
+static const char *rn2_msg(const json_t *r) { return slermes_raise_kind(r); }
+static json_t *rn2_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static bool rn2_is_base_exc(const char *kind) {
     return strcmp(kind, "SystemExit") == 0 || strcmp(kind, "KeyboardInterrupt") == 0
         || strcmp(kind, "CancelledError") == 0 || strcmp(kind, "GeneratorExit") == 0;
@@ -146,18 +132,7 @@ static const json_t *rn2_oget(const json_t *o, const char *k) {
 }
 
 /* ── Python value helpers ── */
-static bool rn2_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool rn2_truth(const json_t *v) { return slermes_json_truthy(v); }
 static bool rn2_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 static bool rn2_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool rn2_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }

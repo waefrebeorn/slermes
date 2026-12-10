@@ -14,6 +14,7 @@
  * is ported.  ``multiplexer_root_for``'s path arithmetic is the caller's.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w25_gatewayrun_b1c386.h"
@@ -25,18 +26,7 @@ static json_t *gm_error(const char *name) {
 }
 
 /* Python truthiness over a JSON value; NULL json_t* is None. */
-static int gm_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int gm_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str.strip() over ASCII whitespace. */
 static char *gm_strip(const char *s) {

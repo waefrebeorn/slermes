@@ -67,6 +67,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdbool.h>
@@ -158,12 +159,7 @@ static const char *ma3_type_name(const json_t *v) {
         default: return "object";
     }
 }
-static json_t *ma3_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *ma3_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 static json_t *ma3_make_exc(const json_t *spec) {
     return ma3_err(json_get_str(spec, "type", "RuntimeError"),
                    json_get_str(spec, "message", ""));
@@ -211,13 +207,7 @@ static json_t *ma3_call(ma3_ctx_t *ctx, const char *name, json_t *args) {
 }
 
 /* -- string helpers -- */
-static char *ma3_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ma3_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static bool ma3_is_ascii_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
 }

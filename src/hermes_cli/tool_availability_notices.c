@@ -14,6 +14,7 @@
  * entries this session would load, and the lines the CLI prints for the rest.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w25_toolavaila_80adee.h"
@@ -43,14 +44,7 @@ static int ta_truthy(const json_t *v) {
     return 0;
 }
 
-static char *ta_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *ta_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() over the scalars a toolset row can hold; NULL for containers
  * (whose repr no fixture asks for). */

@@ -82,6 +82,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -97,18 +98,7 @@ static bool tt2_is_str(const json_t *v)  { return v && v->type == JSON_STRING; }
 static bool tt2_is_num(const json_t *v)  { return v && v->type == JSON_NUMBER; }
 static bool tt2_is_bool(const json_t *v) { return v && v->type == JSON_BOOL; }
 static bool tt2_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
-static bool tt2_jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool tt2_jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static char *tt2_xsf(const char *fmt, ...) {
     va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
     int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);
@@ -129,12 +119,7 @@ typedef struct tt2_seams {
     json_t *(*call)(void *ctx, const char *name, const json_t *args);
 } tt2_seams_t;
 
-static json_t *tt2_raise(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "msg", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *tt2_raise(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 static bool tt2_is_raise(const json_t *r) {
     return tt2_is_obj(r) && json_obj_get(r, "__raise__") != NULL;
 }

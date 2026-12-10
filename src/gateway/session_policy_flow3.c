@@ -94,6 +94,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -113,37 +114,17 @@ static json_t *sp3_call(const sp3_seams_t *s, const char *name, json_t *args) {
     json_free(args);
     return r;
 }
-static bool sp3_raised(const json_t *r) {
-    if (!r || r->type != JSON_OBJECT) return false;
-    const json_t *k = json_obj_get(r, "__raise__");
-    return k && k->type == JSON_STRING;
-}
+static bool sp3_raised(const json_t *r) { return slermes_raised_string(r); }
 static const char *sp3_kind(const json_t *r) {
     const json_t *k = r ? json_obj_get(r, "__raise__") : NULL;
     return (k && k->type == JSON_STRING && k->str_val) ? k->str_val : "";
 }
-static json_t *sp3_raise(const char *kind, const char *msg) {
-    json_t *r = json_object();
-    json_set(r, "__raise__", json_string(kind));
-    json_set(r, "msg", json_string(msg ? msg : ""));
-    return r;
-}
+static json_t *sp3_raise(const char *kind, const char *msg) { return slermes_raise_spec_s(kind, msg); }
 static bool sp3_is_base_exc(const char *kind) {
     return strcmp(kind, "SystemExit") == 0 || strcmp(kind, "KeyboardInterrupt") == 0
         || strcmp(kind, "CancelledError") == 0 || strcmp(kind, "GeneratorExit") == 0;
 }
-static bool sp3_truth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool sp3_truth(const json_t *v) { return slermes_json_truthy(v); }
 static const json_t *sp3_oget(const json_t *o, const char *k) {
     return (o && o->type == JSON_OBJECT) ? json_obj_get(o, k) : NULL;
 }

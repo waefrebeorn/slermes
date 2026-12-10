@@ -7,6 +7,7 @@
  * PoP: w16_updatecmd_383a4c_startup_files @ hermes_cli/update_cmd_commit.py:startup_files
  */
 #include "noc_w16_updatecmd_383a4c.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,16 +19,7 @@ static const char *const W16_MISSING_STARTUP_FILE =
 static const char *const W16_INVALID_STARTUP_FILES =
     "pyproject.toml must be valid TOML whose [tool.hermes] update-startup-files is a list of file paths";
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int ws_c(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';

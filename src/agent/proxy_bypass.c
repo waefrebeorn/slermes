@@ -11,6 +11,7 @@
  * pitfall); callers inject the resolved value through fixture fields instead.
  */
 #include "noc_w6_proxybypass_aae960.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,11 +27,7 @@ static char *pb_dup(const char *s) {
     if (p) memcpy(p, s, n + 1);
     return p;
 }
-static char *pb_ndup(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *pb_ndup(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static const char *pb_strip(const char *s) {
     if (!s) return "";
     while (*s && isspace((unsigned char)*s)) s++;

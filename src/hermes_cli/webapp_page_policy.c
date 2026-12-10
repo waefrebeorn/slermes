@@ -6,19 +6,14 @@
  * PoP: w17_webapppage_7856b6_constants @ hermes_cli/webapp_page_policy.py:page_headers
  */
 #include "noc_w17_webapppage_7856b6.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* ---- SHA-256 (FIPS 180-4), reused verbatim from the repo's proven helper. ---- */
 typedef struct { uint32_t h[8]; uint64_t bitlen; unsigned char buf[64]; size_t buflen; } sha256_ctx;

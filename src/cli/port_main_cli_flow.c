@@ -3,6 +3,7 @@
  * contract. libjson-only; no real I/O inside the decision core.
  */
 #include "port_main_cli_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,9 +19,7 @@ json_t *mcl_call(mcl_io_t *io, const char *name, json_t *args) {
     return io->call(io, name, args);
 }
 
-bool mcl_raised(const json_t *result) {
-    return result && result->type == JSON_OBJECT && json_obj_get(result, "__raise__") != NULL;
-}
+bool mcl_raised(const json_t *result) { return slermes_raised_present(result); }
 
 static json_t *raise_desc(const char *type, const char *message) {
     json_t *o = json_object();
@@ -44,17 +43,7 @@ static json_t *exit_str_node(const char *code) {
 }
 
 /* ── Python truthiness / type tests ────────────────────────────────────── */
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 static bool j_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 static bool j_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool j_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }

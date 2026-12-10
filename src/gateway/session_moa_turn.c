@@ -7,19 +7,10 @@
  * PoP: w10_sessionmoa_08e3f3_restore_moa_turn @ gateway/session_moa_turn.py:restore_moa_turn
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w10_sessionmoa_08e3f3.h"
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 json_t *w10_sessionmoa_08e3f3_moa_override(const struct json_t *preset) {
     json_t *out = json_object();

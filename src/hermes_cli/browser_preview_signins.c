@@ -15,6 +15,7 @@
  * of the three statuses the export reports, and the CLI exit code.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w25_browserpre_4511a0.h"
@@ -24,18 +25,7 @@ static const char *const BP_COOKIE_FIELDS[W25_BROWSERPRE_4511A0_FIELDS] = {
     "httpOnly", "secure", "session", "sameSite",
 };
 
-static int bp_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int bp_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* _portable: None for a record the partition cannot hold faithfully. */
 json_t *w25_browserpre_4511a0_portable(const json_t *cookie) {

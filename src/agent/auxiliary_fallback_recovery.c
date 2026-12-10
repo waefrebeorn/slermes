@@ -15,6 +15,7 @@
  * ladder is built from.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,27 +34,9 @@ static const char *const AF_DISABLED_EFFORTS[W25_AUXILIARYF_40632A_DISABLED_EFFO
     "none", "off", "disabled", "false", "0",
 };
 
-static int af_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int af_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-static char *af_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *af_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() over the scalars a kwargs value can hold; NULL for containers. */
 static char *af_pystr(const json_t *v) {

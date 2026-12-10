@@ -12,6 +12,7 @@
  * PoP: w19_graphauth_31d6da_extract_error_detail @ plugins/teams_pipeline/graph_auth.py:_extract_error_detail
  */
 #include "noc_w19_graphauth_31d6da.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -77,17 +78,7 @@ static char *py_str_node(const json_t *v) {
 }
 
 /* Python truthiness of a JSON scalar/container. */
-static int truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 char *w19_graphauth_31d6da_format_graph_error(const json_t *error) {
     json_t *code;

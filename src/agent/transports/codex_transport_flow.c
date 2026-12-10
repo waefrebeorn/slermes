@@ -48,6 +48,7 @@
  * #includes "agent/transports/codex_transport_flow.c".
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -78,18 +79,7 @@ static bool cxt_is_true(const json_t *v) { return v && v->type == JSON_BOOL && v
 /* `x is False` identity gate (JSON_BOOL false only). */
 static bool cxt_is_false(const json_t *v) { return v && v->type == JSON_BOOL && !v->bool_val; }
 
-static bool cxt_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool cxt_truthy(const json_t *v) { return slermes_json_truthy(v); }
 /* String value of a VALUE node (never call json_get_str on a value node). */
 static const char *cxt_jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";

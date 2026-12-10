@@ -7,21 +7,12 @@
  * PoP: w10_checkpoints_fc7424_undo_hint_fields @ tui_gateway/checkpoints.py:undo_hint_fields
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w10_checkpoints_fc7424.h"
 #include <string.h>
 
 /* Python truthiness for JSON values. */
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int str_in(const char *s, const char *const *set, size_t n) {
     for (size_t i = 0; i < n; i++) if (!strcmp(s, set[i])) return 1;

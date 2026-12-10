@@ -12,6 +12,7 @@
  * feeds the value from the fixture instead of mutating the process environment.
  */
 #include "noc_w11_hostedtool_48c71a.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,12 +42,7 @@ static int in_list(const char *const *list, size_t n, const char *s) {
     return 0;
 }
 
-static json_t *raise_obj(const char *cls, const char *msg) {
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(cls));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+static json_t *raise_obj(const char *cls, const char *msg) { return slermes_raise_spec_msg(cls, msg); }
 
 static json_t *message(const char *what, const char *why) {
     char joined[1024];

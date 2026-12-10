@@ -10,22 +10,14 @@
  * took and the message it built.
  */
 #include "noc_w16_pluginsinj_e56fea.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* dupstr: POSIX has dup(2); never shadow it. */
-static char *dupstr(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int nonempty(const char *s) { return s && s[0] != '\0'; }
 

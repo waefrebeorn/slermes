@@ -8,6 +8,7 @@
  * PoP: w17_streamcons_bd185c_strip_orphan_close_tags @ gateway/stream_consumer_think.py:StreamThinkFilterMixin._strip_orphan_close_tags
  */
 #include "noc_w17_streamcons_bd185c.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdlib.h>
 #include <string.h>
@@ -22,12 +23,7 @@ static const char *CLOSE_TAGS[10] = {
     "</思考>", "</反思>", "</推理>", "</推敲>", "</mm:think>"
 };
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Count UTF-8 codepoints (lead bytes) in the first n bytes. */
 static size_t cp_count_n(const char *s, size_t n) {

@@ -7,6 +7,7 @@
  * PoP: w13_pluginscad_fd67f1_cached_git_updates @ hermes_cli/plugins_cadence.py:cached_git_updates
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -14,14 +15,7 @@
 #include <string.h>
 #include "noc_w13_pluginscad_fd67f1.h"
 
-static char *dups(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *dups(const char *s) { return slermes_strdup_or_empty(s); }
 static char *trimdup(const char *s) {
     size_t a = 0, b;
     if (!s) return dups("");

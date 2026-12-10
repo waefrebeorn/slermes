@@ -48,6 +48,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -133,12 +134,7 @@ static bool rsm2_is_base(const char *kind)
         || rsm2_str_eq(kind, "GeneratorExit") || rsm2_str_eq(kind, "CancelledError");
 }
 static json_t *rsm2_mkraise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 static char *rsm2_xfmt(const char *fmt, ...)
 {
     va_list ap;

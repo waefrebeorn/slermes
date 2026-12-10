@@ -52,6 +52,7 @@
  * - get_scoped_secret / config getters return str or null (no containers).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -182,16 +183,7 @@ static const char *pa2_kind(const json_t *v) {
 static bool pa2_kind_is(const json_t *v, const char *kind) {
     return pa2_is_raise(v) && pa2_exc_is(pa2_kind(v), kind);
 }
-static bool pa2_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool pa2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *pa2_str(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }

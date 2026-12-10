@@ -116,6 +116,7 @@
  * =========================================================================== */
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -130,14 +131,7 @@ typedef struct fc_io {
 /* ---- truthiness / accessors ---- */
 
 static int fc_truth(const json_t *v)
-{
-    if (!v || v->type == JSON_NULL) return 0;
-    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
-    if (v->type == JSON_NUMBER) return v->num_val != 0.0 ? 1 : 0;
-    if (v->type == JSON_STRING) return (v->str_val && v->str_val[0]) ? 1 : 0;
-    if (v->type == JSON_ARRAY || v->type == JSON_OBJECT) return v->c.count > 0 ? 1 : 0;
-    return 0;
-}
+{ return slermes_json_truthy(v); }
 
 /* `is not None` identity: present-non-null (an object double is always truthy
  * live; empty {} stays present here). */
@@ -193,12 +187,7 @@ static int fc_is_base(const char *kind)
 }
 
 static json_t *fc_mkraise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 
 /* malloc'd printf-style string builder */
 static char *fc_xfmt(const char *fmt, ...)

@@ -55,6 +55,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdbool.h>
@@ -89,16 +90,7 @@ static bool ma_raise_is_base(const json_t *v) {
 }
 
 /* Python truthiness: None/False/0/""/empty containers are falsy. */
-static bool ma_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool ma_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static bool ma_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 
@@ -111,12 +103,7 @@ static bool ma_str_eq(const json_t *v, const char *s) {
     return t && s && strcmp(t, s) == 0;
 }
 
-static json_t *ma_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *ma_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 /* Materialize a scripted raise spec exactly as the oracle's make_exc does. */
 static json_t *ma_make_exc(const json_t *spec) {

@@ -15,6 +15,7 @@
  * `now` for the 300s replay window (upstream reads time.time()).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_wecomcrypt_8809d5.h"
 
 #include <openssl/evp.h>
@@ -63,16 +64,7 @@ static int wc20_buf_str(wc20_buf *b, const char *s) {
     return s ? wc20_buf_add(b, s, strlen(s)) : 1;
 }
 
-static char *wc20_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *wc20_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static json_t *wc20_ok(json_t *value) {
     json_t *out = json_object();

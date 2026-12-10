@@ -60,6 +60,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <math.h>
 #include <stdbool.h>
@@ -154,12 +155,7 @@ static const char *cm_typename(const json_t *v) {
     }
 }
 
-static json_t *cm_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *cm_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 /* repr() of a Python str for error messages (single quotes unless the string
  * contains a single quote and no double quote; escape backslash/quote/ctrl). */

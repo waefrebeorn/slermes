@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -47,26 +48,11 @@ static json_t *ccr_seam(ccr_io_t *io, const char *name, json_t *args) {
     return ret;
 }
 
-static int ccr_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-        default: return 0;
-    }
-}
+static int ccr_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static int ccr_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 
-static json_t *ccr_raise_spec(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *ccr_raise_spec(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 /* BaseException-only trio propagates through `except Exception` handlers. */
 static int ccr_is_base_exc(const char *kind) {

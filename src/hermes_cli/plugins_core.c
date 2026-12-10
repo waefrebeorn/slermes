@@ -6,6 +6,7 @@
  */
 #define _GNU_SOURCE
 #include "plugins_core.h"
+#include "slermes_py_helpers.h"
 
 #include <dirent.h>
 #include <stdio.h>
@@ -45,13 +46,7 @@ void plugins_free_list(char **list, size_t n) {
     free(list);
 }
 
-static char *pc_strdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *pc_strdup(const char *s) { return slermes_strdup(s); }
 
 static char *plg_dep_vr_str(const json_t *vr);
 

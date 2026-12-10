@@ -3,6 +3,7 @@
  */
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -124,16 +125,7 @@ static bool asm_host_matches(const char *base_url, const char *domain) {
            strcmp(host + hlen2 - dlen2, d0) == 0;
 }
 
-static bool asm_truthy_str(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-    case JSON_BOOL: return v->bool_val;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    default: return false;
-    }
-}
+static bool asm_truthy_str(const json_t *v) { return slermes_json_truthy(v); }
 
 bool asm_runtime_credentials_ready_json(const json_t *fx) {
     const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;

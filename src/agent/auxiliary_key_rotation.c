@@ -7,18 +7,13 @@
  * the caller); the comparison and _normalize_api_key assignment are real.
  */
 #include "noc_auxkeyrot.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dup_str(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dup_str(const char *s) { return slermes_strdup(s); }
 
 /* _normalize_api_key: non-str -> "" ; str -> str.strip() (ASCII whitespace). */
 static char *normalize_api_key(const char *new_key, int new_is_null) {

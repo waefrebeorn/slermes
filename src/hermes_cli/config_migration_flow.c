@@ -61,6 +61,7 @@
  * dicts (config) are borrowed and mutated in place.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -129,17 +130,7 @@ static json_t *cmf_seam(cmf_io_t *io, const char *name, json_t *args) {
 }
 
 /* ── Python-faithful helpers ───────────────────────────────────────────── */
-static bool cmf_truthy(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL: return false;
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool cmf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static bool cmf_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
 

@@ -16,6 +16,7 @@
  * PoP: w19_provider_3254dd_limit_clamp @ plugins/web/xai/provider.py:search
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_provider_3254dd.h"
 #include <math.h>
 #include <stdio.h>
@@ -139,17 +140,7 @@ static char *py_str_of(const json_t *v) {
     return buf;
 }
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python slice [:limit] length for n items. */
 static size_t slice_len(size_t n, long long limit) {

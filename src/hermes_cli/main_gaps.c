@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -38,12 +39,7 @@ static int mg2_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
 }
 
-static json_t *mg2_raise_spec(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *mg2_raise_spec(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 
 static json_t *mg2_seam(mg2_io_t *io, const char *name, json_t *args) {
     json_t *ret = io->call(io, name, args);

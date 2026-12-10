@@ -7,6 +7,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "secret_common.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdlib.h>
 #include <string.h>
@@ -22,13 +23,7 @@
 extern char **environ;  /* POSIX global; assigned in child before execvp */
 
 static char *xstrdup(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+{ return slermes_strdup(s); }
 
 /* ── FetchResult ───────────────────────────────────────────────────────── */
 fetch_result_t *fetch_result_create(void)

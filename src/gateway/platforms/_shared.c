@@ -26,6 +26,7 @@
  * truthiness, `is True`, `str()`, and `==`.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w31_shared_97a29d_p1.h"
 #include "noc_w31_shared_97a29d_p2.h"
 
@@ -58,18 +59,7 @@ static int sh_is_space(char c) {
 }
 
 /* Python truthiness of a JSON value. */
-static int sh_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int sh_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* `value is exactly the string s` (Python's == is strcmp for two strs). */
 static int sh_str_is(const json_t *v, const char *s) {

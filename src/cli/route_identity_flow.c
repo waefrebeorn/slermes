@@ -129,6 +129,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -142,14 +143,7 @@ typedef struct rid_io {
 /* ---- truthiness / accessors ---- */
 
 static int rid_truth(const json_t *v)
-{
-    if (!v || v->type == JSON_NULL) return 0;
-    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
-    if (v->type == JSON_NUMBER) return v->num_val != 0.0 ? 1 : 0;
-    if (v->type == JSON_STRING) return (v->str_val && v->str_val[0]) ? 1 : 0;
-    if (v->type == JSON_ARRAY || v->type == JSON_OBJECT) return v->c.count > 0 ? 1 : 0;
-    return 0;
-}
+{ return slermes_json_truthy(v); }
 
 static const char *rid_str(const json_t *v)
 {
@@ -194,12 +188,7 @@ static int rid_is_base(const char *kind)
 }
 
 static json_t *rid_mkraise(const char *kind, const char *msg)
-{
-    json_t *o = json_object();
-    json_set(o, "__raise__", json_string(kind));
-    json_set(o, "message", json_string(msg ? msg : ""));
-    return o;
-}
+{ return slermes_raise_spec_s(kind, msg); }
 
 /* malloc'd printf-style string builder */
 static char *rid_xfmt(const char *fmt, ...)
@@ -246,11 +235,7 @@ static char *rid_dup(const char *s)
 }
 
 static char *rid_ndup(const char *s, size_t n)
-{
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+{ return slermes_strndup_n(s, n); }
 
 static char rid_lower_c(char c)
 {

@@ -7,22 +7,13 @@
  * PoP: w10_promptturn_a4cf0e_turn_outcome @ tui_gateway/prompt_turn.py:_turn_outcome
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w10_promptturn_a4cf0e.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static int py_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default: return 0;
-    }
-}
+static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 static char *dupn(const char *s, size_t n) {
     char *p = (char *)malloc(n + 1);

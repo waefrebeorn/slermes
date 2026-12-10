@@ -5,6 +5,7 @@
  * PoP: w13_pluginscon_bbba05_skill_name_valid @ hermes_cli/plugins_content.py:register_skill
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,14 +18,7 @@ static char *dups_sub(const char *s, size_t n) {
     p[n] = '\0';
     return p;
 }
-static char *dups(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *dups(const char *s) { return slermes_strdup_or_empty(s); }
 static bool truthy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return false;
     if (v->type == JSON_BOOL) return v->bool_val;

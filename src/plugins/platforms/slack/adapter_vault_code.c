@@ -14,6 +14,7 @@
  * PoP: w19_adaptervau_0f2138_filter_allows @ plugins/platforms/slack/adapter_vault_code.py:_DropVaultCodeFrames.filter
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_adaptervau_0f2138.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,17 +31,7 @@ static const char *const VIEW_CALLBACK = "hermes_vault_code_submit";
 static const char *jstr(json_t *v) { return (v && v->type == JSON_STRING) ? v->str_val : NULL; }
 
 /* Python truthiness of the values these helpers see. */
-static int jtruthy(json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int jtruthy(json_t *v) { return slermes_json_truthy(v); }
 
 /* text.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;"), in that order. */
 static char *mrkdwn_escape_dup(const char *s) {

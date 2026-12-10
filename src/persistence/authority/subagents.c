@@ -7,6 +7,7 @@
  * (RECOVERABLE_END_REASONS | {tui_shutdown, ws_disconnect, idle_timeout, lru_evict}).
  */
 #include "noc_w19_subagents_8f6344.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -32,17 +33,7 @@ int w19_subagents_8f6344_is_automatic_end_reason(const char *reason) {
 }
 
 /* Python truthiness of a JSON scalar/container. */
-static int jobj_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return 0;
-    switch (v->type) {
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-        case JSON_ARRAY:  return json_len(v) > 0 ? 1 : 0;
-        case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
-        default:          return 0;
-    }
-}
+static int jobj_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Compose one string with one %s argument into a json string node (no strdup). */
 static json_t *json_printf_string(const char *fmt, const char *arg) {

@@ -21,6 +21,7 @@
 #define _GNU_SOURCE
 #endif
 #include "relay_shared_metrics_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,18 +30,7 @@
 
 /* ── internal helpers ── */
 
-static bool jtruth(const json_t *v) {
-    if (!v) return false;
-    switch (v->type) {
-        case JSON_NULL:   return false;
-        case JSON_BOOL:   return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-    }
-    return false;
-}
+static bool jtruth(const json_t *v) { return slermes_json_truthy(v); }
 
 /* `x is True` — JSON boolean true ONLY (1 / "true" are not True). */
 static bool is_true(const json_t *v) {

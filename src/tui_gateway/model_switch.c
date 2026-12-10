@@ -12,6 +12,7 @@
  * are injected by the harness, mirroring the oracle's stubs.
  */
 #include "noc_w11_modelswitc_9ef4ed.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -19,13 +20,7 @@
 static const char *const MS_RUNTIME_KEYS[] = {"model", "provider", "api_key", "base_url", "api_mode"};
 static const char *const MS_CURRENT_KEYS[] = {"provider", "model", "base_url", "api_key"};
 
-static char *ms_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *ms_dup(const char *s) { return slermes_strdup(s); }
 static json_t *ms_str(const char *s) { return json_string(s ? s : ""); }
 
 /* Python truthiness of a JSON scalar. */

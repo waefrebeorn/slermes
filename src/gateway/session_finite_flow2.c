@@ -112,6 +112,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdarg.h>
 #include <stdbool.h>
@@ -163,13 +164,7 @@ static bool sf2_str_eq(const json_t *v, const char *s) {
     const char *t = sf2_str(v);
     return t && s && strcmp(t, s) == 0;
 }
-static char *sf2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *sf2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *sf2_fmt(const char *fmt, ...) {
     va_list ap, ap2;
     va_start(ap, fmt);
@@ -182,12 +177,7 @@ static char *sf2_fmt(const char *fmt, ...) {
     va_end(ap2);
     return buf ? buf : sf2_strdup("");
 }
-static json_t *sf2_err(const char *type, const char *message) {
-    json_t *e = json_object();
-    json_set_hdr(e, "__raise__", type);
-    json_set_hdr(e, "message", message ? message : "");
-    return e;
-}
+static json_t *sf2_err(const char *type, const char *message) { return slermes_raise_spec(type, message); }
 /* Python type name for the fixture domain (integral float reads as int -
  * libjson has no int/float identity; non-integral floats are out of domain). */
 static const char *sf2_typename(const json_t *v) {

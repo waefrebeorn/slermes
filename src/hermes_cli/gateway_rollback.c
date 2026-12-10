@@ -9,23 +9,13 @@
  * same strings. _diff's printed lines are captured as an array, one per print.
  */
 #include "noc_w15_gatewayrol_519c95.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static int json_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL:   return 0;
-        case JSON_BOOL:   return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY:
-        case JSON_OBJECT: return v->c.count > 0;
-        default:          return 0;
-    }
-}
+static int json_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str(value) for f-string interpolation. */
 static void py_str(const json_t *v, char *buf, size_t cap) {

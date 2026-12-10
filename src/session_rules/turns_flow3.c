@@ -41,6 +41,7 @@
 #define _GNU_SOURCE
 #endif
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -122,16 +123,7 @@ static bool tf3_is_list(const json_t *v) { return v && v->type == JSON_ARRAY; }
 static bool tf3_is_dict(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static const char *tf3_str(const json_t *v) { return tf3_is_str(v) ? v->str_val : NULL; }
 
-static bool tf3_truthy(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return false;
-    switch (v->type) {
-        case JSON_BOOL: return v->bool_val;
-        case JSON_NUMBER: return v->num_val != 0.0;
-        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
-        default: return false;
-    }
-}
+static bool tf3_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static bool tf3_eq_str(const json_t *v, const char *lit) {
     return tf3_is_str(v) && v->str_val && strcmp(v->str_val, lit) == 0;
 }

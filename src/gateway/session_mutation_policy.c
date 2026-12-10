@@ -15,22 +15,12 @@
  * merge and whether /reasoning pins a level or hands it back to the profile.
  */
 #include <stdlib.h>
+#include "slermes_py_helpers.h"
 #include <string.h>
 #include "noc_w25_sessionmut_836d46.h"
 
 /* Python truthiness of a JSON value. */
-static int sm_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0;
-    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
-    case JSON_ARRAY:  return json_len(v) > 0;
-    case JSON_OBJECT: return json_object_size(v) > 0;
-    }
-    return 0;
-}
+static int sm_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python '==' over the shapes these values hold; absent and null are both None. */
 static int sm_equal(const json_t *a, const json_t *b) {

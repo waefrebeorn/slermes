@@ -13,6 +13,7 @@
  * Fixtures are ASCII: .lower()/\s use ASCII semantics (Python is unicode-aware).
  */
 #include "auxiliary_client_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -222,9 +223,7 @@ json_t *acf_call(acf_io_t *io, const char *name, json_t *args) {
 }
 
 /* PoP: acf_raised @ agent/auxiliary_client.py:<seam exception model> */
-bool acf_raised(const json_t *result) {
-    return result && result->type == JSON_OBJECT && json_obj_get(result, "__raise__") != NULL;
-}
+bool acf_raised(const json_t *result) { return slermes_raised_present(result); }
 
 /* ── pure helpers ──────────────────────────────────────────────────────── */
 

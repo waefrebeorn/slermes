@@ -19,6 +19,7 @@
  * `session_context.session_is_messaging_surface` would answer for the same text.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_runturnrun_ac2ad3.h"
 
 #include <stdio.h>
@@ -31,16 +32,7 @@ static const char *const RTAT_SURFACES[] = {
     "msgraph_webhook", "tool", "tui", "webhook",
 };
 
-static char *rtat_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *rtat_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 json_t *w21_runturnrun_ac2ad3_surfaces(void) {
     json_t *arr = json_array();

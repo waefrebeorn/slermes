@@ -10,6 +10,7 @@
  * _DEPRECATED_ENV_VARS and doctor._PROVIDER_ENV_HINTS in the Python source.
  */
 #include "noc_w10_doctorconf_741cee.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -42,17 +43,7 @@ static const char *const PROVIDER_HINTS[] = {
     "TOKENHUB_API_KEY", "TOKENPLAN_API_KEY",
 };
 
-static int truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-        case JSON_NULL: return 0;
-        case JSON_BOOL: return v->bool_val ? 1 : 0;
-        case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-        case JSON_STRING: return v->str_val && v->str_val[0] ? 1 : 0;
-        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str() for the JSON scalar types used by these ports. Returns malloc'd. */
 static char *py_str(const json_t *v) {

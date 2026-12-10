@@ -12,6 +12,7 @@
  * are the literals below.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_errors_5bcef1.h"
 
 #include <math.h>
@@ -39,29 +40,9 @@ static const char GERR_EXPIRED_CARD_HINT[] =
 static const char GERR_EXPIRED_LINK_HINT[] =
     "The connection expired. Show the user the connect_url to reconnect, then retry the call.";
 
-static char *gerr_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *gerr_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
-static int gerr_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int gerr_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python str() of a number: integral values print without a fraction. */
 static void gerr_num_str(double d, char *buf, size_t n) {

@@ -10,6 +10,7 @@
  * (name, version) pairs). The line/total/version regexes are ported directly.
  */
 #include "noc_w5_pipcheck_88ae1a.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,11 +41,7 @@ static int w5p_has(const w5p_strvec *s, const char *x) {
     return 0;
 }
 
-static char *w5p_dupn(const char *s, size_t n) {
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *w5p_dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 
 static char *w5p_strip(const char *s) {
     if (!s) return NULL;

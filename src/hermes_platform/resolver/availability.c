@@ -13,6 +13,7 @@
  * spawns, or caches, exactly like the upstream module.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_availabili_9d8d88.h"
 
 #include <stdlib.h>
@@ -102,18 +103,7 @@ json_t *w22_availabili_9d8d88_as_dict(const char *state, const char *version,
 }
 
 /* Python truthiness for the fixture's decoded values. */
-static int a9_truthy(const json_t *v) {
-    if (!v) return 0;
-    switch (v->type) {
-    case JSON_NULL:   return 0;
-    case JSON_BOOL:   return v->bool_val ? 1 : 0;
-    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
-    case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
-    case JSON_ARRAY:
-    case JSON_OBJECT: return v->c.count != 0 ? 1 : 0;
-    }
-    return 0;
-}
+static int a9_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* A string field, or NULL for absent/null/non-string (Python None). */
 static const char *a9_str(const json_t *obj, const char *key) {
