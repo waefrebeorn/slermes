@@ -7810,3 +7810,188 @@ char *cc141_pressure_floor_json(const json_t *fx) {
     snprintf(buf, sizeof buf, "%d", r);
     return strdup(buf);
 }
+
+/* ---- batch142: midturn pressure / ollama ctx / run-budget wrapup ---- */
+
+static int cc142_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc142_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc142_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc142_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc142_format_commas(char *out, size_t cap, long long v) {
+    char digits[32];
+    int neg = v < 0;
+    unsigned long long uv = neg ? (unsigned long long)(-v) : (unsigned long long)v;
+    snprintf(digits, sizeof digits, "%llu", uv);
+    size_t len = strlen(digits);
+    size_t pos = 0;
+    if (neg && pos + 1 < cap) out[pos++] = '-';
+    for (size_t i = 0; i < len; i++) {
+        if (i > 0 && (len - i) % 3 == 0 && pos + 1 < cap) out[pos++] = ',';
+        if (pos + 1 < cap) out[pos++] = digits[i];
+    }
+    out[pos] = 0;
+}
+
+/* PoP: cc142_midturn_pressure_json @ _midturn_request_pressure_tokens
+ * fx = {native:any, native_raises:bool, approx_tokens:int, has_tools:bool, tools_tokens:int} */
+char *cc142_midturn_pressure_json(const json_t *fx) {
+    if (!cc142_bool_field(fx, "native_raises")) {
+        const json_t *native = json_obj_get(fx, "native");
+        if (native && native->type == JSON_NUMBER && (double)(long long)native->num_val == native->num_val &&
+            (long long)native->num_val >= 0) {
+            char buf[32];
+            snprintf(buf, sizeof buf, "%lld", (long long)native->num_val);
+            return strdup(buf);
+        }
+    }
+    const json_t *av = json_obj_get(fx, "approx_tokens");
+    long long approx = (av && av->type == JSON_NUMBER) ? (long long)av->num_val : 0;
+    long long extra = 0;
+    if (cc142_bool_field(fx, "has_tools")) {
+        const json_t *tv = json_obj_get(fx, "tools_tokens");
+        extra = (tv && tv->type == JSON_NUMBER) ? (long long)tv->num_val : 0;
+    }
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", approx + extra);
+    return strdup(buf);
+}
+
+/* PoP: cc142_ollama_ctx_error_json @ _ollama_context_limit_error
+ * fx = {tools_present:bool, runtime_ctx:any, model:any, request_tokens:int} */
+char *cc142_ollama_ctx_error_json(const json_t *fx) {
+    if (!cc142_bool_field(fx, "tools_present")) return strdup("None");
+    const json_t *ctx_v = json_obj_get(fx, "runtime_ctx");
+    long long ctx = 0;
+    int is_int = 0;
+    if (ctx_v && ctx_v->type == JSON_NUMBER) { ctx = (long long)ctx_v->num_val; is_int = 1; }
+    else if (ctx_v && ctx_v->type == JSON_BOOL) { ctx = ctx_v->bool_val ? 1 : 0; is_int = 1; }
+    if (!is_int || !(ctx > 0 && ctx < 64000)) return strdup("None");
+    const json_t *mv = json_obj_get(fx, "model");
+    char modelbuf[8192];
+    if (cc142_truthy(mv)) cc142_py_str(modelbuf, sizeof modelbuf, mv);
+    else snprintf(modelbuf, sizeof modelbuf, "the selected model");
+    char ctxbuf[32];
+    cc142_format_commas(ctxbuf, sizeof ctxbuf, ctx);
+    char *out = (char *)malloc(strlen(modelbuf) + 1024);
+    if (!out) return strdup("None");
+    sprintf(out,
+        "Ollama loaded `%s` with only %s tokens of runtime context, but Hermes needs at least 64,000 tokens for reliable tool use.\n\n"
+        "Increase the Ollama context for this model and restart/reload the model before trying again. "
+        "A known-good starting point is 65,536 tokens. In Hermes config, set "
+        "`model.ollama_num_ctx: 65536` (and `model.context_length: 65536` if you also override the "
+        "displayed model context). If you manage the model through an Ollama Modelfile, set "
+        "`PARAMETER num_ctx 65536` there instead.",
+        modelbuf, ctxbuf);
+    return out;
+}
+
+/* PoP: cc142_maybe_inject_wrapup_json @ _maybe_inject_run_budget_wrapup
+ * fx = {budget:any, started:any, already:bool, now:float, messages:[...]}
+ * (time seam) -> "<bool>|<sorted messages>|<injected after>" */
+char *cc142_maybe_inject_wrapup_json(const json_t *fx) {
+    static const char *NOTICE = "[SYSTEM NOTICE \xe2\x80\x94 run time budget nearly exhausted] Run time budget nearly exhausted. Stop new discovery/verification work now. Produce the required final deliverable (answer/JSON/summary) from the state you already have, completing only mandatory writes.";
+    const json_t *budget_v = json_obj_get(fx, "budget");
+    const json_t *started_v = json_obj_get(fx, "started");
+    json_t *messages = json_copy(json_obj_get(fx, "messages"));
+    if (!messages || messages->type != JSON_ARRAY) {
+        if (messages) json_free(messages);
+        messages = json_array();
+    }
+    int injected_flag = cc142_bool_field(fx, "already");
+    int result = 0;
+    double budget_d = 0, started_d = 0;
+    int conv_ok = cc136_to_ll(budget_v, (long long[]){0}) && cc136_to_ll(started_v, (long long[]){0});
+    (void)conv_ok;
+    /* float(budget) semantics for numbers/bools/numeric strings */
+    if (budget_v && budget_v->type == JSON_NUMBER) budget_d = budget_v->num_val;
+    else if (budget_v && budget_v->type == JSON_BOOL) budget_d = budget_v->bool_val ? 1.0 : 0.0;
+    else if (budget_v && budget_v->type == JSON_STRING && budget_v->str_val) budget_d = strtod(budget_v->str_val, NULL);
+    if (started_v && started_v->type == JSON_NUMBER) started_d = started_v->num_val;
+    else if (started_v && started_v->type == JSON_BOOL) started_d = started_v->bool_val ? 1.0 : 0.0;
+    else if (started_v && started_v->type == JSON_STRING && started_v->str_val) started_d = strtod(started_v->str_val, NULL);
+    const json_t *nv = json_obj_get(fx, "now");
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    int early = !cc142_truthy(budget_v) || !cc142_truthy(started_v) || injected_flag ||
+                (now - started_d) < 0.8 * budget_d;
+    if (!early) {
+        for (long i = (long)messages->c.count - 1; i >= 0; i--) {
+            json_t *msg = messages->c.items[i];
+            if (!msg || msg->type != JSON_OBJECT) continue;
+            const json_t *role = json_obj_get(msg, "role");
+            if (!role || role->type != JSON_STRING || !role->str_val || strcmp(role->str_val, "tool") != 0) continue;
+            if (cc142_truthy(json_obj_get(msg, "_db_persisted"))) {
+                result = 0;
+                break;
+            }
+            const json_t *existing = json_obj_get(msg, "content");
+            if (existing && existing->type == JSON_STRING && existing->str_val) {
+                char *joined = (char *)malloc(strlen(existing->str_val) + strlen(NOTICE) + 4);
+                if (joined) {
+                    sprintf(joined, "%s\n\n%s", existing->str_val, NOTICE);
+                    json_set(msg, "content", json_string(joined));
+                    free(joined);
+                }
+                injected_flag = 1;
+                result = 1;
+            } else if (!existing || existing->type == JSON_NULL || existing->type == JSON_ARRAY) {
+                json_t *block = json_object();
+                json_set(block, "type", json_string("text"));
+                json_set(block, "text", json_string(NOTICE));
+                if (existing && existing->type == JSON_ARRAY) {
+                    json_append(existing, block);
+                } else {
+                    json_t *arr = json_array();
+                    json_append(arr, block);
+                    json_set(msg, "content", arr);
+                }
+                injected_flag = 1;
+                result = 1;
+            } else {
+                result = 0;
+            }
+            break;
+        }
+    }
+    char *rendered = cc142_render_any(messages);
+    char *out = (char *)malloc(strlen(rendered) + 32);
+    if (!out) { free(rendered); json_free(messages); return strdup("False|[]|False"); }
+    sprintf(out, "%s|%s|%s", result ? "True" : "False", rendered, injected_flag ? "True" : "False");
+    free(rendered);
+    json_free(messages);
+    return out;
+}

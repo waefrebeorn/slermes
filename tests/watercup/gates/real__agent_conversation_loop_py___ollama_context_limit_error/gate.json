@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_ollama_context_limit_error",
+  "c_fn": "cc142_ollama_ctx_error_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_ollama_context_limit_error",
   "inputs": [
-    "{\"request_tokens\": 1000}"
+    "{\"fx_hex\": \"7b22746f6f6c735f70726573656e74223a20747275652c202272756e74696d655f637478223a20383139322c20226d6f64656c223a20226c6c616d6133222c2022726571756573745f746f6b656e73223a20313030307d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c735f70726573656e74223a20747275652c202272756e74696d655f637478223a203132383030302c20226d6f64656c223a20226c6c616d6133222c2022726571756573745f746f6b656e73223a20313030307d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c735f70726573656e74223a2066616c73652c202272756e74696d655f637478223a20383139322c20226d6f64656c223a20226c6c616d6133222c2022726571756573745f746f6b656e73223a20313030307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Ollama context limit error no-tools None arm.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc142_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; estimate/time seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
