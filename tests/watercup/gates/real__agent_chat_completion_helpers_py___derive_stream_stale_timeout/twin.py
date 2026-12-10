@@ -1,34 +1,25 @@
-"""twin for agent/chat_completion_helpers.py:_derive_stream_stale_timeout."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch135:_derive_stream_stale_timeout.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
-    PY_FN = "_derive_stream_stale_timeout"
-    C_FN = "_derive_stream_stale_timeout"
+    PY_MODULE = 'agent/chat_completion_helpers.py'
+    PY_FN = '_derive_stream_stale_timeout'
+    C_FN = 'cc135_derive_stream_stale_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_cloud = getattr(mod, "_cloud_stale_timeout_for", None)
-        agent = types.SimpleNamespace()
+        _o1 = mod._cloud_stale_timeout_for
+        mod._cloud_stale_timeout_for = lambda agent, kw: fx.get('cloud_result')
         try:
-            if saved_cloud is not None:
-                mod._cloud_stale_timeout_for = lambda a, kw: 42.0
-            return str(self._fn(agent, {}))
+            return str(mod._derive_stream_stale_timeout(None, {}))
         finally:
-            if saved_cloud is not None:
-                mod._cloud_stale_timeout_for = saved_cloud
+            mod._cloud_stale_timeout_for = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

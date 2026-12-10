@@ -6835,3 +6835,65 @@ char *cc134_resolve_direct_stale_json(const json_t *fx) {
     }
     return cc134_render_float(stale);
 }
+
+/* ---- batch135: cloud/derive stale timeout ---- */
+
+static int cc135_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc135_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static double cc135_num_field(const json_t *fx, const char *key, double dflt) {
+    const json_t *v = json_obj_get(fx, key);
+    if (v && v->type == JSON_NUMBER) return v->num_val;
+    if (v && v->type == JSON_BOOL) return v->bool_val ? 1.0 : 0.0;
+    return dflt;
+}
+
+/* PoP: cc135_cloud_stale_for_json @ _cloud_stale_timeout_for
+ * fx = {explicit:float|null, explicit_env:bool, cloud_timeout:float,
+ *       run_budget:any, started:any, now:float} (seams) */
+char *cc135_cloud_stale_for_json(const json_t *fx) {
+    const json_t *explicit_v = json_obj_get(fx, "explicit");
+    if (explicit_v && explicit_v->type == JSON_NUMBER) {
+        return cc115_float_render(explicit_v->num_val);
+    }
+    if (explicit_v && explicit_v->type == JSON_BOOL) {
+        return cc115_float_render(explicit_v->bool_val ? 1.0 : 0.0);
+    }
+    double timeout = cc135_num_field(fx, "cloud_timeout", 0.0);
+    if (cc135_bool_field(fx, "explicit_env")) {
+        return cc115_float_render(timeout);
+    }
+    const json_t *rb = json_obj_get(fx, "run_budget");
+    const json_t *started = json_obj_get(fx, "started");
+    if (!cc134_truthy(rb) || !cc134_truthy(started)) {
+        return cc115_float_render(timeout);
+    }
+    double rb_d = 0, started_d = 0;
+    if (!cc134_to_double(rb, &rb_d) || !cc134_to_double(started, &started_d)) {
+        return strdup("ERROR:ValueError");
+    }
+    double now = cc135_num_field(fx, "now", 0.0);
+    double remaining = rb_d - (now - started_d);
+    double cap = remaining * 0.5;
+    if (cap < 60.0) cap = 60.0;
+    double result = timeout < cap ? timeout : cap;
+    return cc115_float_render(result);
+}
+
+/* PoP: cc135_derive_stream_stale_json @ _derive_stream_stale_timeout
+ * fx = {cloud_result:float} (_cloud_stale_timeout_for seam) */
+char *cc135_derive_stream_stale_json(const json_t *fx) {
+    return cc115_float_render(cc135_num_field(fx, "cloud_result", 0.0));
+}

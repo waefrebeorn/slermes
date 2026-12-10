@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_derive_stream_stale_timeout",
+  "c_fn": "cc135_derive_stream_stale_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_derive_stream_stale_timeout",
   "inputs": [
-    "{\"expected\": \"42.0\"}"
+    "{\"fx_hex\": \"7b22636c6f75645f726573756c74223a203234302e307d\"}",
+    "{\"fx_hex\": \"7b22636c6f75645f726573756c74223a20302e307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc135_derive_stream_stale_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; cloud-timeout seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_chat_completion_helpers_py___derive_stream_stale_timeout"
   ],
-  "note": "PORTED (measured shape). Derive stream stale timeout delegation (seam primed)."
+  "note": "PORTED (measured shape). Derive stream stale timeout delegation (seam primed).",
+  "previous_classification": "STUB_GATE"
 }
