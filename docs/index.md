@@ -85,7 +85,7 @@ include/          # headers incl. port_<stem>.h unit headers + compat/ shims
 lib/              # our C libraries + vendored third-party SLERM targets
 tests/            # oracles (sta_oracle_*.py + t_port_*.c), watercup/, gates
 scripts/          # parity pipeline, audits, generators
-.hermes/          # project navigation: battleship, state, mantra, mind-palace
+docs/project-memory/          # project navigation: battleship, state, mantra, mind-palace
 ```
 
 ## Build (quick reference)

@@ -117,4 +117,4 @@ between gaps.
   port-object gate + cupboard check + link.
 
 > Stale/contradictory historical docs are archived under `docs/archive/`
-> and `.hermes/museum/` — don't trust their prose; trust the live detectors.
+> and `docs/project-memory/museum/` — don't trust their prose; trust the live detectors.

@@ -1,7 +1,7 @@
 # Battleship v290 — REAL Gaps (System-Level)
 
 **The old "86 PORTED" was function-level. These are SYSTEM-LEVEL gaps.**
-**Old battleship archived to `.hermes/museum/`.**
+**Old battleship archived to `docs/project-memory/museum/`.**
 
 ## Tier 1 — Massive Gaps (<30% parity)
 

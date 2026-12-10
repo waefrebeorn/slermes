@@ -160,7 +160,7 @@ Every header must be self-contained:
 
 ### .hermes Directory is Gitignored
 ```bash
-git add -f .hermes/mind-palace/battleship-v40.md
+git add -f docs/project-memory/mind-palace/battleship-v40.md
 PRE_COMMIT_ALLOW_NO_CONFIG=1 git commit -m "..."
 ```
 

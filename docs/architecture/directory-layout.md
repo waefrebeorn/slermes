@@ -98,4 +98,4 @@ wrong and is retracted; the facts below were checked against the tree.
 | `build/` | config.mk (profiles), objects.mk (cupboards), rules.mk, targets.mk, test.mk, winlibs-env.sh, msys2-env.sh |
 | `tests/` | `t_port_*.c` harnesses + `sta_oracle_*.py`/`oracle_*.py` references, `oracle/` registry+fixtures, `watercup/` (22,603 gates), gates, mission8 suites |
 | `scripts/` | parity pipeline (`run_parity_workflow.py`, `parity_truth.py`, `gen_parity_walkway.py`), audits, generators |
-| `.hermes/` | project navigation: battleship, state, mantra, mind-palace, museum |
+| `docs/project-memory/` | project navigation: battleship, state, mantra, mind-palace, museum |

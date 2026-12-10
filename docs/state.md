@@ -55,5 +55,5 @@ doctrine): [POST_REBOOT_RESUME.md](../POST_REBOOT_RESUME.md).
 
 Session-by-session history through the latest rewrite is archived in
 [archive/state-history-pre-the latest run.md](archive/state-history-pre-the latest run.md)
-and `.hermes/museum/`. Those are historical notes, not current state — never
+and `docs/project-memory/museum/`. Those are historical notes, not current state — never
 quote their counts as live.

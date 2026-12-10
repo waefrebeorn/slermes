@@ -48,12 +48,12 @@ Read this first, then dive into sectors via `plans/battleship-v4.md`.
 
 | Purpose | Path |
 |---------|------|
-| Full roadmap (v4) | `.hermes/mind-palace/plans/battleship-v4.md` |
-| DA v15 essay | `.hermes/mind-palace/da-audit-v15.md` |
-| Priority queue | `.hermes/mind-palace/prestige_prompt.md` |
-| Session tracking | `.hermes/mind-palace/state.md` |
-| Bug log | `.hermes/vault/bug-bounty.md` |
-| Achievements | `.hermes/vault/achievements.md` |
+| Full roadmap (v4) | `docs/project-memory/mind-palace/plans/battleship-v4.md` |
+| DA v15 essay | `docs/project-memory/mind-palace/da-audit-v15.md` |
+| Priority queue | `docs/project-memory/mind-palace/prestige_prompt.md` |
+| Session tracking | `docs/project-memory/mind-palace/state.md` |
+| Bug log | `docs/project-memory/vault/bug-bounty.md` |
+| Achievements | `docs/project-memory/vault/achievements.md` |
 
 ## Quick Stats
 

@@ -42,4 +42,4 @@ _Generated 2026-11-21T21:16:55Z from live scanner + watercup oracle — do not e
 - include/credential_pool.h (AG29 declarations)
 - include/credential_sources.h (new, AG30 declarations)
 - Makefile (added credential_sources.o)
-- .hermes/mind-palace/battleship-v40.md (v57)
+- docs/project-memory/mind-palace/battleship-v40.md (v57)

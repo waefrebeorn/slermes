@@ -1296,7 +1296,7 @@ browser_redact 22, file_pagination_ops 22, web_base64_img 12, skills_sync_fs
 
 ##  Checkpoint — MATCH Phase ()
 
-**The PORT phase is legacy.** Live scanner: **PORTED  () / REAL_GAP 22 (0.2%) / PARTIAL 0** out of  features; recursive bootleg hunter: **** across 10,858 indexed functions (was 45). The → era (function-translation chase, facade/stub eradication, desktop/TUI/web parity) is complete and documented as history in `.hermes/mind-palace/index.md`.
+**The PORT phase is legacy.** Live scanner: **PORTED  () / REAL_GAP 22 (0.2%) / PARTIAL 0** out of  features; recursive bootleg hunter: **** across 10,858 indexed functions (was 45). The → era (function-translation chase, facade/stub eradication, desktop/TUI/web parity) is complete and documented as history in `docs/project-memory/mind-palace/index.md`.
 
 ** MATCH phase = behavioral fidelity:**
 - The C binary must *behave* like Hermes, not just compile like it — every function does real observable work and matches Python behavior (oracle-verified where harnessed).
