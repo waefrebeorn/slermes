@@ -33796,3 +33796,109 @@ char *cc327_stable_workdir_json(const json_t *fx) {
     cc327_win_trim(buf, sizeof buf, cc327_str_or_empty(json_obj_get(fx, "project_root")));
     return strdup(buf);
 }
+
+/* ---- batch328: agent context_compressor pure helpers ---- */
+
+static int cc328_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc328_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc328_strip_into(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) out[n++] = s[i];
+    out[n] = 0;
+}
+
+static int cc328_contains_ci(const char *hay, const char *needle) {
+    size_t nl = strlen(needle);
+    if (nl == 0) return 0;
+    for (size_t i = 0; hay[i]; i++) {
+        size_t j = 0;
+        while (j < nl && hay[i + j]) {
+            char a = hay[i + j], b = needle[j];
+            if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+            if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+            if (a != b) break;
+            j++;
+        }
+        if (j == nl) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc328_synthetic_row_json @ _synthetic_user_row
+ * fx = {content:any, prefixes:[str]} (_SYNTHETIC_USER_ROW_PREFIXES seam) */
+char *cc328_synthetic_row_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "content");
+    if (!cv || cv->type != JSON_STRING || !cv->str_val) return strdup("True");
+    char stripped[16384];
+    cc328_strip_into(stripped, sizeof stripped, cv->str_val);
+    if (!stripped[0]) return strdup("True");
+    /* lstrip content (not stripped copy semantics: prefixes checked on lstripped) */
+    const char *lstripped = cv->str_val;
+    while (*lstripped == ' ' || *lstripped == 9 || *lstripped == 10 || *lstripped == 13) lstripped++;
+    const json_t *prefixes = json_obj_get(fx, "prefixes");
+    if (prefixes && prefixes->type == JSON_ARRAY) {
+        for (size_t i = 0; i < prefixes->c.count; i++) {
+            const char *p = cc328_str_or_empty(prefixes->c.items[i]);
+            if (strncmp(lstripped, p, strlen(p)) == 0) return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc328_billed_over_json @ ContextCompressor._billed_basis_over_threshold
+ * fx = {current:int|null, threshold:int} */
+char *cc328_billed_over_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "current");
+    const json_t *tv = json_obj_get(fx, "threshold");
+    long long threshold = (tv && tv->type == JSON_NUMBER) ? (long long)tv->num_val : 0;
+    if (!cv || cv->type == JSON_NULL) return strdup("False");
+    long long current = (cv->type == JSON_NUMBER) ? (long long)cv->num_val : 0;
+    int r = threshold > 0 && current >= threshold;
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc328_access_quota_json @ _is_summary_access_or_quota_error
+ * fx = {unscoped:bool, reason:str, exc_text:str, status:int|null,
+ *       missing_markers:[str], quota_markers:[str]} seams */
+char *cc328_access_quota_json(const json_t *fx) {
+    if (cc328_bool_field(fx, "unscoped")) return strdup("True");
+    const char *reason = cc328_str_or_empty(json_obj_get(fx, "reason"));
+    if (strcmp(reason, "rate_limit") == 0) return strdup("False");
+    if (strcmp(reason, "auth") == 0 || strcmp(reason, "auth_permanent") == 0) return strdup("True");
+    char low[16384];
+    const char *text = cc328_str_or_empty(json_obj_get(fx, "exc_text"));
+    size_t n = 0;
+    for (; text[n] && n < sizeof low - 1; n++) {
+        char ch = text[n];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        low[n] = ch;
+    }
+    low[n] = 0;
+    const json_t *mm = json_obj_get(fx, "missing_markers");
+    if (mm && mm->type == JSON_ARRAY) {
+        for (size_t i = 0; i < mm->c.count; i++)
+            if (cc328_contains_ci(low, cc328_str_or_empty(mm->c.items[i]))) return strdup("True");
+    }
+    const json_t *sv = json_obj_get(fx, "status");
+    if (sv && sv->type == JSON_NUMBER) {
+        long long st = (long long)sv->num_val;
+        if (st == 401 || st == 402 || st == 403) return strdup("True");
+    }
+    const json_t *qm = json_obj_get(fx, "quota_markers");
+    if (qm && qm->type == JSON_ARRAY) {
+        for (size_t i = 0; i < qm->c.count; i++)
+            if (cc328_contains_ci(low, cc328_str_or_empty(qm->c.items[i]))) return strdup("True");
+    }
+    return strdup("False");
+}

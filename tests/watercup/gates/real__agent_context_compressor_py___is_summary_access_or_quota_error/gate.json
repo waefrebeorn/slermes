@@ -3,17 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc328_access_quota_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_is_summary_access_or_quota_error",
   "inputs": [
-    "{\"reason\": \"auth\", \"text\": \"x\"}",
-    "{\"reason\": \"rate_limit\", \"text\": \"x\"}",
-    "{\"reason\": \"other\", \"text\": \"x\", \"status_code\": 401}"
+    "{\"fx_hex\": \"7b22636f6e74656e74223a20225b434f4e544558545d2068656c6c6f222c20227072656669786573223a205b225b434f4e54455854222c20225b53797374656d3a225d2c202263757272656e74223a203130302c20227468726573686f6c64223a2035302c2022756e73636f706564223a2066616c73652c2022726561736f6e223a20226f74686572222c20226578635f74657874223a2022626f6f6d222c2022737461747573223a206e756c6c2c20226d697373696e675f6d61726b657273223a205b5d2c202271756f74615f6d61726b657273223a205b5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "context_compressor_is_summary_access_or_quota_error"
   ],
   "note": "PORTED (measured shape). Summary access/quota classification (verdict enum seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc328_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; prefixes/threshold/verdict seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

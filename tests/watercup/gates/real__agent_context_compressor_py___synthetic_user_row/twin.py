@@ -1,25 +1,28 @@
-"""twin for agent/context_compressor.py:_synthetic_user_row."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch328:_synthetic_user_row.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_synthetic_user_row"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_synthetic_user_row'
+    C_FN = 'cc328_synthetic_row_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return "1" if self._fn(fx.get("content")) else "0"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        _o1 = getattr(mod, '_SYNTHETIC_USER_ROW_PREFIXES', None)
+        if _o1 is not None:
+            mod._SYNTHETIC_USER_ROW_PREFIXES = tuple(fx.get('prefixes') or [])
+        try:
+            return str(mod._synthetic_user_row(_copy.deepcopy(fx.get('content'))))
+        finally:
+            if _o1 is not None:
+                mod._SYNTHETIC_USER_ROW_PREFIXES = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
