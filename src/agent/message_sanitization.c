@@ -14356,3 +14356,285 @@ char *cc181_reset_semaphores_json(const json_t *fx) {
     (void)fx;
     return strdup("0|0");
 }
+
+/* ---- batch182: aux error classifiers / auto route / api-key provider ---- */
+
+static int cc182_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc182_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc182_lower_dup(const char *s) {
+    if (!s) return strdup("");
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[n] = 0;
+    return out;
+}
+
+static int cc182_contains_any_str(const char *text, const json_t *needles) {
+    if (!needles || needles->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < needles->c.count; i++) {
+        const json_t *p = needles->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strstr(text, p->str_val)) return 1;
+    }
+    return 0;
+}
+
+static int cc182_contains_any_fixed(const char *text, const char *const *needles, int n) {
+    for (int i = 0; i < n; i++) if (strstr(text, needles[i])) return 1;
+    return 0;
+}
+
+static const char *cc182_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc182_unsupported_param_json @ _is_unsupported_parameter_error
+ * fx = {exc_str:any, param:any, markers:[str]}
+ * (str(exc)/UNSUPPORTED_PARAM_MARKERS/_contains_any seams) */
+char *cc182_unsupported_param_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "param");
+    const char *pstr = "";
+    if (pv && pv->type != JSON_NULL) {
+        if (pv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+        pstr = pv->str_val ? pv->str_val : "";
+    }
+    char *pl = cc182_lower_dup(pstr);
+    if (!pl[0]) { free(pl); return strdup("False"); }
+    char kb[8192];
+    const json_t *ev = json_obj_get(fx, "exc_str");
+    if (ev && ev->type == JSON_STRING && ev->str_val) snprintf(kb, sizeof kb, "%s", ev->str_val);
+    else kb[0] = 0;
+    char *el = cc182_lower_dup(kb);
+    int has = strstr(el, pl) != NULL;
+    int unk = cc182_contains_any_str(el, json_obj_get(fx, "markers"));
+    free(pl);
+    free(el);
+    return strdup(has && unk ? "True" : "False");
+}
+
+static int cc182_unsupported_param_inner(const char *err_lower, const char *param, const json_t *markers) {
+    char *pl = cc182_lower_dup(param);
+    int ok = pl[0] && strstr(err_lower, pl) && cc182_contains_any_str(err_lower, markers);
+    free(pl);
+    return ok;
+}
+
+/* PoP: cc182_structured_rejection_json @ _is_structured_output_rejection
+ * fx = {status:any, exc_str:str, markers:[str]} (status/str seams) */
+char *cc182_structured_rejection_json(const json_t *fx) {
+    const json_t *st = json_obj_get(fx, "status");
+    if (st && st->type != JSON_NULL) {
+        int is400 = 0, is422 = 0;
+        if (st->type == JSON_NUMBER) {
+            is400 = (long long)st->num_val == 400;
+            is422 = (long long)st->num_val == 422;
+        }
+        if (!is400 && !is422) return strdup("False");
+    }
+    char kb[16384];
+    const json_t *ev = json_obj_get(fx, "exc_str");
+    if (ev && ev->type == JSON_STRING && ev->str_val) snprintf(kb, sizeof kb, "%s", ev->str_val);
+    else kb[0] = 0;
+    char *el = cc182_lower_dup(kb);
+    static const char *const fmt_grp[3] = {"guided_grammar", "xgrammar", "compile_grammar_error"};
+    static const char *const schema_grp[3] = {"response mime type", "response_schema", "response_json_schema"};
+    const json_t *markers = json_obj_get(fx, "markers");
+    int r = 0;
+    if (cc182_contains_any_fixed(el, fmt_grp, 3)) r = 1;
+    else if (strstr(el, "extra inputs are not permitted") && (strstr(el, "response_format") || strstr(el, "output_config"))) r = 1;
+    else if (strstr(el, "response_format") && strstr(el, "unavailable")) r = 1;
+    else if (cc182_contains_any_fixed(el, schema_grp, 3)) r = 1;
+    else if (cc182_unsupported_param_inner(el, "response_format", markers) ||
+             cc182_unsupported_param_inner(el, "output_config", markers)) r = 1;
+    free(el);
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc182_auto_route_json @ _resolve_auto_route
+ * fx = {task:str|null, runtime:{...},
+ *       target:[provider,model,base,key,mode],
+ *       routed:[marker,model,provider]|null,
+ *       fb1:[marker,model,label]|nullclient-marker separate, fb1_client:bool,
+ *       fb2:[marker,model,label]|null, discovery_allowed:bool,
+ *       discovery:[marker,model,provider]|nulltriple}
+ * (normalize/target/try/discovery seams; clients rendered by marker) */
+char *cc182_auto_route_json(const json_t *fx) {
+    const char *routed_marker = "";
+    const json_t *routed = json_obj_get(fx, "routed");
+    if (routed && routed->type == JSON_ARRAY && routed->c.count >= 3) {
+        const char *m = cc182_str_or_empty(routed->c.items[1]);
+        const json_t *prov = routed->c.items[2];
+        const char *ps = cc182_str_or_empty(prov);
+        char *out = (char *)malloc(strlen(cc182_str_or_empty(routed->c.items[0])) + strlen(m) + strlen(ps) + 8);
+        if (!out) return strdup("");
+        sprintf(out, "%s|%s|%s", cc182_str_or_empty(routed->c.items[0]), m, ps);
+        return out;
+    }
+    const char *task = cc182_str_or_empty(json_obj_get(fx, "task"));
+    int has_task = json_obj_get(fx, "task") && json_obj_get(fx, "task")->type == JSON_STRING && task[0] != 0;
+    const json_t *target = json_obj_get(fx, "target");
+    const char *main_provider = (target && target->type == JSON_ARRAY && target->c.count > 0)
+        ? cc182_str_or_empty(target->c.items[0]) : "";
+    if (has_task && cc182_bool_field(fx, "fb1_client")) {
+        const json_t *fb1 = json_obj_get(fx, "fb1");
+        if (fb1 && fb1->type == JSON_ARRAY && fb1->c.count >= 3) {
+            char *out = (char *)malloc(8192);
+            if (!out) return strdup("");
+            sprintf(out, "%s|%s|%s", cc182_str_or_empty(fb1->c.items[0]),
+                    cc182_str_or_empty(fb1->c.items[1]), cc182_str_or_empty(fb1->c.items[2]));
+            return out;
+        }
+    }
+    if (cc182_bool_field(fx, "fb2_client")) {
+        const json_t *fb2 = json_obj_get(fx, "fb2");
+        if (fb2 && fb2->type == JSON_ARRAY && fb2->c.count >= 3) {
+            char *out = (char *)malloc(8192);
+            if (!out) return strdup("");
+            sprintf(out, "%s|%s|%s", cc182_str_or_empty(fb2->c.items[0]),
+                    cc182_str_or_empty(fb2->c.items[1]), cc182_str_or_empty(fb2->c.items[2]));
+            return out;
+        }
+    }
+    (void)main_provider;
+    if (!cc182_bool_field(fx, "discovery_allowed")) return strdup("None|None|");
+    const json_t *disc = json_obj_get(fx, "discovery");
+    if (disc && disc->type == JSON_ARRAY && disc->c.count >= 3) {
+        char *out = (char *)malloc(8192);
+        if (!out) return strdup("");
+        sprintf(out, "%s|%s|%s", cc182_str_or_empty(disc->c.items[0]),
+                cc182_str_or_empty(disc->c.items[1]), cc182_str_or_empty(disc->c.items[2]));
+        return out;
+    }
+    return strdup("None|None|");
+}
+
+/* PoP: cc182_api_key_provider_json @ _resolve_api_key_provider
+ * fx = {rows:[[id,auth_type,name,inf_url]], unhealthy:{id:bool},
+ *       explicit:{id:bool}, anthropic:[marker,model]|null,
+ *       ambient:{id:bool}, models:{id:str|null},
+ *       pool:{id:[present,key,base]}, creds:{id:[key,url]},
+ *       runtime:{provider,base_url,api_key}, base_urls:{raw:conv},
+ *       profile_client:str|null, wrapped_marker:str}
+ * (registry/pool/creds/runtime/client seams) */
+char *cc182_api_key_provider_json(const json_t *fx) {
+    const json_t *rows = json_obj_get(fx, "rows");
+    const json_t *unhealthy = json_obj_get(fx, "unhealthy");
+    const json_t *explicit_m = json_obj_get(fx, "explicit");
+    const json_t *ambient_m = json_obj_get(fx, "ambient");
+    const json_t *models_m = json_obj_get(fx, "models");
+    const json_t *pool_m = json_obj_get(fx, "pool");
+    const json_t *creds_m = json_obj_get(fx, "creds");
+    const json_t *runtime = json_obj_get(fx, "runtime");
+    const json_t *base_urls = json_obj_get(fx, "base_urls");
+    if (!rows || rows->type != JSON_ARRAY) return strdup("None|None");
+    for (size_t i = 0; i < rows->c.count; i++) {
+        const json_t *row = rows->c.items[i];
+        if (!row || row->type != JSON_ARRAY || row->c.count < 4) continue;
+        const char *pid = cc182_str_or_empty(row->c.items[0]);
+        const char *atype = cc182_str_or_empty(row->c.items[1]);
+        const char *inf_url = cc182_str_or_empty(row->c.items[3]);
+        if (strcmp(atype, "api_key") != 0) continue;
+        const json_t *uh = unhealthy ? json_obj_get(unhealthy, pid) : NULL;
+        if (uh && uh->type == JSON_BOOL && uh->bool_val) continue;
+        if (strcmp(pid, "anthropic") == 0) {
+            const json_t *ex = explicit_m ? json_obj_get(explicit_m, pid) : NULL;
+            if (!(ex && ex->type == JSON_BOOL && ex->bool_val)) continue;
+            const json_t *anth = json_obj_get(fx, "anthropic");
+            if (!anth || anth->type != JSON_ARRAY || anth->c.count < 2) continue;
+            const json_t *cm = anth->c.items[0];
+            if (!cc182_truthy(cm)) continue;
+            char *out = (char *)malloc(8192);
+            if (!out) return strdup("");
+            sprintf(out, "%s|%s|anthropic||", cc182_str_or_empty(cm), cc182_str_or_empty(anth->c.items[1]));
+            return out;
+        }
+        const json_t *amb = ambient_m ? json_obj_get(ambient_m, pid) : NULL;
+        if (amb && amb->type == JSON_BOOL && amb->bool_val) {
+            const json_t *ex = explicit_m ? json_obj_get(explicit_m, pid) : NULL;
+            if (!(ex && ex->type == JSON_BOOL && ex->bool_val)) continue;
+        }
+        const json_t *mv = models_m ? json_obj_get(models_m, pid) : NULL;
+        const char *model = cc182_str_or_empty(mv);
+        if (!mv || mv->type == JSON_NULL || !model[0]) continue;
+        const json_t *pool_v = pool_m ? json_obj_get(pool_m, pid) : NULL;
+        const char *api_key = "";
+        char kb[8192], ub[8192];
+        kb[0] = 0;
+        ub[0] = 0;
+        const char *raw_base = inf_url;
+        int pool_present = pool_v && pool_v->type == JSON_ARRAY && pool_v->c.count >= 3 &&
+            pool_v->c.items[0]->type == JSON_NUMBER && pool_v->c.items[0]->num_val != 0.0;
+        if (pool_present) {
+            const char *pk = cc182_str_or_empty(pool_v->c.items[1]);
+            if (!pk[0]) continue;
+            snprintf(kb, sizeof kb, "%s", pk);
+            const char *pb = cc182_str_or_empty(pool_v->c.items[2]);
+            snprintf(ub, sizeof ub, "%s", pb[0] ? pb : inf_url);
+        } else {
+            const json_t *cr = creds_m ? json_obj_get(creds_m, pid) : NULL;
+            if (!cr || cr->type != JSON_ARRAY || cr->c.count < 2) continue;
+            const char *ck = cc182_str_or_empty(cr->c.items[0]);
+            if (!ck[0]) continue;
+            snprintf(kb, sizeof kb, "%s", ck);
+            const char *cb = cc182_str_or_empty(cr->c.items[1]);
+            /* strip + rstrip("/") */
+            char tmp[8192];
+            snprintf(tmp, sizeof tmp, "%s", cb);
+            size_t tl = strlen(tmp);
+            while (tl > 0 && tmp[tl - 1] == '/') tmp[--tl] = 0;
+            snprintf(ub, sizeof ub, "%s", tmp[0] ? tmp : inf_url);
+        }
+        raw_base = ub;
+        /* session endpoint wins */
+        if (runtime && runtime->type == JSON_OBJECT) {
+            const json_t *rp = json_obj_get(runtime, "provider");
+            const json_t *rb = json_obj_get(runtime, "base_url");
+            if (rp && rp->type == JSON_STRING && rp->str_val && strcmp(rp->str_val, pid) == 0 &&
+                rb && rb->type == JSON_STRING && rb->str_val && rb->str_val[0]) {
+                size_t bl = strlen(rb->str_val);
+                while (bl > 0 && rb->str_val[bl - 1] == '/') bl--;
+                char tmp[8192];
+                if (bl >= sizeof tmp) bl = sizeof tmp - 1;
+                memcpy(tmp, rb->str_val, bl);
+                tmp[bl] = 0;
+                snprintf(ub, sizeof ub, "%s", tmp);
+                raw_base = ub;
+                const json_t *rk = json_obj_get(runtime, "api_key");
+                if (rk && rk->type == JSON_STRING && rk->str_val && rk->str_val[0]) {
+                    snprintf(kb, sizeof kb, "%s", rk->str_val);
+                }
+            }
+        }
+        api_key = kb;
+        const char *conv = raw_base;
+        if (base_urls && base_urls->type == JSON_OBJECT) {
+            const json_t *cv = json_obj_get(base_urls, raw_base);
+            if (cv && cv->type == JSON_STRING && cv->str_val) conv = cv->str_val;
+        }
+        const json_t *pc = json_obj_get(fx, "profile_client");
+        const char *marker = (pc && pc->type == JSON_STRING && pc->str_val) ? pc->str_val
+            : cc182_str_or_empty(json_obj_get(fx, "wrapped_marker"));
+        char *out = (char *)malloc(strlen(marker) + strlen(model) + strlen(pid) + strlen(api_key) + strlen(conv) + 16);
+        if (!out) return strdup("");
+        sprintf(out, "%s|%s|%s|%s|%s", marker, model, pid, api_key, conv);
+        return out;
+    }
+    return strdup("None|None");
+}

@@ -1,28 +1,27 @@
-"""twin for agent/auxiliary_client.py:_is_structured_output_rejection."""
-import json
-import sys
-import tempfile
-import time as _time_mod
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch182:_is_structured_output_rejection.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_is_structured_output_rejection"
-    C_FN = "auxc_is_structured_output_rejection_core"
+    PY_MODULE = 'agent/auxiliary_client.py'
+    PY_FN = '_is_structured_output_rejection'
+    C_FN = 'cc182_structured_rejection_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        exc = ValueError(fx.get("m") or "")
-        if fx.get("status") is not None:
-            exc.status_code = fx["status"]
-        return "1" if self._fn(exc) else "0"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _o1 = mod.UNSUPPORTED_PARAM_MARKERS
+        mod.UNSUPPORTED_PARAM_MARKERS = tuple(fx.get('markers') or [])
+        _exc = Exception(fx.get('exc_str') or '')
+        _exc.status_code = fx.get('status')
+        try:
+            return str(mod._is_structured_output_rejection(_exc))
+        finally:
+            mod.UNSUPPORTED_PARAM_MARKERS = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

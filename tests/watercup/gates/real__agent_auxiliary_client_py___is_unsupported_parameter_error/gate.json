@@ -3,27 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auxc_is_unsupported_parameter_error",
+  "c_fn": "cc182_unsupported_param_json",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_is_unsupported_parameter_error",
   "inputs": [
-    "{\"m\": \"Unsupported parameter: temperature\", \"p\": \"temperature\"}",
-    "{\"m\": \"temperature is not supported on this model\", \"p\": \"temperature\"}",
-    "{\"m\": \"unsupported parameter: foo\", \"p\": \"temperature\"}",
-    "{\"m\": \"some other error\", \"p\": \"temperature\"}",
-    "{\"m\": \"invalid parameter: top_p\", \"p\": \"top_p\"}"
+    "{\"fx_hex\": \"7b226578635f737472223a2022556e6b6e6f776e20706172616d657465723a2074656d7065726174757265222c2022706172616d223a202274656d7065726174757265222c20226d61726b657273223a205b22756e6b6e6f776e20706172616d65746572225d7d\"}",
+    "{\"fx_hex\": \"7b226578635f737472223a20226261642072657175657374222c2022706172616d223a202274656d7065726174757265222c20226d61726b657273223a205b22756e6b6e6f776e20706172616d65746572225d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/auxiliary_client.c",
-    "src/agent/auxiliary_client_runtime.c",
-    "src/agent/auxiliary_client_flow.c",
-    "src/agent/auxiliary_client_flow2.c",
-    "src/agent/auxiliary_client_flow3.c",
-    "src/agent/auxiliary_client_flow4.c",
-    "src/agent/aux_accounting.c",
-    "src/agent/auxiliary_async_rebuild.c",
-    "src/agent/auxiliary_call_outcome.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

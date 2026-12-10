@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_api_key_provider",
+  "c_fn": "cc182_api_key_provider_json",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_resolve_api_key_provider",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b22726f7773223a205b5b226f70656e6169222c20226170695f6b6579222c20224f70656e4149222c202268747470733a2f2f6170692e6f70656e61692e636f6d2f7631225d5d2c2022756e6865616c746879223a207b7d2c20226578706c69636974223a207b7d2c2022616e7468726f706963223a206e756c6c2c2022616d6269656e74223a207b7d2c20226d6f64656c73223a207b226f70656e6169223a20226770742d352d6d696e69227d2c2022706f6f6c223a207b7d2c20226372656473223a207b226f70656e6169223a205b224b455931222c202268747470733a2f2f6170692e6f70656e61692e636f6d2f76312f225d7d2c202272756e74696d65223a207b7d2c2022626173655f75726c73223a207b2268747470733a2f2f6170692e6f70656e61692e636f6d2f7631223a202268747470733a2f2f6170692e6f70656e61692e636f6d2f7631227d2c202270726f66696c655f636c69656e74223a206e756c6c2c2022777261707065645f6d61726b6572223a202257524150504544227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Api-key provider resolution empty-chain return (seams primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc182_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; registry/pool/creds/route seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
