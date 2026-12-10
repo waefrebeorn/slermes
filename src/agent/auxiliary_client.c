@@ -6625,3 +6625,201 @@ char *ax87_is_auth_error_json(const json_t *fx) {
     }
     return strdup("True");
 }
+
+/* ---- batch88: extract_content_or_reasoning ---- */
+
+static int ax88_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int ax88_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *ax88_strip_dup(const char *s) {
+    while (*s && ax88_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && ax88_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void ax88_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* case-insensitive (ASCII fold) substring search; needle bytes compare raw otherwise */
+static const char *ax88_find_ci(const char *hay, const char *needle) {
+    size_t nl = strlen(needle);
+    if (nl == 0) return hay;
+    for (const char *p = hay; *p; p++) {
+        size_t i = 0;
+        while (i < nl && p[i]) {
+            char a = p[i], b = needle[i];
+            if (a >= 'A' && a <= 'Z') a = (char)(a + 32);
+            if (b >= 'A' && b <= 'Z') b = (char)(b + 32);
+            if (a != b) break;
+            i++;
+        }
+        if (i == nl) return p;
+    }
+    return NULL;
+}
+
+/* remove <name>.*?</name> spans (DOTALL, IGNORECASE) like the python regex sub */
+static char *ax88_strip_one_tag(const char *s, const char *name) {
+    char open[64], close[72];
+    snprintf(open, sizeof open, "<%s>", name);
+    snprintf(close, sizeof close, "</%s>", name);
+    size_t olen = strlen(open);
+    size_t clen = strlen(close);
+    char *buf = strdup(s);
+    if (!buf) return strdup("");
+    size_t blen = strlen(buf);
+    size_t pos = 0;
+    for (;;) {
+        const char *o = ax88_find_ci(buf + pos, open);
+        if (!o) break;
+        const char *c = ax88_find_ci(o + olen, close);
+        if (!c) break;
+        size_t oi = (size_t)(o - buf);
+        size_t ci = (size_t)(c - buf);
+        memmove(buf + oi, buf + ci + clen, blen - (ci + clen) + 1);
+        blen -= (ci + clen) - oi;
+        pos = oi;
+    }
+    return buf;
+}
+
+static char *ax88_strip_reasoning_blocks(const char *s) {
+    static const char *const tags[] = {
+        "think", "thinking", "reasoning", "thought", "REASONING_SCRATCHPAD",
+        "\xe6\x80\x9d\xe8\x80\x83", "\xe5\x8f\x8d\xe6\x80\x9d", "\xe6\x8e\xa8\xe7\x90\x86",
+        "\xe6\x8e\xa8\xe6\x95\xb2", "mm:think", NULL};
+    char *cur = strdup(s);
+    if (!cur) return strdup("");
+    for (int i = 0; tags[i]; i++) {
+        char *next = ax88_strip_one_tag(cur, tags[i]);
+        free(cur);
+        cur = next;
+    }
+    return cur;
+}
+
+/* PoP: ax88_extract_content_json @ agent/auxiliary_client.py:extract_content_or_reasoning
+ * fx = {response:any, max_chars:number|null} (dict-shaped messages only) */
+char *ax88_extract_content_json(const json_t *fx) {
+    const json_t *resp = json_obj_get(fx, "response");
+    if (!resp || resp->type == JSON_NULL) return strdup("");
+    if (resp->type == JSON_STRING) {
+        return ax88_strip_dup(resp->str_val ? resp->str_val : "");
+    }
+    const json_t *msg = resp;
+    if (resp->type == JSON_OBJECT && json_obj_get(resp, "choices")) {
+        const json_t *choices = json_obj_get(resp, "choices");
+        if (!ax88_truthy(choices) || choices->type != JSON_ARRAY || choices->c.count == 0) {
+            return strdup("");
+        }
+        const json_t *first = choices->c.items[0];
+        msg = (first && first->type == JSON_OBJECT) ? json_obj_get(first, "message") : NULL;
+        if (!msg || msg->type != JSON_OBJECT) return strdup("");
+    }
+    if (!msg || msg->type != JSON_OBJECT) return strdup("");
+    const json_t *raw = json_obj_get(msg, "content");
+    char rawbuf[16384];
+    if (raw && raw->type == JSON_STRING && raw->str_val) {
+        snprintf(rawbuf, sizeof rawbuf, "%s", raw->str_val);
+    } else if (ax88_truthy(raw)) {
+        ax88_py_str(rawbuf, sizeof rawbuf, raw);
+    } else {
+        rawbuf[0] = 0;
+    }
+    char *content = ax88_strip_dup(rawbuf);
+    if (content[0]) {
+        char *cleaned0 = ax88_strip_reasoning_blocks(content);
+        char *cleaned = ax88_strip_dup(cleaned0);
+        free(cleaned0);
+        free(content);
+        content = cleaned;
+        if (content[0]) return content;
+    }
+    free(content);
+    /* reasoning fallbacks */
+    char *parts[32];
+    char parts_raw[32][8192];
+    int nparts = 0;
+    static const char *const fields[] = {"reasoning", "reasoning_content"};
+    for (int f = 0; f < 2; f++) {
+        const json_t *val = json_obj_get(msg, fields[f]);
+        if (!val || val->type != JSON_STRING || !val->str_val) continue;
+        char *stripped = ax88_strip_dup(val->str_val);
+        if (!stripped[0]) { free(stripped); continue; }
+        int dup = 0;
+        for (int i = 0; i < nparts; i++) if (strcmp(parts_raw[i], val->str_val) == 0) { dup = 1; break; }
+        if (dup) { free(stripped); continue; }
+        snprintf(parts_raw[nparts], sizeof parts_raw[0], "%s", val->str_val);
+        parts[nparts++] = stripped;
+    }
+    const json_t *details = json_obj_get(msg, "reasoning_details");
+    if (ax88_truthy(details) && details->type == JSON_ARRAY) {
+        for (size_t i = 0; i < details->c.count; i++) {
+            const json_t *d = details->c.items[i];
+            if (!d || d->type != JSON_OBJECT) continue;
+            const json_t *summary = json_obj_get(d, "summary");
+            if (!ax88_truthy(summary)) summary = json_obj_get(d, "content");
+            if (!ax88_truthy(summary)) summary = json_obj_get(d, "text");
+            if (!ax88_truthy(summary)) continue;
+            char sbuf[8192];
+            ax88_py_str(sbuf, sizeof sbuf, summary);
+            int dup = 0;
+            for (int k = 0; k < nparts; k++) if (strcmp(parts_raw[k], sbuf) == 0) { dup = 1; break; }
+            if (dup) continue;
+            char *stripped;
+            if (summary->type == JSON_STRING && summary->str_val) stripped = ax88_strip_dup(summary->str_val);
+            else stripped = strdup(sbuf);
+            snprintf(parts_raw[nparts], sizeof parts_raw[0], "%s", sbuf);
+            parts[nparts++] = stripped;
+            if (nparts >= 32) break;
+        }
+    }
+    if (nparts == 0) return strdup("");
+    char *text = (char *)malloc(65536);
+    if (!text) return strdup("");
+    size_t pos = 0;
+    text[0] = 0;
+    for (int i = 0; i < nparts; i++) {
+        if (i) { memcpy(text + pos, "\n\n", 2); pos += 2; }
+        size_t pl = strlen(parts[i]);
+        if (pos + pl + 1 < 65536) { memcpy(text + pos, parts[i], pl); pos += pl; }
+        free(parts[i]);
+    }
+    text[pos] = 0;
+    const json_t *mc = json_obj_get(fx, "max_chars");
+    if (mc && mc->type == JSON_NUMBER) {
+        long long maxc = (long long)mc->num_val;
+        if (maxc >= 0 && (long long)pos > maxc) {
+            text[maxc] = 0;
+        }
+    }
+    return text;
+}

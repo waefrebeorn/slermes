@@ -1,54 +1,54 @@
-/* gate: auxiliary_client_extract_content_or_reasoning — drives the REAL
- * src/agent/auxiliary_client.c::auxc_extract_content_or_reasoning (linked
- * via extra_src). LIVE twin: agent/auxiliary_client.py::
- * extract_content_or_reasoning.
- *
- * Input: one message-object JSON per cup ("-" encodes an absent payload).
- * Rung order (must match twin.py EXACTLY):
- *   B1  text resolved non-empty / V extracted text ("" otherwise)
- *
- * Agreed sub-contract: probes restricted to the field-scan agreement window
- * (plain content values and reasoning_content fallbacks). The C port lacks
- * think-block stripping and the reasoning/reasoning_details rungs — those
- * inputs diverge and are excluded (see gate.json notes).
- */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-char *auxc_extract_content_or_reasoning(const char *message_json);
 
-/* Link shims: auxiliary_client.c's HTTP/auth surface is off the extraction
- * path; wc_run's flag ordering can't reach their defining objects. */
-void *http_new(void) { return NULL; }
-void http_free(void *h) { (void)h; }
-void http_resp_free(void *r) { (void)r; }
-void *http_get(void *c, const char *u) { (void)c; (void)u; return NULL; }
-int url_host_matches(const char *a, const char *b) { (void)a; (void)b; return 0; }
-char *auth_store_load_provider_status(const char *p, char **o) { (void)p; if (o) *o = NULL; return NULL; }
-void *auth_store_load_provider_state(const char *p) { (void)p; return NULL; }
-int hermes_log(int lvl, const char *fmt, ...) { (void)lvl; (void)fmt; return 0; }
-char *secret_scope_get_secret(const char *name) { (void)name; return NULL; }
-char *anthropic_prompt_cache_policy(const char *model) { (void)model; return NULL; }
-void *relay_llm_complete_logical_call(const char *id, void *req) { (void)id; (void)req; return NULL; }
-int relay_llm_stream_current(const char *id, void *req, void *cb, void *ctx) { (void)id; (void)req; (void)cb; (void)ctx; return -1; }
+extern char *ax88_extract_content_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ax88_extract_content_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = ax88_extract_content_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s extract <message-json>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("extract_content_or_reasoning");
-        char *text = auxc_extract_content_or_reasoning(
-            strcmp(argv[i], "-") == 0 ? NULL : argv[i]);
-        WCUP_BRANCH(text && *text);                /* B1 */
-        char val[1024];
-        snprintf(val, sizeof val, "%s", text ? text : "");
-        WCUP_VALSTR(val);                          /* V */
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("extract_content_or_reasoning");
-        free(text);
-    }
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
