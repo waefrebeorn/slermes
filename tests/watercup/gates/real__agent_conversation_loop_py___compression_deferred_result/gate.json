@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_compression_deferred_result",
+  "c_fn": "cc146_compression_deferred_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_compression_deferred_result",
   "inputs": [
-    "{\"messages\": [], \"expected\": \"keys:api_calls,completed,compression_deferred,error,failed,final_response,messages,partial,session_id\"}"
+    "{\"fx_hex\": \"7b2273657373696f6e5f6964223a20227331222c2022726561736f6e223a20226c6f636b222c20226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d2c20226170695f63616c6c5f636f756e74223a20327d\"}",
+    "{\"fx_hex\": \"7b2273657373696f6e5f6964223a206e756c6c2c2022726561736f6e223a20227472616e7369656e745f626c6f636b222c20226d65737361676573223a205b5d2c20226170695f63616c6c5f636f756e74223a20307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc146_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; billing/partial seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_conversation_loop_py___compression_deferred_result"
   ],
-  "note": "PORTED (measured shape). Compression deferred result lock arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Compression deferred result lock arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

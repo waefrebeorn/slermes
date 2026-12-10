@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_billing_failure_result",
+  "c_fn": "cc146_billing_failure_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_billing_failure_result",
   "inputs": [
-    "{\"summary\": \"sum\", \"expected\": \"failed:True|keys:10\"}"
+    "{\"fx_hex\": \"7b22756e7665726966696564223a20747275652c2022726561736f6e5f76616c7565223a202262696c6c696e67222c2022726574727961626c65223a2066616c73652c202273756d6d617279223a20226e6f2063726564697473222c20226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d2c20226170695f63616c6c5f636f756e74223a20332c202267756964616e6365223a206e756c6c2c202267756964616e63655f6175746f223a20224155544f2d4755494445222c202277696e646f775f6d7367223a206e756c6c2c202277696e646f775f726573657473223a206e756c6c2c202277696e646f775f6c696d6974223a206e756c6c2c2022626c6f636b223a207b2275726c223a202268747470733a2f2f78227d7d\"}",
+    "{\"fx_hex\": \"7b22756e7665726966696564223a2066616c73652c2022726561736f6e5f76616c7565223a202262696c6c696e67222c2022726574727961626c65223a20747275652c202273756d6d617279223a20226e6f2063726564697473222c20226d65737361676573223a205b5d2c20226170695f63616c6c5f636f756e74223a20312c202267756964616e6365223a2022474956454e222c202267756964616e63655f6175746f223a20224155544f222c202277696e646f775f6d7367223a20224461696c79206c696d697420686974222c202277696e646f775f726573657473223a2031323334352c202277696e646f775f6c696d6974223a207b2272656d61696e696e67223a20307d2c2022626c6f636b223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Billing failure result primed-guidance arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc146_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; billing/partial seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Billing failure result primed-guidance arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

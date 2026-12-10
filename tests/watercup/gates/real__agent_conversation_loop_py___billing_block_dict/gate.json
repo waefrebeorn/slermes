@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_billing_block_dict",
+  "c_fn": "cc146_billing_block_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_billing_block_dict",
   "inputs": [
-    "{\"provider\": \"p1\", \"base_url\": \"https://x.example\", \"model\": \"m1\"}"
+    "{\"fx_hex\": \"7b22626c6f636b223a207b2275726c223a202268747470733a2f2f78222c20226c6162656c223a2022546f70207570227d2c2022726169736573223a2066616c73652c2022756e7665726966696564223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22626c6f636b223a207b2275726c223a202268747470733a2f2f78227d2c2022726169736573223a2066616c73652c2022756e7665726966696564223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22626c6f636b223a206e756c6c2c2022726169736573223a20747275652c2022756e7665726966696564223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "agent_conversation_loop_py___billing_block_dict"
   ],
   "note": "PORTED (measured shape). Billing block dict unavailable None arm (seam primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc146_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; billing/partial seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

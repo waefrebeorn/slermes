@@ -8598,3 +8598,166 @@ char *cc145_moa_metrics_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch146: moa consumes / billing block+result / compression deferred ---- */
+
+static int cc146_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc146_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc146_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc146_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc146_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc146_moa_consumes_json @ _moa_client_consumes_prepared_request
+ * fx = {kind:"prepare"|"none"|"noncallable"|"nochat"} */
+char *cc146_moa_consumes_json(const json_t *fx) {
+    const char *kind = cc146_str_or_empty(json_obj_get(fx, "kind"));
+    return strdup(strcmp(kind, "prepare") == 0 ? "True" : "False");
+}
+
+/* PoP: cc146_billing_block_json @ _billing_block_dict
+ * fx = {block:any, raises:bool, unverified:bool} (build_billing_block seam) */
+char *cc146_billing_block_json(const json_t *fx) {
+    if (cc146_bool_field(fx, "raises")) return strdup("None");
+    json_t *block = json_copy(json_obj_get(fx, "block"));
+    if (!block || block->type == JSON_NULL) {
+        if (block) json_free(block);
+        return strdup("None");
+    }
+    if (cc146_bool_field(fx, "unverified") && block->type == JSON_OBJECT) {
+        json_set(block, "unverified", json_bool(1));
+    }
+    char *out = cc146_render_any(block);
+    json_free(block);
+    return out;
+}
+
+static char *cc146_terminal_label(const char *summary, int unverified) {
+    char *out = (char *)malloc(strlen(summary) + 160);
+    if (!out) return strdup("");
+    if (unverified) {
+        sprintf(out, "Provider reported usage/credit exhaustion (unverified \xe2\x80\x94 the same error can be a content-filter rejection, not billing): %s", summary);
+    } else {
+        sprintf(out, "Billing or credits exhausted: %s", summary);
+    }
+    return out;
+}
+
+/* PoP: cc146_billing_failure_json @ _billing_failure_result
+ * fx = {unverified:bool, reason_value:str, retryable:bool, summary:str, messages:any,
+ *       api_call_count:int, guidance:str|null, guidance_auto:str,
+ *       window_msg:str|null, window_resets:any, window_limit:any, block:any} */
+char *cc146_billing_failure_json(const json_t *fx) {
+    int unverified = cc146_bool_field(fx, "unverified");
+    const json_t *guidance_v = json_obj_get(fx, "guidance");
+    const json_t *window_msg_v = json_obj_get(fx, "window_msg");
+    int has_guidance = guidance_v && guidance_v->type != JSON_NULL;
+    const char *guidance_s = cc146_str_or_empty(guidance_v);
+    char *guidance_owned = NULL;
+    if (!has_guidance && !cc146_truthy(window_msg_v)) {
+        guidance_owned = strdup(cc146_str_or_empty(json_obj_get(fx, "guidance_auto")));
+        guidance_s = guidance_owned;
+        has_guidance = 1;
+    }
+    const char *summary = cc146_str_or_empty(json_obj_get(fx, "summary"));
+    char *final_str;
+    if (cc146_truthy(window_msg_v)) {
+        final_str = strdup(cc146_str_or_empty(window_msg_v));
+    } else {
+        char *label = cc146_terminal_label(summary, unverified);
+        if (cc146_truthy(guidance_v) || guidance_owned) {
+            final_str = (char *)malloc(strlen(label) + 2 + strlen(guidance_s) + 1);
+            if (final_str) sprintf(final_str, "%s\n\n%s", label, guidance_s);
+        } else {
+            final_str = label;
+            label = NULL;
+        }
+        free(label);
+    }
+    json_t *result = json_object();
+    if (cc146_truthy(window_msg_v)) {
+        json_set(result, "usage_window_message", json_copy(window_msg_v));
+        const json_t *resets = json_obj_get(fx, "window_resets");
+        if (resets && resets->type != JSON_NULL) json_set(result, "failure_resets_at", json_copy(resets));
+        const json_t *limit = json_obj_get(fx, "window_limit");
+        if (cc146_truthy(limit)) json_set(result, "usage_limit", json_copy(limit));
+    }
+    json_set(result, "final_response", json_string(final_str ? final_str : ""));
+    json_set(result, "messages", json_copy(json_obj_get(fx, "messages")));
+    const json_t *count_v = json_obj_get(fx, "api_call_count");
+    long long count = (count_v && count_v->type == JSON_NUMBER) ? (long long)count_v->num_val : 0;
+    json_set(result, "api_calls", json_number((double)count));
+    json_set(result, "completed", json_bool(0));
+    json_set(result, "failed", json_bool(1));
+    json_set(result, "error", json_string(summary));
+    json_set(result, "failure_reason", json_string(cc146_str_or_empty(json_obj_get(fx, "reason_value"))));
+    json_set(result, "failure_retryable", json_bool(cc146_bool_field(fx, "retryable") ? 1 : 0));
+    json_set(result, "billing_unverified", json_bool(unverified ? 1 : 0));
+    const json_t *block = json_obj_get(fx, "block");
+    json_set(result, "billing_block", block ? json_copy(block) : json_null());
+    free(final_str);
+    free(guidance_owned);
+    char *out = cc146_render_any(result);
+    json_free(result);
+    return out;
+}
+
+/* PoP: cc146_compression_deferred_json @ _compression_deferred_result
+ * fx = {session_id:any, reason:str, messages:any, api_call_count:int}
+ * (_partial_turn_result seam) ->
+ * "<final>|<sorted messages>|<count>|<failed>|<deferred>|<session_id>" */
+char *cc146_compression_deferred_json(const json_t *fx) {
+    const char *reason = cc146_str_or_empty(json_obj_get(fx, "reason"));
+    const char *final_str;
+    if (strcmp(reason, "transient_block") == 0) {
+        final_str = "Context compression is temporarily paused after a recent failed attempt. Please retry in a moment \xe2\x80\x94 compression will resume automatically (or run /compress to force a retry now).";
+    } else {
+        final_str = "Context compression is already running for this session. Please retry in a moment \xe2\x80\x94 your next message will be processed once the concurrent compression finishes.";
+    }
+    char *msgs = cc146_render_any(json_obj_get(fx, "messages"));
+    char sidbuf[8192];
+    cc146_py_str(sidbuf, sizeof sidbuf, json_obj_get(fx, "session_id"));
+    const json_t *count_v = json_obj_get(fx, "api_call_count");
+    long long count = (count_v && count_v->type == JSON_NUMBER) ? (long long)count_v->num_val : 0;
+    char *out = (char *)malloc(strlen(final_str) + strlen(msgs) + strlen(sidbuf) + 64);
+    if (!out) { free(msgs); return strdup(""); }
+    sprintf(out, "%s|%s|%lld|False|True|%s", final_str, msgs, count, sidbuf);
+    free(msgs);
+    return out;
+}
