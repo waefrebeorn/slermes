@@ -3,21 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "disp_shell_basename_json",
+  "c_fn": "cc110_shell_basename_json",
   "py_module": "agent/display.py",
   "py_fn": "_shell_basename",
   "inputs": [
-    "{\"head\": \"/usr/bin/grep\"}",
-    "{\"head\": \"grep\"}",
-    "{\"head\": \"\"}",
-    "{\"head\": \"/a/b/\"}"
+    "{\"fx_hex\": \"7b2268656164223a20222f7573722f62696e2f676974227d\"}",
+    "{\"fx_hex\": \"7b2268656164223a2022676974227d\"}",
+    "{\"fx_hex\": \"7b2268656164223a2022227d\"}",
+    "{\"fx_hex\": \"7b2268656164223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2268656164223a20222f747261696c696e672f227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\agent\\display_helpers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +29,5 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new disp_shell_basename_json. wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-10): cc110_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; t()/print_fn seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

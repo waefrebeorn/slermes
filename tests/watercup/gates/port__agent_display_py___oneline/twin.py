@@ -1,21 +1,19 @@
-'''twin for agent/display.py:_oneline.'''
+'''twin for batch110:_oneline.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/display.py"
-    PY_FN = "_oneline"
-    C_FN = "disp_oneline_json"
+    PY_MODULE = 'agent/display.py'
+    PY_FN = '_oneline'
+    C_FN = 'cc110_oneline_json'
 
     def call(self, inp, inputs, idx=0):
         import json as _json
-        import sys as _sys
-        fx = _json.loads(inp)
-        mod = _sys.modules.get("agent.display")
-        return mod._oneline(fx.get("text") or "")
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        return self._mod._oneline(fx.get('text'))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

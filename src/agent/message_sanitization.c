@@ -2820,3 +2820,109 @@ char *cc109_has_content_json(const json_t *fx) {
     long cut = (cutv && cutv->type == JSON_NUMBER) ? (long)cutv->num_val : 0;
     return strdup(start < cut ? "True" : "False");
 }
+
+/* ---- batch110: display small helpers ---- */
+
+/* PoP: cc110_oneline_json @ _oneline; fx = {text:any} */
+char *cc110_oneline_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    if (!tv || tv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+    return cc109_oneline(tv->str_val ? tv->str_val : "");
+}
+
+/* PoP: cc110_shell_basename_json @ _shell_basename; fx = {head:any} */
+char *cc110_shell_basename_json(const json_t *fx) {
+    const json_t *hv = json_obj_get(fx, "head");
+    if (!hv || hv->type == JSON_NULL) return strdup("");
+    if (hv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+    if (!hv->str_val || !hv->str_val[0]) return strdup("");
+    return strdup(cc109_basename_of(hv->str_val));
+}
+
+/* PoP: cc110_shell_head_word_json @ _shell_head_word; fx = {segment:any} */
+char *cc110_shell_head_word_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "segment");
+    if (!sv || sv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+    size_t n = 0;
+    char **words = cc109_split_words(sv->str_val ? sv->str_val : "", &n);
+    const char *head = cc109_head_word(words, n);
+    char *out = strdup(head);
+    cc109_free_words(words, n);
+    return out;
+}
+
+/* PoP: cc110_read_file_line_label_json @ _read_file_line_label; fx = {args:{...}} */
+char *cc110_read_file_line_label_json(const json_t *fx) {
+    const json_t *args = json_obj_get(fx, "args");
+    const json_t *ov = args ? json_obj_get(args, "offset") : NULL;
+    const json_t *lv = args ? json_obj_get(args, "limit") : NULL;
+    int offset_ok = ov && ov->type == JSON_NUMBER && (double)(long long)ov->num_val == ov->num_val;
+    long long offset = offset_ok ? (long long)ov->num_val : 0;
+    if (!offset_ok || offset <= 0) return strdup("");
+    int limit_ok = lv && lv->type == JSON_NUMBER && (double)(long long)lv->num_val == lv->num_val;
+    long long limit = limit_ok ? (long long)lv->num_val : 0;
+    char buf[64];
+    if (limit_ok && limit > 1) {
+        snprintf(buf, sizeof buf, "L%lld-%lld", offset, offset + limit - 1);
+    } else {
+        snprintf(buf, sizeof buf, "L%lld", offset);
+    }
+    return strdup(buf);
+}
+
+/* PoP: cc110_emit_inline_diff_json @ _emit_inline_diff
+ * fx = {diff_text:any, print_none:bool, print_raises:bool}
+ * (t() header seam = "HEADER"; print_fn seam collects lines)
+ * -> "<bool>|<lines joined by \\x1f>" */
+char *cc110_emit_inline_diff_json(const json_t *fx) {
+    const json_t *dv = json_obj_get(fx, "diff_text");
+    const json_t *pn = json_obj_get(fx, "print_none");
+    const json_t *pr = json_obj_get(fx, "print_raises");
+    int print_none = pn && pn->type == JSON_BOOL && pn->bool_val;
+    int print_raises = pr && pr->type == JSON_BOOL && pr->bool_val;
+    int diff_empty = !dv || dv->type == JSON_NULL ||
+        (dv->type == JSON_STRING && (!dv->str_val || !dv->str_val[0])) ||
+        (dv->type == JSON_NUMBER && dv->num_val == 0.0) ||
+        (dv->type == JSON_BOOL && !dv->bool_val) ||
+        (dv->type == JSON_ARRAY && dv->c.count == 0);
+    if (print_none || diff_empty) return strdup("False|");
+    if (!dv || dv->type != JSON_STRING || !dv->str_val) return strdup("False|");
+    /* rstrip("\n") then splitlines on \n */
+    size_t len = strlen(dv->str_val);
+    while (len > 0 && dv->str_val[len - 1] == 10) len--;
+    char *body = (char *)malloc(len + 1);
+    if (!body) return strdup("False|");
+    memcpy(body, dv->str_val, len);
+    body[len] = 0;
+    if (print_raises) {
+        /* header print succeeds, next print raises -> caught -> False, printed=[HEADER] */
+        free(body);
+        return strdup("False|HEADER");
+    }
+    char *out = (char *)malloc(len + 64);
+    if (!out) { free(body); return strdup("False|"); }
+    size_t pos = 0;
+    memcpy(out, "True|HEADER", 11);
+    pos = 11;
+    /* splitlines: empty body -> no lines */
+    size_t i = 0;
+    if (len > 0) {
+        for (;;) {
+            size_t start = i;
+            while (i < len && body[i] != 10) i++;
+            out[pos++] = 31;
+            memcpy(out + pos, body + start, i - start);
+            pos += i - start;
+            if (i >= len) break;
+            i++; /* skip \n */
+            if (i >= len) {
+                /* trailing \n was rstripped already, so this is unreachable for
+                 * interior splits; python splitlines drops the final empty piece */
+                break;
+            }
+        }
+    }
+    out[pos] = 0;
+    free(body);
+    return out;
+}

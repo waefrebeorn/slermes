@@ -3,21 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "disp_oneline_json",
+  "c_fn": "cc110_oneline_json",
   "py_module": "agent/display.py",
   "py_fn": "_oneline",
   "inputs": [
-    "{\"text\": \"hello   world\"}",
-    "{\"text\": \"line1\\nline2\\ttabbed\"}",
-    "{\"text\": \"  padded  \"}",
-    "{\"text\": \"\"}"
+    "{\"fx_hex\": \"7b2274657874223a2022202068656c6c6f205c6e20776f726c645c7420666f6f2020227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a2022227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a202273696e676c65227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a203132337d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\agent\\display_helpers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +28,5 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new disp_oneline_json. wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-10): cc110_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; t()/print_fn seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
