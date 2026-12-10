@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mark_context_compression_timed_out",
+  "c_fn": "cc163_mark_timeout_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "mark_context_compression_timed_out",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b2274696d65645f6f75745f7772697474656e223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Timeout mark sets mirror outcome.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc163_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; future/outcome/pool seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

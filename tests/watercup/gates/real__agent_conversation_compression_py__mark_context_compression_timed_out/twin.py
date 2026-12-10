@@ -1,27 +1,28 @@
-"""twin for agent/conversation_compression.py:mark_context_compression_timed_out."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch163:mark_context_compression_timed_out.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
-    PY_FN = "mark_context_compression_timed_out"
-    C_FN = "mark_context_compression_timed_out"
+    PY_MODULE = 'agent/conversation_compression.py'
+    PY_FN = 'mark_context_compression_timed_out'
+    C_FN = 'cc163_mark_timeout_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        agent = types.SimpleNamespace()
-        self._fn(agent)
-        return str(getattr(agent, "_last_compression_timed_out", None))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        _o1 = mod._set_context_compression_timeout_outcome
+        _cap = []
+        mod._set_context_compression_timeout_outcome = lambda agent, timed_out: _cap.append(timed_out)
+        try:
+            mod.mark_context_compression_timed_out(_types.SimpleNamespace())
+            return f"set|{_cap[0] if _cap else None}"
+        finally:
+            mod._set_context_compression_timeout_outcome = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

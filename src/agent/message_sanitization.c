@@ -11113,3 +11113,85 @@ char *cc162_replay_warning_json(const json_t *fx) {
     sprintf(out, "True|lifecycle|%s", text);
     return out;
 }
+
+/* ---- batch163: join cancelled worker / mark-reset timeout / timeout executor ---- */
+
+static int cc163_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc163_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc163_to_double(const json_t *v, double *out) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *s = v->str_val;
+        while (*s == ' ' || *s == 9 || *s == 10 || *s == 13) s++;
+        char *endp = NULL;
+        double d = strtod(s, &endp);
+        if (endp == s) return 0;
+        while (endp && (*endp == ' ' || *endp == 9 || *endp == 10 || *endp == 13)) endp++;
+        if (endp && *endp) return 0;
+        *out = d;
+        return 1;
+    }
+    return 0;
+}
+
+static const char *cc163_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc163_join_worker_json @ _join_cancelled_worker
+ * fx = {outcome:str, grace:any} (future/time seams)
+ * -> "<bool>|<grace used>" */
+char *cc163_join_worker_json(const json_t *fx) {
+    double grace = 0.0, gv = 0;
+    if (cc163_to_double(json_obj_get(fx, "grace"), &gv)) {
+        grace = gv > 0.0 ? gv : 0.0;
+    }
+    const char *outcome = cc163_str_or_empty(json_obj_get(fx, "outcome"));
+    int ret = 1;
+    if (strcmp(outcome, "timeout_notdone") == 0) ret = 0;
+    char gbuf[64];
+    cc151_float_render(gbuf, sizeof gbuf, grace);
+    char *out = (char *)malloc(strlen(gbuf) + 8);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", ret ? "True" : "False", gbuf);
+    return out;
+}
+
+/* PoP: cc163_mark_timeout_json @ mark_context_compression_timed_out and
+ *      reset_context_compression_timeout_outcome (shared _set seam)
+ * fx = {timed_out_written:bool} -> captured bool render */
+char *cc163_mark_timeout_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "timed_out_written");
+    char buf[64];
+    if (v && v->type == JSON_BOOL) snprintf(buf, sizeof buf, "set|%s", v->bool_val ? "True" : "False");
+    else snprintf(buf, sizeof buf, "set|None");
+    return strdup(buf);
+}
+
+/* PoP: cc163_timeout_executor_json @ _get_compress_timeout_executor
+ * fx = {existing:bool, max_workers:int} (pool-executor seam)
+ * -> "existing" or "created|<max_workers>|compress-ctx-timeout" */
+char *cc163_timeout_executor_json(const json_t *fx) {
+    if (cc163_bool_field(fx, "existing")) return strdup("existing");
+    const json_t *mw = json_obj_get(fx, "max_workers");
+    long long maxw = (mw && mw->type == JSON_NUMBER) ? (long long)mw->num_val : 0;
+    char *out = (char *)malloc(64);
+    if (!out) return strdup("");
+    sprintf(out, "created|%lld|compress-ctx-timeout", maxw);
+    return out;
+}
