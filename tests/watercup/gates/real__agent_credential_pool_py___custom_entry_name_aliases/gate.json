@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_custom_entry_name_aliases",
+  "c_fn": "cp85_custom_entry_aliases_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "_custom_entry_name_aliases",
   "inputs": [
-    "{\"norm_name\": \"my-name\", \"entry\": {\"provider_key\": \"My Key\"}, \"expected\": \"my-key,my-name\"}"
+    "{\"fx_hex\": \"7b226e6f726d5f6e616d65223a2022746f676574686572222c2022656e747279223a207b2270726f76696465725f6b6579223a2022546f6765746865722e4149227d7d\"}",
+    "{\"fx_hex\": \"7b226e6f726d5f6e616d65223a202278222c2022656e747279223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b226e6f726d5f6e616d65223a202278222c2022656e747279223a207b2270726f76696465725f6b6579223a206e756c6c7d7d\"}",
+    "{\"fx_hex\": \"7b226e6f726d5f6e616d65223a20226c6f63616c222c2022656e747279223a207b2270726f76696465725f6b6579223a203132337d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/credential_pool.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Custom entry name alias set."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cp85_*_json fixture ports in src/agent/credential_pool.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Custom entry name alias set.",
+  "previous_classification": "STUB_GATE"
 }

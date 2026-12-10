@@ -3,21 +3,33 @@
   "subsystem": "agent",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "parse_absolute_timestamp",
+  "c_fn": "cp85_parse_absolute_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "_parse_absolute_timestamp",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2276616c7565223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20313730303030303030307d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20313730303030303030303030307d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20307d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202d357d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202231373030303030303030227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20222034322e3520227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30312d30315430303a30303a30302b30303a3030227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202267617262616765227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022315f303030227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20222d37227d\"}"
   ],
   "notes": "Epoch-seconds/ms/ISO-8601 reset-timestamp parse. C port credential_pool_ports.c::cpl_parse_absolute_timestamp traced as faithful copy; twin calls LIVE _parse_absolute_timestamp and traces the same rung ladder (float-parse / ms-divide / ISO). None encoded as -1 sentinel on both sides; %.17g value parity. DOCUMENTED DIVERGENCES (inputs excluded): (1) non-positive numerics: LIVE returns None, C returns the value (no <=0 guard in C port \u2014 real gap worth a follow-up); (2) naive ISO strings without TZ: LIVE uses local-time .timestamp(), C timegm \u2014 only Z-suffixed ISO exercised where both are UTC; (3) whitespace-padded numerics like '  42  ': LIVE float() strips, C strtod requires full consumption so trailing space falls through to None \u2014 dropped.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cp85_*_json fixture ports in src/agent/credential_pool.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__agent_credential_pool_py___parse_absolute_timestamp"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/credential_pool.c"
   ]
 }

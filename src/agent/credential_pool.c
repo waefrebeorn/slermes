@@ -3,6 +3,7 @@
  */
 
 #include "hermes_json.h"
+#include <math.h>
 #include <stdbool.h>
 #include "hermes_logger.h"
 #include <stdio.h>
@@ -602,4 +603,494 @@ char *cp60_sync_device_code_json(const json_t *fx) {
     cp56_render_sorted(out, 16384, &pos, store);
     snprintf(out + pos, 16384 - pos, "|root=null");
     return out;
+}
+
+/* ---- batch85: credential_pool pure helpers ---- */
+
+static int cp85_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cp85_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cp85_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cp85_float_render(double d) {
+    char buf[64];
+    if (isnan(d)) return strdup("nan");
+    if (isinf(d)) return strdup(d > 0 ? "inf" : "-inf");
+    int done = 0;
+    for (int prec = 15; prec <= 17 && !done; prec++) {
+        snprintf(buf, sizeof buf, "%.*g", prec, d);
+        if (strtod(buf, NULL) == d) done = 1;
+    }
+    if (!done) snprintf(buf, sizeof buf, "%.17g", d);
+    if (!strchr(buf, '.') && !strchr(buf, 'e') && !strchr(buf, 'E')) {
+        size_t len = strlen(buf);
+        if (len + 2 < sizeof buf) { buf[len] = '.'; buf[len + 1] = '0'; buf[len + 2] = 0; }
+    }
+    return strdup(buf);
+}
+
+static int cp85_py_float(const char *s, double *out) {
+    const char *p = s;
+    while (*p && cp85_is_ws((unsigned char)*p)) p++;
+    const char *e = p + strlen(p);
+    while (e > p && cp85_is_ws((unsigned char)e[-1])) e--;
+    if (e <= p) return 0;
+    char buf[256];
+    size_t len = (size_t)(e - p);
+    if (len >= sizeof buf) return 0;
+    memcpy(buf, p, len);
+    buf[len] = 0;
+    const char *q = buf;
+    int neg = 0;
+    if (*q == '+' || *q == '-') { neg = (*q == '-'); q++; }
+    char low[32];
+    size_t li = 0;
+    for (const char *t = q; *t && li + 1 < sizeof low; t++) {
+        char c = *t;
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        low[li++] = c;
+    }
+    low[li] = 0;
+    if (strcmp(low, "inf") == 0 || strcmp(low, "infinity") == 0) { *out = neg ? -INFINITY : INFINITY; return 1; }
+    if (strcmp(low, "nan") == 0) { *out = NAN; return 1; }
+    for (size_t i = 0; buf[i]; i++) {
+        if (buf[i] == '_') {
+            if (i == 0 || i + 1 >= len) return 0;
+            if (!(buf[i - 1] >= '0' && buf[i - 1] <= '9')) return 0;
+            if (!(buf[i + 1] >= '0' && buf[i + 1] <= '9')) return 0;
+        }
+    }
+    char clean[256];
+    size_t ci = 0;
+    for (size_t i = 0; buf[i]; i++) if (buf[i] != '_') clean[ci++] = buf[i];
+    clean[ci] = 0;
+    if (strstr(clean, "0x") || strstr(clean, "0X")) return 0;
+    char *endp = NULL;
+    double v = strtod(clean, &endp);
+    if (!endp || *endp != 0 || endp == clean) return 0;
+    *out = v;
+    return 1;
+}
+
+static long long cp85_days_from_civil(long long y, unsigned m, unsigned d) {
+    y -= m <= 2;
+    long long era = (y >= 0 ? y : y - 399) / 400;
+    unsigned yoe = (unsigned)(y - era * 400);
+    unsigned doy = (153 * (m + (m > 2 ? (unsigned)-3 : 9u)) + 2) / 5 + d - 1;
+    unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (long long)doe - 719468;
+}
+
+/* crude ISO-8601 -> epoch (mirrors fromisoformat for the common shapes); 1 ok */
+static int cp85_iso_epoch(const char *raw, double *out) {
+    char buf[128];
+    size_t len = strlen(raw);
+    if (len >= sizeof buf) return 0;
+    memcpy(buf, raw, len + 1);
+    /* a space separator is accepted by fromisoformat anywhere a 'T' is */
+    int Y = 0, Mo = 0, D = 0, H = 0, Mi = 0;
+    double S = 0.0;
+    char *p = buf;
+    char *endp = NULL;
+    long yv = strtol(p, &endp, 10);
+    if (endp == p || *endp != '-') return 0;
+    Y = (int)yv;
+    p = endp + 1;
+    long mov = strtol(p, &endp, 10);
+    if (endp == p || *endp != '-') return 0;
+    Mo = (int)mov;
+    p = endp + 1;
+    long dv = strtol(p, &endp, 10);
+    if (endp == p) return 0;
+    D = (int)dv;
+    p = endp;
+    long long days = cp85_days_from_civil(Y, (unsigned)Mo, (unsigned)D);
+    double secs = (double)days * 86400.0;
+    int naive = 1;
+    double offset = 0.0;
+    if (*p == 'T' || *p == 't' || *p == ' ') {
+        p++;
+        long hv = strtol(p, &endp, 10);
+        if (endp == p) return 0;
+        H = (int)hv;
+        p = endp;
+        if (*p == ':') {
+            p++;
+            long miv = strtol(p, &endp, 10);
+            if (endp == p) return 0;
+            Mi = (int)miv;
+            p = endp;
+        }
+        if (*p == ':') {
+            p++;
+            S = strtod(p, &endp);
+            if (endp == p) return 0;
+            p = endp;
+        }
+    }
+    secs += H * 3600.0 + Mi * 60.0 + S;
+    if (*p == 'Z' || *p == 'z') {
+        naive = 0;
+        p++;
+    } else if ((*p == '+' || *p == '-')) {
+        int sign = (*p == '-');
+        p++;
+        long oh = strtol(p, &endp, 10);
+        if (endp == p) return 0;
+        long om = 0;
+        p = endp;
+        if (*p == ':') {
+            p++;
+            om = strtol(p, &endp, 10);
+            if (endp == p) return 0;
+            p = endp;
+        } else if (*p >= '0' && *p <= '9') {
+            /* HHMM form */
+            om = strtol(p, &endp, 10);
+            if (endp == p) return 0;
+            p = endp;
+        }
+        offset = (double)(oh * 3600 + om * 60) * (sign ? -1.0 : 1.0);
+        naive = 0;
+    }
+    if (*p != 0) return 0;
+    /* re-render as aware ISO and reparse naively is overkill; apply offset:
+     * aware: epoch = local-wall - offset. naive: python uses local time. */
+    if (!naive) {
+        secs -= offset;
+    } else {
+        struct tm tmv;
+        memset(&tmv, 0, sizeof tmv);
+        tmv.tm_year = Y - 1900;
+        tmv.tm_mon = Mo - 1;
+        tmv.tm_mday = D;
+        tmv.tm_hour = H;
+        tmv.tm_min = Mi;
+        tmv.tm_sec = (int)S;
+        tmv.tm_isdst = -1;
+        time_t local = mktime(&tmv);
+        struct tm tm_utc = tmv;
+        time_t utc = timegm(&tm_utc);
+        if (local == (time_t)-1) return 0;
+        secs += (double)(long long)(local - utc);
+    }
+    *out = secs;
+    return 1;
+}
+
+/* PoP: cp85_parse_absolute_json @ agent/credential_pool_timestamps.py:_parse_absolute_timestamp
+ * fx = {value:any} -> repr(float) or "None" */
+char *cp85_parse_absolute_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    if (v->type == JSON_STRING && v->str_val && v->str_val[0] == 0) return strdup("None");
+    if (v->type == JSON_BOOL) {
+        double numeric = v->bool_val ? 1.0 : 0.0;
+        if (numeric <= 0) return strdup("None");
+        return cp85_float_render(numeric > 1000000000000.0 ? numeric / 1000.0 : numeric);
+    }
+    if (v->type == JSON_NUMBER) {
+        double numeric = v->num_val;
+        if (numeric <= 0) return strdup("None");
+        return cp85_float_render(numeric > 1000000000000.0 ? numeric / 1000.0 : numeric);
+    }
+    if (v->type == JSON_STRING && v->str_val) {
+        char raw[256];
+        const char *p = v->str_val;
+        while (*p && cp85_is_ws((unsigned char)*p)) p++;
+        size_t len = strlen(p);
+        while (len > 0 && cp85_is_ws((unsigned char)p[len - 1])) len--;
+        if (len == 0) return strdup("None");
+        if (len >= sizeof raw) len = sizeof raw - 1;
+        memcpy(raw, p, len);
+        raw[len] = 0;
+        double numeric = 0.0;
+        if (cp85_py_float(raw, &numeric)) {
+            return cp85_float_render(numeric > 1000000000000.0 ? numeric / 1000.0 : numeric);
+        }
+        double ep = 0.0;
+        if (cp85_iso_epoch(raw, &ep)) return cp85_float_render(ep);
+        return strdup("None");
+    }
+    return strdup("None");
+}
+
+static void cp85_norm_pool_name(char *out, size_t cap, const char *s) {
+    /* str.strip().lower().replace(" ", "-") ASCII mirror */
+    const char *p = s;
+    while (*p && cp85_is_ws((unsigned char)*p)) p++;
+    size_t len = strlen(p);
+    while (len > 0 && cp85_is_ws((unsigned char)p[len - 1])) len--;
+    size_t oi = 0;
+    for (size_t i = 0; i < len && oi + 1 < cap; i++) {
+        char c = p[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        if (c == ' ') c = '-';
+        out[oi++] = c;
+    }
+    out[oi] = 0;
+}
+
+/* PoP: cp85_normalize_pool_name_json @ _normalize_custom_pool_name
+ * fx = {name:str} (non-string raises AttributeError in python) */
+char *cp85_normalize_pool_name_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "name");
+    if (!nv || nv->type != JSON_STRING || !nv->str_val) return strdup("ERROR:AttributeError");
+    char out[1024];
+    cp85_norm_pool_name(out, sizeof out, nv->str_val);
+    return strdup(out);
+}
+
+static void cp85_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static int cp85_strcmp_fn(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+static char *cp85_render_sorted_set(char **items, size_t n) {
+    qsort(items, n, sizeof(char *), cp85_strcmp_fn);
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[pos++] = '[';
+    for (size_t i = 0; i < n; i++) {
+        if (i) { out[pos++] = ','; out[pos++] = ' '; }
+        cp85_escape(out, 8192, &pos, items[i]);
+    }
+    out[pos++] = ']';
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: cp85_custom_entry_aliases_json @ _custom_entry_name_aliases
+ * fx = {norm_name:str, entry:{...}} -> sorted json list */
+char *cp85_custom_entry_aliases_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "norm_name");
+    const char *norm_name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    const json_t *entry = json_obj_get(fx, "entry");
+    char pkbuf[1024];
+    pkbuf[0] = 0;
+    if (entry && entry->type == JSON_OBJECT) {
+        const json_t *pk = json_obj_get(entry, "provider_key");
+        const json_t *src = cp85_truthy(pk) ? pk : NULL;
+        char tmp[1024];
+        if (src) cp85_py_str(tmp, sizeof tmp, src);
+        else tmp[0] = 0;
+        cp85_norm_pool_name(pkbuf, sizeof pkbuf, tmp);
+    }
+    char *items[4];
+    size_t n = 0;
+    items[n++] = (char *)norm_name;
+    if (pkbuf[0]) items[n++] = pkbuf;
+    return cp85_render_sorted_set(items, n);
+}
+
+/* PoP: cp85_pool_keys_json @ _pool_keys_for_custom_entry
+ * fx = {norm_name:str, entry:{...}} -> json list */
+char *cp85_pool_keys_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "norm_name");
+    const char *norm_name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    const json_t *entry = json_obj_get(fx, "entry");
+    char pkbuf[1024];
+    pkbuf[0] = 0;
+    if (entry && entry->type == JSON_OBJECT) {
+        const json_t *pk = json_obj_get(entry, "provider_key");
+        char tmp[1024];
+        if (cp85_truthy(pk)) cp85_py_str(tmp, sizeof tmp, pk);
+        else tmp[0] = 0;
+        char norm1[1024];
+        /* _normalize_custom_pool_name(str(...)) then key.strip().lower() again */
+        cp85_norm_pool_name(norm1, sizeof norm1, tmp);
+        /* strip().lower() of norm1 is identity after normalize (already stripped/lowered) */
+        snprintf(pkbuf, sizeof pkbuf, "%s", norm1);
+    }
+    char legacy[1200];
+    legacy[0] = 0;
+    if (norm_name[0]) snprintf(legacy, sizeof legacy, "custom:%s", norm_name);
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[pos++] = '[';
+    int first = 1;
+    const char *keys[2];
+    keys[0] = pkbuf;
+    keys[1] = legacy;
+    char seen[2][1200];
+    int nseen = 0;
+    for (int i = 0; i < 2; i++) {
+        const char *k = keys[i];
+        if (!k[0]) continue;
+        int dup = 0;
+        for (int d = 0; d < nseen; d++) if (strcmp(seen[d], k) == 0) { dup = 1; break; }
+        if (dup) continue;
+        snprintf(seen[nseen++], sizeof seen[0], "%s", k);
+        if (!first) { out[pos++] = ','; out[pos++] = ' '; }
+        first = 0;
+        cp85_escape(out, 8192, &pos, k);
+    }
+    out[pos++] = ']';
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: cp85_requested_aliases_json @ _requested_custom_name_aliases
+ * fx = {provider_name:str} -> sorted json list; CUSTOM_POOL_PREFIX="custom:" */
+char *cp85_requested_aliases_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "provider_name");
+    const char *provider_name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    char norm[1024];
+    cp85_norm_pool_name(norm, sizeof norm, provider_name);
+    char *items[4];
+    size_t n = 0;
+    char suffix[1024];
+    suffix[0] = 0;
+    if (norm[0]) {
+        items[n++] = norm;
+        if (strncmp(norm, "custom:", 7) == 0) {
+            cp85_norm_pool_name(suffix, sizeof suffix, norm + 7);
+            if (suffix[0]) items[n++] = suffix;
+        }
+    }
+    return cp85_render_sorted_set(items, n);
+}
+
+/* PoP: cp85_get_pool_key_json @ get_custom_provider_pool_key
+ * fx = {match:[norm_name, entry]|null} (custom_entry_for_endpoint seam) */
+char *cp85_get_pool_key_json(const json_t *fx) {
+    const json_t *match = json_obj_get(fx, "match");
+    if (!match || match->type != JSON_ARRAY || match->c.count == 0) return strdup("None");
+    json_t *wrap = json_object();
+    json_set(wrap, "norm_name", json_copy(match->c.items[0]));
+    if (match->c.count > 1) json_set(wrap, "entry", json_copy(match->c.items[1]));
+    char *keys = cp85_pool_keys_json(wrap);
+    json_free(wrap);
+    /* first element of the rendered list == strip the brackets/quote */
+    char *out = strdup("None");
+    if (keys[0] == '[' && keys[1] == '"') {
+        /* find matching close quote (respecting escapes) */
+        size_t i = 2;
+        char buf[1200];
+        size_t bi = 0;
+        while (keys[i] && keys[i] != '"' && bi + 1 < sizeof buf) {
+            if (keys[i] == 92 && keys[i + 1]) {
+                char e = keys[i + 1];
+                buf[bi++] = (e == 'n') ? 10 : (e == 'r') ? 13 : (e == 't') ? 9 : e;
+                i += 2;
+            } else {
+                buf[bi++] = keys[i++];
+            }
+        }
+        buf[bi] = 0;
+        free(out);
+        out = strdup(buf);
+    }
+    free(keys);
+    return out;
+}
+
+static long cp85_exhausted_ttl(long long error_code, int has_code, int sole,
+                               const char *failure_reason, const char *cooldown_kind,
+                               const json_t *strikes_v) {
+    if (has_code && error_code == 401) return 300;
+    if (cooldown_kind && strcmp(cooldown_kind, "transient") == 0) {
+        static const long bench[3] = {30, 120, 300};
+        long step = 1;
+        if (strikes_v && strikes_v->type == JSON_NUMBER) {
+            long long sv = (long long)strikes_v->num_val;
+            if ((double)sv == strikes_v->num_val && sv > 0) step = (long)sv;
+        }
+        long brief = bench[(step < 3 ? step : 3) - 1];
+        if (sole) return brief < 60 ? brief : 60;
+        return brief;
+    }
+    long base = (has_code && error_code == 429) ? 3600 : 3600;
+    const char *fr = failure_reason ? failure_reason : "";
+    if (strcmp(fr, "billing_unverified") == 0 && !(has_code && error_code == 402)) {
+        return base < 60 ? base : 60;
+    }
+    int is_billing = (has_code && error_code == 402) || strcmp(fr, "billing") == 0;
+    if (sole && !is_billing) return base < 60 ? base : 60;
+    return base;
+}
+
+/* PoP: cp85_exhausted_until_json @ _exhausted_until -> repr(float) or "None"
+ * fx = {entry:{last_status,last_error_reset_at,last_status_at,last_error_code,
+ *               failure_reason,cooldown_kind,transient_strikes}, sole_credential:bool} */
+char *cp85_exhausted_until_json(const json_t *fx) {
+    const json_t *entry = json_obj_get(fx, "entry");
+    const json_t *sv = fx ? json_obj_get(fx, "sole_credential") : NULL;
+    int sole = sv && sv->type == JSON_BOOL && sv->bool_val;
+    const json_t *ls = entry ? json_obj_get(entry, "last_status") : NULL;
+    if (!ls || ls->type != JSON_STRING || !ls->str_val || strcmp(ls->str_val, "exhausted") != 0) {
+        return strdup("None");
+    }
+    json_t *wrap = json_object();
+    json_set(wrap, "value", json_copy(json_obj_get(entry, "last_error_reset_at")));
+    char *reset_render = cp85_parse_absolute_json(wrap);
+    json_free(wrap);
+    if (strcmp(reset_render, "None") != 0) return reset_render;
+    free(reset_render);
+    const json_t *lsa = json_obj_get(entry, "last_status_at");
+    if (!lsa || lsa->type == JSON_NULL) return strdup("None");
+    if (!cp85_truthy(lsa)) return strdup("None");
+    double base_ts = 0.0;
+    if (lsa->type == JSON_NUMBER) base_ts = lsa->num_val;
+    const json_t *ec = json_obj_get(entry, "last_error_code");
+    int has_code = ec && ec->type == JSON_NUMBER;
+    long long code = has_code ? (long long)ec->num_val : 0;
+    if (ec && ec->type == JSON_BOOL) { has_code = 1; code = ec->bool_val ? 1 : 0; }
+    const json_t *frv = json_obj_get(entry, "failure_reason");
+    const char *fr = (frv && frv->type == JSON_STRING && frv->str_val) ? frv->str_val : NULL;
+    const json_t *ckv = json_obj_get(entry, "cooldown_kind");
+    const char *ck = (ckv && ckv->type == JSON_STRING && ckv->str_val) ? ckv->str_val : NULL;
+    long ttl = cp85_exhausted_ttl(code, has_code, sole, fr, ck, json_obj_get(entry, "transient_strikes"));
+    return cp85_float_render(base_ts + (double)ttl);
 }

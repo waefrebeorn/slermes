@@ -3,24 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cpl_get_custom_provider_pool_key",
+  "c_fn": "cp85_get_pool_key_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "get_custom_provider_pool_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226d61746368223a205b22746f676574686572222c207b2270726f76696465725f6b6579223a2022546f6765746865722e4149227d5d7d\"}",
+    "{\"fx_hex\": \"7b226d61746368223a205b22746f676574686572222c207b7d5d7d\"}",
+    "{\"fx_hex\": \"7b226d61746368223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226d61746368223a205b22222c207b7d5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\agent\\credential_pool_ports.c",
-    "src\\agent\\credential_pool_engine.c",
-    "src\\agent\\credential_pool_custom.c"
+    "src/agent/credential_pool.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +29,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new cp85_*_json fixture ports in src/agent/credential_pool.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

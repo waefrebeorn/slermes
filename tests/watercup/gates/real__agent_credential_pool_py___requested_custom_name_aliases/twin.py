@@ -1,26 +1,20 @@
-"""twin for agent/credential_pool.py:_requested_custom_name_aliases."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch85:_requested_custom_name_aliases.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "_requested_custom_name_aliases"
-    C_FN = "_requested_custom_name_aliases"
+    PY_MODULE = 'agent/credential_pool.py'
+    PY_FN = '_requested_custom_name_aliases'
+    C_FN = 'cp85_requested_aliases_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("provider_name") or "")
-        return ",".join(sorted(str(x) for x in r))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import json as _j
+        return _j.dumps(sorted(self._mod._requested_custom_name_aliases(fx.get('provider_name') or '')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
