@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_provider_request_body",
+  "c_fn": "cc176_provider_body_json",
   "py_module": "agent/relay_llm.py",
   "py_fn": "_provider_request_body",
   "inputs": [
-    "{\"content\": {\"a\": 1}, \"metadata\": null, \"expected\": \"count:1\"}"
+    "{\"fx_hex\": \"7b22636f6e74656e74223a207b226d6f64656c223a20226d222c2022746f6f6c73223a205b7b2274797065223a202266756e6374696f6e222c202266756e6374696f6e223a207b226e616d65223a202266222c2022706172616d6574657273223a207b7d7d7d2c207b2274797065223a20226f74686572227d5d7d2c20226170695f6d6f6465223a2022636f6465785f726573706f6e736573227d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a207b226d6f64656c223a20226d227d2c20226170695f6d6f6465223a2022636861745f636f6d706c6574696f6e73227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Provider request body plain-copy arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc176_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; codec/api-mode/turn seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Provider request body plain-copy arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

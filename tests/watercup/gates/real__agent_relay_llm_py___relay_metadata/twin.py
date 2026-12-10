@@ -1,27 +1,23 @@
-"""twin for agent/relay_llm.py:_relay_metadata."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch176:_relay_metadata.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_llm.py"
-    PY_FN = "_relay_metadata"
-    C_FN = "_relay_metadata"
+    PY_MODULE = 'agent/relay_llm.py'
+    PY_FN = '_relay_metadata'
+    C_FN = 'cc176_relay_metadata_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("provider_name") or "prov", fx.get("metadata") or {})
-        return str(r.get("hermes.provider")) if isinstance(r, dict) else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        import json as _j
+        _r = mod._relay_metadata(fx.get('provider_name'), _copy.deepcopy(fx.get('metadata')))
+        return _j.dumps(_r, sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

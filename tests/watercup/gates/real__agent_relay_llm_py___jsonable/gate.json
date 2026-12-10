@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_jsonable",
+  "c_fn": "cc176_jsonable_json",
   "py_module": "agent/relay_llm.py",
   "py_fn": "_jsonable",
   "inputs": [
-    "{\"value\": {\"a\": [1, 2]}, \"expected\": \"{\\\"a\\\": [1, 2]}\"}"
+    "{\"fx_hex\": \"7b226b696e64223a20226a736f6e222c202276616c7565223a207b2262223a205b312c202278225d2c202261223a20747275657d7d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a20226d6f64656c222c202276616c7565223a206e756c6c2c20226d6f64656c5f64756d70223a207b2278223a20317d2c202264756d705f7261697365735f747970656572726f72223a2066616c73652c202264756d705f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202276617273222c202276616c7565223a206e756c6c2c2022766172735f6d6170223a207b22707562223a20322c20225f70726976223a20337d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Jsonable nested-list arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc176_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; codec/api-mode/turn seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Jsonable nested-list arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

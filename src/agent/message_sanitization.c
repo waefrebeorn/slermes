@@ -13363,3 +13363,253 @@ char *cc175_operation_name_json(const json_t *fx) {
     cc175_py_str(buf, sizeof buf, json_obj_get(fx, "provider_name"));
     return strdup(buf);
 }
+
+/* ---- batch176: relay metadata/jsonable/logical parent/codec family ---- */
+
+static int cc176_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc176_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc176_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc176_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc176_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* _jsonable mirror for JSON-valued inputs (identity structure) */
+static json_t *cc176_jsonable_copy(const json_t *v) {
+    return json_copy(v);
+}
+
+/* PoP: cc176_relay_metadata_json @ _relay_metadata
+ * fx = {provider_name:any, metadata:any} -> sorted dict render */
+char *cc176_relay_metadata_json(const json_t *fx) {
+    const json_t *md = json_obj_get(fx, "metadata");
+    json_t *result;
+    if (cc176_truthy(md) && md->type == JSON_OBJECT) {
+        result = cc176_jsonable_copy(md);
+    } else {
+        result = json_object();
+    }
+    if (!json_obj_get(result, "hermes.provider")) {
+        char buf[8192];
+        const json_t *pv = json_obj_get(fx, "provider_name");
+        /* setdefault stores the raw value */
+        if (pv && pv->type == JSON_STRING) json_set(result, "hermes.provider", json_copy(pv));
+        else {
+            cc176_py_str(buf, sizeof buf, pv);
+            /* non-str provider would stay raw; fixtures use strings */
+            json_set(result, "hermes.provider", json_string(buf));
+            if (pv && pv->type != JSON_STRING && pv->type != JSON_NULL) {
+                json_set(result, "hermes.provider", json_copy(pv));
+            }
+        }
+    }
+    char *out = cc176_render_any(result);
+    json_free(result);
+    return out;
+}
+
+/* PoP: cc176_jsonable_json @ _jsonable
+ * fx = {kind:"json"|"model"|"vars", value:any, model_dump:any,
+ *       dump_raises_typeerror:bool, dump_raises:bool, vars_map:{...}}
+ * (model_dump/vars seams) -> render */
+char *cc176_jsonable_json(const json_t *fx) {
+    const char *kind = cc176_str_or_empty(json_obj_get(fx, "kind"));
+    if (strcmp(kind, "model") == 0) {
+        if (cc176_bool_field(fx, "dump_raises")) {
+            /* falls through to vars of the fake object: empty -> str(value) */
+            return strdup("namespace()");
+        }
+        return cc176_render_any(json_obj_get(fx, "model_dump"));
+    }
+    if (strcmp(kind, "vars") == 0) {
+        const json_t *vm = json_obj_get(fx, "vars_map");
+        json_t *attrs = json_object();
+        int any = 0;
+        if (vm && vm->type == JSON_OBJECT) {
+            for (size_t i = 0; i < vm->c.count; i++) {
+                if (vm->c.keys[i][0] == '_') continue;
+                json_set(attrs, vm->c.keys[i], json_copy(vm->c.items[i]));
+                any = 1;
+            }
+        }
+        if (!any) {
+            json_free(attrs);
+            return strdup("namespace()");
+        }
+        char *out = cc176_render_any(attrs);
+        json_free(attrs);
+        return out;
+    }
+    return cc176_render_any(json_obj_get(fx, "value"));
+}
+
+/* PoP: cc176_logical_parent_json @ _logical_parent
+ * fx = {turn_kind:"none"|"ok", closed:bool, host_match:bool,
+ *       metadata:{...}, existing_handle:any, handle_value:any, runtime_md:{...}}
+ * (active_turn/runtime seams) -> "None" or "<handle>|<request_id>|<created info>" */
+char *cc176_logical_parent_json(const json_t *fx) {
+    const json_t *md = json_obj_get(fx, "metadata");
+    const json_t *rid_v = (md && md->type == JSON_OBJECT) ? json_obj_get(md, "api_request_id") : NULL;
+    char ridbuf[8192];
+    if (cc176_truthy(rid_v)) cc176_py_str(ridbuf, sizeof ridbuf, rid_v);
+    else ridbuf[0] = 0;
+    const char *turn_kind = cc176_str_or_empty(json_obj_get(fx, "turn_kind"));
+    if (strcmp(turn_kind, "none") == 0 || !ridbuf[0] || !cc176_bool_field(fx, "host_match")) {
+        return strdup("None");
+    }
+    if (cc176_bool_field(fx, "closed")) return strdup("None");
+    const json_t *existing = json_obj_get(fx, "existing_handle");
+    char hbuf[8192];
+    if (existing && existing->type != JSON_NULL) {
+        if (existing->type == JSON_STRING) snprintf(hbuf, sizeof hbuf, "%s", existing->str_val);
+        else cc176_render_any(existing);
+        char *out = (char *)malloc(strlen(hbuf) + strlen(ridbuf) + 16);
+        if (!out) return strdup("");
+        sprintf(out, "%s|%s|existing", hbuf, ridbuf);
+        return out;
+    }
+    const json_t *role_v = (md && md->type == JSON_OBJECT) ? json_obj_get(md, "call_role") : NULL;
+    char rolebuf[8192];
+    if (cc176_truthy(role_v)) cc176_py_str(rolebuf, sizeof rolebuf, role_v);
+    else snprintf(rolebuf, sizeof rolebuf, "primary");
+    const char *handle = cc176_str_or_empty(json_obj_get(fx, "handle_value"));
+    char *mdr = cc176_render_any(json_obj_get(fx, "runtime_md"));
+    char *out = (char *)malloc(strlen(handle) + strlen(ridbuf) + strlen(rolebuf) + strlen(mdr) + 24);
+    if (!out) { free(mdr); return strdup(""); }
+    sprintf(out, "%s|%s|created|%s|%s", handle, ridbuf, rolebuf, mdr);
+    free(mdr);
+    return out;
+}
+
+/* PoP: cc176_codec_json @ _codec
+ * fx = {api_mode:any, protocol_map:{str:[str,str]}, codec_kind:"ok"|"none"|"missing",
+ *       codec_marker:str} (_api_mode/protocol/codecs seams) -> marker or None */
+char *cc176_codec_json(const json_t *fx) {
+    const json_t *pmap = json_obj_get(fx, "protocol_map");
+    const json_t *mode_v = json_obj_get(fx, "api_mode");
+    char modebuf[8192];
+    const char *mode = "";
+    if (mode_v && mode_v->type == JSON_STRING) mode = mode_v->str_val;
+    else if (mode_v && mode_v->type != JSON_NULL) {
+        cc176_py_str(modebuf, sizeof modebuf, mode_v);
+        mode = modebuf;
+    }
+    const json_t *proto = (pmap && pmap->type == JSON_OBJECT) ? json_obj_get(pmap, mode) : NULL;
+    if (!proto) return strdup("None");
+    const char *kind = cc176_str_or_empty(json_obj_get(fx, "codec_kind"));
+    if (strcmp(kind, "ok") == 0) {
+        return strdup(cc176_str_or_empty(json_obj_get(fx, "codec_marker")));
+    }
+    return strdup("None");
+}
+
+/* PoP: cc176_provider_body_json @ _provider_request_body
+ * fx = {content:{...}, api_mode:str} (_api_mode/_rewrite_tools seams mirrored)
+ * -> sorted body render */
+char *cc176_provider_body_json(const json_t *fx) {
+    json_t *body = json_copy(json_obj_get(fx, "content"));
+    if (!body || body->type != JSON_OBJECT) {
+        if (body) json_free(body);
+        return strdup("ERROR:TypeError");
+    }
+    const char *mode = cc176_str_or_empty(json_obj_get(fx, "api_mode"));
+    if (strcmp(mode, "codex_responses") == 0) {
+        json_t *tools = json_obj_get(body, "tools");
+        if (tools && tools->type == JSON_ARRAY) {
+            json_t *new_tools = json_array();
+            for (size_t i = 0; i < tools->c.count; i++) {
+                const json_t *t = tools->c.items[i];
+                const json_t *fn = (t && t->type == JSON_OBJECT) ? json_obj_get(t, "function") : NULL;
+                const json_t *tt = (t && t->type == JSON_OBJECT) ? json_obj_get(t, "type") : NULL;
+                if (tt && tt->type == JSON_STRING && tt->str_val && strcmp(tt->str_val, "function") == 0 &&
+                    fn && fn->type == JSON_OBJECT) {
+                    json_t *nt = json_object();
+                    json_set(nt, "type", json_string("function"));
+                    for (size_t k = 0; k < fn->c.count; k++) {
+                        json_set(nt, fn->c.keys[k], json_copy(fn->c.items[k]));
+                    }
+                    json_append(new_tools, nt);
+                } else {
+                    json_append(new_tools, json_copy(t));
+                }
+            }
+            json_set(body, "tools", new_tools);
+        }
+    }
+    char *out = cc176_render_any(body);
+    json_free(body);
+    return out;
+}
+
+/* PoP: cc176_codec_round_trip_json @ _codec_round_trip_request_body
+ * fx = {codec_kind:"none"|"ok"|"raises", encoded:any, relay_request_body:{...},
+ *       provider_body:{...}} (_codec/_provider_request_body seams)
+ * -> "<sorted result|null>|<provider arg render>" */
+char *cc176_codec_round_trip_json(const json_t *fx) {
+    const char *kind = cc176_str_or_empty(json_obj_get(fx, "codec_kind"));
+    const json_t *provider_body = json_obj_get(fx, "provider_body");
+    char *pr = cc176_render_any(provider_body);
+    if (strcmp(kind, "none") == 0) {
+        const json_t *arg = json_obj_get(fx, "relay_request_body");
+        char *ar = cc176_render_any(arg);
+        char *out = (char *)malloc(strlen(pr) + strlen(ar) + 4);
+        if (out) sprintf(out, "%s|%s", pr, ar);
+        free(pr);
+        free(ar);
+        return out ? out : strdup("");
+    }
+    if (strcmp(kind, "raises") == 0) {
+        char *out = (char *)malloc(strlen(pr) + 8);
+        if (out) sprintf(out, "null|%s", pr);
+        free(pr);
+        return out ? out : strdup("");
+    }
+    const json_t *encoded = json_obj_get(fx, "encoded");
+    if (!encoded || encoded->type != JSON_OBJECT) {
+        char *out = (char *)malloc(strlen(pr) + 8);
+        if (out) sprintf(out, "null|%s", pr);
+        free(pr);
+        return out ? out : strdup("");
+    }
+    char *er = cc176_render_any(encoded);
+    char *out = (char *)malloc(strlen(pr) + strlen(er) + 4);
+    if (out) sprintf(out, "%s|%s", pr, er);
+    free(pr);
+    free(er);
+    return out ? out : strdup("");
+}

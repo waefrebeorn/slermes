@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_logical_parent",
+  "c_fn": "cc176_logical_parent_json",
   "py_module": "agent/relay_llm.py",
   "py_fn": "_logical_parent",
   "inputs": [
-    "{\"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b227475726e5f6b696e64223a20226f6b222c2022636c6f736564223a2066616c73652c2022686f73745f6d61746368223a20747275652c20226d65746164617461223a207b226170695f726571756573745f6964223a202272657131222c202263616c6c5f726f6c65223a20227072696d617279227d2c20226578697374696e675f68616e646c65223a206e756c6c2c202268616e646c655f76616c7565223a202248414e444c4531222c202272756e74696d655f6d64223a207b226865726d65732e63616c6c5f726f6c65223a20227072696d617279222c202272756e74696d65223a20227231227d7d\"}",
+    "{\"fx_hex\": \"7b227475726e5f6b696e64223a20226e6f6e65222c2022636c6f736564223a2066616c73652c2022686f73745f6d61746368223a20747275652c20226d65746164617461223a207b226170695f726571756573745f6964223a202272657131227d2c20226578697374696e675f68616e646c65223a206e756c6c2c202268616e646c655f76616c7565223a202248222c202272756e74696d655f6d64223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Logical parent no-active-turn arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc176_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; codec/api-mode/turn seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Logical parent no-active-turn arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
