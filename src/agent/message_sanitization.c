@@ -5162,3 +5162,54 @@ char *cc123_managed_execution_json(const json_t *fx) {
     const json_t *cv = json_obj_get(fx, "consumers_present");
     return strdup(cc123_truthy(cv) ? "True" : "False");
 }
+
+/* ---- batch124: turn context getters ---- */
+
+static int cc124_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc124_str_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc124_current_turn_json @ current_turn
+ * fx = {turn_present:bool} (_CURRENT_TURN seam) -> "turn"|"None" */
+char *cc124_current_turn_json(const json_t *fx) {
+    return strdup(cc124_bool_field(fx, "turn_present") ? "turn" : "None");
+}
+
+/* PoP: cc124_relay_instrumentation_json @ relay_instrumentation_enabled
+ * fx = {turn_present:bool, relay_enabled:bool, closed:bool} */
+char *cc124_relay_instrumentation_json(const json_t *fx) {
+    if (!cc124_bool_field(fx, "turn_present")) return strdup("True");
+    int on = cc124_bool_field(fx, "relay_enabled") && !cc124_bool_field(fx, "closed");
+    return strdup(on ? "True" : "False");
+}
+
+/* PoP: cc124_active_turn_json @ active_turn
+ * fx = {turn_present, relay_enabled, closed, lease_released, lease_profile,
+ *       current_profile, lease_session, session_id_arg:str|null,
+ *       host_is_runtime, host_session_present, host_session_is_lease} */
+char *cc124_active_turn_json(const json_t *fx) {
+    if (!cc124_bool_field(fx, "turn_present")) return strdup("None");
+    if (!cc124_bool_field(fx, "relay_enabled")) return strdup("None");
+    if (cc124_bool_field(fx, "closed")) return strdup("None");
+    if (cc124_bool_field(fx, "lease_released")) return strdup("None");
+    if (strcmp(cc124_str_field(fx, "lease_profile"), cc124_str_field(fx, "current_profile")) != 0) {
+        return strdup("None");
+    }
+    const json_t *sid_v = json_obj_get(fx, "session_id_arg");
+    if (sid_v && sid_v->type == JSON_STRING) {
+        if (!sid_v->str_val || strcmp(sid_v->str_val, cc124_str_field(fx, "lease_session")) != 0) {
+            return strdup("None");
+        }
+    }
+    if (cc124_bool_field(fx, "host_is_runtime")) {
+        if (!cc124_bool_field(fx, "host_session_present")) return strdup("None");
+        if (!cc124_bool_field(fx, "host_session_is_lease")) return strdup("None");
+    }
+    return strdup("turn");
+}
