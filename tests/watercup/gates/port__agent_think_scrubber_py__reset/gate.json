@@ -3,18 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "reset",
+  "c_fn": "ts89_reset_json",
   "py_module": "agent/think_scrubber.py",
   "py_fn": "reset",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226265666f7265223a205b223c7468696e6b3e68696464656e225d2c20226166746572223a205b2273686f776e225d7d\"}",
+    "{\"fx_hex\": \"7b226265666f7265223a205b2268656c6c6f225d2c20226166746572223a205b223c7468696e6b3e783c2f7468696e6b3e6166746572225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/think_scrubber.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +24,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict NON-DISCRIMINATING - tier-4 rewiring required.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ts89_*_json fixture ports in src/agent/think_scrubber.c (hex-wrapped fixtures; byte-indexed, ASCII fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "DEAD_PATH",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }

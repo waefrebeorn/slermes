@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "feed",
+  "c_fn": "ts89_feed_json",
   "py_module": "agent/think_scrubber.py",
   "py_fn": "feed",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226368756e6b73223a205b2248656c6c6f20222c2022776f726c64225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b223c7468696e6b3e736563726574222c20226d6f72653c2f7468696e6b3e76697369626c65225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b22707265203c7468696e6b3e696e6c696e653c2f7468696e6b3e20706f7374225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b226c696e655c5c6e3c7468696e6b3e626c6f636b222c20227374696c6c3c2f7468696e6b3e6166746572225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b227061727469616c203c746869222c20226e6b3e68696464656e3c2f7468696e6b3e73686f776e225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b226f727068616e203c2f7468696e6b3e2074657874225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b223c7468696e6b3e756e7465726d696e61746564225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b22746578743c2f7468696e6b3e6f727068616e222c20226e657874225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b22222c202278225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/think_scrubber.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +31,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "DEAD_PATH",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict PORT BLIND - tier-4 rewiring required.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new ts89_*_json fixture ports in src/agent/think_scrubber.c (hex-wrapped fixtures; byte-indexed, ASCII fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "DEAD_PATH (2026-12-08): feed is a phantom \u2014 hasattr(agent.think_scrubber, 'feed') is False (verified by import during the UNMEASURED bulk triage)."
 }

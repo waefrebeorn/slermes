@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_find_open_at_boundary",
+  "c_fn": "ts89_open_boundary_json",
   "py_module": "agent/think_scrubber.py",
   "py_fn": "_find_open_at_boundary",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22627566223a20223c7468696e6b3e72657374222c2022656d69747465645f6c617374223a206e756c6c2c20226c6173745f6e65776c696e65223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22627566223a20223c7468696e6b3e72657374222c2022656d69747465645f6c617374223a206e756c6c2c20226c6173745f6e65776c696e65223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22627566223a202278203c7468696e6b3e222c2022656d69747465645f6c617374223a2022707265765c5c6e222c20226c6173745f6e65776c696e65223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22627566223a202220203c7468696e6b3e222c2022656d69747465645f6c617374223a2022707265765c5c6e222c20226c6173745f6e65776c696e65223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22627566223a202220203c7468696e6b3e222c2022656d69747465645f6c617374223a202270726576222c20226c6173745f6e65776c696e65223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22627566223a2022615c5c6e3c7468696e6b3e222c2022656d69747465645f6c617374223a202270726576222c20226c6173745f6e65776c696e65223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22627566223a20226e6f207461672068657265222c2022656d69747465645f6c617374223a206e756c6c2c20226c6173745f6e65776c696e65223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/think_scrubber.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "DEAD_PATH",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict FIXTURE UNFIT - tier-4 rewiring required.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new ts89_*_json fixture ports in src/agent/think_scrubber.c (hex-wrapped fixtures; byte-indexed, ASCII fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "DEAD_PATH (2026-12-08): _find_open_at_boundary is a phantom \u2014 hasattr(agent.think_scrubber, '_find_open_at_boundary') is False (verified by import during the UNMEASURED bulk triage)."
 }

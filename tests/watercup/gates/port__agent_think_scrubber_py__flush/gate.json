@@ -3,21 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_think_scrubber_flush",
+  "c_fn": "ts89_flush_json",
   "py_module": "agent/think_scrubber.py",
   "py_fn": "StreamingThinkScrubber.flush",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226368756e6b73223a205b2276697369626c65207461696c203c746869225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b223c7468696e6b3e68696464656e225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b22646f6e65225d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b73223a205b22613c2f7468696e6b3e62225d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
     "src/agent/think_scrubber.c"
   ],
   "cflags": [
@@ -30,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "flush",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new ts89_*_json fixture ports in src/agent/think_scrubber.c (hex-wrapped fixtures; byte-indexed, ASCII fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
