@@ -3446,3 +3446,148 @@ char *cc112_format_capabilities_json(const json_t *fx) {
     if (first) { free(out); return strdup("basic"); }
     return out;
 }
+
+/* ---- batch113: override resolution ---- */
+
+static int cc113_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc113_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+    size_t len = strlen(s);
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13 || s[len - 1] == 11 || s[len - 1] == 12)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static int cc113_ascii_ieq(const char *a, const char *b) {
+    if (!a || !b) return 0;
+    while (*a && *b) {
+        char ca = *a, cb = *b;
+        if (ca >= 'A' && ca <= 'Z') ca += 32;
+        if (cb >= 'A' && cb <= 'Z') cb += 32;
+        if (ca != cb) return 0;
+        a++; b++;
+    }
+    return *a == 0 && *b == 0;
+}
+
+static char *cc113_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+/* _override_entry_in_section mirror; returns borrowed entry or NULL */
+static const json_t *cc113_entry_in_section(const json_t *section, const char *model_key) {
+    if (!section || section->type != JSON_OBJECT || !model_key || !model_key[0]) return NULL;
+    const json_t *entry = json_obj_get(section, model_key);
+    if (entry && entry->type == JSON_OBJECT) return entry;
+    for (size_t i = 0; i < section->c.count; i++) {
+        const char *mid = section->c.keys[i];
+        if (strcmp(mid, "_default") == 0) continue;
+        const json_t *mdata = section->c.items[i];
+        if (mdata && mdata->type == JSON_OBJECT && cc113_ascii_ieq(mid, model_key)) {
+            return mdata;
+        }
+    }
+    return NULL;
+}
+
+static char *cc113_render_merged_or_none(const json_t *canon, const json_t *alias) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    if (canon && alias) {
+        json_t *merged = json_object();
+        for (size_t i = 0; i < canon->c.count; i++) {
+            json_set(merged, canon->c.keys[i], json_copy(canon->c.items[i]));
+        }
+        for (size_t i = 0; i < alias->c.count; i++) {
+            json_set(merged, alias->c.keys[i], json_copy(alias->c.items[i]));
+        }
+        ms96_render_sorted(out, 65536, &pos, merged);
+        json_free(merged);
+        return out;
+    }
+    const json_t *pick = alias ? alias : canon;
+    if (!pick) return strdup("None");
+    ms96_render_sorted(out, 65536, &pos, pick);
+    return out;
+}
+
+static char *cc113_render_or_none(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc113_explicit_override_json @ _explicit_model_override
+ * fx = {model:str, canon_section:{...}|null, alias_section:{...}|null} (section seams) */
+char *cc113_explicit_override_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "model");
+    char *model_key = cc113_strip_dup((mv && mv->type == JSON_STRING) ? mv->str_val : "");
+    if (!model_key[0]) { free(model_key); return strdup("None"); }
+    const json_t *canon = cc113_entry_in_section(json_obj_get(fx, "canon_section"), model_key);
+    const json_t *alias = cc113_entry_in_section(json_obj_get(fx, "alias_section"), model_key);
+    free(model_key);
+    return cc113_render_merged_or_none(canon, alias);
+}
+
+static const json_t *cc113_default_of(const json_t *section) {
+    if (!section || section->type != JSON_OBJECT) return NULL;
+    const json_t *d = json_obj_get(section, "_default");
+    return (d && d->type == JSON_OBJECT) ? d : NULL;
+}
+
+/* PoP: cc113_default_override_json @ _default_model_override
+ * fx = {canon_section, alias_section, overrides:{...}} (section/load seams) */
+char *cc113_default_override_json(const json_t *fx) {
+    const json_t *canon_default = cc113_default_of(json_obj_get(fx, "canon_section"));
+    const json_t *alias_default = cc113_default_of(json_obj_get(fx, "alias_section"));
+    if (canon_default && alias_default) {
+        return cc113_render_merged_or_none(canon_default, alias_default);
+    }
+    if (alias_default || canon_default) {
+        return cc113_render_or_none(alias_default ? alias_default : canon_default);
+    }
+    const json_t *overrides = json_obj_get(fx, "overrides");
+    const json_t *global_default = (overrides && overrides->type == JSON_OBJECT)
+        ? json_obj_get(overrides, "_default") : NULL;
+    if (global_default && global_default->type == JSON_OBJECT) {
+        return cc113_render_or_none(global_default);
+    }
+    return strdup("None");
+}
+
+/* PoP: cc113_override_for_json @ _override_for
+ * fx = {catalog_hit:bool, explicit:{...}|null, default:{...}|null} (seams) */
+char *cc113_override_for_json(const json_t *fx) {
+    const json_t *explicit_v = json_obj_get(fx, "explicit");
+    int has_explicit = explicit_v && explicit_v->type == JSON_OBJECT;
+    const json_t *hv = json_obj_get(fx, "catalog_hit");
+    int catalog_hit = hv && hv->type == JSON_BOOL && hv->bool_val;
+    if (has_explicit) return cc113_render_or_none(explicit_v);
+    if (catalog_hit) return strdup("None");
+    const json_t *dflt = json_obj_get(fx, "default");
+    if (dflt && dflt->type == JSON_OBJECT) return cc113_render_or_none(dflt);
+    return strdup("None");
+}

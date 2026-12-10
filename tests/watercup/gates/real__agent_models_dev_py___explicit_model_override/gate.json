@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_explicit_model_override",
+  "c_fn": "cc113_explicit_override_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_explicit_model_override",
   "inputs": [
-    "{\"provider\": \"p1\", \"model\": \"m1\", \"section\": {\"M1\": {\"context_window\": 5}}, \"expected\": \"5\"}"
+    "{\"fx_hex\": \"7b226d6f64656c223a2022206770742d3520222c202263616e6f6e5f73656374696f6e223a207b226770742d35223a207b22636f6e746578745f77696e646f77223a203130307d7d2c2022616c6961735f73656374696f6e223a207b224750542d35223a207b226578747261223a20317d7d7d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c223a20226770742d35222c202263616e6f6e5f73656374696f6e223a207b226770742d35223a207b2261223a20317d7d2c2022616c6961735f73656374696f6e223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c223a20224750542d35222c202263616e6f6e5f73656374696f6e223a207b226770742d35223a207b2261223a20317d2c20225f64656661756c74223a207b2262223a20327d7d2c2022616c6961735f73656374696f6e223a207b225f64656661756c74223a207b2262223a20397d7d7d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c223a20222020222c202263616e6f6e5f73656374696f6e223a207b2278223a207b7d7d2c2022616c6961735f73656374696f6e223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Explicit model override case-insensitive arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc113_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; section/explicit/default seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Explicit model override case-insensitive arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -1,39 +1,31 @@
-"""twin for agent/models_dev.py:_override_for."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch113:_override_for.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_override_for"
-    C_FN = "_override_for"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_override_for'
+    C_FN = 'cc113_override_for_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_expl = getattr(mod, "_explicit_model_override", None)
-        saved_def = getattr(mod, "_default_model_override", None)
+        import copy as _copy
+        import json as _j
+        _o1 = mod._explicit_model_override
+        _o2 = mod._default_model_override
+        mod._explicit_model_override = lambda provider, model, config=None, override_provider=None: _copy.deepcopy(fx.get('explicit'))
+        mod._default_model_override = lambda provider, config=None, override_provider=None: _copy.deepcopy(fx.get('default'))
         try:
-            if saved_expl is not None:
-                mod._explicit_model_override = lambda provider, model, config=None: None
-            if saved_def is not None:
-                mod._default_model_override = lambda provider, config=None: fx.get("default") or {"context_window": 5}
-            r = self._fn(fx.get("provider") or "p1", fx.get("model") or "m1", catalog_hit=False)
-            return str(r.get("context_window")) if isinstance(r, dict) else str(r)
+            _r = mod._override_for('p', 'm', catalog_hit=bool(fx.get('catalog_hit')), override_provider='a')
+            return _j.dumps(_r, sort_keys=True) if _r is not None else 'None'
         finally:
-            if saved_expl is not None:
-                mod._explicit_model_override = saved_expl
-            if saved_def is not None:
-                mod._default_model_override = saved_def
+            mod._explicit_model_override = _o1
+            mod._default_model_override = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

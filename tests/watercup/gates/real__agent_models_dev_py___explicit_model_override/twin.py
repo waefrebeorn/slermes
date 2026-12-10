@@ -1,34 +1,31 @@
-"""twin for agent/models_dev.py:_explicit_model_override."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch113:_explicit_model_override.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_explicit_model_override"
-    C_FN = "_explicit_model_override"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_explicit_model_override'
+    C_FN = 'cc113_explicit_override_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_sec = getattr(mod, "_provider_override_section", None)
+        import copy as _copy
+        import json as _j
+        _o1 = mod._provider_override_section
+        _o2 = mod._alias_override_section
+        mod._provider_override_section = lambda provider, config=None: _copy.deepcopy(fx.get('canon_section'))
+        mod._alias_override_section = lambda override_provider=None, config=None: _copy.deepcopy(fx.get('alias_section'))
         try:
-            if saved_sec is not None:
-                mod._provider_override_section = lambda provider, config=None: fx.get("section") or {"M1": {"context_window": 5}}
-            r = self._fn(fx.get("provider") or "p1", fx.get("model") or "m1")
-            return str(r.get("context_window")) if isinstance(r, dict) else str(r)
+            _r = mod._explicit_model_override('p', fx.get('model') or '', override_provider='a')
+            return _j.dumps(_r, sort_keys=True) if _r is not None else 'None'
         finally:
-            if saved_sec is not None:
-                mod._provider_override_section = saved_sec
+            mod._provider_override_section = _o1
+            mod._alias_override_section = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
