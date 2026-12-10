@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_extract_steer_text_from_message",
+  "c_fn": "cc102_extract_steer_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_extract_steer_text_from_message",
   "inputs": [
-    "{\"message\": {\"role\": \"user\", \"content\": \"pre [OUT-OF-BAND USER MESSAGE \\u2014 a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history]\\ninner ask\\n[/OUT-OF-BAND USER MESSAGE]\"}, \"expected\": \"inner ask\"}",
-    "{\"message\": {\"role\": \"user\", \"content\": \"no steer here\"}, \"expected\": null}"
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a2022707265205b4f55542d4f462d42414e442055534552204d455353414745205c7532303134206120646972656374206d6573736167652066726f6d2074686520757365722c2064656c697665726564206f6e6365206174207468697320706f736974696f6e3b206e6f7420746f6f6c206f757470757420616e64206e6f742061206e65772064656c6976657279207768656e207265706c617965642066726f6d20636f6e766572736174696f6e20686973746f72795d20646f20746865207468696e67205b2f4f55542d4f462d42414e442055534552204d4553534147455d20706f7374227d7d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20225b4f55542d4f462d42414e442055534552204d4553534147455c5c6e696e6e657220746578745c5c6e5b2f4f55542d4f462d42414e442055534552204d4553534147455d227d7d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226e6f206d61726b6572732068657265227d7d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20225b4f55542d4f462d42414e442055534552204d455353414745205c7532303134206120646972656374206d6573736167652066726f6d2074686520757365722c2064656c697665726564206f6e6365206174207468697320706f736974696f6e3b206e6f7420746f6f6c206f757470757420616e64206e6f742061206e65772064656c6976657279207768656e207265706c617965642066726f6d20636f6e766572736174696f6e20686973746f72795d2020205b2f4f55542d4f462d42414e442055534552204d4553534147455d227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/conversation_compression.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Busy-steer inner text extraction."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc102_*_json fixture ports in src/agent/conversation_compression.c (hex-wrapped fixtures; scaffolding/synthetic seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Busy-steer inner text extraction.",
+  "previous_classification": "STUB_GATE"
 }

@@ -1,26 +1,20 @@
-"""twin for agent/conversation_compression.py:_pruned_skill_reload_notice."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch102:_pruned_skill_reload_notice.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
-    PY_FN = "_pruned_skill_reload_notice"
-    C_FN = "_pruned_skill_reload_notice"
+    PY_MODULE = 'agent/conversation_compression.py'
+    PY_FN = '_pruned_skill_reload_notice'
+    C_FN = 'cc102_pruned_notice_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("messages") or [])
-        return "notice:foo" if "skill_view(name='foo')" in r else ("empty" if r == "" else "other")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        return self._mod._pruned_skill_reload_notice(_copy.deepcopy(fx.get('compressed') or []))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
