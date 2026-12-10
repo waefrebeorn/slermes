@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_nati_u_capacity_ok_locked",
+  "c_fn": "nf55_capacity_ok_locked_json",
   "py_module": "hermes_cli/dashboard_auth/native_flow.py",
   "py_fn": "_capacity_ok_locked",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2270656e64696e675f636f756e74223a20302c20226973737565645f636f756e74223a20307d\"}",
+    "{\"fx_hex\": \"7b2270656e64696e675f636f756e74223a203235352c20226973737565645f636f756e74223a20307d\"}",
+    "{\"fx_hex\": \"7b2270656e64696e675f636f756e74223a203235352c20226973737565645f636f756e74223a20317d\"}",
+    "{\"fx_hex\": \"7b2270656e64696e675f636f756e74223a203230302c20226973737565645f636f756e74223a2035357d\"}",
+    "{\"fx_hex\": \"7b2270656e64696e675f636f756e74223a203230302c20226973737565645f636f756e74223a2035367d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +28,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new nf55_*_json fixture ports in src/hermes_cli/dashboard_auth/native_flow.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (REFUSEDn = PY-raised error cases agreed via ERROR cups).",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_native_flow_py___capacity_ok_locked"
   ]

@@ -1,15 +1,34 @@
-"""twin for hermes_cli/dashboard_auth/native_flow.py:get_pending (thin: shared runtime, cross-OS)."""
+'''twin for native_flow:get_pending.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/dashboard_auth/native_flow.py"
-    PY_FN = "get_pending"
-    C_FN = "hermes_cli_dashboard_auth_nati_get_pending"
+    PY_MODULE = 'hermes_cli/dashboard_auth/native_flow.py'
+    PY_FN = 'get_pending'
+    C_FN = 'nf55_get_pending_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        from types import SimpleNamespace as _NS
+        mod = self._mod
+        _op, _oi = mod._pending, mod._issued
+        mod._pending = {k: mod._Pending(code_challenge=v.get('code_challenge') or '', redirect_uri=v.get('redirect_uri') or '', client_state=v.get('client_state') or '', client_ip=v.get('client_ip') or '', expires_at=v.get('expires_at') or 0) for k, v in (fx.get('pending') or {}).items()}
+        _iss = fx.get('issued') or {}
+        mod._issued = {}
+        for _k, _v in _iss.items():
+            if isinstance(_v, dict):
+                mod._issued[_k] = mod._IssuedCode(code_challenge=_v.get('code_challenge') or '', session=_NS(marker=_v.get('session_marker') or ''), expires_at=_v.get('expires_at') or 0)
+            else:
+                mod._issued[_k] = mod._IssuedCode(code_challenge='', session=_NS(marker=''), expires_at=_v or 0)
+        try:
+            e = mod.get_pending(fx.get('broker_state') or '', now=fx.get('now'))
+            return f"{e.code_challenge}|{e.redirect_uri}|{e.client_state}|{e.client_ip}|{e.expires_at}"
+        finally:
+            mod._pending, mod._issued = _op, _oi
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

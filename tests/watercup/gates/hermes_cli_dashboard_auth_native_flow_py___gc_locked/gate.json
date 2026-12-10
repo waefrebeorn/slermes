@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_nati_u_gc_locked",
+  "c_fn": "nf55_gc_locked_json",
   "py_module": "hermes_cli/dashboard_auth/native_flow.py",
   "py_fn": "_gc_locked",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b2270656e64696e67223a207b2261223a203130302c202262223a203230302c202263223a203330307d2c2022697373756564223a207b2278223a2035302c202279223a203939397d2c20226e6f77223a203230307d\"}",
+    "{\"fx_hex\": \"7b2270656e64696e67223a207b7d2c2022697373756564223a207b7d2c20226e6f77223a203230307d\"}",
+    "{\"fx_hex\": \"7b2270656e64696e67223a207b226b31223a203139392c20226b32223a203230302c20226b33223a203230317d2c2022697373756564223a207b227a223a203230307d2c20226e6f77223a203230307d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new nf55_*_json fixture ports in src/hermes_cli/dashboard_auth/native_flow.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (REFUSEDn = PY-raised error cases agreed via ERROR cups).",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_native_flow_py___gc_locked"
-  ]
+  ],
+  "previous_classification": "STUB_GATE"
 }
