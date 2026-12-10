@@ -1,27 +1,21 @@
-"""twin for agent/conversation_loop.py:_clone_message_for_send."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch140:_clone_message_for_send.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_clone_message_for_send"
-    C_FN = "_clone_message_for_send"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_clone_message_for_send'
+    C_FN = 'cc140_clone_for_send_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        msg = fx.get("msg") or {"role": "user", "a": {"b": [1, 2]}}
-        r = self._fn(msg)
-        return "%s|%s" % (r["a"]["b"], r is not msg)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        import json as _j
+        return _j.dumps(self._mod._clone_message_for_send(_copy.deepcopy(fx.get('msg'))), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

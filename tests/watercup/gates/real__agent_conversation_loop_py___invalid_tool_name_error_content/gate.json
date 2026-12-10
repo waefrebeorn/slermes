@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_invalid_tool_name_error_content",
+  "c_fn": "cc140_invalid_tool_name_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_invalid_tool_name_error_content",
   "inputs": [
-    "{\"name\": \"\", \"valid_tool_names\": [\"f\"], \"expected\": \"Tool call rejected: \"}"
+    "{\"fx_hex\": \"7b226e616d65223a20222020222c202276616c6964223a205b226d656d6f7279225d2c202272656769737465726564223a205b226d656d6f7279225d2c2022666f6c645f6d6170223a207b7d2c202273756767657374696f6e223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226e616d65223a20226d656d726f79222c202276616c6964223a205b226d656d6f7279222c2022726563616c6c225d2c202272656769737465726564223a205b226d656d6f7279222c2022726563616c6c222c202268696464656e225d2c2022666f6c645f6d6170223a207b7d2c202273756767657374696f6e223a20226d656d6f7279227d\"}",
+    "{\"fx_hex\": \"7b226e616d65223a202268696464656e5f746f6f6c222c202276616c6964223a205b226d656d6f7279225d2c202272656769737465726564223a205b226d656d6f7279222c202268696464656e5f746f6f6c225d2c2022666f6c645f6d6170223a207b7d2c202273756767657374696f6e223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226e616d65223a20224d454d4f5259222c202276616c6964223a205b226d656d6f7279225d2c202272656769737465726564223a205b226d656d6f7279225d2c2022666f6c645f6d6170223a207b224d454d4f5259223a20226d656d6f7279227d2c202273756767657374696f6e223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc140_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; registry/identity/host seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_conversation_loop_py___invalid_tool_name_error_content"
   ],
-  "note": "PORTED (measured shape). Invalid tool name error content blank-name arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Invalid tool name error content blank-name arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

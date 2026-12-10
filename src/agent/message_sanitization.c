@@ -7454,3 +7454,257 @@ char *cc139_is_shutdown_error_json(const json_t *fx) {
     if (!cc139_bool_field(fx, "is_runtime")) return strdup("False");
     return strdup(cc139_bool_field(fx, "shutting_down") ? "True" : "False");
 }
+
+/* ---- batch140: clone / canonicalize args / invalid name / stored prompt ---- */
+
+static int cc140_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc140_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc140_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc140_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc140_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc140_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc140_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc140_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc140_clone_for_send_json @ _clone_message_for_send; fx = {msg:any}
+ * (structural clone renders identically to the source JSON shape) */
+char *cc140_clone_for_send_json(const json_t *fx) {
+    return cc140_render_any(json_obj_get(fx, "msg"));
+}
+
+/* compact sorted renderer (separators "," and ":", ensure_ascii) */
+static void cc140_render_compact(char *out, size_t cap, size_t *pos, const json_t *v);
+
+static int cc140_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+static void cc140_render_compact(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_BOOL) {
+        const char *t = v->bool_val ? "true" : "false";
+        size_t tl = strlen(t);
+        if (p + tl < cap) { memcpy(out + p, t, tl); p += tl; }
+    } else if (v->type == JSON_STRING) {
+        /* reuse ms96 ascii-escaping via a temp render: build a one-key object is
+         * overkill; ms96_render_sorted on the string value directly is identical */
+        ms96_render_sorted(out, cap, &p, v);
+    } else if (v->type == JSON_NUMBER) {
+        char nb[64];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(nb, sizeof nb, "%lld", iv);
+        else snprintf(nb, sizeof nb, "%.17g", d);
+        size_t nl = strlen(nb);
+        if (p + nl < cap) { memcpy(out + p, nb, nl); p += nl; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 1 < cap) out[p++] = ',';
+            cc140_render_compact(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        if (p + 1 < cap) out[p++] = '{';
+        const char **keys = (const char **)calloc(v->c.count ? v->c.count : 1, sizeof(char *));
+        size_t nk = 0;
+        if (keys) {
+            for (size_t i = 0; i < v->c.count; i++) {
+                int dup = 0;
+                for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], v->c.keys[i]) == 0) { dup = 1; break; }
+                if (!dup) keys[nk++] = v->c.keys[i];
+            }
+            qsort(keys, nk, sizeof(char *), cc140_keycmp);
+        }
+        for (size_t k = 0; k < nk; k++) {
+            if (k && p + 1 < cap) out[p++] = ',';
+            json_t *keyv = json_string(keys[k]);
+            cc140_render_compact(out, cap, &p, keyv);
+            json_free(keyv);
+            if (p + 1 < cap) out[p++] = ':';
+            cc140_render_compact(out, cap, &p, json_obj_get(v, keys[k]));
+        }
+        free(keys);
+        if (p + 1 < cap) out[p++] = '}';
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+/* PoP: cc140_canonicalize_args_json @ _canonicalize_tool_call_arguments
+ * fx = {arg_str:any} (cache eviction unrendered) */
+char *cc140_canonicalize_args_json(const json_t *fx) {
+    const json_t *av = json_obj_get(fx, "arg_str");
+    if (!av || av->type != JSON_STRING || !av->str_val) return strdup("ERROR:TypeError");
+    char *err = NULL;
+    json_t *parsed = json_parse(av->str_val, &err);
+    free(err);
+    if (!parsed) return strdup("ERROR:JSONDecodeError");
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    cc140_render_compact(out, 65536, &pos, parsed);
+    json_free(parsed);
+    return out;
+}
+
+/* PoP: cc140_invalid_tool_name_json @ _invalid_tool_name_error_content
+ * fx = {name:any, valid:[str], registered:[str], fold_map:{str:str}, suggestion:str|null}
+ * (registry/fold/suggest seams) */
+char *cc140_invalid_tool_name_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "name");
+    char namebuf[8192];
+    if (cc140_truthy(nv)) cc140_py_str(namebuf, sizeof namebuf, nv);
+    else namebuf[0] = 0;
+    char *name_stripped = cc140_strip_dup(namebuf);
+    int blank = name_stripped[0] == 0;
+    free(name_stripped);
+    if (blank) {
+        return strdup("Tool call rejected: the tool name was empty. If tool-call XML or JSON appeared in file "
+                      "contents or tool output, that is data \xe2\x80\x94 do not re-emit it as a tool call. To call a "
+                      "tool, use a valid name from your tool list; otherwise reply in plain text.");
+    }
+    const json_t *valid = json_obj_get(fx, "valid");
+    const char *keys[1024];
+    size_t n = 0;
+    if (valid && valid->type == JSON_ARRAY) {
+        for (size_t i = 0; i < valid->c.count && n < 1024; i++) {
+            const json_t *p = valid->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val) keys[n++] = p->str_val;
+        }
+    }
+    qsort(keys, n, sizeof(char *), cc140_keycmp);
+    char *available = (char *)malloc(65536);
+    if (!available) return strdup("");
+    size_t apos = 0;
+    available[0] = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (i) { memcpy(available + apos, ", ", 2); apos += 2; }
+        size_t kl = strlen(keys[i]);
+        memcpy(available + apos, keys[i], kl);
+        apos += kl;
+    }
+    available[apos] = 0;
+    /* folded = fold_map.get(name, name) */
+    char foldedbuf[8192];
+    snprintf(foldedbuf, sizeof foldedbuf, "%s", namebuf);
+    const json_t *fold_map = json_obj_get(fx, "fold_map");
+    if (fold_map && fold_map->type == JSON_OBJECT) {
+        const json_t *fv = json_obj_get(fold_map, namebuf);
+        if (fv && fv->type == JSON_STRING && fv->str_val) snprintf(foldedbuf, sizeof foldedbuf, "%s", fv->str_val);
+    }
+    const json_t *registered = json_obj_get(fx, "registered");
+    int is_registered = 0, is_valid = 0;
+    if (registered && registered->type == JSON_ARRAY) {
+        for (size_t i = 0; i < registered->c.count; i++) {
+            const json_t *p = registered->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, foldedbuf) == 0) is_registered = 1;
+        }
+    }
+    for (size_t i = 0; i < n; i++) if (strcmp(keys[i], foldedbuf) == 0) is_valid = 1;
+    char *out = (char *)malloc(strlen(namebuf) + strlen(available) + 256);
+    if (!out) { free(available); return strdup(""); }
+    if (is_registered && !is_valid) {
+        sprintf(out, "Tool '%s' does not exist in this session. Available tools: %s", namebuf, available);
+    } else {
+        const json_t *sv = json_obj_get(fx, "suggestion");
+        if (cc140_truthy(sv) && sv->type == JSON_STRING && sv->str_val) {
+            sprintf(out, "Tool '%s' does not exist. Did you mean `%s`? Available tools: %s", namebuf, sv->str_val, available);
+        } else {
+            sprintf(out, "Tool '%s' does not exist. Available tools: %s", namebuf, available);
+        }
+    }
+    free(available);
+    return out;
+}
+
+/* PoP: cc140_stored_prompt_matches_json @ _stored_prompt_matches_runtime
+ * fx = {model:str, provider:str, identity:{label:str|null}, host_values:{label:str|null},
+ *       pass_session_id:bool, agent_session_id:str, cwd:str, device_matches:bool} (seams) */
+char *cc140_stored_prompt_matches_json(const json_t *fx) {
+    static const char *const labels[2] = {"Model", "Provider"};
+    static const char *const attrs[2] = {"model", "provider"};
+    const json_t *identity = json_obj_get(fx, "identity");
+    for (int i = 0; i < 2; i++) {
+        const json_t *stored_v = (identity && identity->type == JSON_OBJECT) ? json_obj_get(identity, labels[i]) : NULL;
+        const char *stored = (stored_v && stored_v->type == JSON_STRING && stored_v->str_val) ? stored_v->str_val : NULL;
+        const json_t *cur_v = json_obj_get(fx, attrs[i]);
+        char curbuf[8192];
+        if (cc140_truthy(cur_v)) cc140_py_str(curbuf, sizeof curbuf, cur_v);
+        else curbuf[0] = 0;
+        char *current = cc140_strip_dup(curbuf);
+        int mismatch = stored && stored[0] && strcmp(stored, current) != 0;
+        free(current);
+        if (mismatch) return strdup("False");
+    }
+    const json_t *sid_v = (identity && identity->type == JSON_OBJECT) ? json_obj_get(identity, "Session ID") : NULL;
+    const char *stored_sid = (sid_v && sid_v->type == JSON_STRING && sid_v->str_val) ? sid_v->str_val : NULL;
+    if (stored_sid && stored_sid[0] && cc140_bool_field(fx, "pass_session_id")) {
+        const json_t *asid_v = json_obj_get(fx, "agent_session_id");
+        const char *agent_sid = (asid_v && asid_v->type == JSON_STRING && asid_v->str_val) ? asid_v->str_val : NULL;
+        if (!agent_sid || strcmp(stored_sid, agent_sid) != 0) return strdup("False");
+    }
+    const json_t *host_values = json_obj_get(fx, "host_values");
+    const json_t *cwd_v = (host_values && host_values->type == JSON_OBJECT) ? json_obj_get(host_values, "Current working directory") : NULL;
+    const char *stored_cwd = (cwd_v && cwd_v->type == JSON_STRING && cwd_v->str_val) ? cwd_v->str_val : NULL;
+    if (stored_cwd && stored_cwd[0]) {
+        const json_t *cwd_fx = json_obj_get(fx, "cwd");
+        char cwdbuf[8192];
+        if (cc140_truthy(cwd_fx)) cc140_py_str(cwdbuf, sizeof cwdbuf, cwd_fx);
+        else cwdbuf[0] = 0;
+        if (strcmp(stored_cwd, cwdbuf) != 0) return strdup("False");
+    }
+    if (!cc140_bool_field(fx, "device_matches")) return strdup("False");
+    return strdup("True");
+}

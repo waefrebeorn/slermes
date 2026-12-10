@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_clone_message_for_send",
+  "c_fn": "cc140_clone_for_send_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_clone_message_for_send",
   "inputs": [
-    "{\"msg\": {\"role\": \"user\", \"a\": {\"b\": [1, 2]}}, \"expected\": \"[1, 2]|True\"}"
+    "{\"fx_hex\": \"7b226d7367223a207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a20226869227d5d2c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d7d7d\"}",
+    "{\"fx_hex\": \"7b226d7367223a2022706c61696e227d\"}",
+    "{\"fx_hex\": \"7b226d7367223a205b312c207b2261223a205b747275652c206e756c6c5d7d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Clone message for send nested arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc140_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; registry/identity/host seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Clone message for send nested arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
