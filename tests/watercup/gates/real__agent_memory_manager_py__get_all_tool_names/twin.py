@@ -1,36 +1,28 @@
-"""twin for agent/memory_manager.py:get_all_tool_names."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch127:get_all_tool_names.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/memory_manager.py"
-    PY_FN = "get_all_tool_names"
-    C_FN = "get_all_tool_names"
+    PY_MODULE = 'agent/memory_manager.py'
+    PY_FN = 'get_all_tool_names'
+    C_FN = 'cc127_get_all_tool_names_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("MemoryManager")
-        if owner_cls is None:
-            for _v in vars(self._mod).values():
-                if isinstance(_v, type) and "get_all_tool_names" in vars(_v):
-                    owner_cls = _v
-                    break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._tool_to_provider = {}
-        r = obj.get_all_tool_names()
-        return "count:%d" % len(r) if isinstance(r, (set, frozenset, list)) else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _cls = None
+        for _c in vars(mod).values():
+            if isinstance(_c, type) and hasattr(_c, 'get_all_tool_names'):
+                _cls = _c
+                break
+        obj = object.__new__(_cls)
+        import json as _j
+        obj._tool_to_provider = {k: object() for k in (fx.get('tool_keys') or [])}
+        return _j.dumps(sorted(obj.get_all_tool_names()))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

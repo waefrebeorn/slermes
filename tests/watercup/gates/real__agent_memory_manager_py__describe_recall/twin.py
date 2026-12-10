@@ -1,36 +1,28 @@
-"""twin for agent/memory_manager.py:describe_recall."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch127:describe_recall.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/memory_manager.py"
-    PY_FN = "describe_recall"
-    C_FN = "describe_recall"
+    PY_MODULE = 'agent/memory_manager.py'
+    PY_FN = 'describe_recall'
+    C_FN = 'cc127_describe_recall_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("MemoryManager")
-        if owner_cls is None:
-            for _v in vars(self._mod).values():
-                if isinstance(_v, type) and "describe_recall" in vars(_v):
-                    owner_cls = _v
-                    break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._each_provider = lambda *a, **kw: []
-        r = obj.describe_recall()
-        return "empty" if r == "" else "value:%s" % str(r)[:40]
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _cls = None
+        for _c in vars(mod).values():
+            if isinstance(_c, type) and hasattr(_c, 'describe_recall'):
+                _cls = _c
+                break
+        obj = object.__new__(_cls)
+        import types as _types
+        obj._each_provider = lambda label, fn: [_types.SimpleNamespace(**s) for s in (fx.get('statuses') or [])]
+        return obj.describe_recall()
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

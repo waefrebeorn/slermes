@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "has_tool",
+  "c_fn": "cc127_has_tool_json",
   "py_module": "agent/memory_manager.py",
   "py_fn": "has_tool",
   "inputs": [
-    "{\"tool_name\": \"x\", \"expected\": \"False\"}"
+    "{\"fx_hex\": \"7b22746f6f6c5f6b657973223a205b226d656d6f7279225d2c2022746f6f6c5f6e616d65223a20226d656d6f7279227d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f6b657973223a205b226d656d6f7279225d2c2022746f6f6c5f6e616d65223a20226e6f7065227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Has tool empty-registry arm (owner located, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc127_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; provider-iteration/tool-registry seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Has tool empty-registry arm (owner located, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

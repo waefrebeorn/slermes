@@ -5358,3 +5358,106 @@ char *cc126_accepts_require_checkpoint_json(const json_t *fx) {
     }
     return strdup("False");
 }
+
+/* ---- batch127: describe_recall / tool registry views ---- */
+
+static int cc127_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static const char *cc127_str_field(const json_t *obj, const char *key) {
+    const json_t *v = (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc127_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+/* PoP: cc127_describe_recall_json @ MemoryManager.describe_recall
+ * fx = {statuses:[{count:int, glyph:str, provider_label:str}]} (_each_provider seam) */
+char *cc127_describe_recall_json(const json_t *fx) {
+    const json_t *statuses = json_obj_get(fx, "statuses");
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    out[0] = 0;
+    int first = 1;
+    if (statuses && statuses->type == JSON_ARRAY) {
+        for (size_t i = 0; i < statuses->c.count; i++) {
+            const json_t *st = statuses->c.items[i];
+            if (!st || st->type != JSON_OBJECT || st->type == JSON_NULL) continue;
+            const json_t *count_v = json_obj_get(st, "count");
+            long long count = (count_v && count_v->type == JSON_NUMBER) ? (long long)count_v->num_val : 0;
+            char detail[128];
+            if (count == 1) snprintf(detail, sizeof detail, "recalled 1 memory");
+            else if (count > 1) snprintf(detail, sizeof detail, "recalled %lld memories", count);
+            else snprintf(detail, sizeof detail, "recalled relevant memory");
+            if (!first) { memcpy(out + pos, "  ", 2); pos += 2; }
+            first = 0;
+            int w = snprintf(out + pos, 65536 - pos, "%s %s \xe2\x80\x94 %s",
+                             cc127_str_field(st, "glyph"), cc127_str_field(st, "provider_label"), detail);
+            if (w > 0) pos += (size_t)w;
+        }
+    }
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: cc127_get_all_tool_names_json @ MemoryManager.get_all_tool_names
+ * fx = {tool_keys:[str]} -> sorted json array */
+char *cc127_get_all_tool_names_json(const json_t *fx) {
+    const json_t *keys = json_obj_get(fx, "tool_keys");
+    const char *collected[1024];
+    size_t n = 0;
+    if (keys && keys->type == JSON_ARRAY) {
+        for (size_t i = 0; i < keys->c.count && n < 1024; i++) {
+            const json_t *p = keys->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val) collected[n++] = p->str_val;
+        }
+    }
+    qsort(collected, n, sizeof(char *), cc127_keycmp);
+    /* set semantics: dedup after sort */
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[pos++] = '[';
+    const char *prev = NULL;
+    int first = 1;
+    for (size_t i = 0; i < n; i++) {
+        if (prev && strcmp(prev, collected[i]) == 0) continue;
+        prev = collected[i];
+        if (!first) { out[pos++] = ','; out[pos++] = ' '; }
+        first = 0;
+        /* render via sorted renderer on a temp string node */
+        json_t *sv = json_string(collected[i]);
+        ms96_render_sorted(out, 65536, &pos, sv);
+        json_free(sv);
+    }
+    out[pos++] = ']';
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: cc127_has_tool_json @ MemoryManager.has_tool
+ * fx = {tool_keys:[str], tool_name:str} */
+char *cc127_has_tool_json(const json_t *fx) {
+    const json_t *keys = json_obj_get(fx, "tool_keys");
+    const char *name = cc127_str_field(fx, "tool_name");
+    int found = 0;
+    if (keys && keys->type == JSON_ARRAY) {
+        for (size_t i = 0; i < keys->c.count; i++) {
+            const json_t *p = keys->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, name) == 0) { found = 1; break; }
+        }
+    }
+    return strdup(found ? "True" : "False");
+}
