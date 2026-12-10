@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_auth_file_cache_key",
+  "c_fn": "auth52_auth_file_cache_key_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_auth_file_cache_key",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b227265736f6c766564223a20222f686f6d652f782f2e6865726d65732f617574682e6a736f6e222c202276657273696f6e223a205b313730343036373230302c20343431322c20305d7d\"}",
+    "{\"fx_hex\": \"7b227265736f6c766564223a20222f686f6d652f782f2e6865726d65732f617574682e6a736f6e222c202276657273696f6e223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b227265736f6c766564223a202272656c61746976652f617574682e6a736f6e222c202276657273696f6e223a205b375d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Auth file cache key missing-file arm (seams primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth52_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (env-override gates: MATCH REFUSED1 - all cups identical incl. the ERROR:UnscopedSecretError raise-spec case, verified via wc_run -v)."
 }

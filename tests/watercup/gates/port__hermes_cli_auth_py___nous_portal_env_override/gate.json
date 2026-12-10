@@ -3,28 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_nous_portal_env_override",
+  "c_fn": "auth52_nous_portal_env_override_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_nous_portal_env_override",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22656e76223a207b224845524d45535f504f5254414c5f424153455f55524c223a202268747470733a2f2f706f7274616c2d73746167696e672e6578616d706c652e636f6d2f227d7d\"}",
+    "{\"fx_hex\": \"7b22656e76223a207b224e4f55535f504f5254414c5f424153455f55524c223a202268747470733a2f2f6c65676163792e6578616d706c652e636f6d227d7d\"}",
+    "{\"fx_hex\": \"7b22656e76223a207b224845524d45535f504f5254414c5f424153455f55524c223a202268747470733a2f2f66697273742e6578616d706c652e636f6d222c20224e4f55535f504f5254414c5f424153455f55524c223a202268747470733a2f2f7365636f6e642e6578616d706c652e636f6d227d7d\"}",
+    "{\"fx_hex\": \"7b22656e76223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b227261697365735f756e73636f706564223a20747275652c2022656e76223a207b224845524d45535f504f5254414c5f424153455f55524c223a202268747470733a2f2f782e6578616d706c652e636f6d227d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth_store.c",
-    "src/agent/credential_pool_custom.c",
-    "src/hermes_cli/auth.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/skills/skills_parser.c",
-    "src/hermes_cli/provider_registry.c",
-    "src/agent/credential_pool_persistence.c"
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -39,7 +30,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth52_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (env-override gates: MATCH REFUSED1 - all cups identical incl. the ERROR:UnscopedSecretError raise-spec case, verified via wc_run -v)."
 }

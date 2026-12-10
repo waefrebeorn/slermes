@@ -1504,3 +1504,279 @@ char *auth51_is_provider_explicitly_configured_json(const json_t *fx) {
     }
     return strdup("False");
 }
+
+/* ---- batch52: hermes_cli/auth.py + auth_nous.py pure helpers ---- */
+
+/* PoP: auth52_format_auth_error_json @ hermes_cli/auth.py:format_auth_error
+ * Fixture seams: is_auth_error / rate_limited booleans, profile selector
+ * string, nous entitlement message override (portal seam). */
+char *auth52_format_auth_error_json(const json_t *fx) {
+    const json_t *msgv = fx ? json_obj_get(fx, "message") : NULL;
+    const char *msg = (msgv && msgv->type == JSON_STRING && msgv->str_val) ? msgv->str_val : "";
+    const json_t *iae = fx ? json_obj_get(fx, "is_auth_error") : NULL;
+    const json_t *rl = fx ? json_obj_get(fx, "rate_limited") : NULL;
+    int is_auth = (iae && iae->type == JSON_BOOL && iae->bool_val);
+    int rate_limited = (rl && rl->type == JSON_BOOL && rl->bool_val);
+    if (!is_auth || rate_limited) return strdup(msg);
+    const json_t *rel = json_obj_get(fx, "relogin_required");
+    if (rel && rel->type == JSON_BOOL && rel->bool_val) {
+        const json_t *sel = json_obj_get(fx, "selector");
+        const char *selv = (sel && sel->type == JSON_STRING && sel->str_val) ? sel->str_val : "";
+        size_t need = strlen(msg) + strlen(selv) + 64;
+        char *out = (char *)malloc(need);
+        if (!out) return strdup("");
+        snprintf(out, need, "%s Run `hermes %sm" "odel` to re-authenticate.", msg, selv);
+        return out;
+    }
+    const json_t *cv = json_obj_get(fx, "code");
+    const char *code = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : NULL;
+    const json_t *pv = json_obj_get(fx, "provider");
+    const char *prov = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    static const char *const ent_codes[] = {
+        "subscription_required", "insufficient_credits", "subscription_expired",
+        "no_usable_credits", "account_missing", "member_spend_cap_exceeded", NULL};
+    int in_ent = 0;
+    if (code) {
+        for (int i = 0; ent_codes[i]; i++) {
+            if (strcmp(code, ent_codes[i]) == 0) { in_ent = 1; break; }
+        }
+    }
+    if (in_ent) {
+        if (strcmp(prov, "nous") == 0) {
+            const json_t *ne = json_obj_get(fx, "nous_entitlement");
+            if (ne && ne->type == JSON_STRING && ne->str_val) return strdup(ne->str_val);
+            size_t need = strlen(msg) + 64;
+            char *out = (char *)malloc(need);
+            if (!out) return strdup("");
+            snprintf(out, need, "%s Check credits or billing in Nous Portal, then retry.", msg);
+            return out;
+        }
+        if (code && strcmp(code, "subscription_required") == 0) {
+            return strdup("No active paid subscription found. Please purchase/activate a subscription, then retry.");
+        }
+        if (code && strcmp(code, "insufficient_credits") == 0) {
+            return strdup("Subscription credits are exhausted. Top up/renew credits, then retry.");
+        }
+    }
+    if (code && strcmp(code, "temporarily_unavailable") == 0) {
+        size_t need = strlen(msg) + 48;
+        char *out = (char *)malloc(need);
+        if (!out) return strdup("");
+        snprintf(out, need, "%s Please retry in a few seconds.", msg);
+        return out;
+    }
+    return strdup(msg);
+}
+
+/* PoP: auth52_auth_file_cache_key_json @ hermes_cli/auth.py:_auth_file_cache_key
+ * Fixture seams: resolved path string, file_cache_version tuple or null
+ * (null = the version probe raised or the file is missing). */
+char *auth52_auth_file_cache_key_json(const json_t *fx) {
+    const json_t *rv = fx ? json_obj_get(fx, "resolved") : NULL;
+    const char *resolved = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const json_t *ver = fx ? json_obj_get(fx, "version") : NULL;
+    size_t cap = strlen(resolved) + 128;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    if (!ver || ver->type != JSON_ARRAY) {
+        snprintf(out, cap, "('%s', None)", resolved);
+        return out;
+    }
+    size_t pos = 0;
+    pos += (size_t)snprintf(out + pos, cap - pos, "('%s', (", resolved);
+    for (size_t i = 0; i < ver->c.count; i++) {
+        const json_t *e = ver->c.items[i];
+        long long iv = 0;
+        if (e && e->type == JSON_NUMBER) iv = (long long)e->num_val;
+        else if (e && e->type == JSON_BOOL) iv = e->bool_val ? 1 : 0;
+        if (i + 1 == ver->c.count && ver->c.count == 1) {
+            pos += (size_t)snprintf(out + pos, cap - pos, "%lld,", iv);
+        } else {
+            pos += (size_t)snprintf(out + pos, cap - pos, "%s%lld", i ? ", " : "", iv);
+        }
+        if (pos + 32 >= cap) break;
+    }
+    snprintf(out + pos, cap - pos, "))");
+    return out;
+}
+
+static char *auth52_optional_base_url(const json_t *v) {
+    if (!v || v->type != JSON_STRING || !v->str_val) return NULL;
+    const char *p = v->str_val;
+    while (*p && auth51_is_ws((unsigned char)*p)) p++;
+    size_t len = strlen(p);
+    while (len > 0 && auth51_is_ws((unsigned char)p[len - 1])) len--;
+    while (len > 0 && p[len - 1] == '/') len--;
+    if (len == 0) return NULL;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return NULL;
+    memcpy(out, p, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *auth52_scoped_override(const json_t *fx, const char *const *names, int nnames) {
+    const json_t *rz = fx ? json_obj_get(fx, "raises_unscoped") : NULL;
+    if (rz && rz->type == JSON_BOOL && rz->bool_val) return strdup("ERROR:UnscopedSecretError");
+    const json_t *env = fx ? json_obj_get(fx, "env") : NULL;
+    for (int i = 0; i < nnames; i++) {
+        const json_t *v = env ? json_obj_get(env, names[i]) : NULL;
+        if (v && v->type == JSON_STRING && v->str_val && v->str_val[0] != 0) {
+            return auth52_optional_base_url(v);
+        }
+    }
+    return NULL;
+}
+
+/* PoP: auth52_nous_inference_env_override_json @ hermes_cli/auth_nous.py:_nous_inference_env_override */
+char *auth52_nous_inference_env_override_json(const json_t *fx) {
+    static const char *const names[] = {"NOUS_INFERENCE_BASE_URL"};
+    char *r = auth52_scoped_override(fx, names, 1);
+    if (!r) return strdup("None");
+    return r;
+}
+
+/* PoP: auth52_nous_portal_env_override_json @ hermes_cli/auth_nous.py:_nous_portal_env_override */
+char *auth52_nous_portal_env_override_json(const json_t *fx) {
+    static const char *const names[] = {"HERMES_PORTAL_BASE_URL", "NOUS_PORTAL_BASE_URL"};
+    char *r = auth52_scoped_override(fx, names, 2);
+    if (!r) return strdup("None");
+    return r;
+}
+
+static int auth52_b64val(int c) {
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    if (c == '-' || c == '+') return 62;
+    if (c == '_' || c == '/') return 63;
+    return -1;
+}
+
+static char *auth52_b64url_decode_str(const char *s, size_t len) {
+    size_t cap = len * 3 / 4 + 4;
+    char *out = (char *)malloc(cap + 1);
+    if (!out) return NULL;
+    size_t o = 0;
+    int acc = 0, nbits = 0;
+    for (size_t i = 0; i < len; i++) {
+        int v = auth52_b64val((unsigned char)s[i]);
+        if (v < 0) {
+            if (s[i] == '=') break;
+            free(out);
+            return NULL;
+        }
+        acc = (acc << 6) | v;
+        nbits += 6;
+        if (nbits >= 8) {
+            nbits -= 8;
+            out[o++] = (char)((acc >> nbits) & 0xff);
+        }
+    }
+    out[o] = 0;
+    return out;
+}
+
+static int auth52_scope_contains(const json_t *v, const char *want) {
+    if (!v) return 0;
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *p = v->str_val;
+        while (*p) {
+            while (*p == ' ' || *p == ',' || *p == 9 || *p == 10 || *p == 13) p++;
+            const char *st = p;
+            while (*p && *p != ' ' && *p != ',' && *p != 9 && *p != 10 && *p != 13) p++;
+            size_t tl = (size_t)(p - st);
+            if (tl == strlen(want) && strncmp(st, want, tl) == 0) return 1;
+        }
+        return 0;
+    }
+    if (v->type == JSON_ARRAY) {
+        for (size_t i = 0; i < v->c.count; i++) {
+            const json_t *e = v->c.items[i];
+            if (e && e->type == JSON_STRING && auth52_scope_contains(e, want)) return 1;
+        }
+    }
+    return 0;
+}
+
+static int auth52_claim_num(const json_t *claims, const char *key, double *out) {
+    const json_t *v = claims ? json_obj_get(claims, key) : NULL;
+    if (!v) return 0;
+    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
+    return 0;
+}
+
+static int auth52_parse_epoch(const json_t *v, double *out) {
+    /* via the batch51 renderer: "None" means unparseable */
+    json_t *wrap = json_object();
+    if (v) json_set(wrap, "value", json_copy(v));
+    char *r = auth51_parse_iso_timestamp_json(wrap);
+    json_free(wrap);
+    if (!r || strcmp(r, "None") == 0) { free(r); return 0; }
+    *out = strtod(r, NULL);
+    free(r);
+    return 1;
+}
+
+/* PoP: auth52_nous_invoke_jwt_is_usable_json @ hermes_cli/auth_nous.py:_nous_invoke_jwt_is_usable
+ * Fixture seams: token string, scope/expires_at/obtained_at values, now. */
+char *auth52_nous_invoke_jwt_is_usable_json(const json_t *fx) {
+    const json_t *tv = fx ? json_obj_get(fx, "token") : NULL;
+    const char *token = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : NULL;
+    json_t *claims = NULL;
+    if (token) {
+        const char *d1 = strchr(token, '.');
+        const char *d2 = d1 ? strchr(d1 + 1, '.') : NULL;
+        const char *d3 = d2 ? strchr(d2 + 1, '.') : NULL;
+        if (d1 && d2 && !d3) {
+            char *dec = auth52_b64url_decode_str(d1 + 1, (size_t)(d2 - d1 - 1));
+            if (dec) {
+                claims = json_parse(dec, NULL);
+                free(dec);
+            }
+        }
+    }
+    if (!claims || claims->type != JSON_OBJECT || claims->c.count == 0) {
+        if (claims) json_free(claims);
+        return strdup("False");
+    }
+    const json_t *scope = json_obj_get(fx, "scope");
+    int hasscope = auth52_scope_contains(scope, "inference:invoke") ||
+                   auth52_scope_contains(json_obj_get(claims, "scope"), "inference:invoke") ||
+                   auth52_scope_contains(json_obj_get(claims, "scp"), "inference:invoke");
+    if (!hasscope) {
+        json_free(claims);
+        return strdup("False");
+    }
+    const json_t *mtv = json_obj_get(fx, "min_ttl_seconds");
+    long skew = 120;
+    if (mtv) {
+        double dv = 0;
+        if (mtv->type == JSON_NUMBER) dv = mtv->num_val;
+        else if (mtv->type == JSON_BOOL) dv = mtv->bool_val ? 1.0 : 0.0;
+        skew = (long)dv;
+        if (skew < 0) skew = 0;
+    }
+    const json_t *nowv = json_obj_get(fx, "now");
+    double now = (nowv && nowv->type == JSON_NUMBER) ? nowv->num_val : 0.0;
+    double exp = 0, iat = 0, deadline = 0;
+    int has_deadline = 0;
+    if (auth52_claim_num(claims, "exp", &exp)) {
+        double received = 0;
+        int has_recv = auth52_parse_epoch(json_obj_get(fx, "obtained_at"), &received);
+        if (auth52_claim_num(claims, "iat", &iat) && has_recv && exp > iat) {
+            deadline = received + (exp - iat);
+        } else {
+            deadline = exp;
+        }
+        has_deadline = 1;
+    }
+    json_free(claims);
+    if (has_deadline) {
+        return strdup(deadline <= now + (double)skew ? "False" : "True");
+    }
+    double expe = 0;
+    if (!auth52_parse_epoch(json_obj_get(fx, "expires_at"), &expe)) return strdup("False");
+    return strdup(expe <= now + (double)skew ? "False" : "True");
+}

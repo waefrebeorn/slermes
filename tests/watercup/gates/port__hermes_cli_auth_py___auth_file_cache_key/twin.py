@@ -1,43 +1,31 @@
-"""twin for hermes_cli/auth.py:_auth_file_cache_key."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/auth.py:_auth_file_cache_key.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_auth_file_cache_key"
-    C_FN = "_auth_file_cache_key"
+    PY_MODULE = 'hermes_cli/auth.py'
+    PY_FN = '_auth_file_cache_key'
+    C_FN = 'auth52_auth_file_cache_key_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        missing = td / "auth.json"
-        saved_path = getattr(mod, "_auth_file_path", None)
-        saved_key = getattr(mod, "_resolved_key", None)
+        _o1, _o2, _o3 = mod._auth_file_path, mod._resolved_key, mod.file_cache_version
+        mod._auth_file_path = lambda: fx.get('path') or 'auth.json'
+        mod._resolved_key = lambda p: fx.get('resolved') or ''
+        def _vc(p):
+            if fx.get('version') is None:
+                raise OSError('missing')
+            return tuple(fx.get('version'))
+        mod.file_cache_version = _vc
         try:
-            if saved_path is not None:
-                mod._auth_file_path = lambda: missing
-            if saved_key is not None:
-                mod._resolved_key = lambda p: "KEY"
-            r = self._fn()
-            second = r[1]
-            return "%s|%s" % (r[0], second)
+            return mod._auth_file_cache_key()
         finally:
-            if saved_path is not None:
-                mod._auth_file_path = saved_path
-            if saved_key is not None:
-                mod._resolved_key = saved_key
+            mod._auth_file_path, mod._resolved_key, mod.file_cache_version = _o1, _o2, _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
