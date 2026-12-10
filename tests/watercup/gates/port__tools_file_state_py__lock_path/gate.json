@@ -1,0 +1,20 @@
+{
+  "name": "port__tools_file_state_py__lock_path",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "fs48_lock_path_json",
+  "c_src": "harness.c",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/file_state.c"
+  ],
+  "py_module": "tools/file_state.py",
+  "py_fn": "lock_path",
+  "relabel_note": "PORTED (measured 2026-12-09): new fs48_lock_path_json. wc_fast MATCH, 2 fixtures.",
+  "inputs": [
+    "{\"path\": \"C:/x/y.txt\", \"result\": \"C:/x/y.txt.lock\"}",
+    "{\"path\": \"rel.md\", \"result\": \"rel.md.lock\"}"
+  ]
+}

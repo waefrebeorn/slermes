@@ -1509,3 +1509,72 @@ char *fo43_expand_path_json(const json_t *fx) {
     }
     return strdup(path);
 }
+
+/* ── Fixture-shaped file-operations ports (batch 48) ───────────────── */
+
+/* PoP: fo48_is_image_json @ tools/file_operations.py:ShellFileOperations._is_image */
+/* fx = {"path": str, "exts": [str]} — IMAGE_EXTENSIONS seam (lowercase compare) */
+bool fo48_is_image_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "path") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const char *dot = strrchr(path, '.');
+    /* os.path.splitext: dot must be in final component and not leading */
+    const char *slash = strrchr(path, '/');
+    const char *bslash = strrchr(path, '\\');
+    const char *sep = slash && (!bslash || slash > bslash) ? slash : bslash;
+    if (!dot || (sep && dot < sep) || dot == (sep ? sep + 1 : path)) return false;
+    char ext[64];
+    size_t pos = 0;
+    for (size_t i = 0; dot[i] && pos + 1 < sizeof(ext); i++) {
+        unsigned char c = (unsigned char)dot[i];
+        ext[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    ext[pos] = '\0';
+    const json_t *exts = json_obj_get(fx, "exts");
+    if (exts && exts->type == JSON_ARRAY) {
+        for (size_t i = 0; i < exts->c.count; i++) {
+            const json_t *t = exts->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val && strcmp(t->str_val, ext) == 0)
+                return true;
+        }
+    }
+    return false;
+}
+
+/* PoP: fo48_is_likely_binary_json @ tools/file_operations.py:ShellFileOperations._is_likely_binary */
+/* fx = {"path": str, "sample": str|null, "has_binary_ext": bool} */
+bool fo48_is_likely_binary_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "has_binary_ext") : NULL;
+    if (hv && hv->type == JSON_BOOL && hv->bool_val) return true;
+    const json_t *sv = fx ? json_obj_get(fx, "sample") : NULL;
+    if (!sv || sv->type != JSON_STRING || !sv->str_val || !sv->str_val[0]) return false;
+    const char *sample = sv->str_val;
+    /* U+FFFD in first 1000 chars → True */
+    {
+        size_t scanned = 0;
+        for (size_t i = 0; sample[i] && scanned < 1000; i++) {
+            if ((unsigned char)sample[i] == 0xEF && sample[i + 1] &&
+                (unsigned char)sample[i + 1] == 0xBF &&
+                (unsigned char)sample[i + 2] == 0xBD)
+                return true;
+            if (((unsigned char)sample[i] & 0xC0) != 0x80) scanned++;
+        }
+    }
+    /* non_printable ratio over first 1000 codepoints > 0.30 */
+    {
+        size_t cps = 0, nonp = 0;
+        for (size_t i = 0; sample[i] && cps < 1000;) {
+            unsigned char c = (unsigned char)sample[i];
+            size_t adv = 1;
+            unsigned long cp = c;
+            if ((c & 0xE0) == 0xC0 && sample[i + 1]) { adv = 2; cp = ((c & 31) << 6) | ((unsigned char)sample[i + 1] & 63); }
+            else if ((c & 0xF0) == 0xE0 && sample[i + 1] && sample[i + 2]) { adv = 3; cp = ((c & 15) << 12) | (((unsigned char)sample[i + 1] & 63) << 6) | ((unsigned char)sample[i + 2] & 63); }
+            else if ((c & 0xF8) == 0xF0 && sample[i + 1] && sample[i + 2] && sample[i + 3]) { adv = 4; cp = ((c & 7) << 18) | (((unsigned char)sample[i + 1] & 63) << 12) | (((unsigned char)sample[i + 2] & 63) << 6) | ((unsigned char)sample[i + 3] & 63); }
+            if (cp < 32 && cp != '\n' && cp != '\r' && cp != '\t') nonp++;
+            cps++;
+            i += adv;
+        }
+        if (cps > 0 && (double)nonp / (double)cps > 0.30) return true;
+    }
+    return false;
+}

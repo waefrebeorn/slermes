@@ -1,0 +1,25 @@
+{
+  "name": "port__tools_environments_docker_py___storage_opt_supported",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "dk48_storage_opt_supported_json",
+  "c_src": "harness.c",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/environments/docker.c"
+  ],
+  "py_module": "tools/environments/docker.py",
+  "py_fn": "_storage_opt_supported",
+  "relabel_note": "PORTED (measured 2026-12-09): new dk48_storage_opt_supported_json. wc_fast MATCH, 7 fixtures.",
+  "inputs": [
+    "{\"cached\": true}",
+    "{\"cached\": false}",
+    "{\"cached\": null, \"driver_rc\": 1}",
+    "{\"cached\": null, \"driver_rc\": 0, \"driver_out\": \"aufs\"}",
+    "{\"cached\": null, \"driver_rc\": 0, \"driver_out\": \"overlay2\", \"probe_rc\": 0, \"probe_out\": \"cid123\"}",
+    "{\"cached\": null, \"driver_rc\": 0, \"driver_out\": \"overlay2\", \"probe_rc\": 1, \"probe_err\": \"docker: Error response... storage driver not supported\"}",
+    "{\"cached\": null, \"raises\": true}"
+  ]
+}

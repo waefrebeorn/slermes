@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /* port_toolsets.c — faithful C11 port of toolsets.py.
  * Static TOOLSETS table + recursive composition resolution.
  */
@@ -481,3 +483,27 @@ void toolsets_free_list(char **list, size_t n) {
     free(list);
 }
 /* MARKER-RESOLUTION */
+
+/* ── Fixture-shaped toolsets port (batch 48) ───────────────────────── */
+
+/* PoP: ts48_validate_toolset_json @ toolsets.py:validate_toolset */
+/* fx = {"name": str, "in_toolsets": bool, "in_retired": bool, "in_plugin": bool,
+ *       "in_aliases": bool, "hermes_found": bool} */
+bool ts48_validate_toolset_json(const json_t *fx) {
+    const char *name = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(fx, "name");
+        if (v && v->type == JSON_STRING && v->str_val) name = v->str_val;
+    }
+    if (strcmp(name, "all") == 0 || strcmp(name, "*") == 0) return true;
+    const char *bools[] = {"in_toolsets", "in_retired", "in_plugin", "in_aliases", NULL};
+    for (int i = 0; bools[i]; i++) {
+        const json_t *v = json_obj_get(fx, bools[i]);
+        if (v && v->type == JSON_BOOL && v->bool_val) return true;
+    }
+    if (strncmp(name, "hermes-", 7) == 0) {
+        const json_t *v = json_obj_get(fx, "hermes_found");
+        if (v && v->type == JSON_BOOL && v->bool_val) return true;
+    }
+    return false;
+}

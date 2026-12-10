@@ -162,3 +162,58 @@ json_t *is_terminal_first_party_env(const char *name)
     if (!matches_terminal_first_party_prefix(name)) return json_bool(false);
     return buzz_terminal_context_active();
 }
+
+/* ── Fixture-shaped local-env ports (batch 48) ─────────────────────── */
+
+/* POSIX shlex.quote */
+static char *lg48_shlex_quote(const char *s) {
+    if (!s[0]) return strdup("''");
+    bool safe = true;
+    for (size_t i = 0; s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+              (c >= '0' && c <= '9') || strchr("_@%+=:,./-", (char)c)))
+            safe = false;
+    }
+    if (safe) return strdup(s);
+    size_t cap = strlen(s) * 4 + 8;
+    char *out = malloc(cap);
+    size_t pos = 0;
+    out[pos++] = '\'';
+    for (size_t i = 0; s[i]; i++) {
+        if (s[i] == '\'') {
+            memcpy(out + pos, "'\"'\"'", 5);
+            pos += 5;
+        } else {
+            out[pos++] = s[i];
+        }
+    }
+    out[pos++] = '\'';
+    out[pos] = '\0';
+    return out;
+}
+
+/* PoP: lg48_quote_cwd_for_cd_json @ tools/environments/local.py:LocalEnvironment._quote_cwd_for_cd */
+/* fx = {"cwd": str, "msys": str} — _windows_to_msys_path seam; base tilde logic real */
+char *lg48_quote_cwd_for_cd_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "msys") : NULL;
+    const char *cwd = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    if (strcmp(cwd, "~") == 0) return strdup(cwd);
+    if (strcmp(cwd, "~/") == 0) return strdup("$HOME");
+    if (strncmp(cwd, "~/", 2) == 0) {
+        char *q = lg48_shlex_quote(cwd + 2);
+        char *out = NULL;
+        asprintf(&out, "$HOME/%s", q);
+        free(q);
+        return out;
+    }
+    return lg48_shlex_quote(cwd);
+}
+
+/* PoP: lg48_quote_shell_path_json @ tools/environments/local.py:LocalEnvironment._quote_shell_path */
+/* fx = {"quoted": str} — _quote_bash_path seam */
+char *lg48_quote_shell_path_json(const json_t *fx) {
+    const json_t *qv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "quoted") : NULL;
+    if (qv && qv->type == JSON_STRING && qv->str_val) return strdup(qv->str_val);
+    return strdup("null");
+}

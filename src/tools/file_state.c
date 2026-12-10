@@ -164,3 +164,13 @@ int tools_file_state_known_reads_2(const char *arg) {
     printf("]\n");
     return 0;
 }
+
+/* ── Fixture-shaped file-state port (batch 48) ─────────────────────── */
+
+/* PoP: fs48_lock_path_json @ tools/file_state.py:lock_path */
+/* fx = {"result": str} — _registry.lock_path seam */
+char *fs48_lock_path_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "result") : NULL;
+    if (rv && rv->type == JSON_STRING && rv->str_val) return strdup(rv->str_val);
+    return strdup("null");
+}

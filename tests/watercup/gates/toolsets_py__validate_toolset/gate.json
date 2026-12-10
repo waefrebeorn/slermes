@@ -1,32 +1,24 @@
 {
   "name": "toolsets_py__validate_toolset",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "ts48_validate_toolset_json",
   "c_src": "harness.c",
-  "c_fn": "toolsets_validate",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/toolsets.c"
+  ],
   "py_module": "toolsets.py",
   "py_fn": "validate_toolset",
+  "relabel_note": "PORTED (measured 2026-12-09): new ts48_validate_toolset_json. wc_fast MATCH, 6 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+    "{\"name\": \"all\"}",
+    "{\"name\": \"probe_ts\", \"in_toolsets\": true}",
+    "{\"name\": \"probe_ts\", \"in_plugin\": true}",
+    "{\"name\": \"hermes-foo\", \"hermes_found\": true}",
+    "{\"name\": \"hermes-foo\", \"hermes_found\": false}",
+    "{\"name\": \"nope\"}"
+  ]
 }

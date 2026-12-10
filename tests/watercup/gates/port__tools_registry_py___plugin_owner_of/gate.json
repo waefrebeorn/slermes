@@ -1,0 +1,22 @@
+{
+  "name": "port__tools_registry_py___plugin_owner_of",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "rg48_plugin_owner_of_json",
+  "c_src": "harness.c",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/registry.c"
+  ],
+  "py_module": "tools/registry.py",
+  "py_fn": "_plugin_owner_of",
+  "relabel_note": "PORTED (measured 2026-12-09): new rg48_plugin_owner_of_json. wc_fast MATCH, 4 fixtures.",
+  "inputs": [
+    "{\"module\": \"plugins.evil.tools\", \"namespace\": \"evil\"}",
+    "{\"module\": \"tools.foo\", \"namespace\": null}",
+    "{\"module\": null, \"namespace\": \"evil\"}",
+    "{\"module\": \"\", \"namespace\": \"evil\"}"
+  ]
+}

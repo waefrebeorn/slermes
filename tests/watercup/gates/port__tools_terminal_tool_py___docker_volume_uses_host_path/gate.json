@@ -1,0 +1,25 @@
+{
+  "name": "port__tools_terminal_tool_py___docker_volume_uses_host_path",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "tt48_docker_volume_uses_host_path_json",
+  "c_src": "harness.c",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/terminal_tool.c"
+  ],
+  "py_module": "tools/terminal_tool.py",
+  "py_fn": "_docker_volume_uses_host_path",
+  "relabel_note": "PORTED (measured 2026-12-09): new tt48_docker_volume_uses_host_path_json. wc_fast MATCH, 7 fixtures.",
+  "inputs": [
+    "{\"volume_spec\": \"/host:/data\"}",
+    "{\"volume_spec\": \"named:/data\"}",
+    "{\"volume_spec\": \"C:\\\\\\\\host:/data\"}",
+    "{\"volume_spec\": \"~/x:/data\"}",
+    "{\"volume_spec\": \"./rel:/data\"}",
+    "{\"volume_spec\": \"\"}",
+    "{\"volume_spec\": null}"
+  ]
+}

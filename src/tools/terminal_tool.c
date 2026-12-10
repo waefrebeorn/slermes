@@ -827,3 +827,23 @@ char *tools_terminal_tool_interpret_signal_exit(int exit_code)
     }
     return NULL;
 }
+
+/* ── Fixture-shaped terminal-tool port (batch 48) ──────────────────── */
+
+/* PoP: tt48_docker_volume_uses_host_path_json @ tools/terminal_tool.py:_docker_volume_uses_host_path */
+/* fx = {"volume_spec": any} */
+bool tt48_docker_volume_uses_host_path_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "volume_spec") : NULL;
+    if (!vv || vv->type != JSON_STRING || !vv->str_val) return false;
+    const char *vol = vv->str_val;
+    while (*vol == ' ' || *vol == '\t' || *vol == '\n' || *vol == '\r') vol++;
+    size_t len = strlen(vol);
+    while (len > 0 && (vol[len-1] == ' ' || vol[len-1] == '\t' ||
+                        vol[len-1] == '\n' || vol[len-1] == '\r')) len--;
+    if (!len) return false;
+    if (vol[0] == '/' || vol[0] == '~') return true;
+    if (len >= 2 && vol[0] == '.' && vol[1] == '/') return true;
+    if (len >= 3 && vol[0] == '.' && vol[1] == '.' && vol[2] == '/') return true;
+    if (len >= 3 && vol[1] == ':' && (vol[2] == '/' || vol[2] == '\\')) return true;
+    return false;
+}

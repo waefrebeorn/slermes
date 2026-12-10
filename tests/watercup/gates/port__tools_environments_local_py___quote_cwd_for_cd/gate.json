@@ -1,0 +1,22 @@
+{
+  "name": "port__tools_environments_local_py___quote_cwd_for_cd",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "lg48_quote_cwd_for_cd_json",
+  "c_src": "harness.c",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/environments/local_gaps.c"
+  ],
+  "py_module": "tools/environments/local.py",
+  "py_fn": "_quote_cwd_for_cd",
+  "relabel_note": "PORTED (measured 2026-12-09): new lg48_quote_cwd_for_cd_json. wc_fast MATCH, 4 fixtures.",
+  "inputs": [
+    "{\"cwd\": \"C:\\\\\\\\Users\\\\\\\\x\", \"msys\": \"/c/Users/x\"}",
+    "{\"cwd\": \"~\", \"msys\": \"~\"}",
+    "{\"cwd\": \"~/my dir\", \"msys\": \"~/my dir\"}",
+    "{\"cwd\": \"/plain/path\", \"msys\": \"/plain/path\"}"
+  ]
+}

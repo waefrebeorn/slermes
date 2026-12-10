@@ -2170,3 +2170,16 @@ char *tools_registry_plugin_scope_for_callable(void *callback) {
     free(mod);
     return scope;
 }
+
+/* ── Fixture-shaped registry port (batch 48) ───────────────────────── */
+
+/* PoP: rg48_plugin_owner_of_json @ tools/registry.py:ToolRegistry._plugin_owner_of */
+/* fx = {"module": str|null, "namespace": str|null} */
+char *rg48_plugin_owner_of_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "module") : NULL;
+    if (!mv || mv->type != JSON_STRING || !mv->str_val || !mv->str_val[0])
+        return strdup("null");
+    const json_t *nv = json_obj_get(fx, "namespace");
+    if (nv && nv->type == JSON_STRING && nv->str_val) return strdup(nv->str_val);
+    return strdup("null");
+}

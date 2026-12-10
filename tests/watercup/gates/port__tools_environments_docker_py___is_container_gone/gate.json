@@ -1,0 +1,20 @@
+{
+  "name": "port__tools_environments_docker_py___is_container_gone",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "dk48_is_container_gone_json",
+  "c_src": "harness.c",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/environments/docker.c"
+  ],
+  "py_module": "tools/environments/docker.py",
+  "py_fn": "_is_container_gone",
+  "relabel_note": "PORTED (measured 2026-12-09): new dk48_is_container_gone_json. wc_fast MATCH, 2 fixtures.",
+  "inputs": [
+    "{\"output\": \"Error: No such container: abc\", \"patterns\": [\"No such container\"]}",
+    "{\"output\": \"running fine\", \"patterns\": [\"No such container\"]}"
+  ]
+}

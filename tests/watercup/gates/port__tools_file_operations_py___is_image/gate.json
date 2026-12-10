@@ -1,0 +1,22 @@
+{
+  "name": "port__tools_file_operations_py___is_image",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "fo48_is_image_json",
+  "c_src": "harness.c",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/file_operations.c"
+  ],
+  "py_module": "tools/file_operations.py",
+  "py_fn": "_is_image",
+  "relabel_note": "PORTED (measured 2026-12-09): new fo48_is_image_json. wc_fast MATCH, 4 fixtures.",
+  "inputs": [
+    "{\"path\": \"a/b.PNG\", \"exts\": [\".png\", \".jpg\"]}",
+    "{\"path\": \"a/b.txt\", \"exts\": [\".png\"]}",
+    "{\"path\": \"noext\", \"exts\": [\".png\"]}",
+    "{\"path\": \".hidden\", \"exts\": [\".hidden\"]}"
+  ]
+}

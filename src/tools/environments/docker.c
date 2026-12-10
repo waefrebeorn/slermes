@@ -1604,3 +1604,69 @@ out:
     free(cid12);
     return ok;
 }
+
+/* ── Fixture-shaped docker-env ports (batch 48) ────────────────────── */
+
+/* PoP: dk48_is_container_gone_json @ tools/environments/docker.py:DockerEnvironment._is_container_gone */
+/* fx = {"output": str, "patterns": [str]} */
+bool dk48_is_container_gone_json(const json_t *fx) {
+    const char *output = "";
+    const json_t *ov = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "output") : NULL;
+    if (ov && ov->type == JSON_STRING && ov->str_val) output = ov->str_val;
+    const json_t *pats = fx ? json_obj_get(fx, "patterns") : NULL;
+    if (pats && pats->type == JSON_ARRAY) {
+        for (size_t i = 0; i < pats->c.count; i++) {
+            const json_t *t = pats->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val && strstr(output, t->str_val))
+                return true;
+        }
+    }
+    return false;
+}
+
+/* PoP: dk48_storage_opt_supported_json @ tools/environments/docker.py:DockerEnvironment._storage_opt_supported */
+/* fx = {"cached": bool|null, "driver_rc": int, "driver_out": str, "probe_rc": int,
+ *       "probe_out": str, "probe_err": str, "raises": bool} */
+bool dk48_storage_opt_supported_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "cached") : NULL;
+    if (cv && cv->type == JSON_BOOL) return cv->bool_val;
+    if (!true) return false;
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return false;
+    const json_t *drv = json_obj_get(fx, "driver_rc");
+    long long driver_rc = drv && drv->type == JSON_NUMBER ? (long long)drv->num_val : 0;
+    if (driver_rc != 0) return false;
+    const json_t *dov = json_obj_get(fx, "driver_out");
+    const char *driver_out = (dov && dov->type == JSON_STRING && dov->str_val) ? dov->str_val : "";
+    char dout[512];
+    {
+        const char *q = driver_out;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(dout); i++) {
+            unsigned char c = (unsigned char)q[i];
+            dout[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        dout[pos] = '\0';
+    }
+    if (strcmp(dout, "overlay2") != 0) return false;
+    const json_t *prov = json_obj_get(fx, "probe_rc");
+    long long probe_rc = prov && prov->type == JSON_NUMBER ? (long long)prov->num_val : 0;
+    if (probe_rc == 0) return true;
+    const json_t *pev = json_obj_get(fx, "probe_err");
+    const char *probe_err = (pev && pev->type == JSON_STRING && pev->str_val) ? pev->str_val : "";
+    {
+        bool has_storage = false;
+        for (size_t i = 0; probe_err[i]; i++) {
+            unsigned char c = (unsigned char)probe_err[i];
+            if (c >= 'A' && c <= 'Z') c = (unsigned char)(c + 32);
+            if (c == 's' && strncmp(probe_err + i, "storage", 7) == 0) { has_storage = true; break; }
+            if (c == 'S' && strncmp(probe_err + i, "Storage", 7) == 0) { has_storage = true; break; }
+        }
+        if (has_storage) return false;
+    }
+    return false;
+}

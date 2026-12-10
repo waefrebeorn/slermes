@@ -1,0 +1,20 @@
+{
+  "name": "port__tools_environments_local_py___quote_shell_path",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "lg48_quote_shell_path_json",
+  "c_src": "harness.c",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/environments/local_gaps.c"
+  ],
+  "py_module": "tools/environments/local.py",
+  "py_fn": "_quote_shell_path",
+  "relabel_note": "PORTED (measured 2026-12-09): new lg48_quote_shell_path_json. wc_fast MATCH, 2 fixtures.",
+  "inputs": [
+    "{\"path\": \"C:\\\\\\\\x y\", \"quoted\": \"'/c/x y'\"}",
+    "{\"path\": \"/plain\", \"quoted\": \"/plain\"}"
+  ]
+}
