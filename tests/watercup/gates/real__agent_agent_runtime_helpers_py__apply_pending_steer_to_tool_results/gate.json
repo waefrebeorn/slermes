@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "apply_pending_steer_to_tool_results",
+  "c_fn": "cc186_pending_steer_json",
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "apply_pending_steer_to_tool_results",
   "inputs": [
-    "{\"messages\": [{\"role\": \"tool\", \"content\": \"r\"}], \"expected\": \"len:1\"}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202278227d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227231227d5d2c20226e756d5f746f6f6c5f6d736773223a20312c20227374656572223a2022726564697265637420706c65617365222c202273746565725f726f77223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20225354454552227d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202278227d5d2c20226e756d5f746f6f6c5f6d736773223a20312c20227374656572223a2022726564697265637420706c65617365222c202273746565725f726f77223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20225354454552227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Apply pending steer no-pending arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc186_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; agent/drain/steer seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Apply pending steer no-pending arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

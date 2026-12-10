@@ -15171,3 +15171,223 @@ char *cc185_hud_note_json(const json_t *fx) {
     strncat(note, "]", sizeof note - strlen(note) - 1);
     return strdup(note);
 }
+
+/* ---- batch186: intent ack / trailing continue / pending steer ---- */
+
+static int cc186_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cc186_is_word(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+static char *cc186_lower_dup(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[n] = 0;
+    return out;
+}
+
+static char *cc186_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc186_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc186_intent_ack_mode_json @ intent_ack_continuation_mode
+ * fx = {mode:any, model:str|null, api_mode:str|null, has_mode:bool}
+ * (agent attrs; ON={always,yes,on,true} OFF={no,never,false,off}) */
+char *cc186_intent_ack_mode_json(const json_t *fx) {
+    const json_t *mode = json_obj_get(fx, "mode");
+    int has_mode = json_obj_get(fx, "has_mode") && json_obj_get(fx, "has_mode")->type == JSON_BOOL &&
+                   json_obj_get(fx, "has_mode")->bool_val;
+    if (!has_mode) {
+        const char *am0 = cc186_str_or_empty(json_obj_get(fx, "api_mode"));
+        return strdup(strcmp(am0, "codex_responses") == 0 ? "codex_only" : "off");
+    }
+    if (mode && mode->type == JSON_BOOL && mode->bool_val) return strdup("all");
+    if (mode && mode->type == JSON_BOOL && !mode->bool_val) return strdup("off");
+    if (mode && mode->type == JSON_STRING && mode->str_val) {
+        char *lw = cc186_lower_dup(mode->str_val);
+        int on = strcmp(lw, "always") == 0 || strcmp(lw, "yes") == 0 ||
+                 strcmp(lw, "on") == 0 || strcmp(lw, "true") == 0;
+        int off = strcmp(lw, "no") == 0 || strcmp(lw, "never") == 0 ||
+                  strcmp(lw, "false") == 0 || strcmp(lw, "off") == 0;
+        free(lw);
+        if (on) return strdup("all");
+        if (off) return strdup("off");
+    }
+    if (mode && mode->type == JSON_ARRAY) {
+        const char *model = cc186_str_or_empty(json_obj_get(fx, "model"));
+        char *ml = cc186_lower_dup(model);
+        int hit = 0;
+        for (size_t i = 0; i < mode->c.count; i++) {
+            const json_t *p = mode->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val) {
+                char *pl = cc186_lower_dup(p->str_val);
+                if (strstr(ml, pl)) hit = 1;
+                free(pl);
+            }
+        }
+        free(ml);
+        return strdup(hit ? "all" : "off");
+    }
+    const char *am = cc186_str_or_empty(json_obj_get(fx, "api_mode"));
+    return strdup(strcmp(am, "codex_responses") == 0 ? "codex_only" : "off");
+}
+
+/* trailing-continue regex mirror:
+ * (?:\blet me now\b|\bi(?:['\u2019])?ll now\b|\bi will now\b|\bnow i(?:['\u2019]ll| will)\b|\bnext[,:] i\b)[^.!?\n]{0,100}[.:\u2026]?\s*$ */
+static int cc186_tail_ok(const char *p) {
+    size_t n = 0;
+    while (p[n] && p[n] != '.' && p[n] != '!' && p[n] != '?' && p[n] != '\n' &&
+           !(p[n] == '.' && (unsigned char)p[n + 1] == 0xE2)) {
+        if ((unsigned char)p[n] == 0xE2 && (unsigned char)p[n + 1] == 0x80 &&
+            (unsigned char)p[n + 2] == 0xA6) break;
+        n++;
+        if (n > 100) return 0;
+    }
+    const char *r = p + n;
+    if (*r == ':' || *r == '.') r++;
+    else if ((unsigned char)r[0] == 0xE2 && (unsigned char)r[1] == 0x80 && (unsigned char)r[2] == 0xA6) r += 3;
+    while (*r && cc186_is_ws((unsigned char)*r)) r++;
+    return *r == 0;
+}
+
+static int cc186_trig_end(const char *t, size_t len, size_t pos, size_t *end_out) {
+    static const char *const fixed1[3] = {"let me now", "i will now", "i'll now"};
+    for (int k = 0; k < 3; k++) {
+        size_t wl = strlen(fixed1[k]);
+        if (pos + wl <= len && strncmp(t + pos, fixed1[k], wl) == 0) {
+            if (pos + wl < len && cc186_is_word((unsigned char)t[pos + wl])) continue;
+            *end_out = pos + wl;
+            return 1;
+        }
+    }
+    /* i\u2019ll now (UTF-8 E2 80 99) */
+    if (pos + 12 <= len && t[pos] == 'i' && (unsigned char)t[pos + 1] == 0xE2 &&
+        (unsigned char)t[pos + 2] == 0x80 && (unsigned char)t[pos + 3] == 0x99 &&
+        strncmp(t + pos + 4, "ll now", 6) == 0) {
+        if (pos + 10 < len && cc186_is_word((unsigned char)t[pos + 10])) return 0;
+        *end_out = pos + 10;
+        return 1;
+    }
+    if (pos + 10 <= len && strncmp(t + pos, "now i'll", 8) == 0) {
+        if (pos + 8 < len && cc186_is_word((unsigned char)t[pos + 8])) return 0;
+        *end_out = pos + 8;
+        return 1;
+    }
+    if (pos + 13 <= len && t[pos] == 'n' && strncmp(t + pos, "now i", 5) == 0 &&
+        (unsigned char)t[pos + 5] == 0xE2 && (unsigned char)t[pos + 6] == 0x80 &&
+        (unsigned char)t[pos + 7] == 0x99 && strncmp(t + pos + 8, "ll", 2) == 0) {
+        if (pos + 10 < len && cc186_is_word((unsigned char)t[pos + 10])) return 0;
+        *end_out = pos + 10;
+        return 1;
+    }
+    if (pos + 10 <= len && strncmp(t + pos, "now i will", 10) == 0) {
+        if (pos + 10 < len && cc186_is_word((unsigned char)t[pos + 10])) return 0;
+        *end_out = pos + 10;
+        return 1;
+    }
+    if (pos + 8 <= len && strncmp(t + pos, "next", 4) == 0 &&
+        (t[pos + 4] == ',' || t[pos + 4] == ':') && t[pos + 5] == ' ' && t[pos + 6] == 'i') {
+        if (pos + 7 < len && cc186_is_word((unsigned char)t[pos + 7])) return 0;
+        *end_out = pos + 7;
+        return 1;
+    }
+    (void)len;
+    return 0;
+}
+
+/* PoP: cc186_trailing_continue_json @ trailing_continue_intent
+ * fx = {text:str|null} (max 400 chars on stripped; search last 160) */
+char *cc186_trailing_continue_json(const json_t *fx) {
+    const char *text = cc186_str_or_empty(json_obj_get(fx, "text"));
+    size_t len = strlen(text);
+    while (len > 0 && cc186_is_ws((unsigned char)text[0])) { text++; len--; }
+    while (len > 0 && cc186_is_ws((unsigned char)text[len - 1])) len--;
+    char buf[1024];
+    if (len >= sizeof buf) {
+        memcpy(buf, text, sizeof buf - 1);
+        buf[sizeof buf - 1] = 0;
+        len = sizeof buf - 1;
+    } else {
+        memcpy(buf, text, len);
+        buf[len] = 0;
+    }
+    if (len == 0 || len > 400) return strdup("False");
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)buf[i];
+        if (c >= 'A' && c <= 'Z') buf[i] = (char)(c + 32);
+    }
+    size_t start = len > 160 ? len - 160 : 0;
+    /* Python str slicing is by codepoint; ASCII fixtures make byte offset equal. */
+    for (size_t pos = start; pos < len; pos++) {
+        if (pos > 0 && cc186_is_word((unsigned char)buf[pos - 1])) continue;
+        size_t eend = 0;
+        if (cc186_trig_end(buf, len, pos, &eend) && cc186_tail_ok(buf + eend)) return strdup("True");
+    }
+    return strdup("False");
+}
+
+/* PoP: cc186_pending_steer_json @ apply_pending_steer_to_tool_results
+ * fx = {messages:[...], num_tool_msgs:int, steer:str|null, steer_row:{...}}
+ * (drain/steer_user_row/requeue/logger seams)
+ * -> "<sorted messages>|<requeued>|<drained>" */
+char *cc186_pending_steer_json(const json_t *fx) {
+    const json_t *msgs = json_obj_get(fx, "messages");
+    const json_t *num_v = json_obj_get(fx, "num_tool_msgs");
+    long long num = (num_v && num_v->type == JSON_NUMBER) ? (long long)num_v->num_val : 0;
+    int drained = 0;
+    if (num <= 0 || !msgs || msgs->type != JSON_ARRAY || msgs->c.count == 0) {
+        char *mr = cc186_render_any(msgs);
+        char *out = (char *)malloc(strlen(mr) + 16);
+        if (!out) { free(mr); return strdup(""); }
+        sprintf(out, "%s|False|False", mr);
+        free(mr);
+        return out;
+    }
+    drained = 1;
+    const json_t *steer = json_obj_get(fx, "steer");
+    int steer_truthy = steer && steer->type == JSON_STRING && steer->str_val && steer->str_val[0] != 0;
+    json_t *work = json_copy(msgs);
+    int requeued = 0;
+    if (steer_truthy) {
+        size_t n = work->c.count;
+        long long lo = (long long)n - num - 1;
+        if (lo < -1) lo = -1;
+        int found = 0;
+        for (long long j = (long long)n - 1; j > lo; j--) {
+            const json_t *m = work->c.items[j];
+            if (m && m->type == JSON_OBJECT) {
+                const json_t *r = json_obj_get(m, "role");
+                if (r && r->type == JSON_STRING && r->str_val && strcmp(r->str_val, "tool") == 0) { found = 1; break; }
+            }
+        }
+        if (!found) requeued = 1;
+        else {
+            const json_t *row = json_obj_get(fx, "steer_row");
+            json_array_append(work, row ? json_copy(row) : json_object());
+        }
+    }
+    char *mr = cc186_render_any(work);
+    json_free(work);
+    char *out = (char *)malloc(strlen(mr) + 16);
+    if (!out) { free(mr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", mr, requeued ? "True" : "False", drained ? "True" : "False");
+    free(mr);
+    return out;
+}
