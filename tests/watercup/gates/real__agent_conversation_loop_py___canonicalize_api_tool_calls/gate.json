@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_canonicalize_api_tool_calls",
+  "c_fn": "cc148_canonicalize_api_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_canonicalize_api_tool_calls",
   "inputs": [
-    "{\"messages\": [{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"c1\", \"function\": {\"name\": \"f\", \"arguments\": \"{\\\"b\\\": 1, \\\"a\\\": 2}\"}}]}], \"expected\": \"{\\\"a\\\":2,\\\"b\\\":1}\"}"
+    "{\"fx_hex\": \"7b226170695f6d65737361676573223a205b7b22726f6c65223a2022617373697374616e74222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231222c202266756e6374696f6e223a207b226e616d65223a202262617368222c2022617267756d656e7473223a20227b5c22625c223a20312c205c22615c223a20327d227d7d5d7d5d2c20227265706169725f6d6170223a207b7d2c20227265706169725f64656661756c74223a20227b7d227d\"}",
+    "{\"fx_hex\": \"7b226170695f6d65737361676573223a205b7b22726f6c65223a2022617373697374616e74222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231222c202266756e6374696f6e223a207b226e616d65223a202262617368222c2022617267756d656e7473223a20227b626164206a736f6e227d7d5d7d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869227d5d2c20227265706169725f6d6170223a207b227b626164206a736f6e223a20227b5c2266697865645c223a20747275657d227d2c20227265706169725f64656661756c74223a20227b7d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Canonicalize api tool calls arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc148_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; repair/growth/print seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Canonicalize api tool calls arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

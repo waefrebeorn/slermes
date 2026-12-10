@@ -9005,3 +9005,192 @@ char *cc147_overflow_exhausted_json(const json_t *fx) {
     free(msgs);
     return out;
 }
+
+/* ---- batch148: canonicalize api calls / grow window / print guidance ---- */
+
+static int cc148_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc148_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc148_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc148_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc148_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc148_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc148_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+static void cc148_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc148_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc148_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* canonicalize one arguments value; returns NULL when python raises
+ * (non-str -> TypeError, bad json -> JSONDecodeError) */
+static char *cc148_canonicalize_one(const json_t *args_v) {
+    if (!args_v || args_v->type != JSON_STRING || !args_v->str_val) return NULL;
+    char *err = NULL;
+    json_t *parsed = json_parse(args_v->str_val, &err);
+    free(err);
+    if (!parsed) return NULL;
+    char *out = (char *)malloc(65536);
+    if (!out) { json_free(parsed); return NULL; }
+    size_t pos = 0;
+    out[0] = 0;
+    cc140_render_compact(out, 65536, &pos, parsed);
+    json_free(parsed);
+    return out;
+}
+
+/* PoP: cc148_canonicalize_api_json @ _canonicalize_api_tool_calls
+ * fx = {api_messages:[...], repair_map:{str:str}, repair_default:str}
+ * (_repair_tool_call_arguments seam) -> sorted api_messages */
+char *cc148_canonicalize_api_json(const json_t *fx) {
+    json_t *messages = json_copy(json_obj_get(fx, "api_messages"));
+    if (!messages || messages->type != JSON_ARRAY) {
+        char *out = cc148_render_any(messages);
+        if (messages) json_free(messages);
+        return out;
+    }
+    const json_t *repair_map = json_obj_get(fx, "repair_map");
+    const char *repair_default = cc148_str_or_empty(json_obj_get(fx, "repair_default"));
+    for (size_t i = 0; i < messages->c.count; i++) {
+        json_t *am = messages->c.items[i];
+        if (!am || am->type != JSON_OBJECT) continue;
+        json_t *tcs = json_obj_get(am, "tool_calls");
+        if (!cc148_truthy(tcs)) continue;
+        json_t *new_tcs = json_array();
+        if (tcs->type == JSON_ARRAY) {
+            for (size_t k = 0; k < tcs->c.count; k++) {
+                json_t *tc = tcs->c.items[k];
+                json_t *out_tc = json_copy(tc);
+                if (tc && tc->type == JSON_OBJECT) {
+                    json_t *fn = json_obj_get(tc, "function");
+                    if (fn && fn->type == JSON_OBJECT) {
+                        const json_t *args_v = json_obj_get(fn, "arguments");
+                        char *args = cc148_canonicalize_one(args_v);
+                        const char *args_s = args;
+                        char repair_buf[8192];
+                        if (!args_s) {
+                            const json_t *rv = NULL;
+                            if (args_v && args_v->type == JSON_STRING && args_v->str_val &&
+                                repair_map && repair_map->type == JSON_OBJECT) {
+                                rv = json_obj_get(repair_map, args_v->str_val);
+                            }
+                            if (rv && rv->type == JSON_STRING && rv->str_val) {
+                                snprintf(repair_buf, sizeof repair_buf, "%s", rv->str_val);
+                            } else {
+                                snprintf(repair_buf, sizeof repair_buf, "%s", repair_default);
+                            }
+                            args_s = repair_buf;
+                        }
+                        json_t *new_fn = json_copy(fn);
+                        json_set(new_fn, "arguments", json_string(args_s));
+                        json_set(out_tc, "function", new_fn);
+                        free(args);
+                    }
+                }
+                json_append(new_tcs, out_tc);
+            }
+        }
+        json_set(am, "tool_calls", new_tcs);
+    }
+    char *out = cc148_render_any(messages);
+    json_free(messages);
+    return out;
+}
+
+/* PoP: cc148_maybe_grow_window_json @ _maybe_grow_local_window
+ * fx = {provider:any, base_url:any, context_length:any, request_tokens:any,
+ *       grown:any, raises:bool} (maybe_grow_window seam) */
+char *cc148_maybe_grow_window_json(const json_t *fx) {
+    char pbuf[8192], bbuf[8192];
+    const json_t *pv = json_obj_get(fx, "provider");
+    const json_t *bv = json_obj_get(fx, "base_url");
+    if (cc148_truthy(pv)) cc148_py_str(pbuf, sizeof pbuf, pv); else pbuf[0] = 0;
+    if (cc148_truthy(bv)) cc148_py_str(bbuf, sizeof bbuf, bv); else bbuf[0] = 0;
+    char *ptmp = cc148_strip_dup(pbuf);
+    char *provider = cc148_lower_dup(ptmp);
+    free(ptmp);
+    int provider_ok = provider && (strcmp(provider, "llamacpp") == 0 || strcmp(provider, "llama.cpp") == 0 ||
+                                   strcmp(provider, "llama-cpp") == 0 || strcmp(provider, "custom") == 0);
+    free(provider);
+    int host_ok = strstr(bbuf, "127.0.0.1") != NULL || strstr(bbuf, "localhost") != NULL;
+    if (!provider_ok || !host_ok) return strdup("None");
+    const json_t *ctx_v = json_obj_get(fx, "context_length");
+    const json_t *eff = cc148_truthy(ctx_v) ? ctx_v : NULL;
+    long long current = 0;
+    if (eff && !cc136_to_ll(eff, &current)) return strdup("None");
+    if (current <= 0) return strdup("None");
+    /* int(request_tokens) conversion inside the same try */
+    const json_t *rt_v = json_obj_get(fx, "request_tokens");
+    long long rt = 0;
+    if (!cc136_to_ll(rt_v, &rt)) return strdup("None");
+    (void)rt;
+    if (cc148_bool_field(fx, "raises")) return strdup("None");
+    char buf[8192];
+    cc148_py_str(buf, sizeof buf, json_obj_get(fx, "grown"));
+    return strdup(buf);
+}
+
+/* PoP: cc148_print_guidance_json @ _print_billing_or_entitlement_guidance and
+ *      _print_nous_entitlement_guidance (shared _print_guidance seam)
+ * fx = {message:str, print_result:bool} -> "<bool>|<message>" */
+char *cc148_print_guidance_json(const json_t *fx) {
+    const char *message = cc148_str_or_empty(json_obj_get(fx, "message"));
+    char *out = (char *)malloc(strlen(message) + 8);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", cc148_bool_field(fx, "print_result") ? "True" : "False", message);
+    return out;
+}

@@ -1,28 +1,34 @@
-"""twin for agent/conversation_loop.py:_maybe_grow_local_window."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch148:_maybe_grow_local_window.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_maybe_grow_local_window"
-    C_FN = "_maybe_grow_local_window"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_maybe_grow_local_window'
+    C_FN = 'cc148_maybe_grow_window_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        agent = types.SimpleNamespace(provider=fx.get("provider") or "openai", base_url=fx.get("base_url") or "")
-        compressor = types.SimpleNamespace(context_length=8192)
-        r = self._fn(agent, compressor, int(fx.get("request_tokens") or 1000))
-        return "None" if r is None else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        import hermes_cli.local_runtime.growth as _gr
+        _o1 = _gr.maybe_grow_window
+        def _fake(model, base_url='', session_tokens=0, current_window=0):
+            if fx.get('raises'):
+                raise RuntimeError('boom')
+            return fx.get('grown')
+        _gr.maybe_grow_window = _fake
+        try:
+            _agent = _types.SimpleNamespace(provider=fx.get('provider'), base_url=fx.get('base_url'), model='m1')
+            _comp = _types.SimpleNamespace(context_length=fx.get('context_length'))
+            _r = mod._maybe_grow_local_window(_agent, _comp, fx.get('request_tokens'))
+            return str(_r)
+        finally:
+            _gr.maybe_grow_window = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -1,39 +1,35 @@
-"""twin for agent/conversation_loop.py:_print_billing_or_entitlement_guidance."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch148:_print_billing_or_entitlement_guidance.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_print_billing_or_entitlement_guidance"
-    C_FN = "_print_billing_or_entitlement_guidance"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_print_billing_or_entitlement_guidance'
+    C_FN = 'cc148_print_guidance_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_pg = getattr(mod, "_print_guidance", None)
-        saved_msg = getattr(mod, "_billing_or_entitlement_message", None)
-        agent = types.SimpleNamespace()
+        import types as _types
+        _o1 = mod._billing_or_entitlement_message
+        _o2 = mod._print_guidance
+        _cap = []
+        mod._billing_or_entitlement_message = lambda **kw: fx.get('message') or ''
+        def _fake_print(agent, message):
+            _cap.append(message)
+            return bool(fx.get('print_result'))
+        mod._print_guidance = _fake_print
         try:
-            if saved_pg is not None:
-                mod._print_guidance = lambda a, msg: True
-            if saved_msg is not None:
-                mod._billing_or_entitlement_message = lambda **kw: "guide-text"
-            return str(self._fn(agent, capability="model access", provider="p1", base_url="https://x.example", model="m1"))
+            _r = mod._print_billing_or_entitlement_guidance(_types.SimpleNamespace(), capability='model access',
+                                                            provider='openai', base_url='https://x', model='m1')
+            return f"{_r}|{_cap[0] if _cap else ''}"
         finally:
-            if saved_pg is not None:
-                mod._print_guidance = saved_pg
-            if saved_msg is not None:
-                mod._billing_or_entitlement_message = saved_msg
+            mod._billing_or_entitlement_message = _o1
+            mod._print_guidance = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
