@@ -174,6 +174,35 @@ Report runner verdicts, never label totals, as progress.
   labels are verified by import + PoP provenance + a measured verdict
   before they are believed, and `superseded_by` gates are skipped until
   the DUPLICATE tier.
+- Full-tree reorganization (2026-12-10, user-ordered): measured clone
+  census (46,820 functions; 1,565 identical-body groups) found the copy
+  disease was generated per-file helpers, not whole files (zero
+  identical-content files; 22 duplicate archive symbols).
+  - `quarantine/` graveyard deleted (248 superseded port copies, zero
+    build/gate references proven by grep before removal) + root junk.
+  - Canonical helper TU `lib/libjson/slermes_py_helpers.c` +
+    `include/slermes_py_helpers.h` is now the single owner for the
+    truthiness/strdup/raise-spec/xsf/xfmt/number/hexval/typename
+    families: 1,281 cloned bodies in ~900 files replaced by wrappers
+    (per-variant semantics verified, raw-literal identity checked,
+    C11 va_list cores for the variadic pair). Per-file names keep
+    their signatures; gates measure through the wrappers.
+  - Root vendored Python copies removed (97 files): gates proven
+    byte-identical without them (46-MATCH sample), the three scripts
+    that imported them repointed to the quarry via `_quarry.py`
+    (`build_skills_index` imports fixed for the v1.0.0 skills_hub
+    submodule split). The quarry is the only Python reference.
+  - `.hermes/` project memory moved to `docs/project-memory/`
+    (193 files; `~/.hermes` home-path refs in code/docs untouched —
+    that surface is the §1 identity burn-down, a separate bite).
+  - DUPLICATE tier graph repaired: 38 `superseded_by` cycles broken,
+    3 missing terminals resolved, 18 NONDISCRIMINATING keepers
+    reclassified on measured verdicts; duplicate archive symbols
+    renamed in secondary TUs (keeper = gate-measured def).
+  - Residual clone families (xfmt already landed; wordchar subgroups,
+    falsy/chain_has getters, `lib/` copies) and the remaining
+    duplicate symbols stay queued — census first, one family at a
+    time, gates before/after.
 
 ## 6. Post-parity improvements (harvest list — parity first)
 
