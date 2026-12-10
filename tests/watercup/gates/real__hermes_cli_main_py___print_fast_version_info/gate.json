@@ -27,9 +27,10 @@
     "src"
   ],
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/main.py does not expose _print_fast_version_info (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_main_py___print_fast_version_info"
-  ]
+  ],
+  "previous_relabel_note": "phantom py_fn: hermes_cli/main.py does not expose _print_fast_version_info (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

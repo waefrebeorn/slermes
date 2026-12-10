@@ -27,9 +27,10 @@
     "src"
   ],
   "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (2026-12-08): _model_flow_copilot_acp is a phantom \u2014 hasattr(hermes_cli.model_setup_flows, '_model_flow_copilot_acp') is False (verified by import during the UNMEASURED bulk triage).",
-  "previous_classification": "UNMEASURED",
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_copilot_acp"
-  ]
+  ],
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): _model_flow_copilot_acp is a phantom \u2014 hasattr(hermes_cli.model_setup_flows, '_model_flow_copilot_acp') is False (verified by import during the UNMEASURED bulk triage)."
 }
