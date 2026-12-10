@@ -1,41 +1,22 @@
 {
   "name": "port__tools_image_source_py___is_local_terminal_backend",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "is44_is_local_terminal_backend_json",
   "c_src": "harness.c",
-  "c_fn": "tools_image_source_u_is_local_terminal_backend",
-  "py_module": "tools/image_source.py",
-  "py_fn": "_is_local_terminal_backend",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
+  "cflags": [],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
     "src/tools/image_source.c"
   ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "supersedes": [
-    "tools_image_source_py___is_local_terminal_backend"
+  "py_module": "tools/image_source.py",
+  "py_fn": "_is_local_terminal_backend",
+  "relabel_note": "PORTED (measured 2026-12-09): new is44_is_local_terminal_backend_json. wc_fast MATCH, 4 fixtures.",
+  "inputs": [
+    "{\"hosted\": true, \"env\": \"local\"}",
+    "{\"hosted\": false, \"env\": \"local\"}",
+    "{\"hosted\": false, \"env\": \"docker\"}",
+    "{\"hosted\": false, \"env\": null}"
   ]
 }

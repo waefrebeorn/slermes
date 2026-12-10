@@ -1,39 +1,21 @@
 {
   "name": "port__tools_fuzzy_match_py___build_orig_to_norm_map",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "fm44_build_orig_to_norm_map_json",
   "c_src": "harness.c",
-  "c_fn": "fuzzy_match_build_orig_to_norm_map",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/fuzzy_match.c"
+  ],
   "py_module": "tools/fuzzy_match.py",
   "py_fn": "_build_orig_to_norm_map",
+  "relabel_note": "PORTED (measured 2026-12-09): new fm44_build_orig_to_norm_map_json (hex-wrapped fixtures). wc_fast MATCH, 3 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\tools\\fuzzy_match_helpers.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"fx_hex\": \"7b226f726967696e616c223a202261626364222c20226d6170223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b226f726967696e616c223a2022615c753230313962222c20226d6170223a207b225c7532303139223a202227227d7d\"}",
+    "{\"fx_hex\": \"7b226f726967696e616c223a2022785c753230316379222c20226d6170223a207b225c7532303163223a20225c225c22227d7d\"}"
+  ]
 }

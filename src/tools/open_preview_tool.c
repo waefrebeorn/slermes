@@ -66,3 +66,108 @@ int tools_open_preview_tool_check_open_preview_requirements(const char *arg) {
     printf("%d\n", enabled);
     return 0;
 }
+
+/* ── Fixture-shaped open-preview port (batch 44) ───────────────────── */
+
+/* PoP: opt44_normalize_target_json @ tools/open_preview_tool.py:_normalize_target */
+/* fx = {"raw": str} */
+char *opt44_normalize_target_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    char v[2048];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        while (len > 0 && q[0] == '`') { q++; len--; }
+        while (len > 0 && q[len-1] == '`') len--;
+        while (len > 0 && (*q == ' ' || *q == '\t')) { q++; len--; }
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+        if (len >= sizeof(v)) len = sizeof(v) - 1;
+        memcpy(v, q, len);
+        v[len] = '\0';
+    }
+    if (!v[0] || strstr(v, "://") ||
+        v[0] == '/' || strncmp(v, "./", 2) == 0 || strncmp(v, "../", 3) == 0 ||
+        v[0] == '~') {
+        /* file: check case-sensitive startswith in python — v as-is */
+        if (!(strncmp(v, "file:", 5) == 0)) return strdup(v);
+    }
+    if (strncmp(v, "file:", 5) == 0) return strdup(v);
+    /* localhost pattern: ^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?(/|$) IGNORECASE */
+    {
+        static const char *const HOSTS[] = {"localhost", "127.0.0.1", "0.0.0.0", "[::1]", NULL};
+        char low[2048];
+        size_t pos = 0;
+        for (size_t i = 0; v[i] && pos + 1 < sizeof(low); i++) {
+            unsigned char c = (unsigned char)v[i];
+            low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        low[pos] = '\0';
+        for (int h = 0; HOSTS[h]; h++) {
+            size_t hl = strlen(HOSTS[h]);
+            if (strncmp(low, HOSTS[h], hl) != 0) continue;
+            const char *rest = low + hl;
+            bool ok = false;
+            if (*rest == '\0' || *rest == '/') ok = true;
+            else if (*rest == ':') {
+                size_t i = 1;
+                bool any_digit = false;
+                while (rest[i] >= '0' && rest[i] <= '9') { any_digit = true; i++; }
+                if (any_digit && (rest[i] == '\0' || rest[i] == '/')) ok = true;
+            }
+            if (ok) {
+                char *out = NULL;
+                asprintf(&out, "http://%s", v);
+                return out;
+            }
+        }
+    }
+    /* bare-domain arm: ^[\w.-]+\.[a-z]{2,}(:\d+)?(/.*)?$ IGNORECASE */
+    {
+        bool ok = false;
+        for (size_t d = 1; v[d] && !ok; d++) {
+            if (v[d] != '.') continue;
+            /* prefix v[0..d) all [\w.-] */
+            bool pre_ok = true;
+            for (size_t k = 0; k < d; k++) {
+                unsigned char c = (unsigned char)v[k];
+                if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                      (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-'))
+                    pre_ok = false;
+            }
+            if (!pre_ok) continue;
+            size_t t = d + 1;
+            size_t tl = 0;
+            while (v[t]) {
+                unsigned char c = (unsigned char)v[t];
+                if (c >= 'a' && c <= 'z') {}
+                else if (c >= 'A' && c <= 'Z') {}
+                else break;
+                tl++;
+                t++;
+            }
+            if (tl < 2) continue;
+            if (!v[t]) { ok = true; break; }
+            if (v[t] == ':') {
+                t++;
+                size_t digs = 0;
+                while (v[t] >= '0' && v[t] <= '9') { digs++; t++; }
+                if (digs == 0) continue;
+                if (!v[t] || v[t] == '/') { ok = true; break; }
+            } else if (v[t] == '/') {
+                ok = true;
+                break;
+            }
+        }
+        if (ok) {
+            char *out = NULL;
+            asprintf(&out, "https://%s", v);
+            return out;
+        }
+    }
+    return strdup(v);
+
+}

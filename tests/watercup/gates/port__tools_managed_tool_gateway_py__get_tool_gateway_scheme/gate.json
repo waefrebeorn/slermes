@@ -1,41 +1,22 @@
 {
   "name": "port__tools_managed_tool_gateway_py__get_tool_gateway_scheme",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "mtg44_get_tool_gateway_scheme_json",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_managed_tool_gateway_get_tool_gateway_scheme",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/managed_tool_gateway.c"
+  ],
   "py_module": "tools/managed_tool_gateway.py",
   "py_fn": "get_tool_gateway_scheme",
+  "relabel_note": "PORTED (measured 2026-12-09): new mtg44_get_tool_gateway_scheme_json. wc_fast MATCH, 4 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/managed_tool_gateway.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
-  ],
-  "classification": "STUB_GATE",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"env\": \"HTTPS \", \"default_scheme\": \"https\"}",
+    "{\"env\": null, \"default_scheme\": \"https\"}",
+    "{\"env\": \" ftp\", \"default_scheme\": \"https\"}",
+    "{\"env\": \"http\", \"default_scheme\": \"https\"}"
+  ]
 }

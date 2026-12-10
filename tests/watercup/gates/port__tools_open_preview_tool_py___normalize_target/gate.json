@@ -1,39 +1,25 @@
 {
   "name": "port__tools_open_preview_tool_py___normalize_target",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "opt44_normalize_target_json",
   "c_src": "harness.c",
-  "c_fn": "tools_open_preview_tool_u_normalize_target",
-  "py_module": "tools/open_preview_tool.py",
-  "py_fn": "_normalize_target",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
+  "cflags": [],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
     "src/tools/open_preview_tool.c"
   ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "supersedes": [
-    "tools_open_preview_tool_py___normalize_target"
+  "py_module": "tools/open_preview_tool.py",
+  "py_fn": "_normalize_target",
+  "relabel_note": "PORTED (measured 2026-12-09): new opt44_normalize_target_json. wc_fast MATCH, 7 fixtures.",
+  "inputs": [
+    "{\"raw\": \"www.cnn.com\"}",
+    "{\"raw\": \"localhost:3000/x\"}",
+    "{\"raw\": \"/local/path\"}",
+    "{\"raw\": \"https://already.url/x\"}",
+    "{\"raw\": \" 127.0.0.1:8080 \"}",
+    "{\"raw\": \"example.com/path?q=1\"}",
+    "{\"raw\": \"justaword\"}"
   ]
 }

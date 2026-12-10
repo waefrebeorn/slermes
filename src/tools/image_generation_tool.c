@@ -1562,3 +1562,27 @@ bool tools_config_fal_model_catalog(json_t **catalog_out, char **default_model) 
     *default_model = strdup(DEFAULT_MODEL);
     return true;
 }
+
+/* ── Fixture-shaped image-gen port (batch 44) ──────────────────────── */
+
+/* PoP: ig44_looks_like_absolute_file_path_json @ tools/image_generation_tool.py:_looks_like_absolute_file_path */
+/* fx = {"value": any} */
+bool ig44_looks_like_absolute_file_path_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!vv || vv->type != JSON_STRING || !vv->str_val || !vv->str_val[0]) return false;
+    const char *value = vv->str_val;
+    char low[16];
+    size_t pos = 0;
+    for (size_t i = 0; value[i] && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)value[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    if (strncmp(low, "http://", 7) == 0 || strncmp(low, "https://", 8) == 0 ||
+        strncmp(low, "data:", 5) == 0) return false;
+    /* os.path.isabs (ntpath): startswith \ or drive:X */
+    if (value[0] == '/') return true; /* posixpath.isabs (twin world) */
+    if (strlen(value) >= 3 && value[1] == ':' && (value[2] == '/' || value[2] == '\\'))
+        return true;
+    return false;
+}

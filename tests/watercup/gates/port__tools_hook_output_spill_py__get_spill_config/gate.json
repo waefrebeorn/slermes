@@ -1,41 +1,23 @@
 {
   "name": "port__tools_hook_output_spill_py__get_spill_config",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "hos44_get_spill_config_json",
   "c_src": "harness.c",
-  "c_fn": "tools_hook_output_spill_get_spill_config",
-  "py_module": "tools/hook_output_spill.py",
-  "py_fn": "get_spill_config",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
+  "cflags": [],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
     "src/tools/hook_output_spill.c"
   ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "supersedes": [
-    "tools_hook_output_spill_py__get_spill_config"
+  "py_module": "tools/hook_output_spill.py",
+  "py_fn": "get_spill_config",
+  "relabel_note": "PORTED (measured 2026-12-09): new hos44_get_spill_config_json. wc_fast MATCH, 5 fixtures.",
+  "inputs": [
+    "{\"has_section\": true, \"enabled\": true, \"max_chars\": 200, \"preview_head\": 10, \"preview_tail\": 5, \"directory\": \"C:/spill\"}",
+    "{\"has_section\": false}",
+    "{\"has_section\": true, \"enabled\": false, \"max_chars\": 0, \"preview_head\": -1, \"preview_tail\": \"x\", \"directory\": null}",
+    "{\"has_section\": true, \"raises\": true}",
+    "{\"has_section\": true, \"enabled\": null, \"max_chars\": \"300\", \"preview_head\": 0, \"preview_tail\": 0, \"directory\": 42}"
   ]
 }

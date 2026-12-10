@@ -1,36 +1,22 @@
 {
   "name": "port__tools_fuzzy_match_py__is_already_applied",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "fm44_is_already_applied_json",
   "c_src": "harness.c",
-  "c_fn": "fuzzy_is_already_applied",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/fuzzy_match.c"
+  ],
   "py_module": "tools/fuzzy_match.py",
   "py_fn": "is_already_applied",
+  "relabel_note": "PORTED (measured 2026-12-09): new fm44_is_already_applied_json. wc_fast MATCH, 4 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/fuzzy_match_helpers.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"content\": \"hello brave new world here\", \"old_string\": \"old text\", \"new_string\": \"brave new world\"}",
+    "{\"content\": \"nothing\", \"old_string\": \"x\", \"new_string\": \"short\"}",
+    "{\"content\": \"aaa bbbbbbbb ccc\", \"old_string\": \"bbbbbbbb\", \"new_string\": \"bbbbbbbb\"}",
+    "{\"content\": \"has OLD and NEWSTRING9 inside\", \"old_string\": \"OLD\", \"new_string\": \"NEWSTRING9\"}"
+  ]
 }

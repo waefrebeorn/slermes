@@ -1,15 +1,22 @@
-"""twin for tools/open_preview_tool.py:_normalize_target (thin: shared runtime, cross-OS)."""
+'''twin for tools/open_preview_tool.py:_normalize_target.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/open_preview_tool.py"
-    PY_FN = "_normalize_target"
-    C_FN = "tools_open_preview_tool_u_normalize_target"
+    PY_MODULE = 'tools/open_preview_tool.py'
+    PY_FN = '_normalize_target'
+    C_FN = 'opt44_normalize_target_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        import os as _os
+        fx = _json.loads(inp)
+        mod = _sys.modules.get('tools.open_preview_tool')
+        return mod._normalize_target(fx.get("raw") or "")
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
