@@ -32089,3 +32089,34 @@ char *cc307_toolset_keys_path_json(const json_t *fx) {
     sprintf(out, "%s\\cache\\plugin_toolset_keys.json", home_buf);
     return out;
 }
+
+/* ---- batch308: hermes_cli plugins bundled dir ---- */
+
+static const char *cc308_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc308_win(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+}
+
+/* PoP: cc308_bundled_dir_json @ get_bundled_plugins_dir
+ * fx = {env_val:str|null, root:str} (env/project_root seams) -> win path */
+char *cc308_bundled_dir_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "env_val");
+    const char *env_val = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : NULL;
+    char buf[8192];
+    if (env_val && env_val[0]) {
+        cc308_win(buf, sizeof buf, env_val);
+        return strdup(buf);
+    }
+    char root_buf[8192];
+    cc308_win(root_buf, sizeof root_buf, cc308_str_or_empty(json_obj_get(fx, "root")));
+    size_t rl = strlen(root_buf);
+    while (rl > 0 && root_buf[rl - 1] == '\\') root_buf[--rl] = 0;
+    char *out = (char *)malloc(strlen(root_buf) + 16);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\plugins", root_buf);
+    return out;
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_bundled_plugins_dir",
+  "c_fn": "cc308_bundled_dir_json",
   "py_module": "hermes_cli/plugins.py",
   "py_fn": "get_bundled_plugins_dir",
   "inputs": [
-    "{\"dir\": \"/bundled/plugins\", \"expected\": \"/bundled/plugins\"}"
+    "{\"fx_hex\": \"7b22656e765f76616c223a2022433a2f6e69782f706c7567696e73222c2022726f6f74223a2022433a2f7265706f227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Bundled plugins dir delegation (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc308_bundled_dir_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; env/project-root seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Bundled plugins dir delegation (seam primed).",
+  "previous_classification": "STUB_GATE"
 }
