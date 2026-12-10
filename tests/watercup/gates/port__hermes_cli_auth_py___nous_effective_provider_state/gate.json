@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_nous_effective_provider_state",
+  "c_fn": "auth68_effective_state_json",
   "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_nous_effective_provider_state",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227374617465223a207b226163636573735f746f6b656e223a20226174222c2022657870697265735f696e223a203330302c20226167656e745f6b65795f657870697265735f696e223a203239392c2022726566726573685f746f6b656e223a20227274227d7d\"}",
+    "{\"fx_hex\": \"7b227374617465223a207b226163636573735f746f6b656e223a20226174222c2022726566726573685f746f6b656e223a20227274227d7d\"}",
+    "{\"fx_hex\": \"7b227374617465223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b227374617465223a207b22657870697265735f696e223a20352c20226f74686572223a207b226e6573746564223a20317d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict FIXTURE UNFIT (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth68_*_json fixture ports in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

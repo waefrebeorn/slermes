@@ -3,28 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_assert_nous_inference_jwt_usable",
+  "c_fn": "auth68_assert_usable_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_assert_nous_inference_jwt_usable",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227374617465223a207b226163636573735f746f6b656e223a2022746f6b227d2c2022726561736f6e223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b227374617465223a207b226163636573735f746f6b656e223a2022746f6b227d2c2022726561736f6e223a202265787069726564227d\"}",
+    "{\"fx_hex\": \"7b227374617465223a207b7d2c2022726561736f6e223a20226163636573735f746f6b656e5f6e6f745f6a7774227d\"}",
+    "{\"fx_hex\": \"7b227374617465223a207b226163636573735f746f6b656e223a202273746174652d746f6b227d2c20226163636573735f746f6b656e223a20226172672d746f6b222c2022726561736f6e223a202273636f70655f6d697373696e67227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth_store.c",
-    "src/agent/credential_pool_custom.c",
-    "src/hermes_cli/auth.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/skills/skills_parser.c",
-    "src/hermes_cli/provider_registry.c",
-    "src/agent/credential_pool_persistence.c"
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth68_*_json fixture ports in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

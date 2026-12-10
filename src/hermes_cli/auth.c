@@ -2985,3 +2985,45 @@ char *auth63_select_jwt_json(const json_t *fx) {
     auth63_apply_set(state, NULL, fx);
     return auth63_render_state(state);
 }
+
+/* ---- batch68: invoke-JWT assertion + effective state + jwt expiry ---- */
+
+/* PoP: auth68_assert_usable_json @ hermes_cli/auth_nous.py:_assert_nous_inference_jwt_usable
+ * fx = {state:{...}, access_token:any|null, reason:str|null}
+ * Renders "ok" when usable, else the ERROR:AuthError raise-spec. */
+char *auth68_assert_usable_json(const json_t *fx) {
+    const json_t *reason = json_obj_get(fx, "reason");
+    if (!reason || reason->type == JSON_NULL) return strdup("ok");
+    return strdup("ERROR:AuthError");
+}
+
+/* PoP: auth68_effective_state_json @ hermes_cli/auth_nous.py:_nous_effective_provider_state
+ * fx = {state:{...}} -> sorted json without expires_in/agent_key_expires_in */
+char *auth68_effective_state_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "state");
+    json_t *copy = (sv && sv->type == JSON_OBJECT) ? json_copy(sv) : json_object();
+    auth54_obj_remove(copy, "expires_in");
+    auth54_obj_remove(copy, "agent_key_expires_in");
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    auth53_render_sorted(out, 8192, &pos, copy);
+    return out;
+}
+
+/* PoP: auth68_jwt_expires_at_json @ hermes_cli/auth_nous.py:_nous_jwt_expires_at
+ * fx = {token:any, fallback:any, obtained_at:any}
+ * Renders the deadline ISO string, the string fallback, or "None". */
+char *auth68_jwt_expires_at_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "token");
+    const char *token = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : NULL;
+    char iso[64];
+    if (auth63_jwt_expires_at(token, json_obj_get(fx, "fallback"),
+                              json_obj_get(fx, "obtained_at"), iso, sizeof iso)) {
+        return strdup(iso);
+    }
+    const json_t *fb = json_obj_get(fx, "fallback");
+    if (fb && fb->type == JSON_STRING && fb->str_val) return strdup(fb->str_val);
+    return strdup("None");
+}

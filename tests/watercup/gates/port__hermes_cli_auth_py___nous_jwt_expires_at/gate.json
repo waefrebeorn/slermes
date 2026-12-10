@@ -3,28 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_nous_jwt_expires_at",
+  "c_fn": "auth68_jwt_expires_at_json",
   "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_nous_jwt_expires_at",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22746f6b656e223a202265794a68624763694f694a756232356c4969776964486c77496a6f69536c6455496e302e65794a6c654841694f6941794d4441774d4441774d4441774c43416961574630496a6f674d546b774d4441774d4441774d48302e63326c6e222c202266616c6c6261636b223a2022323032302d30312d30315430303a30303a30302b30303a3030222c20226f627461696e65645f6174223a2022323032332d30312d30315430303a30303a30305a227d\"}",
+    "{\"fx_hex\": \"7b22746f6b656e223a202265794a68624763694f694a756232356c4969776964486c77496a6f69536c6455496e302e65794a6c654841694f6941794d4441774d4441774d44417766512e63326c6e222c202266616c6c6261636b223a206e756c6c2c20226f627461696e65645f6174223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22746f6b656e223a202265794a68624763694f694a756232356c4969776964486c77496a6f69536c6455496e302e65794a6c654841694f6941794d4441774d4441774d4441774c6a56392e63326c6e222c202266616c6c6261636b223a206e756c6c2c20226f627461696e65645f6174223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22746f6b656e223a202265794a68624763694f694a756232356c4969776964486c77496a6f69536c6455496e302e65794a7a593239775a53493649434a34496e302e63326c6e222c202266616c6c6261636b223a2022323032372d30312d30315430303a30303a30302b30303a3030222c20226f627461696e65645f6174223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22746f6b656e223a202265794a68624763694f694a756232356c4969776964486c77496a6f69536c6455496e302e65794a7a593239775a53493649434a34496e302e63326c6e222c202266616c6c6261636b223a2031323334352c20226f627461696e65645f6174223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22746f6b656e223a202267617262616765222c202266616c6c6261636b223a202266622d737472696e67222c20226f627461696e65645f6174223a206e756c6c7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth_store.c",
-    "src/agent/credential_pool_custom.c",
-    "src/hermes_cli/auth.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/skills/skills_parser.c",
-    "src/hermes_cli/provider_registry.c",
-    "src/agent/credential_pool_persistence.c"
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -39,7 +31,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth68_*_json fixture ports in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE"
 }
