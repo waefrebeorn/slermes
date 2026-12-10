@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_handle_export_command",
+  "c_fn": "cc297_export_cmd_json",
   "py_module": "hermes_cli/cli_commands_mixin.py",
   "py_fn": "_handle_export_command",
   "inputs": [
-    "{\"command\": \"/export\", \"expected\": \"printed\"}"
+    "{\"fx_hex\": \"7b227061727473223a205b22776f726b225d2c20226f7574707574223a206e756c6c2c20226f6b223a20747275652c2022616374697665223a206e756c6c2c20226578706f72745f70617468223a2022433a2f6578706f7274732f776f726b2e7461722e677a222c2022726573756c74223a2022433a2f6578706f7274732f776f726b2e7461722e677a222c2022726169736573223a2022222c2022636d64223a20222f6578706f727420776f726b227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Export command delegation print (owner located, seams primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc297_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; profiles/working_diff/_take_flag/_shlex_args seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Export command delegation print (owner located, seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

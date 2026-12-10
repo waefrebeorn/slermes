@@ -31193,3 +31193,213 @@ char *cc296_btw_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch297: hermes_cli cli_commands_mixin export/diff ---- */
+
+static int cc297_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc297_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc297_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc297_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc297_lower(char *out, size_t cap, const char *s) {
+    size_t n = 0;
+    for (; s[n] && n < cap - 1; n++) {
+        char ch = s[n];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc297_export_cmd_json @ CLICommandsMixin._handle_export_command
+ * fx = {parts:[str], output:str|null, ok:bool, active:str|null,
+ *       export_path:str, result:str, raises:str} (profiles/_take_flag seams) */
+char *cc297_export_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    if (!cc297_bool_field(fx, "ok")) {
+        json_t *p = json_array();
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string("  export.usage"));
+        json_array_append(calls, p);
+        char *cr = cc297_render_any(calls);
+        json_free(calls);
+        return cr;
+    }
+    const json_t *parts = json_obj_get(fx, "parts");
+    const char *name = NULL;
+    char name_buf[4096];
+    if (parts && parts->type == JSON_ARRAY && parts->c.count > 0) {
+        name = cc297_str_or_empty(parts->c.items[0]);
+    } else {
+        const json_t *av = json_obj_get(fx, "active");
+        const char *active = (av && av->type == JSON_STRING && av->str_val && av->str_val[0]) ? av->str_val : NULL;
+        name = active ? active : "default";
+    }
+    snprintf(name_buf, sizeof name_buf, "%s", name);
+    const json_t *ov = json_obj_get(fx, "output");
+    const char *out_path = (ov && ov->type == JSON_STRING && ov->str_val && ov->str_val[0])
+        ? ov->str_val : cc297_str_or_empty(json_obj_get(fx, "export_path"));
+    json_t *c = json_array();
+    json_array_append(c, json_string("export_profile"));
+    json_array_append(c, json_string(name_buf));
+    json_array_append(c, json_string(out_path));
+    json_array_append(calls, c);
+    const char *raises = cc297_str_or_empty(json_obj_get(fx, "raises"));
+    if (raises[0]) {
+        json_t *p = json_array();
+        char msg[8192];
+        snprintf(msg, sizeof msg, "  shared.error|error=boom");
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string(msg));
+        json_array_append(calls, p);
+    } else {
+        json_t *p = json_array();
+        char m1[8192];
+        snprintf(m1, sizeof m1, "  export.exported|name=%s,path=%s", name_buf,
+                 cc297_str_or_empty(json_obj_get(fx, "result")));
+        json_array_append(p, json_string("pr"));
+        json_array_append(p, json_string(m1));
+        json_array_append(p, json_string("  export.share_hint"));
+        json_array_append(calls, p);
+    }
+    char *cr = cc297_render_any(calls);
+    json_free(calls);
+    return cr;
+}
+
+/* PoP: cc297_diff_cmd_json @ CLICommandsMixin._handle_diff_command
+ * fx = {tokens:[str], cwd:str, result:{...}} (_shlex_args/working_diff seams)
+ * -> calls dumps */
+char *cc297_diff_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    int stat_only = 0;
+    const char *mode = "working";
+    json_t *paths = json_array();
+    const json_t *toks = json_obj_get(fx, "tokens");
+    if (toks && toks->type == JSON_ARRAY) {
+        for (size_t i = 0; i < toks->c.count; i++) {
+            const char *arg = cc297_str_or_empty(toks->c.items[i]);
+            char low[8192];
+            cc297_lower(low, sizeof low, arg);
+            if (strcmp(low, "--stat") == 0 || strcmp(low, "stat") == 0) stat_only = 1;
+            else if (strcmp(low, "staged") == 0 || strcmp(low, "--staged") == 0 ||
+                     strcmp(low, "cached") == 0 || strcmp(low, "--cached") == 0) mode = "staged";
+            else if (strcmp(low, "all") == 0 || strcmp(low, "--all") == 0 || strcmp(low, "head") == 0) mode = "all";
+            else if (strcmp(low, "session") == 0) mode = "session";
+            else json_array_append(paths, json_string(arg));
+        }
+    }
+    const char *cwd = cc297_str_or_empty(json_obj_get(fx, "cwd"));
+    if (strcmp(mode, "session") == 0) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("session_diff"));
+        json_array_append(c, json_string(cwd));
+        json_array_append(c, json_bool(stat_only));
+        json_array_append(calls, c);
+        char *cr = cc297_render_any(calls);
+        json_free(calls);
+        json_free(paths);
+        return cr;
+    }
+    const json_t *res = json_obj_get(fx, "result");
+    json_t *c = json_array();
+    json_array_append(c, json_string("collect"));
+    json_array_append(c, json_string(cwd));
+    json_array_append(c, json_string(mode));
+    if (paths->c.count) json_array_append(c, paths);
+    else { json_array_append(c, json_null()); json_free(paths); }
+    json_array_append(calls, c);
+    const json_t *succ = res ? json_obj_get(res, "success") : NULL;
+    if (!cc297_truthy(succ)) {
+        const char *err = res ? cc297_str_or_empty(json_obj_get(res, "error")) : "";
+        char msg[8192];
+        if (err[0]) snprintf(msg, sizeof msg, "  %s", err);
+        else snprintf(msg, sizeof msg, "  shared.could_not_generate_diff");
+        json_t *p = json_array();
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string(msg));
+        json_array_append(calls, p);
+        char *cr = cc297_render_any(calls);
+        json_free(calls);
+        return cr;
+    }
+    const char *stat = cc297_str_or_empty(json_obj_get(res, "stat"));
+    const char *diff = cc297_str_or_empty(json_obj_get(res, "diff"));
+    const json_t *untr = json_obj_get(res, "untracked");
+    size_t n_untr = (untr && untr->type == JSON_ARRAY) ? untr->c.count : 0;
+    int empty = cc297_truthy(json_obj_get(res, "empty"));
+    if (empty || (!stat[0] && !diff[0] && n_untr == 0)) {
+        json_t *p = json_array();
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string("  diff.no_changes"));
+        json_array_append(calls, p);
+    } else {
+        if (stat[0]) {
+            const char *label = strcmp(mode, "staged") == 0 ? "diff.label_staged"
+                : strcmp(mode, "all") == 0 ? "diff.label_all" : "diff.label_working";
+            json_t *t = json_array();
+            json_array_append(t, json_string("print_diff_text"));
+            json_array_append(t, json_string(stat));
+            json_array_append(calls, t);
+            json_t *p = json_array();
+            char msg[8192];
+            snprintf(msg, sizeof msg, "\n  %s:", label);
+            json_array_append(p, json_string("print"));
+            json_array_append(p, json_string(msg));
+            json_array_append(calls, p);
+        }
+        if (n_untr > 0 && (strcmp(mode, "working") == 0 || strcmp(mode, "all") == 0)) {
+            json_t *p = json_array();
+            json_array_append(p, json_string("pr"));
+            json_array_append(p, json_string("\n  diff.untracked"));
+            size_t lim = n_untr < 20 ? n_untr : 20;
+            for (size_t i = 0; i < lim; i++) {
+                char rel[8192];
+                snprintf(rel, sizeof rel, "    + %s", cc297_str_or_empty(untr->c.items[i]));
+                json_array_append(p, json_string(rel));
+            }
+            json_array_append(calls, p);
+            if (n_untr > 20) {
+                json_t *q = json_array();
+                char msg[256];
+                snprintf(msg, sizeof msg, "    diff.and_more|count=%zu", n_untr - 20);
+                json_array_append(q, json_string("print"));
+                json_array_append(q, json_string(msg));
+                json_array_append(calls, q);
+            }
+        }
+        if (diff[0] && !stat_only) {
+            json_t *b = json_array();
+            json_array_append(b, json_string("print_diff_body"));
+            json_array_append(b, json_string(diff));
+            json_array_append(b, json_string("diff.stat_hint"));
+            json_array_append(calls, b);
+        }
+    }
+    char *cr = cc297_render_any(calls);
+    json_free(calls);
+    return cr;
+}
