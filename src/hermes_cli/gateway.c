@@ -1496,3 +1496,90 @@ char *gw75_systemd_wait_json(const json_t *fx) {
     }
     return strdup(buf);
 }
+
+/* ---- batch76: named profile served-by-multiplexer probe ---- */
+
+/* normalize_profile_name mirror: returns NULL (and sets *err) on ValueError:
+ * non-string input or empty-after-strip. Fixture profile fields are strings. */
+static int gw76_normalize(const json_t *v, char *out, size_t cap) {
+    if (!v || v->type != JSON_STRING || !v->str_val) return 0;
+    const char *s = v->str_val;
+    while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+    size_t len = strlen(s);
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13 ||
+                       s[len - 1] == 11 || s[len - 1] == 12)) len--;
+    if (len == 0) return 0;
+    size_t p = 0;
+    for (size_t i = 0; i < len && p + 1 < cap; i++) {
+        char c = s[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        out[p++] = c;
+    }
+    out[p] = 0;
+    if (strcmp(out, "default") == 0) return 1;
+    return 1;
+}
+
+static const char *gw76_str_or_null(const json_t *o, const char *key) {
+    const json_t *v = o ? json_obj_get(o, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+}
+
+/* PoP: gw76_named_profile_served_json @ hermes_cli/gateway.py:named_profile_served_by_running_multiplexer
+ * fx = {profile_name:str|null, current_profile:str|null, current_raises:bool,
+ *       host_label:str|null (null = no host gateway record), root_raises:bool,
+ *       live_pid:int|null, recorded:list[str]|null, explicit_flag:any}
+ * Renders "True"/"False", or the ERROR:ValueError raise-spec when the host
+ * branch normalizes an empty/non-string label outside the try. */
+char *gw76_named_profile_served_json(const json_t *fx) {
+    const json_t *pnv = json_obj_get(fx, "profile_name");
+    const char *suffix = NULL;
+    char sufbuf[256];
+    if (pnv && pnv->type != JSON_NULL) {
+        suffix = (pnv->type == JSON_STRING && pnv->str_val) ? pnv->str_val : "";
+        snprintf(sufbuf, sizeof sufbuf, "%s", suffix);
+    } else {
+        const json_t *cr = json_obj_get(fx, "current_raises");
+        if (cr && cr->type == JSON_BOOL && cr->bool_val) return strdup("False");
+        const char *cp = gw76_str_or_null(fx, "current_profile");
+        snprintf(sufbuf, sizeof sufbuf, "%s", cp ? cp : "");
+    }
+    suffix = sufbuf;
+    if (suffix[0] == 0 || strcmp(suffix, "default") == 0) return strdup("False");
+    const char *host_label = gw76_str_or_null(fx, "host_label");
+    const json_t *hlv = json_obj_get(fx, "host_label");
+    int has_host = hlv && hlv->type != JSON_NULL;
+    if (has_host) {
+        char n1[256], n2[256];
+        if (!gw76_normalize(hlv, n1, sizeof n1)) return strdup("ERROR:ValueError");
+        json_t *tmp = json_object();
+        json_set(tmp, "s", json_string(suffix));
+        int ok2 = gw76_normalize(json_obj_get(tmp, "s"), n2, sizeof n2);
+        json_free(tmp);
+        if (!ok2) return strdup("ERROR:ValueError");
+        if (strcmp(n1, n2) != 0) return strdup("True");
+    }
+    const json_t *rr = json_obj_get(fx, "root_raises");
+    if (rr && rr->type == JSON_BOOL && rr->bool_val) return strdup("False");
+    const json_t *lp = json_obj_get(fx, "live_pid");
+    if (!lp || lp->type == JSON_NULL) return strdup("False");
+    const json_t *rec = json_obj_get(fx, "recorded");
+    if (rec && rec->type != JSON_NULL) {
+        char want[256];
+        json_t *tmp = json_object();
+        json_set(tmp, "s", json_string(suffix));
+        int ok = gw76_normalize(json_obj_get(tmp, "s"), want, sizeof want);
+        json_free(tmp);
+        if (!ok) return strdup("False");
+        if (rec->type == JSON_ARRAY) {
+            for (size_t i = 0; i < rec->c.count; i++) {
+                char cand[256];
+                if (!gw76_normalize(rec->c.items[i], cand, sizeof cand)) return strdup("False");
+                if (strcmp(cand, want) == 0) return strdup("True");
+            }
+        }
+        return strdup("False");
+    }
+    const json_t *ef = json_obj_get(fx, "explicit_flag");
+    return strdup((ef && ef->type == JSON_BOOL && ef->bool_val) ? "True" : "False");
+}
