@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/environments/vercel_sandbox.py does not expose _terminal_sandbox_states (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict TWIN ERROR ImportError: cannot im - tier-4 rewiring required.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: tools/environments/vercel_sandbox.py does not expose _terminal_sandbox_states (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

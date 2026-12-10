@@ -32,6 +32,7 @@
     "real__tools_environments_local_py___update_cwd",
     "tools_environments_local_py___update_cwd"
   ],
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "DEAD_PATH (2026-12-08): _update_cwd is a phantom \u2014 hasattr(tools.environments.base, '_update_cwd') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): _update_cwd is a phantom \u2014 hasattr(tools.environments.base, '_update_cwd') is False (verified by import during the UNMEASURED bulk triage)."
 }
