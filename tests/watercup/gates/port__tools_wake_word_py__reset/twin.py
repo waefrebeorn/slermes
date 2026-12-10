@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/wake_word.py"
+    PY_MODULE = "agent/think_scrubber.py"
     PY_FN = "reset"
     C_FN = "reset"
 

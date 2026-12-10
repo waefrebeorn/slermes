@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_search.py"
     PY_FN = "_try_multi_path_search"
     C_FN = "fo_try_multi_path_search"
 

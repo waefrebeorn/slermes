@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (2026-12-08): _cap_content is a phantom \u2014 hasattr(tools.todo_tool, '_cap_content') is False (verified by import during the UNMEASURED bulk triage).",
-  "previous_classification": "UNMEASURED"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict FIXTURE UNFIT - tier-4 rewiring required.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): _cap_content is a phantom \u2014 hasattr(tools.todo_tool, '_cap_content') is False (verified by import during the UNMEASURED bulk triage)."
 }
