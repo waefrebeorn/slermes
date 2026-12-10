@@ -36379,3 +36379,70 @@ char *cc366_openai_error_json(const json_t *fx) {
 char *cc366_hermes_version_json(const json_t *fx) {
     return strdup(cc366_str_or_empty(json_obj_get(fx, "version")));
 }
+
+/* ---- batch367: gateway api_server multimodal/summary ---- */
+
+static const char *cc367_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc367_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc367_multimodal_err_json @ _multimodal_validation_error
+ * fx = {exc_str:str, param:str, response:any} (_error_response seam)
+ * -> calls dumps of [message,400,code,param] merged with response */
+char *cc367_multimodal_err_json(const json_t *fx) {
+    const char *raw = cc367_str_or_empty(json_obj_get(fx, "exc_str"));
+    char code_buf[1024];
+    char msg_buf[8192];
+    const char *colon = strchr(raw, ':');
+    if (!colon) {
+        snprintf(code_buf, sizeof code_buf, "%s", "invalid_content_part");
+        snprintf(msg_buf, sizeof msg_buf, "%s", raw);
+    } else {
+        size_t clen = (size_t)(colon - raw);
+        if (clen >= sizeof code_buf) clen = sizeof code_buf - 1;
+        memcpy(code_buf, raw, clen);
+        code_buf[clen] = 0;
+        const char *msg = colon + 1;
+        if (!msg[0]) {
+            snprintf(code_buf, sizeof code_buf, "%s", "invalid_content_part");
+            snprintf(msg_buf, sizeof msg_buf, "%s", raw);
+        } else {
+            snprintf(msg_buf, sizeof msg_buf, "%s", msg);
+        }
+    }
+    json_t *arr = json_array();
+    json_array_append(arr, json_string(msg_buf));
+    json_array_append(arr, json_number(400));
+    json_array_append(arr, json_string(code_buf));
+    json_array_append(arr, json_string(cc367_str_or_empty(json_obj_get(fx, "param"))));
+    const json_t *resp = json_obj_get(fx, "response");
+    char *rr = cc367_render_any(resp ? resp : json_null());
+    char *cr = cc367_render_any(arr);
+    json_free(arr);
+    /* strip python None->null mismatch: response rendered via sorted json both sides */
+    size_t cap = strlen(cr) + strlen(rr) + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) { free(cr); free(rr); return strdup(""); }
+    snprintf(out, cap, "%s|%s", cr, rr);
+    free(cr);
+    free(rr);
+    return out;
+}
+
+/* PoP: cc367_is_summary_json @ _is_compressed_summary_message
+ * fx = {message:any, is_summary:bool} (classifier seam) */
+char *cc367_is_summary_json(const json_t *fx) {
+    const json_t *m = json_obj_get(fx, "message");
+    if (!m || m->type != JSON_OBJECT) return strdup("False");
+    const json_t *v = json_obj_get(fx, "is_summary");
+    return strdup((v && v->type == JSON_BOOL && v->bool_val) ? "True" : "False");
+}

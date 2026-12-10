@@ -1,36 +1,33 @@
-"""twin for gateway/platforms/api_server.py:_multimodal_validation_error."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch367:_multimodal_validation_error.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_multimodal_validation_error"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_multimodal_validation_error'
+    C_FN = 'cc367_multimodal_err_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        seen = {}
-        def _err(msg, status, code=None, param=None, **kw):
-            seen.update(msg=msg, status=status, code=code, param=param)
-            return "ERRRESP"
-        saved = mod._error_response
+        import json as _j
+        _captured = {}
+        _o1 = getattr(mod, '_error_response', None)
+        if _o1 is not None:
+            def _fake(message, status, code=None, param=None):
+                _captured['call'] = [message, status, code, param]
+                return fx.get('response')
+            mod._error_response = _fake
         try:
-            mod._error_response = _err
-            self._fn(ValueError(fx.get("exc_text") or ""), param=fx.get("param") or "")
-            return "%s|%d|%s|%s" % (seen.get("msg"), seen.get("status"), seen.get("code"), seen.get("param"))
+            _r = mod._multimodal_validation_error(ValueError(fx.get('exc_str') or ''), param=fx.get('param') or '')
+            return f"{_j.dumps(_captured.get('call'), sort_keys=True)}|{_j.dumps(_r, sort_keys=True)}"
         finally:
-            mod._error_response = saved
+            if _o1 is not None:
+                mod._error_response = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
