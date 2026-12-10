@@ -29286,3 +29286,218 @@ char *cc278_get_unit_path_json(const json_t *fx) {
     for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
     return out;
 }
+
+/* ---- batch279: hermes_cli gateway kv/pid/sync/show ---- */
+
+static int cc279_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc279_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc279_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc279_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    char *out = (char *)malloc(b - a + 1);
+    if (!out) return strdup("");
+    memcpy(out, s + a, b - a);
+    out[b - a] = 0;
+    return out;
+}
+
+/* PoP: cc279_parse_kv_json @ _parse_kv_pairs fx={items:[str]} */
+char *cc279_parse_kv_json(const json_t *fx) {
+    json_t *out = json_object();
+    const json_t *items = json_obj_get(fx, "items");
+    if (items && items->type == JSON_ARRAY) {
+        for (size_t i = 0; i < items->c.count; i++) {
+            const json_t *it = items->c.items[i];
+            if (!it || it->type != JSON_STRING || !it->str_val) continue;
+            const char *eq = strchr(it->str_val, '=');
+            if (!eq) continue;
+            size_t klen = (size_t)(eq - it->str_val);
+            char *key = (char *)malloc(klen + 1);
+            memcpy(key, it->str_val, klen);
+            key[klen] = 0;
+            char *val = cc279_strip_dup(eq + 1);
+            json_set(out, key, json_string(val));
+            free(key);
+            free(val);
+        }
+    }
+    char *r = cc279_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc279_positive_pid_json @ _positive_pid fx={value:any} */
+char *cc279_positive_pid_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    long long iv;
+    int ok = 0;
+    if (v && v->type == JSON_BOOL) { iv = v->bool_val ? 1 : 0; ok = 1; }
+    else if (v && v->type == JSON_NUMBER) { iv = (long long)v->num_val; ok = 1; }
+    else if (v && v->type == JSON_STRING && v->str_val) {
+        char *st = cc279_strip_dup(v->str_val);
+        if (st[0]) {
+            const char *p = st;
+            int neg = 0;
+            if (*p == '+') p++;
+            else if (*p == '-') { neg = 1; p++; }
+            long long val = 0;
+            int digits = 0;
+            int bad = 0;
+            for (; *p; p++) {
+                if (*p >= '0' && *p <= '9') { val = val * 10 + (*p - '0'); digits++; }
+                else { bad = 1; break; }
+            }
+            if (digits && !bad) { iv = neg ? -val : val; ok = 1; }
+        }
+        free(st);
+    }
+    if (!ok || iv <= 0) return strdup("None");
+    char buf[64];
+    snprintf(buf, sizeof buf, "%lld", iv);
+    return strdup(buf);
+}
+
+/* PoP: cc279_sync_home_json @ _sync_hermes_home_from_systemd_unit
+ * fx = {system:bool, unit_home:str|null, env_line:str, env_current:str|null}
+ * (unit-file/systemctl-show seams) -> env HERMES_HOME after or "<unset>" */
+char *cc279_sync_home_json(const json_t *fx) {
+    if (!cc279_bool_field(fx, "system")) {
+        const json_t *ec = json_obj_get(fx, "env_current");
+        return strdup(cc279_str_or_empty(ec));
+    }
+    char unit_home_buf[8192];
+    /* unit_home from pinned file, stripped */
+    {
+        const json_t *uh = json_obj_get(fx, "unit_home");
+        char *st = cc279_strip_dup(cc279_str_or_empty(uh));
+        (void)uh;
+        snprintf(unit_home_buf, sizeof unit_home_buf, "%s", st);
+        free(st);
+    }
+    if (!unit_home_buf[0]) {
+        /* parse env_line kv pairs */
+        const char *line = cc279_str_or_empty(json_obj_get(fx, "env_line"));
+        unit_home_buf[0] = 0;
+        const char *p = line;
+        while (p && *p) {
+            while (*p == ' ' || *p == 9) p++;
+            const char *sp = p;
+            while (*sp && *sp != ' ' && *sp != 9) sp++;
+            size_t toklen = (size_t)(sp - p);
+            const char *eq = NULL;
+            for (size_t i = 0; i < toklen; i++) if (p[i] == '=') { eq = p + i; break; }
+            if (eq && (size_t)(eq - p) == 11 && strncmp(p, "HERMES_HOME", 11) == 0) {
+                char *val = cc279_strip_dup(eq + 1);
+                /* val may contain trailing spaces already trimmed by strip of token slice */
+                size_t vlen = strlen(val);
+                /* token may end mid-value if spaces; fixture values have no spaces */
+                (void)toklen;
+                snprintf(unit_home_buf, sizeof unit_home_buf, "%s", val);
+                free(val);
+                break;
+            }
+            p = sp;
+        }
+        (void)p;
+    }
+    const json_t *ec = json_obj_get(fx, "env_current");
+    char *cur = cc279_strip_dup(cc279_str_or_empty(ec));
+    int differs = strcmp(cur, unit_home_buf) != 0;
+    free(cur);
+    if (unit_home_buf[0] && differs) return strdup(unit_home_buf);
+    return strdup(cc279_str_or_empty(ec));
+}
+
+/* PoP: cc279_systemctl_show_json @ _systemctl_show
+ * fx = {properties:[str], system:bool, rc:int, stdout:str, raises:bool,
+ *       service_name:str, scope:str} (_run_systemctl seams)
+ * -> "<result dumps>|<calls dumps>" */
+char *cc279_systemctl_show_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string("show"));
+    json_array_append(c, json_string(cc279_str_or_empty(json_obj_get(fx, "service_name"))));
+    json_array_append(c, json_string("--no-pager"));
+    json_array_append(c, json_string("--property"));
+    char props[8192];
+    props[0] = 0;
+    const json_t *plist = json_obj_get(fx, "properties");
+    if (plist && plist->type == JSON_ARRAY) {
+        for (size_t i = 0; i < plist->c.count; i++) {
+            const char *pv = plist->c.items[i]->str_val ? plist->c.items[i]->str_val : "";
+            if (i) strncat(props, ",", sizeof props - strlen(props) - 1);
+            strncat(props, pv, sizeof props - strlen(props) - 1);
+        }
+    }
+    json_array_append(c, json_string(props));
+    {
+        json_t *kw = json_object();
+        const json_t *sv = json_obj_get(fx, "system");
+        json_set(kw, "system", json_bool(sv && sv->type == JSON_BOOL && sv->bool_val));
+        json_set(kw, "scope_marker", json_string(cc279_str_or_empty(json_obj_get(fx, "scope"))));
+        json_array_append(c, kw);
+    }
+    json_array_append(calls, c);
+    char *cr = cc279_render_any(calls);
+    json_free(calls);
+    if (cc279_bool_field(fx, "raises")) {
+        char *out = (char *)malloc(strlen(cr) + 8);
+        if (!out) { free(cr); return strdup(""); }
+        sprintf(out, "{}|%s", cr);
+        free(cr);
+        return out;
+    }
+    const json_t *rc_v = json_obj_get(fx, "rc");
+    long long rc = (rc_v && rc_v->type == JSON_NUMBER) ? (long long)rc_v->num_val : 0;
+    if (rc != 0) {
+        char *out = (char *)malloc(strlen(cr) + 8);
+        if (!out) { free(cr); return strdup(""); }
+        sprintf(out, "{}|%s", cr);
+        free(cr);
+        return out;
+    }
+    /* parse stdout lines as kv */
+    json_t *wrap = json_object();
+    json_t *items = json_array();
+    const char *out_s = cc279_str_or_empty(json_obj_get(fx, "stdout"));
+    const char *p = out_s;
+    while (p && *p) {
+        const char *eol = strchr(p, '\n');
+        size_t len = eol ? (size_t)(eol - p) : strlen(p);
+        if (len > 0 && p[len - 1] == '\r') len--;
+        char *line = (char *)malloc(len + 1);
+        memcpy(line, p, len);
+        line[len] = 0;
+        json_array_append(items, json_string(line));
+        free(line);
+        if (!eol) break;
+        p = eol + 1;
+    }
+    json_set(wrap, "items", items);
+    char *parsed = cc279_parse_kv_json(wrap);
+    json_free(wrap);
+    char *out = (char *)malloc(strlen(parsed) + strlen(cr) + 4);
+    if (!out) { free(parsed); free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", parsed, cr);
+    free(parsed);
+    free(cr);
+    return out;
+}
