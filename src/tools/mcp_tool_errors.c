@@ -251,3 +251,57 @@ char *w8_mcptoolerr_c679c5_shown_url(const char *url) {
     out[o] = '\0';
     return out;
 }
+
+/* ---- batch90: MCP session-expired classification ---- */
+
+/* PoP: me90_is_session_expired_json @ tools/mcp/errors.py:_is_session_expired_error
+ * fx = {nodes:[{msg:str, code:any, has_error:bool, transport:bool, interrupted:bool}],
+ *       transport_on:bool}
+ * (nodes are the _iter_exception_nodes seam; transport isinstance via the
+ *  _optional_types seam, represented by transport_on + node.transport) */
+char *me90_is_session_expired_json(const json_t *fx) {
+    static const char *const markers[] = {
+        "invalid or expired session", "expired session", "session expired",
+        "session not found", "unknown session", "session terminated",
+        "closedresourceerror", "closed resource", "transport is closed",
+        "connection closed", "broken pipe", "end of file", NULL};
+    const json_t *tv = json_obj_get(fx, "transport_on");
+    int transport_on = tv && tv->type == JSON_BOOL && tv->bool_val;
+    const json_t *nodes = json_obj_get(fx, "nodes");
+    int found = 0;
+    if (nodes && nodes->type == JSON_ARRAY) {
+        for (size_t i = 0; i < nodes->c.count; i++) {
+            const json_t *node = nodes->c.items[i];
+            if (!node || node->type != JSON_OBJECT) continue;
+            const json_t *iv = json_obj_get(node, "interrupted");
+            if (iv && iv->type == JSON_BOOL && iv->bool_val) return strdup("False");
+            const json_t *mv = json_obj_get(node, "msg");
+            const char *msg = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+            char lower[4096];
+            size_t ml = strlen(msg);
+            if (ml >= sizeof lower) ml = sizeof lower - 1;
+            for (size_t k = 0; k < ml; k++) {
+                char c = msg[k];
+                if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+                lower[k] = c;
+            }
+            lower[ml] = 0;
+            int hit = 0;
+            const json_t *hv = json_obj_get(node, "has_error");
+            const json_t *cv = json_obj_get(node, "code");
+            if (hv && hv->type == JSON_BOOL && hv->bool_val &&
+                cv && cv->type == JSON_NUMBER && cv->num_val == 404) {
+                hit = 1;
+            }
+            const json_t *trv = json_obj_get(node, "transport");
+            if (!hit && transport_on && trv && trv->type == JSON_BOOL && trv->bool_val) hit = 1;
+            if (!hit) {
+                for (int m = 0; markers[m]; m++) {
+                    if (strstr(lower, markers[m])) { hit = 1; break; }
+                }
+            }
+            if (hit) found = 1;
+        }
+    }
+    return strdup(found ? "True" : "False");
+}
