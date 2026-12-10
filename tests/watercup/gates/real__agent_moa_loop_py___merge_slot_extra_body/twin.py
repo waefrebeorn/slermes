@@ -1,26 +1,21 @@
-"""twin for agent/moa_loop.py:_merge_slot_extra_body."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch116:_merge_slot_extra_body.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/moa_loop.py"
-    PY_FN = "_merge_slot_extra_body"
-    C_FN = "_merge_slot_extra_body"
+    PY_MODULE = 'agent/moa_loop.py'
+    PY_FN = '_merge_slot_extra_body'
+    C_FN = 'cc116_merge_slot_extra_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("slot_extra_body") or {"a": 1}, fx.get("caller_extra_body") or {"a": 2, "b": 3})
-        return json.dumps(r, sort_keys=True) if isinstance(r, dict) else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        import json as _j
+        return _j.dumps(self._mod._merge_slot_extra_body(_copy.deepcopy(fx.get('slot')), _copy.deepcopy(fx.get('caller'))), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

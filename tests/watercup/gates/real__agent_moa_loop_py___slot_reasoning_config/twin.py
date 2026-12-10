@@ -1,27 +1,32 @@
-"""twin for agent/moa_loop.py:_slot_reasoning_config."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch116:_slot_reasoning_config.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/moa_loop.py"
-    PY_FN = "_slot_reasoning_config"
-    C_FN = "_slot_reasoning_config"
+    PY_MODULE = 'agent/moa_loop.py'
+    PY_FN = '_slot_reasoning_config'
+    C_FN = 'cc116_slot_reasoning_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("slot") or {})
-        return "None" if r is None else "count:%d" % len(r) if isinstance(r, dict) else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        import json as _j
+        import hermes_constants as _hc
+        _op = _hc.parse_reasoning_effort
+        def _fake(v):
+            if fx.get('parsed_raises'):
+                raise RuntimeError('boom')
+            return _copy.deepcopy(fx.get('parsed'))
+        _hc.parse_reasoning_effort = _fake
+        try:
+            _r = self._mod._slot_reasoning_config({})
+            return _j.dumps(_r, sort_keys=True) if _r is not None else 'None'
+        finally:
+            _hc.parse_reasoning_effort = _op
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

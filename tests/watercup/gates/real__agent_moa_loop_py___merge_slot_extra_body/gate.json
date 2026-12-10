@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_merge_slot_extra_body",
+  "c_fn": "cc116_merge_slot_extra_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_merge_slot_extra_body",
   "inputs": [
-    "{\"slot_extra_body\": {\"a\": 1}, \"caller_extra_body\": {\"a\": 2, \"b\": 3}, \"expected\": \"{\\\"a\\\": 2, \\\"b\\\": 3}\"}"
+    "{\"fx_hex\": \"7b22736c6f74223a207b2261223a20312c202262223a20327d2c202263616c6c6572223a207b2262223a20392c202263223a20337d7d\"}",
+    "{\"fx_hex\": \"7b22736c6f74223a207b7d2c202263616c6c6572223a207b2278223a20317d7d\"}",
+    "{\"fx_hex\": \"7b22736c6f74223a207b2261223a20317d2c202263616c6c6572223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22736c6f74223a207b2261223a20317d2c202263616c6c6572223a2022726177227d\"}",
+    "{\"fx_hex\": \"7b22736c6f74223a206e756c6c2c202263616c6c6572223a207b2278223a20317d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc116_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; parse_reasoning_effort seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_moa_loop_py___merge_slot_extra_body"
   ],
-  "note": "PORTED (measured shape). Merge slot extra body caller-wins arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Merge slot extra body caller-wins arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

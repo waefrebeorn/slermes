@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_truncate_tool_result",
+  "c_fn": "cc116_truncate_tool_result_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_truncate_tool_result",
   "inputs": [
-    "{\"text\": \"hi\", \"expected\": \"hi\"}"
+    "{\"fx_hex\": \"7b2274657874223a202278787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878222c2022627564676574223a2032307d\"}",
+    "{\"fx_hex\": \"7b2274657874223a202273686f7274222c2022627564676574223a2032307d\"}",
+    "{\"fx_hex\": \"7b2274657874223a2022222c2022627564676574223a2032307d\"}",
+    "{\"fx_hex\": \"7b2274657874223a20226162636465666768696a222c2022627564676574223a20307d\"}",
+    "{\"fx_hex\": \"7b2274657874223a20226162636465666768696a222c2022627564676574223a20357d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc116_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; parse_reasoning_effort seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_moa_loop_py___truncate_tool_result"
   ],
-  "note": "PORTED (measured shape). Truncate tool result short-text arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Truncate tool result short-text arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

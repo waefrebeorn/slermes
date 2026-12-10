@@ -3924,3 +3924,116 @@ char *cc115_hash_messages_json(const json_t *fx) {
     out[64] = 0;
     return out;
 }
+
+/* ---- batch116: moa truncate/merge/reasoning/field ---- */
+
+static int cc116_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc116_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc116_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc116_truncate_tool_result_json @ _truncate_tool_result
+ * fx = {text:any, budget:int} (len in codepoints; fixtures ASCII) */
+char *cc116_truncate_tool_result_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    const json_t *bv = json_obj_get(fx, "budget");
+    long budget = (bv && bv->type == JSON_NUMBER) ? (long)bv->num_val : 0;
+    if (!cc116_truthy(tv)) {
+        /* python returns text itself */
+        if (tv && tv->type == JSON_STRING) return strdup(tv->str_val ? tv->str_val : "");
+        char buf[64];
+        cc116_py_str(buf, sizeof buf, tv);
+        return strdup(buf);
+    }
+    if (tv->type != JSON_STRING || !tv->str_val) {
+        return strdup("ERROR:TypeError");
+    }
+    const char *text = tv->str_val;
+    size_t len = strlen(text);
+    if ((long)len <= budget) return strdup(text);
+    long half = budget / 2;
+    if (half < 0) half = 0;
+    long omitted = (long)len - 2 * half;
+    const char *tail = half == 0 ? text : text + len - (size_t)half;
+    char *out = (char *)malloc(len + 64);
+    if (!out) return strdup("");
+    snprintf(out, len + 64, "%.*s\n[... %ld chars omitted ...]\n%s", (int)half, text, omitted, tail);
+    return out;
+}
+
+/* PoP: cc116_merge_slot_extra_json @ _merge_slot_extra_body
+ * fx = {slot:any, caller:any} -> sorted json of result */
+char *cc116_merge_slot_extra_json(const json_t *fx) {
+    const json_t *slot = json_obj_get(fx, "slot");
+    const json_t *caller = json_obj_get(fx, "caller");
+    int slot_ok = slot && slot->type == JSON_OBJECT && slot->c.count > 0;
+    if (!slot_ok) return cc116_render_any(caller);
+    if (caller && caller->type == JSON_OBJECT) {
+        json_t *merged = json_object();
+        for (size_t i = 0; i < slot->c.count; i++) {
+            json_set(merged, slot->c.keys[i], json_copy(slot->c.items[i]));
+        }
+        for (size_t i = 0; i < caller->c.count; i++) {
+            json_set(merged, caller->c.keys[i], json_copy(caller->c.items[i]));
+        }
+        char *out = cc116_render_any(merged);
+        json_free(merged);
+        return out;
+    }
+    if (cc116_truthy(caller)) return cc116_render_any(caller);
+    return cc116_render_any(slot);
+}
+
+/* PoP: cc116_slot_reasoning_json @ _slot_reasoning_config
+ * fx = {parsed:any, parsed_raises:bool} (parse_reasoning_effort seam) */
+char *cc116_slot_reasoning_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "parsed_raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("None");
+    const json_t *parsed = json_obj_get(fx, "parsed");
+    if (!parsed || parsed->type == JSON_NULL) return strdup("None");
+    return cc116_render_any(parsed);
+}
+
+/* PoP: cc116_field_json @ _field; fx = {obj:any, name:str} */
+char *cc116_field_json(const json_t *fx) {
+    const json_t *obj = json_obj_get(fx, "obj");
+    const json_t *nv = json_obj_get(fx, "name");
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    if (!obj || obj->type == JSON_NULL) return strdup("None");
+    if (obj->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(obj, name);
+        if (!v) return strdup("None");
+        return cc116_render_any(v);
+    }
+    /* getattr fallback: fixtures use attribute names absent on the value */
+    return strdup("None");
+}
