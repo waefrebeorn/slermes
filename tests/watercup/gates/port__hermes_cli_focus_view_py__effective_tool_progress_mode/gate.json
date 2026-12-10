@@ -32,7 +32,8 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/focus_view.py does not expose effective_tool_progress_mode (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED",
-  "measured": "PY TARGET GONE"
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_classification": "DEAD_PATH",
+  "measured": "PY TARGET GONE",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/focus_view.py does not expose effective_tool_progress_mode (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

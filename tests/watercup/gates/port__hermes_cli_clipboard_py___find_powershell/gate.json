@@ -34,7 +34,8 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/clipboard.py does not expose _find_powershell (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED",
-  "note": "Measured: runner ERROR -- LIVE hermes_cli/clipboard.py has no _find_powershell. The C clipboard_find_powershell has no callers in src/ and no reference function to measure parity against (the LIVE equivalents are _get_ps_exe probing and _ps_clipboard strict-decode extraction, both gated separately). Dead parity target; function deletion is a dead-path-tier decision, not an unmeasured gap."
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_classification": "DEAD_PATH",
+  "note": "Measured: runner ERROR -- LIVE hermes_cli/clipboard.py has no _find_powershell. The C clipboard_find_powershell has no callers in src/ and no reference function to measure parity against (the LIVE equivalents are _get_ps_exe probing and _ps_clipboard strict-decode extraction, both gated separately). Dead parity target; function deletion is a dead-path-tier decision, not an unmeasured gap.",
+  "previous_relabel_note": "phantom py_fn: hermes_cli/clipboard.py does not expose _find_powershell (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

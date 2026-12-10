@@ -31,7 +31,7 @@
     "src"
   ],
   "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies _load_yaml is absent in hermes_cli/profile_distribution.py.",
-  "previous_classification": "DUPLICATE",
-  "previous_relabel_note": "phantom py_fn: hermes_cli/profile_distribution.py does not expose _load_yaml (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies _load_yaml is absent in hermes_cli/profile_distribution.py."
 }
