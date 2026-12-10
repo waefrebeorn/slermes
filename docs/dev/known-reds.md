@@ -113,3 +113,28 @@ The first two are reductions, and the reductions are the point: seven cases that
 were measuring an oracle that could not start. Their C ports stay in place (`docstring`'d as removed upstream) until a
 decision is taken -- repoint at the replacement, or delete.
 
+## v1.0.0 re-baseline bake (2026-12-10): 1911 clean / 564 oracle-fail / 53 build-fail
+
+Quarry moved `8fe94adb87` (v0.23.5 canary +100) -> tag `v1.0.0` (`2e0157dd93`), then
+`bake_all_oracles.py --write` over the full 2548-area set: `baked=2495 oracle_ok=1911
+oracle_fail=564 build_failed=53`. Only the 1911 oracle-green areas are recorded
+(`record_expected` writes green-only by construction); everything below stays red and
+unrecorded until its row clears. Full per-area list: bake log failure section is capped
+at 40 (`failures[:40]` in the baker) — regenerate the complete red list from
+`areas.exe --scan` before quoting it.
+
+Systemic classes named by the bake (each is one fix, many areas):
+
+| class | witnesses | what clears it |
+| --- | --- | --- |
+| duplicate symbol `config_py_env_var_policy_name` (link) | `approvals_parse_indices`, `approvals_suggest`, `auth_url`, `banner_pure`, `banner_update` | dedupe the definition across `src/hermes_cli/config.c` siblings; relink |
+| oracle missing-defs FATAL (upstream moved/renamed) | `auth_flow` (`_resolved_key`), `chat_completions_flow2` (`_is_openai_api_base_url`), `agent_runtime_helpers_flow`, `base_flow` (`_append_text`), `ccd` | repoint oracle extraction via `quarry_paths` MOVES + sibling sweep |
+| oracle NameError extraction gaps | `agent_runtime_helpers_flow2` (`ROUTE_LEARNED_LEVEL_FIELDS`), `anon_auth`/`browser_connect` (`os`) | close over module globals in the exec namespace |
+| oracle FileNotFoundError (unmapped moved file) | `appdetect`, `apppipe`, `appquote` | add RENAMES rows from the removal commits |
+| genuine port drift vs v1.0.0 (mismatch counts) | `account_usage_flow2` 14, `api_server_runs_flow2` 13, `bedrock_transport_flow2` 13, `browser_launcher_flow2` 15, `browser_launcher` 9, `acp_gateway_server_flow` 9, `anthropic_adapter_flow2` 7, `auxiliary_client_flow` 5 / `flow2` 8, `backup_flow2` 6 / `flow3` 8, `agent_init_flow` 2, `agent_loop_revive` 3, `acp_tools_flow2` 2, `bedrock_adapter_flow` 1 | tier-4 port work per area (`mismatch_report.py` first) |
+| harness crash rc=3221225781 (0xC0000409 stack overrun) | `account_usage`, `billing_usage` | port defect: find the crashing case, fix the port |
+
+`browser_launcher_flow` also fails to link (`browser_launcher_flow.c: No such file or
+directory` from its traced include) — a tree defect independent of the pull.
+
+
