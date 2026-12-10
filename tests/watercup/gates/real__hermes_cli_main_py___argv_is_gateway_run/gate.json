@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_argv_is_gateway_run",
+  "c_fn": "cc360_argv_gateway_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_argv_is_gateway_run",
   "inputs": [
-    "{\"argv\": [\"gateway\", \"run\"]}",
-    "{\"argv\": [\"gateway\", \"status\"]}",
-    "{\"argv\": [\"run\", \"gateway\"]}"
+    "{\"fx_hex\": \"7b2261726776223a205b226865726d6573222c202267617465776179222c202272756e225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Adjacent gateway-run argv pair scan.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc360_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; stop seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

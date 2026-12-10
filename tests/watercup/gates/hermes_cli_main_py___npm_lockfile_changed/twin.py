@@ -1,15 +1,40 @@
-"""twin for hermes_cli/main.py:_npm_lockfile_changed (thin: shared runtime, cross-OS)."""
+'''twin for batch360:_npm_lockfile_changed.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_npm_lockfile_changed"
-    C_FN = "main_u_npm_lockfile_changed"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_npm_lockfile_changed'
+    C_FN = 'cc360_npm_lock_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_cli.old_updater_deps as _deps
+        class _Retired(Exception):
+            pass
+        _o1 = getattr(mod, 'stop_historical_updater', None)
+        _o2 = getattr(_deps, 'stop_historical_updater', None)
+        def _stop(hook):
+            raise _Retired(hook)
+        if _o1 is not None:
+            mod.stop_historical_updater = _stop
+        if _o2 is not None:
+            _deps.stop_historical_updater = _stop
+        try:
+            mod._npm_lockfile_changed(fx.get('argv'))
+            return 'None'
+        except _Retired as _e:
+            return f"RAISED:{_e}"
+        finally:
+            if _o1 is not None:
+                mod.stop_historical_updater = _o1
+            if _o2 is not None:
+                _deps.stop_historical_updater = _o2
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

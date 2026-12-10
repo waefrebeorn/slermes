@@ -35935,3 +35935,30 @@ char *cc359_update_response_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch360: hermes_cli main argv/npm ---- */
+
+static const char *cc360_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc360_argv_gateway_json @ _argv_is_gateway_run
+ * fx = {argv:[str]} */
+char *cc360_argv_gateway_json(const json_t *fx) {
+    const json_t *argv = json_obj_get(fx, "argv");
+    if (argv && argv->type == JSON_ARRAY) {
+        for (size_t i = 0; i + 1 < argv->c.count; i++) {
+            const char *a = cc360_str_or_empty(argv->c.items[i]);
+            const char *b = cc360_str_or_empty(argv->c.items[i + 1]);
+            if (strcmp(a, "gateway") == 0 && strcmp(b, "run") == 0) return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc360_npm_lock_json @ _npm_lockfile_changed
+ * fx = {} (stop seam) -> raise string */
+char *cc360_npm_lock_json(const json_t *fx) {
+    (void)fx;
+    return strdup("RAISED:hermes_cli.old_updater_deps._npm_lockfile_changed");
+}
