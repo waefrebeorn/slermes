@@ -33298,3 +33298,86 @@ char *cc320_nous_disk_path_json(const json_t *fx) {
     sprintf(out, "%s\\cache\\nous_recommended_cache.json", hb);
     return out;
 }
+
+/* ---- batch321: hermes_cli models cache-path/match/portal ---- */
+
+static int cc321_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc321_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc321_win_trim(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '\\') out[--n] = 0;
+}
+
+/* PoP: cc321_provider_cache_path_json @ _provider_models_cache_path fx={home:str} */
+char *cc321_provider_cache_path_json(const json_t *fx) {
+    char hb[8192];
+    cc321_win_trim(hb, sizeof hb, cc321_str_or_empty(json_obj_get(fx, "home")));
+    char *out = (char *)malloc(strlen(hb) + 40);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\provider_models_cache.json", hb);
+    return out;
+}
+
+/* PoP: cc321_model_in_catalog_json @ _model_in_provider_catalog
+ * fx = {name_lower:str, providers:[str], catalogs:{str:[str]}} (catalog seam) */
+char *cc321_model_in_catalog_json(const json_t *fx) {
+    const char *name_lower = cc321_str_or_empty(json_obj_get(fx, "name_lower"));
+    const json_t *providers = json_obj_get(fx, "providers");
+    const json_t *catalogs = json_obj_get(fx, "catalogs");
+    if (providers && providers->type == JSON_ARRAY && catalogs && catalogs->type == JSON_OBJECT) {
+        for (size_t i = 0; i < providers->c.count; i++) {
+            const char *prov = cc321_str_or_empty(providers->c.items[i]);
+            const json_t *cat = json_obj_get(catalogs, prov);
+            if (!cat || cat->type != JSON_ARRAY) continue;
+            for (size_t j = 0; j < cat->c.count; j++) {
+                const char *m = cc321_str_or_empty(cat->c.items[j]);
+                char low[8192];
+                size_t n = 0;
+                for (; m[n] && n < sizeof low - 1; n++) {
+                    char ch = m[n];
+                    if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+                    low[n] = ch;
+                }
+                low[n] = 0;
+                if (strcmp(low, name_lower) == 0) return strdup("True");
+            }
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc321_resolve_portal_url_json @ _resolve_nous_portal_url
+ * fx = {state:any, default_url:str, raises:bool} (auth seam) */
+char *cc321_resolve_portal_url_json(const json_t *fx) {
+    if (cc321_bool_field(fx, "raises")) return strdup("https://portal.nousresearch.com");
+    const json_t *state = json_obj_get(fx, "state");
+    char portal[8192];
+    portal[0] = 0;
+    if (state && state->type == JSON_OBJECT) {
+        const json_t *pv = json_obj_get(state, "portal_base_url");
+        if (pv && pv->type == JSON_STRING && pv->str_val) {
+            const char *s = pv->str_val;
+            size_t a = 0, b = strlen(s);
+            while (a < b && (s[a] == ' ' || s[a] == 9)) a++;
+            while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+            size_t n = 0;
+            for (size_t i = a; i < b && n < sizeof portal - 1; i++) portal[n++] = s[i];
+            portal[n] = 0;
+        }
+    }
+    const char *url = portal[0] ? portal : cc321_str_or_empty(json_obj_get(fx, "default_url"));
+    char *out = strdup(url);
+    if (!out) return strdup("");
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '/') out[--n] = 0;
+    return out;
+}

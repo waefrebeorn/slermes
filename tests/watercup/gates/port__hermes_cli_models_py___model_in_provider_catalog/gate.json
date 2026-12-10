@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_in_provider_catalog",
+  "c_fn": "cc321_model_in_catalog_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_model_in_provider_catalog",
   "inputs": [
-    "{\"name_lower\": \"gpt-4o\", \"providers\": [\"openai\"], \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f55736572732f752f2e6865726d6573222c20226e616d655f6c6f776572223a20226770742d61222c202270726f766964657273223a205b226f70656e6169225d2c2022636174616c6f6773223a207b226f70656e6169223a205b224750542d41225d7d2c20227374617465223a207b22706f7274616c5f626173655f75726c223a202268747470733a2f2f706f7274616c2e6578616d706c652f227d2c202264656661756c745f75726c223a202268747470733a2f2f64656661756c742e6578616d706c652f222c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Model in provider catalog membership (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc321_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/catalog/auth seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Model in provider catalog membership (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
