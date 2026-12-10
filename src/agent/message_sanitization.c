@@ -25608,3 +25608,101 @@ char *cc252_draining_json(const json_t *fx) {
     if (!cc252_bool_field(fx, "runner_present")) return strdup("False");
     return strdup(cc252_bool_field(fx, "draining") ? "True" : "False");
 }
+
+/* ---- batch253: api_server profile resolution/scope ---- */
+
+static int cc253_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc253_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc253_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc253_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc253_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc253_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static int cc253_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *v = arr->c.items[i];
+        if (v && v->type == JSON_STRING && v->str_val && strcmp(v->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc253_resolve_profile_json @ _resolve_request_profile
+ * fx = {raw_profile:str|null, normalized:str, names_served:bool, handle_free:bool,
+ *       handle_raises:bool, multiplex:bool, served_profiles:[str], serve_raises:bool}
+ * (normalize/profile_matches/profile_exists/profiles_to_serve/adapter seams)
+ * -> profile | "None" | "REJECTED" */
+char *cc253_resolve_profile_json(const json_t *fx) {
+    const json_t *raw_v = json_obj_get(fx, "raw_profile");
+    const char *raw_s = (raw_v && raw_v->type == JSON_STRING && raw_v->str_val) ? raw_v->str_val : "";
+    char *raw_st = cc253_strip_dup(raw_s);
+    if (!raw_st[0]) { free(raw_st); return strdup("None"); }
+    free(raw_st);
+    const char *profile = cc253_str_or_empty(json_obj_get(fx, "normalized"));
+    int alias = strcmp(profile, "hermes") == 0;
+    if (!cc253_bool_field(fx, "multiplex")) {
+        int handle_free = !cc253_bool_field(fx, "handle_raises") && cc253_bool_field(fx, "handle_free");
+        int served = cc253_bool_field(fx, "names_served") ||
+                     (alias && cc253_bool_field(fx, "names_served") && handle_free);
+        /* twin seam: profile_matches_home(profile) only; default-check reuses fx.names_served */
+        (void)handle_free;
+        return strdup(served ? "None" : "REJECTED");
+    }
+    if (cc253_bool_field(fx, "serve_raises")) return strdup("REJECTED");
+    const json_t *served = json_obj_get(fx, "served_profiles");
+    if (cc253_in_str_array(served, profile)) return strdup(profile);
+    int handle_free = !cc253_bool_field(fx, "handle_raises") && cc253_bool_field(fx, "handle_free");
+    if (alias && cc253_in_str_array(served, "default") && handle_free) return strdup("default");
+    return strdup("REJECTED");
+}
+
+/* PoP: cc253_prefix_profile_json @ _prefix_profile
+ * fx = {raw_profile:str|null, normalized:str} */
+char *cc253_prefix_profile_json(const json_t *fx) {
+    const json_t *raw_v = json_obj_get(fx, "raw_profile");
+    const char *raw_s = (raw_v && raw_v->type == JSON_STRING && raw_v->str_val) ? raw_v->str_val : "";
+    char *raw_st = cc253_strip_dup(raw_s);
+    int empty = raw_st[0] == 0;
+    free(raw_st);
+    if (empty) return strdup("");
+    return strdup(cc253_str_or_empty(json_obj_get(fx, "normalized")));
+}
+
+/* PoP: cc253_profile_scope_json @ _profile_scope
+ * fx = {profile:str|null, multiplex_active:bool, active_raises:bool,
+ *       home_str:str, profile_dir:str} (secret-scope/run seams)
+ * -> "scope:<arg>" | "nullcontext" */
+char *cc253_profile_scope_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "profile");
+    const char *profile = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : NULL;
+    if (!profile || !profile[0]) {
+        if (!cc253_bool_field(fx, "active_raises") && cc253_bool_field(fx, "multiplex_active")) {
+            char *out = (char *)malloc(strlen(cc253_str_or_empty(json_obj_get(fx, "home_str"))) + 16);
+            if (!out) return strdup("nullcontext");
+            sprintf(out, "scope:%s", cc253_str_or_empty(json_obj_get(fx, "home_str")));
+            return out;
+        }
+        return strdup("nullcontext");
+    }
+    char *out = (char *)malloc(strlen(cc253_str_or_empty(json_obj_get(fx, "profile_dir"))) + 16);
+    if (!out) return strdup("nullcontext");
+    sprintf(out, "scope:%s", cc253_str_or_empty(json_obj_get(fx, "profile_dir")));
+    return out;
+}

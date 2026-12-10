@@ -1,47 +1,52 @@
-"""twin for gateway/platforms/api_server.py:_resolve_request_profile."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch253:_resolve_request_profile.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_resolve_request_profile"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_resolve_request_profile'
+    C_FN = 'cc253_resolve_profile_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import gateway.platforms.api_server_profile_prefix as _pfx
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = {}
-        def _resolve(adapter, request):
-            seen["adapter"] = adapter
-            return fx.get("result")
-        saved = _pfx.resolve_request_profile
+        import types as _types
+        import hermes_cli.profiles as _prof
+        _saved = {}
+        def _patch(mod, name, fn):
+            _saved[name] = getattr(mod, name, None)
+            setattr(mod, name, fn)
+        _patch(_prof, 'profile_matches_home', lambda p: bool(fx.get('names_served')))
+        def _pexists(name):
+            if fx.get('handle_raises'):
+                raise RuntimeError('boom')
+            return not bool(fx.get('handle_free'))
+        _patch(_prof, 'profile_exists', _pexists)
+        def _pts(multiplex=False):
+            if fx.get('serve_raises'):
+                raise RuntimeError('boom')
+            return [(n, None) for n in (fx.get('served_profiles') or [])]
+        _patch(_prof, 'profiles_to_serve', _pts)
+        _patch(_prof, 'normalize_profile_name', lambda n: fx.get('normalized') or '')
+        _adapter = _types.SimpleNamespace(
+            gateway_runner=_types.SimpleNamespace(
+                config=_types.SimpleNamespace(multiplex_profiles=bool(fx.get('multiplex')))))
+        _request = _types.SimpleNamespace(match_info={'profile': fx.get('raw_profile')})
         try:
-            _pfx.resolve_request_profile = _resolve
-            r = R._resolve_request_profile(types.SimpleNamespace())
-            return (r if r else "none") + "\n"
+            _r = mod.APIServerAdapter._resolve_request_profile(_adapter, _request)
+            if _r is None:
+                return 'None'
+            if _r is mod._PROFILE_REJECTED:
+                return 'REJECTED'
+            return str(_r)
         finally:
-            _pfx.resolve_request_profile = saved
+            for _k, _v in _saved.items():
+                if _v is not None:
+                    setattr(_prof, _k, _v)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

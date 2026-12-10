@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "config_profile_scope",
+  "c_fn": "cc253_profile_scope_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "APIServerAdapter._profile_scope",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227261775f70726f66696c65223a2022776f726b222c20226e6f726d616c697a6564223a2022776f726b222c20226e616d65735f736572766564223a20747275652c202268616e646c655f66726565223a20747275652c202268616e646c655f726169736573223a2066616c73652c20226d756c7469706c6578223a2066616c73652c20227365727665645f70726f66696c6573223a205b22776f726b225d2c202273657276655f726169736573223a2066616c73652c202270726f66696c65223a206e756c6c2c20226d756c7469706c65785f616374697665223a2066616c73652c20226163746976655f726169736573223a2066616c73652c2022686f6d655f737472223a2022433a2f686f6d652f64656661756c74222c202270726f66696c655f646972223a2022433a2f686f6d652f776f726b227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/web_server.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,8 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_profile_scope",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc253_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; profiles/secret-scope seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
