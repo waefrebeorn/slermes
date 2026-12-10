@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "coalesce_tool_call_id",
+  "c_fn": "ms95_coalesce_id_json",
   "py_module": "session_rules/turns.py",
   "py_fn": "coalesce_tool_call_id",
   "inputs": [
-    "{\"tc\": {\"call_id\": \"call_x|fc_y\"}, \"expected\": \"call_x\"}"
+    "{\"fx_hex\": \"7b227463223a207b2263616c6c5f6964223a202263317c7231227d7d\"}",
+    "{\"fx_hex\": \"7b227463223a207b226964223a20222069647820227d7d\"}",
+    "{\"fx_hex\": \"7b227463223a207b2263616c6c5f6964223a20227c7231222c20226964223a202266616c6c6261636b227d7d\"}",
+    "{\"fx_hex\": \"7b227463223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b227463223a207b2263616c6c5f6964223a203132332c20226964223a202278227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Coalesce tool call id composite arm. LIVE def is in session_rules/turns.py; gate binding corrected from stale agent/message_sanitization.py (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms95_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Coalesce tool call id composite arm. LIVE def is in session_rules/turns.py; gate binding corrected from stale agent/message_sanitization.py (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

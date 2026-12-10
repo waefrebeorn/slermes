@@ -3,14 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_looks_like_image_content_rejection",
+  "c_fn": "ms95_looks_image_rejection_json",
   "py_module": "agent/message_sanitization.py",
   "py_fn": "_looks_like_image_content_rejection",
   "inputs": [
-    "{\"body\": \"Error: image_url is not supported by this model\", \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b226572726f725f626f6479223a20224572726f723a20696d6167655f75726c206973206e6f7420737570706f727465642062792074686973206d6f64656c227d\"}",
+    "{\"fx_hex\": \"7b226572726f725f626f6479223a2022566973696f6e20496e707574204973204e6f7420537570706f7274656421227d\"}",
+    "{\"fx_hex\": \"7b226572726f725f626f6479223a2022616c6c20676f6f642068657265227d\"}",
+    "{\"fx_hex\": \"7b226572726f725f626f6479223a2022756e6b6e6f776e2076617269616e742060696d6167655f75726c602c20657870656374656420607465787460227d\"}",
+    "{\"fx_hex\": \"7b226572726f725f626f6479223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226572726f725f626f6479223a202254686973206973206e6f742061206d756c74696d6f64616c206d6f64656c2c20736f727279227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Looks like image content rejection arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms95_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Looks like image content rejection arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

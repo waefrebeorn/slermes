@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_expand_tool_id_variants",
+  "c_fn": "ms95_expand_variants_json",
   "py_module": "session_rules/turns.py",
   "py_fn": "_expand_tool_id_variants",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2276616c756573223a205b222063616c6c317c726573703120222c202263616c6c32222c206e756c6c2c203132332c202220222c2022617c627c63222c202263616c6c31225d7d\"}",
+    "{\"fx_hex\": \"7b2276616c756573223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2276616c756573223a205b227c222c20227c7c787c7c225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +25,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _expand_tool_id_variants has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms95_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP"
 }

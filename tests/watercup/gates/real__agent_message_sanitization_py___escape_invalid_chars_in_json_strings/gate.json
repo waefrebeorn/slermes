@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_escape_invalid_chars_in_json_strings",
+  "c_fn": "ms95_escape_invalid_json",
   "py_module": "agent/message_sanitization.py",
   "py_fn": "_escape_invalid_chars_in_json_strings",
   "inputs": [
-    "{\"expected\": \"{\\\"a\\\": \\\"x\\\\u0009y\\\"}\"}"
+    "{\"fx_hex\": \"7b22726177223a20227b5c22615c223a205c22785c7530303031795c227d227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20227b5c22615c223a205c2268652073616964205c5c5c2268695c5c5c225c227d207461696c205c7530303032227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20225c75303030337b5c226b5c223a20317d227d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20225c22756e7465726d696e617465645c7530303166227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Escape invalid chars in json strings tab arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms95_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Escape invalid chars in json strings tab arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
