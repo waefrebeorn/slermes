@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "openai_codex_stale_timeout_floor",
+  "c_fn": "cc130_codex_floor_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "openai_codex_stale_timeout_floor",
   "inputs": [
-    "{\"est_tokens\": 20000, \"expected\": \"600.0\"}"
+    "{\"fx_hex\": \"7b226573745f746f6b656e73223a203230303030307d\"}",
+    "{\"fx_hex\": \"7b226573745f746f6b656e73223a2036303030307d\"}",
+    "{\"fx_hex\": \"7b226573745f746f6b656e73223a2032303030307d\"}",
+    "{\"fx_hex\": \"7b226573745f746f6b656e73223a20353030307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc130_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_chat_completion_helpers_py__openai_codex_stale_timeout_floor"
   ],
-  "note": "PORTED (measured shape). OpenAI codex stale timeout floor mid tier."
+  "note": "PORTED (measured shape). OpenAI codex stale timeout floor mid tier.",
+  "previous_classification": "STUB_GATE"
 }

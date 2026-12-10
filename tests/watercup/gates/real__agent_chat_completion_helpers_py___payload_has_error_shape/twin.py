@@ -1,25 +1,20 @@
-"""twin for agent/chat_completion_helpers.py:_payload_has_error_shape."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch130:_payload_has_error_shape.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
-    PY_FN = "_payload_has_error_shape"
-    C_FN = "_payload_has_error_shape"
+    PY_MODULE = 'agent/chat_completion_helpers.py'
+    PY_FN = '_payload_has_error_shape'
+    C_FN = 'cc130_payload_has_error_shape_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("payload") or {"error": {"message": "x"}}))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        return str(self._mod._payload_has_error_shape(_copy.deepcopy(fx.get('payload'))))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

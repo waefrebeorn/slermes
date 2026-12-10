@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_provider_sse_events",
+  "c_fn": "cc130_parse_sse_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_parse_provider_sse_events",
   "inputs": [
-    "{\"text\": \"data: hello\\n\\n\", \"expected\": \"1|hello\"}"
+    "{\"fx_hex\": \"7b2274657874223a20226576656e743a206d6573736167655c6e646174613a207b5c22615c223a317d5c6e646174613a206c696e65325c6e5c6e3a20636f6d6d656e7420686572655c6e69643a2034325c6e5c6e706c61696e6669656c645c6e72657472793a203130305c6e5c6e227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a2022227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Parse provider SSE events data arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc130_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Parse provider SSE events data arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

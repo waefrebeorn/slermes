@@ -5880,3 +5880,302 @@ char *cc129_bedrock_floor_json(const json_t *fx) {
     if (!result) return strdup("None");
     return result;
 }
+
+/* ---- batch130: sse parse / status payload / error shape / codex bounds ---- */
+
+static int cc130_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc130_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cc130_is_word(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+static char *cc130_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc130_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc130_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static int cc130_status_from_value(const json_t *v, long long *out) {
+    if (v && v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && iv >= 100 && iv < 600) { *out = iv; return 1; }
+        return 0;
+    }
+    if (!v || v->type != JSON_STRING || !v->str_val) return 0;
+    const char *s = v->str_val;
+    size_t len = strlen(s);
+    for (size_t i = 0; i + 2 < len; i++) {
+        unsigned char c0 = (unsigned char)s[i];
+        if (c0 < '1' || c0 > '5') continue;
+        if (!((unsigned char)s[i + 1] >= '0' && (unsigned char)s[i + 1] <= '9')) continue;
+        if (!((unsigned char)s[i + 2] >= '0' && (unsigned char)s[i + 2] <= '9')) continue;
+        if (i > 0 && cc130_is_word((unsigned char)s[i - 1])) continue;
+        size_t end = i + 3;
+        if (end < len && cc130_is_word((unsigned char)s[end])) continue;
+        *out = (c0 - '0') * 100 + (s[i + 1] - '0') * 10 + (s[i + 2] - '0');
+        return 1;
+    }
+    return 0;
+}
+
+static int cc130_status_from_payload(const json_t *payload, long long *out) {
+    if (!payload || payload->type != JSON_OBJECT) return 0;
+    static const char *const keys1[3] = {"status_code", "status", "http_status"};
+    static const char *const keys2[4] = {"status_code", "status", "http_status", "code"};
+    for (int i = 0; i < 3; i++) {
+        if (cc130_status_from_value(json_obj_get(payload, keys1[i]), out)) return 1;
+    }
+    const json_t *error_obj = json_obj_get(payload, "error");
+    if (error_obj && error_obj->type == JSON_OBJECT) {
+        for (int i = 0; i < 4; i++) {
+            if (cc130_status_from_value(json_obj_get(error_obj, keys2[i]), out)) return 1;
+        }
+    }
+    if (cc130_status_from_value(json_obj_get(payload, "code"), out)) return 1;
+    return 0;
+}
+
+static char *cc130_render_int_or_none(int has, long long v) {
+    char buf[32];
+    if (!has) return strdup("None");
+    snprintf(buf, sizeof buf, "%lld", v);
+    return strdup(buf);
+}
+
+/* PoP: cc130_status_from_payload_json @ _status_code_from_payload; fx = {payload:any} */
+char *cc130_status_from_payload_json(const json_t *fx) {
+    long long v = 0;
+    int has = cc130_status_from_payload(json_obj_get(fx, "payload"), &v);
+    return cc130_render_int_or_none(has, v);
+}
+
+/* PoP: cc130_payload_has_error_shape_json @ _payload_has_error_shape; fx = {payload:any} */
+char *cc130_payload_has_error_shape_json(const json_t *fx) {
+    const json_t *payload = json_obj_get(fx, "payload");
+    int r = 0;
+    if (payload && payload->type == JSON_OBJECT) {
+        const json_t *err = json_obj_get(payload, "error");
+        if (err && (err->type == JSON_OBJECT || err->type == JSON_STRING)) {
+            r = 1;
+        } else if (cc130_truthy(json_obj_get(payload, "message"))) {
+            long long dummy = 0;
+            if (cc130_truthy(json_obj_get(payload, "code")) ||
+                cc130_truthy(json_obj_get(payload, "error_code")) ||
+                cc130_status_from_payload(payload, &dummy)) {
+                r = 1;
+            }
+        }
+    }
+    return strdup(r ? "True" : "False");
+}
+
+/* SSE events parser (text is a C string; ASCII fixtures) */
+static char *cc130_parse_sse_events(const char *text) {
+    json_t *events = json_array();
+    /* current state */
+    char *cur_event = NULL;
+    char **cur_data = NULL;
+    size_t ndata = 0, data_cap = 0;
+    char **cur_comments = NULL;
+    size_t ncomments = 0, comments_cap = 0;
+    json_t *cur_fields = json_object();
+
+    /* split lines */
+    size_t len = strlen(text);
+    char **lines = (char **)calloc(len + 2, sizeof(char *));
+    size_t nlines = 0;
+    if (lines) {
+        size_t pos = 0;
+        for (size_t i = 0; i <= len; i++) {
+            if (i == len || text[i] == 10 || text[i] == 13) {
+                size_t llen = i - pos;
+                char *line = (char *)malloc(llen + 1);
+                if (line) { memcpy(line, text + pos, llen); line[llen] = 0; lines[nlines++] = line; }
+                if (i < len && text[i] == 13 && i + 1 < len && text[i + 1] == 10) i++;
+                pos = i + 1;
+                if (i == len) break;
+            }
+        }
+        if (nlines > 0 && lines[nlines - 1][0] == 0 && len > 0 && (text[len - 1] == 10 || text[len - 1] == 13)) {
+            free(lines[nlines - 1]);
+            nlines--;
+        }
+    }
+
+    /* flush macro via inline blocks: implemented as a loop with a flush flag */
+    for (size_t li = 0; li <= nlines; li++) {
+        int is_flush_point = (li == nlines);
+        char *line = NULL;
+        if (!is_flush_point) {
+            line = lines[li];
+            size_t ll = strlen(line);
+            while (ll > 0 && line[ll - 1] == 13) line[--ll] = 0;
+            if (ll == 0) is_flush_point = 1;
+        }
+        if (is_flush_point) {
+            int any = (cur_event && cur_event[0]) || ndata > 0 || ncomments > 0 || cur_fields->c.count > 0;
+            if (any) {
+                json_t *ev = json_object();
+                json_set(ev, "event", cur_event ? json_string(cur_event) : json_null());
+                /* data joined with \n */
+                size_t total = 1;
+                for (size_t k = 0; k < ndata; k++) total += strlen(cur_data[k]) + 1;
+                char *joined = (char *)malloc(total);
+                if (joined) {
+                    size_t p2 = 0;
+                    for (size_t k = 0; k < ndata; k++) {
+                        if (k) joined[p2++] = 10;
+                        size_t dl = strlen(cur_data[k]);
+                        memcpy(joined + p2, cur_data[k], dl);
+                        p2 += dl;
+                    }
+                    joined[p2] = 0;
+                    json_set(ev, "data", json_string(joined));
+                    free(joined);
+                } else {
+                    json_set(ev, "data", json_string(""));
+                }
+                json_t *comments = json_array();
+                for (size_t k = 0; k < ncomments; k++) json_append(comments, json_string(cur_comments[k]));
+                json_set(ev, "comments", comments);
+                json_set(ev, "fields", json_copy(cur_fields));
+                long long sc = 0;
+                int has_sc = 0;
+                for (size_t k = 0; k < ncomments && !has_sc; k++) {
+                    json_t *tmp = json_string(cur_comments[k]);
+                    has_sc = cc130_status_from_value(tmp, &sc);
+                    json_free(tmp);
+                }
+                static const char *const skeys[3] = {"status", "status_code", "http_status"};
+                for (int k = 0; k < 3 && !has_sc; k++) {
+                    const json_t *fv = json_obj_get(cur_fields, skeys[k]);
+                    if (fv) has_sc = cc130_status_from_value(fv, &sc);
+                }
+                json_set(ev, "status_code", has_sc ? json_number((double)sc) : json_null());
+                json_append(events, ev);
+            }
+            free(cur_event);
+            cur_event = NULL;
+            for (size_t k = 0; k < ndata; k++) free(cur_data[k]);
+            ndata = 0;
+            for (size_t k = 0; k < ncomments; k++) free(cur_comments[k]);
+            ncomments = 0;
+            json_free(cur_fields);
+            cur_fields = json_object();
+            continue;
+        }
+        if (line[0] == ':') {
+            char *stripped = cc130_strip_dup(line + 1);
+            if (ncomments >= comments_cap) {
+                comments_cap = comments_cap ? comments_cap * 2 : 8;
+                cur_comments = (char **)realloc(cur_comments, comments_cap * sizeof(char *));
+            }
+            if (cur_comments) cur_comments[ncomments++] = stripped;
+            else free(stripped);
+            continue;
+        }
+        char *colon = strchr(line, ':');
+        if (!colon) {
+            char *field = cc130_strip_dup(line);
+            for (size_t k = 0; field[k]; k++) if (field[k] >= 'A' && field[k] <= 'Z') field[k] += 32;
+            json_set(cur_fields, field, json_string(""));
+            free(field);
+            continue;
+        }
+        size_t flen = (size_t)(colon - line);
+        char *field_raw = (char *)malloc(flen + 1);
+        if (!field_raw) continue;
+        memcpy(field_raw, line, flen);
+        field_raw[flen] = 0;
+        char *field = cc130_strip_dup(field_raw);
+        free(field_raw);
+        for (size_t k = 0; field[k]; k++) if (field[k] >= 'A' && field[k] <= 'Z') field[k] += 32;
+        const char *value = colon + 1;
+        if (value[0] == ' ') value++;
+        if (strcmp(field, "event") == 0) {
+            free(cur_event);
+            cur_event = cc130_strip_dup(value);
+        } else if (strcmp(field, "data") == 0) {
+            if (ndata >= data_cap) {
+                data_cap = data_cap ? data_cap * 2 : 8;
+                cur_data = (char **)realloc(cur_data, data_cap * sizeof(char *));
+            }
+            if (cur_data) cur_data[ndata++] = strdup(value);
+        } else {
+            json_set(cur_fields, field, json_string(value));
+        }
+        free(field);
+    }
+    for (size_t i = 0; i < nlines; i++) free(lines[i]);
+    free(lines);
+    free(cur_event);
+    for (size_t k = 0; k < ndata; k++) free(cur_data[k]);
+    free(cur_data);
+    for (size_t k = 0; k < ncomments; k++) free(cur_comments[k]);
+    free(cur_comments);
+    json_free(cur_fields);
+
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, events);
+    json_free(events);
+    return out;
+}
+
+/* PoP: cc130_parse_sse_json @ _parse_provider_sse_events; fx = {text:any} */
+char *cc130_parse_sse_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    if (!cc130_truthy(tv)) return strdup("[]");
+    if (tv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+    return cc130_parse_sse_events(tv->str_val ? tv->str_val : "");
+}
+
+static double cc130_codex_floor(long long est_tokens) {
+    if (est_tokens > 100000) return 1200.0;
+    if (est_tokens > 50000) return 900.0;
+    if (est_tokens > 10000) return 600.0;
+    return 0.0;
+}
+
+/* PoP: cc130_codex_floor_json @ openai_codex_stale_timeout_floor; fx = {est_tokens:int} */
+char *cc130_codex_floor_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "est_tokens");
+    long long est = (ev && ev->type == JSON_NUMBER) ? (long long)ev->num_val : 0;
+    return cc115_float_render(cc130_codex_floor(est));
+}
+
+/* PoP: cc130_bound_codex_json @ _bound_openai_codex_stale_timeout
+ * fx = {stale_timeout:float, est_tokens:int, hard_timeout:float} (env_float seam) */
+char *cc130_bound_codex_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "stale_timeout");
+    const json_t *ev = json_obj_get(fx, "est_tokens");
+    const json_t *hv = json_obj_get(fx, "hard_timeout");
+    double stale = (sv && sv->type == JSON_NUMBER) ? sv->num_val : 0.0;
+    long long est = (ev && ev->type == JSON_NUMBER) ? (long long)ev->num_val : 0;
+    double hard = (hv && hv->type == JSON_NUMBER) ? hv->num_val : 1500.0;
+    double floor_v = cc130_codex_floor(est);
+    if (floor_v) stale = stale > floor_v ? stale : floor_v;
+    double result = hard > 0 ? (stale < hard ? stale : hard) : stale;
+    return cc115_float_render(result);
+}
