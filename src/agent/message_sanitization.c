@@ -29800,3 +29800,114 @@ char *cc283_service_name_json(const json_t *fx) {
     }
     return strdup("hermes-gateway");
 }
+
+/* ---- batch284: hermes_cli gateway remap/stable/readuser/plist ---- */
+
+static int cc284_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc284_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc284_win(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+}
+
+static int cc284_truthy_str(const char *s) { return s && s[0]; }
+
+/* PoP: cc284_remap_path_json @ _remap_path_for_user
+ * fx = {path:str, target_home_dir:str, home_dir:str} (Path.home seam) */
+char *cc284_remap_path_json(const json_t *fx) {
+    char home_buf[8192], path_buf[8192];
+    cc284_win(home_buf, sizeof home_buf, cc284_str_or_empty(json_obj_get(fx, "home_dir")));
+    cc284_win(path_buf, sizeof path_buf, cc284_str_or_empty(json_obj_get(fx, "path")));
+    size_t hl = strlen(home_buf);
+    while (hl > 0 && home_buf[hl - 1] == '\\') home_buf[--hl] = 0;
+    int under = 0;
+    if (hl > 0 && strncasecmp(path_buf, home_buf, hl) == 0 &&
+        (path_buf[hl] == 0 || path_buf[hl] == '\\')) under = 1;
+    if (!under) return strdup(path_buf);
+    const char *rel = path_buf + hl;
+    if (*rel == '\\') rel++;
+    char target_buf[8192];
+    cc284_win(target_buf, sizeof target_buf, cc284_str_or_empty(json_obj_get(fx, "target_home_dir")));
+    size_t tl = strlen(target_buf);
+    while (tl > 0 && target_buf[tl - 1] == '\\') target_buf[--tl] = 0;
+    char *out = (char *)malloc(strlen(target_buf) + strlen(rel) + 4);
+    if (!out) return strdup("");
+    if (*rel) sprintf(out, "%s\\%s", target_buf, rel);
+    else sprintf(out, "%s", target_buf);
+    return out;
+}
+
+/* PoP: cc284_stable_workdir_json @ _stable_service_working_dir
+ * fx = {home:str|null, home_is_dir:bool, project_root:str}
+ * (get_hermes_home seam; resolve == win-rendered home for fixture dirs) */
+char *cc284_stable_workdir_json(const json_t *fx) {
+    const json_t *hv = json_obj_get(fx, "home");
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : NULL;
+    if (home && home[0] && cc284_bool_field(fx, "home_is_dir")) {
+        char buf[8192];
+        cc284_win(buf, sizeof buf, home);
+        return strdup(buf);
+    }
+    char buf[8192];
+    cc284_win(buf, sizeof buf, cc284_str_or_empty(json_obj_get(fx, "project_root")));
+    return strdup(buf);
+}
+
+/* PoP: cc284_read_user_from_unit_json @ _read_systemd_user_from_unit
+ * fx = {unit_text:str|null} */
+char *cc284_read_user_from_unit_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "unit_text");
+    if (!tv || tv->type != JSON_STRING || !tv->str_val) return strdup("None");
+    const char *text = tv->str_val;
+    if ((unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB && (unsigned char)text[2] == 0xBF) text += 3;
+    const char *p = text;
+    while (p && *p) {
+        const char *eol = strchr(p, '\n');
+        size_t len = eol ? (size_t)(eol - p) : strlen(p);
+        if (len > 0 && p[len - 1] == '\r') len--;
+        if (len >= 5 && strncmp(p, "User=", 5) == 0) {
+            const char *val = p + 5;
+            size_t vlen = len - 5;
+            size_t a = 0, b = vlen;
+            while (a < b && (val[a] == ' ' || val[a] == 9)) a++;
+            while (b > a && (val[b - 1] == ' ' || val[b - 1] == 9)) b--;
+            if (b <= a) return strdup("None");
+            char *out = (char *)malloc(b - a + 1);
+            if (!out) return strdup("None");
+            memcpy(out, val + a, b - a);
+            out[b - a] = 0;
+            return out;
+        }
+        if (!eol) break;
+        p = eol + 1;
+    }
+    return strdup("None");
+}
+
+/* PoP: cc284_launchd_plist_path_json @ get_launchd_plist_path
+ * fx = {suffix:str, pwd_home:str|null, real_home:str} (pwd/profile-suffix seams) */
+char *cc284_launchd_plist_path_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "pwd_home");
+    const char *home_raw = (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0])
+        ? pv->str_val : cc284_str_or_empty(json_obj_get(fx, "real_home"));
+    const char *suffix = cc284_str_or_empty(json_obj_get(fx, "suffix"));
+    char home_buf[8192];
+    cc284_win(home_buf, sizeof home_buf, home_raw);
+    size_t hl = strlen(home_buf);
+    while (hl > 0 && home_buf[hl - 1] == '\\') home_buf[--hl] = 0;
+    char *out = (char *)malloc(strlen(home_buf) + strlen(suffix) + 64);
+    if (!out) return strdup("");
+    if (cc284_truthy_str(suffix)) {
+        sprintf(out, "%s\\Library\\LaunchAgents\\ai.hermes.gateway-%s.plist", home_buf, suffix);
+    } else {
+        sprintf(out, "%s\\Library\\LaunchAgents\\ai.hermes.gateway.plist", home_buf);
+    }
+    return out;
+}
