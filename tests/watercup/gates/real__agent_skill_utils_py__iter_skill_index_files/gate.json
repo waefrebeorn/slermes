@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "iter_skill_index_files",
+  "c_fn": "cc173_iter_index_files_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "iter_skill_index_files",
   "inputs": [
-    "{\"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b22736b696c6c735f646972223a20222f736b696c6c73222c202266696c656e616d65223a2022534b494c4c2e6d64222c202277616c6b223a205b7b22726f6f74223a20222f736b696c6c73222c202264697273223a205b2261225d2c202266696c6573223a205b22534b494c4c2e6d64225d7d2c207b22726f6f74223a20222f736b696c6c732f61222c202264697273223a205b5d2c202266696c6573223a205b226f746865722e747874225d7d2c207b22726f6f74223a20222f736b696c6c732f62222c202264697273223a205b5d2c202266696c6573223a205b22534b494c4c2e6d64222c202278225d7d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Iter skill index files empty-dir arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc173_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; project-root/cache/config/walk seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Iter skill index files empty-dir arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

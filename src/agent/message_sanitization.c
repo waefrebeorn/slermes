@@ -12844,3 +12844,167 @@ char *cc172_all_skills_dirs_json(const json_t *fx) {
     json_free(dirs);
     return out;
 }
+
+/* ---- batch173: project/external skills dirs / iter index files ---- */
+
+static int cc173_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc173_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc173_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc173_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc173_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc173_project_dirs_json @ get_project_skills_dirs
+ * fx = {root:str|null, candidates:[str]} (_current_project_root/_candidate seams)
+ * -> "True|<sorted candidates render>" */
+char *cc173_project_dirs_json(const json_t *fx) {
+    const json_t *root = json_obj_get(fx, "root");
+    if (!root || root->type == JSON_NULL) return strdup("True|[]");
+    char *cr = cc173_render_any(json_obj_get(fx, "candidates"));
+    char *out = (char *)malloc(strlen(cr) + 8);
+    if (out) sprintf(out, "True|%s", cr);
+    free(cr);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc173_external_dirs_json @ get_external_skills_dirs
+ * fx = {config_exists:bool, cache_key:str|null, cache_in:{str:[str]},
+ *       cfg:any, entries:[str], expanded_map:{str:str}, home_map:{str:str},
+ *       resolve_map:{str:str}, local_skills:str, existing_dirs:[str]}
+ * (config/cache/skills-cfg/Path seams)
+ * -> "<sorted result render>|<sorted cache render>" */
+char *cc173_external_dirs_json(const json_t *fx) {
+    json_t *cache = json_copy(json_obj_get(fx, "cache_in"));
+    if (!cache || cache->type != JSON_OBJECT) {
+        if (cache) json_free(cache);
+        cache = json_object();
+    }
+    json_t *result = json_array();
+    int done = 0;
+    if (!cc173_bool_field(fx, "config_exists")) {
+        done = 1;
+    }
+    const json_t *ck = json_obj_get(fx, "cache_key");
+    const char *cache_key = (ck && ck->type == JSON_STRING) ? ck->str_val : NULL;
+    const json_t *cached = NULL;
+    if (!done && cache_key) cached = json_obj_get(cache, cache_key);
+    if (!done && cached) {
+        if (cached->type == JSON_ARRAY) {
+            for (size_t i = 0; i < cached->c.count; i++) json_append(result, json_copy(cached->c.items[i]));
+        }
+        done = 1;
+    }
+    if (!done) {
+        const json_t *cfg = json_obj_get(fx, "cfg");
+        if (!cfg || cfg->type == JSON_NULL) {
+            done = 1;
+        } else {
+            const char *local = cc173_str_or_empty(json_obj_get(fx, "local_skills"));
+            const json_t *entries = json_obj_get(fx, "entries");
+            const json_t *exp_map = json_obj_get(fx, "expanded_map");
+            const json_t *home_map = json_obj_get(fx, "home_map");
+            const json_t *res_map = json_obj_get(fx, "resolve_map");
+            const json_t *existing = json_obj_get(fx, "existing_dirs");
+            if (entries && entries->type == JSON_ARRAY) {
+                for (size_t i = 0; i < entries->c.count; i++) {
+                    const json_t *e = entries->c.items[i];
+                    if (!e || e->type != JSON_STRING || !e->str_val) continue;
+                    char stage[8192];
+                    snprintf(stage, sizeof stage, "%s", e->str_val);
+                    const json_t *mv = (exp_map && exp_map->type == JSON_OBJECT) ? json_obj_get(exp_map, stage) : NULL;
+                    if (mv && mv->type == JSON_STRING && mv->str_val) snprintf(stage, sizeof stage, "%s", mv->str_val);
+                    mv = (home_map && home_map->type == JSON_OBJECT) ? json_obj_get(home_map, stage) : NULL;
+                    if (mv && mv->type == JSON_STRING && mv->str_val) snprintf(stage, sizeof stage, "%s", mv->str_val);
+                    mv = (res_map && res_map->type == JSON_OBJECT) ? json_obj_get(res_map, stage) : NULL;
+                    if (mv && mv->type == JSON_STRING && mv->str_val) snprintf(stage, sizeof stage, "%s", mv->str_val);
+                    if (strcmp(stage, local) == 0) continue;
+                    if (cc173_in_str_array(result, stage)) continue;
+                    if (cc173_in_str_array(existing, stage)) json_append(result, json_string(stage));
+                }
+            }
+            if (cache_key) {
+                json_t *copy = json_array();
+                for (size_t i = 0; i < result->c.count; i++) json_append(copy, json_copy(result->c.items[i]));
+                json_set(cache, cache_key, copy);
+            }
+        }
+    }
+    char *rr = cc173_render_any(result);
+    char *cr = cc173_render_any(cache);
+    char *out = (char *)malloc(strlen(rr) + strlen(cr) + 4);
+    if (out) sprintf(out, "%s|%s", rr, cr);
+    free(rr);
+    free(cr);
+    json_free(result);
+    json_free(cache);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc173_iter_index_files_json @ iter_skill_index_files
+ * fx = {walk:[{root:str, dirs:[str], files:[str]}], filename:str, skills_dir:str}
+ * (os.walk seam; generator consumed to list)
+ * -> sorted matches render */
+char *cc173_iter_index_files_json(const json_t *fx) {
+    const char *filename = cc173_str_or_empty(json_obj_get(fx, "filename"));
+    const json_t *walk = json_obj_get(fx, "walk");
+    json_t *matches = json_array();
+    if (walk && walk->type == JSON_ARRAY) {
+        for (size_t i = 0; i < walk->c.count; i++) {
+            const json_t *entry = walk->c.items[i];
+            if (!entry || entry->type != JSON_OBJECT) continue;
+            const char *root = cc173_str_or_empty(json_obj_get(entry, "root"));
+            const json_t *files = json_obj_get(entry, "files");
+            if (cc173_in_str_array(files, filename)) {
+                size_t rl = strlen(root);
+                int trail = rl > 0 && (root[rl - 1] == '/' || root[rl - 1] == 92);
+                char *joined = (char *)malloc(rl + strlen(filename) + 2);
+                if (!joined) continue;
+                sprintf(joined, trail ? "%s%s" : "%s/%s", root, filename);
+                json_append(matches, json_string(joined));
+                free(joined);
+            }
+        }
+    }
+    for (size_t i = 0; i < matches->c.count; i++) {
+        for (size_t k = i + 1; k < matches->c.count; k++) {
+            if (strcmp(matches->c.items[k]->str_val, matches->c.items[i]->str_val) < 0) {
+                json_t *tmp = matches->c.items[i];
+                matches->c.items[i] = matches->c.items[k];
+                matches->c.items[k] = tmp;
+            }
+        }
+    }
+    char *out = cc173_render_any(matches);
+    json_free(matches);
+    return out;
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_external_skills_dirs",
+  "c_fn": "cc173_external_dirs_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "get_external_skills_dirs",
   "inputs": [
-    "{\"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b22636f6e6669675f657869737473223a20747275652c202263616368655f6b6579223a20226b31222c202263616368655f696e223a207b7d2c2022636667223a207b2265787465726e616c5f64697273223a205b222f6578742f61222c20222f6578742f62225d7d2c2022656e7472696573223a205b222f6578742f61222c20222f6578742f62222c20222f686f6d652f752f2e6865726d65732f736b696c6c73225d2c2022657870616e6465645f6d6170223a207b7d2c2022686f6d655f6d6170223a207b7d2c20227265736f6c76655f6d6170223a207b7d2c20226c6f63616c5f736b696c6c73223a20222f686f6d652f752f2e6865726d65732f736b696c6c73222c20226578697374696e675f64697273223a205b222f6578742f61225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc173_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; project-root/cache/config/walk seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py__get_external_skills_dirs"
   ],
-  "note": "PORTED (measured shape). Get external skills dirs no-config arm (seams primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Get external skills dirs no-config arm (seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
