@@ -1,37 +1,26 @@
-"""twin for hermes_cli/gateway.py:_remap_path_for_user."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch365:_remap_path_for_user.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_remap_path_for_user"
-    C_FN = "_remap_path_for_user"
+    PY_MODULE = 'hermes_cli/gateway.py'
+    PY_FN = '_remap_path_for_user'
+    C_FN = 'cc365_remap_path_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import os as _os
-        saved = {k: _os.environ.get(k) for k in ("USERPROFILE", "HOME")}
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        from pathlib import Path as _Path
+        _orig_home = _Path.home
+        _Path.home = classmethod(lambda cls: _Path(fx.get('current_home') or ''))
         try:
-            _os.environ["USERPROFILE"] = "/home/cur"
-            _os.environ["HOME"] = "/home/cur"
-            r = self._fn(fx.get("path") or "", fx.get("target_home") or "")
-            return str(r).replace("\\", "/")
+            return str(mod._remap_path_for_user(fx.get('path') or '', fx.get('target_home') or '')).replace('/', chr(92))
         finally:
-            for k, v in saved.items():
-                if v is None:
-                    _os.environ.pop(k, None)
-                else:
-                    _os.environ[k] = v
+            _Path.home = _orig_home
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

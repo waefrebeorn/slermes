@@ -36233,3 +36233,108 @@ char *cc364_select_scope_json(const json_t *fx) {
 char *cc364_normalize_plist_json(const json_t *fx) {
     return strdup(cc364_str_or_empty(json_obj_get(fx, "normalized")));
 }
+
+/* ---- batch365: hermes_cli gateway target-user ---- */
+
+static const char *cc365_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc365_win(char *s) {
+    for (size_t i = 0; s && s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+static void cc365_strip(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && (s[a] == ' ' || s[a] == 9)) a++;
+    size_t b = len;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9)) b--;
+    size_t n = b - a;
+    if (n >= cap) n = cap - 1;
+    memcpy(out, s + a, n);
+    out[n] = 0;
+}
+
+/* join base + relative (relative already stripped of leading slash); win-normalize */
+static char *cc365_join(const char *base, const char *rel) {
+    size_t cap = strlen(base) + strlen(rel) + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    if (rel[0]) snprintf(out, cap, "%s/%s", base, rel);
+    else snprintf(out, cap, "%s", base);
+    cc365_win(out);
+    return out;
+}
+
+/* if child == parent or under parent + "/", write rel ("" for equal) into rel_out; return 1 */
+static int cc365_relative(const char *child, const char *parent, char *rel_out, size_t cap) {
+    size_t plen = strlen(parent);
+    if (strcmp(child, parent) == 0) { rel_out[0] = 0; return 1; }
+    if (strncmp(child, parent, plen) == 0 && child[plen] == '/') {
+        snprintf(rel_out, cap, "%s", child + plen + 1);
+        return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc365_home_for_user_json @ _hermes_home_for_target_user
+ * fx = {env_home:str|null, fallback_home:str, current_home:str,
+ *       target_home:str} (env/home seams) */
+char *cc365_home_for_user_json(const json_t *fx) {
+    char env_buf[2048];
+    cc365_strip(env_buf, sizeof env_buf, cc365_str_or_empty(json_obj_get(fx, "env_home")));
+    const char *cur = env_buf[0] ? env_buf : cc365_str_or_empty(json_obj_get(fx, "fallback_home"));
+    char cur_default[2048];
+    snprintf(cur_default, sizeof cur_default, "%s/.hermes", cc365_str_or_empty(json_obj_get(fx, "current_home")));
+    char target_default[2048];
+    snprintf(target_default, sizeof target_default, "%s/.hermes", cc365_str_or_empty(json_obj_get(fx, "target_home")));
+    char rel[2048];
+    if (cc365_relative(cur, cur_default, rel, sizeof rel)) {
+        return cc365_join(target_default, rel);
+    }
+    char *copy = strdup(cur);
+    cc365_win(copy);
+    return copy;
+}
+
+/* PoP: cc365_remap_path_json @ _remap_path_for_user
+ * fx = {path:str, target_home:str, current_home:str} (home seam) */
+char *cc365_remap_path_json(const json_t *fx) {
+    const char *p = cc365_str_or_empty(json_obj_get(fx, "path"));
+    const char *home = cc365_str_or_empty(json_obj_get(fx, "current_home"));
+    const char *target = cc365_str_or_empty(json_obj_get(fx, "target_home"));
+    char rel[2048];
+    if (cc365_relative(p, home, rel, sizeof rel)) {
+        return cc365_join(target, rel);
+    }
+    char *copy = strdup(p);
+    cc365_win(copy);
+    return copy;
+}
+
+/* PoP: cc365_read_unit_user_json @ _read_systemd_user_from_unit
+ * fx = {exists:bool, text:str} (exists/read seams) -> value | None */
+char *cc365_read_unit_user_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "exists");
+    if (!ev || ev->type != JSON_BOOL || !ev->bool_val) return strdup("None");
+    const char *text = cc365_str_or_empty(json_obj_get(fx, "text"));
+    const char *p = text;
+    while (*p) {
+        const char *nl = strchr(p, 10);
+        size_t linelen = nl ? (size_t)(nl - p) : strlen(p);
+        if (linelen >= 5 && strncmp(p, "User=", 5) == 0) {
+            char line[2048];
+            size_t n = (linelen - 5) < sizeof line - 1 ? (linelen - 5) : sizeof line - 1;
+            memcpy(line, p + 5, n);
+            line[n] = 0;
+            char out[2048];
+            cc365_strip(out, sizeof out, line);
+            if (out[0]) return strdup(out);
+            return strdup("None");
+        }
+        if (!nl) break;
+        p = nl + 1;
+    }
+    return strdup("None");
+}

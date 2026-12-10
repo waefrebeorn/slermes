@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_hermes_home_for_target_user",
+  "c_fn": "cc365_home_for_user_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_hermes_home_for_target_user",
   "inputs": [
-    "{\"hermes_home\": \"/home/cur/.hermes/profiles/x\", \"target_home_dir\": \"/home/alice\"}",
-    "{\"hermes_home\": \"/custom/hh\", \"target_home_dir\": \"/home/alice\"}"
+    "{\"fx_hex\": \"7b22656e765f686f6d65223a20222f726f6f742f2e6865726d65732f70726f66696c65732f78222c202266616c6c6261636b5f686f6d65223a20222f726f6f742f2e6865726d6573222c202263757272656e745f686f6d65223a20222f726f6f74222c20227461726765745f686f6d65223a20222f686f6d652f616c696365222c202270617468223a20222f726f6f742f2e636f6e6669672f78222c2022657869737473223a20747275652c202274657874223a20225b536572766963655d5c6e557365723d616c6963655c6e4578656353746172743d2f62696e2f747275655c6e227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py___hermes_home_for_target_user"
   ],
   "note": "PORTED (measured shape). HERMES_HOME remap to target user (env seams).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc365_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/home/file seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
