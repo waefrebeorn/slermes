@@ -16112,3 +16112,138 @@ char *cc192_pid_starttime_json(const json_t *fx) {
 char *cc192_port_listening_json(const json_t *fx) {
     return strdup(cc192_bool_field(fx, "connect_ok") ? "True" : "False");
 }
+
+/* ---- batch193: iron_proxy env/listen helpers ---- */
+
+static int cc193_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc193_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc193_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc193_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc193_obj_copy_into(json_t *dst, const json_t *src) {
+    if (!src || src->type != JSON_OBJECT) return;
+    for (size_t i = 0; i < src->c.count; i++) {
+        json_set(dst, src->c.keys[i], json_copy(src->c.items[i]));
+    }
+}
+
+static void cc193_obj_remove(json_t *obj, const char *key) {
+    for (size_t i = 0; i < obj->c.count; i++) {
+        if (strcmp(obj->c.keys[i], key) == 0) {
+            json_free(obj->c.items[i]);
+            for (size_t k = i + 1; k < obj->c.count; k++) {
+                obj->c.keys[k - 1] = obj->c.keys[k];
+                obj->c.items[k - 1] = obj->c.items[k];
+            }
+            obj->c.count--;
+            return;
+        }
+    }
+}
+
+/* PoP: cc193_allowlisted_env_json @ allowlisted_env
+ * fx = {env:{k:v}} (os.environ seam; allowlist mirrored) */
+char *cc193_allowlisted_env_json(const json_t *fx) {
+    static const char *const allow[12] = {"PATH", "HOME", "TMPDIR", "TZ", "LANG", "LC_ALL",
+                                          "LC_CTYPE", "NO_COLOR", "SSL_CERT_DIR", "SSL_CERT_FILE",
+                                          "SYSTEMROOT", "USERPROFILE"};
+    const json_t *env = json_obj_get(fx, "env");
+    json_t *out = json_object();
+    for (int i = 0; i < 12; i++) {
+        const json_t *v = (env && env->type == JSON_OBJECT) ? json_obj_get(env, allow[i]) : NULL;
+        if (v) json_set(out, allow[i], json_copy(v));
+    }
+    char *r = cc193_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc193_default_http_listen_json @ _default_http_listen
+ * fx = {system:str, bridge:str|null, tunnel_port:int}
+ * (platform.system/_detect_docker_bridge_ip seams) -> sorted render of list */
+char *cc193_default_http_listen_json(const json_t *fx) {
+    const char *system = cc193_str_or_empty(json_obj_get(fx, "system"));
+    const json_t *bridge_v = json_obj_get(fx, "bridge");
+    const char *bridge = cc193_str_or_empty(bridge_v);
+    int has_bridge = bridge_v && bridge_v->type == JSON_STRING && bridge[0] != 0;
+    const json_t *tp = json_obj_get(fx, "tunnel_port");
+    long long port = (tp && tp->type == JSON_NUMBER) ? (long long)tp->num_val : 0;
+    char item[4096];
+    json_t *out = json_array();
+    if (strcmp(system, "Linux") == 0 && has_bridge && strcmp(bridge, "127.0.0.1") != 0) {
+        snprintf(item, sizeof item, "%s:%lld", bridge, port);
+    } else {
+        snprintf(item, sizeof item, "127.0.0.1:%lld", port);
+    }
+    json_array_append(out, json_string(item));
+    char *r = cc193_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc193_build_subprocess_env_json @ _build_proxy_subprocess_env
+ * fx = {allowlisted:{}, parent:{}, mappings:[[real,[aliases]]],
+ *       refresh:bool, bitwarden_config:{...}|null, bw_mutation:{...},
+ *       extra_env:{...}|null} (allowlisted/load_mappings/bw-refresh seams) */
+char *cc193_build_subprocess_env_json(const json_t *fx) {
+    static const char *const strip[8] = {"HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy",
+                                         "ALL_PROXY", "all_proxy", "NO_PROXY", "no_proxy"};
+    json_t *env = json_object();
+    cc193_obj_copy_into(env, json_obj_get(fx, "allowlisted"));
+    const json_t *parent = json_obj_get(fx, "parent");
+    const json_t *mappings = json_obj_get(fx, "mappings");
+    if (mappings && mappings->type == JSON_ARRAY) {
+        for (size_t i = 0; i < mappings->c.count; i++) {
+            const json_t *m = mappings->c.items[i];
+            if (!m || m->type != JSON_ARRAY || m->c.count < 1) continue;
+            const char *name = cc193_str_or_empty(m->c.items[0]);
+            const json_t *pv = (parent && parent->type == JSON_OBJECT) ? json_obj_get(parent, name) : NULL;
+            const json_t *src_val = NULL;
+            if (pv) {
+                src_val = pv;
+            } else if (m->c.count >= 2 && m->c.items[1]->type == JSON_ARRAY) {
+                const json_t *aliases = m->c.items[1];
+                for (size_t j = 0; j < aliases->c.count; j++) {
+                    const char *a = cc193_str_or_empty(aliases->c.items[j]);
+                    const json_t *av = (parent && parent->type == JSON_OBJECT) ? json_obj_get(parent, a) : NULL;
+                    if (cc193_truthy(av)) { src_val = av; break; }
+                }
+            }
+            if (src_val) json_set(env, name, json_copy(src_val));
+        }
+    }
+    const json_t *bwcfg = json_obj_get(fx, "bitwarden_config");
+    if (cc193_bool_field(fx, "refresh") && cc193_truthy(bwcfg)) {
+        cc193_obj_copy_into(env, json_obj_get(fx, "bw_mutation"));
+    }
+    const json_t *extra = json_obj_get(fx, "extra_env");
+    if (cc193_truthy(extra)) cc193_obj_copy_into(env, extra);
+    for (int i = 0; i < 8; i++) cc193_obj_remove(env, strip[i]);
+    if (!json_obj_get(env, "NO_COLOR")) json_set(env, "NO_COLOR", json_string("1"));
+    char *r = cc193_render_any(env);
+    json_free(env);
+    return r;
+}
