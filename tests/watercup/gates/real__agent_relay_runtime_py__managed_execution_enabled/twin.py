@@ -1,34 +1,29 @@
-"""twin for agent/relay_runtime.py:managed_execution_enabled."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch123:managed_execution_enabled.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
-    PY_FN = "managed_execution_enabled"
-    C_FN = "managed_execution_enabled"
+    PY_MODULE = 'agent/relay_runtime.py'
+    PY_FN = 'managed_execution_enabled'
+    C_FN = 'cc123_managed_execution_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "managed_execution_enabled" in vars(_v):
-                owner_cls = _v
-                break
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
         import threading as _th
-        obj = object.__new__(owner_cls)
-        obj._execution_consumers = {"c1"} if fx.get("present") else set()
+        _cls = None
+        for _c in vars(mod).values():
+            if isinstance(_c, type) and hasattr(_c, 'managed_execution_enabled'):
+                _cls = _c
+                break
+        obj = object.__new__(_cls)
         obj._execution_consumers_lock = _th.Lock()
+        obj._execution_consumers = {'a'} if fx.get('consumers_present') else set()
         return str(obj.managed_execution_enabled())
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

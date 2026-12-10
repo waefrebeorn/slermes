@@ -5113,3 +5113,52 @@ char *cc122_configured_plugin_inputs_json(const json_t *fx) {
     if (ev && ev->type == JSON_STRING && ev->str_val) return strdup(ev->str_val);
     return strdup("None");
 }
+
+/* ---- batch123: explicit plugins toml / managed execution ---- */
+
+static int cc123_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc123_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+    size_t len = strlen(s);
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13 || s[len - 1] == 11 || s[len - 1] == 12)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc123_explicit_plugins_toml_json @ _explicit_plugins_toml
+ * fx = {env_value:str, file_state:"ok"|"missing"|"dynamic"|"unparsable"} (env/file seams) */
+char *cc123_explicit_plugins_toml_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "env_value");
+    char *configured = cc123_strip_dup((ev && ev->type == JSON_STRING) ? ev->str_val : "");
+    if (!configured[0]) {
+        free(configured);
+        return strdup("None");
+    }
+    const json_t *sv = json_obj_get(fx, "file_state");
+    const char *state = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "ok";
+    if (strcmp(state, "ok") == 0) {
+        return configured;
+    }
+    free(configured);
+    return strdup("ERROR:_RelayPluginConfigurationLoadError");
+}
+
+/* PoP: cc123_managed_execution_json @ RelayRuntime.managed_execution_enabled
+ * fx = {consumers_present:bool} */
+char *cc123_managed_execution_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "consumers_present");
+    return strdup(cc123_truthy(cv) ? "True" : "False");
+}
