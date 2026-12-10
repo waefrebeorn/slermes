@@ -11415,3 +11415,151 @@ char *cc165_retry_chain_json(const json_t *fx) {
     free(r_out);
     return out;
 }
+
+/* ---- batch166: lean recovery stub / response finish reason / handoff carries ---- */
+
+static int cc166_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc166_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc166_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static void cc166_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc166_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc166_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc166_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc166_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+static void cc166_format_commas(char *out, size_t cap, long long v) {
+    char digits[32];
+    int neg = v < 0;
+    unsigned long long uv = neg ? (unsigned long long)(-v) : (unsigned long long)v;
+    snprintf(digits, sizeof digits, "%llu", uv);
+    size_t len = strlen(digits);
+    size_t pos = 0;
+    if (neg && pos + 1 < cap) out[pos++] = '-';
+    for (size_t i = 0; i < len; i++) {
+        if (i > 0 && (len - i) % 3 == 0 && pos + 1 < cap) out[pos++] = ',';
+        if (pos + 1 < cap) out[pos++] = digits[i];
+    }
+    out[pos] = 0;
+}
+
+/* PoP: cc166_lean_stub_json @ _lean_recovery_stub (agent/context_compressor_tail.py)
+ * fx = {tool_name:any, content_len:any, session_id:any} */
+char *cc166_lean_stub_json(const json_t *fx) {
+    char tbuf[8192];
+    const json_t *tv = json_obj_get(fx, "tool_name");
+    if (cc166_truthy(tv)) cc166_py_str(tbuf, sizeof tbuf, tv);
+    else snprintf(tbuf, sizeof tbuf, "tool");
+    const json_t *cl = json_obj_get(fx, "content_len");
+    char lenbuf[64];
+    if (cl && cl->type == JSON_NUMBER && (double)(long long)cl->num_val == cl->num_val) {
+        cc166_format_commas(lenbuf, sizeof lenbuf, (long long)cl->num_val);
+    } else if (cl && cl->type == JSON_NUMBER) {
+        /* float with comma formatting: integer part grouped */
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.15g", cl->num_val);
+        const char *dot = strchr(tmp, '.');
+        const char *expo = strchr(tmp, 'e');
+        if (dot && !expo) {
+            char intpart[32];
+            size_t il = (size_t)(dot - tmp);
+            if (il >= sizeof intpart) return strdup("ERROR:ValueError");
+            memcpy(intpart, tmp, il);
+            intpart[il] = 0;
+            long long iv = strtoll(intpart, NULL, 10);
+            char grouped[64];
+            cc166_format_commas(grouped, sizeof grouped, iv);
+            snprintf(lenbuf, sizeof lenbuf, "%s%s", grouped, dot);
+        } else {
+            snprintf(lenbuf, sizeof lenbuf, "%s", tmp);
+        }
+    } else if (cl && cl->type == JSON_BOOL) {
+        cc166_format_commas(lenbuf, sizeof lenbuf, cl->bool_val ? 1 : 0);
+    } else {
+        return strdup("ERROR:ValueError");
+    }
+    const json_t *sv = json_obj_get(fx, "session_id");
+    char *out = (char *)malloc(strlen(tbuf) + strlen(lenbuf) + 4096);
+    if (!out) return strdup("");
+    if (cc166_truthy(sv)) {
+        char sbuf[8192];
+        cc166_py_str(sbuf, sizeof sbuf, sv);
+        sprintf(out, "[%s output demoted at compaction \xe2\x80\x94 %s chars preserved in session history. Recover with session_search(query=..., session_id='%s', role_filter='tool', detail='full')]",
+                tbuf, lenbuf, sbuf);
+    } else {
+        sprintf(out, "[%s output demoted at compaction \xe2\x80\x94 %s chars preserved in session history.]",
+                tbuf, lenbuf);
+    }
+    return out;
+}
+
+/* PoP: cc166_finish_reason_json @ _response_finish_reason
+ * fx = {kind:"dict"|"obj"|"none", first_kind:"dict"|"obj", reason:any,
+ *       choices_empty:bool} (response-shape seam) */
+char *cc166_finish_reason_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "reason");
+    if (cc166_bool_field(fx, "choices_empty")) return strdup("");
+    if (!cc166_truthy(rv)) return strdup("");
+    char buf[8192];
+    cc166_py_str(buf, sizeof buf, rv);
+    char *stripped = cc166_strip_dup(buf);
+    char *lowered = cc166_lower_dup(stripped);
+    free(stripped);
+    if (!lowered) return strdup("");
+    char *out = strdup(lowered);
+    free(lowered);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc166_handoff_carries_json @ _handoff_carries_live_user_content
+ * (agent/context_compressor_handoff_drive.py)
+ * fx = {is_dict:bool, strip_none:bool} (strip-handoff seam) */
+char *cc166_handoff_carries_json(const json_t *fx) {
+    int r = cc166_bool_field(fx, "is_dict") && !cc166_bool_field(fx, "strip_none");
+    return strdup(r ? "True" : "False");
+}

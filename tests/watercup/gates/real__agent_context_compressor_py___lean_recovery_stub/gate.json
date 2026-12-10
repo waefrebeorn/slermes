@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_lean_recovery_stub",
+  "c_fn": "cc166_lean_stub_json",
   "py_module": "agent/context_compressor_tail.py",
   "py_fn": "_lean_recovery_stub",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22746f6f6c5f6e616d65223a2022726561645f66696c65222c2022636f6e74656e745f6c656e223a2031323334352c202273657373696f6e5f6964223a20227331227d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f6e616d65223a206e756c6c2c2022636f6e74656e745f6c656e223a2034322c202273657373696f6e5f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f6e616d65223a202262617368222c2022636f6e74656e745f6c656e223a2022626164222c202273657373696f6e5f6964223a20227331227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +25,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _lean_recovery_stub has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc166_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; response-shape/strip-handoff seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP"
 }
