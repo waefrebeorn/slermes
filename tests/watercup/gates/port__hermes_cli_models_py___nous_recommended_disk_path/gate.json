@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_nous_recommended_disk_path",
+  "c_fn": "cc320_nous_disk_path_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_nous_recommended_disk_path",
   "inputs": [
-    "{\"expected\": \"ok\"}"
+    "{\"fx_hex\": \"7b2270726f7669646572223a2022204f70656e414920222c20226e6f726d616c697a6564223a20226f70656e6169222c2022636174616c6f67223a205b226770742d61222c20226770742d62225d2c202272657469726564223a205b226770742d6f6c64225d2c2022686f6d65223a2022433a2f55736572732f752f2e6865726d6573227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Nous recommended disk path under primed home (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc320_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; normalize/catalog/home seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Nous recommended disk path under primed home (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

@@ -33172,3 +33172,129 @@ char *cc319_opencode_api_mode_json(const json_t *fx) {
     }
     return strdup("chat_completions");
 }
+
+/* ---- batch320: hermes_cli models keys/catalog/path ---- */
+
+static const char *cc320_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc320_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc320_strip_into(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) out[n++] = s[i];
+    out[n] = 0;
+}
+
+static void cc320_lower_into(char *out, size_t cap, const char *s) {
+    size_t n = 0;
+    for (; s[n] && n < cap - 1; n++) {
+        char ch = s[n];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc320_provider_keys_json @ _provider_keys
+ * fx = {provider:str|null, normalized:str} (normalize_provider seam) */
+char *cc320_provider_keys_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "provider");
+    const char *provider = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    char stripped[8192];
+    cc320_strip_into(stripped, sizeof stripped, provider);
+    char key[8192];
+    cc320_lower_into(key, sizeof key, stripped);
+    const char *normalized = cc320_str_or_empty(json_obj_get(fx, "normalized"));
+    json_t *set_o = json_object();
+    if (key[0]) json_set(set_o, key, json_bool(1));
+    if (normalized[0]) json_set(set_o, normalized, json_bool(1));
+    /* render as sorted list of keys (twin sorts) */
+    json_t *arr = json_array();
+    for (size_t i = 0; i < set_o->c.count; i++)
+        json_array_append(arr, json_string(set_o->c.keys[i]));
+    char *r = cc320_render_any(arr);
+    json_free(set_o);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc320_provider_catalog_names_json @ _provider_catalog_names
+ * fx = {provider:str, catalog:[str], retired:[str]} seams -> tuple render */
+char *cc320_provider_catalog_names_json(const json_t *fx) {
+    json_t *arr = json_array();
+    const json_t *cat = json_obj_get(fx, "catalog");
+    if (cat && cat->type == JSON_ARRAY) {
+        for (size_t i = 0; i < cat->c.count; i++)
+            json_array_append(arr, json_string(cc320_str_or_empty(cat->c.items[i])));
+    }
+    const json_t *ret = json_obj_get(fx, "retired");
+    if (ret && ret->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ret->c.count; i++)
+            json_array_append(arr, json_string(cc320_str_or_empty(ret->c.items[i])));
+    }
+    char *inner = cc320_render_any(arr);
+    json_free(arr);
+    char *out = (char *)malloc(strlen(inner) + 64);
+    if (!out) { free(inner); return strdup("()"); }
+    /* python tuple repr uses single quotes; render manually */
+    {
+        size_t n = 0;
+        out[n++] = '(';
+        const json_t *srcs[2] = {json_obj_get(fx, "catalog"), json_obj_get(fx, "retired")};
+        int first = 1;
+        int count = 0;
+        char piece[16384];
+        for (int s = 0; s < 2; s++) {
+            const json_t *arr2 = srcs[s];
+            if (!arr2 || arr2->type != JSON_ARRAY) continue;
+            for (size_t i = 0; i < arr2->c.count; i++) {
+                const char *it = cc320_str_or_empty(arr2->c.items[i]);
+                if (!first) { memcpy(out + n, ", ", 2); n += 2; }
+                first = 0;
+                count++;
+                size_t pn = 0;
+                piece[pn++] = 39;
+                for (size_t j = 0; it[j] && pn < sizeof piece - 2; j++) {
+                    if (it[j] == 39 || it[j] == '\\') piece[pn++] = '\\';
+                    piece[pn++] = it[j];
+                }
+                piece[pn++] = 39;
+                piece[pn] = 0;
+                memcpy(out + n, piece, pn);
+                n += pn;
+            }
+        }
+        (void)inner;
+        if (count == 1) out[n++] = ',';
+        out[n++] = ')';
+        out[n] = 0;
+    }
+    free(inner);
+    return out;
+}
+
+/* PoP: cc320_nous_disk_path_json @ _nous_recommended_disk_path fx={home:str} */
+char *cc320_nous_disk_path_json(const json_t *fx) {
+    char hb[8192];
+    snprintf(hb, sizeof hb, "%s", cc320_str_or_empty(json_obj_get(fx, "home")));
+    for (size_t i = 0; hb[i]; i++) if (hb[i] == '/') hb[i] = '\\';
+    size_t n = strlen(hb);
+    while (n > 0 && hb[n - 1] == '\\') hb[--n] = 0;
+    char *out = (char *)malloc(strlen(hb) + 40);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\cache\\nous_recommended_cache.json", hb);
+    return out;
+}
