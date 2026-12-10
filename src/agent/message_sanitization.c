@@ -30997,3 +30997,54 @@ char *cc293_plan_cmd_json(const json_t *fx) {
     snprintf(suffix, sizeof suffix, "task=%s", cc293_str_or_empty(json_obj_get(fx, "ellipsized")));
     return cc293_queue_render(fx, "/plan", "plan.planning", suffix);
 }
+
+/* ---- batch294: hermes_cli cli_commands_mixin init ---- */
+
+static int cc294_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc294_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc294_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc294_init_cmd_json @ CLICommandsMixin._handle_init_command
+ * fx = {built:str, has_pending:bool} (prompt-builder/queue seams) */
+char *cc294_init_cmd_json(const json_t *fx) {
+    const char *built = cc294_str_or_empty(json_obj_get(fx, "built"));
+    const char *ack_key = strstr(built, "UPDATE the existing AGENTS.md")
+        ? "init.updating" : "init.generating";
+    json_t *calls = json_array();
+    {
+        json_t *c = json_array();
+        char vp[16384];
+        snprintf(vp, sizeof vp, "\n%s", ack_key);
+        json_array_append(c, json_string("visible_print"));
+        json_array_append(c, json_string(vp));
+        json_array_append(calls, c);
+    }
+    if (cc294_bool_field(fx, "has_pending")) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("put"));
+        json_array_append(c, json_string(built));
+        json_array_append(calls, c);
+    } else {
+        json_t *p = json_array();
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string("  shared.needs_active_session|command=/init"));
+        json_array_append(calls, p);
+    }
+    char *cr = cc294_render_any(calls);
+    json_free(calls);
+    return cr;
+}
