@@ -22046,3 +22046,182 @@ char *cc228_singleton_target_json(const json_t *fx) {
     for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
     return out;
 }
+
+/* ---- batch229: credential_pool env payload/candidates/entries ---- */
+
+static int cc229_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc229_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc229_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc229_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc229_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc229_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc229_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc229_env_payload_json @ _env_payload
+ * fx = {env_var, token, base_url, source_label:any, source_raises:bool}
+ * (get_secret_source seam) */
+char *cc229_env_payload_json(const json_t *fx) {
+    json_t *payload = json_object();
+    json_set(payload, "auth_type", json_string("api_key"));
+    json_set(payload, "access_token", json_string(cc229_str_or_empty(json_obj_get(fx, "token"))));
+    json_set(payload, "base_url", json_string(cc229_str_or_empty(json_obj_get(fx, "base_url"))));
+    json_set(payload, "label", json_string(cc229_str_or_empty(json_obj_get(fx, "env_var"))));
+    if (!cc229_bool_field(fx, "source_raises")) {
+        const json_t *sl = json_obj_get(fx, "source_label");
+        if (cc229_truthy(sl)) {
+            char tmp[4096], kind[64];
+            cc229_py_str(tmp, sizeof tmp, sl);
+            char *st = cc229_strip_dup(tmp);
+            /* str(source_label).strip() — for str values tmp is the string itself */
+            if (sl->type == JSON_STRING) {
+                snprintf(kind, sizeof kind, "%s", st);
+            } else {
+                kind[0] = 0;
+            }
+            if (st[0]) {
+                json_set(payload, "secret_source", json_string(sl->type == JSON_STRING ? st : kind[0] ? kind : st));
+            }
+            free(st);
+        }
+    }
+    char *r = cc229_render_any(payload);
+    json_free(payload);
+    return r;
+}
+
+/* PoP: cc229_env_candidates_json @ _env_key_var_candidates
+ * fx = {env_vars:[str], entries:[{source}], env:{var:val}}
+ * (get_env_prefer_dotenv seam) */
+char *cc229_env_candidates_json(const json_t *fx) {
+    json_t *names = json_array();
+    const json_t *env_vars = json_obj_get(fx, "env_vars");
+    const json_t *env = json_obj_get(fx, "env");
+    if (env_vars && env_vars->type == JSON_ARRAY) {
+        for (size_t i = 0; i < env_vars->c.count; i++) {
+            json_array_append(names, json_copy(env_vars->c.items[i]));
+        }
+        for (size_t i = 0; i < env_vars->c.count; i++) {
+            const char *base = cc229_str_or_empty(env_vars->c.items[i]);
+            int n = 2;
+            for (;;) {
+                char cand[4096];
+                snprintf(cand, sizeof cand, "%s_%d", base, n);
+                const json_t *v = (env && env->type == JSON_OBJECT) ? json_obj_get(env, cand) : NULL;
+                if (!cc229_truthy(v)) break;
+                json_array_append(names, json_string(cand));
+                n++;
+                if (n > 1000) break;
+            }
+        }
+    }
+    const json_t *entries = json_obj_get(fx, "entries");
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const json_t *e = entries->c.items[i];
+            if (!e || e->type != JSON_OBJECT) continue;
+            const char *source = cc229_str_or_empty(json_obj_get(e, "source"));
+            if (strncmp(source, "env:", 4) != 0) continue;
+            char *rest = cc229_strip_dup(source + 4);
+            /* split(":",1)[1] then .strip() — rest after first colon, stripped */
+            if (rest[0] && !cc229_in_str_array(names, rest)) {
+                json_array_append(names, json_string(rest));
+            }
+            free(rest);
+        }
+    }
+    char *r = cc229_render_any(names);
+    json_free(names);
+    return r;
+}
+
+/* PoP: cc229_entries_json @ CredentialPool.entries
+ * fx = {entries:[{id,last_status,source}]} (self fake) */
+char *cc229_entries_json(const json_t *fx) {
+    const json_t *entries = json_obj_get(fx, "entries");
+    json_t *out = json_array();
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const json_t *e = entries->c.items[i];
+            json_t *row = json_array();
+            if (e && e->type == JSON_OBJECT) {
+                json_array_append(row, json_copy(json_obj_get(e, "id") ? json_obj_get(e, "id") : json_null()));
+                json_array_append(row, json_copy(json_obj_get(e, "last_status") ? json_obj_get(e, "last_status") : json_null()));
+                json_array_append(row, json_copy(json_obj_get(e, "source") ? json_obj_get(e, "source") : json_null()));
+            }
+            json_array_append(out, row);
+        }
+    }
+    char *r = cc229_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc229_is_sole_json @ CredentialPool._is_sole_credential
+ * fx = {entries:[{last_status}]} (self fake) */
+char *cc229_is_sole_json(const json_t *fx) {
+    const json_t *entries = json_obj_get(fx, "entries");
+    long long alive = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const json_t *e = entries->c.items[i];
+            const char *st = (e && e->type == JSON_OBJECT) ? cc229_str_or_empty(json_obj_get(e, "last_status")) : NULL;
+            if (!st || strcmp(st, "dead") != 0) alive++;
+        }
+    }
+    return strdup(alive <= 1 ? "True" : "False");
+}
