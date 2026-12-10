@@ -5213,3 +5213,83 @@ char *cc124_active_turn_json(const json_t *fx) {
     }
     return strdup("turn");
 }
+
+/* ---- batch125: session id / plugin awaitable ---- */
+
+static int cc125_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc125_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc125_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc125_session_id_json @ _session_id; fx = {event:any} */
+char *cc125_session_id_json(const json_t *fx) {
+    const json_t *event = json_obj_get(fx, "event");
+    if (!event || event->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const json_t *v = json_obj_get(event, "session_id");
+    if (!cc125_truthy(v)) return strdup("");
+    char buf[8192];
+    cc125_py_str(buf, sizeof buf, v);
+    return strdup(buf);
+}
+
+/* PoP: cc125_resolve_awaitable_json @ _resolve_plugin_awaitable
+ * fx = {kind:"plain"|"awaitable_no_loop"|"awaitable_with_loop", value:any,
+ *       resolved:any, thread_result:any, thread_name:str}
+ * -> "<sorted result>|<thread name or empty>" */
+char *cc125_resolve_awaitable_json(const json_t *fx) {
+    const json_t *kv = json_obj_get(fx, "kind");
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "plain";
+    if (strcmp(kind, "awaitable_no_loop") == 0) {
+        char *r = cc125_render_any(json_obj_get(fx, "resolved"));
+        char *out = (char *)malloc(strlen(r) + 2);
+        if (!out) return r;
+        sprintf(out, "%s|", r);
+        free(r);
+        return out;
+    }
+    if (strcmp(kind, "awaitable_with_loop") == 0) {
+        char *r = cc125_render_any(json_obj_get(fx, "thread_result"));
+        const json_t *nv = json_obj_get(fx, "thread_name");
+        const char *tn = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+        char *out = (char *)malloc(strlen(r) + strlen(tn) + 2);
+        if (!out) return r;
+        sprintf(out, "%s|%s", r, tn);
+        free(r);
+        return out;
+    }
+    char *r = cc125_render_any(json_obj_get(fx, "value"));
+    char *out = (char *)malloc(strlen(r) + 2);
+    if (!out) return r;
+    sprintf(out, "%s|", r);
+    free(r);
+    return out;
+}

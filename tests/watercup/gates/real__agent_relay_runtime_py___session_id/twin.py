@@ -1,11 +1,22 @@
-"""twin: _session_id port twin."""
-import json as _j
+'''twin for batch125:_session_id.'''
 from watercup_twin_runtime import TwinBase
+
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"; PY_FN = "_session_id"
-    C_FN = "agent_relay_runtime_u_session_id"
+    PY_MODULE = 'agent/relay_runtime.py'
+    PY_FN = '_session_id'
+    C_FN = 'cc125_session_id_json'
+
     def call(self, inp, inputs, idx=0):
-        return self._fn(_j.loads(inp))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        return self._mod._session_id(_copy.deepcopy(fx.get('event')))
+
     def norm(self, c, result):
-        c.valstr(str(result))
-_t = _Twin(); trace = _t.trace; run = _t.run
+        c.valstr(result if isinstance(result, str) else str(result))
+
+
+_t = _Twin()
+trace = _t.trace
+run = _t.run
