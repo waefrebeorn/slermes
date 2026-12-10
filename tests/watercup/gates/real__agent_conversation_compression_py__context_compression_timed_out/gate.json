@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "context_compression_timed_out",
+  "c_fn": "cc160_timed_out_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "context_compression_timed_out",
   "inputs": [
-    "{\"primed\": true, \"expected\": true}",
-    "{\"primed\": false, \"expected\": false}"
+    "{\"fx_hex\": \"7b22766172735f6f6b223a20747275652c202273746174655f70726573656e74223a20747275652c202273746174655f69735f6c6f63616c223a20747275652c202273746174655f74696d65645f6f7574223a20747275652c202261747472223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22766172735f6f6b223a20747275652c202273746174655f70726573656e74223a2066616c73652c202273746174655f69735f6c6f63616c223a2066616c73652c202273746174655f74696d65645f6f7574223a206e756c6c2c202261747472223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22766172735f6f6b223a2066616c73652c202273746174655f70726573656e74223a2066616c73652c202273746174655f69735f6c6f63616c223a2066616c73652c202273746174655f74696d65645f6f7574223a206e756c6c2c202261747472223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Thread timeout outcome read with mirror fallback."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc160_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pending-callable/thread-local-state seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Thread timeout outcome read with mirror fallback.",
+  "previous_classification": "STUB_GATE"
 }

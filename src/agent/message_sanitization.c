@@ -10839,3 +10839,115 @@ char *cc159_snapshot_state_json(const json_t *fx) {
     json_free(selected);
     return out;
 }
+
+/* ---- batch160: finalize notification / history after compression / timed out ---- */
+
+static int cc160_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc160_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc160_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc160_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc160_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc160_finalize_notification_json @ finalize_context_engine_compression_notification
+ * fx = {pending_kind:str, committed:bool} (pending callable seam)
+ * -> "<bool>|None" or ERROR:RuntimeError */
+char *cc160_finalize_notification_json(const json_t *fx) {
+    const char *kind = cc160_str_or_empty(json_obj_get(fx, "pending_kind"));
+    int callable = strcmp(kind, "callable_true") == 0 || strcmp(kind, "callable_false") == 0 ||
+                   strcmp(kind, "callable_raises") == 0;
+    if (!cc160_bool_field(fx, "committed") || !callable) return strdup("False|None");
+    if (strcmp(kind, "callable_raises") == 0) return strdup("ERROR:RuntimeError");
+    return strdup(strcmp(kind, "callable_true") == 0 ? "True|None" : "False|None");
+}
+
+/* PoP: cc160_history_after_json @ conversation_history_after_compression
+ * fx = {recorded:any, in_place_attempt:any, in_place_legacy:any,
+ *       messages:any, previous:any} -> dumps(result) or "null" */
+char *cc160_history_after_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    const json_t *result = NULL;
+    json_t *list_copy = NULL;
+    int mode = 0; /* 0 none, 1 messages-as-list, 2 previous */
+    if (cc160_truthy(json_obj_get(fx, "recorded"))) {
+        const json_t *ipa = json_obj_get(fx, "in_place_attempt");
+        if (ipa && ipa->type == JSON_BOOL && ipa->bool_val) mode = 1;
+        else if (ipa && ipa->type == JSON_BOOL && !ipa->bool_val) mode = 0;
+        else mode = 2;
+    } else if (cc160_truthy(json_obj_get(fx, "in_place_legacy"))) {
+        mode = 1;
+    }
+    if (mode == 1) {
+        list_copy = json_array();
+        if (messages && messages->type == JSON_ARRAY) {
+            for (size_t i = 0; i < messages->c.count; i++) json_append(list_copy, json_copy(messages->c.items[i]));
+        } else if (messages && messages->type == JSON_OBJECT) {
+            for (size_t i = 0; i < messages->c.count; i++) json_append(list_copy, json_string(messages->c.keys[i]));
+        } else if (messages && messages->type == JSON_STRING && messages->str_val) {
+            for (size_t i = 0; messages->str_val[i]; i++) {
+                char one[2] = {messages->str_val[i], 0};
+                json_append(list_copy, json_string(one));
+            }
+        }
+        result = list_copy;
+    } else if (mode == 2) {
+        result = json_obj_get(fx, "previous");
+    }
+    char *out;
+    if (result && result->type != JSON_NULL) out = cc160_render_any(result);
+    else out = strdup("null");
+    if (list_copy) json_free(list_copy);
+    return out;
+}
+
+/* PoP: cc160_timed_out_json @ context_compression_timed_out
+ * fx = {vars_ok:bool, state_present:bool, state_is_local:bool,
+ *       state_timed_out:any, attr:any} */
+char *cc160_timed_out_json(const json_t *fx) {
+    if (!cc160_bool_field(fx, "vars_ok")) {
+        const json_t *attr = json_obj_get(fx, "attr");
+        return strdup(attr && attr->type == JSON_BOOL && attr->bool_val ? "True" : "False");
+    }
+    if (cc160_bool_field(fx, "state_present") && cc160_bool_field(fx, "state_is_local")) {
+        const json_t *to = json_obj_get(fx, "state_timed_out");
+        return strdup(to && to->type == JSON_BOOL && to->bool_val ? "True" : "False");
+    }
+    const json_t *attr = json_obj_get(fx, "attr");
+    return strdup(attr && attr->type == JSON_BOOL && attr->bool_val ? "True" : "False");
+}

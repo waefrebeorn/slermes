@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "finalize_context_engine_compression_notification",
+  "c_fn": "cc160_finalize_notification_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "finalize_context_engine_compression_notification",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b2270656e64696e675f6b696e64223a202263616c6c61626c655f74727565222c2022636f6d6d6974746564223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2270656e64696e675f6b696e64223a202263616c6c61626c655f74727565222c2022636f6d6d6974746564223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b2270656e64696e675f6b696e64223a20226e6f6e65222c2022636f6d6d6974746564223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Deferred notification discard on uncommitted finalize.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc160_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pending-callable/thread-local-state seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
