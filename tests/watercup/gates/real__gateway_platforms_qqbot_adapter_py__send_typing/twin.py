@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/qqbot/adapter.py"
+    PY_MODULE = "plugins/platforms/bluebubbles/adapter.py"
     PY_FN = "send_typing"
     C_FN = "qqa_send_typing"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "plugins/platforms/signal/adapter.py"
     PY_FN = "get_chat_info"
     C_FN = "get_chat_info"
 
