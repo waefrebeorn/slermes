@@ -26,7 +26,8 @@
     "1700000061|%S seconds past %H"
   ],
   "notes": "strftime directive coverage: date/time components, locale-independent names (%A/%B/%p), week numbers (%U/%W), day-of-year, tz name/offset, escapes and an unknown directive. Harness links the REAL libdatetime datetime.c pinned to TZ=UTC; twin uses timezone.utc-aware datetime.",
-  "previous_classification": null,
+  "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python."
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2): wc_fast NO HARNESS/PY TARGET GONE; def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python."
 }

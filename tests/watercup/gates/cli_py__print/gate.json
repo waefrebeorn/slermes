@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
+  "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies print is absent in cli.py.",
-  "previous_relabel_note": "phantom py_fn: cli.py does not expose print (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2): wc_fast NO HARNESS/PY TARGET GONE; def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies print is absent in cli.py."
 }
