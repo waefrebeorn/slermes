@@ -22758,3 +22758,105 @@ char *cc232_fatal_prop_json(const json_t *fx) {
     const json_t *m = json_obj_get(fx, "message");
     return strdup(m && m->type != JSON_NULL ? "True" : "False");
 }
+
+/* ---- batch233: gateway base props/auto-tts/config-section ---- */
+
+static char *cc233_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc233_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc233_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc233_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc233_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc233_const_false_json @ enforces_own_access_policy/authorization_is_upstream/supports_draft_streaming */
+char *cc233_const_false_json(const json_t *fx) {
+    (void)fx;
+    return strdup("False");
+}
+
+/* PoP: cc233_name_json @ BasePlatformAdapter.name fx={value:str} */
+char *cc233_name_json(const json_t *fx) {
+    const char *v = cc233_str_or_empty(json_obj_get(fx, "value"));
+    char *out = strdup(v);
+    if (!out) return strdup("");
+    int prev_alpha = 0;
+    for (size_t i = 0; out[i]; i++) {
+        unsigned char c = (unsigned char)out[i];
+        int alpha = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+        if (alpha) {
+            if (!prev_alpha && c >= 'a' && c <= 'z') out[i] = (char)(c - 32);
+            else if (prev_alpha && c >= 'A' && c <= 'Z') out[i] = (char)(c + 32);
+        }
+        prev_alpha = alpha;
+    }
+    return out;
+}
+
+/* PoP: cc233_is_connected_json @ is_connected fx={running:any} */
+char *cc233_is_connected_json(const json_t *fx) {
+    char buf[8192];
+    cc233_py_str(buf, sizeof buf, json_obj_get(fx, "running"));
+    return strdup(buf);
+}
+
+/* PoP: cc233_auto_tts_json @ _should_auto_tts_for_chat
+ * fx = {chat_id:str, enabled:[str], disabled:[str], default:any} */
+char *cc233_auto_tts_json(const json_t *fx) {
+    const char *chat_id = cc233_str_or_empty(json_obj_get(fx, "chat_id"));
+    if (cc233_in_str_array(json_obj_get(fx, "enabled"), chat_id)) return strdup("True");
+    if (!cc233_in_str_array(json_obj_get(fx, "disabled"), chat_id) &&
+        cc233_truthy(json_obj_get(fx, "default"))) return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: cc233_config_section_json @ _config_section
+ * fx = {name:str, cfg:any, raises:bool} (load_config_readonly seam) */
+char *cc233_config_section_json(const json_t *fx) {
+    if (json_obj_get(fx, "raises") && json_obj_get(fx, "raises")->type == JSON_BOOL &&
+        json_obj_get(fx, "raises")->bool_val) return strdup("{}");
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    const char *name = cc233_str_or_empty(json_obj_get(fx, "name"));
+    const json_t *section = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, name) : NULL;
+    if (!section || section->type != JSON_OBJECT) return strdup("{}");
+    return cc233_render_any(section);
+}

@@ -1,15 +1,27 @@
-"""twin for gateway/platforms/base.py:authorization_is_upstream (thin: shared runtime, cross-OS)."""
+'''twin for batch233:authorization_is_upstream.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "authorization_is_upstream"
-    C_FN = "gw_base__authorization_is_upstream"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = 'authorization_is_upstream'
+    C_FN = 'cc233_const_false_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        return str(_obj.authorization_is_upstream)
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
