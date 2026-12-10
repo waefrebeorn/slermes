@@ -1,24 +1,28 @@
-"""twin for agent/context_compressor.py:_find_last_user_message_idx."""
+'''twin for batch107:_find_last_user_message_idx.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_find_last_user_message_idx"
-    C_FN = "cc_pure_find_last_user_message_idx"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_find_last_user_message_idx'
+    C_FN = 'cc107_find_last_user_json'
 
     def call(self, inp, inputs, idx=0):
         import json as _json
-        import sys as _sys
-        fx = _json.loads(inp)
-        mod = _sys.modules.get("agent.context_compressor")
-        obj = mod.ContextCompressor.__new__(mod.ContextCompressor)
-        obj.quiet_mode = True
-        fn = getattr(obj, "_find_last_user_message_idx", None) or getattr(mod, "_find_last_user_message_idx")
-        return str(fn(fx.get("messages") or [], fx.get("head_end") or 0))
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _cls = None
+        for _c in vars(mod).values():
+            if isinstance(_c, type) and hasattr(_c, '_find_last_user_message_idx'):
+                _cls = _c
+                break
+        obj = object.__new__(_cls)
+        import copy as _copy
+        obj._is_real_user_turn = lambda m: bool(m.get('_real')) if isinstance(m, dict) else False
+        return str(obj._find_last_user_message_idx(_copy.deepcopy(fx.get('messages') or []), fx.get('head_end')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -3,20 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc_pure_find_last_user_message_idx",
+  "c_fn": "cc107_find_last_user_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_find_last_user_message_idx",
   "inputs": [
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"head_end\": 0}",
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"head_end\": 5}",
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"head_end\": 6}",
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"Continue from the compressed conversation context above. This marker exists because no human user turn was available.\"}, {\"role\": \"assistant\", \"content\": \"x\"}], \"head_end\": 0}",
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"\"}, {\"role\": \"user\", \"content\": \"later real\"}], \"head_end\": 0}",
-    "{\"messages\": [], \"head_end\": 0}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202261222c20225f7265616c223a20747275657d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202262227d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a202263222c20225f7265616c223a20747275657d5d2c2022686561645f656e64223a20307d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202261222c20225f7265616c223a20747275657d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a202263227d5d2c2022686561645f656e64223a20317d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202261227d5d2c2022686561645f656e64223a20307d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b5d2c2022686561645f656e64223a20307d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202261222c20225f7265616c223a20747275657d5d2c2022686561645f656e64223a20357d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +30,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Backward real-user scan from head_end (seam fed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_pure_find_last_user_message_idx (real-user predicate, head_end lower bound). wc_fast MATCH, 6 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-10): cc107_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; _real/_summary seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

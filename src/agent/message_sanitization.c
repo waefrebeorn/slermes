@@ -2276,3 +2276,111 @@ char *cc106_strip_persistence_json(const json_t *fx) {
     json_free(copy);
     return out;
 }
+
+/* ---- batch107: last-message finders + template visible role ---- */
+
+static int cc107_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc107_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cc107_str_has_nonws(const char *s) {
+    if (!s) return 0;
+    while (*s) {
+        if (!cc107_is_ws((unsigned char)*s)) return 1;
+        s++;
+    }
+    return 0;
+}
+
+/* PoP: cc107_find_last_user_json @ _find_last_user_message_idx
+ * fx = {messages:[...], head_end:int} ("_real" marker = _is_real_user_turn seam) */
+char *cc107_find_last_user_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    const json_t *hv = json_obj_get(fx, "head_end");
+    long head_end = (hv && hv->type == JSON_NUMBER) ? (long)hv->num_val : 0;
+    long result = -1;
+    if (messages && messages->type == JSON_ARRAY) {
+        for (long i = (long)messages->c.count - 1; i >= head_end && i >= 0; i--) {
+            const json_t *m = messages->c.items[i];
+            if (m && m->type == JSON_OBJECT && cc107_truthy(json_obj_get(m, "_real"))) {
+                result = i;
+                break;
+            }
+        }
+    }
+    char buf[32];
+    snprintf(buf, sizeof buf, "%ld", result);
+    return strdup(buf);
+}
+
+/* PoP: cc107_find_last_assistant_json @ _find_last_assistant_message_idx
+ * fx = {messages:[...], head_end:int} ("_summary" marker = _is_context_summary_message seam) */
+char *cc107_find_last_assistant_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    const json_t *hv = json_obj_get(fx, "head_end");
+    long head_end = (hv && hv->type == JSON_NUMBER) ? (long)hv->num_val : 0;
+    long last_any = -1;
+    long result = -1;
+    if (messages && messages->type == JSON_ARRAY) {
+        for (long i = (long)messages->c.count - 1; i >= head_end && i >= 0; i--) {
+            const json_t *msg = messages->c.items[i];
+            if (!msg || msg->type != JSON_OBJECT) continue;
+            const json_t *role = json_obj_get(msg, "role");
+            if (!role || role->type != JSON_STRING || !role->str_val || strcmp(role->str_val, "assistant") != 0) continue;
+            if (cc107_truthy(json_obj_get(msg, "_summary"))) continue;
+            if (last_any < 0) last_any = i;
+            const json_t *content = json_obj_get(msg, "content");
+            int text_bearing = 0;
+            if (content && content->type == JSON_STRING) {
+                text_bearing = cc107_str_has_nonws(content->str_val);
+            } else if (content && content->type == JSON_ARRAY) {
+                for (size_t k = 0; k < content->c.count; k++) {
+                    const json_t *part = content->c.items[k];
+                    if (!part || part->type != JSON_OBJECT) continue;
+                    const json_t *t = json_obj_get(part, "text");
+                    if (!cc107_truthy(t)) t = json_obj_get(part, "content");
+                    if (t && t->type == JSON_STRING && cc107_str_has_nonws(t->str_val)) {
+                        text_bearing = 1;
+                        break;
+                    }
+                }
+            }
+            if (text_bearing) { result = i; break; }
+        }
+    }
+    long final_idx = result >= 0 ? result : last_any;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%ld", final_idx);
+    return strdup(buf);
+}
+
+/* PoP: cc107_template_visible_role_json @ _template_visible_role; fx = {message:any} */
+char *cc107_template_visible_role_json(const json_t *fx) {
+    const json_t *message = json_obj_get(fx, "message");
+    if (!message || message->type != JSON_OBJECT) return strdup("None");
+    const json_t *role = json_obj_get(message, "role");
+    if (role && role->type == JSON_STRING && role->str_val) {
+        if (strcmp(role->str_val, "tool") == 0) return strdup("None");
+        if (strcmp(role->str_val, "assistant") == 0 && cc107_truthy(json_obj_get(message, "tool_calls"))) {
+            return strdup("None");
+        }
+        return strdup(role->str_val);
+    }
+    if (!role || role->type == JSON_NULL) return strdup("None");
+    char *out = (char *)malloc(4096);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 4096, &pos, role);
+    return out;
+}

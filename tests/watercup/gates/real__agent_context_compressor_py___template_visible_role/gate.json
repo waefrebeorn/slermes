@@ -3,20 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc_template_visible_role",
+  "c_fn": "cc107_template_visible_role_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_template_visible_role",
   "inputs": [
-    "{\"role\": \"user\", \"content\": \"hi\"}",
-    "{\"role\": \"tool\", \"content\": \"res\"}",
-    "{\"role\": \"assistant\", \"content\": \"yo\"}",
-    "{\"role\": \"assistant\", \"content\": \"yo\", \"tool_calls\": [{\"id\": \"c1\"}]}",
-    "{\"content\": \"norole\"}",
-    "{\"role\": \"system\", \"content\": \"s\"}"
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a202272227d7d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a2022617373697374616e74222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d2c2022636f6e74656e74223a2022227d7d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202274657874227d7d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d7d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a207b22636f6e74656e74223a20226e6f726f6c65227d7d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a20226a756e6b227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +31,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Template-visible role with tool exemptions.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): port fixed for missing-role -> None arm. wc_fast MATCH, 6 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-10): cc107_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; _real/_summary seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
