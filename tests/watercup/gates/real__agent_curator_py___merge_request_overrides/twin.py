@@ -1,31 +1,22 @@
-"""twin for agent/curator.py:_merge_request_overrides."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch218:_merge_request_overrides.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/curator.py"
-    PY_FN = "_merge_request_overrides"
-    C_FN = "_merge_request_overrides"
+    PY_MODULE = 'agent/curator.py'
+    PY_FN = '_merge_request_overrides'
+    C_FN = 'cc218_merge_overrides_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        try:
-            r = self._fn(fx.get("runtime") if "runtime" in fx else None, fx.get("slot") if "slot" in fx else None)
-            return "count:%d" % len(r) if isinstance(r, dict) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j
+        return _j.dumps(mod._merge_request_overrides(_copy.deepcopy(fx.get('runtime')),
+                                                     _copy.deepcopy(fx.get('slot'))), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

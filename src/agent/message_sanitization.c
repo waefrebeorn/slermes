@@ -19704,3 +19704,107 @@ char *cc217_set_paused_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch218: curator should-run/paths/merge ---- */
+
+static int cc218_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc218_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc218_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc218_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc218_win_join(const char *a, const char *b) {
+    char buf[8192];
+    size_t pos = 0;
+    for (size_t i = 0; a[i] && pos < sizeof buf - 2; i++) buf[pos++] = a[i] == '/' ? '\\' : a[i];
+    buf[pos] = 0;
+    const char *sep = pos > 0 && buf[pos - 1] == '\\' ? "" : "\\";
+    char *out = (char *)malloc(strlen(buf) + strlen(sep) + strlen(b) + 1);
+    if (!out) return strdup("");
+    sprintf(out, "%s%s%s", buf, sep, b);
+    return out;
+}
+
+/* PoP: cc218_should_run_json @ should_run_now
+ * fx = {enabled:bool, paused:bool, due_result:bool}
+ * (is_enabled/is_paused/interval_due seams) -> "<result>|<due called>" */
+char *cc218_should_run_json(const json_t *fx) {
+    if (!cc218_bool_field(fx, "enabled") || cc218_bool_field(fx, "paused")) {
+        return strdup("False|False");
+    }
+    return strdup(cc218_bool_field(fx, "due_result") ? "True|True" : "False|True");
+}
+
+/* PoP: cc218_state_file_json @ _state_file fx={home:str} */
+char *cc218_state_file_json(const json_t *fx) {
+    char *p1 = cc218_win_join(cc218_str_or_empty(json_obj_get(fx, "home")), "skills");
+    char *out = cc218_win_join(p1, ".curator_state");
+    free(p1);
+    return out;
+}
+
+/* PoP: cc218_reports_root_json @ _reports_root fx={home:str} */
+char *cc218_reports_root_json(const json_t *fx) {
+    char *p1 = cc218_win_join(cc218_str_or_empty(json_obj_get(fx, "home")), "logs");
+    char *out = cc218_win_join(p1, "curator");
+    free(p1);
+    return out;
+}
+
+/* PoP: cc218_merge_overrides_json @ _merge_request_overrides
+ * fx = {runtime:any, slot:any} */
+char *cc218_merge_overrides_json(const json_t *fx) {
+    const json_t *runtime = json_obj_get(fx, "runtime");
+    json_t *merged = json_object();
+    if (runtime && runtime->type == JSON_OBJECT) {
+        for (size_t i = 0; i < runtime->c.count; i++) {
+            json_set(merged, runtime->c.keys[i], json_copy(runtime->c.items[i]));
+        }
+    } else if (runtime && runtime->type != JSON_NULL && runtime->type != JSON_ARRAY &&
+               runtime->type != JSON_OBJECT) {
+        return strdup("ERROR:TypeError");
+    }
+    const json_t *slot = json_obj_get(fx, "slot");
+    if (slot && slot->type == JSON_OBJECT && slot->c.count > 0) {
+        const json_t *existing = json_obj_get(merged, "extra_body");
+        json_t *eb = json_object();
+        if (existing && existing->type != JSON_NULL) {
+            if (existing->type != JSON_OBJECT) {
+                json_free(merged);
+                return strdup("ERROR:TypeError");
+            }
+            for (size_t i = 0; i < existing->c.count; i++) {
+                json_set(eb, existing->c.keys[i], json_copy(existing->c.items[i]));
+            }
+        }
+        for (size_t i = 0; i < slot->c.count; i++) {
+            json_set(eb, slot->c.keys[i], json_copy(slot->c.items[i]));
+        }
+        json_set(merged, "extra_body", eb);
+    }
+    char *r = cc218_render_any(merged);
+    json_free(merged);
+    return r;
+}
