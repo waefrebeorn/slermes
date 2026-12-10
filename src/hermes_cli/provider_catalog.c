@@ -102,3 +102,57 @@ int hermes_cli_provider_catalog_provider_catalog_by_slug(const char *arg) {
     json_free(arr);
     return 0;
 }
+
+/* ── Fixture-shaped provider-catalog ports (batch 36) ──────────────── */
+
+static bool pc36_in_str_set(const json_t *fx, const char *key, const char *val) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, key) : NULL;
+    if (!arr || arr->type != JSON_ARRAY) return false;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *t = arr->c.items[i];
+        if (t && t->type == JSON_STRING && t->str_val && strcmp(t->str_val, val) == 0)
+            return true;
+    }
+    return false;
+}
+
+/* PoP: pc36_split_env_vars_json @ hermes_cli/provider_catalog.py:_split_env_vars */
+/* fx = {"env_vars": [str], "url_vars": [str]} → "key1,key2|urlvar" */
+char *pc36_split_env_vars_json(const json_t *fx) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env_vars") : NULL;
+    char urlvar[512];
+    urlvar[0] = '\0';
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    bool first = true;
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count; i++) {
+            const json_t *t = arr->c.items[i];
+            if (!t || t->type != JSON_STRING || !t->str_val) continue;
+            if (pc36_in_str_set(fx, "url_vars", t->str_val)) {
+                if (!urlvar[0]) snprintf(urlvar, sizeof(urlvar), "%s", t->str_val);
+                continue;
+            }
+            size_t l = strlen(t->str_val);
+            if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (!first) out[len++] = ',';
+            first = false;
+            memcpy(out + len, t->str_val, l);
+            len += l;
+            out[len] = '\0';
+        }
+    }
+    char *res = NULL;
+    asprintf(&res, "%s|%s", out, urlvar);
+    free(out);
+    return res;
+}
+
+/* PoP: pc36_tab_for_auth_type_json @ hermes_cli/provider_catalog.py:tab_for_auth_type */
+/* fx = {"auth_type": str, "accounts_auth_types": [str]} */
+char *pc36_tab_for_auth_type_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "auth_type") : NULL;
+    const char *auth = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+    return strdup(pc36_in_str_set(fx, "accounts_auth_types", auth) ? "accounts" : "keys");
+}

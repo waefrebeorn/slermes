@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "unique_slug",
+  "c_fn": "pdb36_unique_slug_json",
   "py_module": "hermes_cli/projects_db.py",
   "py_fn": "_unique_slug",
   "inputs": [
-    "{\"expected\": \"alpha:alpha-2:alpha-3\"}"
+    "{\"candidate\": \"my-proj\", \"taken\": []}",
+    "{\"candidate\": \"my-proj\", \"taken\": [\"my-proj\"]}",
+    "{\"candidate\": \"my-proj\", \"taken\": [\"my-proj\", \"my-proj-2\"]}",
+    "{\"candidate\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"taken\": [\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Unique slug arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new pdb36_unique_slug_json. wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Unique slug arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

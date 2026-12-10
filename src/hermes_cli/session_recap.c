@@ -641,3 +641,70 @@ char *sr_iter_tool_calls_json(const json_t *fx) {
     }
     return out ? out : strdup("");
 }
+
+/* ── Fixture-shaped session-recap ports (batch 36) ─────────────────── */
+
+/* PoP: sr36_coerce_text_json @ hermes_cli/session_recap.py:_coerce_text */
+/* fx = {"value": any} */
+char *sr36_coerce_text_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type == JSON_NULL) return strdup("");
+    if (v->type == JSON_STRING) return strdup(v->str_val ? v->str_val : "");
+    if (v->type != JSON_ARRAY) {
+        if (v->type == JSON_NUMBER) {
+            char buf[64];
+            if (v->num_val == (double)(long long)v->num_val)
+                snprintf(buf, sizeof(buf), "%lld", (long long)v->num_val);
+            else
+                snprintf(buf, sizeof(buf), "%.17g", v->num_val);
+            return strdup(buf);
+        }
+        if (v->type == JSON_BOOL) return strdup(v->bool_val ? "True" : "False");
+        return strdup("");
+    }
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    bool first = true;
+    for (size_t i = 0; i < v->c.count; i++) {
+        const json_t *b = v->c.items[i];
+        const char *text = NULL;
+        bool is_str_block = false;
+        if (b && b->type == JSON_STRING) { text = b->str_val; is_str_block = true; }
+        else if (b && b->type == JSON_OBJECT) {
+            const json_t *tv = json_obj_get(b, "text");
+            if (tv && tv->type == JSON_STRING) text = tv->str_val;
+        }
+        if (text && (text[0] || is_str_block)) {
+            size_t l = strlen(text);
+            if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (!first) out[len++] = '\n';
+            first = false;
+            memcpy(out + len, text, l);
+            len += l;
+            out[len] = '\0';
+        }
+    }
+    return out;
+}
+
+/* PoP: sr36_count_visible_turns_json @ hermes_cli/session_recap.py:_count_visible_turns */
+/* fx = {"messages": [any]} → "user|assistant|tool" */
+char *sr36_count_visible_turns_json(const json_t *fx) {
+    const json_t *msgs = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "messages") : NULL;
+    long long u = 0, a = 0, t = 0;
+    if (msgs && msgs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < msgs->c.count; i++) {
+            const json_t *m = msgs->c.items[i];
+            if (!m || m->type != JSON_OBJECT) continue;
+            const json_t *rv = json_obj_get(m, "role");
+            const char *role = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : NULL;
+            if (role && strcmp(role, "user") == 0) u++;
+            else if (role && strcmp(role, "assistant") == 0) a++;
+            else if (role && strcmp(role, "tool") == 0) t++;
+        }
+    }
+    char *out = NULL;
+    asprintf(&out, "%lld|%lld|%lld", u, a, t);
+    return out;
+}

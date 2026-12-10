@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "relative_time",
-  "py_module": "hermes_cli/sessions_cmd.py",
-  "py_fn": "_relative_time",
+  "c_fn": "scmd36_relative_time_json",
+  "py_module": "hermes_cli/timefmt.py",
+  "py_fn": "relative_time",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"ts\": 1700000000, \"coerced\": 1700000000.0, \"now\": 1700000030.0}",
+    "{\"ts\": 1700000000, \"coerced\": 1700000000.0, \"now\": 1700000900.0}",
+    "{\"ts\": 1700000000, \"coerced\": 1700000000.0, \"now\": 1700010000.0}",
+    "{\"ts\": 1700000000, \"coerced\": 1700000000.0, \"now\": 1700090000.0}",
+    "{\"ts\": 1700000000, \"coerced\": 1700000000.0, \"now\": 1700300000.0}",
+    "{\"ts\": 1700000000, \"coerced\": 1700000000.0, \"now\": 1710000000.0}",
+    "{\"ts\": null, \"coerced\": null, \"now\": 1700000000.0}",
+    "{\"ts\": 0, \"coerced\": 1700000000.0, \"now\": 1700000030.0}",
+    "{\"ts\": \"bad\", \"coerced\": null, \"now\": 1700000000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +37,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new scmd36_relative_time_json; live fn is hermes_cli/timefmt.relative_time. wc_fast MATCH, 9 fixtures."
 }

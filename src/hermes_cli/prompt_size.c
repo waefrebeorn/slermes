@@ -277,3 +277,39 @@ long psz_bytes_json(const json_t *fx) {
     const char *s = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
     return (long)strlen(s);
 }
+
+/* ── Fixture-shaped prompt-size port (batch 36) ────────────────────── */
+
+/* PoP: ps36_tool_name_json @ hermes_cli/prompt_size.py:_tool_name */
+/* fx = {"tool": any} */
+char *ps36_tool_name_json(const json_t *fx) {
+    const json_t *tool = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "tool") : NULL;
+    if (!tool || tool->type != JSON_OBJECT) return strdup("");
+    const json_t *fn = json_obj_get(tool, "function");
+    if (fn && fn->type == JSON_OBJECT) {
+        const json_t *nm = json_obj_get(fn, "name");
+        if (nm && ((nm->type == JSON_STRING && nm->str_val && nm->str_val[0]) ||
+                   nm->type == JSON_NUMBER || nm->type == JSON_BOOL)) {
+            if (nm->type == JSON_STRING) return strdup(nm->str_val);
+            if (nm->type == JSON_NUMBER) {
+                char buf[64];
+                if (nm->num_val == (double)(long long)nm->num_val)
+                    snprintf(buf, sizeof(buf), "%lld", (long long)nm->num_val);
+                else
+                    snprintf(buf, sizeof(buf), "%.17g", nm->num_val);
+                return strdup(buf);
+            }
+            return strdup(nm->bool_val ? "True" : "False");
+        }
+    }
+    const json_t *nm2 = json_obj_get(tool, "name");
+    if (nm2 && nm2->type == JSON_STRING && nm2->str_val) return strdup(nm2->str_val);
+    if (nm2 && nm2->type == JSON_NUMBER) {
+        char buf[64];
+        snprintf(buf, sizeof(buf), "%lld", (long long)nm2->num_val);
+        return strdup(buf);
+    }
+    if (nm2 && nm2->type == JSON_BOOL) return strdup(nm2->bool_val ? "True" : "False");
+    if (nm2 && nm2->type == JSON_NULL) return strdup("None");
+    return strdup("");
+}

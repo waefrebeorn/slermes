@@ -151,3 +151,45 @@ char *rl_extract_inherited_flags_json(const json_t *fx) {
     }
     return out ? out : strdup("");
 }
+
+/* ── Fixture-shaped relaunch port (batch 36) ───────────────────────── */
+
+/* PoP: rl36_build_relaunch_argv_json @ hermes_cli/relaunch.py:build_relaunch_argv */
+/* fx = {"bin": str|null, "executable": str, "argv": [str], "inherited": [str],
+ *       "extra": [str], "preserve": bool} → dumps_default(list) */
+char *rl36_build_relaunch_argv_json(const json_t *fx) {
+    json_t *argv = json_array();
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "bin") : NULL;
+    const char *bin = (bv && bv->type == JSON_STRING && bv->str_val && bv->str_val[0])
+        ? bv->str_val : NULL;
+    if (bin) {
+        json_array_append(argv, json_string(bin));
+    } else {
+        const json_t *ev = fx ? json_obj_get(fx, "executable") : NULL;
+        const char *exe = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+        json_array_append(argv, json_string(exe));
+        json_array_append(argv, json_string("-m"));
+        json_array_append(argv, json_string("hermes_cli.main"));
+    }
+    const json_t *pv = fx ? json_obj_get(fx, "preserve") : NULL;
+    bool preserve = !pv || pv->type != JSON_BOOL || pv->bool_val;
+    if (preserve) {
+        const json_t *inh = fx ? json_obj_get(fx, "inherited") : NULL;
+        if (inh && inh->type == JSON_ARRAY) {
+            for (size_t i = 0; i < inh->c.count; i++) {
+                const json_t *t = inh->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val)
+                    json_array_append(argv, json_string(t->str_val));
+            }
+        }
+    }
+    const json_t *extra = fx ? json_obj_get(fx, "extra") : NULL;
+    if (extra && extra->type == JSON_ARRAY) {
+        for (size_t i = 0; i < extra->c.count; i++) {
+            const json_t *t = extra->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val)
+                json_array_append(argv, json_string(t->str_val));
+        }
+    }
+    return json_dumps_default(argv);
+}

@@ -349,3 +349,94 @@ void prompt_stash_free(prompt_stash_t *ps) {
     free(ps->items);
     free(ps);
 }
+
+/* ── Fixture-shaped prompt-stash port (batch 36) ───────────────────── */
+
+static size_t pst36_cp_len(const char *s) {
+    size_t n = 0;
+    for (size_t i = 0; s && s[i]; i++)
+        if (((unsigned char)s[i] & 0xC0) != 0x80) n++;
+    return n;
+}
+static size_t pst36_cp_bytes(const char *s, size_t cps) {
+    size_t n = 0, i = 0;
+    while (s && s[i] && n < cps) {
+        i++;
+        while (s[i] && ((unsigned char)s[i] & 0xC0) == 0x80) i++;
+        n++;
+    }
+    return i;
+}
+
+/* PoP: pst36_build_preview_json @ hermes_cli/prompt_stash.py:build_preview */
+/* fx = {"text": str|null, "width": int} — ⏎ is U+23CE, … is U+2026 */
+char *pst36_build_preview_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    if (!tv || tv->type != JSON_STRING || !tv->str_val || !tv->str_val[0])
+        return strdup("");
+    const json_t *wv = fx ? json_obj_get(fx, "width") : NULL;
+    long long width = (wv && wv->type == JSON_NUMBER) ? (long long)wv->num_val : 72;
+    const char *text = tv->str_val;
+    /* step 1: \r\n → \n, \r → \n */
+    char step[8192];
+    {
+        size_t pos = 0;
+        for (size_t i = 0; text[i] && pos + 1 < sizeof(step); i++) {
+            if (text[i] == '\r') {
+                step[pos++] = '\n';
+                if (text[i + 1] == '\n') i++;
+            } else {
+                step[pos++] = text[i];
+            }
+        }
+        step[pos] = '\0';
+    }
+    /* step 2: \n → " ⏎ ", \t → " " */
+    char flat[16384];
+    {
+        size_t pos = 0;
+        for (size_t i = 0; step[i]; i++) {
+            if (step[i] == '\n') {
+                if (pos + 5 < sizeof(flat)) {
+                    flat[pos++] = ' ';
+                    flat[pos++] = (char)0xE2; flat[pos++] = (char)0x8F;
+                    flat[pos++] = (char)0x8E; flat[pos++] = ' ';
+                }
+            } else if (step[i] == '\t') {
+                if (pos + 1 < sizeof(flat)) flat[pos++] = ' ';
+            } else {
+                if (pos + 1 < sizeof(flat)) flat[pos++] = step[i];
+            }
+        }
+        flat[pos] = '\0';
+    }
+    /* step 3: " ".join(flat.split()) — collapse whitespace runs, strip ends */
+    char joined[16384];
+    {
+        size_t pos = 0;
+        bool in_ws = true; /* suppress leading */
+        bool pending_space = false;
+        for (size_t i = 0; flat[i]; i++) {
+            unsigned char c = (unsigned char)flat[i];
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f') {
+                if (!in_ws) pending_space = true;
+                in_ws = true;
+                continue;
+            }
+            if (pending_space && pos + 1 < sizeof(joined)) joined[pos++] = ' ';
+            pending_space = false;
+            in_ws = false;
+            if (pos + 1 < sizeof(joined)) joined[pos++] = flat[i];
+        }
+        joined[pos] = '\0';
+    }
+    if (width > 1 && (long long)pst36_cp_len(joined) > width) {
+        size_t bytes = pst36_cp_bytes(joined, (size_t)(width - 1));
+        char *out = malloc(bytes + 4);
+        memcpy(out, joined, bytes);
+        out[bytes] = (char)0xE2; out[bytes+1] = (char)0x80; out[bytes+2] = (char)0xA6;
+        out[bytes+3] = '\0';
+        return out;
+    }
+    return strdup(joined);
+}

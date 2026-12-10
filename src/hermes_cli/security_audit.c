@@ -399,3 +399,49 @@ int hermes_cli_security_audit_cmd_security_audit(const char *arg) {
     printf("%s\n", t3 ? t3 + 1 : "0");
     return 0;
 }
+
+/* ── Fixture-shaped security-audit port (batch 36) ─────────────────── */
+
+/* PoP: sau36_osv_severity_json @ hermes_cli/security_audit.py:_osv_severity_from_record */
+/* fx = record {"database_specific": {"severity": str}, "affected": [{"ecosystem_specific": {"severity": str}}]} */
+char *sau36_osv_severity_json(const json_t *fx) {
+    static const char *const ORDER[] = {"UNKNOWN", "LOW", "MODERATE", "MEDIUM", "HIGH", "CRITICAL", NULL};
+    const char *cands[64];
+    size_t n = 0;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *db = json_obj_get(fx, "database_specific");
+        if (db && db->type == JSON_OBJECT) {
+            const json_t *sv = json_obj_get(db, "severity");
+            if (sv && sv->type == JSON_STRING && sv->str_val && n < 64) cands[n++] = sv->str_val;
+        }
+        const json_t *aff = json_obj_get(fx, "affected");
+        if (aff && aff->type == JSON_ARRAY) {
+            for (size_t i = 0; i < aff->c.count && n < 64; i++) {
+                const json_t *e = aff->c.items[i];
+                const json_t *es = e && e->type == JSON_OBJECT
+                    ? json_obj_get(e, "ecosystem_specific") : NULL;
+                if (es && es->type == JSON_OBJECT) {
+                    const json_t *sv = json_obj_get(es, "severity");
+                    if (sv && sv->type == JSON_STRING && sv->str_val) cands[n++] = sv->str_val;
+                }
+            }
+        }
+    }
+    for (size_t i = 0; i < n; i++) {
+        char up[128];
+        const char *q = cands[i];
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t j = 0; j < len && pos + 1 < sizeof(up); j++) {
+            unsigned char c = (unsigned char)q[j];
+            up[pos++] = (char)((c >= 'a' && c <= 'z') ? c - 32 : c);
+        }
+        up[pos] = '\0';
+        for (int k = 0; ORDER[k]; k++)
+            if (strcmp(up, ORDER[k]) == 0) return strdup(up);
+    }
+    return strdup("UNKNOWN");
+}

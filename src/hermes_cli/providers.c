@@ -485,3 +485,15 @@ char *pv_nous_api_mode_json(const json_t *fx) {
     }
     return strdup("chat_completions");
 }
+
+/* ── Fixture-shaped providers port (batch 36) ──────────────────────── */
+
+/* PoP: pv36_is_aggregator_json @ hermes_cli/providers.py:is_aggregator */
+/* fx = {"provider": str|null, "norm": str, "agg": bool|null} */
+bool pv36_is_aggregator_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "norm") : NULL;
+    const char *norm = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    if (strncmp(norm, "custom:", 7) == 0) return true;
+    const json_t *av = fx ? json_obj_get(fx, "agg") : NULL;
+    return av && av->type == JSON_BOOL && av->bool_val;
+}

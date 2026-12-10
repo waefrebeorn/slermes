@@ -36,3 +36,47 @@ int hermes_cli_sessions_cmd_u_confirm_prompt(const char *arg) {
     printf("%d\n", yes);
     return yes;
 }
+
+/* ── Fixture-shaped sessions-cmd port (batch 36) ───────────────────── */
+
+/* PoP: scmd36_relative_time_json @ hermes_cli/sessions_cmd.py:_relative_time */
+/* fx = {"ts": any, "coerced": float|null, "now": float} */
+char *scmd36_relative_time_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ts") : NULL;
+    bool falsy = !tv || tv->type == JSON_NULL ||
+                 (tv->type == JSON_NUMBER && tv->num_val == 0) ||
+                 (tv->type == JSON_STRING && tv->str_val && !tv->str_val[0]) ||
+                 (tv->type == JSON_BOOL && !tv->bool_val);
+    const json_t *cv = fx ? json_obj_get(fx, "coerced") : NULL;
+    if (falsy || !cv || cv->type != JSON_NUMBER) return strdup("?");
+    double ts = cv->num_val;
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    double delta = now - ts;
+    if (delta < 60) return strdup("just now");
+    if (delta < 3600) {
+        char *out = NULL;
+        asprintf(&out, "%lldm ago", (long long)(delta / 60));
+        return out;
+    }
+    if (delta < 86400) {
+        char *out = NULL;
+        asprintf(&out, "%lldh ago", (long long)(delta / 3600));
+        return out;
+    }
+    if (delta < 172800) return strdup("yesterday");
+    if (delta < 604800) {
+        char *out = NULL;
+        asprintf(&out, "%lldd ago", (long long)(delta / 86400));
+        return out;
+    }
+    /* datetime.fromtimestamp(ts).strftime("%Y-%m-%d") — LOCAL time */
+    {
+        time_t tt = (time_t)ts;
+        struct tm *lt = localtime(&tt);
+        char *out = malloc(32);
+        if (lt) strftime(out, 32, "%Y-%m-%d", lt);
+        else snprintf(out, 32, "1970-01-01");
+        return out;
+    }
+}

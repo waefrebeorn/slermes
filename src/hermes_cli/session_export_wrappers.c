@@ -835,3 +835,48 @@ char *sexp_default_save_filename(const char *session_id, const char *fmt) {
              o > 0 ? safe_id : "session", fmt ? fmt : "json");
     return strdup(out);
 }
+
+/* ── Fixture-shaped session-export port (batch 36) ─────────────────── */
+
+/* PoP: sex36_format_timestamp_json @ hermes_cli/session_export.py:_format_timestamp */
+/* fx = {"kind": "none"|"epoch"|"bad", "value": any, "coerced": float|null}
+ * epoch → isoformat(seconds) Z; bad → str(value); none → "null" */
+char *sex36_format_timestamp_json(const json_t *fx) {
+    const json_t *kv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "kind") : NULL;
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "bad";
+    if (strcmp(kind, "none") == 0) return strdup("null");
+    const json_t *cv = fx ? json_obj_get(fx, "coerced") : NULL;
+    if (strcmp(kind, "bad") == 0 || !cv || cv->type != JSON_NUMBER) {
+        const json_t *vv = fx ? json_obj_get(fx, "value") : NULL;
+        if (vv && vv->type == JSON_STRING && vv->str_val) return strdup(vv->str_val);
+        if (vv && vv->type == JSON_NUMBER) {
+            char buf[64];
+            if (vv->num_val == (double)(long long)vv->num_val)
+                snprintf(buf, sizeof(buf), "%lld", (long long)vv->num_val);
+            else
+                snprintf(buf, sizeof(buf), "%.17g", vv->num_val);
+            return strdup(buf);
+        }
+        if (vv && vv->type == JSON_BOOL) return strdup(vv->bool_val ? "True" : "False");
+        return strdup("null");
+    }
+    double epoch = cv->num_val;
+    long long whole = (long long)epoch;
+    long long days = whole / 86400;
+    long long rem = whole % 86400;
+    if (rem < 0) { rem += 86400; days -= 1; }
+    long long z = days + 719468;
+    long long era = (z >= 0 ? z : z - 146096) / 146097;
+    unsigned int doe = (unsigned int)(z - era * 146097);
+    unsigned int yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    long long y = (long long)yoe + era * 400;
+    unsigned int doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    unsigned int mp = (5 * doy + 2) / 153;
+    unsigned int dd = doy - (153 * mp + 2) / 5 + 1;
+    unsigned int mo = mp + (mp < 10 ? 3 : -9);
+    y += mo <= 2;
+    char *out = malloc(64);
+    snprintf(out, 64, "%04lld-%02u-%02uT%02lld:%02lld:%02lldZ",
+             y, mo, dd, rem / 3600, (rem % 3600) / 60, rem % 60);
+    return out;
+}

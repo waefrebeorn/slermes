@@ -706,3 +706,53 @@ bool cli_security_advisories_gateway_log_message(const json_t *hits,
     json_free(fresh);
     return true;
 }
+
+/* ── Fixture-shaped security-advisory ports (batch 36) ─────────────── */
+
+/* PoP: sa36_term_supports_color_json @ hermes_cli/security_advisories.py:_term_supports_color */
+/* fx = {"no_color": str|null, "isatty": bool} */
+bool sa36_term_supports_color_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "no_color") : NULL;
+    bool has_no_color = nv && nv->type == JSON_STRING && nv->str_val && nv->str_val[0];
+    const json_t *iv = fx ? json_obj_get(fx, "isatty") : NULL;
+    bool isatty = iv && iv->type == JSON_BOOL && iv->bool_val;
+    return !has_no_color && isatty;
+}
+
+static const char *sa36_hit_field(const json_t *hit, const char *adv_key, const char *key) {
+    const json_t *adv = hit && hit->type == JSON_OBJECT ? json_obj_get(hit, "advisory") : NULL;
+    const json_t *v = adv_key
+        ? (adv && adv->type == JSON_OBJECT ? json_obj_get(adv, adv_key) : NULL)
+        : (hit && hit->type == JSON_OBJECT ? json_obj_get(hit, key) : NULL);
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: sa36_startup_banner_json @ hermes_cli/security_advisories.py:startup_banner */
+/* fx = {"due": [hit...]|null, "color": bool} — hit = {"advisory": {"id","title",...}, "package","installed_version"} */
+char *sa36_startup_banner_json(const json_t *fx) {
+    const json_t *due = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "due") : NULL;
+    if (!due || due->type != JSON_ARRAY || due->c.count == 0) return strdup("null");
+    const json_t *primary = due->c.items[0];
+    char *text = NULL;
+    asprintf(&text, "SECURITY ADVISORY [%s]: %s\n  Detected: %s==%s\n  Run 'hermes doctor' for remediation steps.",
+             sa36_hit_field(primary, "id", NULL), sa36_hit_field(primary, "title", NULL),
+             sa36_hit_field(primary, NULL, "package"),
+             sa36_hit_field(primary, NULL, "installed_version"));
+    if (due->c.count > 1) {
+        char *with = NULL;
+        const char *word = due->c.count > 2 ? "ies" : "y";
+        /* insert after first line */
+        const char *nl = strchr(text, '\n');
+        asprintf(&with, "%.*s\n  (%zu additional advisor%s also active.)%s",
+                 (int)(nl - text), text, due->c.count - 1, word, nl);
+        free(text);
+        text = with;
+    }
+    const json_t *cv = fx ? json_obj_get(fx, "color") : NULL;
+    bool color = cv && cv->type == JSON_BOOL && cv->bool_val;
+    if (!color) return text;
+    char *wrapped = NULL;
+    asprintf(&wrapped, "\x1b[1;31m%s\x1b[0m", text);
+    free(text);
+    return wrapped;
+}

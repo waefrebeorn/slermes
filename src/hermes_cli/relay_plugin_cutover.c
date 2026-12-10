@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * relay_plugin_cutover.c — C11 port of hermes_cli/relay_plugin_cutover.py
  *
@@ -110,4 +112,90 @@ char **cutover_configured_legacy_relay_env_vars(
             }
     if (out_n) *out_n = fn;
     return found;
+}
+
+/* ── Fixture-shaped relay-cutover ports (batch 36) ─────────────────── */
+
+static int rpc36_cmp(const void *a, const void *b) {
+    return strcmp(*(const char *const *)a, *(const char *const *)b);
+}
+
+/* PoP: rpc36_configured_legacy_env_json @ hermes_cli/relay_plugin_cutover.py:configured_legacy_relay_env_vars */
+/* fx = {"legacy": [str], "env": {...}|null} → sorted csv */
+char *rpc36_configured_legacy_env_json(const json_t *fx) {
+    const json_t *env = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
+    if (!env || env->type == JSON_NULL) return strdup("");
+    const json_t *legacy = fx ? json_obj_get(fx, "legacy") : NULL;
+    const char *names[256];
+    size_t n = 0;
+    if (legacy && legacy->type == JSON_ARRAY) {
+        for (size_t i = 0; i < legacy->c.count && n < 256; i++) {
+            const json_t *t = legacy->c.items[i];
+            if (!t || t->type != JSON_STRING || !t->str_val) continue;
+            const json_t *v = json_obj_get(env, t->str_val);
+            if (!v || v->type == JSON_NULL) continue;
+            /* str(v).strip() non-empty */
+            char buf[256];
+            if (v->type == JSON_STRING) snprintf(buf, sizeof(buf), "%s", v->str_val ? v->str_val : "");
+            else if (v->type == JSON_NUMBER) snprintf(buf, sizeof(buf), "%lld", (long long)v->num_val);
+            else if (v->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", v->bool_val ? "True" : "False");
+            else continue;
+            const char *q = buf;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            if (!*q) continue;
+            names[n++] = t->str_val;
+        }
+    }
+    qsort(names, n, sizeof(names[0]), rpc36_cmp);
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    for (size_t i = 0; i < n; i++) {
+        size_t l = strlen(names[i]);
+        if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (len) out[len++] = ',';
+        memcpy(out + len, names[i], l);
+        len += l;
+        out[len] = '\0';
+    }
+    return out;
+}
+
+/* PoP: rpc36_legacy_plugin_keys_json @ hermes_cli/relay_plugin_cutover.py:legacy_relay_plugin_keys */
+/* fx = {"legacy_keys": [str], "values": [str]} → sorted csv */
+char *rpc36_legacy_plugin_keys_json(const json_t *fx) {
+    const json_t *vals = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "values") : NULL;
+    const json_t *legacy = fx ? json_obj_get(fx, "legacy_keys") : NULL;
+    const char *names[256];
+    size_t n = 0;
+    if (vals && vals->type == JSON_ARRAY && legacy && legacy->type == JSON_ARRAY) {
+        for (size_t i = 0; i < vals->c.count && n < 256; i++) {
+            const json_t *t = vals->c.items[i];
+            if (!t || t->type != JSON_STRING || !t->str_val) continue;
+            bool in = false;
+            for (size_t j = 0; j < legacy->c.count; j++) {
+                const json_t *k = legacy->c.items[j];
+                if (k && k->type == JSON_STRING && k->str_val &&
+                    strcmp(k->str_val, t->str_val) == 0) in = true;
+            }
+            if (!in) continue;
+            bool dup = false;
+            for (size_t j = 0; j < n; j++)
+                if (strcmp(names[j], t->str_val) == 0) dup = true;
+            if (!dup) names[n++] = t->str_val;
+        }
+    }
+    qsort(names, n, sizeof(names[0]), rpc36_cmp);
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    for (size_t i = 0; i < n; i++) {
+        size_t l = strlen(names[i]);
+        if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (len) out[len++] = ',';
+        memcpy(out + len, names[i], l);
+        len += l;
+        out[len] = '\0';
+    }
+    return out;
 }

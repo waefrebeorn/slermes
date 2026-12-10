@@ -899,3 +899,292 @@ char *pdb_projects_db_path_json(const json_t *fx) {
     asprintf(&out, "%s/projects.db", home);
     return out;
 }
+
+/* ── Fixture-shaped projects-db slice ports (batch 36) ─────────────── */
+
+/* ntpath-style abspath+normpath against fx seams {"path","home","cwd"} */
+static void pdb36_normalize_path_into(const char *raw, const char *home,
+                                      const char *cwd, char *buf, size_t bufsz) {
+    /* str(path).strip() */
+    char tmp[1600];
+    {
+        const char *q = raw ? raw : "";
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(tmp)) len = sizeof(tmp) - 1;
+        memcpy(tmp, q, len);
+        tmp[len] = '\0';
+    }
+    /* expanduser: "~" or "~/..." or "~\\..." */
+    char expanded[1600];
+    if (tmp[0] == '~' && (tmp[1] == '\0' || tmp[1] == '/' || tmp[1] == '\\')) {
+        snprintf(expanded, sizeof(expanded), "%s%s", home ? home : "", tmp + 1);
+    } else {
+        snprintf(expanded, sizeof(expanded), "%s", tmp);
+    }
+    /* abspath: join cwd if relative */
+    char joined[2000];
+    const char *ep = expanded;
+    /* windows drive absolute or root-relative or UNC */
+    bool absolute = (ep[0] == '/' || ep[0] == '\\') ||
+        (ep[0] && ep[1] == ':');
+    if (!absolute) {
+        snprintf(joined, sizeof(joined), "%s/%s", cwd ? cwd : "", ep);
+    } else {
+        snprintf(joined, sizeof(joined), "%s", ep);
+    }
+    /* ntpath.normpath: backslash separators, collapse . and .. */
+    char norm[2000];
+    {
+        /* split into components */
+        char work[2000];
+        snprintf(work, sizeof(work), "%s", joined);
+        for (size_t i = 0; work[i]; i++)
+            if (work[i] == '/') work[i] = '\\';
+        char drive[8];
+        const char *rest = work;
+        drive[0] = '\0';
+        if (work[0] && work[1] == ':') {
+            snprintf(drive, sizeof(drive), "%c:", work[0]);
+            rest = work + 2;
+        }
+        bool unc = (rest[0] == '\\' && rest[1] == '\\');
+        char *comps[256];
+        size_t ncomp = 0;
+        char *save = NULL;
+        char *tok = strtok_r((char *)rest, "\\", &save);
+        /* NOTE strtok collapses empty — UNC leading empties handled by prefix below */
+        (void)unc;
+        while (tok && ncomp < 256) {
+            if (strcmp(tok, ".") != 0) {
+                if (strcmp(tok, "..") == 0) {
+                    if (ncomp > 0 && strcmp(comps[ncomp - 1], "..") != 0)
+                        ncomp--;
+                    else if (!drive[0] && joined[0] != '\\')
+                        comps[ncomp++] = tok;
+                } else {
+                    comps[ncomp++] = tok;
+                }
+            }
+            tok = strtok_r(NULL, "\\", &save);
+        }
+        norm[0] = '\0';
+        size_t pos = 0;
+        if (drive[0]) {
+            pos += (size_t)snprintf(norm + pos, sizeof(norm) - pos, "%s", drive);
+        }
+        /* root-relative if rest started with separator and not UNC */
+        bool rooted = (rest[0] == '\\');
+        if (unc) {
+            /* \\server\share\... preserve first two comps as prefix */
+            if (pos + 2 < sizeof(norm)) { norm[pos++] = '\\'; norm[pos++] = '\\'; }
+            for (size_t i = 0; i < ncomp; i++) {
+                if (i) norm[pos++] = '\\';
+                size_t l = strlen(comps[i]);
+                if (pos + l < sizeof(norm)) { memcpy(norm + pos, comps[i], l); pos += l; }
+            }
+        } else {
+            if (rooted && pos + 1 < sizeof(norm)) norm[pos++] = '\\';
+            for (size_t i = 0; i < ncomp; i++) {
+                if (i) norm[pos++] = '\\';
+                size_t l = strlen(comps[i]);
+                if (pos + l < sizeof(norm)) { memcpy(norm + pos, comps[i], l); pos += l; }
+            }
+        }
+        norm[pos] = '\0';
+        if (!norm[0]) snprintf(norm, sizeof(norm), ".");
+    }
+    /* rstrip("/\\") or p */
+    size_t len = strlen(norm);
+    while (len > 0 && (norm[len-1] == '/' || norm[len-1] == '\\')) len--;
+    if (len == 0) len = strlen(norm);
+    if (len >= bufsz) len = bufsz - 1;
+    memcpy(buf, norm, len);
+    buf[len] = '\0';
+}
+
+static const char *pdb36_str_field(const json_t *fx, const char *key) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: pdb36_normalize_path_json @ hermes_cli/projects_db.py:_normalize_path */
+/* fx = {"path": str, "home": str, "cwd": str} */
+char *pdb36_normalize_path_json(const json_t *fx) {
+    char *out = malloc(2048);
+    pdb36_normalize_path_into(pdb36_str_field(fx, "path"), pdb36_str_field(fx, "home"),
+                              pdb36_str_field(fx, "cwd"), out, 2048);
+    return out;
+}
+
+/* PoP: pdb36_primary_path_key_json @ hermes_cli/projects_db.py:_primary_path_key */
+/* fx = {"path": str, "home": str, "cwd": str} — normcase(ntpath): lower + /→\ */
+char *pdb36_primary_path_key_json(const json_t *fx) {
+    char *out = malloc(2048);
+    pdb36_normalize_path_into(pdb36_str_field(fx, "path"), pdb36_str_field(fx, "home"),
+                              pdb36_str_field(fx, "cwd"), out, 2048);
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] == '/') out[i] = '\\';
+        else if (out[i] >= 'A' && out[i] <= 'Z') out[i] = (char)(out[i] + 32);
+    }
+    return out;
+}
+
+/* PoP: pdb36_unique_slug_json @ hermes_cli/projects_db.py:_unique_slug */
+/* fx = {"candidate": str, "taken": [str]} */
+char *pdb36_unique_slug_json(const json_t *fx) {
+    char candidate[512];
+    snprintf(candidate, sizeof(candidate), "%s", pdb36_str_field(fx, "candidate"));
+    const json_t *taken = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "taken") : NULL;
+    long long n = 1;
+    char slug[512];
+    snprintf(slug, sizeof(slug), "%s", candidate);
+    for (;;) {
+        bool found = false;
+        if (taken && taken->type == JSON_ARRAY) {
+            for (size_t i = 0; i < taken->c.count; i++) {
+                const json_t *t = taken->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val &&
+                    strcmp(t->str_val, slug) == 0) found = true;
+            }
+        }
+        if (!found) break;
+        n++;
+        char suffix[32];
+        snprintf(suffix, sizeof(suffix), "-%lld", n);
+        size_t sl = strlen(suffix);
+        size_t keep = 64 > sl ? 64 - sl : 0;
+        char base[512];
+        snprintf(base, sizeof(base), "%s", candidate);
+        size_t bl = strlen(base);
+        if (bl > keep) bl = keep;
+        while (bl > 0 && (base[bl-1] == '-' || base[bl-1] == '_')) bl--;
+        base[bl] = '\0';
+        snprintf(slug, sizeof(slug), "%s%s", base, suffix);
+    }
+    return strdup(slug);
+}
+
+static bool pdb36_is_branch_safe(unsigned char c) {
+    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+           c == '.' || c == '_' || c == '-';
+}
+
+/* PoP: pdb36_branch_name_for_json @ hermes_cli/projects_db.py:branch_name_for */
+/* fx = {"slug": str, "name": str, "slugify": str|null, "task_id": str, "title": str} */
+char *pdb36_branch_name_for_json(const json_t *fx) {
+    const char *slug = pdb36_str_field(fx, "slug");
+    char base_name[1400];
+    if (slug[0]) {
+        snprintf(base_name, sizeof(base_name), "%s", slug);
+    } else {
+        const json_t *sv = fx ? json_obj_get(fx, "slugify") : NULL;
+        snprintf(base_name, sizeof(base_name), "%s",
+                 (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "");
+    }
+    const char *task_id = pdb36_str_field(fx, "task_id");
+    const char *title_raw = pdb36_str_field(fx, "title");
+    char tslug[1400];
+    tslug[0] = '\0';
+    if (title_raw[0]) {
+        /* strip().lower() then re.sub [^a-z0-9._-]+ → "-", strip("-"), [:40], strip("-") */
+        char lowered[1400];
+        {
+            const char *q = title_raw;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                q[len-1] == '\n' || q[len-1] == '\r')) len--;
+            size_t pos = 0;
+            for (size_t i = 0; i < len && pos + 1 < sizeof(lowered); i++) {
+                unsigned char c = (unsigned char)q[i];
+                lowered[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+            }
+            lowered[pos] = '\0';
+        }
+        size_t pos = 0;
+        bool last_dash = false;
+        for (size_t i = 0; lowered[i]; i++) {
+            unsigned char c = (unsigned char)lowered[i];
+            if (pdb36_is_branch_safe(c)) {
+                if (pos + 1 < sizeof(tslug)) tslug[pos++] = (char)c;
+                last_dash = (c == '-');
+            } else {
+                if (!last_dash && pos + 1 < sizeof(tslug)) tslug[pos++] = '-';
+                last_dash = true;
+            }
+        }
+        tslug[pos] = '\0';
+        /* strip("-") */
+        {
+            char *s0 = tslug;
+            while (*s0 == '-') s0++;
+            size_t len = strlen(s0);
+            while (len > 0 && s0[len-1] == '-') len--;
+            memmove(tslug, s0, len);
+            tslug[len] = '\0';
+        }
+        /* [:40] codepoints — ASCII fixtures */
+        if (strlen(tslug) > 40) tslug[40] = '\0';
+        {
+            size_t len = strlen(tslug);
+            while (len > 0 && tslug[len-1] == '-') tslug[--len] = '\0';
+            /* leading strip again after truncation (python: .strip("-")[:40].strip("-")) */
+            char *s0 = tslug;
+            while (*s0 == '-') s0++;
+            if (s0 != tslug) memmove(tslug, s0, strlen(s0) + 1);
+        }
+    }
+    char *out = NULL;
+    if (tslug[0]) asprintf(&out, "%s/%s-%s", base_name, task_id, tslug);
+    else asprintf(&out, "%s/%s", base_name, task_id);
+    return out;
+}
+
+/* PoP: pdb36_normalize_slug_json @ hermes_cli/projects_db.py:normalize_slug */
+/* fx = {"slug": str|null} → slug / "null" / exc:ValueError:... */
+char *pdb36_normalize_slug_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "slug") : NULL;
+    const char *raw = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    bool is_null = !sv || sv->type == JSON_NULL;
+    char s[512];
+    if (is_null) {
+        s[0] = '\0';
+    } else {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(s); i++) {
+            unsigned char c = (unsigned char)q[i];
+            s[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        s[pos] = '\0';
+        len = pos;
+        (void)len;
+    }
+    if (!s[0]) return strdup("null");
+    /* ^[a-z0-9][a-z0-9\-_]{0,63}$ */
+    size_t len = strlen(s);
+    bool valid = len >= 1 && len <= 64 &&
+                 ((s[0] >= 'a' && s[0] <= 'z') || (s[0] >= '0' && s[0] <= '9'));
+    if (valid) {
+        for (size_t i = 1; i < len; i++) {
+            unsigned char c = (unsigned char)s[i];
+            if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_'))
+                valid = false;
+        }
+    }
+    if (!valid) {
+        char *out = NULL;
+        asprintf(&out, "exc:ValueError:invalid project slug '%s': must be 1-64 chars, "
+                        "lowercase alphanumerics / hyphens / underscores, not starting with "
+                        "'-' or '_'", raw);
+        return out;
+    }
+    return strdup(s);
+}

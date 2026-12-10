@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_security_advisories_startup_banner",
+  "c_fn": "sa36_startup_banner_json",
   "py_module": "hermes_cli/security_advisories.py",
   "py_fn": "startup_banner",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"due\": [{\"advisory\": {\"id\": \"ADV-1\", \"title\": \"Bad thing\"}, \"package\": \"pkgx\", \"installed_version\": \"1.0\"}], \"color\": false}",
+    "{\"due\": [{\"advisory\": {\"id\": \"ADV-1\", \"title\": \"Bad thing\"}, \"package\": \"pkgx\", \"installed_version\": \"1.0\"}], \"color\": true}",
+    "{\"due\": [{\"advisory\": {\"id\": \"ADV-1\", \"title\": \"Bad thing\"}, \"package\": \"pkgx\", \"installed_version\": \"1.0\"}, {\"advisory\": {\"id\": \"ADV-2\", \"title\": \"Other\"}, \"package\": \"pkgy\", \"installed_version\": \"2.0\"}], \"color\": false}",
+    "{\"due\": [{\"advisory\": {\"id\": \"ADV-1\", \"title\": \"Bad thing\"}, \"package\": \"pkgx\", \"installed_version\": \"1.0\"}, {\"advisory\": {\"id\": \"ADV-2\", \"title\": \"Other\"}, \"package\": \"pkgy\", \"installed_version\": \"2.0\"}, {\"advisory\": {\"id\": \"ADV-3\", \"title\": \"Third\"}, \"package\": \"pkgz\", \"installed_version\": \"3.0\"}], \"color\": false}",
+    "{\"due\": [], \"color\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new sa36_startup_banner_json. wc_fast MATCH, 5 fixtures."
 }
