@@ -33474,3 +33474,121 @@ char *cc322_extract_model_name_json(const json_t *fx) {
     if (!stripped[0]) return strdup("None");
     return strdup(stripped);
 }
+
+/* ---- batch323: hermes_cli gateway_windows pure helpers ---- */
+
+static const char *cc323_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc323_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc323_strip_lower_into(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n++] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc323_quote_cmd_arg_json @ _quote_cmd_script_arg fx={value:str} */
+char *cc323_quote_cmd_arg_json(const json_t *fx) {
+    const char *value = cc323_str_or_empty(json_obj_get(fx, "value"));
+    if (strchr(value, '\r') || strchr(value, '\n')) return strdup("ERROR:ValueError");
+    if (!value[0]) return strdup("\"\"");
+    int need = 0;
+    for (size_t i = 0; value[i]; i++)
+        if (value[i] == ' ' || value[i] == 9 || value[i] == '"') need = 1;
+    if (!need) return strdup(value);
+    char *out = (char *)malloc(strlen(value) * 2 + 4);
+    if (!out) return strdup("");
+    size_t n = 0;
+    out[n++] = '"';
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == '"') out[n++] = '"';
+        out[n++] = value[i];
+    }
+    out[n++] = '"';
+    out[n] = 0;
+    return out;
+}
+
+/* PoP: cc323_quote_vbs_json @ _quote_vbs_string fx={value:str} */
+char *cc323_quote_vbs_json(const json_t *fx) {
+    const char *value = cc323_str_or_empty(json_obj_get(fx, "value"));
+    if (strchr(value, '\r') || strchr(value, '\n')) return strdup("ERROR:ValueError");
+    char *out = (char *)malloc(strlen(value) * 2 + 4);
+    if (!out) return strdup("");
+    size_t n = 0;
+    out[n++] = '"';
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == '"') out[n++] = '"';
+        out[n++] = value[i];
+    }
+    out[n++] = '"';
+    out[n] = 0;
+    return out;
+}
+
+/* PoP: cc323_prepend_pythonpath_json @ _prepend_pythonpath
+ * fx = {overlay:{str:str}, entries:[str], existing:str|null} (environ seam)
+ * -> overlay dumps */
+char *cc323_prepend_pythonpath_json(const json_t *fx) {
+    json_t *out_o = json_object();
+    const json_t *overlay = json_obj_get(fx, "overlay");
+    if (overlay && overlay->type == JSON_OBJECT) {
+        for (size_t i = 0; i < overlay->c.count; i++)
+            json_set(out_o, overlay->c.keys[i], json_string(cc323_str_or_empty(overlay->c.items[i])));
+    }
+    json_t *clean = json_array();
+    const json_t *entries = json_obj_get(fx, "entries");
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const char *e = cc323_str_or_empty(entries->c.items[i]);
+            if (e[0]) json_array_append(clean, json_string(e));
+        }
+    }
+    if (clean->c.count > 0) {
+        const json_t *ev = json_obj_get(fx, "existing");
+        const char *existing = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+        if (existing[0]) json_array_append(clean, json_string(existing));
+        char joined[32768];
+        joined[0] = 0;
+        for (size_t i = 0; i < clean->c.count; i++) {
+            if (i) strncat(joined, ";", sizeof joined - strlen(joined) - 1);
+            strncat(joined, cc323_str_or_empty(clean->c.items[i]), sizeof joined - strlen(joined) - 1);
+        }
+        json_set(out_o, "PYTHONPATH", json_string(joined));
+    }
+    json_free(clean);
+    char *r = cc323_render_any(out_o);
+    json_free(out_o);
+    return r;
+}
+
+/* PoP: cc323_install_choice_json @ _install_choice_from_env
+ * fx = {name:str, env_value:str|null} (environ seam) */
+char *cc323_install_choice_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "env_value");
+    if (!ev || ev->type != JSON_STRING || !ev->str_val) return strdup("None");
+    char low[8192];
+    cc323_strip_lower_into(low, sizeof low, ev->str_val);
+    static const char *trues[] = {"1", "true", "yes", "y", "on"};
+    static const char *falses[] = {"0", "false", "no", "n", "off"};
+    for (int i = 0; i < 5; i++) if (strcmp(low, trues[i]) == 0) return strdup("True");
+    for (int i = 0; i < 5; i++) if (strcmp(low, falses[i]) == 0) return strdup("False");
+    return strdup("None");
+}
