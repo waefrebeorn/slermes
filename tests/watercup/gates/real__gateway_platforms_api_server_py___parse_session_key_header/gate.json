@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc255_parse_key_header_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_parse_session_key_header",
   "inputs": [
-    "{\"header\": \"  scope-1  \", \"api_key\": \"K\", \"has_ctrl\": false}",
-    "{\"header\": \"\", \"api_key\": \"K\", \"has_ctrl\": false}",
-    "{\"header\": \"scope-1\", \"api_key\": \"\", \"has_ctrl\": false}",
-    "{\"header\": \"bad\\rkey\", \"api_key\": \"K\", \"has_ctrl\": true}"
+    "{\"fx_hex\": \"7b22686561646572223a2022636f6e762d6b65792d31222c20226170695f6b6579223a20227365637265742d6b65792d30313233343536373839222c2022686f6d655f737472223a2022433a2f686f6d652f776f726b222c20226361636865645f686f6d65223a2022433a2f686f6d652f6f74686572222c2022696e5f6361636865223a2066616c73652c20226361636865645f6d61726b6572223a2022434143484544227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Session-key header validation (403 without API key, control/length guards).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc255_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; header/error-response seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

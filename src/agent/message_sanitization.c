@@ -25874,3 +25874,108 @@ char *cc254_bind_declared_json(const json_t *fx) {
     free(lr);
     return out;
 }
+
+/* ---- batch255: api_server session-key-header/response-store ---- */
+
+static int cc255_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc255_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc255_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc255_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc255_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc255_parse_key_header_json @ _parse_session_key_header
+ * fx = {header:str|null, api_key:str|null} (_error_response/_invalid_request/logger seams)
+ * -> "<key|None>|<resp|None>|<logs>" */
+char *cc255_parse_key_header_json(const json_t *fx) {
+    json_t *logs = json_array();
+    const char *raw_s = cc255_str_or_empty(json_obj_get(fx, "header"));
+    char *raw = cc255_strip_dup(raw_s);
+    const char *key_out = "None";
+    char *resp = NULL;
+    if (raw[0]) {
+        if (!cc255_truthy(json_obj_get(fx, "api_key"))) {
+            json_t *lg = json_array();
+            json_array_append(lg, json_string("X-Hermes-Session-Key rejected: no API key configured. Set API_SERVER_KEY to enable long-term memory scoping."));
+            json_array_append(logs, lg);
+            resp = strdup("ERR:403:X-Hermes-Session-Key requires API key authentication. Configure API_SERVER_KEY to enable this feature.");
+        } else if (strchr(raw, '\r') || strchr(raw, '\n')) {
+            resp = strdup("INV:Invalid session key");
+        } else if (strlen(raw) > 256) {
+            resp = strdup("INV:Session key too long");
+        } else {
+            key_out = raw;
+        }
+    }
+    char *lr = cc255_render_any(logs);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(key_out) + (resp ? strlen(resp) : 4) + strlen(lr) + 6);
+    if (!out) { free(raw); free(lr); free(resp); return strdup(""); }
+    sprintf(out, "%s|%s|%s", key_out, resp ? resp : "None", lr);
+    free(raw);
+    free(lr);
+    free(resp);
+    return out;
+}
+
+/* PoP: cc255_response_store_json @ _current_response_store
+ * fx = {home_str:str, cached_home:str, in_cache:bool, cached_marker:str}
+ * (get_hermes_home/ResponseStore/drain_gate seams)
+ * -> "<store marker>|<db_path or cached>" */
+char *cc255_response_store_json(const json_t *fx) {
+    const char *home = cc255_str_or_empty(json_obj_get(fx, "home_str"));
+    const char *cached_home = cc255_str_or_empty(json_obj_get(fx, "cached_home"));
+    char *out;
+    if (strcmp(home, cached_home) == 0) {
+        const char *m = cc255_str_or_empty(json_obj_get(fx, "cached_marker"));
+        out = (char *)malloc(strlen(m) + 4);
+        if (!out) return strdup("CACHED|");
+        sprintf(out, "%s|", m);
+        return out;
+    }
+    if (cc255_bool_field(fx, "in_cache")) {
+        const char *m = cc255_str_or_empty(json_obj_get(fx, "cached_marker"));
+        out = (char *)malloc(strlen(m) + 4);
+        if (!out) return strdup("CACHED|");
+        sprintf(out, "%s|", m);
+        return out;
+    }
+    out = (char *)malloc(strlen(home) + 64);
+    if (!out) return strdup("NEW|");
+    sprintf(out, "NEW|%s/response_store.db", home);
+    /* twin renders Path str: convert / to \\ in db path */
+    for (size_t i = 2; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    return out;
+}

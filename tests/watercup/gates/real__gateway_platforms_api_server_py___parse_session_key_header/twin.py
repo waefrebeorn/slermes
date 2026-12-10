@@ -1,52 +1,48 @@
-"""twin for gateway/platforms/api_server.py:_parse_session_key_header."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch255:_parse_session_key_header.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_parse_session_key_header"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_parse_session_key_header'
+    C_FN = 'cc255_parse_key_header_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._api_key = fx.get("api_key") or ""
-        seen = {}
-        def _err401(msg, status=None, **kw):
-            seen["err"] = "E%d" % (status or 0)
-            return "ERR"
-        def _inv(msg):
-            seen["err"] = "invalid:" + msg
-            return "ERR"
-        saved = (mod._error_response, mod._invalid_request)
+        import types as _types, json as _j
+        _Sub = type('Sub', (mod.APIServerAdapter,), {})
+        _obj = _Sub.__new__(_Sub)
+        _obj._api_key = fx.get('api_key')
+        _logs = []
+        class _L:
+            def warning(self, fmt, *a):
+                _logs.append([fmt, *[str(x) for x in a]])
+            def __getattr__(self, name):
+                return lambda *a, **k: None
+        _oL = getattr(mod, 'logger', None)
+        mod.logger = _L()
+        _o1 = getattr(mod, '_error_response', None)
+        _o2 = getattr(mod, '_invalid_request', None)
+        if _o1 is not None:
+            mod._error_response = lambda msg, status=400, **k: f"ERR:{status}:{msg}"
+        if _o2 is not None:
+            mod._invalid_request = lambda msg, **k: f"INV:{msg}"
+        _request = _types.SimpleNamespace(headers={'X-Hermes-Session-Key': fx.get('header') or ''})
         try:
-            mod._error_response = _err401
-            mod._invalid_request = _inv
-            req = types.SimpleNamespace(headers={"X-Hermes-Session-Key": fx.get("header") or ""})
-            key, err = R._parse_session_key_header(req)
-            return "%s|%s" % (key or "none", seen.get("err") or "none")
+            _key, _resp = _obj._parse_session_key_header(_request)
+            return f"{_key if _key is not None else 'None'}|{_resp if _resp is not None else 'None'}|{_j.dumps(_logs, sort_keys=True)}"
         finally:
-            (mod._error_response, mod._invalid_request) = saved
+            if _oL is not None:
+                mod.logger = _oL
+            if _o1 is not None:
+                mod._error_response = _o1
+            if _o2 is not None:
+                mod._invalid_request = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
