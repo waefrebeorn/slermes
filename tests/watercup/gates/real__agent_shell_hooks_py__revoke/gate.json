@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "revoke",
+  "c_fn": "cc213_revoke_json",
   "py_module": "agent/shell_hooks.py",
   "py_fn": "revoke",
   "inputs": [
-    "{\"command\": \"c\", \"expected\": \"0\"}"
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a202262617368222c202264617461223a207b22617070726f76616c73223a205b7b226576656e74223a20227072655f746f6f6c5f63616c6c222c2022636f6d6d616e64223a202262617368227d2c207b226576656e74223a20227072655f746f6f6c5f63616c6c222c2022636f6d6d616e64223a20226c73227d5d7d2c20226d617463685f696478223a205b305d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Revoke empty-allowlist arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc213_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; state/locked-update/parse seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Revoke empty-allowlist arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

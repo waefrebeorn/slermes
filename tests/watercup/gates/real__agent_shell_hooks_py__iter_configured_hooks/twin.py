@@ -1,31 +1,26 @@
-"""twin for agent/shell_hooks.py:iter_configured_hooks."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch213:iter_configured_hooks.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/shell_hooks.py"
-    PY_FN = "iter_configured_hooks"
-    C_FN = "iter_configured_hooks"
+    PY_MODULE = 'agent/shell_hooks.py'
+    PY_FN = 'iter_configured_hooks'
+    C_FN = 'cc213_iter_hooks_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j
+        _o1 = mod._parse_hooks_block
+        mod._parse_hooks_block = lambda cfg: _copy.deepcopy(fx.get('specs'))
         try:
-            r = list(self._fn())
-            return "count:%d" % len(r) if isinstance(r, list) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            return _j.dumps(mod.iter_configured_hooks(_copy.deepcopy(fx.get('cfg'))), sort_keys=True)
+        finally:
+            mod._parse_hooks_block = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

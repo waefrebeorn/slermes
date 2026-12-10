@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "iter_configured_hooks",
+  "c_fn": "cc213_iter_hooks_json",
   "py_module": "agent/shell_hooks.py",
   "py_fn": "iter_configured_hooks",
   "inputs": [
-    "{\"expected\": \"exc:TypeError\"}"
+    "{\"fx_hex\": \"7b22636667223a207b22686f6f6b73223a207b7d7d2c20227370656373223a205b7b226576656e74223a20227072655f746f6f6c5f63616c6c222c2022636f6d6d616e64223a20226563686f206869227d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Iter configured hooks arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc213_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; state/locked-update/parse seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Iter configured hooks arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

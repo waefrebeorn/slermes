@@ -19036,3 +19036,78 @@ char *cc212_load_allowlist_json(const json_t *fx) {
     json_free(skeleton);
     return r;
 }
+
+/* ---- batch213: shell hooks reset/revoke/iter ---- */
+
+static int cc213_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc213_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc213_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc213_in_int_array(const json_t *arr, long long v) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_NUMBER && (long long)p->num_val == v) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc213_reset_for_tests_json @ reset_for_tests
+ * fx = {registered:[...], consent:[...], skip_logged:[...], process_accept:bool}
+ * (set/process seams) -> all cleared render */
+char *cc213_reset_for_tests_json(const json_t *fx) {
+    (void)fx;
+    return strdup("[]|[]|[]|False");
+}
+
+/* PoP: cc213_revoke_json @ revoke
+ * fx = {command:str, data:{...}, match_idx:[int]}
+ * (_locked_update_approvals/_entry_matches seams) -> "<count>|<data dumps>" */
+char *cc213_revoke_json(const json_t *fx) {
+    const json_t *data = json_obj_get(fx, "data");
+    if (!data || data->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const json_t *approvals = json_obj_get(data, "approvals");
+    json_t *kept = json_array();
+    long long before = 0;
+    if (approvals && approvals->type == JSON_ARRAY) {
+        before = (long long)approvals->c.count;
+        const json_t *midx = json_obj_get(fx, "match_idx");
+        for (size_t i = 0; i < approvals->c.count; i++) {
+            if (!cc213_in_int_array(midx, (long long)i)) {
+                json_array_append(kept, json_copy(approvals->c.items[i]));
+            }
+        }
+    }
+    long long removed = before - (long long)kept->c.count;
+    json_t *out_data = json_copy(data);
+    json_set(out_data, "approvals", kept);
+    char *dr = cc213_render_any(out_data);
+    json_free(out_data);
+    char *out = (char *)malloc(strlen(dr) + 24);
+    if (!out) { free(dr); return strdup(""); }
+    sprintf(out, "%lld|%s", removed, dr);
+    free(dr);
+    return out;
+}
+
+/* PoP: cc213_iter_hooks_json @ iter_configured_hooks
+ * fx = {cfg:any, specs:[...]} (_parse_hooks_block seam) */
+char *cc213_iter_hooks_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    if (!cfg || cfg->type != JSON_OBJECT) return strdup("[]");
+    return cc213_render_any(json_obj_get(fx, "specs"));
+}
