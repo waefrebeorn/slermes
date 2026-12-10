@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_content_policy_blocked_result",
+  "c_fn": "cc147_content_policy_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_content_policy_blocked_result",
   "inputs": [
-    "{\"messages\": [], \"api_call_count\": 1, \"final_response\": \"blocked!\", \"error_detail\": \"bad\", \"expected\": \"False|content_policy_blocked\"}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d2c20226170695f63616c6c5f636f756e74223a20322c202266696e616c5f726573706f6e7365223a2022626c6f636b6564222c20226572726f725f64657461696c223a2022756e73616665222c2022626f756e64617279223a2034327d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b5d2c20226170695f63616c6c5f636f756e74223a20302c202266696e616c5f726573706f6e7365223a2022626c6f636b6564222c20226572726f725f64657461696c223a2022756e73616665222c2022626f756e64617279223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Content policy blocked result terminal dict arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc147_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; billing-links/nous-account seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Content policy blocked result terminal dict arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

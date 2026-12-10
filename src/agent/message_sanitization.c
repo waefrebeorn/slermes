@@ -8761,3 +8761,247 @@ char *cc146_compression_deferred_json(const json_t *fx) {
     free(msgs);
     return out;
 }
+
+/* ---- batch147: billing/entitlement message, nous entitlement, content-policy, overflow ---- */
+
+static int cc147_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc147_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc147_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc147_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc147_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc147_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc147_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+static void cc147_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc147_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc147_join_lines(char **lines, size_t n) {
+    size_t total = 1;
+    for (size_t i = 0; i < n; i++) total += strlen(lines[i]) + 1;
+    char *out = (char *)malloc(total);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (i) out[pos++] = 10;
+        size_t l = strlen(lines[i]);
+        memcpy(out + pos, lines[i], l);
+        pos += l;
+    }
+    out[pos] = 0;
+    return out;
+}
+
+static char *cc147_fmt1(const char *fmt, const char *a) {
+    char *out = (char *)malloc(strlen(fmt) + strlen(a) + 8);
+    if (!out) return strdup("");
+    sprintf(out, fmt, a);
+    return out;
+}
+
+/* PoP: cc147_billing_or_entitlement_json @ _billing_or_entitlement_message
+ * fx = {nous_route:bool, nous_msg:str, provider:any, model:any, unverified:bool,
+ *       link_label:str|null, link_url:str|null, link_raises:bool} */
+char *cc147_billing_or_entitlement_json(const json_t *fx) {
+    if (cc147_bool_field(fx, "nous_route")) {
+        const json_t *nv = json_obj_get(fx, "nous_msg");
+        return strdup((nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "");
+    }
+    /* provider_label / model_label: str-or-empty via py_str-if-truthy then strip */
+    char pbuf[8192], mbuf[8192];
+    const json_t *pv = json_obj_get(fx, "provider");
+    const json_t *mv = json_obj_get(fx, "model");
+    char *ptmp, *mtmp;
+    if (cc147_truthy(pv)) cc147_py_str(pbuf, sizeof pbuf, pv); else pbuf[0] = 0;
+    if (cc147_truthy(mv)) cc147_py_str(mbuf, sizeof mbuf, mv); else mbuf[0] = 0;
+    ptmp = cc147_strip_dup(pbuf);
+    mtmp = cc147_strip_dup(mbuf);
+    const char *provider_label = ptmp[0] ? ptmp : "the selected provider";
+    const char *model_label = mtmp[0] ? mtmp : "the selected model";
+    const char *switch_line = "You can also switch to an Anthropic API key or another provider with /model <model> --provider <provider>.";
+    char *plower_tmp = cc147_strip_dup(pbuf);
+    char *plower = cc147_lower_dup(plower_tmp);
+    free(plower_tmp);
+    int is_anthropic = plower && strcmp(plower, "anthropic") == 0;
+    free(plower);
+    char *result = NULL;
+    if (is_anthropic) {
+        char fmtbuf[65536];
+        if (cc147_bool_field(fx, "unverified")) {
+            snprintf(fmtbuf, sizeof fmtbuf,
+                "%s reported that your Claude subscription usage may be exhausted for %s (included quota + extra-usage credits) \xe2\x80\x94 but this specific error is not proof of a billing problem.",
+                provider_label, model_label);
+            char *l1 = strdup(fmtbuf);
+            char *lines[5] = {l1,
+                "If https://claude.ai/settings/usage still shows quota remaining, this is probably NOT a billing problem: on a Claude subscription (OAuth) token Anthropic returns this same message when its content filter rejects part of the request \xe2\x80\x94 typically a phrase in the system prompt.",
+                "If usage really is exhausted: wait for the billing cycle to reset, or add extra usage at https://claude.ai/settings/usage",
+                (char *)switch_line,
+                "Retry with a fresh credential state: `hermes auth reset anthropic`. Until that cooldown clears, this error can be replayed from cache without contacting the API."};
+            result = cc147_join_lines(lines, 5);
+            free(l1);
+        } else {
+            snprintf(fmtbuf, sizeof fmtbuf,
+                "%s reported that your Claude subscription usage is exhausted for %s (included quota + extra-usage credits).",
+                provider_label, model_label);
+            char *l1 = strdup(fmtbuf);
+            char *lines[3] = {l1,
+                "Options: wait for the billing cycle to reset, or add extra usage at https://claude.ai/settings/usage",
+                (char *)switch_line};
+            result = cc147_join_lines(lines, 3);
+            free(l1);
+        }
+        free(ptmp);
+        free(mtmp);
+        return result;
+    }
+    /* billing-link path */
+    const char *label_final = provider_label;
+    char labelbuf[8192];
+    const json_t *link_url_v = json_obj_get(fx, "link_url");
+    const char *billing_url = NULL;
+    if (!cc147_bool_field(fx, "link_raises")) {
+        const json_t *link_label_v = json_obj_get(fx, "link_label");
+        if (cc147_truthy(link_label_v)) {
+            cc147_py_str(labelbuf, sizeof labelbuf, link_label_v);
+            label_final = labelbuf;
+        }
+        if (cc147_truthy(link_url_v)) {
+            billing_url = (link_url_v->type == JSON_STRING && link_url_v->str_val) ? link_url_v->str_val : "";
+            if (!billing_url[0]) billing_url = NULL;
+        }
+    }
+    char fmtbuf[65536];
+    snprintf(fmtbuf, sizeof fmtbuf,
+        "%s reported that billing, credits, or account entitlement is exhausted for %s.",
+        label_final, model_label);
+    char *l1 = strdup(fmtbuf);
+    char *l3 = NULL;
+    if (billing_url) {
+        snprintf(fmtbuf, sizeof fmtbuf, "%s billing: %s", label_final, billing_url);
+        l3 = strdup(fmtbuf);
+    }
+    char *lines[4];
+    size_t n = 0;
+    lines[n++] = l1;
+    lines[n++] = "Add credits or update billing with that provider, then retry.";
+    if (l3) lines[n++] = l3;
+    lines[n++] = "You can switch providers temporarily with /model <model> --provider <provider>.";
+    result = cc147_join_lines(lines, n);
+    free(l1);
+    free(l3);
+    free(ptmp);
+    free(mtmp);
+    return result;
+}
+
+/* PoP: cc147_nous_entitlement_json @ _nous_entitlement_message
+ * fx = {billing:bool, account_raises:bool, window:str|null, entitlement:str|null} */
+char *cc147_nous_entitlement_json(const json_t *fx) {
+    if (cc147_bool_field(fx, "account_raises")) return strdup("");
+    const json_t *window = json_obj_get(fx, "window");
+    if (cc147_bool_field(fx, "billing") && cc147_truthy(window)) {
+        return strdup((window->type == JSON_STRING && window->str_val) ? window->str_val : "");
+    }
+    const json_t *ent = json_obj_get(fx, "entitlement");
+    if (cc147_truthy(ent) && ent->type == JSON_STRING && ent->str_val) return strdup(ent->str_val);
+    return strdup("");
+}
+
+/* PoP: cc147_content_policy_json @ _content_policy_blocked_result
+ * fx = {messages:any, api_call_count:int, final_response:str, error_detail:str, boundary:any} */
+char *cc147_content_policy_json(const json_t *fx) {
+    json_t *result = json_object();
+    json_set(result, "final_response", json_copy(json_obj_get(fx, "final_response")));
+    json_set(result, "messages", json_copy(json_obj_get(fx, "messages")));
+    const json_t *count_v = json_obj_get(fx, "api_call_count");
+    long long count = (count_v && count_v->type == JSON_NUMBER) ? (long long)count_v->num_val : 0;
+    json_set(result, "api_calls", json_number((double)count));
+    json_set(result, "completed", json_bool(0));
+    json_set(result, "failed", json_bool(1));
+    const char *detail = "";
+    const json_t *dv = json_obj_get(fx, "error_detail");
+    if (dv && dv->type == JSON_STRING && dv->str_val) detail = dv->str_val;
+    char ebuf[8192];
+    snprintf(ebuf, sizeof ebuf, "content_policy_blocked: %s", detail);
+    json_set(result, "error", json_string(ebuf));
+    json_set(result, "failure_reason", json_string("content_policy_blocked"));
+    json_set(result, "failure_retryable", json_bool(0));
+    const json_t *boundary = json_obj_get(fx, "boundary");
+    if (boundary && boundary->type != JSON_NULL) {
+        json_set(result, "refused_turn_boundary_row_id", json_copy(boundary));
+    }
+    char *out = cc147_render_any(result);
+    json_free(result);
+    return out;
+}
+
+/* PoP: cc147_overflow_exhausted_json @ _provider_overflow_exhausted_result
+ * fx = {site:str, messages:any, api_call_count:int}
+ * (site_copy/_partial_turn_result seams) ->
+ * "<site>|<sorted messages>|<count>|True|True|context_compression_exhausted|context_overflow|False" */
+char *cc147_overflow_exhausted_json(const json_t *fx) {
+    const char *site = "";
+    const json_t *sv = json_obj_get(fx, "site");
+    if (sv && sv->type == JSON_STRING && sv->str_val) site = sv->str_val;
+    char *msgs = cc147_render_any(json_obj_get(fx, "messages"));
+    const json_t *count_v = json_obj_get(fx, "api_call_count");
+    long long count = (count_v && count_v->type == JSON_NUMBER) ? (long long)count_v->num_val : 0;
+    char *out = (char *)malloc(strlen(site) + strlen(msgs) + 128);
+    if (!out) { free(msgs); return strdup(""); }
+    sprintf(out, "%s|%s|%lld|True|True|context_compression_exhausted|context_overflow|False",
+            site, msgs, count);
+    free(msgs);
+    return out;
+}

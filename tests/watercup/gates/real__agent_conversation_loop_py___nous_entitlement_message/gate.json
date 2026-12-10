@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_nous_entitlement_message",
+  "c_fn": "cc147_nous_entitlement_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_nous_entitlement_message",
   "inputs": [
-    "{\"capability\": \"model access\", \"expected\": \"ent-msg\"}"
+    "{\"fx_hex\": \"7b2262696c6c696e67223a20747275652c20226163636f756e745f726169736573223a2066616c73652c202277696e646f77223a202257494e444f572d4755494445222c2022656e7469746c656d656e74223a2022454e54227d\"}",
+    "{\"fx_hex\": \"7b2262696c6c696e67223a2066616c73652c20226163636f756e745f726169736573223a2066616c73652c202277696e646f77223a202257494e444f572d4755494445222c2022656e7469746c656d656e74223a2022454e54227d\"}",
+    "{\"fx_hex\": \"7b2262696c6c696e67223a20747275652c20226163636f756e745f726169736573223a20747275652c202277696e646f77223a202257222c2022656e7469746c656d656e74223a2022454e54227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Nous entitlement message primed-account arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc147_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; billing-links/nous-account seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Nous entitlement message primed-account arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
