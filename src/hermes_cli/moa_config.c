@@ -747,3 +747,38 @@ char *moc_slot_problem_json(const json_t *fx) {
         return strdup("the Mixture of Agents provider cannot be used inside a preset (recursive MoA)");
     return strdup("null");
 }
+
+/* ── Fixture-shaped moa-config port (batch 33) ─────────────────────── */
+
+/* PoP: mc33_exact_preset_name_json @ hermes_cli/moa_config.py:exact_moa_preset_name */
+/* fx = {"text": str, "presets": {name: {"enabled": bool}}} → name or "null" */
+char *mc33_exact_preset_name_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *raw = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char wanted[512];
+    if (len >= sizeof(wanted)) len = sizeof(wanted) - 1;
+    memcpy(wanted, q, len);
+    wanted[len] = '\0';
+    if (!wanted[0]) return strdup("null");
+    const json_t *presets = fx ? json_obj_get(fx, "presets") : NULL;
+    const json_t *preset = presets && presets->type == JSON_OBJECT ? json_obj_get(presets, wanted) : NULL;
+    if (!preset) return strdup("null");
+    bool enabled = true;
+    if (preset->type == JSON_OBJECT) {
+        const json_t *ev = json_obj_get(preset, "enabled");
+        if (ev) {
+            enabled = (ev->type == JSON_BOOL && ev->bool_val) ||
+                      (ev->type == JSON_NUMBER && ev->num_val != 0) ||
+                      (ev->type == JSON_STRING && ev->str_val && ev->str_val[0]) ||
+                      ev->type == JSON_ARRAY || ev->type == JSON_OBJECT;
+            if (ev->type == JSON_ARRAY && ev->c.count == 0) enabled = false;
+            if (ev->type == JSON_OBJECT && ev->c.count == 0) enabled = false;
+        }
+    }
+    return strdup(enabled ? wanted : "null");
+}

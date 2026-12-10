@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "model_cost_guard_pricing_from_model_info",
+  "c_fn": "mcg33_pricing_from_model_info_json",
   "py_module": "hermes_cli/model_cost_guard.py",
   "py_fn": "_pricing_from_model_info",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"has_info\": true, \"has_cost\": true, \"cost_input\": \"1.25\", \"cost_output\": \"2.5\"}",
+    "{\"has_info\": true, \"has_cost\": false, \"cost_input\": \"1\", \"cost_output\": \"2\"}",
+    "{\"has_info\": false, \"has_cost\": true, \"cost_input\": \"1\", \"cost_output\": \"2\"}",
+    "{\"has_info\": true, \"has_cost\": true, \"cost_input\": null, \"cost_output\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new mcg33_pricing_from_model_info_json. wc_fast MATCH, 4 fixtures."
 }

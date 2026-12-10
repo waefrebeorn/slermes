@@ -3,11 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "parse_model_input",
+  "c_fn": "ms33_parse_model_input_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "parse_model_input",
   "inputs": [
-    "{\"raw\": \"openai:gpt-4o\", \"current_provider\": \"anthropic\", \"expected\": \"anthropic|openai:gpt-4o\"}"
+    "{\"raw\": \"openai:gpt-5\", \"current_provider\": \"anthropic\", \"known\": [\"openai\", \"anthropic\", \"custom\"], \"custom_ids\": [], \"normalize_map\": {\"openai\": \"openai\"}}",
+    "{\"raw\": \"anthropic/claude-3.5-sonnet:beta\", \"current_provider\": \"openai\", \"known\": [\"openai\", \"anthropic\", \"custom\"], \"custom_ids\": [], \"normalize_map\": {}}",
+    "{\"raw\": \"just-a-model\", \"current_provider\": \"openai\", \"known\": [\"openai\"], \"custom_ids\": [], \"normalize_map\": {}}",
+    "{\"raw\": \"custom:local:qwen-7b\", \"current_provider\": \"openai\", \"known\": [\"custom\"], \"custom_ids\": [\"custom\", \"custom:local\"], \"normalize_map\": {}}",
+    "{\"raw\": \"custom:qwen-7b\", \"current_provider\": \"openai\", \"known\": [\"custom\"], \"custom_ids\": [\"custom\"], \"normalize_map\": {}}",
+    "{\"raw\": \"custom:unknown:qwen-7b\", \"current_provider\": \"openai\", \"known\": [\"custom\"], \"custom_ids\": [\"custom\"], \"normalize_map\": {}}",
+    "{\"raw\": \"unknownprov:model-x\", \"current_provider\": \"openai\", \"known\": [\"openai\"], \"custom_ids\": [], \"normalize_map\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ms33_parse_model_input_json. wc_fast MATCH, 7 fixtures.",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Parse model input colon-provider arm (probe-adjusted)."
 }

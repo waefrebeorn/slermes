@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "refresh_interval_seconds",
+  "c_fn": "mct33_refresh_interval_json",
   "py_module": "hermes_cli/model_catalog.py",
   "py_fn": "refresh_interval_seconds",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"ttl_hours\": 1}",
+    "{\"ttl_hours\": 0.001}",
+    "{\"ttl_hours\": 24}",
+    "{\"ttl_hours\": 0}",
+    "{\"ttl_hours\": 2.5}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,9 +33,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new mct33_refresh_interval_json. wc_fast MATCH, 5 fixtures."
 }

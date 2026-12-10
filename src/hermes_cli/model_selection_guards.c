@@ -189,3 +189,27 @@ json_t *combined_selection_warning(const char *model_name, const char *provider,
     json_free(warnings);
     return merged;
 }
+
+/* ── Fixture-shaped selection-guards port (batch 33) ───────────────── */
+
+/* PoP: msg33_combined_message_json @ hermes_cli/model_selection_guards.py:combined_message */
+/* fx = {"messages": [str]} */
+char *msg33_combined_message_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "messages") : NULL;
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    if (mv && mv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < mv->c.count; i++) {
+            const json_t *t = mv->c.items[i];
+            const char *msg = (t && t->type == JSON_STRING && t->str_val) ? t->str_val : "";
+            size_t l = strlen(msg);
+            if (len + l + 3 > cap) { cap = (len + l + 3) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (i) { memcpy(out + len, "\n\n", 2); len += 2; }
+            memcpy(out + len, msg, l);
+            len += l;
+            out[len] = '\0';
+        }
+    }
+    return out;
+}

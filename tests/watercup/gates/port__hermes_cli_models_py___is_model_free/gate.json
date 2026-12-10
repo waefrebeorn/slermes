@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_is_model_free",
+  "c_fn": "ms33_is_model_free_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_is_model_free",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model_id\": \"m1\", \"pricing\": {\"m1\": {\"prompt\": \"0\", \"completion\": \"0\"}}}",
+    "{\"model_id\": \"m1\", \"pricing\": {\"m1\": {\"prompt\": \"0.5\", \"completion\": \"0\"}}}",
+    "{\"model_id\": \"m1\", \"pricing\": {\"m1\": {\"billing_mode\": \"subscription\", \"prompt\": \"5\", \"completion\": \"5\"}}}",
+    "{\"model_id\": \"m1\", \"pricing\": {\"m1\": {}}}",
+    "{\"model_id\": \"missing\", \"pricing\": {\"m1\": {\"prompt\": \"0\", \"completion\": \"0\"}}}",
+    "{\"model_id\": \"m1\", \"pricing\": {\"m1\": {\"prompt\": \"junk\", \"completion\": \"0\"}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new ms33_is_model_free_json. wc_fast MATCH, 6 fixtures."
 }

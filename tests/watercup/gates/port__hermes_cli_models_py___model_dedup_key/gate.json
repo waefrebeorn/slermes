@@ -3,11 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_dedup_key",
+  "c_fn": "ms33_model_dedup_key_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_model_dedup_key",
   "inputs": [
-    "{\"model_id\": \" Kimi-K3 \", \"expected\": \"kimi-k3\"}"
+    "{\"model_id\": \"Kimi-K3\", \"alias_map\": {\"kimi-k3\": \"k3\"}}",
+    "{\"model_id\": \"  GPT-5 \", \"alias_map\": {}}",
+    "{\"model_id\": \"\", \"alias_map\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -25,7 +27,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Model dedup key alias fold (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ms33_model_dedup_key_json. wc_fast MATCH, 3 fixtures.",
+  "note": "PORTED (measured shape). Model dedup key alias fold (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "model_normalize_provider_alias",
+  "c_fn": "mn33_normalize_provider_alias_json",
   "py_module": "hermes_cli/model_normalize.py",
   "py_fn": "_normalize_provider_alias",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider_name\": \"OpenAI\", \"alias_map\": {\"openai\": \"openai\"}}",
+    "{\"provider_name\": \"  Anthropic \", \"alias_map\": {\"anthropic\": \"anthropic\"}}",
+    "{\"provider_name\": \"\", \"alias_map\": {}}",
+    "{\"provider_name\": \"unknown-x\", \"alias_map\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new mn33_normalize_provider_alias_json. wc_fast MATCH, 4 fixtures."
 }

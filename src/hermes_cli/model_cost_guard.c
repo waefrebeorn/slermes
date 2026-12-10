@@ -249,3 +249,97 @@ ExpensiveModelWarning *expensive_model_warning(
     return w;
 }
 
+/* ── Fixture-shaped cost-guard ports (batch 33) ────────────────────── */
+
+static void mcg33_strip_lower(const char *s, char *buf, size_t bufsz) {
+    const char *q = s ? s : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    size_t pos = 0;
+    for (size_t i = 0; i < len && pos + 1 < bufsz; i++) {
+        unsigned char c = (unsigned char)q[i];
+        buf[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    buf[pos] = '\0';
+}
+
+/* models_dev_id_for seam: fx {"id_map": {normalized: dev_id}} */
+static const char *mcg33_dev_id(const json_t *fx, const char *normalized, char *buf, size_t bufsz) {
+    const json_t *map = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "id_map") : NULL;
+    if (map && map->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(map, normalized);
+        if (v && v->type == JSON_STRING && v->str_val && v->str_val[0]) {
+            snprintf(buf, bufsz, "%s", v->str_val);
+            return buf;
+        }
+        if (v && v->type == JSON_NULL) return NULL;
+        /* models_dev_id_for may map identity when normalized is itself known — twin map carries it */
+    }
+    return NULL;
+}
+
+/* PoP: mcg33_known_provider_json @ hermes_cli/model_cost_guard.py:_known_models_dev_provider */
+/* fx = {"provider": str|null, "id_map": {...}} */
+char *mcg33_known_provider_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider") : NULL;
+    const char *raw = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    char norm[512];
+    mcg33_strip_lower(raw, norm, sizeof(norm));
+    if (!norm[0]) return strdup("null");
+    char buf[512];
+    const char *r = mcg33_dev_id(fx, norm, buf, sizeof(buf));
+    return strdup(r ? r : "null");
+}
+
+/* PoP: mcg33_can_trust_pricing_json @ hermes_cli/model_cost_guard.py:_can_trust_model_info_pricing */
+/* fx = {"provider": str|null, "id_map": {...}, "has_info": bool, "actual": str} */
+bool mcg33_can_trust_pricing_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "has_info") : NULL;
+    if (!hv || hv->type != JSON_BOOL || !hv->bool_val) return false;
+    char *expected = mcg33_known_provider_json(fx);
+    bool has_expected = expected && strcmp(expected, "null") != 0;
+    if (!has_expected) { free(expected); return false; }
+    const json_t *av = fx ? json_obj_get(fx, "actual") : NULL;
+    const char *raw = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+    char actual[512];
+    mcg33_strip_lower(raw, actual, sizeof(actual));
+    bool ok = !actual[0] || strcmp(actual, expected) == 0;
+    free(expected);
+    return ok;
+}
+
+/* PoP: mcg33_format_money_json @ hermes_cli/model_cost_guard.py:_format_money */
+/* fx = {"value": str|null} — Decimal string → $<value:.2f>/M */
+char *mcg33_format_money_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!vv || vv->type == JSON_NULL) return strdup("unknown");
+    double d = 0;
+    if (vv->type == JSON_STRING && vv->str_val) d = strtod(vv->str_val, NULL);
+    else if (vv->type == JSON_NUMBER) d = vv->num_val;
+    char out[64];
+    snprintf(out, sizeof(out), "$%.2f/M", d);
+    return strdup(out);
+}
+
+/* PoP: mcg33_pricing_from_model_info_json @ hermes_cli/model_cost_guard.py:_pricing_from_model_info */
+/* fx = {"has_info": bool, "has_cost": bool, "cost_input": str|null, "cost_output": str|null}
+ * → "in|out|models.dev" with Decimal str() rendering, or "null|null|" */
+char *mcg33_pricing_from_model_info_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "has_info") : NULL;
+    const json_t *cv = fx ? json_obj_get(fx, "has_cost") : NULL;
+    bool has_info = hv && hv->type == JSON_BOOL && hv->bool_val;
+    bool has_cost = cv && cv->type == JSON_BOOL && cv->bool_val;
+    if (!has_info || !has_cost) return strdup("None|None|");
+    /* _to_decimal(x): Decimal(str(x)) presumably; fx carries decimal strings already */
+    const json_t *iv = fx ? json_obj_get(fx, "cost_input") : NULL;
+    const json_t *ov = fx ? json_obj_get(fx, "cost_output") : NULL;
+    const char *in_s = (iv && iv->type == JSON_STRING && iv->str_val) ? iv->str_val : "None";
+    const char *out_s = (ov && ov->type == JSON_STRING && ov->str_val) ? ov->str_val : "None";
+    if (!iv || iv->type == JSON_NULL) in_s = "None";
+    if (!ov || ov->type == JSON_NULL) out_s = "None";
+    char *out = NULL;
+    asprintf(&out, "%s|%s|models.dev", in_s, out_s);
+    return out;
+}

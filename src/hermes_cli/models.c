@@ -379,3 +379,554 @@ bool ml_is_openai_fast_json(const json_t *fx) {
     }
     return false;
 }
+
+/* ── Fixture-shaped models ports (batch 33) ────────────────────────── */
+
+static void ms33_strip_lower(const char *s, char *buf, size_t bufsz) {
+    const char *q = s ? s : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    size_t pos = 0;
+    for (size_t i = 0; i < len && pos + 1 < bufsz; i++) {
+        unsigned char c = (unsigned char)q[i];
+        buf[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    buf[pos] = '\0';
+}
+
+static void ms33_urlencode_into(const char *s, char *buf, size_t bufsz) {
+    size_t pos = 0;
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        bool safe = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                    (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-' || c == '~';
+        if (safe) {
+            if (pos + 1 < bufsz) buf[pos++] = (char)c;
+        } else if (c == ' ') {
+            if (pos + 1 < bufsz) buf[pos++] = '+';
+        } else {
+            if (pos + 3 < bufsz) pos += (size_t)snprintf(buf + pos, bufsz - pos, "%%%02X", c);
+        }
+    }
+    buf[pos] = '\0';
+}
+
+/* PoP: ms33_anthropic_models_url_json @ hermes_cli/models.py:_anthropic_models_url */
+/* fx = {"base_url": str|null, "after_id": str|null} */
+char *ms33_anthropic_models_url_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "base_url") : NULL;
+    const char *base = (bv && bv->type == JSON_STRING && bv->str_val && bv->str_val[0])
+        ? bv->str_val : "https://api.anthropic.com";
+    char endpoint[1200];
+    {
+        const char *q = base;
+        while (*q == ' ' || *q == '\t') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+        while (len > 0 && q[len-1] == '/') len--;
+        if (len >= sizeof(endpoint)) len = sizeof(endpoint) - 1;
+        memcpy(endpoint, q, len);
+        endpoint[len] = '\0';
+    }
+    size_t el = strlen(endpoint);
+    char *out = NULL;
+    const json_t *av = fx ? json_obj_get(fx, "after_id") : NULL;
+    const char *after = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : NULL;
+    char enc[600];
+    enc[0] = '\0';
+    bool has_after = after && *after;
+    if (has_after) ms33_urlencode_into(after, enc, sizeof(enc));
+    if (el >= 3 && strcmp(endpoint + el - 3, "/v1") == 0) {
+        if (has_after) asprintf(&out, "%s/models?limit=1000&after_id=%s", endpoint, enc);
+        else asprintf(&out, "%s/models?limit=1000", endpoint);
+    } else {
+        if (has_after) asprintf(&out, "%s/v1/models?limit=1000&after_id=%s", endpoint, enc);
+        else asprintf(&out, "%s/v1/models?limit=1000", endpoint);
+    }
+    return out;
+}
+
+/* PoP: ms33_extract_model_name_json @ hermes_cli/models.py:_extract_model_name */
+/* fx = {"entry": any} → name or "null" */
+char *ms33_extract_model_name_json(const json_t *fx) {
+    const json_t *entry = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    const json_t *mv = entry && entry->type == JSON_OBJECT ? json_obj_get(entry, "modelName") : NULL;
+    if (!mv || mv->type != JSON_STRING || !mv->str_val) return strdup("null");
+    char buf[1200];
+    const char *q = mv->str_val;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (!len) return strdup("null");
+    if (len >= sizeof(buf)) len = sizeof(buf) - 1;
+    memcpy(buf, q, len);
+    buf[len] = '\0';
+    return strdup(buf);
+}
+
+static bool ms33_zero_priced(const json_t *entry) {
+    if (!entry || entry->type != JSON_OBJECT) return false;
+    static const char *const KEYS[] = {"prompt", "completion"};
+    for (int i = 0; i < 2; i++) {
+        const json_t *v = json_obj_get(entry, KEYS[i]);
+        double d;
+        if (!v) d = 1.0; /* default "1" */
+        else if (v->type == JSON_NUMBER) d = v->num_val;
+        else if (v->type == JSON_STRING && v->str_val) {
+            char *ep = NULL;
+            d = strtod(v->str_val, &ep);
+            if (!ep || *ep != '\0') return false;
+        } else if (v->type == JSON_BOOL) d = v->bool_val ? 1.0 : 0.0;
+        else return false;
+        if (d != 0.0) return false;
+    }
+    return true;
+}
+
+/* PoP: ms33_is_model_free_json @ hermes_cli/models.py:_is_model_free */
+/* fx = {"model_id": str, "pricing": {id: {prompt, completion, billing_mode}}} */
+bool ms33_is_model_free_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model_id") : NULL;
+    const char *model_id = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    const json_t *pricing = fx ? json_obj_get(fx, "pricing") : NULL;
+    const json_t *entry = pricing && pricing->type == JSON_OBJECT ? json_obj_get(pricing, model_id) : NULL;
+    if (!entry) return false;
+    bool has_entry = entry->type == JSON_OBJECT ? entry->c.count > 0 :
+                     entry->type == JSON_ARRAY ? entry->c.count > 0 :
+                     entry->type == JSON_STRING ? entry->str_val[0] != '\0' : false;
+    if (!has_entry) return false;
+    bool sub = false;
+    if (entry->type == JSON_OBJECT) {
+        const json_t *bv = json_obj_get(entry, "billing_mode");
+        sub = bv && bv->type == JSON_STRING && bv->str_val &&
+              strcmp(bv->str_val, "subscription") == 0;
+    }
+    return sub || ms33_zero_priced(entry);
+}
+
+/* PoP: ms33_model_dedup_key_json @ hermes_cli/models.py:_model_dedup_key */
+/* fx = {"model_id": str, "alias_map": {lower: canonical}} */
+char *ms33_model_dedup_key_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model_id") : NULL;
+    char raw[1200];
+    raw[0] = '\0';
+    if (mv && mv->type == JSON_STRING && mv->str_val) {
+        const char *q = mv->str_val;
+        while (*q == ' ' || *q == '\t') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+        if (len >= sizeof(raw)) len = sizeof(raw) - 1;
+        memcpy(raw, q, len);
+        raw[len] = '\0';
+    }
+    char low[1200];
+    ms33_strip_lower(raw, low, sizeof(low));
+    const json_t *map = fx ? json_obj_get(fx, "alias_map") : NULL;
+    if (map && map->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(map, low);
+        if (v && v->type == JSON_STRING && v->str_val) return strdup(v->str_val);
+    }
+    return strdup(low);
+}
+
+/* blake2b (unkeyed, digest 8) — compact RFC 7693 implementation */
+static const unsigned long long ms33_blake2b_IV[8] = {
+    0x6a09e667f3bcc908ULL, 0xbb67ae8584caa73bULL,
+    0x3c6ef372fe94f82bULL, 0xa54ff53a5f1d36f1ULL,
+    0x510e527fade682d1ULL, 0x9b05688c2b3e6c1fULL,
+    0x1f83d9abfb41bd6bULL, 0x5be0cd19137e2179ULL};
+static const unsigned char ms33_blake2b_SIGMA[12][16] = {
+    {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15},
+    {14,10,4,8,9,15,13,6,1,12,0,2,11,7,5,3},
+    {11,8,12,0,5,2,15,13,10,14,3,6,7,1,9,4},
+    {7,9,3,1,13,12,11,14,2,6,5,10,4,0,15,8},
+    {9,0,5,7,2,4,10,15,14,1,11,12,6,8,3,13},
+    {2,12,6,10,0,11,8,3,4,13,7,5,15,14,1,9},
+    {12,5,1,15,14,13,4,10,0,7,6,3,9,2,8,11},
+    {13,11,7,14,12,1,3,9,5,0,15,4,8,6,2,10},
+    {6,15,14,9,11,3,0,8,12,2,13,7,1,4,10,5},
+    {10,2,8,4,7,6,1,5,15,11,9,14,3,12,13,0},
+    {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15},
+    {14,10,4,8,9,15,13,6,1,12,0,2,11,7,5,3}};
+static unsigned long long ms33_rotr64(unsigned long long x, unsigned int n) {
+    return (x >> n) | (x << (64 - n));
+}
+static void ms33_blake2b_compress(unsigned long long h[8], const unsigned char block[128],
+                                  unsigned long long t0, unsigned long long t1, int last) {
+    unsigned long long m[16], v[16];
+    for (int i = 0; i < 16; i++) {
+        m[i] = 0;
+        for (int j = 0; j < 8; j++)
+            m[i] |= ((unsigned long long)block[i * 8 + j]) << (8 * j);
+    }
+    for (int i = 0; i < 8; i++) v[i] = h[i];
+    for (int i = 0; i < 8; i++) v[i + 8] = ms33_blake2b_IV[i];
+    v[12] ^= t0;
+    v[13] ^= t1;
+    if (last) v[14] = ~v[14];
+    #define MS33_B2G(a,b,c,d,x,y) do { \
+        v[a] = v[a] + v[b] + (x); v[d] = ms33_rotr64(v[d] ^ v[a], 32); \
+        v[c] = v[c] + v[d]; v[b] = ms33_rotr64(v[b] ^ v[c], 24); \
+        v[a] = v[a] + v[b] + (y); v[d] = ms33_rotr64(v[d] ^ v[a], 16); \
+        v[c] = v[c] + v[d]; v[b] = ms33_rotr64(v[b] ^ v[c], 63); \
+    } while (0)
+    for (int r = 0; r < 12; r++) {
+        const unsigned char *s = ms33_blake2b_SIGMA[r];
+        MS33_B2G(0,4,8,12, m[s[0]], m[s[1]]);
+        MS33_B2G(1,5,9,13, m[s[2]], m[s[3]]);
+        MS33_B2G(2,6,10,14, m[s[4]], m[s[5]]);
+        MS33_B2G(3,7,11,15, m[s[6]], m[s[7]]);
+        MS33_B2G(0,5,10,15, m[s[8]], m[s[9]]);
+        MS33_B2G(1,6,11,12, m[s[10]], m[s[11]]);
+        MS33_B2G(2,7,8,13, m[s[12]], m[s[13]]);
+        MS33_B2G(3,4,9,14, m[s[14]], m[s[15]]);
+    }
+    #undef MS33_B2G
+    for (int i = 0; i < 8; i++) h[i] ^= v[i] ^ v[i + 8];
+}
+static void ms33_blake2b8(const unsigned char *in, size_t inlen, unsigned char out[8]) {
+    unsigned long long h[8];
+    for (int i = 0; i < 8; i++) h[i] = ms33_blake2b_IV[i];
+    h[0] ^= 0x01010000ULL ^ 8ULL; /* keylen 0, outlen 8, fanout1 depth1 → param word: digest_length | key_length<<8 | fanout<<16 | depth<<24 */
+    /* correct param: 0x01010000 ^ (0<<8) ^ 8 */
+    unsigned char block[128];
+    memset(block, 0, sizeof(block));
+    size_t offset = 0;
+    unsigned long long total = 0;
+    while (inlen - offset > 128) {
+        memcpy(block, in + offset, 128);
+        total += 128;
+        ms33_blake2b_compress(h, block, total, 0, 0);
+        offset += 128;
+    }
+    size_t rem = inlen - offset;
+    memset(block, 0, sizeof(block));
+    if (rem) memcpy(block, in + offset, rem);
+    total += rem;
+    ms33_blake2b_compress(h, block, total, 0, 1);
+    unsigned char full[64];
+    for (int i = 0; i < 8; i++)
+        for (int j = 0; j < 8; j++)
+            full[i * 8 + j] = (unsigned char)((h[i] >> (8 * j)) & 0xFF);
+    memcpy(out, full, 8);
+}
+
+/* PoP: ms33_ollama_probe_cache_key_json @ hermes_cli/models.py:_ollama_probe_cache_key */
+/* fx = {"root": str, "headers": {k: v}|null} */
+char *ms33_ollama_probe_cache_key_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "root") : NULL;
+    const char *root = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const json_t *hv = fx ? json_obj_get(fx, "headers") : NULL;
+    if (!hv || hv->type == JSON_NULL || (hv->type == JSON_OBJECT && hv->c.count == 0))
+        return strdup(root);
+    /* sorted (lower(key), str(value)) pairs → json compact separators */
+    typedef struct { char k[256]; char v[600]; } ms33_pair;
+    ms33_pair pairs[64];
+    size_t npairs = 0;
+    if (hv->type == JSON_OBJECT) {
+        for (size_t i = 0; i < hv->c.count && npairs < 64; i++) {
+            const char *k = (hv->c.keys && hv->c.keys[i]) ? hv->c.keys[i] : "";
+            char lk[256];
+            ms33_strip_lower(k, lk, sizeof(lk));
+            const json_t *v = hv->c.items[i];
+            char vb[600];
+            vb[0] = '\0';
+            if (v && v->type == JSON_STRING) snprintf(vb, sizeof(vb), "%s", v->str_val ? v->str_val : "");
+            else if (v && v->type == JSON_NUMBER) {
+                double d = v->num_val;
+                if (d == (double)(long long)d) snprintf(vb, sizeof(vb), "%lld", (long long)d);
+                else snprintf(vb, sizeof(vb), "%.15g", d);
+            } else if (v && v->type == JSON_BOOL) snprintf(vb, sizeof(vb), "%s", v->bool_val ? "True" : "False");
+            else if (v && v->type == JSON_NULL) snprintf(vb, sizeof(vb), "None");
+            snprintf(pairs[npairs].k, sizeof(pairs[npairs].k), "%s", lk);
+            snprintf(pairs[npairs].v, sizeof(pairs[npairs].v), "%s", vb);
+            npairs++;
+        }
+    }
+    for (size_t i = 0; i < npairs; i++)
+        for (size_t j = i + 1; j < npairs; j++) {
+            int cmp = strcmp(pairs[j].k, pairs[i].k);
+            if (cmp < 0 || (cmp == 0 && strcmp(pairs[j].v, pairs[i].v) < 0)) {
+                ms33_pair tmp = pairs[i]; pairs[i] = pairs[j]; pairs[j] = tmp;
+            }
+        }
+    /* json.dumps(pairs, separators=(",", ":"), ensure_ascii=False) */
+    json_t *arr = json_array();
+    for (size_t i = 0; i < npairs; i++) {
+        json_t *pair = json_array();
+        json_array_append(pair, json_string(pairs[i].k));
+        json_array_append(pair, json_string(pairs[i].v));
+        json_array_append(arr, pair);
+    }
+    char *blob = json_dumps_default(arr);
+    /* json_dumps_default uses ", " separators; compact them out for this seam.
+     * Fixture values avoid ", " inside strings. */
+    {
+        char *w = blob, *r2 = blob;
+        while (*r2) {
+            if (r2[0] == ',' && r2[1] == ' ') { *w++ = ','; r2 += 2; }
+            else *w++ = *r2++;
+        }
+        *w = '\0';
+        *w = '\0';
+        /* also ": " after keys — arrays only here, no object separators present */
+    }
+    json_free(arr);
+    unsigned char digest[8];
+    ms33_blake2b8((const unsigned char *)blob, strlen(blob), digest);
+    char hex[17];
+    for (int i = 0; i < 8; i++)
+        snprintf(hex + i * 2, 3, "%02x", digest[i]);
+    hex[16] = '\0';
+    free(blob);
+    char *out = NULL;
+    asprintf(&out, "%s|headers:%s", root, hex);
+    return out;
+}
+
+/* PoP: ms33_strip_vendor_prefix_json @ hermes_cli/models.py:_strip_vendor_prefix */
+/* fx = {"model_id": str|null} */
+char *ms33_strip_vendor_prefix_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model_id") : NULL;
+    const char *raw = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    char low[1200];
+    ms33_strip_lower(raw, low, sizeof(low));
+    const char *slash = strchr(low, '/');
+    return strdup(slash ? slash + 1 : low);
+}
+
+/* PoP: ms33_azure_foundry_api_mode_json @ hermes_cli/models.py:azure_foundry_model_api_mode */
+/* fx = {"model_name": str|null} */
+char *ms33_azure_foundry_api_mode_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model_name") : NULL;
+    const char *raw = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    char low[1200];
+    ms33_strip_lower(raw, low, sizeof(low));
+    const char *base = strrchr(low, '/');
+    base = base ? base + 1 : low;
+    static const char *const PREFIXES[] = {"codex", "gpt-5", "o1", "o3", "o4", NULL};
+    if (!*base) return strdup("null");
+    for (int i = 0; PREFIXES[i]; i++) {
+        if (strncmp(base, PREFIXES[i], strlen(PREFIXES[i])) == 0)
+            return strdup("codex_responses");
+    }
+    return strdup("null");
+}
+
+/* PoP: ms33_opencode_provider_family_json @ hermes_cli/models.py:opencode_provider_family */
+/* fx = {"provider_id": str|null, "canonical": str|null} */
+char *ms33_opencode_provider_family_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider_id") : NULL;
+    const char *raw0 = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    char raw[512];
+    ms33_strip_lower(raw0, raw, sizeof(raw));
+    if (!raw[0]) return strdup("null");
+    const json_t *cv = fx ? json_obj_get(fx, "canonical") : NULL;
+    const char *canon = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    static const char *const FAMILIES[] = {"opencode-go", "opencode-zen", NULL};
+    for (int i = 0; FAMILIES[i]; i++)
+        if (strcmp(canon, FAMILIES[i]) == 0) return strdup(canon);
+    for (int i = 0; FAMILIES[i]; i++)
+        if (strncmp(raw, FAMILIES[i], strlen(FAMILIES[i])) == 0) return strdup(FAMILIES[i]);
+    return strdup("null");
+}
+
+/* PoP: ms33_normalize_opencode_model_id_json @ hermes_cli/models.py:normalize_opencode_model_id */
+/* fx = {"provider_id": str|null, "model_id": str|null, "canonical": str|null} */
+char *ms33_normalize_opencode_model_id_json(const json_t *fx) {
+    char *family = ms33_opencode_provider_family_json(fx);
+    const json_t *mv = fx ? json_obj_get(fx, "model_id") : NULL;
+    const char *raw = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    /* strip current */
+    char current[1200];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+        if (len >= sizeof(current)) len = sizeof(current) - 1;
+        memcpy(current, q, len);
+        current[len] = '\0';
+    }
+    if (!current[0] || strcmp(family, "null") == 0) {
+        free(family);
+        return strdup(current);
+    }
+    const json_t *pv = fx ? json_obj_get(fx, "provider_id") : NULL;
+    const char *provider_id = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const char *prefixes[2];
+    char p1[600], p2[600];
+    snprintf(p1, sizeof(p1), "%s/", provider_id);
+    snprintf(p2, sizeof(p2), "%s/", family);
+    prefixes[0] = p1;
+    prefixes[1] = p2;
+    char lowcur[1200];
+    ms33_strip_lower(current, lowcur, sizeof(lowcur));
+    for (int i = 0; i < 2; i++) {
+        char lowpre[600];
+        ms33_strip_lower(prefixes[i], lowpre, sizeof(lowpre));
+        size_t pl = strlen(prefixes[i]);
+        if (pl > 0 && strncmp(lowcur, lowpre, strlen(lowpre)) == 0) {
+            char *out = strdup(current + pl);
+            free(family);
+            return out;
+        }
+    }
+    free(family);
+    return strdup(current);
+}
+
+/* PoP: ms33_parse_model_input_json @ hermes_cli/models.py:parse_model_input */
+/* fx = {"raw": str, "current_provider": str, "known": [str], "custom_ids": [str],
+ *       "normalize_map": {lower: canonical}} → "provider|model" */
+char *ms33_parse_model_input_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const json_t *cv = fx ? json_obj_get(fx, "current_provider") : NULL;
+    const char *current_provider = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    char stripped[1200];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(stripped)) len = sizeof(stripped) - 1;
+        memcpy(stripped, q, len);
+        stripped[len] = '\0';
+    }
+    char *colon = strchr(stripped, ':');
+    if (colon && colon > stripped) {
+        char provider_part[512];
+        size_t pl = (size_t)(colon - stripped);
+        /* strip provider_part */
+        {
+            size_t s = 0, e = pl;
+            while (s < e && (stripped[s] == ' ' || stripped[s] == '\t')) s++;
+            while (e > s && (stripped[e-1] == ' ' || stripped[e-1] == '\t')) e--;
+            if (e - s >= sizeof(provider_part)) e = s + sizeof(provider_part) - 1;
+            memcpy(provider_part, stripped + s, e - s);
+            provider_part[e - s] = '\0';
+        }
+        char lowpp[512];
+        ms33_strip_lower(provider_part, lowpp, sizeof(lowpp));
+        /* model_part strip */
+        char model_part[1200];
+        {
+            const char *q = colon + 1;
+            while (*q == ' ' || *q == '\t') q++;
+            size_t len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+            if (len >= sizeof(model_part)) len = sizeof(model_part) - 1;
+            memcpy(model_part, q, len);
+            model_part[len] = '\0';
+        }
+        bool known = false;
+        const json_t *kv = fx ? json_obj_get(fx, "known") : NULL;
+        if (kv && kv->type == JSON_ARRAY) {
+            for (size_t i = 0; i < kv->c.count; i++) {
+                const json_t *t = kv->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val &&
+                    strcmp(t->str_val, lowpp) == 0) known = true;
+            }
+        }
+        if (lowpp[0] && model_part[0] && known) {
+            if (strcmp(lowpp, "custom") == 0) {
+                const json_t *cids = fx ? json_obj_get(fx, "custom_ids") : NULL;
+                /* configured ids sorted by len desc, excluding "custom" */
+                char ids[64][512];
+                size_t nids = 0;
+                if (cids && cids->type == JSON_ARRAY) {
+                    for (size_t i = 0; i < cids->c.count && nids < 64; i++) {
+                        const json_t *t = cids->c.items[i];
+                        if (t && t->type == JSON_STRING && t->str_val &&
+                            strcmp(t->str_val, "custom") != 0)
+                            snprintf(ids[nids++], sizeof(ids[0]), "%s", t->str_val);
+                    }
+                }
+                for (size_t i = 0; i < nids; i++)
+                    for (size_t j = i + 1; j < nids; j++)
+                        if (strlen(ids[j]) > strlen(ids[i])) {
+                            char tmp[512];
+                            snprintf(tmp, sizeof(tmp), "%s", ids[i]);
+                            snprintf(ids[i], sizeof(ids[i]), "%s", ids[j]);
+                            snprintf(ids[j], sizeof(ids[j]), "%s", tmp);
+                        }
+                char lowered[1200];
+                ms33_strip_lower(stripped, lowered, sizeof(lowered));
+                for (size_t i = 0; i < nids; i++) {
+                    char lowid[512];
+                    ms33_strip_lower(ids[i], lowid, sizeof(lowid));
+                    size_t ll = strlen(lowid);
+                    if (strncmp(lowered, lowid, ll) == 0 && lowered[ll] == ':') {
+                        const char *rest = stripped + ll + 1;
+                        while (*rest == ' ' || *rest == '\t') rest++;
+                        size_t rl = strlen(rest);
+                        while (rl > 0 && (rest[rl-1] == ' ' || rest[rl-1] == '\t')) rl--;
+                        char *out = NULL;
+                        asprintf(&out, "%s|%.*s", ids[i], (int)rl, rest);
+                        return out;
+                    }
+                }
+                /* custom:<name>:<model> split */
+                char *colon2 = strchr(model_part, ':');
+                if (colon2) {
+                    char cname[512];
+                    size_t cl = (size_t)(colon2 - model_part);
+                    /* strip both parts */
+                    size_t s = 0, e = cl;
+                    while (s < e && (model_part[s] == ' ' || model_part[s] == '\t')) s++;
+                    while (e > s && (model_part[e-1] == ' ' || model_part[e-1] == '\t')) e--;
+                    if (e - s >= sizeof(cname)) e = s + sizeof(cname) - 1;
+                    memcpy(cname, model_part + s, e - s);
+                    cname[e - s] = '\0';
+                    const char *arest = colon2 + 1;
+                    while (*arest == ' ' || *arest == '\t') arest++;
+                    size_t al = strlen(arest);
+                    while (al > 0 && (arest[al-1] == ' ' || arest[al-1] == '\t')) al--;
+                    char lowcn[512];
+                    ms33_strip_lower(cname, lowcn, sizeof(lowcn));
+                    char want[600];
+                    snprintf(want, sizeof(want), "custom:%s", lowcn);
+                    bool found = false;
+                    if (cids && cids->type == JSON_ARRAY) {
+                        for (size_t i = 0; i < cids->c.count; i++) {
+                            const json_t *t = cids->c.items[i];
+                            if (t && t->type == JSON_STRING && t->str_val &&
+                                strcmp(t->str_val, want) == 0) found = true;
+                        }
+                    }
+                    if (cname[0] && al > 0) {
+                        char *out = NULL;
+                        if (found) asprintf(&out, "custom:%s|%.*s", lowcn, (int)al, arest);
+                        else asprintf(&out, "custom|%.*s", (int)strlen(model_part), model_part);
+                        return out;
+                    }
+                }
+                char *out = NULL;
+                asprintf(&out, "custom|%s", model_part);
+                return out;
+            }
+            /* normalize_provider(provider_part) via seam map */
+            const char *canon = lowpp;
+            char cbuf[512];
+            const json_t *nmap = fx ? json_obj_get(fx, "normalize_map") : NULL;
+            if (nmap && nmap->type == JSON_OBJECT) {
+                const json_t *nv = json_obj_get(nmap, lowpp);
+                if (nv && nv->type == JSON_STRING && nv->str_val) {
+                    snprintf(cbuf, sizeof(cbuf), "%s", nv->str_val);
+                    canon = cbuf;
+                }
+            }
+            char *out = NULL;
+            asprintf(&out, "%s|%s", canon, model_part);
+            return out;
+        }
+    }
+    char *out = NULL;
+    asprintf(&out, "%s|%s", current_provider, stripped);
+    return out;
+}

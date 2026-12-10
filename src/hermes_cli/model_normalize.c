@@ -388,4 +388,55 @@ char *model_normalize_for_provider(const char *model_input, const char *target_p
     return result;
 }
 
+/* ── Fixture-shaped model-normalize ports (batch 33) ───────────────── */
 
+/* PoP: mn33_dots_to_hyphens_json @ hermes_cli/model_normalize.py:_dots_to_hyphens */
+/* fx = {"model_name": str} */
+char *mn33_dots_to_hyphens_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model_name") : NULL;
+    const char *name = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    char *out = strdup(name);
+    for (size_t i = 0; out && out[i]; i++)
+        if (out[i] == '.') out[i] = '-';
+    return out;
+}
+
+/* PoP: mn33_normalize_provider_alias_json @ hermes_cli/model_normalize.py:_normalize_provider_alias */
+/* fx = {"provider_name": str, "alias_map": {raw: canonical}} */
+char *mn33_normalize_provider_alias_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider_name") : NULL;
+    const char *raw0 = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const char *q = raw0;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char low[512];
+    size_t pos = 0;
+    for (size_t i = 0; i < len && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)q[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    if (!low[0]) return strdup(low);
+    const json_t *map = fx ? json_obj_get(fx, "alias_map") : NULL;
+    if (map && map->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(map, low);
+        if (v && v->type == JSON_STRING && v->str_val) return strdup(v->str_val);
+    }
+    return strdup(low);
+}
+
+/* PoP: mn33_prepend_vendor_json @ hermes_cli/model_normalize.py:_prepend_vendor */
+/* fx = {"model_name": str, "vendor": str|null} */
+char *mn33_prepend_vendor_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model_name") : NULL;
+    const char *name = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    if (strchr(name, '/')) return strdup(name);
+    const json_t *vv = fx ? json_obj_get(fx, "vendor") : NULL;
+    const char *vendor = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : NULL;
+    if (!vendor || !*vendor) return strdup(name);
+    char *out = NULL;
+    asprintf(&out, "%s/%s", vendor, name);
+    return out;
+}

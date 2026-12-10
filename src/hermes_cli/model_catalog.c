@@ -1371,3 +1371,44 @@ int hermes_cli_model_catalog_u_spawn_catalog_swr_refresh(const char *url) {
     printf("catalog SWR refresh scheduled\n");
     return 0;
 }
+
+/* ── Fixture-shaped catalog port (batch 33) ────────────────────────── */
+
+/* PoP: mct33_refresh_interval_json @ hermes_cli/model_catalog.py:refresh_interval_seconds */
+/* fx = {"ttl_hours": float} → repr float */
+char *mct33_refresh_interval_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ttl_hours") : NULL;
+    double hours = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0.0;
+    double v = hours * 3600.0;
+    if (v < 60.0) v = 60.0;
+    char out[64];
+    if (v == (double)(long long)v && v < 1e15 && v > -1e15) {
+        snprintf(out, sizeof(out), "%lld.0", (long long)v);
+    } else {
+        snprintf(out, sizeof(out), "%.17g", v);
+        {
+            char cand[64];
+            for (int prec = 1; prec <= 17; prec++) {
+                snprintf(cand, sizeof(cand), "%.*g", prec, v);
+                if (strtod(cand, NULL) == v) break;
+            }
+            snprintf(out, sizeof(out), "%s", cand);
+        }
+        if (strchr(out, 'e') || strchr(out, 'E')) {
+            char fixedbuf[128];
+            snprintf(fixedbuf, sizeof(fixedbuf), "%.10f", v);
+            {
+                size_t fl = strlen(fixedbuf);
+                while (fl > 0 && fixedbuf[fl-1] == '0') fixedbuf[--fl] = '\0';
+                if (fl > 0 && fixedbuf[fl-1] == '.') fixedbuf[fl-1] = '\0';
+            }
+            snprintf(out, sizeof(out), "%s", fixedbuf);
+        }
+    }
+    if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E') &&
+        !strstr(out, "inf") && !strstr(out, "nan")) {
+        size_t l = strlen(out);
+        if (l + 2 < sizeof(out)) { out[l] = '.'; out[l+1] = '0'; out[l+2] = '\0'; }
+    }
+    return strdup(out);
+}

@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_ollama_probe_cache_key",
+  "c_fn": "ms33_ollama_probe_cache_key_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_ollama_probe_cache_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"root\": \"http://localhost:11434/api\", \"headers\": null}",
+    "{\"root\": \"http://x\", \"headers\": {}}",
+    "{\"root\": \"http://x\", \"headers\": {\"B-Token\": \"v2\", \"a-token\": \"v1\"}}",
+    "{\"root\": \"http://x\", \"headers\": {\"Authorization\": \"Bearer abc\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new ms33_ollama_probe_cache_key_json (own blake2b-8). wc_fast MATCH, 4 fixtures."
 }

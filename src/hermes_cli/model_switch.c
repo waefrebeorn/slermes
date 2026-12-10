@@ -343,3 +343,51 @@ char *msw_model_sort_key_json(const json_t *fx) {
     msw_sb(&out, &len, &cap, ")");
     return out ? out : strdup("()");
 }
+
+/* ── Fixture-shaped model-switch port (batch 33) ───────────────────── */
+
+/* PoP: msw33_resolve_persist_behavior_json @ hermes_cli/model_switch.py:resolve_persist_behavior */
+/* fx = {"is_global": bool, "is_session": bool, "is_once": bool, "explicit_provider": str,
+ *       "config": any, "raises": bool} → "true"/"false" */
+bool msw33_resolve_persist_behavior_json(const json_t *fx) {
+    bool is_global = false, is_session = false, is_once = false;
+    const char *explicit_provider = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "is_global"); if (v && v->type == JSON_BOOL) is_global = v->bool_val;
+        v = json_obj_get(fx, "is_session"); if (v && v->type == JSON_BOOL) is_session = v->bool_val;
+        v = json_obj_get(fx, "is_once"); if (v && v->type == JSON_BOOL) is_once = v->bool_val;
+        v = json_obj_get(fx, "explicit_provider");
+        if (v && v->type == JSON_STRING && v->str_val) explicit_provider = v->str_val;
+    }
+    if (is_once || is_session) return false;
+    if (is_global) return true;
+    const json_t *rv = fx ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return false;
+    const json_t *cfg = fx ? json_obj_get(fx, "config") : NULL;
+    const json_t *model_cfg = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "model") : NULL;
+    if (model_cfg && model_cfg->type == JSON_OBJECT) {
+        const json_t *dv = json_obj_get(model_cfg, "default");
+        const json_t *pv = json_obj_get(model_cfg, "provider");
+        bool has_def = dv && ((dv->type == JSON_STRING && dv->str_val && dv->str_val[0]) ||
+                              dv->type == JSON_NUMBER || dv->type == JSON_BOOL);
+        if (dv && dv->type == JSON_STRING && dv->str_val && !dv->str_val[0]) has_def = false;
+        bool has_prov = pv && ((pv->type == JSON_STRING && pv->str_val && pv->str_val[0]) ||
+                               pv->type == JSON_NUMBER || pv->type == JSON_BOOL);
+        if (pv && pv->type == JSON_STRING && pv->str_val && !pv->str_val[0]) has_prov = false;
+        if (!has_def && !has_prov) return true;
+        const json_t *ps = json_obj_get(model_cfg, "persist_switch_by_default");
+        bool persist = ps && ((ps->type == JSON_BOOL && ps->bool_val) ||
+                              (ps->type == JSON_NUMBER && ps->num_val != 0) ||
+                              (ps->type == JSON_STRING && ps->str_val && ps->str_val[0]));
+        if (persist) return true;
+        if (explicit_provider[0]) return false;
+        return false;
+    }
+    /* return not model_cfg */
+    if (!model_cfg || model_cfg->type == JSON_NULL) return true;
+    if (model_cfg->type == JSON_STRING) return !(model_cfg->str_val && model_cfg->str_val[0]);
+    if (model_cfg->type == JSON_BOOL) return !model_cfg->bool_val;
+    if (model_cfg->type == JSON_NUMBER) return model_cfg->num_val == 0;
+    return false;
+}

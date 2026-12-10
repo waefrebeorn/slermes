@@ -3,12 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hcli_resolve_persist_behavior",
+  "c_fn": "msw33_resolve_persist_behavior_json",
   "py_module": "hermes_cli/model_switch.py",
   "py_fn": "resolve_persist_behavior",
   "inputs": [
-    true,
-    false
+    "{\"is_once\": true, \"config\": {}}",
+    "{\"is_global\": true, \"config\": {}}",
+    "{\"is_session\": true, \"is_global\": true, \"config\": {}}",
+    "{\"config\": {\"model\": {\"default\": \"gpt-x\", \"provider\": \"openai\"}}}",
+    "{\"config\": {\"model\": {\"default\": \"gpt-x\", \"persist_switch_by_default\": true}}}",
+    "{\"config\": {\"model\": {}}}",
+    "{\"config\": {\"model\": \"gpt-x\"}}",
+    "{\"config\": {\"model\": null}}",
+    "{\"config\": {}, \"explicit_provider\": \"openai\"}",
+    "{\"raises\": true}",
+    "{\"config\": {\"model\": {\"default\": \"gpt-x\"}}, \"explicit_provider\": \"openai\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -38,7 +47,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new msw33_resolve_persist_behavior_json; stale inputs_alt.json removed. wc_fast MATCH, 11 fixtures."
 }
