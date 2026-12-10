@@ -29576,3 +29576,98 @@ char *cc280_unit_properties_json(const json_t *fx) {
     if (!res || res->type != JSON_OBJECT) return strdup("{}");
     return cc280_render_any(res);
 }
+
+/* ---- batch281: hermes_cli gateway ensure-env/wait-dbus ---- */
+
+static int cc281_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc281_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc281_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc281_ensure_env_json @ _ensure_user_systemd_env
+ * fx = {uid:int, xdg:str|null, ours_xdg:bool, ours_own:bool,
+ *       dbus_present:bool, bus_exists:bool, runtime_after:str}
+ * (getuid/environ/runtime-dir seams) -> "<XDG after>|<DBUS after>" */
+char *cc281_ensure_env_json(const json_t *fx) {
+    const json_t *uv = json_obj_get(fx, "uid");
+    long long uid = (uv && uv->type == JSON_NUMBER) ? (long long)uv->num_val : 0;
+    const json_t *xv = json_obj_get(fx, "xdg");
+    const char *xdg = (xv && xv->type == JSON_STRING && xv->str_val) ? xv->str_val : NULL;
+    char own_path[128];
+    snprintf(own_path, sizeof own_path, "/run/user/%lld", uid);
+    const char *xdg_after = xdg;
+    char xdg_buf[8192];
+    xdg_buf[0] = 0;
+    int xdg_missing = !xdg || !xdg[0];
+    int ours_xdg = cc281_bool_field(fx, "ours_xdg");
+    int ours_own = cc281_bool_field(fx, "ours_own");
+    if ((xdg_missing || !ours_xdg) && ours_own) {
+        snprintf(xdg_buf, sizeof xdg_buf, "%s", own_path);
+        xdg_after = xdg_buf;
+    }
+    const char *dbus_after = "<unset>";
+    char dbus_buf[8192];
+    dbus_buf[0] = 0;
+    if (!cc281_bool_field(fx, "dbus_present")) {
+        if (cc281_bool_field(fx, "bus_exists")) {
+            const char *base = xdg_after && xdg_after[0] ? xdg_after : own_path;
+            char win[8192];
+            snprintf(win, sizeof win, "%s", base);
+            for (size_t i = 0; win[i]; i++) if (win[i] == '/') win[i] = '\\';
+            snprintf(dbus_buf, sizeof dbus_buf, "unix:path=%s\\bus", win);
+            dbus_after = dbus_buf;
+        }
+    } else {
+        dbus_after = cc281_str_or_empty(json_obj_get(fx, "dbus_value"));
+    }
+    char *out = (char *)malloc(strlen(xdg_after ? xdg_after : "<unset>") + strlen(dbus_after) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", xdg_after ? xdg_after : "<unset>", dbus_after);
+    return out;
+}
+
+/* PoP: cc281_wait_dbus_json @ _wait_for_user_dbus_socket
+ * fx = {ready:bool, timeout:float, ensure_calls:int} (poll_until/ensure seams)
+ * -> "<True/False>|<calls dumps>" */
+char *cc281_wait_dbus_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const json_t *tv = json_obj_get(fx, "timeout");
+    double timeout = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 3.0;
+    json_t *pc = json_array();
+    json_array_append(pc, json_string("poll_until"));
+    {
+        char buf[64];
+        long long iv = (long long)timeout;
+        if ((double)iv == timeout) snprintf(buf, sizeof buf, "%lld.0", iv);
+        else snprintf(buf, sizeof buf, "%.17g", timeout);
+        json_array_append(pc, json_string(buf));
+    }
+    json_array_append(pc, json_string("0.2"));
+    json_array_append(calls, pc);
+    int ready = cc281_bool_field(fx, "ready");
+    if (ready) {
+        json_t *ec = json_array();
+        json_array_append(ec, json_string("ensure"));
+        json_array_append(calls, ec);
+    }
+    char *cr = cc281_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 12);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", ready ? "True" : "False", cr);
+    free(cr);
+    return out;
+}
