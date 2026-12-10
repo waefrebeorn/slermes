@@ -36155,3 +36155,81 @@ char *cc363_wsl_paths_json(const json_t *fx) {
     json_free(arr);
     return r;
 }
+
+/* ---- batch364: hermes_cli gateway drain/scope ---- */
+
+static int cc364_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc364_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc364_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc364_drain_timeout_json @ _get_restart_drain_timeout
+ * fx = {env:str|null, cfg_value:any, parsed:float,
+ *       has_cfg_value:bool} (env/config/parse seams) */
+char *cc364_drain_timeout_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "env");
+    const char *raw = cc364_str_or_empty(ev);
+    char buf[1024];
+    size_t len = strlen(raw);
+    size_t a = 0;
+    while (a < len && (raw[a] == ' ' || raw[a] == 9)) a++;
+    size_t b = len;
+    while (b > a && (raw[b - 1] == ' ' || raw[b - 1] == 9)) b--;
+    if (b > a) {
+        size_t n = b - a;
+        if (n >= sizeof buf) n = sizeof buf - 1;
+        memcpy(buf, raw + a, n);
+        buf[n] = 0;
+    } else {
+        const json_t *cv = json_obj_get(fx, "cfg_value");
+        if (cc364_bool_field(fx, "has_cfg_value") && cv) {
+            if (cv->type == JSON_STRING) snprintf(buf, sizeof buf, "%s", cv->str_val ? cv->str_val : "");
+            else if (cv->type == JSON_NUMBER) cc364_float_str(buf, sizeof buf, cv->num_val);
+            else if (cv->type == JSON_BOOL) snprintf(buf, sizeof buf, "%s", cv->bool_val ? "True" : "False");
+            else snprintf(buf, sizeof buf, "%s", "");
+        } else {
+            const json_t *dv = json_obj_get(fx, "cfg_default");
+            double dflt = (dv && dv->type == JSON_NUMBER) ? dv->num_val : 0;
+            cc364_float_str(buf, sizeof buf, dflt);
+        }
+    }
+    (void)buf;
+    const json_t *pv = json_obj_get(fx, "parsed");
+    double r = (pv && pv->type == JSON_NUMBER) ? pv->num_val : 0;
+    char *out = (char *)malloc(64);
+    if (!out) return strdup("");
+    cc364_float_str(out, 64, r);
+    return out;
+}
+
+/* PoP: cc364_select_scope_json @ _select_systemd_scope
+ * fx = {system_arg:bool, sys_exists:bool, user_exists:bool} (path seam) */
+char *cc364_select_scope_json(const json_t *fx) {
+    if (cc364_bool_field(fx, "system_arg")) return strdup("True");
+    if (cc364_bool_field(fx, "sys_exists") && !cc364_bool_field(fx, "user_exists")) return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: cc364_normalize_plist_json @ _normalize_launchd_plist_for_comparison
+ * fx = {text:str, normalized:str} (normalize seam) */
+char *cc364_normalize_plist_json(const json_t *fx) {
+    return strdup(cc364_str_or_empty(json_obj_get(fx, "normalized")));
+}

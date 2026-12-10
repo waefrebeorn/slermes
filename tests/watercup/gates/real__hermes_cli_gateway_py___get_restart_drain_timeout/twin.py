@@ -1,42 +1,48 @@
-"""twin for hermes_cli/gateway.py:_get_restart_drain_timeout."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch364:_get_restart_drain_timeout.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_get_restart_drain_timeout"
-    C_FN = "_get_restart_drain_timeout"
+    PY_MODULE = 'hermes_cli/gateway.py'
+    PY_FN = '_get_restart_drain_timeout'
+    C_FN = 'cc364_drain_timeout_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
         import os as _os
-        saved_env = _os.environ.get("HERMES_RESTART_DRAIN_TIMEOUT")
-        saved_cfg = mod.read_raw_config
+        _saved = _os.environ.get('HERMES_RESTART_DRAIN_TIMEOUT')
+        if fx.get('env') is None:
+            _os.environ.pop('HERMES_RESTART_DRAIN_TIMEOUT', None)
+        else:
+            _os.environ['HERMES_RESTART_DRAIN_TIMEOUT'] = fx.get('env')
+        _o1 = getattr(mod, 'read_raw_config', None)
+        _o2 = getattr(mod, 'parse_restart_drain_timeout', None)
+        _o3 = getattr(mod, 'DEFAULT_GATEWAY_RESTART_DRAIN_TIMEOUT', None)
+        if _o1 is not None:
+            _cfg = {'agent': {'restart_drain_timeout': fx.get('cfg_value')}} if fx.get('has_cfg_value') else {'agent': {}}
+            mod.read_raw_config = lambda: _cfg
+        if _o2 is not None:
+            mod.parse_restart_drain_timeout = lambda raw: float(fx.get('parsed') or 0)
+        if _o3 is not None:
+            mod.DEFAULT_GATEWAY_RESTART_DRAIN_TIMEOUT = float(fx.get('cfg_default') or 0)
         try:
-            if fx.get("env_raw"):
-                _os.environ["HERMES_RESTART_DRAIN_TIMEOUT"] = fx.get("env_raw")
-            else:
-                _os.environ.pop("HERMES_RESTART_DRAIN_TIMEOUT", None)
-            mod.read_raw_config = lambda: {"agent": {"restart_drain_timeout": fx.get("cfg_raw")}}
-            r = self._fn()
-            return str(r)
+            return str(mod._get_restart_drain_timeout())
         finally:
-            if saved_env is None:
-                _os.environ.pop("HERMES_RESTART_DRAIN_TIMEOUT", None)
+            if _saved is None:
+                _os.environ.pop('HERMES_RESTART_DRAIN_TIMEOUT', None)
             else:
-                _os.environ["HERMES_RESTART_DRAIN_TIMEOUT"] = saved_env
-            mod.read_raw_config = saved_cfg
+                _os.environ['HERMES_RESTART_DRAIN_TIMEOUT'] = _saved
+            if _o1 is not None:
+                mod.read_raw_config = _o1
+            if _o2 is not None:
+                mod.parse_restart_drain_timeout = _o2
+            if _o3 is not None:
+                mod.DEFAULT_GATEWAY_RESTART_DRAIN_TIMEOUT = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

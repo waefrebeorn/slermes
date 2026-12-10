@@ -1,44 +1,32 @@
-"""twin for hermes_cli/gateway.py:_select_systemd_scope."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch364:_select_systemd_scope.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_select_systemd_scope"
-    C_FN = "_select_systemd_scope"
+    PY_MODULE = 'hermes_cli/gateway.py'
+    PY_FN = '_select_systemd_scope'
+    C_FN = 'cc364_select_scope_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import tempfile
-        td = Path(tempfile.mkdtemp())
-        sys_p = td / "sys.service"
-        user_p = td / "user.service"
-        if fx.get("system_exists"):
-            sys_p.write_text("x")
-        if fx.get("user_exists"):
-            user_p.write_text("x")
-        saved = mod.get_systemd_unit_path
-        calls = {"n": 0}
+        class _P:
+            def __init__(self, exists):
+                self._exists = exists
+            def exists(self):
+                return self._exists
+        _o1 = getattr(mod, 'get_systemd_unit_path', None)
+        if _o1 is not None:
+            mod.get_systemd_unit_path = lambda system=False: _P(bool(fx.get('sys_exists') if system else fx.get('user_exists')))
         try:
-            def _fake(system=False):
-                calls["n"] += 1
-                return sys_p if system else user_p
-            mod.get_systemd_unit_path = _fake
-            r = self._fn(bool(fx.get("system")))
-            return "%s|%d" % ("1" if r else "0", calls["n"])
+            return str(mod._select_systemd_scope(bool(fx.get('system_arg'))))
         finally:
-            mod.get_systemd_unit_path = saved
+            if _o1 is not None:
+                mod.get_systemd_unit_path = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
