@@ -6897,3 +6897,165 @@ char *cc135_cloud_stale_for_json(const json_t *fx) {
 char *cc135_derive_stream_stale_json(const json_t *fx) {
     return cc115_float_render(cc135_num_field(fx, "cloud_result", 0.0));
 }
+
+/* ---- batch136: scale/cloud/env-base/streak helpers ---- */
+
+static int cc136_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc136_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static double cc136_num_field(const json_t *fx, const char *key, double dflt) {
+    const json_t *v = json_obj_get(fx, key);
+    if (v && v->type == JSON_NUMBER) return v->num_val;
+    if (v && v->type == JSON_BOOL) return v->bool_val ? 1.0 : 0.0;
+    return dflt;
+}
+
+static void cc136_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc136_to_ll(const json_t *v, long long *out) {
+    /* python int(v) with suppress semantics handled by caller */
+    if (!v || v->type == JSON_NULL) { *out = 0; return 1; }
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1 : 0; return 1; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d != d || d > 9.0e18 || d < -9.0e18) return 0;
+        *out = (long long)d;
+        return 1;
+    }
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *s = v->str_val;
+        while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+        const char *end = s + strlen(s);
+        while (end > s && (end[-1] == ' ' || end[-1] == 9 || end[-1] == 10 || end[-1] == 13 || end[-1] == 11 || end[-1] == 12)) end--;
+        int neg = 0;
+        if (s < end && (*s == '+' || *s == '-')) { neg = (*s == '-'); s++; }
+        long long acc = 0;
+        int any = 0, bad = 0, prev_us = 0;
+        for (const char *p = s; p < end; p++) {
+            if (*p >= '0' && *p <= '9') { acc = acc * 10 + (*p - '0'); any = 1; prev_us = 0; }
+            else if (*p == '_' && any && !prev_us) { prev_us = 1; }
+            else { bad = 1; break; }
+        }
+        if (any && !bad && !prev_us) { *out = neg ? -acc : acc; return 1; }
+        return 0;
+    }
+    return 0;
+}
+
+static long long cc136_streak_of(const json_t *v) {
+    const json_t *eff = cc136_truthy(v) ? v : NULL;
+    long long out = 0;
+    if (!eff) return 0;
+    if (!cc136_to_ll(eff, &out)) return 0;
+    return out;
+}
+
+/* PoP: cc136_scale_stale_json @ _scale_stale_timeout_for_context
+ * fx = {base:float, est_tokens:int} */
+char *cc136_scale_stale_json(const json_t *fx) {
+    double base = cc136_num_field(fx, "base", 0.0);
+    const json_t *ev = json_obj_get(fx, "est_tokens");
+    long long est = (ev && ev->type == JSON_NUMBER) ? (long long)ev->num_val : 0;
+    double r = base;
+    if (est > 100000) r = base > 300.0 ? base : 300.0;
+    else if (est > 50000) r = base > 240.0 ? base : 240.0;
+    return cc115_float_render(r);
+}
+
+/* PoP: cc136_cloud_stale_timeout_json @ _cloud_stale_timeout
+ * fx = {base:float, est_tokens:int, model:any, model_id:any,
+ *       floor_by_model:{str:float}, bedrock_floor:float|null} (seams) */
+char *cc136_cloud_stale_timeout_json(const json_t *fx) {
+    double base = cc136_num_field(fx, "base", 0.0);
+    const json_t *ev = json_obj_get(fx, "est_tokens");
+    long long est = (ev && ev->type == JSON_NUMBER) ? (long long)ev->num_val : 0;
+    double timeout = base;
+    if (est > 100000) timeout = base > 300.0 ? base : 300.0;
+    else if (est > 50000) timeout = base > 240.0 ? base : 240.0;
+    const json_t *model_v = json_obj_get(fx, "model");
+    const json_t *modelid_v = json_obj_get(fx, "model_id");
+    const json_t *mid = cc136_truthy(model_v) ? model_v : (cc136_truthy(modelid_v) ? modelid_v : NULL);
+    char midbuf[4096];
+    if (mid) cc136_py_str(midbuf, sizeof midbuf, mid);
+    else midbuf[0] = 0;
+    const json_t *floors = json_obj_get(fx, "floor_by_model");
+    const json_t *floor_v = (floors && floors->type == JSON_OBJECT) ? json_obj_get(floors, midbuf) : NULL;
+    int has_floor = floor_v && floor_v->type == JSON_NUMBER;
+    double floor_d = has_floor ? floor_v->num_val : 0.0;
+    if (!has_floor && cc136_truthy(modelid_v)) {
+        const json_t *bf = json_obj_get(fx, "bedrock_floor");
+        if (bf && bf->type == JSON_NUMBER) { has_floor = 1; floor_d = bf->num_val; }
+    }
+    double result = has_floor ? (timeout > floor_d ? timeout : floor_d) : timeout;
+    return cc115_float_render(result);
+}
+
+/* PoP: cc136_stream_env_stale_base_json @ _stream_env_stale_base
+ * fx = {env_value:float, env_present:bool} (env_float/environ seams)
+ * -> "<float>|<bool>" */
+char *cc136_stream_env_stale_base_json(const json_t *fx) {
+    char *rendered = cc115_float_render(cc136_num_field(fx, "env_value", 180.0));
+    char *out = (char *)malloc(strlen(rendered) + 8);
+    if (!out) { free(rendered); return strdup("None"); }
+    sprintf(out, "%s|%s", rendered, cc136_bool_field(fx, "env_present") ? "True" : "False");
+    free(rendered);
+    return out;
+}
+
+/* PoP: cc136_stale_streak_json @ _stale_streak; fx = {agent_streak:any} */
+char *cc136_stale_streak_json(const json_t *fx) {
+    long long v = cc136_streak_of(json_obj_get(fx, "agent_streak"));
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", v);
+    return strdup(buf);
+}
+
+/* PoP: cc136_bump_stale_streak_json @ _bump_stale_streak
+ * fx = {agent_streak:any} -> new streak render */
+char *cc136_bump_stale_streak_json(const json_t *fx) {
+    long long v = cc136_streak_of(json_obj_get(fx, "agent_streak")) + 1;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", v);
+    return strdup(buf);
+}
+
+/* PoP: cc136_reset_stale_streak_json @ _reset_stale_streak; fx = {agent_streak:any} */
+char *cc136_reset_stale_streak_json(const json_t *fx) {
+    (void)fx;
+    return strdup("0");
+}
+
+/* PoP: cc136_check_stale_giveup_json @ _check_stale_giveup
+ * fx = {agent_streak:any, giveup:int} (stale_giveup seam) */
+char *cc136_check_stale_giveup_json(const json_t *fx) {
+    const json_t *gv = json_obj_get(fx, "giveup");
+    long long giveup = (gv && gv->type == JSON_NUMBER) ? (long long)gv->num_val : 0;
+    long long streak = cc136_streak_of(json_obj_get(fx, "agent_streak"));
+    if (giveup > 0 && streak >= giveup) return strdup("ERROR:RuntimeError");
+    return strdup("None");
+}

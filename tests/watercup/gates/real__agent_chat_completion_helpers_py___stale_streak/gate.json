@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_stale_streak",
+  "c_fn": "cc136_stale_streak_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_stale_streak",
   "inputs": [
-    "{\"streak\": 4, \"expected\": \"4\"}"
+    "{\"fx_hex\": \"7b226167656e745f73747265616b223a20337d\"}",
+    "{\"fx_hex\": \"7b226167656e745f73747265616b223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226167656e745f73747265616b223a202234227d\"}",
+    "{\"fx_hex\": \"7b226167656e745f73747265616b223a205b315d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc136_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; streak/giveup seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_chat_completion_helpers_py___stale_streak"
   ],
-  "note": "PORTED (measured shape). Stale streak attr read arm."
+  "note": "PORTED (measured shape). Stale streak attr read arm.",
+  "previous_classification": "STUB_GATE"
 }

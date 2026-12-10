@@ -1,38 +1,28 @@
-"""twin for agent/chat_completion_helpers.py:_check_stale_giveup."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch136:_check_stale_giveup.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
-    PY_FN = "_check_stale_giveup"
-    C_FN = "_check_stale_giveup"
+    PY_MODULE = 'agent/chat_completion_helpers.py'
+    PY_FN = '_check_stale_giveup'
+    C_FN = 'cc136_check_stale_giveup_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_giveup = getattr(mod, "stale_giveup", None)
-        agent = types.SimpleNamespace(_consecutive_stale_streams=5)
+        import types as _types
+        _o1 = mod.stale_giveup
+        mod.stale_giveup = lambda: fx.get('giveup') or 0
         try:
-            if saved_giveup is not None:
-                mod.stale_giveup = lambda: 3
-            try:
-                self._fn(agent)
-                return "returned"
-            except RuntimeError:
-                return "raised"
+            _agent = _types.SimpleNamespace(_consecutive_stale_streams=fx.get('agent_streak'))
+            mod._check_stale_giveup(_agent)
+            return 'None'
         finally:
-            if saved_giveup is not None:
-                mod.stale_giveup = saved_giveup
+            mod.stale_giveup = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
