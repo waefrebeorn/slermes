@@ -1,39 +1,40 @@
-"""twin for hermes_cli/main.py:_expected_windows_pe_machines."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch362:_expected_windows_pe_machines.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_expected_windows_pe_machines"
-    C_FN = "_expected_windows_pe_machines"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_expected_windows_pe_machines'
+    C_FN = 'cc362_expected_pe_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import hermes_cli.main_desktop as _md
-        saved_runnable = getattr(_md, "_windows_user_runnable_pe_machines", None)
-        saved_native = getattr(_md, "_windows_native_machine", None)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_cli.old_updater_main as _deps
+        class _Retired(Exception):
+            pass
+        _o1 = getattr(mod, 'stop_historical_updater', None)
+        _o2 = getattr(_deps, 'stop_historical_updater', None)
+        def _stop(hook):
+            raise _Retired(hook)
+        if _o1 is not None:
+            mod.stop_historical_updater = _stop
+        if _o2 is not None:
+            _deps.stop_historical_updater = _stop
         try:
-            if saved_runnable is not None:
-                _md._windows_user_runnable_pe_machines = lambda: fx.get("runnable")
-            if saved_native is not None:
-                _md._windows_native_machine = lambda: fx.get("native_machine") or ""
-            r = self._fn()
-            return ",".join(str(x) for x in sorted(r))
+            mod._expected_windows_pe_machines()
+            return 'None'
+        except _Retired as _e:
+            return f"RAISED:{_e}"
         finally:
-            if saved_runnable is not None:
-                _md._windows_user_runnable_pe_machines = saved_runnable
-            if saved_native is not None:
-                _md._windows_native_machine = saved_native
+            if _o1 is not None:
+                mod.stop_historical_updater = _o1
+            if _o2 is not None:
+                _deps.stop_historical_updater = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

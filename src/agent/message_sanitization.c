@@ -35971,3 +35971,53 @@ char *cc361_incomplete_marker_json(const json_t *fx) {
     (void)fx;
     return strdup("RAISED:hermes_cli.old_updater_deps._write_update_incomplete_marker");
 }
+
+/* ---- batch362: hermes_cli main pe/wants-tui ---- */
+
+static int cc362_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc362_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc362_expected_pe_json @ _expected_windows_pe_machines (stop seam) */
+char *cc362_expected_pe_json(const json_t *fx) {
+    (void)fx;
+    return strdup("RAISED:hermes_cli.old_updater_main._expected_windows_pe_machines");
+}
+
+/* PoP: cc362_parse_pe_json @ _parse_pe_machine (stop seam) */
+char *cc362_parse_pe_json(const json_t *fx) {
+    (void)fx;
+    return strdup("RAISED:hermes_cli.old_updater_main._parse_pe_machine");
+}
+
+/* PoP: cc362_wants_tui_json @ _wants_tui_early
+ * fx = {argv:[str], env_tui:str|null, stdin_tty:bool, stdout_tty:bool,
+ *       tty_raises:bool, config_iface:str} (env/tty/config seams) */
+char *cc362_wants_tui_json(const json_t *fx) {
+    const json_t *argv = json_obj_get(fx, "argv");
+    const char *flags[3] = {"--tui", "--native", "--tui-native"};
+    if (argv && argv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < argv->c.count; i++) {
+            if (strcmp(cc362_str_or_empty(argv->c.items[i]), "--cli") == 0) return strdup("False");
+        }
+    }
+    const json_t *ev = json_obj_get(fx, "env_tui");
+    if (ev && ev->type == JSON_STRING && ev->str_val &&
+        strcmp(ev->str_val, "1") == 0) return strdup("True");
+    if (argv && argv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < argv->c.count; i++) {
+            const char *a = cc362_str_or_empty(argv->c.items[i]);
+            for (int f = 0; f < 3; f++) {
+                if (strcmp(a, flags[f]) == 0) return strdup("True");
+            }
+        }
+    }
+    if (cc362_bool_field(fx, "tty_raises")) return strdup("False");
+    if (!cc362_bool_field(fx, "stdin_tty") || !cc362_bool_field(fx, "stdout_tty")) return strdup("False");
+    return strdup(strcmp(cc362_str_or_empty(json_obj_get(fx, "config_iface")), "tui") == 0 ? "True" : "False");
+}

@@ -1,55 +1,49 @@
-"""twin for hermes_cli/main.py:_wants_tui_early."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch362:_wants_tui_early.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_wants_tui_early"
-    C_FN = "_wants_tui_early"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_wants_tui_early'
+    C_FN = 'cc362_wants_tui_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
         import os as _os, sys as _sys
-        saved_env = _os.environ.get("HERMES_TUI")
-        saved_cfg = getattr(mod, "_config_default_interface_early", None)
-        saved_stdin = _sys.stdin
-        saved_stdout = _sys.stdout
-        class _FakeStream:
-            def __init__(self, tty):
+        _o1 = getattr(mod, '_config_default_interface_early', None)
+        if _o1 is not None:
+            mod._config_default_interface_early = lambda: fx.get('config_iface') or ''
+        _saved_env = _os.environ.get('HERMES_TUI')
+        if fx.get('env_tui') is None:
+            _os.environ.pop('HERMES_TUI', None)
+        else:
+            _os.environ['HERMES_TUI'] = fx.get('env_tui')
+        class _Stream:
+            def __init__(self, tty, raises):
                 self._tty = tty
+                self._raises = raises
             def isatty(self):
+                if self._raises:
+                    raise RuntimeError('x')
                 return self._tty
+        _old_in, _old_out = _sys.stdin, _sys.stdout
+        _sys.stdin = _Stream(bool(fx.get('stdin_tty')), bool(fx.get('tty_raises')))
+        _sys.stdout = _Stream(bool(fx.get('stdout_tty')), bool(fx.get('tty_raises')))
         try:
-            if fx.get("env_tui"):
-                _os.environ["HERMES_TUI"] = "1"
-            else:
-                _os.environ.pop("HERMES_TUI", None)
-            if saved_cfg is not None:
-                mod._config_default_interface_early = lambda: "tui" if fx.get("config_tui") else "cli"
-            _sys.stdin = _FakeStream(bool(fx.get("stdin_tty")))
-            _sys.stdout = _FakeStream(bool(fx.get("stdout_tty")))
-            r = self._fn(list(fx.get("argv") or []))
-            return "1" if r else "0"
+            return str(mod._wants_tui_early(list(fx.get('argv') or [])))
         finally:
-            if saved_env is None:
-                _os.environ.pop("HERMES_TUI", None)
+            _sys.stdin, _sys.stdout = _old_in, _old_out
+            if _saved_env is None:
+                _os.environ.pop('HERMES_TUI', None)
             else:
-                _os.environ["HERMES_TUI"] = saved_env
-            if saved_cfg is not None:
-                mod._config_default_interface_early = saved_cfg
-            _sys.stdin = saved_stdin
-            _sys.stdout = saved_stdout
+                _os.environ['HERMES_TUI'] = _saved_env
+            if _o1 is not None:
+                mod._config_default_interface_early = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

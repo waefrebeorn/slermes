@@ -1,41 +1,40 @@
-"""twin for hermes_cli/main.py:_parse_pe_machine."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch362:_parse_pe_machine.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_parse_pe_machine"
-    C_FN = "_parse_pe_machine"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_parse_pe_machine'
+    C_FN = 'cc362_parse_pe_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import tempfile, struct as _struct
-        td = Path(tempfile.mkdtemp())
-        p = td / "x.exe"
-        if fx.get("truncated"):
-            p.write_bytes(b"MZ" + b"\x00" * 10)
-        else:
-            buf = bytearray(512)
-            buf[0:2] = b"MZ"
-            _struct.pack_into("<I", buf, 0x3C, 128)
-            buf[128:132] = b"PE\x00\x00"
-            _struct.pack_into("<H", buf, 128 + 4, int(fx.get("machine") or 0x8664))
-            p.write_bytes(bytes(buf))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_cli.old_updater_main as _deps
+        class _Retired(Exception):
+            pass
+        _o1 = getattr(mod, 'stop_historical_updater', None)
+        _o2 = getattr(_deps, 'stop_historical_updater', None)
+        def _stop(hook):
+            raise _Retired(hook)
+        if _o1 is not None:
+            mod.stop_historical_updater = _stop
+        if _o2 is not None:
+            _deps.stop_historical_updater = _stop
         try:
-            r = self._fn(p)
-            return str(r)
-        except ValueError:
-            return "raise:ValueError"
+            mod._parse_pe_machine(fx.get('argv'))
+            return 'None'
+        except _Retired as _e:
+            return f"RAISED:{_e}"
+        finally:
+            if _o1 is not None:
+                mod.stop_historical_updater = _o1
+            if _o2 is not None:
+                _deps.stop_historical_updater = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

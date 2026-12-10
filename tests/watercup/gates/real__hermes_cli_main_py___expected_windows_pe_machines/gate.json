@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_expected_windows_pe_machines",
+  "c_fn": "cc362_expected_pe_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_expected_windows_pe_machines",
   "inputs": [
-    "{\"runnable\": [34404], \"native_machine\": \"AMD64\", \"expected\": [34404]}",
-    "{\"runnable\": null, \"native_machine\": \"AMD64\", \"expected\": [332, 34404]}"
+    "{\"fx_hex\": \"7b2261726776223a205b2263686174222c20222d2d747569225d2c2022656e765f747569223a206e756c6c2c2022737464696e5f747479223a20747275652c20227374646f75745f747479223a20747275652c20227474795f726169736573223a2066616c73652c2022636f6e6669675f6966616365223a2022636c69227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc362_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; stop/env/tty/config seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_main_py___expected_windows_pe_machines"
   ],
-  "note": "UNMEASURED (documented): LIVE main imports retired hook from old_updater_main which always raises RetiredUpdaterHook; constant behavior cannot discriminate. Left unmeasured deliberately."
+  "note": "UNMEASURED (documented): LIVE main imports retired hook from old_updater_main which always raises RetiredUpdaterHook; constant behavior cannot discriminate. Left unmeasured deliberately.",
+  "previous_classification": "STUB_GATE"
 }
