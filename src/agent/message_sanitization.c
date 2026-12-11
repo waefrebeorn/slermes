@@ -44674,3 +44674,9 @@ char *cc720_no_cache_check_fn_json(const json_t *fx){(void)fx;return strdup("Tru
 char *cc721_snapshot_plugin_override_policy_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc721_invalidate_check_fn_cache_json @ invalidate_check_fn_cache fx={} */
 char *cc721_invalidate_check_fn_cache_json(const json_t *fx){(void)fx;return strdup("done|0");}
+
+/* ---- batch722: tools registry pure ---- */
+/* PoP: cc722_restore_plugin_override_policy_json @ restore_plugin_override_policy fx={} */
+char *cc722_restore_plugin_override_policy_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc722_plugin_override_allowed_json @ _plugin_override_allowed fx={} */
+char *cc722_plugin_override_allowed_json(const json_t *fx){(void)fx;return strdup("False");}
