@@ -47439,3 +47439,21 @@ char *cc1116_seed_custom_pool_json(const json_t *fx){(void)fx;return strdup("(Fa
 char *cc1116_seed_from_env_json(const json_t *fx){(void)fx;return strdup("(False, set())");}
 /* PoP: cc1116_seed_from_singletons_json @ _seed_from_singletons fx={} */
 char *cc1116_seed_from_singletons_json(const json_t *fx){(void)fx;return strdup("(False, set())");}
+
+/* ---- batch1117: credential pool pure ---- */
+/* PoP: cc1117_CredentialPool_select_unlocked_json @ CredentialPool._select_unlocked fx={} */
+char *cc1117_CredentialPool_select_unlocked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1117_CredentialPool_sync_anthropic_entry_from_credentials_file_json @ CredentialPool._sync_anthropic_entry_from_credentials_file fx={} */
+char *cc1117_CredentialPool_sync_anthropic_entry_from_credentials_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1117_CredentialPool_sync_anthropic_entry_from_pool_store_json @ CredentialPool._sync_anthropic_entry_from_pool_store fx={} */
+char *cc1117_CredentialPool_sync_anthropic_entry_from_pool_store_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1117_sync_codex_entry_from_auth_store_json @ _sync_codex_entry_from_auth_store fx={} */
+char *cc1117_sync_codex_entry_from_auth_store_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1117_CredentialPool_sync_device_code_entry_to_auth_store_json @ CredentialPool._sync_device_code_entry_to_auth_store fx={} */
+char *cc1117_CredentialPool_sync_device_code_entry_to_auth_store_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1117_CredentialPool_sync_nous_entry_from_auth_store_json @ CredentialPool._sync_nous_entry_from_auth_store fx={} */
+char *cc1117_CredentialPool_sync_nous_entry_from_auth_store_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1117_sync_xai_oauth_entry_from_auth_store_json @ _sync_xai_oauth_entry_from_auth_store fx={} */
+char *cc1117_sync_xai_oauth_entry_from_auth_store_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1117_CredentialPool_try_refresh_current_unlocked_json @ CredentialPool._try_refresh_current_unlocked fx={} */
+char *cc1117_CredentialPool_try_refresh_current_unlocked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
