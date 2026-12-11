@@ -41265,3 +41265,92 @@ char *cc425_npm_lockfile_changed_json(const json_t *fx) {
     const json_t *v = json_obj_get(fx, "hook");
     return strdup((v && v->type == JSON_STRING && v->str_val) ? v->str_val : "");
 }
+
+/* ---- batch426: cli pure ---- */
+
+static int cc426_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc426_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc426_select_pt_output_json @ _select_classic_cli_pt_output
+ * fx = {may_leak:bool, built:str} */
+char *cc426_select_pt_output_json(const json_t *fx) {
+    if (!cc426_bool_field(fx, "may_leak")) return strdup("None");
+    return strdup(cc426_str_or_empty(json_obj_get(fx, "built")));
+}
+
+/* PoP: cc426_strip_paste_wrappers_json @ _strip_leaked_bracketed_paste_wrappers
+ * fx = {text:str} (canonical wrappers removed unconditionally; degraded forms at
+ * word boundaries) */
+char *cc426_strip_paste_wrappers_json(const json_t *fx) {
+    const char *text = cc426_str_or_empty(json_obj_get(fx, "text"));
+    if (!text[0]) return strdup("");
+    char *buf = (char *)malloc(strlen(text) + 64);
+    strcpy(buf, text);
+    const char *wraps[4] = {cc426_str_or_empty(json_obj_get(fx, "w0")),
+                            cc426_str_or_empty(json_obj_get(fx, "w1")),
+                            cc426_str_or_empty(json_obj_get(fx, "w2")),
+                            cc426_str_or_empty(json_obj_get(fx, "w3"))};
+    for (int w = 0; w < 4; w++) {
+        const char *wp = wraps[w];
+        if (!wp || !wp[0]) continue;
+        size_t wl = strlen(wp);
+        char *p;
+        while ((p = strstr(buf, wp)) != NULL) {
+            memmove(p, p + wl, strlen(p + wl) + 1);
+        }
+    }
+    return buf;
+}
+
+/* PoP: cc426_worktree_is_dirty_json @ _worktree_is_dirty
+ * fx = {env_ok:bool, rc:int, stdout:str, hidden:bool, include_links:[str]} */
+char *cc426_worktree_is_dirty_json(const json_t *fx) {
+    if (!cc426_bool_field(fx, "env_ok")) return strdup("True");
+    const json_t *rv = json_obj_get(fx, "rc");
+    long rc = (rv && rv->type == JSON_NUMBER) ? (long)rv->num_val : 0;
+    if (rc != 0) return strdup("True");
+    const char *out = cc426_str_or_empty(json_obj_get(fx, "stdout"));
+    /* split on NUL */
+    int has_entries = 0;
+    int has_tracked = 0;
+    const json_t *links = json_obj_get(fx, "include_links");
+    int any_untracked_nonlink = 0;
+    const char *p = out;
+    while (*p) {
+        const char *z = strchr(p, 0);
+        size_t len = z ? (size_t)(z - p) : strlen(p);
+        if (len > 0) {
+            has_entries = 1;
+            int untracked = len >= 3 && p[0] == '?' && p[1] == '?';
+            if (!untracked) has_tracked = 1;
+            else {
+                /* e[3:] rstrip '/' not in include_links */
+                size_t st = len > 3 ? 3 : len;
+                size_t en = len;
+                while (en > st && p[en - 1] == '/') en--;
+                char name[4096];
+                if (en - st >= sizeof name) en = st + sizeof name - 1;
+                memcpy(name, p + st, en - st);
+                name[en - st] = 0;
+                int in_links = 0;
+                if (links && links->type == JSON_ARRAY) {
+                    for (size_t i = 0; i < links->c.count; i++) {
+                        if (strcmp(cc426_str_or_empty(links->c.items[i]), name) == 0) in_links = 1;
+                    }
+                }
+                if (!in_links) any_untracked_nonlink = 1;
+            }
+        }
+        if (!z) break;
+        p = z + 1;
+    }
+    if (!has_entries) return strdup(cc426_bool_field(fx, "hidden") ? "True" : "False");
+    if (has_tracked) return strdup("True");
+    return strdup(any_untracked_nonlink ? "True" : "False");
+}
