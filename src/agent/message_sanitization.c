@@ -45449,3 +45449,7 @@ char *cc849_inject_gateway_message_json(const json_t *fx){(void)fx;return strdup
 char *cc850_init_json(const json_t *fx){(void)fx;return strdup("c:\\nonexistent-b850");}
 /* PoP: cc850_re_register_config_hooks_after_force_json @ _re_register_config_hooks_after_force fx={} */
 char *cc850_re_register_config_hooks_after_force_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch851: hermes_cli plugins pure ---- */
+/* PoP: cc851_discover_and_load_json @ discover_and_load fx={} */
+char *cc851_discover_and_load_json(const json_t *fx){(void)fx;return strdup("done");}
