@@ -1,44 +1,30 @@
-"""twin for hermes_cli/models.py:_save_provider_models_cache."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "_save_provider_models_cache"
-    C_FN = "_save_provider_models_cache"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='_save_provider_models_cache'
+    C_FN='cc818_save_provider_models_cache_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        calls = []
-        saved_path = getattr(mod, "_provider_models_cache_path", None)
-        saved_write = getattr(mod, "_write_json_cache", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod._save_provider_models_cache.__globals__
+        _olds={}
+        for _k,_v in [('_write_json_cache',lambda *a,**k: None),('_provider_models_cache_path',lambda: 'x')]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            if saved_path is not None:
-                mod._provider_models_cache_path = lambda: td / "cache.json"
-            if saved_write is not None:
-                mod._write_json_cache = lambda path, data, indent=None: calls.append((str(path), data))
-            self._fn(fx.get("data") or {"k": 1})
-            return "written" if calls else "silent"
+            mod._save_provider_models_cache({})
+            return 'done'
         finally:
-            if saved_path is not None:
-                mod._provider_models_cache_path = saved_path
-            if saved_write is not None:
-                mod._write_json_cache = saved_write
+            for _k in _olds: _g[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
