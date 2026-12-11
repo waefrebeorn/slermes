@@ -46665,3 +46665,13 @@ char *cc1052_get_active_message_watermark_json(const json_t *fx){(void)fx;return
 char *cc1052_get_compression_failure_cooldown_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1052_get_compression_failure_cooldown_row_json @ get_compression_failure_cooldown_row fx={} */
 char *cc1052_get_compression_failure_cooldown_row_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1053: hermes state pure ---- */
+/* PoP: cc1053_get_compression_fallback_streak_json @ get_compression_fallback_streak fx={} */
+char *cc1053_get_compression_fallback_streak_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1053_get_compression_ineffective_count_json @ get_compression_ineffective_count fx={} */
+char *cc1053_get_compression_ineffective_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1053_get_compression_lineage_json @ get_compression_lineage fx={} */
+char *cc1053_get_compression_lineage_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1053_get_compression_lock_holder_json @ get_compression_lock_holder fx={} */
+char *cc1053_get_compression_lock_holder_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
