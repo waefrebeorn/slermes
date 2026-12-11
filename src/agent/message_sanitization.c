@@ -43878,3 +43878,12 @@ static int cc600_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc600_launchd_registered_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rc");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:1;return strdup(rc==0?"True":"False");}
 /* PoP: cc600_guard_multiplexer_json @ _guard_named_profile_under_multiplexer fx={refused:bool} */
 char *cc600_guard_multiplexer_json(const json_t *fx){return strdup(cc600_b(fx,"refused")?"exit:78":"done");}
+
+/* ---- batch601: hermes_cli gateway pure ---- */
+static int cc601_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc601_locate_launchd_service_json @ _locate_launchd_gateway_service fx={loaded:bool,pid:int} */
+char *cc601_locate_launchd_service_json(const json_t *fx){
+ if(!cc601_b(fx,"loaded"))return strdup("(None, None)");
+ const json_t*v=json_obj_get(fx,"pid");char buf[96];snprintf(buf,sizeof buf,"('gui/501', %.0f)",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+/* PoP: cc601_probe_launchd_running_json @ _probe_launchd_service_running fx={exists:bool,supervising:bool} */
+char *cc601_probe_launchd_running_json(const json_t *fx){if(!cc601_b(fx,"exists"))return strdup("False");return strdup(cc601_b(fx,"supervising")?"True":"False");}

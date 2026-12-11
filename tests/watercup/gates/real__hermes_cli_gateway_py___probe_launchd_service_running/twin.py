@@ -1,44 +1,34 @@
-"""twin for hermes_cli/gateway.py:_probe_launchd_service_running."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_probe_launchd_service_running"
-    C_FN = "_probe_launchd_service_running"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_probe_launchd_service_running'
+    C_FN='cc601_probe_launchd_running_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile
-        td = Path(tempfile.mkdtemp())
-        plist = td / "ai.hermes.gateway.plist"
-        if fx.get("plist_exists"):
-            plist.write_text("x")
-        saved_path = mod.get_launchd_plist_path
-        saved_label = mod.get_launchd_label
-        saved_sup = mod._launchctl_label_supervising_process
-        try:
-            mod.get_launchd_plist_path = lambda: plist
-            mod.get_launchd_label = lambda: "ai.hermes.gateway"
-            mod._launchctl_label_supervising_process = lambda label: bool(fx.get("supervising"))
-            return "1" if self._fn() else "0"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod._probe_launchd_service_running.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        class _P:
+            def exists(self): return bool(fx.get('exists'))
+        _patch('get_launchd_plist_path',lambda: _P())
+        _patch('get_launchd_label',lambda: 'lbl')
+        _patch('_launchctl_label_supervising_process',lambda label: bool(fx.get('supervising')))
+        try: return str(mod._probe_launchd_service_running())
         finally:
-            mod.get_launchd_plist_path = saved_path
-            mod.get_launchd_label = saved_label
-            mod._launchctl_label_supervising_process = saved_sup
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

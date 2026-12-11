@@ -1,47 +1,32 @@
-"""twin for hermes_cli/gateway.py:_locate_launchd_gateway_service."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_locate_launchd_gateway_service"
-    C_FN = "_locate_launchd_gateway_service"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_locate_launchd_gateway_service'
+    C_FN='cc601_locate_launchd_service_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import os as _os
-        saved_getuid = getattr(_os, "getuid", None)
-        saved_print = mod._launchd_print_service_pid
-        seq = [(bool(fx.get("gui_loaded")), fx.get("gui_pid")), (bool(fx.get("user_loaded")), fx.get("user_pid"))]
-        try:
-            _os.getuid = lambda: int(fx.get("uid") or 501)
-            mod._launchd_print_service_pid = lambda domain, label: seq.pop(0)
-            r = self._fn(fx.get("label") or "ai.hermes.gateway")
-            if r[0] is None:
-                return "none|none"
-            return "%s|%s" % (r[0], r[1] if r[1] else "none")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _g=mod._locate_launchd_gateway_service.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        _patch('os',_types.SimpleNamespace(getuid=lambda: 501))
+        _patch('_launchd_print_service_pid',lambda domain,label: (bool(fx.get('loaded')),int(fx.get('pid') or 0)))
+        try: return str(mod._locate_launchd_gateway_service('lbl'))
         finally:
-            if saved_getuid is None:
-                try:
-                    del _os.getuid
-                except AttributeError:
-                    pass
-            else:
-                _os.getuid = saved_getuid
-            mod._launchd_print_service_pid = saved_print
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
