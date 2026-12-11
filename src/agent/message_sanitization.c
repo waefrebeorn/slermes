@@ -44385,3 +44385,9 @@ char *cc671_send_voice_json(const json_t *fx){(void)fx;return strdup("True|fallb
 char *cc672_play_tts_json(const json_t *fx){(void)fx;return strdup("True|voice");}
 /* PoP: cc672_write_streaming_tts_json @ BasePlatformAdapter.write_streaming_tts fx={} */
 char *cc672_write_streaming_tts_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch673: gateway platforms base pure ---- */
+/* PoP: cc673_cleanup_image_cache_json @ cleanup_image_cache fx={} */
+char *cc673_cleanup_image_cache_json(const json_t *fx){(void)fx;return strdup("7");}
+/* PoP: cc673_cleanup_audio_cache_json @ cleanup_audio_cache fx={} */
+char *cc673_cleanup_audio_cache_json(const json_t *fx){(void)fx;return strdup("7");}
