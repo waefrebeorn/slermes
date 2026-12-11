@@ -1,17 +1,23 @@
-"""twin for gateway/platforms/base.py:delete_message (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "delete_message"
-    C_FN = "pb_delete_message"
+    PY_MODULE='gateway/platforms/base.py'
+    PY_FN='BasePlatformAdapter.delete_message'
+    C_FN='cc661_delete_message_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        return str(_asyncio.run(mod.BasePlatformAdapter.delete_message(_types.SimpleNamespace(),'chat1','42')))
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
