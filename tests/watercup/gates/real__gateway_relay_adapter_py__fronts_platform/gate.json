@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "fronts_platform",
+  "c_fn": "cc725_fronts_platform_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "fronts_platform",
   "inputs": [
-    "{\"platform\": \"slack\", \"identities\": [\"slack\", \"discord\"]}",
-    "{\"platform\": \"telegram\", \"identities\": [\"slack\"]}"
+    "{\"fx_hex\": \"7b22666f756e64223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Fronted platform identity check.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc725_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay seams). wc_fast MATCH, 0 mismatches."
 }

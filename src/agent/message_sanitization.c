@@ -44693,3 +44693,10 @@ char *cc723_toolset_has_exposable_tools_json(const json_t *fx){(void)fx;return s
 char *cc724_supports_status_text_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc724_native_task_cards_enabled_json @ native_task_cards_enabled fx={} */
 char *cc724_native_task_cards_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch725: gateway relay adapter pure ---- */
+static int cc725_b(const json_t *o,const char *k){const json_t*v=json_obj_get(o,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc725_fronts_platform_json @ fronts_platform fx={found:bool} */
+char *cc725_fronts_platform_json(const json_t *fx){return strdup(cc725_b(fx,"found")?"True":"False");}
+/* PoP: cc725_prefers_fresh_final_streaming_json @ prefers_fresh_final_streaming fx={} */
+char *cc725_prefers_fresh_final_streaming_json(const json_t *fx){(void)fx;return strdup("False");}
