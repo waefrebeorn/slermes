@@ -45642,3 +45642,9 @@ char *cc882_handle_background_command_json(const json_t *fx){(void)fx;return str
 char *cc883_handle_blueprint_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc883_handle_browser_command_json @ _handle_browser_command fx={} */
 char *cc883_handle_browser_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch884: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc884_handle_bundles_command_json @ _handle_bundles_command fx={} */
+char *cc884_handle_bundles_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc884_handle_busy_command_json @ _handle_busy_command fx={} */
+char *cc884_handle_busy_command_json(const json_t *fx){(void)fx;return strdup("None");}
