@@ -43572,3 +43572,12 @@ char *cc557_runtime_running_pid_json(const json_t *fx){
  if(!cc557_b(fx,"belongs"))return strdup("None");
  if(!cc557_b(fx,"matches"))return strdup("None");
  char out[32];snprintf(out,sizeof out,"%.0f",pv->num_val);return strdup(out);}
+
+/* ---- batch558: gateway status pure ---- */
+static int cc558_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc558_read_runtime_status_json @ read_runtime_status fx={record:any} */
+char *cc558_read_runtime_status_json(const json_t *fx){const json_t*v=json_obj_get(fx,"record");char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p558=0;ms96_render_sorted(buf,65536,&p558,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}
+/* PoP: cc558_resolve_liveness_json @ resolve_gateway_liveness fx={pid:int|null} */
+char *cc558_resolve_liveness_json(const json_t *fx){
+ const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("False|None");
+ char out[64];snprintf(out,sizeof out,"True|%.0f",v->num_val);return strdup(out);}

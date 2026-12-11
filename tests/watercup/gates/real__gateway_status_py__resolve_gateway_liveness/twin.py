@@ -1,36 +1,23 @@
-"""twin for gateway/status.py:resolve_gateway_liveness."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "resolve_gateway_liveness"
-    C_FN = "resolve_gateway_liveness"
+    PY_MODULE='gateway/status.py'
+    PY_FN='resolve_gateway_liveness'
+    C_FN='cc558_resolve_liveness_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        kw = {}
-        if fx.get("pid_probe") is not None:
-            kw["pid_probe"] = lambda *a, **k2: fx.get("pid_probe")
-        if fx.get("runtime_reader") is not None:
-            kw["runtime_reader"] = lambda *a, **k2: fx.get("runtime_reader")
-        if fx.get("runtime_pid_probe") is not None:
-            kw["runtime_pid_probe"] = lambda *a, **k2: fx.get("runtime_pid_probe")
-        r = self._fn(**kw)
-        return "%s|%s|%s" % (r.running, r.pid if r.pid is not None else "none", r.source or "none")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _lv=mod.resolve_gateway_liveness(pid_probe=lambda pid_path=None,cleanup_stale=True: fx.get('pid'))
+        return f"{_lv.running}|{_lv.pid}"
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

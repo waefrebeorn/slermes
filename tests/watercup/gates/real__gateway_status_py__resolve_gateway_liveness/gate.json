@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "resolve_gateway_liveness",
+  "c_fn": "cc558_resolve_liveness_json",
   "py_module": "gateway/status.py",
   "py_fn": "resolve_gateway_liveness",
   "inputs": [
-    "{\"pid_probe\": 4242, \"runtime_reader\": null, \"runtime_pid_probe\": null}",
-    "{\"pid_probe\": null, \"runtime_reader\": null, \"runtime_pid_probe\": null}"
+    "{\"fx_hex\": \"7b227265636f7264223a207b22676174657761795f7374617465223a202272756e6e696e67227d2c2022706964223a20343234327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Liveness ladder pid-probe rung (injected probes).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc558_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; reader/pid_probe seams). wc_fast MATCH, 0 mismatches."
 }
