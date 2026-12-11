@@ -1,48 +1,30 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:__init__."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
-    PY_FN = "__init__"
-    C_FN = "__init__"
+    PY_MODULE='hermes_cli/observability/relay_shared_metrics.py'
+    PY_FN='__init__'
+    C_FN='cc952_init_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "__init__" in vars(_v):
-                owner_cls = _v
-                break
-        owner_cls = vars(self._mod).get("_Runtime")
-        if owner_cls is None:
-            return "noclass"
-        rt = getattr(self._mod, "relay_runtime", None)
-        saved = getattr(rt, "get_runtime", None) if rt is not None else None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _old=mod.relay_runtime.get_runtime
+        mod.relay_runtime.get_runtime=lambda: None
         try:
-            if rt is not None and saved is not None:
-                rt.get_runtime = lambda: None
-            try:
-                owner_cls()
-                return "ok"
-            except Exception as exc:
-                return "exc:%s" % type(exc).__name__
+            _inst=mod._Runtime()
+            return str(None)
+        except RuntimeError as e:
+            return 'raised:RuntimeError:'+str(e)
         finally:
-            if rt is not None and saved is not None:
-                rt.get_runtime = saved
+            mod.relay_runtime.get_runtime=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

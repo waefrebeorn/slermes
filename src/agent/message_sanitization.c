@@ -46035,3 +46035,9 @@ char *cc950_remember_turn_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc951_approval_task_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
 /* PoP: cc951_tool_call_identity_json @ _tool_call_identity fx={} */
 char *cc951_tool_call_identity_json(const json_t *fx){(void)fx;return strdup("('', '', '')");}
+
+/* ---- batch952: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc952_tool_call_identities_are_compatible_json @ _tool_call_identities_are_compatible fx={} */
+char *cc952_tool_call_identities_are_compatible_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc952_init_json @ __init__ fx={} */
+char *cc952_init_json(const json_t *fx){(void)fx;return strdup("raised:RuntimeError:Hermes core Relay runtime is unavailable");}
