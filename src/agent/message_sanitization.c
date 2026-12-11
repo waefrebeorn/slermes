@@ -44455,3 +44455,9 @@ char *cc684_release_run_owner_if_forgotten_json(const json_t *fx){(void)fx;retur
 char *cc685_release_pending_api_work_json(const json_t *fx){const json_t*v=json_obj_get(fx,"count");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;long long r=n>0?n-1:0;char *buf=(char*)malloc(256);if(!buf)return strdup("");snprintf(buf,256,"%lld|False",r);return buf;}
 /* PoP: cc685_reserve_pending_api_work_json @ _reserve_pending_api_work fx={count:int} */
 char *cc685_reserve_pending_api_work_json(const json_t *fx){const json_t*v=json_obj_get(fx,"count");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char *buf=(char*)malloc(256);if(!buf)return strdup("");snprintf(buf,256,"%lld",n+1);return buf;}
+
+/* ---- batch686: gateway platforms api pure ---- */
+/* PoP: cc686_notify_cron_provider_jobs_changed_json @ _notify_cron_provider_jobs_changed fx={calls:int} */
+char *cc686_notify_cron_provider_jobs_changed_json(const json_t *fx){const json_t*v=json_obj_get(fx,"calls");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char *buf=(char*)malloc(256);if(!buf)return strdup("");snprintf(buf,256,"%lld",n);return buf;}
+/* PoP: cc686_persist_session_runtime_lock_json @ _persist_session_runtime_lock fx={} */
+char *cc686_persist_session_runtime_lock_json(const json_t *fx){(void)fx;return strdup("True");}

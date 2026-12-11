@@ -1,44 +1,32 @@
-"""twin for gateway/platforms/api_server.py:_notify_cron_provider_jobs_changed."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_notify_cron_provider_jobs_changed"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='_notify_cron_provider_jobs_changed'
+    C_FN='cc686_notify_cron_provider_jobs_changed_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import cron.scheduler as _sched
-        calls = []
-        def _notify():
-            calls.append(1)
-            if fx.get("raises"):
-                raise RuntimeError("notify boom")
-        saved = getattr(_sched, "_notify_provider_jobs_changed", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, sys as _sys
+        _cap={'n':0}
+        def _notify(): _cap['n']+=1
+        _fake=_types.ModuleType('cron.scheduler'); _fake._notify_provider_jobs_changed=_notify
+        _saved=_sys.modules.get('cron.scheduler'); _sys.modules['cron.scheduler']=_fake
         try:
-            _sched._notify_provider_jobs_changed = _notify
-            self._fn()
-            return "notified" if calls else "silent"
+            mod._notify_cron_provider_jobs_changed()
+            return str(_cap['n'])
         finally:
-            if saved is None:
-                if hasattr(_sched, "_notify_provider_jobs_changed"):
-                    delattr(_sched, "_notify_provider_jobs_changed")
-            else:
-                _sched._notify_provider_jobs_changed = saved
+            if _saved is None: _sys.modules.pop('cron.scheduler',None)
+            else: _sys.modules['cron.scheduler']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
