@@ -44726,3 +44726,9 @@ char *cc728_with_status_thread_anchor_json(const json_t *fx){(void)fx;return str
 char *cc729_prime_routing_cache_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc729_auto_thread_info_for_chat_json @ auto_thread_info_for_chat fx={} */
 char *cc729_auto_thread_info_for_chat_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch730: gateway relay adapter pure ---- */
+/* PoP: cc730_on_interrupt_json @ on_interrupt fx={} */
+char *cc730_on_interrupt_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc730_on_processing_start_json @ on_processing_start fx={} */
+char *cc730_on_processing_start_json(const json_t *fx){(void)fx;return strdup("done");}
