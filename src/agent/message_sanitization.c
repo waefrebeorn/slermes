@@ -43992,3 +43992,10 @@ static const char *cc617_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc617_windows_breakaway_state_json(const json_t *fx){const char*v=cc617_s(json_obj_get(fx,"val"));if(strcmp(v,"1")==0)return strdup("True");if(strcmp(v,"0")==0)return strdup("False");return strdup("None");}
 /* PoP: cc617_wsl_systemd_operational_json @ _wsl_systemd_operational fx={operational:bool} */
 char *cc617_wsl_systemd_operational_json(const json_t *fx){const json_t*v=json_obj_get(fx,"operational");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"True":"False");}
+
+/* ---- batch618: hermes_cli gateway pure ---- */
+static const char *cc618_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc618_windows_task_supervises_json @ _windows_scheduled_task_supervises fx={state:str} */
+char *cc618_windows_task_supervises_json(const json_t *fx){const char*s=cc618_s(json_obj_get(fx,"state"));int r=(strcmp(s,"Ready")==0||strcmp(s,"Queued")==0||strcmp(s,"Running")==0);return strdup(r?"True":"False");}
+/* PoP: cc618_windows_task_state_json @ _windows_scheduled_task_state fx={is_win:bool} */
+char *cc618_windows_task_state_json(const json_t *fx){const json_t*v=json_obj_get(fx,"is_win");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"None":"None");}

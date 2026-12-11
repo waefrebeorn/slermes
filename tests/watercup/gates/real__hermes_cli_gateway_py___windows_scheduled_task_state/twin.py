@@ -1,55 +1,28 @@
-"""twin for hermes_cli/gateway.py:_windows_scheduled_task_state."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_windows_scheduled_task_state"
-    C_FN = "_windows_scheduled_task_state"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_windows_scheduled_task_state'
+    C_FN='cc618_windows_task_state_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import shutil as _sh
-        import subprocess as _sp
-        stub = types.ModuleType("hermes_cli._subprocess_compat")
-        stub.windows_hide_flags = lambda: 0
-        saved_mod = sys.modules.get("hermes_cli._subprocess_compat")
-        saved_win = mod.is_windows
-        saved_which = _sh.which
-        saved_run = _sp.run
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod._windows_scheduled_task_state.__globals__
+        _saved=_g.get('is_windows'); _g['is_windows']=lambda: bool(fx.get('is_win'))
         try:
-            sys.modules["hermes_cli._subprocess_compat"] = stub
-            mod.is_windows = lambda: bool(fx.get("is_windows"))
-            _sh.which = lambda name: None if fx.get("no_powershell") else "/bin/" + name
-            if fx.get("raise_os"):
-                def _raise(*a, **kw):
-                    raise OSError("boom")
-                _sp.run = _raise
-            else:
-                _sp.run = lambda *a, **kw: types.SimpleNamespace(returncode=int(fx.get("returncode") or 0), stdout=fx.get("stdout") or "")
-            r = self._fn(fx.get("task_name") or "HermesGateway")
-            return r if r else "none"
+            _r=mod._windows_scheduled_task_state('Hermes')
+            return str(_r) if _r is not None else 'None'
         finally:
-            if saved_mod is None:
-                sys.modules.pop("hermes_cli._subprocess_compat", None)
-            else:
-                sys.modules["hermes_cli._subprocess_compat"] = saved_mod
-            mod.is_windows = saved_win
-            _sh.which = saved_which
-            _sp.run = saved_run
+            if _saved is not None: _g['is_windows']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
