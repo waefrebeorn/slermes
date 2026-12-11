@@ -42292,3 +42292,14 @@ char *cc453_is_admin_json(const json_t *fx){return strdup(cc453_b(fx,"elevated")
 char *cc453_assert_windows_json(const json_t *fx){return strdup(cc453_b(fx,"is_win32")?"None":"RAISED:gateway_windows is Windows-only");}
 /* PoP: cc453_stop_drain_timeout_json @ _windows_stop_drain_timeout fx={configured:float|null,raises:bool} */
 char *cc453_stop_drain_timeout_json(const json_t *fx){double c=30.0;if(!cc453_b(fx,"raises")){const json_t*v=json_obj_get(fx,"configured");if(v&&v->type==JSON_NUMBER&&v->num_val!=0)c=v->num_val;}double r=c<1.0?1.0:(c>30.0?30.0:c);char out[64];if(r==(double)(long long)r)snprintf(out,sizeof out,"%.1f",r);else snprintf(out,sizeof out,"%g",r);return strdup(out);}
+
+/* ---- batch454: gateway api_server pure ---- */
+/* PoP: cc454_active_work_count_json @ active_agent_work_count fx={pending:int,inflight:int,tasks_done:[bool]} */
+char *cc454_active_work_count_json(const json_t *fx){
+ const json_t *pv=json_obj_get(fx,"pending"); const json_t *iv=json_obj_get(fx,"inflight");
+ long long total=0;
+ if(pv&&pv->type==JSON_NUMBER)total+=(long long)pv->num_val;
+ if(iv&&iv->type==JSON_NUMBER)total+=(long long)iv->num_val;
+ const json_t *td=json_obj_get(fx,"tasks_done");
+ if(td&&td->type==JSON_ARRAY)for(size_t i=0;i<td->c.count;i++){const json_t*t=td->c.items[i];if(t&&t->type==JSON_BOOL&&!t->bool_val)total++;}
+ char out[32];snprintf(out,sizeof out,"%lld",total);return strdup(out);}
