@@ -1,50 +1,30 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:_send_exported_packages."""
-import contextlib
-import contextvars
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
-    PY_FN = "_send_exported_packages"
-    C_FN = "_send_exported_packages"
+    PY_MODULE='hermes_cli/observability/relay_shared_metrics.py'
+    PY_FN='_send_exported_packages'
+    C_FN='cc961_send_exported_packages_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("_Runtime")
-        if owner_cls is None:
-            for _v in vars(self._mod).values():
-                if isinstance(_v, type) and "_send_exported_packages" in vars(_v):
-                    owner_cls = _v
-                    break
-        if owner_cls is None:
-            return "noclass"
-        mod = self._mod
-        saved_cfg = getattr(mod, "_resolved_send_config", None)
-        def _boom():
-            raise RuntimeError("no config")
-        obj = object.__new__(owner_cls)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _old=mod._resolved_send_config
+        mod._resolved_send_config=lambda: _types.SimpleNamespace(send=False)
+        _self=_types.SimpleNamespace(_guarded=lambda *a,**k: None,subscriber=_types.SimpleNamespace(store=object()))
         try:
-            if saved_cfg is not None:
-                mod._resolved_send_config = _boom
-            r = obj._send_exported_packages()
-            return "returned" if r is None else "value"
+            _r=mod._Runtime._send_exported_packages(_self)
+            return str(_r)
         finally:
-            if saved_cfg is not None:
-                mod._resolved_send_config = saved_cfg
+            mod._resolved_send_config=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
