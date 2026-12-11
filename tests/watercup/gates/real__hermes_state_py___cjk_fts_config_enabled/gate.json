@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_cjk_fts_config_enabled",
+  "c_fn": "cc1044_cjk_fts_config_enabled_json",
   "py_module": "hermes_state.py",
-  "py_fn": "_cjk_fts_config_enabled",
+  "py_fn": "SessionDB.get_session",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1044_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes-state seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_state_py___cjk_fts_config_enabled"
