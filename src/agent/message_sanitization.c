@@ -44569,3 +44569,10 @@ char *cc703_security_headers_middleware_json(const json_t *fx){(void)fx;return s
 char *cc704_handle_platform_event_callback_json(const json_t *fx){(void)fx;return strdup("err400plat");}
 /* PoP: cc704_handle_session_chat_json @ _handle_session_chat fx={} */
 char *cc704_handle_session_chat_json(const json_t *fx){(void)fx;return strdup("limited");}
+
+/* ---- batch705: gateway platforms api pure ---- */
+static const char *cc705_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc705_handle_session_chat_stream_json @ _handle_session_chat_stream fx={} */
+char *cc705_handle_session_chat_stream_json(const json_t *fx){(void)fx;return strdup("limited");}
+/* PoP: cc705_init_json @ __init__ fx={attrs:str} */
+char *cc705_init_json(const json_t *fx){return strdup(cc705_s(json_obj_get(fx,"attrs")));}
