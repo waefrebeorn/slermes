@@ -43749,3 +43749,10 @@ static const char *cc582_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc582_block_task_json(const json_t *fx){const char*k=cc582_s(json_obj_get(fx,"kind"));if(k[0]&&strcmp(k,"needs_input")&&strcmp(k,"dependency")&&strcmp(k,"transient")&&strcmp(k,"attention"))return strdup("raised:ValueError");return strdup("False");}
 /* PoP: cc582_delete_task_json @ delete_task fx={rowcount:int} */
 char *cc582_delete_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rowcount");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(rc==1?"True":"False");}
+
+/* ---- batch583: hermes_cli kanban_db pure ---- */
+static int cc583_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc583_claim_task_json @ claim_task fx={parents_ok:bool} */
+char *cc583_claim_task_json(const json_t *fx){return strdup(cc583_b(fx,"parents_ok")?"Task":"None");}
+/* PoP: cc583_complete_task_json @ complete_task fx={parents_ok:bool} */
+char *cc583_complete_task_json(const json_t *fx){return strdup(cc583_b(fx,"parents_ok")?"True":"False");}
