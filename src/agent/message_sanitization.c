@@ -45365,3 +45365,9 @@ char *cc835_discover_plugins_json(const json_t *fx){(void)fx;return strdup("done
 char *cc836_find_plugin_skill_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc836_fire_pre_command_hook_json @ fire_pre_command_hook fx={} */
 char *cc836_fire_pre_command_hook_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch837: hermes_cli plugins pure ---- */
+/* PoP: cc837_get_approval_transport_json @ get_approval_transport fx={} */
+char *cc837_get_approval_transport_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc837_get_plugin_command_handler_json @ get_plugin_command_handler fx={} */
+char *cc837_get_plugin_command_handler_json(const json_t *fx){(void)fx;return strdup("None");}

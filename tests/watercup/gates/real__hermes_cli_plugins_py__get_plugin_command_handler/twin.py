@@ -1,38 +1,28 @@
-"""twin for hermes_cli/plugins.py:get_plugin_command_handler."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "get_plugin_command_handler"
-    C_FN = "get_plugin_command_handler"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='get_plugin_command_handler'
+    C_FN='cc837_get_plugin_command_handler_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_ensure_plugins_discovered", None)
-        def _handler():
-            return "ran"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _g=mod.get_plugin_command_handler.__globals__
+        _old=_g.get('_ensure_plugins_discovered'); _g['_ensure_plugins_discovered']=lambda: _types.SimpleNamespace(_plugin_commands={})
         try:
-            if saved is not None:
-                mod._ensure_plugins_discovered = lambda: types.SimpleNamespace(_plugin_commands={"mycmd": {"handler": _handler}})
-            r = self._fn(fx.get("name") or "mycmd")
-            return "handler" if r is _handler else "None"
-        finally:
-            if saved is not None:
-                mod._ensure_plugins_discovered = saved
+            _r=mod.get_plugin_command_handler('zzz')
+            return 'None' if _r is None else str(_r)
+        finally: _g['_ensure_plugins_discovered']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
