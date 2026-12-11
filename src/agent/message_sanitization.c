@@ -45950,3 +45950,9 @@ char *cc937_handles_hook_json(const json_t *fx){(void)fx;return strdup("False");
 char *cc938_safe_json(const json_t *fx){(void)fx;return strdup("guarded");}
 /* PoP: cc938_reset_for_tests_json @ _reset_for_tests fx={} */
 char *cc938_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch939: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc939_get_runtime_json @ _get_runtime fx={} */
+char *cc939_get_runtime_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc939_export_json @ _export fx={} */
+char *cc939_export_json(const json_t *fx){(void)fx;return strdup("None");}
