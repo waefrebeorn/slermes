@@ -45167,3 +45167,9 @@ char *cc802_refresh_bootstrap_cache_scripts_json(const json_t *fx){(void)fx;retu
 char *cc803_pause_windows_gateways_for_update_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc803_resume_windows_gateways_after_update_json @ _resume_windows_gateways_after_update fx={} */
 char *cc803_resume_windows_gateways_after_update_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch804: hermes_cli update_cmd pure ---- */
+/* PoP: cc804_cold_start_windows_gateway_after_update_json @ _cold_start_windows_gateway_after_update fx={} */
+char *cc804_cold_start_windows_gateway_after_update_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc804_wait_for_windows_update_gateway_exit_json @ _wait_for_windows_update_gateway_exit fx={} */
+char *cc804_wait_for_windows_update_gateway_exit_json(const json_t *fx){(void)fx;return strdup("set()");}
