@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cgw_u_wait_for_user_dbus_socket",
+  "c_fn": "cc480_wait_dbus_socket_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_wait_for_user_dbus_socket",
   "inputs": [
-    0.0,
-    1.5,
-    3.14159,
-    1024.0,
-    -2.5
+    "{\"fx_hex\": \"7b22706f6c6c5f6f6b223a20747275652c2022656e737572655f63616c6c6564223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

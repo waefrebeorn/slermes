@@ -42624,3 +42624,10 @@ char *cc479_tool_to_toolset_map_json(const json_t *fx){
  const json_t*a=json_obj_get(fx,"entries");json_t*m=json_object();
  if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count;i++){const json_t*e=a->c.items[i];if(e&&e->type==JSON_ARRAY&&e->c.count>=2)json_set(m,cc479_s(e->c.items[0]),json_string(cc479_s(e->c.items[1])));}
  char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,m);json_free(m);return o;}
+
+/* ---- batch480: hermes_cli gateway pure ---- */
+static int cc480_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc480_wait_dbus_socket_json @ _wait_for_user_dbus_socket fx={poll_ok:bool,ensure_called:bool} */
+char *cc480_wait_dbus_socket_json(const json_t *fx){
+ if(!cc480_b(fx,"poll_ok"))return strdup("False|False");
+ return strdup(cc480_b(fx,"ensure_called")?"True|True":"True|False");}

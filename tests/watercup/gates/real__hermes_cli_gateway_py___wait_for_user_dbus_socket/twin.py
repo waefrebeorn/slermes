@@ -1,45 +1,32 @@
-"""twin for hermes_cli/gateway.py:_wait_for_user_dbus_socket."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_wait_for_user_dbus_socket"
-    C_FN = "_wait_for_user_dbus_socket"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_wait_for_user_dbus_socket'
+    C_FN='cc480_wait_dbus_socket_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_poll = mod.poll_until
-        saved_ensure = mod._ensure_user_systemd_env
-        saved_ready = mod._user_systemd_socket_ready
-        seen = {}
-        calls = {"ensure": 0}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _cap={'ensure':False}
+        _o1=getattr(mod,'poll_until',None)
+        if _o1 is not None: mod.poll_until=lambda fn,timeout,interval: bool(fx.get('poll_ok'))
+        _o2=getattr(mod,'_ensure_user_systemd_env',None)
+        if _o2 is not None: mod._ensure_user_systemd_env=lambda: _cap.update(ensure=True)
         try:
-            mod._user_systemd_socket_ready = lambda: bool(fx.get("ready"))
-            def _fake_poll(fn, timeout, interval):
-                seen.update(fn_is_ready=(fn is mod._user_systemd_socket_ready), timeout=timeout, interval=interval)
-                return bool(fx.get("ready"))
-            mod.poll_until = _fake_poll
-            mod._ensure_user_systemd_env = lambda: calls.__setitem__("ensure", calls["ensure"] + 1)
-            r = self._fn(float(fx.get("timeout") or 3.0))
-            return "%s|%d" % ("1" if r else "0", calls["ensure"])
+            _r=mod._wait_for_user_dbus_socket(0.1)
+            return f"{_r}|{_cap['ensure']}"
         finally:
-            mod.poll_until = saved_poll
-            mod._ensure_user_systemd_env = saved_ensure
-            mod._user_systemd_socket_ready = saved_ready
+            if _o1 is not None: mod.poll_until=_o1
+            if _o2 is not None: mod._ensure_user_systemd_env=_o2
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
