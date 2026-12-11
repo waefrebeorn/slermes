@@ -43871,3 +43871,10 @@ static int cc599_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc599_get_service_pids_json(const json_t *fx){(void)cc599_b;return strdup("set()");}
 /* PoP: cc599_wait_for_pid_exit_json @ _wait_for_pid_exit fx={pid:int} */
 char *cc599_wait_for_pid_exit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long t=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(t<=0?"True":"False");}
+
+/* ---- batch600: hermes_cli gateway pure ---- */
+static int cc600_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc600_launchd_registered_json @ _launchd_service_registered fx={rc:int} */
+char *cc600_launchd_registered_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rc");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:1;return strdup(rc==0?"True":"False");}
+/* PoP: cc600_guard_multiplexer_json @ _guard_named_profile_under_multiplexer fx={refused:bool} */
+char *cc600_guard_multiplexer_json(const json_t *fx){return strdup(cc600_b(fx,"refused")?"exit:78":"done");}
