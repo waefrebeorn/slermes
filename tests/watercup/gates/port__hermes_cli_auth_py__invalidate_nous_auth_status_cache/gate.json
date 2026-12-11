@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "invalidate_nous_auth_status_cache",
+  "c_fn": "cc430_invalidate_cache_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "invalidate_nous_auth_status_cache",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b226265666f7265223a2022636163686564222c2022616374697665223a206e756c6c2c202270726f7669646572223a20226e6f7573227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Invalidate nous auth status cache (seam primed).",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-10): cc430_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cache/store seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

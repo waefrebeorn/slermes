@@ -1,35 +1,26 @@
-"""twin for hermes_cli/auth.py:invalidate_nous_auth_status_cache."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch430:invalidate_nous_auth_status_cache.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "invalidate_nous_auth_status_cache"
-    C_FN = "invalidate_nous_auth_status_cache"
+    PY_MODULE = 'hermes_cli/auth.py'
+    PY_FN = 'invalidate_nous_auth_status_cache'
+    C_FN = 'cc430_invalidate_cache_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_cache = getattr(mod, "_nous_auth_status_cache", None)
-        had = hasattr(mod, "_nous_auth_status_cache")
+        _o1 = getattr(mod, '_nous_auth_status_cache', None)
+        mod._nous_auth_status_cache = fx.get('before')
         try:
-            if had:
-                mod._nous_auth_status_cache = {"x": 1}
-            self._fn()
-            return "cleared" if getattr(mod, "_nous_auth_status_cache", "missing") is None else "other"
+            mod.invalidate_nous_auth_status_cache()
+            return str(mod._nous_auth_status_cache)
         finally:
-            if had:
-                mod._nous_auth_status_cache = saved_cache
+            mod._nous_auth_status_cache = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

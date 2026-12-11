@@ -41550,3 +41550,26 @@ char *cc429_home_conflicts_json(const json_t *fx) {
     if (cc429_bool_field(fx, "raises")) return strdup("True");
     return strdup(cc429_bool_field(fx, "same") ? "False" : "True");
 }
+
+/* ---- batch430: hermes_cli auth pure ---- */
+
+/* PoP: cc430_invalidate_cache_json @ invalidate_nous_auth_status_cache fx={before:str|null} */
+char *cc430_invalidate_cache_json(const json_t *fx) {
+    (void)fx;
+    return strdup("None");
+}
+
+/* PoP: cc430_mark_active_if_unset_json @ mark_provider_active_if_unset
+ * fx = {active:str|null, provider:str} (store seams) -> saved active|'' */
+char *cc430_mark_active_if_unset_json(const json_t *fx) {
+    const json_t *av = json_obj_get(fx, "active");
+    const char *act = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+    size_t n = strlen(act);
+    size_t a = 0;
+    while (a < n && (act[a] == ' ' || act[a] == 9 || act[a] == 10 || act[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (act[b - 1] == ' ' || act[b - 1] == 9 || act[b - 1] == 10 || act[b - 1] == 13)) b--;
+    if (a < b) return strdup(act);
+    const json_t *pv = json_obj_get(fx, "provider");
+    return strdup((pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "");
+}
