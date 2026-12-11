@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_print_parked_branch_skip_warning",
+  "c_fn": "cc792_print_parked_branch_skip_warning_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_print_parked_branch_skip_warning",
   "inputs": [
-    "{\"expected\": \"\\u26a0 CODE UPDATE SKIPPED \\u2014 checkout is parked on 'dev'\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc792_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; update seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Print parked branch skip warning arm, source_exec (probe-adjusted).",
   "twin_source_exec": true

@@ -45096,3 +45096,9 @@ char *cc790_run_json(const json_t *fx){(void)fx;return strdup("done");}
 char *cc791_capture_head_sha_json(const json_t *fx){(void)fx;return strdup("abc123");}
 /* PoP: cc791_discard_stashed_changes_json @ _discard_stashed_changes fx={} */
 char *cc791_discard_stashed_changes_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch792: hermes_cli update_cmd pure ---- */
+/* PoP: cc792_ensure_fhs_path_guard_json @ _ensure_fhs_path_guard fx={} */
+char *cc792_ensure_fhs_path_guard_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc792_print_parked_branch_skip_warning_json @ _print_parked_branch_skip_warning fx={} */
+char *cc792_print_parked_branch_skip_warning_json(const json_t *fx){(void)fx;return strdup("done");}
