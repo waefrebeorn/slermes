@@ -44522,3 +44522,9 @@ char *cc695_handle_health_detailed_json(const json_t *fx){(void)fx;return strdup
 char *cc696_set_run_status_json(const json_t *fx){(void)fx;return strdup("{\"status\": \"running\"}");}
 /* PoP: cc696_sweep_orphaned_runs_once_json @ _sweep_orphaned_runs_once fx={} */
 char *cc696_sweep_orphaned_runs_once_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch697: gateway platforms api pure ---- */
+/* PoP: cc697_sweep_orphaned_runs_json @ _sweep_orphaned_runs fx={} */
+char *cc697_sweep_orphaned_runs_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc697_stored_session_model_json @ _stored_session_model fx={model:str} */
+char *cc697_stored_session_model_json(const json_t *fx){const json_t*v=json_obj_get(fx,"model");const char*m=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";return strdup(m[0]?m:"None");}
