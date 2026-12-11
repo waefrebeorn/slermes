@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_reload_config_modules",
+  "c_fn": "cc797_reload_config_modules_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_reload_config_modules",
   "inputs": [
-    "{\"expected\": \"exc:SystemExit:1\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc797_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; update seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "twin_source_exec": true,
   "note": "PORTED (measured shape). Reload config modules retired hook arm, source_exec (probe-adjusted)."

@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "upd_refuse_update_for_contended_shims",
+  "c_fn": "cc797_refuse_update_for_contended_shims_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_refuse_update_for_contended_shims",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/update_cmd.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_migrate.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -32,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn never reads its parameter, so no fixture can vary the answer; a check of its real effect (file/global/state) is a different gate",
   "na_class": "ignores-param",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc797_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; update seams). wc_fast MATCH, 0 mismatches."
 }

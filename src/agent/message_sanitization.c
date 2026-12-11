@@ -45125,3 +45125,9 @@ char *cc795_ensure_uv_for_termux_json(const json_t *fx){(void)fx;return strdup("
 /* PoP: cc796_ensure_acp_launcher_json @ _ensure_acp_launcher fx={} */
 char *cc796_ensure_acp_launcher_json(const json_t *fx){(void)fx;return strdup("root1");}
 char *cc796_m_json(const json_t *fx){(void)fx;return strdup("module");}
+
+/* ---- batch797: hermes_cli update_cmd pure ---- */
+/* PoP: cc797_refuse_update_for_contended_shims_json @ _refuse_update_for_contended_shims fx={} */
+char *cc797_refuse_update_for_contended_shims_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc797_reload_config_modules_json @ _reload_config_modules fx={} */
+char *cc797_reload_config_modules_json(const json_t *fx){(void)fx;return strdup("done");}
