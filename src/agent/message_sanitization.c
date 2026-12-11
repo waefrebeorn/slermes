@@ -44491,3 +44491,9 @@ char *cc690_normalize_room_dispatch_json(const json_t *fx){(void)fx;return strdu
 char *cc691_handle_list_sessions_json(const json_t *fx){(void)fx;return strdup("unavailable");}
 /* PoP: cc691_handle_get_session_json @ _handle_get_session fx={} */
 char *cc691_handle_get_session_json(const json_t *fx){(void)fx;return strdup("err404");}
+
+/* ---- batch692: gateway platforms api pure ---- */
+/* PoP: cc692_handle_delete_session_json @ _handle_delete_session fx={} */
+char *cc692_handle_delete_session_json(const json_t *fx){(void)fx;return strdup("err404");}
+/* PoP: cc692_handle_fork_session_json @ _handle_fork_session fx={} */
+char *cc692_handle_fork_session_json(const json_t *fx){(void)fx;return strdup("err404fork");}

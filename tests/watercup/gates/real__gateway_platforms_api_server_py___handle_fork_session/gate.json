@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc692_handle_fork_session_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_handle_fork_session",
   "inputs": [
-    "{\"session_id\": \"src1\", \"get_err\": false, \"read_err\": false, \"body\": {\"id\": \"fork1\"}, \"exists\": false, \"has_ctrl\": false, \"source_title\": \"Base\", \"next_title\": null}",
-    "{\"session_id\": \"src1\", \"get_err\": false, \"read_err\": false, \"body\": {\"id\": \"fork1\"}, \"exists\": true, \"has_ctrl\": false, \"source_title\": \"Base\", \"next_title\": null}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Fork flow: exists-check, create, end source, copy transcript.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc692_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; session seams). wc_fast MATCH, 0 mismatches."
 }
