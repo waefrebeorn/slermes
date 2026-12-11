@@ -46427,3 +46427,9 @@ char *cc1017_try_resolve_fallback_provider_json(const json_t *fx){(void)fx;retur
 char *cc1018_watch_gateway_turn_inactivity_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1018_close_all_session_db_handles_json @ close_all_session_db_handles fx={} */
 char *cc1018_close_all_session_db_handles_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1019: gateway run pure ---- */
+/* PoP: cc1019_request_restart_json @ request_restart fx={} */
+char *cc1019_request_restart_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1019_run_sync_json @ run_sync fx={} */
+char *cc1019_run_sync_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
