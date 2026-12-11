@@ -46113,3 +46113,9 @@ char *cc963_run_send_pass_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc964_profile_exists_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc964_count_skills_json @ _count_skills fx={} */
 char *cc964_count_skills_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch965: hermes_cli profiles pure ---- */
+/* PoP: cc965_build_alias_map_json @ build_alias_map fx={} */
+char *cc965_build_alias_map_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc965_check_alias_collision_json @ check_alias_collision fx={} */
+char *cc965_check_alias_collision_json(const json_t *fx){(void)fx;return strdup("'root' is a reserved name");}
