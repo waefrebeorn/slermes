@@ -1,38 +1,33 @@
-"""twin for hermes_cli/main.py:_require_tty."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch441:_require_tty.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_require_tty"
-    C_FN = "_require_tty"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_require_tty'
+    C_FN = 'cc441_require_tty_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import sys as _sys
-        saved_stdin = _sys.stdin
-        class _FakeStdin:
-            def isatty(self):
-                return bool(fx.get("is_tty"))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _o_stdin=_sys.stdin; _o_exit=_sys.exit
+        _cap={}
+        class _SE(BaseException): pass
+        def _fake_exit(code=None):
+            _cap['code']=code; raise _SE()
+        _sys.stdin=_types.SimpleNamespace(isatty=lambda: bool(fx.get('isatty')))
+        _sys.exit=_fake_exit
         try:
-            _sys.stdin = _FakeStdin()
-            try:
-                self._fn(fx.get("command_name") or "setup")
-                return "ok"
-            except SystemExit as e:
-                return "exit:%s" % e.code
+            mod._require_tty('chat'); return ''
+        except _SE:
+            return f"EXIT{_cap.get('code')}"
         finally:
-            _sys.stdin = saved_stdin
+            _sys.stdin=_o_stdin; _sys.exit=_o_exit
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

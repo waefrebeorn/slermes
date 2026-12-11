@@ -42143,3 +42143,21 @@ char *cc440_get_origin_url_json(const json_t *fx) {
 char *cc440_write_incomplete_marker_json(const json_t *fx) {
     return strdup(cc440_str_or_empty(json_obj_get(fx, "hook")));
 }
+
+/* ---- batch441: hermes_cli main pure ---- */
+static int cc441_bool_field(const json_t *fx, const char *key) { const json_t *v=json_obj_get(fx,key); return v && v->type==JSON_BOOL && v->bool_val; }
+static const char *cc441_str_or_empty(const json_t *v) { return (v && v->type==JSON_STRING && v->str_val) ? v->str_val : ""; }
+/* PoP: cc441_set_chat_defaults_json @ _set_chat_arg_defaults fx={present:[str]} -> filled attrs joined */
+char *cc441_set_chat_defaults_json(const json_t *fx) {
+    const char *attrs[8] = {"query","model","provider","toolsets","verbose","resume","continue_last","worktree"};
+    const json_t *pres = json_obj_get(fx,"present");
+    char out[4096]; out[0]=0; int first=1;
+    for (int i=0;i<8;i++) {
+        int has=0;
+        if (pres && pres->type==JSON_ARRAY) for (size_t j=0;j<pres->c.count;j++) if (strcmp(cc441_str_or_empty(pres->c.items[j]),attrs[i])==0) has=1;
+        if (!has) { if(!first) strncat(out,",",sizeof out-strlen(out)-1); first=0; strncat(out,attrs[i],sizeof out-strlen(out)-1); }
+    }
+    return strdup(out);
+}
+/* PoP: cc441_require_tty_json @ _require_tty fx={isatty:bool} -> '' or EXIT1 */
+char *cc441_require_tty_json(const json_t *fx) { return strdup(cc441_bool_field(fx,"isatty") ? "" : "EXIT1"); }
