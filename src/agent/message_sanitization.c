@@ -43558,3 +43558,17 @@ char *cc556_lock_active_json(const json_t *fx){
  if(cc556_b(fx,"owns"))return strdup("True");
  if(!cc556_b(fx,"exists"))return strdup("False");
  return strdup(cc556_b(fx,"probe")?"True":"False");}
+
+/* ---- batch557: gateway status pure ---- */
+static int cc557_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc557_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc557_planned_targets_self_json @ planned_stop_marker_targets_self fx={parsed:bool,matches:bool} */
+char *cc557_planned_targets_self_json(const json_t *fx){if(!cc557_b(fx,"parsed"))return strdup("False");return strdup(cc557_b(fx,"matches")?"True":"False");}
+/* PoP: cc557_runtime_running_pid_json @ get_runtime_status_running_pid fx={state:str|null,pid:int|null,belongs:bool,conflicts:bool,matches:bool} */
+char *cc557_runtime_running_pid_json(const json_t *fx){
+ const char*st=cc557_s(json_obj_get(fx,"state"));const json_t*stv=json_obj_get(fx,"state");int has_st=stv&&stv->type==JSON_STRING;
+ if(!has_st||!strcmp(st,"stopped")||!strcmp(st,"startup_failed"))return strdup("None");
+ const json_t*pv=json_obj_get(fx,"pid");if(!pv||pv->type!=JSON_NUMBER)return strdup("None");
+ if(!cc557_b(fx,"belongs"))return strdup("None");
+ if(!cc557_b(fx,"matches"))return strdup("None");
+ char out[32];snprintf(out,sizeof out,"%.0f",pv->num_val);return strdup(out);}

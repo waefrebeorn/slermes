@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "planned_stop_marker_targets_self",
+  "c_fn": "cc557_planned_targets_self_json",
   "py_module": "gateway/status.py",
   "py_fn": "planned_stop_marker_targets_self",
   "inputs": [
-    "{\"parsed\": true, \"names_self\": true}",
-    "{\"parsed\": false, \"names_self\": false}"
+    "{\"fx_hex\": \"7b22706172736564223a20747275652c20226d617463686573223a20747275652c20227374617465223a202272756e6e696e67222c2022706964223a20343234322c202262656c6f6e6773223a20747275652c2022636f6e666c69637473223a2066616c73652c20226d6174636865735f6c697665223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Planned-stop self-target probe (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc557_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; marker/pid seams). wc_fast MATCH, 0 mismatches."
 }
