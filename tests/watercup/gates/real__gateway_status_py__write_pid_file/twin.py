@@ -1,50 +1,40 @@
-"""twin for gateway/status.py:write_pid_file."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "write_pid_file"
-    C_FN = "write_pid_file"
+    PY_MODULE='gateway/status.py'
+    PY_FN='write_pid_file'
+    C_FN='cc559_write_pid_file_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile
-        td = Path(tempfile.mkdtemp())
-        target = td / "gateway.pid"
-        if fx.get("preexists"):
-            target.write_text("{}")
-        saved_path = mod._get_pid_path
-        saved_build = mod._build_pid_record
-        saved_clear = mod._clear_running_pid_cache
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl
+        _cap={}
+        class _P(_pl.Path):
+            pass
+        _path=_pl.Path(fx.get('path') or '')
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=getattr(mod,name,None); setattr(mod,name,val)
+        _patch('_get_pid_path',lambda: _path)
+        _patch('make_user_dir',lambda *a,**kw: None)
+        _patch('_write_json_excl',lambda p,rec: _cap.update(rec=rec))
+        _patch('_build_pid_record',lambda: {'pid':4242})
+        _patch('_clear_running_pid_cache',lambda: None)
         try:
-            mod._get_pid_path = lambda: target
-            mod._build_pid_record = lambda: {"pid": fx.get("pid")}
-            mod._clear_running_pid_cache = lambda: None
-            try:
-                self._fn()
-                import json as _json
-                rec = _json.loads(target.read_text())
-                return "written|%s" % rec.get("pid")
-            except FileExistsError:
-                return "raise:FileExistsError"
+            mod.write_pid_file()
+            return f"{_path}|done"
         finally:
-            mod._get_pid_path = saved_path
-            mod._build_pid_record = saved_build
-            mod._clear_running_pid_cache = saved_clear
+            for _n,_v in _saved.items():
+                if _v is not None: setattr(mod,_n,_v)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

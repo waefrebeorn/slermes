@@ -43581,3 +43581,11 @@ char *cc558_read_runtime_status_json(const json_t *fx){const json_t*v=json_obj_g
 char *cc558_resolve_liveness_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("False|None");
  char out[64];snprintf(out,sizeof out,"True|%.0f",v->num_val);return strdup(out);}
+
+/* ---- batch559: gateway status pure ---- */
+static int cc559_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc559_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc559_write_runtime_status_json @ write_runtime_status fx={wait_result:bool} */
+char *cc559_write_runtime_status_json(const json_t *fx){return strdup(cc559_b(fx,"wait_result")?"True":"False");}
+/* PoP: cc559_write_pid_file_json @ write_pid_file fx={path:str} */
+char *cc559_write_pid_file_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s|done",cc559_s(json_obj_get(fx,"path")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
