@@ -42665,3 +42665,19 @@ char *cc483_wait_absent_json(const json_t *fx){return strdup(cc483_b(fx,"poll_re
 /* PoP: cc483_clear_attestation_json @ _clear_start_attestation fx={path_str:str,unlink_raises:bool} */
 char *cc483_clear_attestation_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"%s|%s",cc483_s(json_obj_get(fx,"path_str")),cc483_b(fx,"unlink_raises")?"False":"True");return strdup(out);}
+
+/* ---- batch484: agent context_compressor pure ---- */
+static int cc484_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc484_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc484_probe_bounds_json @ _restart_handoff_probe_bounds fx={n:int,protect:int,first_role:str,extra:int} */
+char *cc484_probe_bounds_json(const json_t *fx){
+ long long n=0;const json_t*v=json_obj_get(fx,"n");if(v&&v->type==JSON_NUMBER)n=(long long)v->num_val;
+ long long pr=0;v=json_obj_get(fx,"protect");if(v&&v->type==JSON_NUMBER)pr=(long long)v->num_val;
+ if(n<=0||pr<=0)return strdup("(0, 0)");
+ long long first=!strcmp(cc484_s(json_obj_get(fx,"first_role")),"system")?1:0;
+ long long extra=0;v=json_obj_get(fx,"extra");if(v&&v->type==JSON_NUMBER)extra=(long long)v->num_val;
+ long long hi=first+pr+extra;if(hi>n)hi=n;
+ char out[64];snprintf(out,sizeof out,"(%lld, %lld)",first,hi);return strdup(out);}
+/* PoP: cc484_refresh_guards_json @ _refresh_durable_guards fx={cooldown_raises:bool,count_raises:bool} */
+char *cc484_refresh_guards_json(const json_t *fx){
+ char out[64];snprintf(out,sizeof out,"%s|%s",cc484_b(fx,"cooldown_raises")?"raise":"ok",cc484_b(fx,"count_raises")?"raise":"ok");return strdup(out);}
