@@ -38438,3 +38438,142 @@ char *cc391_schtasks_encoding_json(const json_t *fx) {
     const char *pref = cc391_str_or_empty(json_obj_get(fx, "preferred"));
     return strdup(pref && pref[0] ? pref : "utf-8");
 }
+
+/* ---- batch392: hermes_cli update_cmd pure ---- */
+
+static const char *cc392_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc392_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc392_print_items_json @ _print_items
+ * fx = {items:any, label:str, key:str, fallback_key:str|null} */
+char *cc392_print_items_json(const json_t *fx) {
+    const json_t *items = json_obj_get(fx, "items");
+    if (!items || (items->type == JSON_ARRAY && items->c.count == 0)) return strdup("");
+    if (items->type != JSON_ARRAY) {
+        /* python truthiness: non-empty non-list still iterates; fixtures use lists */
+        return strdup("");
+    }
+    const char *label = cc392_str_or_empty(json_obj_get(fx, "label"));
+    const char *key = cc392_str_or_empty(json_obj_get(fx, "key"));
+    const char *fb = cc392_str_or_empty(json_obj_get(fx, "fallback_key"));
+    size_t cap = 65536;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    pos += (size_t)snprintf(out + pos, cap - pos, "  %s:\n", label);
+    size_t shown = items->c.count < 8 ? items->c.count : 8;
+    for (size_t i = 0; i < shown; i++) {
+        const json_t *it = items->c.items[i];
+        char namebuf[8192];
+        char descbuf[8192];
+        descbuf[0] = 0;
+        if (it && it->type == JSON_OBJECT) {
+            const char *name = cc392_str_or_empty(json_obj_get(it, key));
+            if (!name[0] && fb && fb[0]) name = cc392_str_or_empty(json_obj_get(it, fb));
+            if (!name[0]) name = "?";
+            snprintf(namebuf, sizeof namebuf, "%s", name);
+            const char *desc = cc392_str_or_empty(json_obj_get(it, "description"));
+            /* strip */
+            size_t dn = strlen(desc);
+            size_t a = 0;
+            while (a < dn && (desc[a] == ' ' || desc[a] == 9 || desc[a] == 10 || desc[a] == 13)) a++;
+            size_t b = dn;
+            while (b > a && (desc[b - 1] == ' ' || desc[b - 1] == 9 || desc[b - 1] == 10 || desc[b - 1] == 13)) b--;
+            if (b - a >= sizeof descbuf) b = a + sizeof descbuf - 1;
+            memcpy(descbuf, desc + a, b - a);
+            descbuf[b - a] = 0;
+        } else if (it && it->type == JSON_STRING) {
+            snprintf(namebuf, sizeof namebuf, "%s", it->str_val);
+        } else {
+            char *r = cc392_render_any(it ? it : json_null());
+            snprintf(namebuf, sizeof namebuf, "%s", r);
+            free(r);
+        }
+        if (descbuf[0]) {
+            pos += (size_t)snprintf(out + pos, cap - pos, "      \xe2\x80\xa2 %s \xe2\x80\x94 %s\n", namebuf, descbuf);
+        } else {
+            pos += (size_t)snprintf(out + pos, cap - pos, "      \xe2\x80\xa2 %s\n", namebuf);
+        }
+    }
+    if (items->c.count > shown) {
+        pos += (size_t)snprintf(out + pos, cap - pos, "      \xe2\x80\xa6 and %zu more\n", items->c.count - shown);
+    }
+    /* drop trailing newline to match twin join */
+    if (pos > 0 && out[pos - 1] == 10) out[pos - 1] = 0;
+    return out;
+}
+
+/* PoP: cc392_shim_type_json @ _shim_quarantine_error_type fx={} */
+char *cc392_shim_type_json(const json_t *fx) {
+    (void)fx;
+    return strdup("_NeverRaised");
+}
+
+/* PoP: cc392_resolve_stash_json @ _resolve_stash_selector
+ * fx = {git_cmd:[str], cwd:str, stash_ref:str, stdout:str} (git_run seam) */
+char *cc392_resolve_stash_json(const json_t *fx) {
+    const char *ref = cc392_str_or_empty(json_obj_get(fx, "stash_ref"));
+    const char *out = cc392_str_or_empty(json_obj_get(fx, "stdout"));
+    char buf[16384];
+    snprintf(buf, sizeof buf, "%s", out);
+    char *save = NULL;
+    for (char *line = strtok_r(buf, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+        char *sp = strchr(line, ' ');
+        const char *commit = "";
+        char selbuf[512];
+        if (sp) {
+            size_t sl = (size_t)(sp - line);
+            if (sl >= sizeof selbuf) sl = sizeof selbuf - 1;
+            memcpy(selbuf, line, sl);
+            selbuf[sl] = 0;
+            commit = sp + 1;
+        } else {
+            snprintf(selbuf, sizeof selbuf, "%s", line);
+        }
+        /* strip commit */
+        char cbuf[8192];
+        snprintf(cbuf, sizeof cbuf, "%s", commit);
+        size_t cn = strlen(cbuf);
+        while (cn > 0 && (cbuf[cn - 1] == ' ' || cbuf[cn - 1] == 9 || cbuf[cn - 1] == 13)) cbuf[--cn] = 0;
+        size_t ca = 0;
+        while (cbuf[ca] == ' ' || cbuf[ca] == 9) ca++;
+        if (strcmp(cbuf + ca, ref) == 0) {
+            /* strip selector */
+            const char *s = selbuf;
+            while (*s == ' ' || *s == 9) s++;
+            size_t sn = strlen(s);
+            while (sn > 0 && (s[sn - 1] == ' ' || s[sn - 1] == 9 || s[sn - 1] == 13)) sn--;
+            char sbuf[512];
+            if (sn >= sizeof sbuf) sn = sizeof sbuf - 1;
+            memcpy(sbuf, s, sn);
+            sbuf[sn] = 0;
+            if (strncmp(sbuf, "stash@{", 7) == 0) {
+                const char *digits = sbuf + 7;
+                size_t dn = strlen(digits);
+                if (dn > 0 && digits[dn - 1] == '}') {
+                    int alld = 1;
+                    for (size_t i = 0; i + 1 < dn; i++) if (digits[i] < '0' || digits[i] > '9') alld = 0;
+                    if (alld && dn > 1) {
+                        char *r = (char *)malloc(dn);
+                        if (!r) return strdup("");
+                        memcpy(r, digits, dn - 1);
+                        r[dn - 1] = 0;
+                        return r;
+                    }
+                }
+            }
+            return strdup(sbuf);
+        }
+    }
+    return strdup("None");
+}

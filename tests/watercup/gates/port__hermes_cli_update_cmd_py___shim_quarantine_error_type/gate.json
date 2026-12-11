@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_shim_quarantine_error_type",
+  "c_fn": "cc392_shim_type_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_shim_quarantine_error_type",
   "inputs": [
-    "{\"expected\": \"_NeverRaised\"}"
+    "{\"fx_hex\": \"7b226974656d73223a205b7b226e616d65223a202261222c20226465736372697074696f6e223a20226461227d5d2c20226c6162656c223a20224974656d73222c20226b6579223a20226e616d65222c202266616c6c6261636b5f6b6579223a206e756c6c2c20226769745f636d64223a205b22676974225d2c2022637764223a2022433a2f7265706f222c202273746173685f726566223a2022616263313233222c20227374646f7574223a20227374617368407b307d206162633132335c6e7374617368407b317d206465663435365c6e227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc392_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; git_run seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Shim quarantine error type arm (probe-adjusted).",
-  "twin_source_exec": true
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE"
 }
