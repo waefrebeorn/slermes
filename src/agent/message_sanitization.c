@@ -43331,3 +43331,13 @@ char *cc531_slack_anchor_json(const json_t *fx){
  const char*plat=cc531_s(json_obj_get(fx,"platform"));
  if(eff&&plat&&!strcmp(plat,"slack")){const json_t*tid=json_obj_get(md,"thread_id");const json_t*tts=json_obj_get(md,"thread_ts");int empty=!(tid&&tid->type==JSON_STRING&&tid->str_val[0])&&!(tts&&tts->type==JSON_STRING&&tts->str_val[0]);const json_t*tidv=json_obj_get(fx,"metadata");(void)tidv;if(empty&&!(tid&&tid->type!=JSON_NULL&&tid->type!=JSON_STRING|| (tid&&tid->type==JSON_STRING&&tid->str_val[0]))&&!tts)json_set(md,"thread_id",json_string(eff));else if(empty&&!tid&&!tts)json_set(md,"thread_id",json_string(eff));}
  char*o=(char*)malloc(65536);size_t p=0;snprintf(o,65536,"%s|",eff?eff:"None");p=strlen(o);ms96_render_sorted(o,65536,&p,md);json_free(md);return o;}
+
+/* ---- batch532: gateway api_server pure ---- */
+static const char *cc532_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:NULL;}
+/* PoP: cc532_clean_request_string_json @ _clean_request_string fx={value:any} */
+char *cc532_clean_request_string_json(const json_t *fx){
+ const char*v=cc532_s(json_obj_get(fx,"value"));if(!v)return strdup("None");
+ char*p=(char*)v;while(*p==' '||*p==9||*p==10||*p==13)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9||e[-1]==10||e[-1]==13))--e;*e=0;
+ return strdup(p[0]?p:"None");}
+/* PoP: cc532_run_idempotency_scope_json @ _run_idempotency_scope fx={scope:str} */
+char *cc532_run_idempotency_scope_json(const json_t *fx){const char*s=cc532_s(json_obj_get(fx,"scope"));return strdup(s?s:"");}
