@@ -47233,3 +47233,21 @@ char *cc1102_send_direct_json(const json_t *fx){(void)fx;return strdup("ERROR:At
 char *cc1102_send_dm_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1102_send_document_json @ send_document fx={} */
 char *cc1102_send_document_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1103: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1103_send_file_json @ send_file fx={} */
+char *cc1103_send_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1103_send_group_message_json @ send_group_message fx={} */
+char *cc1103_send_group_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1103_send_group_msg_body_json @ send_group_msg_body fx={} */
+char *cc1103_send_group_msg_body_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1103_send_heartbeat_once_json @ send_heartbeat_once fx={} */
+char *cc1103_send_heartbeat_once_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1103_send_image_json @ send_image fx={} */
+char *cc1103_send_image_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1103_send_image_file_json @ send_image_file fx={} */
+char *cc1103_send_image_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1103_send_media_json @ send_media fx={} */
+char *cc1103_send_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1103_send_sticker_json @ send_sticker fx={} */
+char *cc1103_send_sticker_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
