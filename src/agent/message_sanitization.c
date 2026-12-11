@@ -42705,3 +42705,9 @@ char *cc486_curator_notice_json(const json_t *fx){
 char *cc486_log_only_write_json(const json_t *fx){
  const char*txt=cc486_s(json_obj_get(fx,"text"));if(!txt[0])return strdup("False");
  return strdup(cc486_b(fx,"write_raises")?"False":"True");}
+
+/* ---- batch487: gateway base pure ---- */
+static int cc487_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc487_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc487_debounce_store_json @ _text_debounce_store fx={existing:str|null} */
+char *cc487_debounce_store_json(const json_t *fx){const char*e=cc487_s(json_obj_get(fx,"existing"));return strdup(e[0]?e:"{}");}

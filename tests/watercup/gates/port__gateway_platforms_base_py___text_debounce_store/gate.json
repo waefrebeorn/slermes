@@ -3,11 +3,11 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc461_text_debounce_store_json",
+  "c_fn": "cc487_debounce_store_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_text_debounce_store",
   "inputs": [
-    "{\"fx_hex\": \"7b226c617a795f726573756c74223a20227b7d227d\"}"
+    "{\"fx_hex\": \"7b226578697374696e67223a20227b276b273a20317d222c202263616e63656c6c6564223a2066616c73652c20226e6f775f63616c6c6564223a20747275657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",

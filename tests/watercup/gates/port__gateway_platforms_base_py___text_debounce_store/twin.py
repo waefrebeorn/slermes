@@ -5,7 +5,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE='gateway/platforms/base.py'
     PY_FN='_text_debounce_store'
-    C_FN='cc461_text_debounce_store_json'
+    C_FN='cc487_debounce_store_json'
 
     def call(self,inp,inputs,idx=0):
         import json as _json
@@ -14,7 +14,7 @@ class _Twin(TwinBase):
         _Sub=type('_Sub',(mod.BasePlatformAdapter,),{'connect':lambda self:None,'disconnect':lambda self:None,'get_chat_info':lambda self,cid:{},'send':lambda self,*a,**kw:None})
         _self=_Sub.__new__(_Sub)
         _o1=getattr(mod,'_lazy_attr',None)
-        if _o1 is not None: mod._lazy_attr=lambda obj,name,factory: {}
+        if _o1 is not None: mod._lazy_attr=lambda obj,name,factory: ({'k':1} if fx.get('existing') else factory())
         try: return str(_self._text_debounce_store())
         finally:
             if _o1 is not None: mod._lazy_attr=_o1
