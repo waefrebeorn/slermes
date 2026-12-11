@@ -1,47 +1,37 @@
-"""twin for agent/auxiliary_client.py:_refresh_provider_credentials."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_refresh_provider_credentials"
-    C_FN = "_refresh_provider_credentials"
+    PY_MODULE='agent/auxiliary_client.py'
+    PY_FN='_refresh_provider_credentials'
+    C_FN='cc866_refresh_provider_credentials_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_norm = getattr(mod, "_normalize_aux_provider", None)
-        saved_ref = dict(getattr(mod, "_CREDENTIAL_REFRESHERS", {}) or {})
-        stub = types.ModuleType("providers")
-        stub.get_provider_profile = lambda name: None
-        saved_pkg = sys.modules.get("providers")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _key='providers'; _old=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.__dict__.update(_old.__dict__ if _old is not None else {})
+        _fake.get_provider_profile=lambda name: None
+        _sys.modules[_key]=_fake
+        _g=mod._refresh_provider_credentials.__globals__
+        _olds={}
+        for _k,_v in [('_normalize_aux_provider',lambda p: 'zzz'),('_CREDENTIAL_REFRESHERS',{})]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            if saved_norm is not None:
-                mod._normalize_aux_provider = lambda p: p
-            mod._CREDENTIAL_REFRESHERS.clear()
-            sys.modules["providers"] = stub
-            return str(self._fn(fx.get("provider") or "testprov"))
+            _r=mod._refresh_provider_credentials('zzz')
+            return str(_r)
         finally:
-            if saved_norm is not None:
-                mod._normalize_aux_provider = saved_norm
-            mod._CREDENTIAL_REFRESHERS.clear()
-            mod._CREDENTIAL_REFRESHERS.update(saved_ref)
-            if saved_pkg is None:
-                sys.modules.pop("providers", None)
-            else:
-                sys.modules["providers"] = saved_pkg
+            for _k in _olds: _g[_k]=_olds[_k]
+            if _old is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

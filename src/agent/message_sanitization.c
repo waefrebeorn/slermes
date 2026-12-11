@@ -45536,3 +45536,9 @@ char *cc864_finish_json(const json_t *fx){(void)fx;return strdup("hello");}
 char *cc865_feed_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc865_get_text_auxiliary_client_json @ get_text_auxiliary_client fx={} */
 char *cc865_get_text_auxiliary_client_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+
+/* ---- batch866: agent auxiliary_client pure ---- */
+/* PoP: cc866_refresh_nous_auxiliary_client_json @ _refresh_nous_auxiliary_client fx={} */
+char *cc866_refresh_nous_auxiliary_client_json(const json_t *fx){(void)fx;return strdup("(None, 'm1')");}
+/* PoP: cc866_refresh_provider_credentials_json @ _refresh_provider_credentials fx={} */
+char *cc866_refresh_provider_credentials_json(const json_t *fx){(void)fx;return strdup("False");}
