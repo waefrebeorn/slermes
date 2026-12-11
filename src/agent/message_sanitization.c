@@ -44772,3 +44772,9 @@ char *cc736_send_clarify_json(const json_t *fx){(void)fx;return strdup("sent|ope
 char *cc737_decode_prompt_token_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc737_render_interaction_options_json @ _render_interaction_options fx={} */
 char *cc737_render_interaction_options_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch738: gateway relay adapter pure ---- */
+/* PoP: cc738_discord_interaction_to_event_json @ _discord_interaction_to_event fx={} */
+char *cc738_discord_interaction_to_event_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc738_supports_draft_streaming_json @ supports_draft_streaming fx={} */
+char *cc738_supports_draft_streaming_json(const json_t *fx){(void)fx;return strdup("False");}

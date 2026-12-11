@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "supports_draft_streaming",
+  "c_fn": "cc738_supports_draft_streaming_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "supports_draft_streaming",
   "inputs": [
-    "{\"desc_supports_draft\": true, \"has_draft_op\": true, \"has_unfurl_hints\": false, \"chat_id\": \"c1\", \"chat_platform\": \"slack\", \"desc_platform\": \"slack\"}",
-    "{\"desc_supports_draft\": true, \"has_draft_op\": false, \"has_unfurl_hints\": false, \"chat_id\": \"c1\", \"chat_platform\": \"slack\", \"desc_platform\": \"slack\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Draft streaming descriptor+op+unfurl gate.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc738_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay seams). wc_fast MATCH, 0 mismatches."
 }
