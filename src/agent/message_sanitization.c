@@ -42786,3 +42786,18 @@ char *cc493_attested_exited_json(const json_t *fx){
   const json_t*sv=json_obj_get(fx,"sentinel_create");
   if(sv&&sv->type==JSON_NUMBER){double tol=5.0;const json_t*tv=json_obj_get(fx,"tol");if(tv&&tv->type==JSON_NUMBER)tol=tv->num_val;double d=sv->num_val-ct;if(d<0)d=-d;if(d>tol)return strdup("True");}}
  return strdup((!strcmp(cc493_s(json_obj_get(fx,"phase")),"exited")&&dpid==pid)?"True":"False");}
+
+/* ---- batch494: tools skills_sync_client pure ---- */
+static const char *cc494_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+// compact sorted dumps: separators (",",":"), keys sorted
+static void cc494_render_compact(char*o,size_t cap,size_t*p,const json_t*v){
+ if(!v||v->type==JSON_NULL){const char*s="null";for(const char*q=s;*q&&*p+1<cap;q++)o[(*p)++]=*q;o[*p]=0;return;}
+ if(v->type==JSON_BOOL){const char*s=v->bool_val?"true":"false";for(const char*q=s;*q&&*p+1<cap;q++)o[(*p)++]=*q;o[*p]=0;return;}
+ if(v->type==JSON_NUMBER){char tmp[64];double d=v->num_val;if(d==(long long)d)snprintf(tmp,sizeof tmp,"%lld",(long long)d);else snprintf(tmp,sizeof tmp,"%.17g",d);for(char*q=tmp;*q&&*p+1<cap;q++)o[(*p)++]=*q;o[*p]=0;return;}
+ if(v->type==JSON_STRING){if(*p+1<cap)o[(*p)++]=34;for(const char*q=v->str_val;*q&&*p+2<cap;q++){if(*q==34||*q==92){o[(*p)++]=92;o[(*p)++]=*q;}else o[(*p)++]=*q;}if(*p+1<cap)o[(*p)++]=34;o[*p]=0;return;}
+ if(v->type==JSON_ARRAY){if(*p+1<cap)o[(*p)++]=91;for(size_t i=0;i<v->c.count;i++){if(i&&*p+1<cap)o[(*p)++]=44;cc494_render_compact(o,cap,p,v->c.items[i]);}if(*p+1<cap)o[(*p)++]=93;o[*p]=0;return;}
+ if(v->type==JSON_OBJECT){const char**keys=(const char**)malloc((v->c.count?v->c.count:1)*sizeof(char*));size_t nn=0;for(size_t i=0;i<v->c.count;i++)keys[nn++]=v->c.keys[i];for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(keys[i],keys[j])>0){const char*t=keys[i];keys[i]=keys[j];keys[j]=t;}if(*p+1<cap)o[(*p)++]=123;for(size_t i=0;i<nn;i++){if(i&&*p+1<cap)o[(*p)++]=44;json_t*tmp=json_string(keys[i]);cc494_render_compact(o,cap,p,tmp);json_free(tmp);if(*p+1<cap)o[(*p)++]=58;cc494_render_compact(o,cap,p,json_obj_get(v,keys[i]));}if(*p+1<cap)o[(*p)++]=125;o[*p]=0;free(keys);return;}}
+/* PoP: cc494_canonical_json_bytes_json @ canonical_json_bytes fx={obj:any} */
+char *cc494_canonical_json_bytes_json(const json_t *fx){char*o=(char*)malloc(65536);size_t p=0;o[0]=0;cc494_render_compact(o,65536,&p,json_obj_get(fx,"obj"));return o;}
+/* PoP: cc494_legacy_state_path_json @ _legacy_sync_state_path fx={skills_dir:str} */
+char *cc494_legacy_state_path_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s/.sync_manifest",cc494_s(json_obj_get(fx,"skills_dir")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
