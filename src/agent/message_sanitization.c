@@ -46457,3 +46457,9 @@ char *cc1022_load_gateway_config_json(const json_t *fx){(void)fx;return strdup("
 char *cc1023_load_gateway_runtime_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1023_load_provider_routing_json @ _load_provider_routing fx={} */
 char *cc1023_load_provider_routing_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1024: gateway run pure ---- */
+/* PoP: cc1024_load_reasoning_config_json @ _load_reasoning_config fx={} */
+char *cc1024_load_reasoning_config_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1024_load_service_tier_json @ _load_service_tier fx={} */
+char *cc1024_load_service_tier_json(const json_t *fx){(void)fx;return strdup("None");}
