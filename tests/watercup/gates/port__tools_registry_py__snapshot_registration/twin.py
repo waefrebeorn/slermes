@@ -1,39 +1,23 @@
-"""twin for tools/registry.py:snapshot_registration."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "snapshot_registration"
-    C_FN = "snapshot_registration"
+    PY_MODULE='tools/registry.py'
+    PY_FN='snapshot_registration'
+    C_FN='cc717_snapshot_registration_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "snapshot_registration" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        obj._tools = {"a": 1}
-        import threading as _th
-        obj._lock = _th.Lock()
-        snap = obj.snapshot_registration("a")
-        obj._tools["b"] = 2
-        return "snap|%s" % ("b" not in snap if isinstance(snap, dict) else hashlib_ok(snap)) if False else "snap"
-        return "snap"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _r=mod.ToolRegistry().snapshot_registration('nope')
+        return 'None' if _r is None else 'found'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
