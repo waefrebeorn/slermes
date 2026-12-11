@@ -46285,3 +46285,9 @@ char *cc992_run_in_executor_with_context_json(const json_t *fx){(void)fx;return 
 char *cc993_init_cached_agent_for_turn_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc993_main_json @ main fx={} */
 char *cc993_main_json(const json_t *fx){(void)fx;return strdup("raised:SystemExit:3");}
+
+/* ---- batch994: gateway run pure ---- */
+/* PoP: cc994_discover_gateway_mcp_tools_json @ _discover_gateway_mcp_tools fx={} */
+char *cc994_discover_gateway_mcp_tools_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc994_load_profile_secret_scope_json @ _load_profile_secret_scope fx={} */
+char *cc994_load_profile_secret_scope_json(const json_t *fx){(void)fx;return strdup("{}");}

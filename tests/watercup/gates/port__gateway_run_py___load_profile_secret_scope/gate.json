@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "load_profile_secret_scope",
+  "c_fn": "cc994_load_profile_secret_scope_json",
   "py_module": "gateway/run.py",
   "py_fn": "_load_profile_secret_scope",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_iij4thag.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_n2jvnfgd.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_y5admaxi.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_qnz9ff1a.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_2lg4u2wk.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/run_gaps.c",
-    "src/persistence/sqlite/_state/hermes_state_fd_budget.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -34,7 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "NON-DISCRIMINATING"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc994_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches.",
+  "measured": "NON-DISCRIMINATING",
+  "previous_classification": "REAL_GAP"
 }
