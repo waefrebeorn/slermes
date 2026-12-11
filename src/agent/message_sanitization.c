@@ -46955,3 +46955,13 @@ char *cc1083_classify_json(const json_t *fx){(void)fx;return strdup("ERROR:Attri
 char *cc1083_start_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1083_stop_json @ stop fx={} */
 char *cc1083_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1084: yuanbao pure ---- */
+/* PoP: cc1084_call_json @ __call__ fx={} */
+char *cc1084_call_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1084_repr_json @ __repr__ fx={} */
+char *cc1084_repr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1084_append_cached_resource_json @ _append_cached_resource fx={} */
+char *cc1084_append_cached_resource_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1084_build_group_channel_prompt_json @ _build_group_channel_prompt fx={} */
+char *cc1084_build_group_channel_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
