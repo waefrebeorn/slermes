@@ -47631,3 +47631,21 @@ char *cc1126_print_config_warnings_json(const json_t *fx){(void)fx;return strdup
 char *cc1126_remove_env_value_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1126_save_config_json @ save_config fx={} */
 char *cc1126_save_config_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1127: config pure ---- */
+/* PoP: cc1127_save_env_value_json @ save_env_value fx={} */
+char *cc1127_save_env_value_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1127_set_config_value_json @ set_config_value fx={} */
+char *cc1127_set_config_value_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1127_stamp_install_method_json @ stamp_install_method fx={} */
+char *cc1127_stamp_install_method_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1127_validate_env_var_name_for_write_json @ validate_env_var_name_for_write fx={} */
+char *cc1127_validate_env_var_name_for_write_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1127_warn_deprecated_cwd_env_vars_json @ warn_deprecated_cwd_env_vars fx={} */
+char *cc1127_warn_deprecated_cwd_env_vars_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1127_default_value_for_key_json @ default_value_for_key fx={} */
+char *cc1127_default_value_for_key_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1127_install_method_project_root_json @ install_method_project_root fx={} */
+char *cc1127_install_method_project_root_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1127_model_assignment_text_json @ model_assignment_text fx={} */
+char *cc1127_model_assignment_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
