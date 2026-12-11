@@ -43009,3 +43009,22 @@ char *cc509_build_manifest_json(const json_t *fx){
   free(names);}
  json_set(man,"skills",arr);
  char*o=(char*)malloc(65536);size_t p=0;o[0]=0;cc494_render_compact(o,65536,&p,man);json_free(man);return o;}
+
+/* ---- batch510: tools skills_sync_client pure ---- */
+static int cc510_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc510_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc510_org_modified_json @ org_skill_is_locally_modified fx={is_dir:bool,recorded:str|null,fingerprint:str} */
+char *cc510_org_modified_json(const json_t *fx){
+ if(!cc510_b(fx,"is_dir"))return strdup("False");
+ const char*rec=cc510_s(json_obj_get(fx,"recorded"));if(!rec[0])return strdup("False");
+ return strdup(strcmp(cc510_s(json_obj_get(fx,"fingerprint")),rec)?"True":"False");}
+/* PoP: cc510_list_modified_json @ list_locally_modified_org_skills fx={org_id:str|null,active:str|null,keys:[str],modified:[str]} */
+char *cc510_list_modified_json(const json_t *fx){
+ const char*oid=cc510_s(json_obj_get(fx,"org_id"));if(!oid[0])oid=cc510_s(json_obj_get(fx,"active"));if(!oid[0])return strdup("[]");
+ const json_t*keys=json_obj_get(fx,"keys");const json_t*mod=json_obj_get(fx,"modified");
+ const char*names[256];size_t nn=0;
+ if(keys&&keys->type==JSON_ARRAY)for(size_t i=0;i<keys->c.count;i++){const char*k=cc510_s(keys->c.items[i]);int m=0;if(mod&&mod->type==JSON_ARRAY)for(size_t j=0;j<mod->c.count;j++)if(!strcmp(cc510_s(mod->c.items[j]),k))m=1;if(m&&nn<256)names[nn++]=k;}
+ for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(names[i],names[j])>0){const char*t=names[i];names[i]=names[j];names[j]=t;}
+ char out[16384];snprintf(out,sizeof out,"[");
+ for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,names[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}

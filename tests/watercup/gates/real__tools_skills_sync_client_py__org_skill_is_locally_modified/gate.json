@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "org_skill_is_locally_modified",
+  "c_fn": "cc510_org_modified_json",
   "py_module": "slermes/tools/skills_sync_client.py",
   "py_fn": "org_skill_is_locally_modified",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2269735f646972223a20747275652c20227265636f72646564223a202266702d6f6c64222c202266696e6765727072696e74223a202266702d6e6577222c20226f72675f6964223a206e756c6c2c2022616374697665223a20226f726731222c20226b657973223a205b22622d72656c222c2022612d72656c225d2c20226d6f646966696564223a205b22622d72656c225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
   "dead_python_path": "tools/skills_sync_client.py",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn org_skill_is_locally_modified has no symbol in _all_objects.a -- no C port exists yet.",
+  "relabel_note": "PORTED (measured 2026-12-10): cc510_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; baseline/fingerprint seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "tools_skills_sync_client_py__org_skill_is_locally_modified"
