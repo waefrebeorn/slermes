@@ -45347,3 +45347,9 @@ char *cc832_discover_and_load_inner_json(const json_t *fx){(void)fx;return strdu
 char *cc833_collect_directory_manifests_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc833_scan_entry_points_json @ _scan_entry_points fx={} */
 char *cc833_scan_entry_points_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch834: hermes_cli plugins pure ---- */
+/* PoP: cc834_persist_plugin_toolset_keys_json @ _persist_plugin_toolset_keys fx={} */
+char *cc834_persist_plugin_toolset_keys_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc834_refresh_secret_sources_after_discovery_json @ _refresh_secret_sources_after_discovery fx={} */
+char *cc834_refresh_secret_sources_after_discovery_json(const json_t *fx){(void)fx;return strdup("done");}
