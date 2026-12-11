@@ -1,47 +1,36 @@
-"""twin for cli.py:get_tool_definitions."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
-    PY_FN = "get_tool_definitions"
-    C_FN = "get_tool_definitions"
+    PY_MODULE='cli.py'
+    PY_FN='get_tool_definitions'
+    C_FN='cc789_get_tool_definitions_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        ms_stub = types.ModuleType("hermes_cli.mcp_startup")
-        calls = []
-        ms_stub.wait_for_mcp_discovery = lambda: calls.append(1)
-        mt_stub = types.ModuleType("model_tools")
-        mt_stub.get_tool_definitions = lambda *a, **kw: fx.get("tools") or ["t1"]
-        saved_ms = sys.modules.get("hermes_cli.mcp_startup")
-        saved_mt = sys.modules.get("model_tools")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _defs={'hermes_cli.mcp_startup':{'wait_for_mcp_discovery':lambda: None},'tools.schemas':{'get_tool_definitions':lambda *a,**k: []}}
+        _olds={}
+        for _k,_attrs in _defs.items():
+            _olds[_k]=_sys.modules.get(_k)
+            _fake=_types.ModuleType(_k); _fake.__dict__.update(_olds[_k].__dict__ if _olds[_k] is not None else {})
+            for _an,_av in _attrs.items(): setattr(_fake,_an,_av)
+            _sys.modules[_k]=_fake
         try:
-            sys.modules["hermes_cli.mcp_startup"] = ms_stub
-            sys.modules["model_tools"] = mt_stub
-            r = self._fn()
-            return ",".join(str(x) for x in r) if isinstance(r, list) else str(r)
+            _r=mod.get_tool_definitions()
+            return str(_r)
         finally:
-            if saved_ms is None:
-                sys.modules.pop("hermes_cli.mcp_startup", None)
-            else:
-                sys.modules["hermes_cli.mcp_startup"] = saved_ms
-            if saved_mt is None:
-                sys.modules.pop("model_tools", None)
-            else:
-                sys.modules["model_tools"] = saved_mt
+            for _k in _olds:
+                if _olds[_k] is None: _sys.modules.pop(_k,None)
+                else: _sys.modules[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

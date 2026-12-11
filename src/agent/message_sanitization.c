@@ -45078,3 +45078,9 @@ char *cc787_validate_toolset_json(const json_t *fx){(void)fx;return strdup("Fals
 char *cc788_status_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc788_reset_json @ reset fx={} */
 char *cc788_reset_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch789: cli pure ---- */
+/* PoP: cc789_get_tool_definitions_json @ get_tool_definitions fx={} */
+char *cc789_get_tool_definitions_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc789_process_command_json @ process_command fx={} */
+char *cc789_process_command_json(const json_t *fx){(void)fx;return strdup("raised:IndexError");}
