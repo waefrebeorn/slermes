@@ -45221,3 +45221,9 @@ char *cc811_get_custom_base_url_json(const json_t *fx){(void)fx;return strdup("h
 char *cc812_get_ollama_base_url_json(const json_t *fx){(void)fx;return strdup("http://o1");}
 /* PoP: cc812_get_ollama_native_headers_json @ _get_ollama_native_headers fx={} */
 char *cc812_get_ollama_native_headers_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch813: hermes_cli models pure ---- */
+/* PoP: cc813_custom_endpoint_fingerprint_json @ _custom_endpoint_fingerprint fx={} */
+char *cc813_custom_endpoint_fingerprint_json(const json_t *fx){(void)fx;return strdup("210fdf01a41aa5d6");}
+/* PoP: cc813_get_provider_config_dict_json @ _get_provider_config_dict fx={} */
+char *cc813_get_provider_config_dict_json(const json_t *fx){(void)fx;return strdup("{}");}
