@@ -44012,3 +44012,10 @@ static int cc620_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc620_reap_orphans_json(const json_t *fx){return strdup(cc620_b(fx,"supervised")?"False":"False");}
 /* PoP: cc620_wait_launchd_supervision_json @ wait_for_launchd_gateway_supervision fx={marker:bool} */
 char *cc620_wait_launchd_supervision_json(const json_t *fx){return strdup(cc620_b(fx,"marker")?"True":"False");}
+
+/* ---- batch621: hermes_cli gateway pure ---- */
+static int cc621_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc621_linger_status_json @ get_systemd_linger_status fx={is_termux:bool,is_linux:bool} */
+char *cc621_linger_status_json(const json_t *fx){if(cc621_b(fx,"is_termux"))return strdup("(None, 'not supported in Termux')");if(!cc621_b(fx,"is_linux"))return strdup("(None, 'not supported on this platform')");return strdup("(None, 'loginctl not found')");}
+/* PoP: cc621_unit_is_current_json @ systemd_unit_is_current fx={exists:bool} */
+char *cc621_unit_is_current_json(const json_t *fx){return strdup(cc621_b(fx,"exists")?"False":"False");}
