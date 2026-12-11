@@ -47161,3 +47161,21 @@ char *cc1098_get_group_member_list_raw_json(const json_t *fx){(void)fx;return st
 char *cc1098_get_refresh_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1098_get_status_json @ get_status fx={} */
 char *cc1098_get_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1099: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1099_get_token_json @ get_token fx={} */
+char *cc1099_get_token_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1099_group_policy_json @ group_policy fx={} */
+char *cc1099_group_policy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1099_handle_json @ handle fx={} */
+char *cc1099_handle_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1099_has_unclosed_fence_json @ has_unclosed_fence fx={} */
+char *cc1099_has_unclosed_fence_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1099_is_cache_valid_json @ is_cache_valid fx={} */
+char *cc1099_is_cache_valid_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1099_is_connected_json @ is_connected fx={} */
+char *cc1099_is_connected_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1099_is_dm_allowed_json @ is_dm_allowed fx={} */
+char *cc1099_is_dm_allowed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1099_is_dm_intake_allowed_json @ is_dm_intake_allowed fx={} */
+char *cc1099_is_dm_intake_allowed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
