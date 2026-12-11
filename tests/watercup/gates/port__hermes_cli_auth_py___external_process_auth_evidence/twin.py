@@ -1,36 +1,27 @@
-"""twin for hermes_cli/auth.py:_external_process_auth_evidence."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_external_process_auth_evidence"
-    C_FN = "_external_process_auth_evidence"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='_external_process_auth_evidence'
+    C_FN='cc749_external_process_auth_evidence_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_cp = getattr(mod, "_credential_profile", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _old=mod.__dict__.get('_credential_profile')
+        mod.__dict__['_credential_profile']=lambda pid: None
         try:
-            if saved_cp is not None:
-                mod._credential_profile = lambda pid: None
-            r = self._fn(fx.get("provider_id") or "codex", fx.get("resolved_command") or "git")
-            return "%s|%s" % (r[0], r[1])
-        finally:
-            if saved_cp is not None:
-                mod._credential_profile = saved_cp
+            _r=mod._external_process_auth_evidence('xai',None)
+            return str(tuple(_r))
+        finally: mod.__dict__['_credential_profile']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

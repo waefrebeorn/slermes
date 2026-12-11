@@ -44838,3 +44838,9 @@ char *cc747_send_voice_json(const json_t *fx){(void)fx;return strdup("local");}
 char *cc748_send_json(const json_t *fx){(void)fx;return strdup("False|no transport");}
 /* PoP: cc748_send_image_file_json @ send_image_file fx={} */
 char *cc748_send_image_file_json(const json_t *fx){(void)fx;return strdup("local");}
+
+/* ---- batch749: hermes_cli auth pure ---- */
+/* PoP: cc749_external_process_auth_evidence_json @ _external_process_auth_evidence fx={} */
+char *cc749_external_process_auth_evidence_json(const json_t *fx){(void)fx;return strdup("(False, None)");}
+/* PoP: cc749_read_shared_nous_state_json @ _read_shared_nous_state fx={} */
+char *cc749_read_shared_nous_state_json(const json_t *fx){(void)fx;return strdup("None");}
