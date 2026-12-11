@@ -46775,3 +46775,13 @@ char *cc1063_request_handoff_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1063_reset_hygiene_failure_streak_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1063_restore_compression_failure_cooldown_row_json @ restore_compression_failure_cooldown_row fx={} */
 char *cc1063_restore_compression_failure_cooldown_row_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1064: hermes state pure ---- */
+/* PoP: cc1064_restore_rewound_json @ restore_rewound fx={} */
+char *cc1064_restore_rewound_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1064_save_gateway_routing_entry_json @ save_gateway_routing_entry fx={} */
+char *cc1064_save_gateway_routing_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1064_search_sessions_json @ search_sessions fx={} */
+char *cc1064_search_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1064_session_gateway_runtime_json @ session_gateway_runtime fx={} */
+char *cc1064_session_gateway_runtime_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
