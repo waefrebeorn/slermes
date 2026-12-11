@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "normalize_extra_headers",
+  "c_fn": "cc409_normalize_headers_json",
   "py_module": "hermes_cli/config.py",
   "py_fn": "normalize_extra_headers",
   "inputs": [
-    "{\"headers\": {}, \"expected\": \"{}\"}"
+    "{\"fx_hex\": \"7b2265787472615f68656164657273223a207b22582d41223a202231222c2022582d42223a206e756c6c7d2c2022636667223a207b2261223a207b2262223a20357d7d2c20226b657973223a205b2261222c202262225d2c202264656661756c74223a206e756c6c2c202264656661756c7473223a205b226d6f64656c225d2c20226578747261223a205b22706c6174666f726d5f746f6f6c73657473225d2c20226f70656e5f737562223a205b226d6f64656c225d2c2022636f6e666967223a207b2261223a207b2262223a20317d2c202263223a20327d2c2022726573756c74223a20747275652c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Normalize extra headers empty arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc409_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; const/container seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Normalize extra headers empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

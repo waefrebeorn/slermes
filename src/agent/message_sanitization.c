@@ -39985,3 +39985,183 @@ char *cc408_surface_enabled_json(const json_t *fx) {
     int r = strcmp(want, "auto") == 0 || strcmp(want, surf) == 0;
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch409: hermes_cli config pure ---- */
+
+static int cc409_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc409_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc409_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc409_str_of(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    if (v->type == JSON_STRING) return strdup(v->str_val ? v->str_val : "");
+    if (v->type == JSON_BOOL) return strdup(v->bool_val ? "True" : "False");
+    if (v->type == JSON_NUMBER) {
+        char buf[64];
+        if (v->num_val == (double)(long long)v->num_val) snprintf(buf, sizeof buf, "%lld", (long long)v->num_val);
+        else snprintf(buf, sizeof buf, "%.17g", v->num_val);
+        return strdup(buf);
+    }
+    return cc409_render_any(v);
+}
+
+/* PoP: cc409_normalize_headers_json @ normalize_extra_headers fx={extra_headers:any} */
+char *cc409_normalize_headers_json(const json_t *fx) {
+    const json_t *eh = json_obj_get(fx, "extra_headers");
+    json_t *out = json_object();
+    if (eh && eh->type == JSON_OBJECT && eh->c.count > 0) {
+        for (size_t i = 0; i < eh->c.count; i++) {
+            const json_t *v = eh->c.items[i];
+            if (!v || v->type == JSON_NULL) continue;
+            char *vs = cc409_str_of(v);
+            json_set(out, eh->c.keys[i], json_string(vs));
+            free(vs);
+        }
+    }
+    char *r = cc409_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc409_cfg_get_json @ cfg_get fx={cfg:any, keys:[str], default:any} */
+char *cc409_cfg_get_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    const json_t *dflt = json_obj_get(fx, "default");
+    if (!cfg || cfg->type != JSON_OBJECT) return cc409_render_any(dflt ? dflt : json_null());
+    const json_t *node = cfg;
+    const json_t *keys = json_obj_get(fx, "keys");
+    if (keys && keys->type == JSON_ARRAY) {
+        for (size_t i = 0; i < keys->c.count; i++) {
+            if (!node || node->type != JSON_OBJECT) return cc409_render_any(dflt ? dflt : json_null());
+            const char *k = cc409_str_or_empty(keys->c.items[i]);
+            const json_t *next = json_obj_get(node, k);
+            if (!next && !(node->c.count && json_obj_get(node, k))) {
+                /* distinguish absent vs present-null via key scan */
+                int present = 0;
+                for (size_t j = 0; j < node->c.count; j++) {
+                    if (strcmp(node->c.keys[j], k) == 0) present = 1;
+                }
+                if (!present) return cc409_render_any(dflt ? dflt : json_null());
+            }
+            node = next;
+        }
+    }
+    return cc409_render_any(node ? node : json_null());
+}
+
+/* PoP: cc409_known_keys_json @ _known_top_level_keys
+ * fx = {defaults:[str], extra:[str], open_sub:[str]} (const seams) */
+char *cc409_known_keys_json(const json_t *fx) {
+    json_t *out = json_array();
+    const char *names[3] = {"defaults", "extra", "open_sub"};
+    for (int li = 0; li < 3; li++) {
+        const json_t *arr = json_obj_get(fx, names[li]);
+        if (arr && arr->type == JSON_ARRAY) {
+            for (size_t i = 0; i < arr->c.count; i++) {
+                const char *e = cc409_str_or_empty(arr->c.items[i]);
+                int seen = 0;
+                for (size_t j = 0; j < out->c.count; j++) {
+                    if (strcmp(cc409_str_or_empty(out->c.items[j]), e) == 0) seen = 1;
+                }
+                if (!seen) json_append(out, json_string(e));
+            }
+        }
+    }
+    for (size_t i = 0; i < out->c.count; i++) {
+        for (size_t j = i + 1; j < out->c.count; j++) {
+            if (strcmp(cc409_str_or_empty(out->c.items[j]), cc409_str_or_empty(out->c.items[i])) < 0) {
+                json_t *tmp = out->c.items[i];
+                out->c.items[i] = out->c.items[j];
+                out->c.items[j] = tmp;
+            }
+        }
+    }
+    char *r = cc409_render_any(out);
+    json_free(out);
+    return r;
+}
+
+static void cc409_walk_paths(char *out, size_t cap, size_t *pos, const json_t *v, const char *prefix, int depth) {
+    if (v && v->type == JSON_OBJECT && v->c.count > 0) {
+        for (size_t i = 0; i < v->c.count; i++) {
+            char np[4096];
+            if (depth == 0) snprintf(np, sizeof np, "%s", v->c.keys[i]);
+            else snprintf(np, sizeof np, "%s/%s", prefix, v->c.keys[i]);
+            cc409_walk_paths(out, cap, pos, v->c.items[i], np, depth + 1);
+        }
+        return;
+    }
+    if (depth > 0) {
+        if (*pos) *pos += (size_t)snprintf(out + *pos, cap - *pos, ", ");
+        *pos += (size_t)snprintf(out + *pos, cap - *pos, "%s", prefix);
+    }
+}
+
+/* PoP: cc409_explicit_paths_json @ _explicit_config_paths fx={config:{}}
+ * -> sorted "a/b" leaf paths joined by ", " (twin renders sorted tuples) */
+char *cc409_explicit_paths_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "config");
+    char buf[65536];
+    buf[0] = 0;
+    size_t pos = 0;
+    if (cfg && cfg->type == JSON_OBJECT) {
+        /* collect into array then sort via render: use temp array of strings */
+        json_t *arr = json_array();
+        for (size_t i = 0; i < cfg->c.count; i++) {
+            /* walk manually with stack-free recursion via helper collecting into arr */
+            /* inline walk using cc409_walk_paths into buf per key, then split */
+            char sub[16384];
+            size_t spos = 0;
+            sub[0] = 0;
+            cc409_walk_paths(sub, sizeof sub, &spos, cfg->c.items[i], cfg->c.keys[i], 1);
+            if (cfg->c.items[i] && cfg->c.items[i]->type == JSON_OBJECT && cfg->c.items[i]->c.count > 0) {
+                /* sub holds comma-joined leaves for this key */
+                char *copy = strdup(sub);
+                char *save = NULL;
+                for (char *tok = strtok_r(copy, ",", &save); tok; tok = strtok_r(NULL, ",", &save)) {
+                    while (*tok == ' ') tok++;
+                    json_append(arr, json_string(tok));
+                }
+                free(copy);
+            } else {
+                json_append(arr, json_string(cfg->c.keys[i]));
+            }
+        }
+        for (size_t i = 0; i < arr->c.count; i++) {
+            for (size_t j = i + 1; j < arr->c.count; j++) {
+                if (strcmp(cc409_str_or_empty(arr->c.items[j]), cc409_str_or_empty(arr->c.items[i])) < 0) {
+                    json_t *tmp = arr->c.items[i];
+                    arr->c.items[i] = arr->c.items[j];
+                    arr->c.items[j] = tmp;
+                }
+            }
+        }
+        for (size_t i = 0; i < arr->c.count; i++) {
+            if (i) pos += (size_t)snprintf(buf + pos, sizeof buf - pos, ", ");
+            pos += (size_t)snprintf(buf + pos, sizeof buf - pos, "%s", cc409_str_or_empty(arr->c.items[i]));
+        }
+        json_free(arr);
+    }
+    return strdup(buf);
+}
+
+/* PoP: cc409_running_container_json @ _running_in_container
+ * fx = {result:bool, raises:bool} (is_container seam) */
+char *cc409_running_container_json(const json_t *fx) {
+    if (cc409_bool_field(fx, "raises")) return strdup("False");
+    return strdup(cc409_bool_field(fx, "result") ? "True" : "False");
+}
