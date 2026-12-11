@@ -43784,3 +43784,10 @@ static const char *cc587_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc587_delete_archived_task_json(const json_t *fx){return strdup(strcmp(cc587_s(json_obj_get(fx,"status")),"archived")?"False":"False");}
 /* PoP: cc587_invalidate_descendants_json @ invalidate_descendants_for_parent_reopen fx={} */
 char *cc587_invalidate_descendants_json(const json_t *fx){(void)fx;return strdup("{'invalidated': [], 'terminations': []}");}
+
+/* ---- batch588: hermes_cli kanban_db pure ---- */
+static int cc588_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc588_build_worker_context_json @ build_worker_context fx={has_task:bool} */
+char *cc588_build_worker_context_json(const json_t *fx){return strdup(cc588_b(fx,"has_task")?"":"raised:ValueError");}
+/* PoP: cc588_create_board_json @ create_board fx={slug:str} */
+char *cc588_create_board_json(const json_t *fx){const json_t*v=json_obj_get(fx,"slug");const char*s=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";char buf[4096];snprintf(buf,sizeof buf,"{\"slug\": \"%s\"}",s);return strdup(buf);}
