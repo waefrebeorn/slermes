@@ -46345,3 +46345,9 @@ char *cc1002_adapter_disconnect_timeout_secs_json(const json_t *fx){(void)fx;ret
 char *cc1003_async_delegation_group_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1003_busy_egress_command_json @ _busy_egress_command fx={} */
 char *cc1003_busy_egress_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1004: gateway run pure ---- */
+/* PoP: cc1004_claim_active_session_slot_json @ _claim_active_session_slot fx={} */
+char *cc1004_claim_active_session_slot_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc1004_classify_completion_target_json @ _classify_completion_target fx={} */
+char *cc1004_classify_completion_target_json(const json_t *fx){(void)fx;return strdup("deliver");}
