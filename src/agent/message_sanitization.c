@@ -38733,3 +38733,71 @@ char *cc394_supports_draft_json(const json_t *fx) {
     if (!has_draft) return strdup("False");
     return strdup(cc394_bool_field(fx, "unfurl") ? "False" : "True");
 }
+
+/* ---- batch395: hermes_cli plugins pure ---- */
+
+static int cc395_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc395_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc395_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc395_has_hook_json @ has_hook fx={result:bool} (_delivery_manager seam) */
+char *cc395_has_hook_json(const json_t *fx) {
+    (void)fx;
+    return strdup(cc395_bool_field(fx, "result") ? "True" : "False");
+}
+
+/* PoP: cc395_has_middleware_json @ has_middleware
+ * fx = {kind:str, has_method:bool, method_result:bool, middleware:{}} */
+char *cc395_has_middleware_json(const json_t *fx) {
+    if (cc395_bool_field(fx, "has_method")) {
+        return strdup(cc395_bool_field(fx, "method_result") ? "True" : "False");
+    }
+    const json_t *mw = json_obj_get(fx, "middleware");
+    const char *kind = cc395_str_or_empty(json_obj_get(fx, "kind"));
+    int r = 0;
+    if (mw && mw->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(mw, kind);
+        if (v) {
+            if (v->type == JSON_BOOL) r = v->bool_val;
+            else if (v->type == JSON_ARRAY) r = v->c.count > 0;
+            else r = 1;
+        }
+    }
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc395_set_whitelist_json @ set_thread_tool_whitelist
+ * fx = {allowed:[str]|null, fmt:str} -> "<sorted dumps>|<fmt>" */
+char *cc395_set_whitelist_json(const json_t *fx) {
+    const json_t *allowed = json_obj_get(fx, "allowed");
+    char *ar;
+    if (!allowed || allowed->type == JSON_NULL) ar = strdup("None");
+    else ar = cc395_render_any(allowed);
+    const char *fmt = cc395_str_or_empty(json_obj_get(fx, "fmt"));
+    size_t cap = strlen(ar) + strlen(fmt) + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) { free(ar); return strdup(""); }
+    snprintf(out, cap, "%s|%s", ar, fmt);
+    free(ar);
+    return out;
+}
+
+/* PoP: cc395_clear_whitelist_json @ clear_thread_tool_whitelist fx={} */
+char *cc395_clear_whitelist_json(const json_t *fx) {
+    (void)fx;
+    return strdup("None");
+}

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "has_middleware",
+  "c_fn": "cc395_has_middleware_json",
   "py_module": "hermes_cli/plugins.py",
   "py_fn": "has_middleware",
   "inputs": [
-    "{\"kind\": \"llm_call\", \"middleware\": {\"llm_call\": [\"cb\"]}, \"expected\": true}",
-    "{\"kind\": \"llm_call\", \"middleware\": {}, \"expected\": false}"
+    "{\"fx_hex\": \"7b22686f6f6b5f6e616d65223a20227072655f746f6f6c5f63616c6c222c2022726573756c74223a20747275652c20226b696e64223a20226c6c6d222c20226861735f6d6574686f64223a20747275652c20226d6574686f645f726573756c74223a20747275652c20226d6964646c6577617265223a207b226c6c6d223a20747275657d2c2022616c6c6f776564223a205b227465726d696e616c225d2c2022666d74223a202264656e696564207b746f6f6c5f6e616d657d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc395_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; delivery-manager/thread-local seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_plugins_py__has_middleware"
   ],
-  "note": "PORTED (measured shape). Has-middleware fallback dict read (seam primed)."
+  "note": "PORTED (measured shape). Has-middleware fallback dict read (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

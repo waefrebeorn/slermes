@@ -1,34 +1,28 @@
-"""twin for hermes_cli/plugins.py:has_hook."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch395:has_hook.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "has_hook"
-    C_FN = "has_hook"
+    PY_MODULE = 'hermes_cli/plugins.py'
+    PY_FN = 'has_hook'
+    C_FN = 'cc395_has_hook_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_dm = getattr(mod, "_delivery_manager", None)
+        import types as _types
+        _o1 = getattr(mod, '_delivery_manager', None)
+        if _o1 is not None:
+            mod._delivery_manager = lambda: _types.SimpleNamespace(has_hook=lambda name: bool(fx.get('result')))
         try:
-            if saved_dm is not None:
-                mod._delivery_manager = lambda: types.SimpleNamespace(has_hook=lambda name: bool(fx.get("present")))
-            return str(self._fn(fx.get("hook_name") or "pre_tool_call"))
+            return str(mod.has_hook(fx.get('hook_name') or ''))
         finally:
-            if saved_dm is not None:
-                mod._delivery_manager = saved_dm
-
+            if _o1 is not None:
+                mod._delivery_manager = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

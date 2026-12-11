@@ -1,33 +1,24 @@
-"""twin for hermes_cli/plugins.py:clear_thread_tool_whitelist."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch395:clear_thread_tool_whitelist.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "clear_thread_tool_whitelist"
-    C_FN = "clear_thread_tool_whitelist"
+    PY_MODULE = 'hermes_cli/plugins.py'
+    PY_FN = 'clear_thread_tool_whitelist'
+    C_FN = 'cc395_clear_whitelist_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        wl = getattr(mod, "_thread_tool_whitelist")
-        saved = getattr(wl, "allowed", None)
-        try:
-            wl.allowed = {"mytool"}
-            self._fn()
-            return "None" if wl.allowed is None else "kept"
-        finally:
-            wl.allowed = saved
+        if fx.get('allowed') is not None:
+            mod._thread_tool_whitelist.allowed = set(fx.get('allowed') or [])
+        mod.clear_thread_tool_whitelist()
+        _v = mod._thread_tool_whitelist.allowed
+        return 'None' if _v is None else str(sorted(_v))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
