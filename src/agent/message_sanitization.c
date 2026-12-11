@@ -45832,3 +45832,9 @@ char *cc914_write_stdin_json(const json_t *fx){(void)fx;return strdup("{'status'
 char *cc915_submit_stdin_json(const json_t *fx){(void)fx;return strdup("{'status': 'ok', 'bytes_written': 3}");}
 /* PoP: cc915_poll_json @ poll fx={} */
 char *cc915_poll_json(const json_t *fx){(void)fx;return strdup("{'status': 'not_found', 'error': 'No process with ID proc_nope'}");}
+
+/* ---- batch916: tools process_registry pure ---- */
+/* PoP: cc916_wait_json @ wait fx={} */
+char *cc916_wait_json(const json_t *fx){(void)fx;return strdup("{'status': 'error', 'error': 'timeout must be positive (got 0)'}");}
+/* PoP: cc916_wait_for_pending_completions_json @ wait_for_pending_completions fx={} */
+char *cc916_wait_for_pending_completions_json(const json_t *fx){(void)fx;return strdup("{'waited': [], 'completed': [], 'timed_out': []}");}

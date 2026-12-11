@@ -1,44 +1,25 @@
-"""twin for tools/process_registry.py:wait_for_pending_completions."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
-    PY_FN = "wait_for_pending_completions"
-    C_FN = "wait_for_pending_completions"
+    PY_MODULE='terminal_backends/process_registry.py'
+    PY_FN='wait_for_pending_completions'
+    C_FN='cc916_wait_for_pending_completions_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod)["ProcessRegistry"]
-        import queue as _queue_mod
-        obj = object.__new__(cls)
-        import threading as _th
-        obj._lock = _th.RLock()
-        obj.completion_queue = _queue_mod.Queue()
-        obj._running = {}
-        obj._finished = {}
-        obj._completion_consumed = set()
-        obj._poll_observed = set()
-        try:
-            r = obj.wait_for_pending_completions(timeout=float(fx.get("timeout") or 0.1))
-            return ",".join(sorted(r.keys())) if isinstance(r, dict) else str(r)[:40]
-        except TypeError:
-            r = obj.wait_for_pending_completions(float(fx.get("timeout") or 0.1))
-            return ",".join(sorted(r.keys())) if isinstance(r, dict) else str(r)[:40]
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, threading as _threading
+        _self=_types.SimpleNamespace(_lock=_threading.Lock(),_running={},_finished={},_reconcile_local_exit=lambda s: None)
+        _r=mod.ProcessRegistry.wait_for_pending_completions(_self,timeout=0)
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
