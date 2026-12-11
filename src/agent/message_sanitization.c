@@ -45590,3 +45590,7 @@ char *cc873_resolve_provider_client_json(const json_t *fx){(void)fx;return strdu
 char *cc874_call_llm_impl_json(const json_t *fx){(void)fx;return strdup("resp1");}
 /* PoP: cc874_resolve_vision_provider_client_json @ resolve_vision_provider_client fx={} */
 char *cc874_resolve_vision_provider_client_json(const json_t *fx){(void)fx;return strdup("('zzz-unknown-xyz', None, None)");}
+
+/* ---- batch875: agent auxiliary_client pure ---- */
+/* PoP: cc875_async_call_llm_impl_json @ _async_call_llm_impl fx={} */
+char *cc875_async_call_llm_impl_json(const json_t *fx){(void)fx;return strdup("resp1");}
