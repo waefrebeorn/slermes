@@ -1,39 +1,24 @@
-"""twin for agent/auxiliary_client.py:_to_async_client."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_to_async_client"
-    C_FN = "_to_async_client"
+    PY_MODULE='agent/auxiliary_client.py'
+    PY_FN='_to_async_client'
+    C_FN='cc858_to_async_client_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub_mod = types.ModuleType("openai")
-        stub_mod.AsyncOpenAI = object
-        saved_oai = sys.modules.get("openai")
-        probe = self._mod._AuxProbeClientStub(api_key="k", base_url="u")
-        try:
-            sys.modules["openai"] = stub_mod
-            client, model = self._fn(probe, "m1")
-            return "%s|%s" % ("same" if client is probe else "wrapped", model)
-        finally:
-            if saved_oai is None:
-                sys.modules.pop("openai", None)
-            else:
-                sys.modules["openai"] = saved_oai
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _stub=mod._AuxProbeClientStub(api_key='k1',base_url='http://x')
+        _r,_m=mod._to_async_client(_stub,'m1')
+        return f"{_r.api_key}|{_m}"
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

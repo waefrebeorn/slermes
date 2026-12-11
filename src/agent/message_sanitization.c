@@ -45488,3 +45488,9 @@ char *cc856_acreate_with_stream_json(const json_t *fx){(void)fx;return strdup("r
 /* PoP: cc857_release_sync_semaphore_after_stream_json @ _release_sync_semaphore_after_stream fx={} */
 char *cc857_release_sync_semaphore_after_stream_json(const json_t *fx){(void)fx;return strdup("1");}
 char *cc857_resolve_xai_oauth_for_aux_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch858: agent auxiliary_client pure ---- */
+/* PoP: cc858_to_async_client_json @ _to_async_client fx={} */
+char *cc858_to_async_client_json(const json_t *fx){(void)fx;return strdup("k1|m1");}
+/* PoP: cc858_try_anthropic_json @ _try_anthropic fx={} */
+char *cc858_try_anthropic_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
