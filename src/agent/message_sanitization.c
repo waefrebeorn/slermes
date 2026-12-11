@@ -42248,3 +42248,19 @@ char *cc449_resolve_task_user_json(const json_t *fx){
  if(strchr(u,'\\'))return strdup(u);
  const char *d=cc449_s(json_obj_get(fx,"domain")); if(!d[0])return strdup(u);
  char out[8192];snprintf(out,sizeof out,"%s\\%s",d,u);return strdup(out);}
+
+/* ---- batch450: hermes_cli models pure ---- */
+static int cc450_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc450_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc450_configured_ids_json @ _configured_provider_ids fx={providers:[str]|null,raises:bool} */
+char *cc450_configured_ids_json(const json_t *fx){
+ if(cc450_b(fx,"raises"))return strdup("set()");
+ const json_t *arr=json_obj_get(fx,"providers"); if(!arr||arr->type!=JSON_ARRAY)return strdup("set()");
+ const char *items[256];size_t nn=0;
+ for(size_t i=0;i<arr->c.count&&nn<256;i++){char buf[4096];const char*s=cc450_s(arr->c.items[i]);size_t n=strlen(s);size_t a=0;while(a<n&&(s[a]==' '||s[a]==9))a++;size_t b=n;while(b>a&&(s[b-1]==' '||s[b-1]==9))b--;if(b-a>=sizeof buf)b=a+sizeof buf-1;memcpy(buf,s+a,b-a);buf[b-a]=0;for(char*p=buf;*p;p++)if(*p>='A'&&*p<='Z')*p+=32;if(!buf[0])continue;int d=0;for(size_t j=0;j<nn;j++)if(!strcmp(items[j],buf))d=1;if(!d)items[nn++]=strdup(buf);}
+ for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(items[i],items[j])>0){const char*t=items[i];items[i]=items[j];items[j]=t;}
+ char out[16384];snprintf(out,sizeof out,"{");
+ for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,items[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"}",sizeof out-strlen(out)-1);return strdup(out);}
+/* PoP: cc450_provider_cache_path_json @ _provider_models_cache_path fx={home:str} */
+char *cc450_provider_cache_path_json(const json_t *fx){char out[16384];snprintf(out,sizeof out,"%s/provider_models_cache.json",cc450_s(json_obj_get(fx,"home")));for(char*p=out;*p;p++)if(*p=='/')*p='\\';return strdup(out);}
