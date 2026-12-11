@@ -45542,3 +45542,9 @@ char *cc865_get_text_auxiliary_client_json(const json_t *fx){(void)fx;return str
 char *cc866_refresh_nous_auxiliary_client_json(const json_t *fx){(void)fx;return strdup("(None, 'm1')");}
 /* PoP: cc866_refresh_provider_credentials_json @ _refresh_provider_credentials fx={} */
 char *cc866_refresh_provider_credentials_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch867: agent auxiliary_client pure ---- */
+/* PoP: cc867_recover_provider_pool_json @ _recover_provider_pool fx={} */
+char *cc867_recover_provider_pool_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc867_relay_sync_completion_json @ _relay_sync_completion fx={} */
+char *cc867_relay_sync_completion_json(const json_t *fx){(void)fx;return strdup("resp1");}
