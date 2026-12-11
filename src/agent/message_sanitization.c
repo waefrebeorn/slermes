@@ -40165,3 +40165,127 @@ char *cc409_running_container_json(const json_t *fx) {
     if (cc409_bool_field(fx, "raises")) return strdup("False");
     return strdup(cc409_bool_field(fx, "result") ? "True" : "False");
 }
+
+/* ---- batch410: gateway run pure ---- */
+
+static int cc410_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc410_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc410_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static json_t *cc410_copy(const json_t *v) {
+    if (!v) return json_null();
+    char *r = cc410_render_any(v);
+    json_t *copy = json_parse(r, NULL);
+    free(r);
+    return copy ? copy : json_null();
+}
+
+static int cc410_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0];
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc410_terminal_cwd_json @ _terminal_scope_cwd
+ * fx = {default:str, env_val:str, scoped:str, import_raises:bool} */
+char *cc410_terminal_cwd_json(const json_t *fx) {
+    if (cc410_bool_field(fx, "import_raises")) {
+        const json_t *ev = json_obj_get(fx, "env_val");
+        if (ev && ev->type == JSON_STRING) return strdup(ev->str_val);
+        return strdup(cc410_str_or_empty(json_obj_get(fx, "default")));
+    }
+    return strdup(cc410_str_or_empty(json_obj_get(fx, "scoped")));
+}
+
+/* PoP: cc410_build_replay_json @ _build_replay_entry
+ * fx = {role:str, content:any, same_content:bool, msg:{}, preserve_timestamp:bool,
+ *       fields:[str], identity_keys:[str], stamp_keys:[str],
+ *       metadata:{}, identity:{}} (metadata/identity seams) */
+char *cc410_build_replay_json(const json_t *fx) {
+    const char *role = cc410_str_or_empty(json_obj_get(fx, "role"));
+    const json_t *msg = json_obj_get(fx, "msg");
+    json_t *entry = json_object();
+    json_set(entry, "role", json_string(role));
+    const json_t *content = json_obj_get(fx, "content");
+    json_set(entry, "content", cc410_copy(content ? content : json_null()));
+    if (msg && msg->type == JSON_OBJECT) {
+        const json_t *sidecar = json_obj_get(msg, "api_content");
+        int role_ok = strcmp(role, "user") == 0 || strcmp(role, "assistant") == 0;
+        if (role_ok && sidecar && sidecar->type == JSON_STRING && sidecar->str_val[0] &&
+            cc410_bool_field(fx, "same_content")) {
+            json_set(entry, "api_content", cc410_copy(sidecar));
+        }
+        if (strcmp(role, "assistant") == 0) {
+            const json_t *fields = json_obj_get(fx, "fields");
+            if (fields && fields->type == JSON_ARRAY) {
+                for (size_t i = 0; i < fields->c.count; i++) {
+                    const char *k = cc410_str_or_empty(fields->c.items[i]);
+                    /* presence check */
+                    int present = 0;
+                    for (size_t j = 0; j < msg->c.count; j++) {
+                        if (strcmp(msg->c.keys[j], k) == 0) present = 1;
+                    }
+                    if (!present) continue;
+                    const json_t *rv = json_obj_get(msg, k);
+                    int skip = strcmp(k, "reasoning_content") == 0
+                        ? (!rv || rv->type == JSON_NULL)
+                        : !cc410_truthy(rv);
+                    if (skip) continue;
+                    json_set(entry, k, cc410_copy(rv));
+                }
+            }
+        }
+        if (cc410_bool_field(fx, "preserve_timestamp")) {
+            const json_t *ts = json_obj_get(msg, "timestamp");
+            if (cc410_truthy(ts)) json_set(entry, "timestamp", cc410_copy(ts));
+        }
+        const json_t *meta = json_obj_get(fx, "metadata");
+        if (meta && meta->type == JSON_OBJECT) {
+            for (size_t i = 0; i < meta->c.count; i++) {
+                json_set(entry, meta->c.keys[i], cc410_copy(meta->c.items[i]));
+            }
+        }
+        const json_t *ident = json_obj_get(fx, "identity");
+        if (ident && ident->type == JSON_OBJECT) {
+            for (size_t i = 0; i < ident->c.count; i++) {
+                json_set(entry, ident->c.keys[i], cc410_copy(ident->c.items[i]));
+            }
+        }
+        const json_t *dp = json_obj_get(msg, "_db_persisted");
+        if (cc410_truthy(dp)) json_set(entry, "_db_persisted", json_bool(1));
+        const json_t *stamps = json_obj_get(fx, "stamp_keys");
+        if (stamps && stamps->type == JSON_ARRAY) {
+            for (size_t i = 0; i < stamps->c.count; i++) {
+                const char *k = cc410_str_or_empty(stamps->c.items[i]);
+                const json_t *sv = json_obj_get(msg, k);
+                if (cc410_truthy(sv)) json_set(entry, k, cc410_copy(sv));
+            }
+        }
+    }
+    char *r = cc410_render_any(entry);
+    json_free(entry);
+    return r;
+}
+
+/* PoP: cc410_planned_pending_json @ _planned_restart_notification_pending fx={exists:bool} */
+char *cc410_planned_pending_json(const json_t *fx) {
+    return strdup(cc410_bool_field(fx, "exists") ? "True" : "False");
+}

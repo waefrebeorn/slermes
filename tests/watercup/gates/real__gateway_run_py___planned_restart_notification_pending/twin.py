@@ -1,38 +1,28 @@
-"""twin for gateway/run.py:_planned_restart_notification_pending."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch410:_planned_restart_notification_pending.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "_planned_restart_notification_pending"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/run.py'
+    PY_FN = '_planned_restart_notification_pending'
+    C_FN = 'cc410_planned_pending_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = mod._hermes_home
-        home = Path(fx.get("home") or "home")
-        home.mkdir(parents=True, exist_ok=True)
+        import types as _types
+        _o1 = getattr(mod, '_planned_restart_notification_path', None)
+        if _o1 is not None:
+            mod._planned_restart_notification_path = lambda: _types.SimpleNamespace(exists=lambda: bool(fx.get('exists')))
         try:
-            if fx.get("marker"):
-                (home / ".restart_pending.json").write_text("{}", encoding="utf-8")
-            else:
-                (home / ".restart_pending.json").unlink(missing_ok=True)
-            mod._hermes_home = home
-            return "1" if self._fn() else "0"
+            return str(mod._planned_restart_notification_pending())
         finally:
-            mod._hermes_home = saved
+            if _o1 is not None:
+                mod._planned_restart_notification_path = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

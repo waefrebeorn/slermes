@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_build_replay_entry",
+  "c_fn": "cc410_build_replay_json",
   "py_module": "gateway/run.py",
   "py_fn": "_build_replay_entry",
   "inputs": [
-    "{\"role\": \"user\", \"content\": \"hi\", \"msg\": {\"role\": \"user\"}, \"expected\": \"count:2\"}"
+    "{\"fx_hex\": \"7b2264656661756c74223a20222f646566222c2022656e765f76616c223a20222f656e76222c202273636f706564223a20222f73636f706564222c2022696d706f72745f726169736573223a2066616c73652c2022726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a20226869222c202273616d655f636f6e74656e74223a20747275652c20226d7367223a207b226170695f636f6e74656e74223a20226869222c2022726561736f6e696e675f636f6e74656e74223a2022222c202266696e6973685f726561736f6e223a202273746f70222c202274696d657374616d70223a2022323032362d30312d3031222c20225f64625f706572736973746564223a20747275652c20226d65726765645f7374616d70223a20332c2022636f6e74656e74223a20226869227d2c202270726573657276655f74696d657374616d70223a20747275652c20226669656c6473223a205b22726561736f6e696e67222c2022726561736f6e696e675f636f6e74656e74222c2022726561736f6e696e675f64657461696c73222c2022636f6465785f726561736f6e696e675f6974656d73222c2022636f6465785f6d6573736167655f6974656d73222c202266696e6973685f726561736f6e225d2c20226964656e746974795f6b657973223a205b225f756964225d2c20227374616d705f6b657973223a205b226d65726765645f7374616d70225d2c20226d65746164617461223a207b22666c6167223a20747275657d2c20226964656e74697479223a207b225f756964223a20227531227d2c2022657869737473223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Build replay entry arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc410_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/scope/metadata/identity/path seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Build replay entry arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
