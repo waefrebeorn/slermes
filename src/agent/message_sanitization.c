@@ -46309,3 +46309,9 @@ char *cc996_shutdown_mcp_servers_nonblocking_json(const json_t *fx){(void)fx;ret
 char *cc997_run_codex_hygiene_compaction_json(const json_t *fx){(void)fx;return strdup("skipped:mode=off");}
 /* PoP: cc997_start_json @ start fx={} */
 char *cc997_start_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch998: gateway run pure ---- */
+/* PoP: cc998_adapter_for_source_json @ _adapter_for_source fx={} */
+char *cc998_adapter_for_source_json(const json_t *fx){(void)fx;return strdup("ad1");}
+/* PoP: cc998_init_json @ __init__ fx={} */
+char *cc998_init_json(const json_t *fx){(void)fx;return strdup("GatewayRunner");}

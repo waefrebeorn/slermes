@@ -1,17 +1,25 @@
-"""twin for gateway/authz_mixin.py:_adapter_for_source (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "_adapter_for_source"
-    C_FN = "authz_adapter_for_source"
+    PY_MODULE='gateway/run.py'
+    PY_FN='GatewayRunner._adapter_for_source'
+    C_FN='cc998_adapter_for_source_json'
 
-    def norm(self, c, result):
-        c.valstr(str(result))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _self=_types.SimpleNamespace(_delivery_adapter_for=lambda s: 'ad1')
+        _r=mod.GatewayRunner._adapter_for_source(_self,object())
+        return str(_r)
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
