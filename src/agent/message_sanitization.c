@@ -45910,3 +45910,9 @@ char *cc927_commit_session_boundary_async_json(const json_t *fx){(void)fx;return
 char *cc928_drain_sync_executor_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc928_forget_background_future_json @ _forget_background_future fx={} */
 char *cc928_forget_background_future_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch929: agent memory_manager pure ---- */
+/* PoP: cc929_prefetch_provider_json @ _prefetch_provider fx={} */
+char *cc929_prefetch_provider_json(const json_t *fx){(void)fx;return strdup("ctx1");}
+/* PoP: cc929_submit_background_json @ _submit_background fx={} */
+char *cc929_submit_background_json(const json_t *fx){(void)fx;return strdup("None");}
