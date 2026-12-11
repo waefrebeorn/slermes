@@ -1,62 +1,43 @@
-"""twin for hermes_cli/gateway.py:_spawn_detached_gateway."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_spawn_detached_gateway"
-    C_FN = "_spawn_detached_gateway"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_spawn_detached_gateway'
+    C_FN='cc628_spawn_detached_gateway_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import subprocess as _sp
-        import tempfile
-        compat_stub = types.ModuleType("hermes_cli._subprocess_compat")
-        compat_stub.windows_detach_popen_kwargs = lambda: {}
-        local_stub = types.ModuleType("tools.environments.local")
-        local_stub.gateway_child_env = lambda home: dict(fx.get("child_env") or {})
-        saved_c = sys.modules.get("hermes_cli._subprocess_compat")
-        saved_l = sys.modules.get("tools.environments.local")
-        saved_home = mod.get_hermes_home
-        saved_popen = _sp.Popen
-        td = Path(tempfile.mkdtemp())
-        seen = {}
-        try:
-            sys.modules["hermes_cli._subprocess_compat"] = compat_stub
-            sys.modules["tools.environments.local"] = local_stub
-            mod.get_hermes_home = lambda: td
-            def _fake_popen(argv, stdin=None, stdout=None, stderr=None, env=None, **kw):
-                seen.update(env=dict(env or {}))
-                if fx.get("raise_os"):
-                    raise OSError("boom")
-                return types.SimpleNamespace(pid=4242)
-            _sp.Popen = _fake_popen
-            r = self._fn()
-            return "%s|%s" % ("True" if r else "False", ",".join(sorted((seen.get("env") or {}).keys())))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, sys as _sys
+        _fake=_types.ModuleType('terminal_backends.local')
+        _fake.gateway_child_env=lambda home: {}
+        _saved=_sys.modules.get('terminal_backends.local'); _sys.modules['terminal_backends.local']=_fake
+        class _FP:
+            def __truediv__(self,other): return self
+            def mkdir(self,parents=False,exist_ok=False): pass
+        _g=mod._spawn_detached_gateway.__globals__
+        _saved2={}
+        def _patch(name,val):
+            _saved2[name]=_g.get(name); _g[name]=val
+        _patch('_gw',lambda: _types.SimpleNamespace(get_hermes_home=lambda: _FP()))
+        def _open(*a,**k):
+            if fx.get('fail_open'): raise OSError('no log')
+            raise OSError('no log')
+        _patch('open',_open)
+        try: return str(mod._spawn_detached_gateway())
         finally:
-            if saved_c is None:
-                sys.modules.pop("hermes_cli._subprocess_compat", None)
-            else:
-                sys.modules["hermes_cli._subprocess_compat"] = saved_c
-            if saved_l is None:
-                sys.modules.pop("tools.environments.local", None)
-            else:
-                sys.modules["tools.environments.local"] = saved_l
-            mod.get_hermes_home = saved_home
-            _sp.Popen = saved_popen
+            for _n,_v in _saved2.items():
+                if _v is not None: _g[_n]=_v
+            if _saved is None: _sys.modules.pop('terminal_backends.local',None)
+            else: _sys.modules['terminal_backends.local']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

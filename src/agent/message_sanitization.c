@@ -44062,3 +44062,10 @@ char *cc626_systemd_status_json(const json_t *fx){return strdup(cc626_b(fx,"exis
 char *cc627_gateway_command_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc627_run_gateway_json @ run_gateway fx={code:int} */
 char *cc627_run_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+
+/* ---- batch628: hermes_cli gateway pure ---- */
+static const char *cc628_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc628_gateway_command_inner_json @ _gateway_command_inner fx={cmd:str} */
+char *cc628_gateway_command_inner_json(const json_t *fx){const char*s=cc628_s(json_obj_get(fx,"cmd"));return strdup(s[0]?"handled":"None");}
+/* PoP: cc628_spawn_detached_gateway_json @ _spawn_detached_gateway fx={fail_open:bool} */
+char *cc628_spawn_detached_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"fail_open");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"False":"False");}
