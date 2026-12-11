@@ -43894,3 +43894,9 @@ static int cc602_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc602_probe_systemd_running_json(const json_t *fx){char buf[64];snprintf(buf,sizeof buf,"(%s, %s)",cc602_b(fx,"system")?"True":"False",cc602_b(fx,"active")?"True":"False");return strdup(buf);}
 /* PoP: cc602_probe_loop_tick_socket_json @ _probe_loop_tick_socket fx={is_socket:bool} */
 char *cc602_probe_loop_tick_socket_json(const json_t *fx){return strdup(cc602_b(fx,"is_socket")?"True":"None");}
+
+/* ---- batch603: hermes_cli gateway pure ---- */
+/* PoP: cc603_probe_sustained_json @ _probe_loop_tick_socket_sustained fx={strikes:int} */
+char *cc603_probe_sustained_json(const json_t *fx){const json_t*v=json_obj_get(fx,"strikes");long long s=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(s<=0?"False":"None");}
+/* PoP: cc603_probe_tcp_json @ _probe_loop_tick_tcp fx={port:int} */
+char *cc603_probe_tcp_json(const json_t *fx){const json_t*v=json_obj_get(fx,"port");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup((p<=0||p>65535)?"None":"True");}
