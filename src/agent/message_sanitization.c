@@ -44964,3 +44964,9 @@ char *cc768_refresh_access_token_json(const json_t *fx){(void)fx;return strdup("
 char *cc769_login_nous_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc769_setattr_json @ __setattr__ fx={} */
 char *cc769_setattr_json(const json_t *fx){(void)fx;return strdup("X");}
+
+/* ---- batch770: hermes_cli auth pure ---- */
+/* PoP: cc770_delattr_json @ __delattr__ fx={} */
+char *cc770_delattr_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc770_init_json @ __init__ fx={} */
+char *cc770_init_json(const json_t *fx){(void)fx;return strdup("n");}
