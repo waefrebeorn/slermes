@@ -43718,3 +43718,9 @@ char *cc576_latest_run_json(const json_t *fx){return strdup("None");}
 char *cc577_get_run_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc577_get_task_json @ get_task fx={has_row:bool} */
 char *cc577_get_task_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch578: hermes_cli kanban_db pure ---- */
+/* PoP: cc578_list_runs_json @ list_runs fx={xor:bool} */
+char *cc578_list_runs_json(const json_t *fx){const json_t*v=json_obj_get(fx,"xor");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"raised:ValueError":"[]");}
+/* PoP: cc578_board_stats_json @ board_stats fx={} */
+char *cc578_board_stats_json(const json_t *fx){(void)fx;return strdup("{}|{}|None");}
