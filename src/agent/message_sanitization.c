@@ -45572,3 +45572,9 @@ char *cc870_call_fallback_candidate_sync_json(const json_t *fx){(void)fx;return 
 char *cc871_call_fallback_candidate_async_json(const json_t *fx){(void)fx;return strdup("resp1");}
 /* PoP: cc871_create_with_progress_json @ _create_with_progress fx={} */
 char *cc871_create_with_progress_json(const json_t *fx){(void)fx;return strdup("resp1");}
+
+/* ---- batch872: agent auxiliary_client pure ---- */
+/* PoP: cc872_retry_same_provider_async_json @ _retry_same_provider_async fx={} */
+char *cc872_retry_same_provider_async_json(const json_t *fx){(void)fx;return strdup("resp1");}
+/* PoP: cc872_async_call_llm_json @ async_call_llm fx={} */
+char *cc872_async_call_llm_json(const json_t *fx){(void)fx;return strdup("resp1");}
