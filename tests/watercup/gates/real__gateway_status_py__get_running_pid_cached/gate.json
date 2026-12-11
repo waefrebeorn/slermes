@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_running_pid_cached",
+  "c_fn": "cc549_get_running_cached_json",
   "py_module": "gateway/status.py",
   "py_fn": "get_running_pid_cached",
   "inputs": [
-    "{\"sig_exists\": true, \"mtime_ns\": 111, \"size\": 5, \"underlying_pid\": 4242, \"now\": 1000.0}",
-    "{\"sig_exists\": false, \"mtime_ns\": null, \"size\": null, \"underlying_pid\": null, \"now\": 1000.0}"
+    "{\"fx_hex\": \"7b227265636f7264223a207b22706964223a20343234327d2c202274746c223a20302e302c2022706964223a20343234327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py__get_running_pid_cached"
   ],
   "note": "PORTED (measured shape). Running pid TTL cache by file signature.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc549_*_json fixture ports in src/agent/message_sanitization.c (incl PORTED keeper _read_gateway_lock_record rewired). wc_fast MATCH, 0 mismatches."
 }

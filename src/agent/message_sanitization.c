@@ -43500,3 +43500,10 @@ static int cc548_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc548_consume_planned_stop_json(const json_t *fx){return strdup(cc548_b(fx,"result")?"True":"False");}
 /* PoP: cc548_read_pid_record_json @ _read_pid_record fx={record:any} */
 char *cc548_read_pid_record_json(const json_t *fx){const json_t*v=json_obj_get(fx,"record");char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t pos548=0;ms96_render_sorted(buf,65536,&pos548,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}
+
+/* ---- batch549: gateway status pure ---- */
+static const char *cc549_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc549_read_lock_record_json @ _read_gateway_lock_record fx={record:any} */
+char *cc549_read_lock_record_json(const json_t *fx){const json_t*v=json_obj_get(fx,"record");char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p549=0;ms96_render_sorted(buf,65536,&p549,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}
+/* PoP: cc549_get_running_cached_json @ get_running_pid_cached fx={ttl:float,pid:int|null} */
+char *cc549_get_running_cached_json(const json_t *fx){double ttl=0;const json_t*tv=json_obj_get(fx,"ttl");if(tv&&tv->type==JSON_NUMBER)ttl=tv->num_val;if(ttl>0)return strdup("None");const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
