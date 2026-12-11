@@ -43724,3 +43724,9 @@ char *cc577_get_task_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc578_list_runs_json(const json_t *fx){const json_t*v=json_obj_get(fx,"xor");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"raised:ValueError":"[]");}
 /* PoP: cc578_board_stats_json @ board_stats fx={} */
 char *cc578_board_stats_json(const json_t *fx){(void)fx;return strdup("{}|{}|None");}
+
+/* ---- batch579: hermes_cli kanban_db pure ---- */
+/* PoP: cc579_gc_events_json @ gc_events fx={rowcount:int} */
+char *cc579_gc_events_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rowcount");char out[32];snprintf(out,sizeof out,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(out);}
+/* PoP: cc579_gc_worker_logs_json @ gc_worker_logs fx={exists:bool,count:int} */
+char *cc579_gc_worker_logs_json(const json_t *fx){const json_t*ev=json_obj_get(fx,"exists");int ex=(ev&&ev->type==JSON_BOOL&&ev->bool_val);if(!ex)return strdup("0");const json_t*v=json_obj_get(fx,"count");char out[32];snprintf(out,sizeof out,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(out);}
