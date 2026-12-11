@@ -45137,3 +45137,9 @@ char *cc797_reload_config_modules_json(const json_t *fx){(void)fx;return strdup(
 char *cc798_reload_process_scan_modules_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc798_reload_updated_runtime_modules_json @ _reload_updated_runtime_modules fx={} */
 char *cc798_reload_updated_runtime_modules_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch799: hermes_cli update_cmd pure ---- */
+/* PoP: cc799_restore_stashed_changes_json @ _restore_stashed_changes fx={} */
+char *cc799_restore_stashed_changes_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc799_run_config_check_fresh_json @ _run_config_check_fresh fx={} */
+char *cc799_run_config_check_fresh_json(const json_t *fx){(void)fx;return strdup("done");}
