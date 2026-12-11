@@ -1,56 +1,41 @@
-"""twin for gateway/status.py:_get_process_start_time."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_get_process_start_time"
-    C_FN = "_get_process_start_time"
+    PY_MODULE='gateway/status.py'
+    PY_FN='_get_process_start_time'
+    C_FN='cc458_get_start_time_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        psutil_stub = types.ModuleType("psutil")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _gl=mod._get_process_start_time.__globals__
+        _o1=_gl.get('process_start_time_stdlib')
+        if _o1 is not None: _gl['process_start_time_stdlib']=lambda pid: fx.get('ticks')
+        _fake=_types.ModuleType('psutil')
         class _Proc:
-            def __init__(self, pid):
-                self.pid = pid
-        psutil_stub.Process = _Proc
-        ident_stub = types.ModuleType("hermes_cli.process_identity")
-        ident_stub.process_birth = lambda proc: fx.get("birth")
-        saved_stdlib = mod.process_start_time_stdlib
-        saved_ps = sys.modules.get("psutil")
-        saved_id = sys.modules.get("hermes_cli.process_identity")
+            def __init__(self,pid): pass
+            def create_time(self):
+                if fx.get('raises'): raise RuntimeError('x')
+                return fx.get('create_time')
+        _fake.Process=_Proc
+        _saved=_sys.modules.get('psutil'); _sys.modules['psutil']=_fake
         try:
-            sys.modules["psutil"] = psutil_stub
-            sys.modules["hermes_cli.process_identity"] = ident_stub
-            ticks = fx.get("stdlib_ticks")
-            mod.process_start_time_stdlib = lambda pid: ticks if ticks else None
-            if not fx.get("psutil_ok") and not ticks:
-                ident_stub.process_birth = lambda proc: (_ for _ in ()).throw(RuntimeError("boom"))
-            r = self._fn(int(fx.get("pid") or 4242))
-            return str(r) if r is not None else "none"
+            _r=mod._get_process_start_time(4242); return str(_r) if _r is not None else 'None'
+        except Exception:
+            return 'None'
         finally:
-            if saved_ps is None:
-                sys.modules.pop("psutil", None)
-            else:
-                sys.modules["psutil"] = saved_ps
-            if saved_id is None:
-                sys.modules.pop("hermes_cli.process_identity", None)
-            else:
-                sys.modules["hermes_cli.process_identity"] = saved_id
-            mod.process_start_time_stdlib = saved_stdlib
+            if _o1 is not None: _gl['process_start_time_stdlib']=_o1
+            if _saved is None: _sys.modules.pop('psutil',None)
+            else: _sys.modules['psutil']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

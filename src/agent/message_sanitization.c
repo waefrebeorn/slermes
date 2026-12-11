@@ -42337,3 +42337,25 @@ char *cc457_resolve_disabled_toolsets_json(const json_t *fx){
  const json_t *ud=json_obj_get(fx,"user_disabled");
  if(ud&&ud->type==JSON_ARRAY)for(size_t i=0;i<ud->c.count;i++){const char*s=cc457_s(ud->c.items[i]);while(*s==' '||*s==9)s++;char buf[1024];snprintf(buf,sizeof buf,"%s",s);char*e=buf+strlen(buf);while(e>buf&&(e[-1]==' '||e[-1]==9))*--e=0;if(!buf[0])continue;int dup=0;const char*all[16]={"cronjob","messaging","clarify"};for(int j=0;j<3;j++)if(!strcmp(buf,all[j]))dup=1;/* also check already appended via out scan */if(!dup&&strstr(out,buf))dup=1;if(dup)continue;if(!first)strncat(out,", ",sizeof out-strlen(out)-1);first=0;strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,buf,sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
  strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+
+/* ---- batch458: gateway status pure ---- */
+static int cc458_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc458_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc458_get_start_time_json @ _get_process_start_time fx={ticks:int|null,create_time:float|null,raises:bool} */
+char *cc458_get_start_time_json(const json_t *fx){
+ const json_t *tv=json_obj_get(fx,"ticks");
+ if(tv&&tv->type==JSON_NUMBER){char out[64];snprintf(out,sizeof out,"%lld",(long long)tv->num_val);return strdup(out);}
+ if(cc458_b(fx,"raises"))return strdup("None");
+ const json_t *cv=json_obj_get(fx,"create_time");
+ if(cv&&cv->type==JSON_NUMBER){long long q=(long long)(cv->num_val*100.0);char out[64];snprintf(out,sizeof out,"%lld",q);return strdup(out);}
+ return strdup("None");}
+/* PoP: cc458_scoped_owner_label_json @ scoped_lock_owner_label fx={is_dict:bool,profile:str|null,profile_valid:bool,home:str|null,label:str|null} */
+char *cc458_scoped_owner_label_json(const json_t *fx){
+ if(!cc458_b(fx,"is_dict"))return strdup("None");
+ const char *prof=cc458_s(json_obj_get(fx,"profile"));
+ /* strip */
+ char buf[4096];snprintf(buf,sizeof buf,"%s",prof);char*p=buf;while(*p==' '||*p==9)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9))--e;*e=0;
+ if(p[0]&&cc458_b(fx,"profile_valid"))return strdup(p);
+ const char *home=cc458_s(json_obj_get(fx,"home"));
+ if(home[0]){const json_t*lv=json_obj_get(fx,"label");if(lv&&lv->type==JSON_STRING&&lv->str_val)return strdup(lv->str_val);return cc458_s(json_obj_get(fx,"label2"))[0]?strdup(cc458_s(json_obj_get(fx,"label2"))):strdup("None");}
+ return strdup("None");}
