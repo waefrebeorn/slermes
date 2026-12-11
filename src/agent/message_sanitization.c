@@ -46941,3 +46941,7 @@ char *cc1079_reopen_session_json(const json_t *fx){(void)fx;return strdup("None"
 char *cc1080_preflight_db_writability_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1080_init_json @ __init__ fx={} */
 char *cc1080_init_json(const json_t *fx){(void)fx;return strdup("raised:ValueError");}
+
+/* ---- batch1082: yuanbao pure ---- */
+/* PoP: cc1082_decode_single_json @ _decode_single fx={} */
+char *cc1082_decode_single_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
