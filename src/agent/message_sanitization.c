@@ -43177,3 +43177,23 @@ char *cc520_resolve_org_identity_json(const json_t *fx){
  json_t*copy=json_parse(tmp,NULL);free(tmp);
  if(copy&&copy->type==JSON_OBJECT){json_set(copy,"org_id",json_string(oid));json_set(copy,"org_role",json_string(role));}
  char*o=(char*)malloc(65536);p=0;o[0]=0;ms96_render_sorted(o,65536,&p,copy?copy:json_null());if(copy)json_free(copy);return o;}
+
+/* ---- batch521: tools skills_sync_client pure ---- */
+static int cc521_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc521_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc521_sync_status_json @ sync_status fx={feature:bool,opt_in:bool,base_url:str|null,identity:{},identity_err:bool,opted:[str],head:str|null,org:{},org_err:bool,org_skills:[str],org_modified:[str]} */
+char *cc521_sync_status_json(const json_t *fx){
+ json_t*st=json_object();
+ json_set(st,"nous_admin",json_bool(0));json_set(st,"logged_in",json_bool(0));
+ json_set(st,"feature_enabled",json_bool(cc521_b(fx,"feature")));json_set(st,"default_opt_in",json_bool(cc521_b(fx,"opt_in")));
+ const json_t*bv=json_obj_get(fx,"base_url");json_set(st,"base_url",(bv&&bv->type==JSON_STRING)?json_string(bv->str_val):json_null());
+ json_set(st,"opted_in_skills",json_array());json_set(st,"local_head",json_null());json_set(st,"owner",json_null());
+ json_set(st,"org_available",json_bool(0));json_set(st,"org_id",json_null());json_set(st,"org_role",json_null());
+ json_set(st,"org_skills",json_array());json_set(st,"org_skills_modified",json_array());
+ if(!cc521_b(fx,"identity_err")){const json_t*id=json_obj_get(fx,"identity");if(id&&id->type==JSON_OBJECT){json_set(st,"logged_in",json_bool(1));const json_t*ow=json_obj_get(id,"owner");json_set(st,"owner",(ow&&ow->type==JSON_STRING)?json_string(ow->str_val):json_null());const json_t*na=json_obj_get(id,"nous_admin");json_set(st,"nous_admin",json_bool(na&&na->type==JSON_BOOL&&na->bool_val));}}
+ {const json_t*op=json_obj_get(fx,"opted");json_t*arr=json_array();if(op&&op->type==JSON_ARRAY)for(size_t i=0;i<op->c.count;i++)json_append(arr,json_string(cc521_s(op->c.items[i])));json_set(st,"opted_in_skills",arr);
+  const json_t*hd=json_obj_get(fx,"head");json_set(st,"local_head",(hd&&hd->type==JSON_STRING)?json_string(hd->str_val):json_null());}
+ if(!cc521_b(fx,"org_err")){const json_t*og=json_obj_get(fx,"org");if(og&&og->type==JSON_OBJECT){json_set(st,"org_available",json_bool(1));const json_t*oi=json_obj_get(og,"org_id");json_set(st,"org_id",(oi&&oi->type==JSON_STRING)?json_string(oi->str_val):json_null());const json_t*orv=json_obj_get(og,"org_role");json_set(st,"org_role",(orv&&orv->type==JSON_STRING)?json_string(orv->str_val):json_null());
+  const json_t*os=json_obj_get(fx,"org_skills");json_t*a1=json_array();if(os&&os->type==JSON_ARRAY)for(size_t i=0;i<os->c.count;i++)json_append(a1,json_string(cc521_s(os->c.items[i])));json_set(st,"org_skills",a1);
+  const json_t*om=json_obj_get(fx,"org_modified");json_t*a2=json_array();if(om&&om->type==JSON_ARRAY)for(size_t i=0;i<om->c.count;i++)json_append(a2,json_string(cc521_s(om->c.items[i])));json_set(st,"org_skills_modified",a2);}}
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,st);json_free(st);return o;}
