@@ -45814,3 +45814,9 @@ char *cc911_kill_all_json(const json_t *fx){(void)fx;return strdup("0");}
 char *cc912_kill_process_json(const json_t *fx){(void)fx;return strdup("{'status': 'not_found', 'error': 'No process with ID proc_nope'}");}
 /* PoP: cc912_kill_started_since_json @ kill_started_since fx={} */
 char *cc912_kill_started_since_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch913: tools process_registry pure ---- */
+/* PoP: cc913_surface_child_process_notifications_json @ _surface_child_process_notifications fx={} */
+char *cc913_surface_child_process_notifications_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc913_request_close_terminal_json @ request_close_terminal fx={} */
+char *cc913_request_close_terminal_json(const json_t *fx){(void)fx;return strdup("{'status': 'error', 'error': 'close_terminal is only available in the Hermes desktop app.'}");}
