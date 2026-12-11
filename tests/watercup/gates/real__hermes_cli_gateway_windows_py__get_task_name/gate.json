@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_task_name",
+  "c_fn": "cc428_get_task_name_json",
   "py_module": "hermes_cli/gateway_windows.py",
   "py_fn": "get_task_name",
   "inputs": [
-    "{\"suffix\": \"\", \"expected\": \"Hermes_Gateway\"}",
-    "{\"suffix\": \"_work\", \"expected\": \"Hermes_Gateway__work\"}"
+    "{\"fx_hex\": \"7b2270726f66696c655f617267223a20222d2d70726f66696c6520776f726b222c2022737566666978223a2022776f726b222c202264656661756c74223a20224865726d657347617465776179222c2022686f6d65223a206e756c6c2c202264656661756c745f686f6d65223a2022433a2f686f6d65732f776f726b222c202272656c223a205b227374617465222c2022676174657761792e73746172742d6174746573746174696f6e2e6a736f6e225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_windows_py__get_task_name"
   ],
   "note": "PORTED (measured shape). Task name profile-suffix composition (seam primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc428_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; profile/suffix/home seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

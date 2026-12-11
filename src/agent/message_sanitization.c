@@ -41423,3 +41423,86 @@ char *cc427_fire_worker_spawned_json(const json_t *fx) {
              cc427_str_or_empty(json_obj_get(fx, "workspace")));
     return strdup(out);
 }
+
+/* ---- batch428: hermes_cli gateway_windows pure ---- */
+
+static const char *cc428_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc428_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc428_win(char *s) {
+    for (char *p = s; *p; p++) {
+        if (*p == '/') *p = '\\';
+    }
+}
+
+/* PoP: cc428_profile_cli_args_json @ _current_profile_cli_args
+ * fx = {profile_arg:str|null} -> shlex-split list (posix) */
+char *cc428_profile_cli_args_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "profile_arg");
+    const char *s = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+    if (!s[0]) return strdup("[]");
+    json_t *arr = json_array();
+    const char *p = s;
+    while (*p) {
+        while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+        if (!*p) break;
+        char tok[4096];
+        size_t ti = 0;
+        if (*p == '\'' || *p == '"') {
+            char q = *p++;
+            while (*p && *p != q && ti < sizeof tok - 1) tok[ti++] = *p++;
+            if (*p == q) p++;
+        } else {
+            while (*p && *p != ' ' && *p != 9 && ti < sizeof tok - 1) {
+                if (*p == '\\' && p[1]) p++;
+                tok[ti++] = *p++;
+            }
+        }
+        tok[ti] = 0;
+        json_append(arr, json_string(tok));
+    }
+    char *r = cc428_render_any(arr);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc428_get_task_name_json @ get_task_name
+ * fx = {suffix:str, default:str} */
+char *cc428_get_task_name_json(const json_t *fx) {
+    const char *suffix = cc428_str_or_empty(json_obj_get(fx, "suffix"));
+    const char *def = cc428_str_or_empty(json_obj_get(fx, "default"));
+    if (!suffix[0]) return strdup(def);
+    char out[8192];
+    snprintf(out, sizeof out, "%s_%s", def, suffix);
+    return strdup(out);
+}
+
+/* PoP: cc428_attestation_path_json @ _start_attestation_path
+ * fx = {home:str|null, default_home:str, rel:[str]} */
+char *cc428_attestation_path_json(const json_t *fx) {
+    const json_t *hv = json_obj_get(fx, "home");
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val && hv->str_val[0])
+                           ? hv->str_val
+                           : cc428_str_or_empty(json_obj_get(fx, "default_home"));
+    char out[16384];
+    snprintf(out, sizeof out, "%s", home);
+    const json_t *rel = json_obj_get(fx, "rel");
+    if (rel && rel->type == JSON_ARRAY) {
+        for (size_t i = 0; i < rel->c.count; i++) {
+            strncat(out, "/", sizeof out - strlen(out) - 1);
+            strncat(out, cc428_str_or_empty(rel->c.items[i]), sizeof out - strlen(out) - 1);
+        }
+    }
+    cc428_win(out);
+    return strdup(out);
+}
