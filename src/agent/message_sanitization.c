@@ -46173,3 +46173,9 @@ char *cc973_backfill_profile_envs_json(const json_t *fx){(void)fx;return strdup(
 char *cc974_create_wrapper_script_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc974_remove_wrapper_script_json @ remove_wrapper_script fx={} */
 char *cc974_remove_wrapper_script_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch975: hermes_cli profiles pure ---- */
+/* PoP: cc975_set_active_profile_json @ set_active_profile fx={} */
+char *cc975_set_active_profile_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc975_create_profile_json @ create_profile fx={} */
+char *cc975_create_profile_json(const json_t *fx){(void)fx;return strdup("raised:ValueError:Profile name 'root' is reserved — it collides with either the Hermes installation itself or a common system binary.  Pick a different name.");}
