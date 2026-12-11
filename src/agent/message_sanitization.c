@@ -40361,3 +40361,49 @@ char *cc411_record_verdict_json(const json_t *fx) {
     snprintf(out, sizeof out, "%lld|%s", after, persisted ? "True" : "False");
     return strdup(out);
 }
+
+/* ---- batch412: gateway relay adapter pure ---- */
+
+static int cc412_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc412_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc412_max_len_chat_json @ RelayAdapter.max_message_length_for_chat
+ * fx = {max_len:int} (_descriptor_for_chat seam) */
+char *cc412_max_len_chat_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "max_len");
+    long long val = (v && v->type == JSON_NUMBER) ? (long long)v->num_val : 0;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", val);
+    return strdup(buf);
+}
+
+/* PoP: cc412_stream_is_message_json @ RelayAdapter.stream_is_message_for_chat
+ * fx = {platform:str|null} (_descriptor_for_chat seam) */
+char *cc412_stream_is_message_json(const json_t *fx) {
+    const char *p = cc412_str_or_empty(json_obj_get(fx, "platform"));
+    char buf[4096];
+    size_t n = 0;
+    for (size_t i = 0; p[i] && n < sizeof buf - 1; i++) {
+        char ch = p[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        buf[n++] = ch;
+    }
+    buf[n] = 0;
+    return strdup(strcmp(buf, "slack") == 0 ? "True" : "False");
+}
+
+/* PoP: cc412_inchannel_json @ RelayAdapter.supports_inchannel_continuable_for_platform
+ * fx = {per_platform:bool|null, scalar:bool} (negotiated/scalar seams) */
+char *cc412_inchannel_json(const json_t *fx) {
+    const json_t *pp = json_obj_get(fx, "per_platform");
+    if (pp && pp->type != JSON_NULL) {
+        return strdup(cc412_bool_field(fx, "per_platform") ? "True" : "False");
+    }
+    return strdup(cc412_bool_field(fx, "scalar") ? "True" : "False");
+}

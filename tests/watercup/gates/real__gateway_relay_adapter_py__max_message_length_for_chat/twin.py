@@ -1,30 +1,25 @@
-"""twin for gateway/relay/adapter.py:max_message_length_for_chat."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch412:max_message_length_for_chat.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "max_message_length_for_chat"
-    C_FN = "max_message_length_for_chat"
+    PY_MODULE = 'gateway/relay/adapter.py'
+    PY_FN = 'max_message_length_for_chat'
+    C_FN = 'cc412_max_len_chat_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
+        import types as _types
         class _Sub(mod.RelayAdapter):
-            pass
-        R = object.__new__(_Sub)
-        R._descriptor_for_chat = lambda chat_id: types.SimpleNamespace(max_message_length=fx.get("max_len"))
-        return str(R.max_message_length_for_chat(fx.get("chat_id") or ""))
+            def _descriptor_for_chat(self, chat_id):
+                return _types.SimpleNamespace(max_message_length=int(fx.get('max_len') or 0))
+        _self = _Sub.__new__(_Sub)
+        return str(_self.max_message_length_for_chat('c1'))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
