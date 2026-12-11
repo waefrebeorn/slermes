@@ -40789,3 +40789,135 @@ char *cc417_mark_degraded_json(const json_t *fx) {
     json_free(outer);
     return r;
 }
+
+/* ---- batch418: hermes_cli kanban_db pure ---- */
+
+static int cc418_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc418_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc418_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc418_observer_consumed_json @ _kanban_observer_consumed
+ * fx = {result:bool, raises:bool} (lifecycle.has_hook seam) */
+char *cc418_observer_consumed_json(const json_t *fx) {
+    if (cc418_bool_field(fx, "raises")) return strdup("False");
+    return strdup(cc418_bool_field(fx, "result") ? "True" : "False");
+}
+
+static const json_t *cc418_map_get(const json_t *fx, const char *map_key, const char *key) {
+    const json_t *m = json_obj_get(fx, map_key);
+    if (m && m->type == JSON_OBJECT) return json_obj_get(m, key);
+    return NULL;
+}
+
+static int cc418_in_list_str(const json_t *arr, const char *s) {
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count; i++) {
+            if (strcmp(cc418_str_or_empty(arr->c.items[i]), s) == 0) return 1;
+        }
+    }
+    return 0;
+}
+
+static json_t *cc418_copy(const json_t *v) {
+    if (!v) return json_null();
+    char *r = cc418_render_any(v);
+    json_t *c = json_parse(r, NULL);
+    free(r);
+    return c ? c : json_null();
+}
+
+/* PoP: cc418_task_from_row_json @ Task.from_row
+ * fx = {row:{}, required:[str], epoch_cols:[str], optional:[str],
+ *       empty_null:[str], lossy:{col:rendered}, epochs:{col:float|null},
+ *       skills_parsed:any, goal_mode:bool, block_recurrences:int,
+ *       consecutive_failures:any, last_failure_error:any}
+ * (lossy/row_get/to_epoch/json_or seams; g(col) = lossy map value or row raw rendered) */
+char *cc418_task_from_row_json(const json_t *fx) {
+    const json_t *row = json_obj_get(fx, "row");
+    json_t *out = json_object();
+    const char *groups[4] = {"required", "epoch_cols", "optional", "empty_null"};
+    for (int gi = 0; gi < 4; gi++) {
+        const json_t *cols = json_obj_get(fx, groups[gi]);
+        if (!cols || cols->type != JSON_ARRAY) continue;
+        for (size_t i = 0; i < cols->c.count; i++) {
+            const char *col = cc418_str_or_empty(cols->c.items[i]);
+            json_t *val = NULL;
+            if (gi == 1) {
+                const json_t *ev = cc418_map_get(fx, "epochs", col);
+                val = (ev && ev->type != JSON_NULL) ? cc418_copy(ev) : json_null();
+            } else if (gi == 0) {
+                const json_t *lv = cc418_map_get(fx, "lossy", col);
+                if (lv) val = cc418_copy(lv);
+                else {
+                    const json_t *rv = (row && row->type == JSON_OBJECT) ? json_obj_get(row, col) : NULL;
+                    val = cc418_copy(rv ? rv : json_null());
+                }
+            } else {
+                /* g(col): lossy map else row value as string */
+                const json_t *lv = cc418_map_get(fx, "lossy", col);
+                if (lv) val = cc418_copy(lv);
+                else if (gi == 3) val = json_null();
+                else {
+                    const json_t *rv = (row && row->type == JSON_OBJECT) ? json_obj_get(row, col) : NULL;
+                    val = cc418_copy(rv ? rv : json_null());
+                }
+                if (gi == 3 && val && val->type == JSON_STRING && !val->str_val[0]) {
+                    json_free(val);
+                    val = json_null();
+                }
+            }
+            json_set(out, col, val);
+        }
+    }
+    (void)cc418_in_list_str;
+    const json_t *cf = json_obj_get(fx, "consecutive_failures");
+    json_set(out, "consecutive_failures", cc418_copy(cf ? cf : json_null()));
+    const json_t *lf = json_obj_get(fx, "last_failure_error");
+    json_set(out, "last_failure_error", cc418_copy(lf ? lf : json_null()));
+    const json_t *sk = json_obj_get(fx, "skills_parsed");
+    if (sk && sk->type == JSON_ARRAY) {
+        json_t *skills = json_array();
+        for (size_t i = 0; i < sk->c.count; i++) {
+            const json_t *s = sk->c.items[i];
+            if (cc418_render_any(s) && s->type == JSON_STRING && s->str_val[0]) {
+                json_append(skills, cc418_copy(s));
+            } else if (s && s->type != JSON_STRING) {
+                char *r = cc418_render_any(s);
+                if (strcmp(r, "None") != 0 && r[0]) json_append(skills, json_string(r));
+                free(r);
+            }
+        }
+        json_set(out, "skills", skills);
+    } else {
+        json_set(out, "skills", json_null());
+    }
+    /* goal_mode: bool(g("goal_mode")) — fx precomputed string truthiness */
+    const json_t *gmv = cc418_map_get(fx, "lossy", "goal_mode");
+    int gm = 0;
+    if (gmv) {
+        if (gmv->type == JSON_BOOL) gm = gmv->bool_val;
+        else if (gmv->type == JSON_STRING) gm = gmv->str_val[0] != 0;
+        else if (gmv->type == JSON_NUMBER) gm = gmv->num_val != 0;
+    }
+    if (cc418_bool_field(fx, "goal_mode")) gm = 1;
+    json_set(out, "goal_mode", json_bool(gm ? 1 : 0));
+    const json_t *br = json_obj_get(fx, "block_recurrences");
+    json_set(out, "block_recurrences", cc418_copy(br ? br : json_null()));
+    char *r = cc418_render_any(out);
+    json_free(out);
+    return r;
+}

@@ -1,45 +1,80 @@
-"""twin for hermes_cli/kanban_db.py:from_row."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch418:from_row.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "from_row"
-    C_FN = "from_row"
+    PY_MODULE = 'hermes_cli/kanban_db.py'
+    PY_FN = 'from_row'
+    C_FN = 'cc418_task_from_row_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import sqlite3 as _sq, tempfile as _tf
-        from hermes_cli.kanban_db_connect import connect as _kconnect
-        _tdb = Path(_tf.mkdtemp()) / "board.db"
-        conn = _kconnect(_tdb)
-        conn.row_factory = _sq.Row
-        for row in (fx.get("tasks") or []):
-            cols = ["id", "title", "assignee", "status", "created_by", "created_at", "started_at", "completed_at", "workspace_kind", "current_run_id", "claim_lock", "claim_expires"]
-            vals = tuple((row.get(c) if row.get(c) is not None else (1000 if c == "created_at" else ("scratch" if c == "workspace_kind" else ("task" if c == "title" else None)))) for c in cols)
-            conn.execute("INSERT INTO tasks (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), vals)
-        for row in (fx.get("links") or []):
-            conn.execute("INSERT INTO task_links (parent_id, child_id) VALUES (?, ?)", (row.get("parent_id"), row.get("child_id")))
-        for row in (fx.get("events") or []):
-            conn.execute("INSERT INTO task_events (task_id, kind, payload, created_at) VALUES (?, ?, ?, ?)", (row.get("task_id"), row.get("kind"), json.dumps(row.get("payload") or {}), row.get("created_at") or 0))
-        for row in (fx.get("comments") or []):
-            conn.execute("INSERT INTO task_comments (task_id, author, body, created_at) VALUES (?, ?, ?, ?)", (row.get("task_id"), row.get("author"), row.get("body"), row.get("created_at") or 1000))
-        for row in (fx.get("attachments") or []):
-            conn.execute("INSERT INTO task_attachments (id, task_id, filename, stored_path, content_type, size, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (row.get("id"), row.get("task_id"), row.get("filename"), row.get("stored_path"), row.get("content_type"), row.get("size") or 0, row.get("uploaded_by"), 1000))
-        conn.commit()
-        row = conn.execute("SELECT * FROM tasks WHERE id = ?", (fx.get("task_id") or "t1",)).fetchone()
-        task = self._mod.Task.from_row(row)
-        return "%s|%s|%s" % (task.id, task.status, task.assignee)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j, dataclasses as _dc
+        _row = _copy.deepcopy(fx.get('row') or {})
+        _lossy = fx.get('lossy') or {}
+        _epochs = fx.get('epochs') or {}
+        _o1 = getattr(mod, '_lossy_text', None)
+        _o2 = getattr(mod, '_to_epoch', None)
+        _o3 = getattr(mod, '_json_or', None)
+        _o4 = getattr(mod, '_row_get', None)
+        _o5 = getattr(mod, '_TASK_REQUIRED_COLUMNS', None)
+        _o6 = getattr(mod, '_TASK_EPOCH_COLUMNS', None)
+        _o7 = getattr(mod, '_TASK_OPTIONAL_COLUMNS', None)
+        _o8 = getattr(mod, '_TASK_EMPTY_IS_NULL_COLUMNS', None)
+        if _o1 is not None:
+            mod._lossy_text = lambda v: _lossy.get(str(v), v if isinstance(v, str) else ('' if v is None else str(v)))
+        if _o2 is not None:
+            def _te(v):
+                for _k, _e in _epochs.items():
+                    if _lossy.get(_k) == v:
+                        return _e
+                return None
+            mod._to_epoch = _te
+        if _o3 is not None:
+            mod._json_or = lambda v: _copy.deepcopy(fx.get('skills_parsed'))
+        if _o4 is not None:
+            mod._row_get = lambda row, col, default=None: row.get(col, default)
+        if _o5 is not None:
+            mod._TASK_REQUIRED_COLUMNS = tuple(fx.get('required') or ())
+        if _o6 is not None:
+            mod._TASK_EPOCH_COLUMNS = tuple(fx.get('epoch_cols') or ())
+        if _o7 is not None:
+            mod._TASK_OPTIONAL_COLUMNS = tuple(fx.get('optional') or ())
+        if _o8 is not None:
+            mod._TASK_EMPTY_IS_NULL_COLUMNS = tuple(fx.get('empty_null') or ())
+        class _Row(dict):
+            pass
+        try:
+            _t = mod.Task.from_row(_Row(_row))
+            _full = _dc.asdict(_t)
+            _keep = list(fx.get('required') or []) + list(fx.get('epoch_cols') or []) + list(fx.get('optional') or []) + list(fx.get('empty_null') or []) + ['consecutive_failures', 'last_failure_error', 'skills', 'goal_mode', 'block_recurrences']
+            _d = {_k: _full.get(_k) for _k in _keep}
+            _d['consecutive_failures'] = fx.get('consecutive_failures')
+            _d['last_failure_error'] = fx.get('last_failure_error')
+            _d['block_recurrences'] = fx.get('block_recurrences')
+            return _j.dumps(_d, sort_keys=True)
+        finally:
+            if _o1 is not None:
+                mod._lossy_text = _o1
+            if _o2 is not None:
+                mod._to_epoch = _o2
+            if _o3 is not None:
+                mod._json_or = _o3
+            if _o4 is not None:
+                mod._row_get = _o4
+            if _o5 is not None:
+                mod._TASK_REQUIRED_COLUMNS = _o5
+            if _o6 is not None:
+                mod._TASK_EPOCH_COLUMNS = _o6
+            if _o7 is not None:
+                mod._TASK_OPTIONAL_COLUMNS = _o7
+            if _o8 is not None:
+                mod._TASK_EMPTY_IS_NULL_COLUMNS = _o8
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
