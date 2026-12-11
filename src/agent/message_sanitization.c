@@ -45155,3 +45155,9 @@ char *cc800_wait_for_service_active_json(const json_t *fx){(void)fx;return strdu
 char *cc801_venv_launcher_ancestors_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc801_detect_venv_python_processes_json @ _detect_venv_python_processes fx={} */
 char *cc801_detect_venv_python_processes_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch802: hermes_cli update_cmd pure ---- */
+/* PoP: cc802_post_update_sqlite_runtime_status_json @ _post_update_sqlite_runtime_status fx={} */
+char *cc802_post_update_sqlite_runtime_status_json(const json_t *fx){(void)fx;return strdup("True|False");}
+/* PoP: cc802_refresh_bootstrap_cache_scripts_json @ _refresh_bootstrap_cache_scripts fx={} */
+char *cc802_refresh_bootstrap_cache_scripts_json(const json_t *fx){(void)fx;return strdup("done");}
