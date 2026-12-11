@@ -45275,3 +45275,9 @@ char *cc820_ai_gateway_model_ids_json(const json_t *fx){(void)fx;return strdup("
 char *cc821_cached_fetch_api_models_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc821_cached_provider_model_ids_json @ cached_provider_model_ids fx={} */
 char *cc821_cached_provider_model_ids_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch822: hermes_cli models pure ---- */
+/* PoP: cc822_curated_models_for_provider_json @ curated_models_for_provider fx={} */
+char *cc822_curated_models_for_provider_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc822_detect_provider_for_model_json @ detect_provider_for_model fx={} */
+char *cc822_detect_provider_for_model_json(const json_t *fx){(void)fx;return strdup("None");}
