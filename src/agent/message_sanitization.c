@@ -42824,3 +42824,9 @@ char *cc496_device_label_json(const json_t *fx){
  char shortb[4096];size_t w=0;for(char*p=host;*p;p++){if((*p>='0'&&*p<='9')||(*p>='a'&&*p<='z')||(*p>='A'&&*p<='Z')||*p=='-'||*p=='_')shortb[w++]=*p;}shortb[w]=0;
  if(w){char out[8192];snprintf(out,sizeof out,"%s-%s",shortb,cc496_s(json_obj_get(fx,"suffix")));return strdup(out);}
  return strdup(cc496_s(json_obj_get(fx,"uuid2")));}
+
+/* ---- batch497: tools skills_sync_client pure ---- */
+static int cc497_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc497_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc497_org_baseline_path_json @ _org_baseline_path fx={skills_dir:str,org_id:str,org_name:str,baseline_file:str} */
+char *cc497_org_baseline_path_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s/%s/%s/%s",cc497_s(json_obj_get(fx,"skills_dir")),cc497_s(json_obj_get(fx,"org_name")),cc497_s(json_obj_get(fx,"org_id")),cc497_s(json_obj_get(fx,"baseline_file")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
