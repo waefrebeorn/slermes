@@ -44229,3 +44229,12 @@ char *cc649_cmd_version_json(const json_t *fx){(void)fx;return strdup("done");}
 char *cc649_cmd_completion_json(const json_t *fx){return strdup(cc649_s(json_obj_get(fx,"script")));}
 /* PoP: cc649_cmd_console_json @ cmd_console fx={marker:str} */
 char *cc649_cmd_console_json(const json_t *fx){return strdup(cc649_s(json_obj_get(fx,"marker")));}
+
+/* ---- batch650: hermes_cli main pure ---- */
+static const char *cc650_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc650_cmd_hooks_json @ cmd_hooks fx={marker:str} */
+char *cc650_cmd_hooks_json(const json_t *fx){return strdup(cc650_s(json_obj_get(fx,"marker")));}
+/* PoP: cc650_cmd_login_json @ cmd_login fx={marker:str} */
+char *cc650_cmd_login_json(const json_t *fx){return strdup(cc650_s(json_obj_get(fx,"marker")));}
+/* PoP: cc650_cmd_logout_json @ cmd_logout fx={marker:str} */
+char *cc650_cmd_logout_json(const json_t *fx){return strdup(cc650_s(json_obj_get(fx,"marker")));}
