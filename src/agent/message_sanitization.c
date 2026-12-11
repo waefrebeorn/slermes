@@ -42830,3 +42830,26 @@ static int cc497_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 static const char *cc497_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc497_org_baseline_path_json @ _org_baseline_path fx={skills_dir:str,org_id:str,org_name:str,baseline_file:str} */
 char *cc497_org_baseline_path_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s/%s/%s/%s",cc497_s(json_obj_get(fx,"skills_dir")),cc497_s(json_obj_get(fx,"org_name")),cc497_s(json_obj_get(fx,"org_id")),cc497_s(json_obj_get(fx,"baseline_file")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
+
+/* ---- batch498: tools skills_sync_client pure ---- */
+static int cc498_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc498_read_baseline_json @ _read_org_baseline fx={data:{},raises:bool} */
+char *cc498_read_baseline_json(const json_t *fx){
+ if(cc498_b(fx,"raises"))return strdup("{}");
+ const json_t*v=json_obj_get(fx,"data");if(!v||v->type!=JSON_OBJECT)return strdup("{}");
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+// indent-2 sorted dumps renderer (json.dumps(obj,indent=2,sort_keys=True) shape)
+static void cc498_pad(char*o,size_t cap,size_t*p,int n){for(int i=0;i<n*2&&*p+1<cap;i++)o[(*p)++]=32;o[*p]=0;}
+static void cc498_render_ind(char*o,size_t cap,size_t*p,const json_t*v,int depth);
+static void cc498_render_str(char*o,size_t cap,size_t*p,const char*s){if(*p+1<cap)o[(*p)++]=34;for(const char*q=s;*q&&*p+2<cap;q++){unsigned char c=(unsigned char)*q;if(c==34||c==92){o[(*p)++]=92;o[(*p)++]=*q;}else if(c==10){o[(*p)++]=92;o[(*p)++]=110;}else if(c==13){o[(*p)++]=92;o[(*p)++]=114;}else if(c==9){o[(*p)++]=92;o[(*p)++]=116;}else if(c<32){char tmp[8];snprintf(tmp,sizeof tmp,"\\u%04x",c);for(char*r=tmp;*r&&*p+1<cap;r++)o[(*p)++]=*r;}else o[(*p)++]=*q;}if(*p+1<cap)o[(*p)++]=34;o[*p]=0;}
+static void cc498_render_ind(char*o,size_t cap,size_t*p,const json_t*v,int depth){
+ if(!v||v->type==JSON_NULL){const char*s="null";for(const char*q=s;*q&&*p+1<cap;q++)o[(*p)++]=*q;o[*p]=0;return;}
+ if(v->type==JSON_BOOL){const char*s=v->bool_val?"true":"false";for(const char*q=s;*q&&*p+1<cap;q++)o[(*p)++]=*q;o[*p]=0;return;}
+ if(v->type==JSON_NUMBER){char tmp[64];double d=v->num_val;if(d==(long long)d)snprintf(tmp,sizeof tmp,"%lld",(long long)d);else snprintf(tmp,sizeof tmp,"%.17g",d);for(char*q=tmp;*q&&*p+1<cap;q++)o[(*p)++]=*q;o[*p]=0;return;}
+ if(v->type==JSON_STRING){cc498_render_str(o,cap,p,v->str_val);return;}
+ if(v->type==JSON_ARRAY){if(v->c.count==0){const char*s="[]";for(const char*q=s;*q&&*p+1<cap;q++)o[(*p)++]=*q;o[*p]=0;return;}if(*p+1<cap)o[(*p)++]=91;for(size_t i=0;i<v->c.count;i++){if(i&&*p+1<cap)o[(*p)++]=44;if(*p+1<cap)o[(*p)++]=10;cc498_pad(o,cap,p,depth+1);cc498_render_ind(o,cap,p,v->c.items[i],depth+1);}if(*p+1<cap)o[(*p)++]=10;cc498_pad(o,cap,p,depth);if(*p+1<cap)o[(*p)++]=93;o[*p]=0;return;}
+ if(v->type==JSON_OBJECT){if(v->c.count==0){const char*s="{}";for(const char*q=s;*q&&*p+1<cap;q++)o[(*p)++]=*q;o[*p]=0;return;}const char**keys=(const char**)malloc(v->c.count*sizeof(char*));size_t nn=0;for(size_t i=0;i<v->c.count;i++)keys[nn++]=v->c.keys[i];for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(keys[i],keys[j])>0){const char*t=keys[i];keys[i]=keys[j];keys[j]=t;}if(*p+1<cap)o[(*p)++]=123;for(size_t i=0;i<nn;i++){if(i&&*p+1<cap)o[(*p)++]=44;if(*p+1<cap)o[(*p)++]=10;cc498_pad(o,cap,p,depth+1);cc498_render_str(o,cap,p,keys[i]);if(*p+1<cap){o[(*p)++]=58;o[(*p)++]=32;}cc498_render_ind(o,cap,p,json_obj_get(v,keys[i]),depth+1);}if(*p+1<cap)o[(*p)++]=10;cc498_pad(o,cap,p,depth);if(*p+1<cap)o[(*p)++]=125;o[*p]=0;free(keys);return;}}
+/* PoP: cc498_write_baseline_json @ _write_org_baseline fx={baseline:{},raises:bool} */
+char *cc498_write_baseline_json(const json_t *fx){
+ if(cc498_b(fx,"raises"))return strdup("False");
+ const json_t*v=json_obj_get(fx,"baseline");char*o=(char*)malloc(65536);size_t p=0;o[0]=0;cc498_render_ind(o,65536,&p,v,0);return o;}
