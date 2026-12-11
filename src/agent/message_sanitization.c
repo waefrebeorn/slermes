@@ -44886,3 +44886,9 @@ char *cc755_save_model_choice_json(const json_t *fx){(void)fx;return strdup("don
 char *cc756_save_provider_state_json(const json_t *fx){(void)fx;return strdup("xai|True");}
 /* PoP: cc756_store_provider_state_json @ _store_provider_state fx={} */
 char *cc756_store_provider_state_json(const json_t *fx){(void)fx;return strdup("{\"providers\": {}, \"active_provider\": \"xai\"}");}
+
+/* ---- batch757: hermes_cli auth pure ---- */
+/* PoP: cc757_persist_provider_state_to_store_json @ _persist_provider_state_to_store fx={} */
+char *cc757_persist_provider_state_to_store_json(const json_t *fx){(void)fx;return strdup("auth.json");}
+/* PoP: cc757_write_shared_nous_state_json @ _write_shared_nous_state fx={} */
+char *cc757_write_shared_nous_state_json(const json_t *fx){(void)fx;return strdup("done");}

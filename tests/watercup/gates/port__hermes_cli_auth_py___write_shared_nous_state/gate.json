@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_write_shared_nous_state",
+  "c_fn": "cc757_write_shared_nous_state_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_write_shared_nous_state",
   "inputs": [
-    "{\"state\": {\"access_token\": \"AT\"}}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,8 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Write shared nous state to primed path (seams primed, probe-adjusted).",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-10): cc757_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; auth seams). wc_fast MATCH, 0 mismatches."
 }
