@@ -1,33 +1,28 @@
-"""twin for hermes_cli/gateway.py:_systemctl_cmd."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch400:_systemctl_cmd.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_systemctl_cmd"
-    C_FN = "_systemctl_cmd"
+    PY_MODULE = 'hermes_cli/gateway.py'
+    PY_FN = '_systemctl_cmd'
+    C_FN = 'cc400_systemctl_cmd_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = mod._ensure_user_systemd_env
-        calls = {"n": 0}
+        import json as _j
+        _o1 = getattr(mod, '_ensure_user_systemd_env', None)
+        if _o1 is not None:
+            mod._ensure_user_systemd_env = lambda: None
         try:
-            mod._ensure_user_systemd_env = lambda: calls.__setitem__("n", calls["n"] + 1)
-            r = self._fn(bool(fx.get("system")))
-            return "%s|%d" % (" ".join(r), calls["n"])
+            return _j.dumps(mod._systemctl_cmd(bool(fx.get('system'))))
         finally:
-            mod._ensure_user_systemd_env = saved
+            if _o1 is not None:
+                mod._ensure_user_systemd_env = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

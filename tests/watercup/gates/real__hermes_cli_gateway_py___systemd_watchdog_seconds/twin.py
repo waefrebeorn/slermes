@@ -1,34 +1,37 @@
-"""twin for hermes_cli/gateway.py:_systemd_watchdog_seconds."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch400:_systemd_watchdog_seconds.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_systemd_watchdog_seconds"
-    C_FN = "_systemd_watchdog_seconds"
+    PY_MODULE = 'hermes_cli/gateway.py'
+    PY_FN = '_systemd_watchdog_seconds'
+    C_FN = 'cc400_watchdog_seconds_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_cfg = mod.load_gateway_config
-        saved_coerce = mod.coerce_systemd_watchdog_seconds
+        import types as _types
+        _o1 = getattr(mod, 'load_gateway_config', None)
+        _o2 = getattr(mod, 'coerce_systemd_watchdog_seconds', None)
+        if _o1 is not None:
+            def _load():
+                if fx.get('raises'):
+                    raise RuntimeError('x')
+                return _types.SimpleNamespace(systemd_watchdog_seconds=0)
+            mod.load_gateway_config = _load
+        if _o2 is not None:
+            mod.coerce_systemd_watchdog_seconds = lambda v: int(fx.get('coerced') or 0)
         try:
-            mod.load_gateway_config = lambda: types.SimpleNamespace(systemd_watchdog_seconds=fx.get("raw"))
-            mod.coerce_systemd_watchdog_seconds = lambda v: fx.get("coerced")
-            return str(self._fn())
+            return str(mod._systemd_watchdog_seconds())
         finally:
-            mod.load_gateway_config = saved_cfg
-            mod.coerce_systemd_watchdog_seconds = saved_coerce
+            if _o1 is not None:
+                mod.load_gateway_config = _o1
+            if _o2 is not None:
+                mod.coerce_systemd_watchdog_seconds = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

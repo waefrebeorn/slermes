@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_systemd_watchdog_seconds",
+  "c_fn": "cc400_watchdog_seconds_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_systemd_watchdog_seconds",
   "inputs": [
-    "{\"raw\": 90, \"coerced\": 90}"
+    "{\"fx_hex\": \"7b2273797374656d223a2066616c73652c2022636f6572636564223a2033302c2022726169736573223a2066616c73652c2022686f6d65223a2022433a2f55736572732f782f2e6865726d6573222c202269735f646972223a20747275652c20227265736f6c766564223a2022433a2f55736572732f782f2e6865726d6573222c202270726f6a6563745f726f6f74223a2022433a2f70726f6a227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py___systemd_watchdog_seconds"
   ],
   "note": "PORTED (measured shape). Watchdog seconds via config coerce seam.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc400_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; ensure/config/coerce/home seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

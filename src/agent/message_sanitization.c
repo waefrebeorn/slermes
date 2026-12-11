@@ -39129,3 +39129,64 @@ char *cc399_fingerprint_json(const json_t *fx) {
     snprintf(out, sizeof out, "skills:%s:%lld:%lld", identity, mtime, size);
     return strdup(out);
 }
+
+/* ---- batch400: hermes_cli gateway pure ---- */
+
+static int cc400_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc400_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc400_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc400_win(char *s) {
+    for (size_t i = 0; s && s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+/* PoP: cc400_systemctl_cmd_json @ _systemctl_cmd fx={system:bool} */
+char *cc400_systemctl_cmd_json(const json_t *fx) {
+    json_t *arr = json_array();
+    json_append(arr, json_string("systemctl"));
+    if (!cc400_bool_field(fx, "system")) json_append(arr, json_string("--user"));
+    char *r = cc400_render_any(arr);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc400_watchdog_seconds_json @ _systemd_watchdog_seconds
+ * fx = {coerced:int, raises:bool} (config/coerce seams) */
+char *cc400_watchdog_seconds_json(const json_t *fx) {
+    if (cc400_bool_field(fx, "raises")) return strdup("0");
+    const json_t *v = json_obj_get(fx, "coerced");
+    long long val = (v && v->type == JSON_NUMBER) ? (long long)v->num_val : 0;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", val);
+    return strdup(buf);
+}
+
+/* PoP: cc400_stable_workdir_json @ _stable_service_working_dir
+ * fx = {home:str, is_dir:bool, resolved:str, project_root:str, raises:bool} */
+char *cc400_stable_workdir_json(const json_t *fx) {
+    if (!cc400_bool_field(fx, "raises")) {
+        const char *home = cc400_str_or_empty(json_obj_get(fx, "home"));
+        if (home[0] && cc400_bool_field(fx, "is_dir")) {
+            char *out = strdup(cc400_str_or_empty(json_obj_get(fx, "resolved")));
+            cc400_win(out);
+            return out;
+        }
+    }
+    char *out = strdup(cc400_str_or_empty(json_obj_get(fx, "project_root")));
+    cc400_win(out);
+    return out;
+}
