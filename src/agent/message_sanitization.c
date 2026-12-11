@@ -42161,3 +42161,17 @@ char *cc441_set_chat_defaults_json(const json_t *fx) {
 }
 /* PoP: cc441_require_tty_json @ _require_tty fx={isatty:bool} -> '' or EXIT1 */
 char *cc441_require_tty_json(const json_t *fx) { return strdup(cc441_bool_field(fx,"isatty") ? "" : "EXIT1"); }
+
+/* ---- batch442: hermes_cli gateway pure ---- */
+static int cc442_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc442_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc442_service_name_json @ get_service_name fx={suffix:str,base:str} */
+char *cc442_service_name_json(const json_t *fx){const char*s=cc442_s(json_obj_get(fx,"suffix"));const char*b=cc442_s(json_obj_get(fx,"base"));if(!s[0])return strdup(b);char out[8192];snprintf(out,sizeof out,"%s-%s",b,s);return strdup(out);}
+/* PoP: cc442_supports_systemd_json @ supports_systemd_services fx={is_linux,is_termux,has_ctl,is_wsl,wsl_op,is_container,sys_op,user_op:bool} */
+char *cc442_supports_systemd_json(const json_t *fx){
+ if(!cc442_b(fx,"is_linux")||cc442_b(fx,"is_termux")||!cc442_b(fx,"has_ctl"))return strdup("False");
+ if(cc442_b(fx,"is_wsl"))return strdup(cc442_b(fx,"wsl_op")?"True":"False");
+ if(cc442_b(fx,"is_container"))return strdup((cc442_b(fx,"sys_op")||cc442_b(fx,"user_op"))?"True":"False");
+ return strdup("True");}
+/* PoP: cc442_get_python_path_json @ get_python_path fx={resolved:str|null,sys_exe:str} */
+char *cc442_get_python_path_json(const json_t *fx){const json_t*v=json_obj_get(fx,"resolved");if(v&&v->type==JSON_STRING&&v->str_val&&v->str_val[0])return strdup(v->str_val);return strdup(cc442_s(json_obj_get(fx,"sys_exe")));}
