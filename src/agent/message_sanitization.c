@@ -44299,3 +44299,9 @@ static const char *cc658_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc658_resume_typing_for_chat_json(const json_t *fx){(void)fx;return strdup("set()");}
 /* PoP: cc658_set_status_text_json @ BasePlatformAdapter.set_status_text fx={chat:str,text:str} */
 char *cc658_set_status_text_json(const json_t *fx){const char*c=cc658_s(json_obj_get(fx,"chat"));const char*t=cc658_s(json_obj_get(fx,"text"));char *buf=(char*)malloc(8192);if(!buf)return strdup("");snprintf(buf,8192,"{\"%s\": \"%s\"}",c,t);return buf;}
+
+/* ---- batch659: gateway platforms base pure ---- */
+/* PoP: cc659_discard_text_debounce_json @ BasePlatformAdapter._discard_text_debounce fx={} */
+char *cc659_discard_text_debounce_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc659_begin_streaming_tts_json @ BasePlatformAdapter.begin_streaming_tts fx={} */
+char *cc659_begin_streaming_tts_json(const json_t *fx){(void)fx;return strdup("None");}
