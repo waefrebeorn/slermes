@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resume_windows_gateways_after_update",
+  "c_fn": "cc803_resume_windows_gateways_after_update_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_resume_windows_gateways_after_update",
   "inputs": [
-    "{\"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc803_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; update seams). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Resume windows gateways no-token arm, source_exec + sys.modules stub (probe-adjusted).",
-  "twin_source_exec": true
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE"
 }

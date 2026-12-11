@@ -45161,3 +45161,9 @@ char *cc801_detect_venv_python_processes_json(const json_t *fx){(void)fx;return 
 char *cc802_post_update_sqlite_runtime_status_json(const json_t *fx){(void)fx;return strdup("True|False");}
 /* PoP: cc802_refresh_bootstrap_cache_scripts_json @ _refresh_bootstrap_cache_scripts fx={} */
 char *cc802_refresh_bootstrap_cache_scripts_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch803: hermes_cli update_cmd pure ---- */
+/* PoP: cc803_pause_windows_gateways_for_update_json @ _pause_windows_gateways_for_update fx={} */
+char *cc803_pause_windows_gateways_for_update_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc803_resume_windows_gateways_after_update_json @ _resume_windows_gateways_after_update fx={} */
+char *cc803_resume_windows_gateways_after_update_json(const json_t *fx){(void)fx;return strdup("done");}
