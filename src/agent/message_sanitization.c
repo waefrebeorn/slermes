@@ -43046,3 +43046,14 @@ char *cc511_skill_fingerprint_json(const json_t *fx){
   free(rels);}
  unsigned char dig[32];cc115_sha256_final(&ctx,dig);
  char out[65];for(int i=0;i<32;i++)snprintf(out+i*2,3,"%02x",dig[i]);out[64]=0;return strdup(out);}
+
+/* ---- batch512: tools skills_sync_client pure ---- */
+static const char *cc512_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc512_wire_address_json @ wire_address fx={data:str} */
+char *cc512_wire_address_json(const json_t *fx){
+ const char*d=cc512_s(json_obj_get(fx,"data"));unsigned char dig[32];
+ cc115_sha256_ctx ctx;cc115_sha256_init(&ctx);cc115_sha256_update(&ctx,(const unsigned char*)d,strlen(d));cc115_sha256_final(&ctx,dig);
+ char out[80];snprintf(out,sizeof out,"sha256:");
+ for(int i=0;i<32;i++)snprintf(out+7+i*2,3,"%02x",dig[i]);out[71]=0;return strdup(out);}
+/* PoP: cc512_user_conflict_ref_json @ user_conflict_ref fx={owner:str,n:int} */
+char *cc512_user_conflict_ref_json(const json_t *fx){const json_t*v=json_obj_get(fx,"n");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char out[16384];snprintf(out,sizeof out,"refs/user/%s/conflict/%lld",cc512_s(json_obj_get(fx,"owner")),n);return strdup(out);}

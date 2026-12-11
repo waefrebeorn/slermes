@@ -1,17 +1,24 @@
-"""twin for tools/skills_sync_client.py:wire_address (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "slermes/tools/skills_sync_client.py"
-    PY_FN = "wire_address"
-    C_FN = "wire_address"
+    PY_MODULE='tools/skills_sync.py'
+    PY_FN='wire_address'
+    C_FN='cc512_wire_address_json'
 
-    def norm(self, c, result):
-        c.valstr(str(result))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import importlib.util as _ilu
+        _spec=_ilu.spec_from_file_location('ssc_mod','C:/Users/eman5/slermes/slermes/tools/skills_sync_client.py')
+        mod=_ilu.module_from_spec(_spec); _spec.loader.exec_module(mod)
+        return mod.wire_address((fx.get('data') or '').encode('utf-8'))
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
