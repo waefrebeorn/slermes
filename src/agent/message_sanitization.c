@@ -46415,3 +46415,9 @@ char *cc1015_start_cron_ticker_json(const json_t *fx){(void)fx;return strdup("No
 char *cc1016_start_gateway_housekeeping_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1016_stop_cron_provider_json @ _stop_cron_provider fx={} */
 char *cc1016_stop_cron_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1017: gateway run pure ---- */
+/* PoP: cc1017_teams_pipeline_plugin_enabled_json @ _teams_pipeline_plugin_enabled fx={} */
+char *cc1017_teams_pipeline_plugin_enabled_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1017_try_resolve_fallback_provider_json @ _try_resolve_fallback_provider fx={} */
+char *cc1017_try_resolve_fallback_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

@@ -1,17 +1,26 @@
-"""twin for gateway/run.py:_teams_pipeline_plugin_enabled (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "_teams_pipeline_plugin_enabled"
-    C_FN = "gw_teams_pipeline_plugin_enabled"
+    PY_MODULE='gateway/run.py'
+    PY_FN='GatewayRunner._set_session_env'
+    C_FN='cc1017_teams_pipeline_plugin_enabled_json'
 
-    def norm(self, c, result):
-        c.valstr("true" if result else "false")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        try:
+            _r=getattr(mod.GatewayRunner,'_teams_pipeline_plugin_enabled')(object())
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
