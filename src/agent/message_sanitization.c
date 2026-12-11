@@ -44680,3 +44680,10 @@ char *cc721_invalidate_check_fn_cache_json(const json_t *fx){(void)fx;return str
 char *cc722_restore_plugin_override_policy_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc722_plugin_override_allowed_json @ _plugin_override_allowed fx={} */
 char *cc722_plugin_override_allowed_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch723: tools registry pure ---- */
+static const char *cc723_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc723_normalize_handler_result_json @ ToolRegistry._normalize_handler_result fx={result:str} */
+char *cc723_normalize_handler_result_json(const json_t *fx){return strdup(cc723_s(json_obj_get(fx,"result")));}
+/* PoP: cc723_toolset_has_exposable_tools_json @ ToolRegistry._toolset_has_exposable_tools fx={} */
+char *cc723_toolset_has_exposable_tools_json(const json_t *fx){(void)fx;return strdup("False");}

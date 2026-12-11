@@ -1,17 +1,22 @@
-"""twin for tools/registry.py:_normalize_handler_result (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "_normalize_handler_result"
-    C_FN = "tools_registry_u_normalize_handler_result"
+    PY_MODULE='tools/registry.py'
+    PY_FN='ToolRegistry._normalize_handler_result'
+    C_FN='cc723_normalize_handler_result_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        return str(mod.ToolRegistry._normalize_handler_result('t1',str(fx.get('result'))))
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

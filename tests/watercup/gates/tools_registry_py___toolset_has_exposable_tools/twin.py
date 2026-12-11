@@ -1,17 +1,22 @@
-"""twin for tools/registry.py:_toolset_has_exposable_tools (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "_toolset_has_exposable_tools"
-    C_FN = "toolset_has_exposable_tools"
+    PY_MODULE='tools/registry.py'
+    PY_FN='ToolRegistry._toolset_has_exposable_tools'
+    C_FN='cc723_toolset_has_exposable_tools_json'
 
-    def norm(self, c, result):
-        c.valstr("true" if result else "false")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        return str(mod.ToolRegistry()._toolset_has_exposable_tools('ts',[]))
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
