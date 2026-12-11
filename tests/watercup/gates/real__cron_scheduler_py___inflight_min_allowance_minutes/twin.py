@@ -1,43 +1,36 @@
-"""twin for cron/scheduler.py:_inflight_min_allowance_minutes."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch434:_inflight_min_allowance_minutes.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_inflight_min_allowance_minutes"
-    C_FN = "_inflight_min_allowance_minutes"
+    PY_MODULE = 'cron/scheduler.py'
+    PY_FN = '_inflight_min_allowance_minutes'
+    C_FN = 'cc434_inflight_allowance_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        stub = types.ModuleType("hermes_cli.config")
-        stub.load_config = lambda: fx.get("config") or {}
-        saved_cfg = sys.modules.get("hermes_cli.config")
-        saved_env = getattr(mod, "cron_env_setting", None)
+        _o1 = getattr(mod, 'load_config', None)
+        if _o1 is not None:
+            mod.load_config = lambda: {'cron': {'inflight_max_minutes': fx.get('cfg_val')}}
+        _o2 = getattr(mod, 'cron_env_setting', None)
+        if _o2 is not None:
+            mod.cron_env_setting = lambda name: fx.get('env_raw') or ''
+        _o3 = getattr(mod, '_INFLIGHT_MIN_ALLOWANCE_MINUTES', None)
+        mod._INFLIGHT_MIN_ALLOWANCE_MINUTES = float(fx.get('default') or 0)
         try:
-            sys.modules["hermes_cli.config"] = stub
-            if saved_env is not None:
-                mod.cron_env_setting = lambda name: fx.get("env_raw") or ""
-            if saved_env is not None:
-                mod.load_config = stub.load_config
-            return str(self._fn())
+            return str(mod._inflight_min_allowance_minutes())
         finally:
-            if saved_cfg is None:
-                sys.modules.pop("hermes_cli.config", None)
-            else:
-                sys.modules["hermes_cli.config"] = saved_cfg
-            if saved_env is not None:
-                mod.cron_env_setting = saved_env
+            if _o1 is not None:
+                mod.load_config = _o1
+            if _o2 is not None:
+                mod.cron_env_setting = _o2
+            if _o3 is not None:
+                mod._INFLIGHT_MIN_ALLOWANCE_MINUTES = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

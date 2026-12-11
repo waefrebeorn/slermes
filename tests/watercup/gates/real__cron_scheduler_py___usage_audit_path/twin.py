@@ -1,35 +1,28 @@
-"""twin for cron/scheduler.py:_usage_audit_path."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch434:_usage_audit_path.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_usage_audit_path"
-    C_FN = "_usage_audit_path"
+    PY_MODULE = 'cron/scheduler.py'
+    PY_FN = '_usage_audit_path'
+    C_FN = 'cc434_usage_audit_path_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp())
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = getattr(mod, "_get_hermes_home", None)
+        import pathlib as _pl
+        _o1 = getattr(mod, '_get_hermes_home', None)
+        if _o1 is not None:
+            mod._get_hermes_home = lambda: _pl.Path(fx.get('home') or '')
         try:
-            if saved is not None:
-                mod._get_hermes_home = lambda: td
-            return str(self._fn()).replace("\\", "/").replace(str(td).replace("\\", "/"), "TD")
+            return str(mod._usage_audit_path())
         finally:
-            if saved is not None:
-                mod._get_hermes_home = saved
+            if _o1 is not None:
+                mod._get_hermes_home = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

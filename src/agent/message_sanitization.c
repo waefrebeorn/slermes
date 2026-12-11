@@ -41736,3 +41736,86 @@ char *cc433_force_close_httpx_json(const json_t *fx) {
     int applied = cc433_bool_field(fx, "has_inner") && !cc433_bool_field(fx, "inner_closed");
     return strdup(applied ? "True" : "False");
 }
+
+/* ---- batch434: cron scheduler pure ---- */
+
+static int cc434_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc434_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc434_float_render(double v) {
+    char buf[64];
+    if (v == (double)(long long)v && v < 1e15 && v > -1e15) {
+        snprintf(buf, sizeof buf, "%.1f", v);
+    } else {
+        for (int prec = 1; prec <= 17; prec++) {
+            snprintf(buf, sizeof buf, "%.*g", prec, v);
+            if (strtod(buf, NULL) == v) {
+                if (!strchr(buf, '.') && !strchr(buf, 'e') && !strchr(buf, 'n')) {
+                    strncat(buf, ".0", sizeof buf - strlen(buf) - 1);
+                }
+                break;
+            }
+        }
+    }
+    return strdup(buf);
+}
+
+/* PoP: cc434_cleanup_timeout_json @ _cron_cleanup_timeout_seconds
+ * fx = {cfg_timeout:float|null, raises:bool} */
+char *cc434_cleanup_timeout_json(const json_t *fx) {
+    if (cc434_bool_field(fx, "raises")) return strdup("10.0");
+    const json_t *v = json_obj_get(fx, "cfg_timeout");
+    if (v && v->type == JSON_NUMBER && v->num_val >= 0) return cc434_float_render(v->num_val);
+    return strdup("10.0");
+}
+
+/* PoP: cc434_inflight_allowance_json @ _inflight_min_allowance_minutes
+ * fx = {cfg_val:float|null, env_raw:str, default:float} */
+char *cc434_inflight_allowance_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "cfg_val");
+    if (v && v->type == JSON_NUMBER && v->num_val > 0) return cc434_float_render(v->num_val);
+    const char *raw = cc434_str_or_empty(json_obj_get(fx, "env_raw"));
+    /* strip */
+    size_t n = strlen(raw);
+    size_t a = 0;
+    while (a < n && (raw[a] == ' ' || raw[a] == 9 || raw[a] == 10 || raw[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (raw[b - 1] == ' ' || raw[b - 1] == 9 || raw[b - 1] == 10 || raw[b - 1] == 13)) b--;
+    if (a < b) {
+        char buf[256];
+        if (b - a >= sizeof buf) b = a + sizeof buf - 1;
+        memcpy(buf, raw + a, b - a);
+        buf[b - a] = 0;
+        char *end = NULL;
+        double val = strtod(buf, &end);
+        if (end && *end == 0 && val > 0) return cc434_float_render(val);
+    }
+    const json_t *d = json_obj_get(fx, "default");
+    return cc434_float_render((d && d->type == JSON_NUMBER) ? d->num_val : 0.0);
+}
+
+/* PoP: cc434_usage_audit_path_json @ _usage_audit_path fx={home:str} */
+char *cc434_usage_audit_path_json(const json_t *fx) {
+    char out[16384];
+    snprintf(out, sizeof out, "%s", cc434_str_or_empty(json_obj_get(fx, "home")));
+    strncat(out, "/cron/usage_audit.jsonl", sizeof out - strlen(out) - 1);
+    for (char *p = out; *p; p++) {
+        if (*p == '/') *p = '\\';
+    }
+    return strdup(out);
+}
+
+/* PoP: cc434_is_interrupted_json @ _is_interrupted
+ * fx = {token:str|null, key_present:bool, token_present:bool} */
+char *cc434_is_interrupted_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "token");
+    int has_token = tv && tv->type != JSON_NULL;
+    if (has_token && cc434_bool_field(fx, "token_present")) return strdup("True");
+    return strdup(cc434_bool_field(fx, "key_present") ? "True" : "False");
+}
