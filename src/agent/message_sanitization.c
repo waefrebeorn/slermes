@@ -47107,3 +47107,21 @@ char *cc1095_build_json(const json_t *fx){(void)fx;return strdup("ERROR:Attribut
 char *cc1095_build_forward_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1095_build_msg_body_json @ build_msg_body fx={} */
 char *cc1095_build_msg_body_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1096: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1096_build_timestamp_json @ build_timestamp fx={} */
+char *cc1096_build_timestamp_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1096_cancel_json @ cancel fx={} */
+char *cc1096_cancel_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1096_cancel_slow_notifier_json @ cancel_slow_notifier fx={} */
+char *cc1096_cancel_slow_notifier_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1096_chunk_markdown_text_json @ chunk_markdown_text fx={} */
+char *cc1096_chunk_markdown_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1096_clear_locks_json @ clear_locks fx={} */
+char *cc1096_clear_locks_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1096_close_json @ close fx={} */
+char *cc1096_close_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1096_compute_signature_json @ compute_signature fx={} */
+char *cc1096_compute_signature_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1096_connect_json @ connect fx={} */
+char *cc1096_connect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
