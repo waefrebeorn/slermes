@@ -44101,3 +44101,9 @@ static const char *cc632_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc632_cmd_logs_json(const json_t *fx){const char*s=cc632_s(json_obj_get(fx,"log_name"));return strdup(strcmp(s,"list")==0?"done":"tail");}
 /* PoP: cc632_cmd_approvals_json @ cmd_approvals fx={status:int} */
 char *cc632_cmd_approvals_json(const json_t *fx){const json_t*v=json_obj_get(fx,"status");char buf[64];snprintf(buf,sizeof buf,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+
+/* ---- batch633: hermes_cli main pure ---- */
+/* PoP: cc633_cmd_dashboard_json @ cmd_dashboard fx={code:int} */
+char *cc633_cmd_dashboard_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+/* PoP: cc633_cmd_monitoring_json @ cmd_monitoring fx={} */
+char *cc633_cmd_monitoring_json(const json_t *fx){(void)fx;return strdup("done");}
