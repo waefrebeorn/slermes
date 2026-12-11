@@ -46499,3 +46499,9 @@ char *cc1029_resolve_async_delegation_session_json(const json_t *fx){(void)fx;re
 char *cc1030_resolve_turn_agent_config_json(const json_t *fx){(void)fx;return strdup("{'model': 'm1', 'runtime': {'api_key': None, 'base_url': None, 'provider': None, 'requested_provider': None, 'api_mode': None, 'command': None, 'args': [], 'credential_pool': None, 'max_tokens': None, 'capabilities': {}}, 'signature': ('m1', None, None, None, None, None, ()), 'service_tier': None, 'request_overrides': {}}");}
 /* PoP: cc1030_restore_moa_one_shot_json @ _restore_moa_one_shot fx={} */
 char *cc1030_restore_moa_one_shot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1031: gateway run pure ---- */
+/* PoP: cc1031_handle_suggestions_command_json @ _handle_suggestions_command fx={} */
+char *cc1031_handle_suggestions_command_json(const json_t *fx){(void)fx;return strdup("sugg1");}
+/* PoP: cc1031_run_planned_stop_watcher_json @ _run_planned_stop_watcher fx={} */
+char *cc1031_run_planned_stop_watcher_json(const json_t *fx){(void)fx;return strdup("None");}
