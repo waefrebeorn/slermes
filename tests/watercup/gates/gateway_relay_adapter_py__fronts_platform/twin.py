@@ -1,15 +1,28 @@
-"""twin for gateway/relay/adapter.py:fronts_platform (thin: shared runtime, cross-OS)."""
+'''twin for batch394:RelayAdapter.fronts_platform.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "fronts_platform"
-    C_FN = "gateway_relay_adapter_fronts_platform"
+    PY_MODULE = 'gateway/relay/adapter.py'
+    PY_FN = 'RelayAdapter.fronts_platform'
+    C_FN = 'cc394_fronts_platform_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types, enum as _enum
+        _self = mod.RelayAdapter.__new__(mod.RelayAdapter)
+        _self._transport = _types.SimpleNamespace(_identities=[tuple(p) for p in (fx.get('identities') or [])])
+        _plat = fx.get('platform') or ''
+        if fx.get('enum_value') is not None:
+            class _E(_enum.Enum):
+                X = fx.get('enum_value')
+            _plat = _E.X
+        return str(_self.fronts_platform(_plat))
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

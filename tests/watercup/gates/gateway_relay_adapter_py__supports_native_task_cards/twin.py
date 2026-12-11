@@ -1,15 +1,23 @@
-"""twin for gateway/relay/adapter.py:supports_native_task_cards (thin: shared runtime, cross-OS)."""
+'''twin for batch394:RelayAdapter.supports_native_task_cards.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "supports_native_task_cards"
-    C_FN = "relay_adapter_supports_native_task_cards"
+    PY_MODULE = 'gateway/relay/adapter.py'
+    PY_FN = 'RelayAdapter.supports_native_task_cards'
+    C_FN = 'cc394_supports_task_cards_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        _self = mod.RelayAdapter.__new__(mod.RelayAdapter)
+        _self.descriptor = _types.SimpleNamespace(supported_ops=fx.get('ops'))
+        return str(_self.supports_native_task_cards())
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

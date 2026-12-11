@@ -38666,3 +38666,70 @@ char *cc393_load_prefill_json(const json_t *fx) {
     }
     return cc393_render_any(data);
 }
+
+/* ---- batch394: gateway relay adapter pure ---- */
+
+static int cc394_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc394_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc394_fronts_platform_json @ RelayAdapter.fronts_platform
+ * fx = {platform:str, enum_value:str|null, identities:[[str,any]]} */
+char *cc394_fronts_platform_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "enum_value");
+    const char *platform = (ev && ev->type == JSON_STRING) ? ev->str_val
+        : cc394_str_or_empty(json_obj_get(fx, "platform"));
+    if (!platform[0]) return strdup("False");
+    const json_t *ids = json_obj_get(fx, "identities");
+    if (ids && ids->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ids->c.count; i++) {
+            const json_t *pair = ids->c.items[i];
+            if (pair && pair->type == JSON_ARRAY && pair->c.count >= 1 &&
+                strcmp(cc394_str_or_empty(pair->c.items[0]), platform) == 0) {
+                return strdup("True");
+            }
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc394_supports_task_cards_json @ RelayAdapter.supports_native_task_cards
+ * fx = {ops:[str]|null} */
+char *cc394_supports_task_cards_json(const json_t *fx) {
+    const json_t *ops = json_obj_get(fx, "ops");
+    if (ops && ops->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ops->c.count; i++) {
+            if (strcmp(cc394_str_or_empty(ops->c.items[i]), "task_card") == 0) {
+                return strdup("True");
+            }
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc394_native_cards_enabled_json @ RelayAdapter.native_task_cards_enabled
+ * fx = {ops:[str]|null, base_result:bool} (supports seam) */
+char *cc394_native_cards_enabled_json(const json_t *fx) {
+    (void)fx;
+    return strdup(cc394_bool_field(fx, "base_result") ? "True" : "False");
+}
+
+/* PoP: cc394_supports_draft_json @ RelayAdapter.supports_draft_streaming
+ * fx = {desc_flag:bool, ops:[str]|null, platform:str, unfurl:bool} */
+char *cc394_supports_draft_json(const json_t *fx) {
+    if (!cc394_bool_field(fx, "desc_flag")) return strdup("False");
+    const json_t *ops = json_obj_get(fx, "ops");
+    int has_draft = 0;
+    if (ops && ops->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ops->c.count; i++) {
+            if (strcmp(cc394_str_or_empty(ops->c.items[i]), "draft") == 0) has_draft = 1;
+        }
+    }
+    if (!has_draft) return strdup("False");
+    return strdup(cc394_bool_field(fx, "unfurl") ? "False" : "True");
+}
