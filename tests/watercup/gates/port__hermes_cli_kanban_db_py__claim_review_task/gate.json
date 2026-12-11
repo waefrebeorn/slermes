@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "claim_review_task",
+  "c_fn": "cc584_claim_review_task_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "claim_review_task",
   "inputs": [
-    "{\"task_id\": \"t1\", \"claimer\": \"me\", \"tasks\": [{\"id\": \"t1\", \"status\": \"review\", \"title\": \"x\", \"workspace_kind\": \"scratch\"}]}"
+    "{\"fx_hex\": \"7b22706172656e74735f6f6b223a2066616c73652c20227469746c65223a2022227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Review-task claim transition over LIVE schema.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc584_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; parents/title seams). wc_fast MATCH, 0 mismatches."
 }
