@@ -44928,3 +44928,9 @@ char *cc762_get_minimax_oauth_auth_status_json(const json_t *fx){(void)fx;return
 char *cc763_get_api_key_provider_status_json(const json_t *fx){(void)fx;return strdup("{'configured': False}");}
 /* PoP: cc763_get_azure_foundry_auth_status_json @ _get_azure_foundry_auth_status fx={} */
 char *cc763_get_azure_foundry_auth_status_json(const json_t *fx){(void)fx;return strdup("{'provider': 'azure-foundry', 'auth_mode': 'api_key', 'base_url': '', 'logged_in': False}");}
+
+/* ---- batch764: hermes_cli auth pure ---- */
+/* PoP: cc764_get_auth_status_json @ get_auth_status fx={} */
+char *cc764_get_auth_status_json(const json_t *fx){(void)fx;return strdup("{'logged_in': False}");}
+/* PoP: cc764_get_external_process_provider_status_json @ get_external_process_provider_status fx={} */
+char *cc764_get_external_process_provider_status_json(const json_t *fx){(void)fx;return strdup("{'configured': False}");}

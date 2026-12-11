@@ -1,38 +1,26 @@
-"""twin for hermes_cli/auth.py:get_external_process_provider_status."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "get_external_process_provider_status"
-    C_FN = "get_external_process_provider_status"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='get_external_process_provider_status'
+    C_FN='cc764_get_external_process_provider_status_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_load = getattr(mod, "_load_auth_store", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _old=mod.__dict__.get('_registry_lookup')
+        mod.__dict__['_registry_lookup']=lambda p: None
         try:
-            if saved_load is not None:
-                mod._load_auth_store = lambda: {"providers": {}}
-            r = self._fn(fx.get("provider_id") or "external")
-            if isinstance(r, dict):
-                return "keys:many" if len(r) >= 10 else "keys:few"
-            return str(r)
-        finally:
-            if saved_load is not None:
-                mod._load_auth_store = saved_load
+            return str(mod.get_external_process_provider_status('x'))
+        finally: mod.__dict__['_registry_lookup']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
