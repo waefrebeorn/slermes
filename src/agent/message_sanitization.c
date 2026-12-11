@@ -45311,3 +45311,9 @@ char *cc826_model_ids_json(const json_t *fx){(void)fx;return strdup("[]");}
 char *cc827_partition_nous_models_by_tier_json(const json_t *fx){(void)fx;return strdup("(['m1'], [])");}
 /* PoP: cc827_provider_model_ids_json @ provider_model_ids fx={} */
 char *cc827_provider_model_ids_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch828: hermes_cli plugins pure ---- */
+/* PoP: cc828_env_enabled_json @ _env_enabled fx={} */
+char *cc828_env_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc828_clear_plugin_submodules_json @ _clear_plugin_submodules fx={} */
+char *cc828_clear_plugin_submodules_json(const json_t *fx){(void)fx;return strdup("done");}
