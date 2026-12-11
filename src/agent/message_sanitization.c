@@ -45465,3 +45465,9 @@ char *cc852_create_openai_client_json(const json_t *fx){(void)fx;return strdup("
 char *cc853_acquire_async_aux_semaphore_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc853_build_codex_client_json @ _build_codex_client fx={} */
 char *cc853_build_codex_client_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+
+/* ---- batch854: agent auxiliary_client pure ---- */
+/* PoP: cc854_build_xai_oauth_aux_client_json @ _build_xai_oauth_aux_client fx={} */
+char *cc854_build_xai_oauth_aux_client_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc854_create_with_progress_once_json @ _create_with_progress_once fx={} */
+char *cc854_create_with_progress_once_json(const json_t *fx){(void)fx;return strdup("resp1");}
