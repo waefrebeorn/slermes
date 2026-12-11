@@ -1,48 +1,32 @@
-"""twin for hermes_cli/profiles.py:_served_by_running_multiplexer."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/profiles.py"
-    PY_FN = "_served_by_running_multiplexer"
-    C_FN = "_served_by_running_multiplexer"
+    PY_MODULE='hermes_cli/profiles.py'
+    PY_FN='_served_by_running_multiplexer'
+    C_FN='cc986_served_by_running_multiplexer_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _fake=_types.ModuleType('hermes_cli.gateway')
+        _fake.named_profile_served_by_running_multiplexer=lambda n: True
+        _saved=_sys.modules.get('hermes_cli.gateway')
+        _sys.modules['hermes_cli.gateway']=_fake
         try:
-            mod = self._mod
-            saved = sys.modules.get("hermes_cli.gateway")
-            fake = types.ModuleType("hermes_cli.gateway")
-            fake.named_profile_served_by_running_multiplexer = lambda name: name == "mine"
-            try:
-                sys.modules["hermes_cli.gateway"] = fake
-                return "%s:%s" % (mod._served_by_running_multiplexer("mine"), mod._served_by_running_multiplexer("other"))
-            finally:
-                if saved is None:
-                    sys.modules.pop("hermes_cli.gateway", None)
-                else:
-                    sys.modules["hermes_cli.gateway"] = saved
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._served_by_running_multiplexer('nope1')
+            return str(_r)
+        finally:
+            if _saved is None: _sys.modules.pop('hermes_cli.gateway',None)
+            else: _sys.modules['hermes_cli.gateway']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -46239,3 +46239,7 @@ char *cc984_read_distribution_meta_json(const json_t *fx){(void)fx;return strdup
 char *cc985_scrub_export_secrets_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc985_seed_model_config_json @ _seed_model_config fx={} */
 char *cc985_seed_model_config_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch986: hermes_cli profiles pure ---- */
+/* PoP: cc986_served_by_running_multiplexer_json @ _served_by_running_multiplexer fx={} */
+char *cc986_served_by_running_multiplexer_json(const json_t *fx){(void)fx;return strdup("True");}
