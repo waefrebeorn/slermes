@@ -1,11 +1,11 @@
-'''twin for batch374:_quote_cmd_script_arg.'''
+'''twin for batch391:_quote_cmd_script_arg.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = 'hermes_cli/gateway_windows.py'
     PY_FN = '_quote_cmd_script_arg'
-    C_FN = 'cc374_quote_cmd_json'
+    C_FN = 'cc391_quote_cmd_json'
 
     def call(self, inp, inputs, idx=0):
         import json as _json

@@ -1,11 +1,11 @@
-'''twin for batch374:_sanitize_filename.'''
+'''twin for batch391:_sanitize_filename.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = 'hermes_cli/gateway_windows.py'
     PY_FN = '_sanitize_filename'
-    C_FN = 'cc374_sanitize_filename_json'
+    C_FN = 'cc391_sanitize_filename_json'
 
     def call(self, inp, inputs, idx=0):
         import json as _json

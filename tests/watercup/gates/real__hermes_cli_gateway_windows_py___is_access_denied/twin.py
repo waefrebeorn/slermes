@@ -1,25 +1,20 @@
-"""twin for hermes_cli/gateway_windows.py:_is_access_denied."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch391:_is_access_denied.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
-    PY_FN = "_is_access_denied"
-    C_FN = "_is_access_denied"
+    PY_MODULE = 'hermes_cli/gateway_windows.py'
+    PY_FN = '_is_access_denied'
+    C_FN = 'cc391_is_access_denied_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("detail") or ""))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        return str(bool(fx.get('matched')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

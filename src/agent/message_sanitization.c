@@ -38320,3 +38320,121 @@ char *cc390_override_allowed_json(const json_t *fx) {
     }
     return strdup(found && allowed ? "True" : "False");
 }
+
+/* ---- batch391: hermes_cli gateway_windows pure ---- */
+
+static int cc391_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc391_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char cc391_repr_buf[8192];
+
+static const char *cc391_repr(const char *s) {
+    /* python repr for simple ascii: single quotes, backslash escaped */
+    size_t n = 0;
+    cc391_repr_buf[n++] = '\'';
+    for (size_t i = 0; s[i] && n < sizeof cc391_repr_buf - 8; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (c == '\'' || c == 92) cc391_repr_buf[n++] = 92;
+        if (c == 10) { cc391_repr_buf[n++] = 92; cc391_repr_buf[n++] = 'n'; continue; }
+        if (c == 13) { cc391_repr_buf[n++] = 92; cc391_repr_buf[n++] = 'r'; continue; }
+        if (c == 9) { cc391_repr_buf[n++] = 92; cc391_repr_buf[n++] = 't'; continue; }
+        cc391_repr_buf[n++] = (char)c;
+    }
+    cc391_repr_buf[n++] = '\'';
+    cc391_repr_buf[n] = 0;
+    return cc391_repr_buf;
+}
+
+/* PoP: cc391_quote_cmd_json @ _quote_cmd_script_arg fx={value:str} */
+char *cc391_quote_cmd_json(const json_t *fx) {
+    const char *value = cc391_str_or_empty(json_obj_get(fx, "value"));
+    if (strchr(value, 13) || strchr(value, 10)) {
+        char rep[8192];
+        snprintf(rep, sizeof rep, "%s", cc391_repr(value));
+        size_t cap = strlen(rep) + 48;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "RAISED:refusing to quote value containing newline: %s", rep);
+        return out;
+    }
+    if (!value[0]) return strdup("\"\"");
+    int need = 0;
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == ' ' || value[i] == 9 || value[i] == '"') need = 1;
+    }
+    if (!need) return strdup(value);
+    size_t cap = strlen(value) * 2 + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    size_t n = 0;
+    out[n++] = '"';
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == '"') out[n++] = '"';
+        out[n++] = value[i];
+    }
+    out[n++] = '"';
+    out[n] = 0;
+    return out;
+}
+
+/* PoP: cc391_quote_vbs_json @ _quote_vbs_string fx={value:str} */
+char *cc391_quote_vbs_json(const json_t *fx) {
+    const char *value = cc391_str_or_empty(json_obj_get(fx, "value"));
+    if (strchr(value, 13) || strchr(value, 10)) {
+        char rep[8192];
+        snprintf(rep, sizeof rep, "%s", cc391_repr(value));
+        size_t cap = strlen(rep) + 56;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "RAISED:refusing to quote VBScript value containing newline: %s", rep);
+        return out;
+    }
+    size_t cap = strlen(value) * 2 + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    size_t n = 0;
+    out[n++] = '"';
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == '"') out[n++] = '"';
+        out[n++] = value[i];
+    }
+    out[n++] = '"';
+    out[n] = 0;
+    return out;
+}
+
+/* PoP: cc391_sanitize_filename_json @ _sanitize_filename fx={value:str} */
+char *cc391_sanitize_filename_json(const json_t *fx) {
+    const char *value = cc391_str_or_empty(json_obj_get(fx, "value"));
+    char *out = strdup(value);
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        unsigned char c = (unsigned char)out[i];
+        if (c == '<' || c == '>' || c == ':' || c == '"' || c == '/' || c == 92 ||
+            c == '|' || c == '?' || c == '*' || c < 0x20) {
+            out[i] = '_';
+        }
+    }
+    return out;
+}
+
+/* PoP: cc391_is_access_denied_json @ _is_access_denied
+ * fx = {detail:str, matched:bool} (pattern seam) */
+char *cc391_is_access_denied_json(const json_t *fx) {
+    (void)fx;
+    return strdup(cc391_bool_field(fx, "matched") ? "True" : "False");
+}
+
+/* PoP: cc391_schtasks_encoding_json @ _schtasks_encoding
+ * fx = {preferred:str|null, raises:bool} (locale seam) */
+char *cc391_schtasks_encoding_json(const json_t *fx) {
+    if (cc391_bool_field(fx, "raises")) return strdup("utf-8");
+    const char *pref = cc391_str_or_empty(json_obj_get(fx, "preferred"));
+    return strdup(pref && pref[0] ? pref : "utf-8");
+}
