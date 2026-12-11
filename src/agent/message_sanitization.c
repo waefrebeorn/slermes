@@ -43214,3 +43214,30 @@ char *cc522_build_commit_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"sha256:");
  for(int i=0;i<32;i++)snprintf(out+7+i*2,3,"%02x",dig[i]);out[71]=0;
  strncat(out,"|",sizeof out-strlen(out)-1);strncat(out,canon,sizeof out-strlen(out)-1);free(canon);return strdup(out);}
+
+/* ---- batch523: tools skills_sync_client pure ---- */
+static const char *cc523_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+// returns malloc'd wire address for node tree; top flag adds manifest entry
+static char *cc523_build(const json_t *node,const char *manifest_hash,int top){
+ json_t*arr=json_array();
+ if(node&&node->type==JSON_OBJECT){
+  const char**names=(const char**)malloc((node->c.count?node->c.count:1)*sizeof(char*));size_t nn=0;
+  for(size_t i=0;i<node->c.count;i++)names[nn++]=node->c.keys[i];
+  for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(names[i],names[j])>0){const char*t=names[i];names[i]=names[j];names[j]=t;}
+  for(size_t i=0;i<nn;i++){const json_t*child=json_obj_get(node,names[i]);char sub[1024];
+   const json_t*th=(child&&child->type==JSON_OBJECT&&child->c.count==1)?json_obj_get(child,"__tree__"):NULL;
+   if(th&&th->type==JSON_STRING)snprintf(sub,sizeof sub,"%s",th->str_val);
+   else{char*r=cc523_build(child,NULL,0);snprintf(sub,sizeof sub,"%s",r);free(r);}
+   json_t*e=json_object();json_set(e,"name",json_string(names[i]));json_set(e,"kind",json_string("tree"));json_set(e,"hash",json_string(sub));json_set(e,"mode",json_string("dir"));json_append(arr,e);}
+  free(names);}
+ if(top&&manifest_hash&&manifest_hash[0]){json_t*e=json_object();json_set(e,"name",json_string("sync-manifest"));json_set(e,"kind",json_string("blob"));json_set(e,"hash",json_string(manifest_hash));json_set(e,"mode",json_string("file"));json_append(arr,e);}
+ // sort entries by name (manifest may need insertion in sorted order)
+ if(arr->c.count>1)for(size_t i=0;i<arr->c.count;i++)for(size_t j=i+1;j<arr->c.count;j++){const char*a=cc523_s(json_obj_get(arr->c.items[i],"name"));const char*b=cc523_s(json_obj_get(arr->c.items[j],"name"));if(strcmp(a,b)>0){json_t*t=arr->c.items[i];arr->c.items[i]=arr->c.items[j];arr->c.items[j]=t;}}
+ json_t*to=json_object();json_set(to,"type",json_string("tree"));json_set(to,"entries",arr);
+ char*canon=(char*)malloc(65536);size_t p=0;canon[0]=0;cc494_render_compact(canon,65536,&p,to);json_free(to);
+ unsigned char dig[32];cc115_sha256_ctx ctx;cc115_sha256_init(&ctx);cc115_sha256_update(&ctx,(const unsigned char*)canon,strlen(canon));cc115_sha256_final(&ctx,dig);free(canon);
+ char*out=(char*)malloc(80);snprintf(out,80,"sha256:");for(int i=0;i<32;i++)snprintf(out+7+i*2,3,"%02x",dig[i]);out[71]=0;return out;}
+/* PoP: cc523_build_root_tree_json @ _build_root_tree fx={node:{},manifest_hash:str|null} */
+char *cc523_build_root_tree_json(const json_t *fx){
+ const json_t*mv=json_obj_get(fx,"manifest_hash");const char*mh=(mv&&mv->type==JSON_STRING&&mv->str_val)?mv->str_val:NULL;
+ return cc523_build(json_obj_get(fx,"node"),mh,1);}
