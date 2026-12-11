@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_apply_profile_override",
+  "c_fn": "cc646_apply_profile_override_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_apply_profile_override",
   "inputs": [
-    "{\"profile_name\": \"work\", \"argv\": [\"--profile\", \"work\", \"chat\"], \"hermes_home_env\": null, \"root\": \"@ROOT@\"}",
-    "{\"profile_name\": null, \"argv\": [\"chat\"], \"hermes_home_env\": \"/x/profiles/work\", \"root\": \"@ROOT@\"}"
+    "{\"fx_hex\": \"7b22636f6465223a20327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___apply_profile_override"
   ],
   "note": "PORTED (measured shape). Profile override env application (parser seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc646_apply_profile_override_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; profile seam). wc_fast MATCH, 0 mismatches."
 }

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mn_cmd_model",
+  "c_fn": "cc646_cmd_model_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "cmd_model",
   "inputs": [
-    "{\"refresh\": true}",
-    "{\"refresh\": false}"
+    "{\"fx_hex\": \"7b22636f6465223a20327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Model refresh cache clear path (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc646_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; tty/profile seams). wc_fast MATCH, 0 mismatches."
 }

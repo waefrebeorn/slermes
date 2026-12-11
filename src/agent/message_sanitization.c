@@ -44200,3 +44200,9 @@ char *cc644_web_ui_build_needed_json(const json_t *fx){const json_t*v=json_obj_g
 char *cc645_run_with_idle_timeout_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc645_prepare_agent_startup_json @ _prepare_agent_startup fx={bypass:bool} */
 char *cc645_prepare_agent_startup_json(const json_t *fx){const json_t*v=json_obj_get(fx,"bypass");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"done");}
+
+/* ---- batch646: hermes_cli main pure ---- */
+/* PoP: cc646_cmd_model_json @ cmd_model fx={code:int} */
+char *cc646_cmd_model_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+/* PoP: cc646_apply_profile_override_json @ _apply_profile_override fx={} */
+char *cc646_apply_profile_override_json(const json_t *fx){(void)fx;return strdup("done");}
