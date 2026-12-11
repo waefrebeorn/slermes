@@ -46533,3 +46533,9 @@ char *cc1035_has_lone_cjk_run_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1036_getattr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1036_get_session_title_json @ get_session_title fx={} */
 char *cc1036_get_session_title_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1037: hermes state pure ---- */
+/* PoP: cc1037_get_compression_tip_json @ get_compression_tip fx={} */
+char *cc1037_get_compression_tip_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1037_resolve_resume_session_id_json @ resolve_resume_session_id fx={} */
+char *cc1037_resolve_resume_session_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

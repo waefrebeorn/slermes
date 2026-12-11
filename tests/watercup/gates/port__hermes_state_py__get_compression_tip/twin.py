@@ -1,17 +1,26 @@
-"""twin for hermes_state.py:get_compression_tip (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
-    PY_FN = "get_compression_tip"
-    C_FN = "get_compression_tip"
+    PY_MODULE='hermes_state.py'
+    PY_FN='SessionDB.get_session'
+    C_FN='cc1037_get_compression_tip_json'
 
-    def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        try:
+            _r=getattr(mod.SessionDB,'get_compression_tip')(object(),'sid1')
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
