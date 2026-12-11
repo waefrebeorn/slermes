@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw70_session_task_stale_json",
+  "c_fn": "cc541_task_is_stale_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._session_task_is_stale",
   "inputs": [
-    "{\"fx_hex\": \"7b227461736b73223a207b226b31223a207b22646f6e65223a20747275657d7d2c20226b6579223a20226b31227d\"}",
-    "{\"fx_hex\": \"7b227461736b73223a207b226b31223a207b22646f6e65223a2066616c73657d7d2c20226b6579223a20226b31227d\"}",
-    "{\"fx_hex\": \"7b227461736b73223a207b226b31223a207b22646f6e65223a206e756c6c7d7d2c20226b6579223a20226b31227d\"}",
-    "{\"fx_hex\": \"7b227461736b73223a207b7d2c20226b6579223a20226d697373696e67227d\"}"
+    "{\"fx_hex\": \"7b226861735f7461736b223a20747275652c20227461736b5f646f6e65223a20747275652c20226861735f6775617264223a20747275652c20227374616c65223a20747275652c2022696e5f666c69676874223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/base_adapter.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

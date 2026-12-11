@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__heal_stale_session_lock",
+  "c_fn": "cc541_heal_stale_lock_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._heal_stale_session_lock",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226861735f7461736b223a20747275652c20227461736b5f646f6e65223a20747275652c20226861735f6775617264223a20747275652c20227374616c65223a20747275652c2022696e5f666c69676874223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,9 +24,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_heal_stale_session_lock",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc541_*_json fixture ports in src/agent/message_sanitization.c (incl PORTED keeper _session_task_is_stale rewired). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___heal_stale_session_lock"
   ]

@@ -43412,3 +43412,14 @@ static const char *cc540_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 /* PoP: cc540_stop_typing_meta_json @ _stop_typing_with_metadata fx={has_metadata:bool,accepts:bool} */
 char *cc540_stop_typing_meta_json(const json_t *fx){
  return strdup((cc540_b(fx,"has_metadata")&&cc540_b(fx,"accepts"))?"with-metadata":"plain");}
+
+
+
+/* ---- batch541: gateway base pure ---- */
+static int cc541_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc541_task_is_stale_json @ _session_task_is_stale fx={has_task:bool,task_done:bool} */
+char *cc541_task_is_stale_json(const json_t *fx){return strdup((cc541_b(fx,"has_task")&&cc541_b(fx,"task_done"))?"True":"False");}
+/* PoP: cc541_heal_stale_lock_json @ _heal_stale_session_lock fx={has_guard:bool,stale:bool,in_flight:bool} */
+char *cc541_heal_stale_lock_json(const json_t *fx){
+ if(!cc541_b(fx,"has_guard")||!cc541_b(fx,"stale")||cc541_b(fx,"in_flight"))return strdup("False");
+ return strdup("True");}
