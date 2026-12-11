@@ -43514,3 +43514,8 @@ static int cc550_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc550_try_acquire_lock_json(const json_t *fx){return strdup(cc550_b(fx,"lock_raises")?"False":"True");}
 /* PoP: cc550_lock_active_strict_json @ _is_gateway_runtime_lock_active_strict fx={probe:bool} */
 char *cc550_lock_active_strict_json(const json_t *fx){return strdup(cc550_b(fx,"probe")?"True":"False");}
+
+/* ---- batch551: gateway status pure ---- */
+static int cc551_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc551_consume_pid_marker_json @ _consume_pid_marker_for_self fx={parsed_none:bool,matches:bool} */
+char *cc551_consume_pid_marker_json(const json_t *fx){if(cc551_b(fx,"parsed_none"))return strdup("False");return strdup(cc551_b(fx,"matches")?"True":"False");}

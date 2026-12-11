@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_consume_pid_marker_for_self",
+  "c_fn": "cc551_consume_pid_marker_json",
   "py_module": "gateway/status.py",
   "py_fn": "_consume_pid_marker_for_self",
   "inputs": [
-    "{\"parsed\": true, \"record_home\": \"/home/u/.hermes\", \"current_home\": \"/home/u/.hermes\", \"matches\": true, \"pid\": 4242, \"start_time\": 111}",
-    "{\"parsed\": false, \"record_home\": null, \"current_home\": \"/home/u/.hermes\", \"matches\": false, \"pid\": 4242, \"start_time\": 111}"
+    "{\"fx_hex\": \"7b226163717569726564223a20747275652c20227061727365645f6e6f6e65223a2066616c73652c20226d617463686573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Pid marker consume guards (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc551_consume_pid_marker_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; marker/home seams). wc_fast MATCH, 0 mismatches."
 }

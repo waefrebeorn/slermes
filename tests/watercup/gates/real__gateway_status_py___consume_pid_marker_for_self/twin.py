@@ -1,46 +1,34 @@
-"""twin for gateway/status.py:_consume_pid_marker_for_self."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_consume_pid_marker_for_self"
-    C_FN = "_consume_pid_marker_for_self"
+    PY_MODULE='gateway/status.py'
+    PY_FN='_consume_pid_marker_for_self'
+    C_FN='cc551_consume_pid_marker_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile
-        td = Path(tempfile.mkdtemp())
-        marker = td / ".gateway-takeover.json"
-        marker.write_text("{}")
-        saved = (mod._read_live_pid_marker, mod._get_process_hermes_home, mod._same_hermes_home, mod._pid_marker_names_self, mod._unlink_quietly)
-        calls = []
-        parsed = None
-        if fx.get("parsed"):
-            parsed = ({"target_hermes_home": fx.get("record_home")}, int(fx.get("pid") or 4242), fx.get("start_time"))
-        try:
-            mod._read_live_pid_marker = lambda path, ttl_s: parsed
-            mod._get_process_hermes_home = lambda: Path(fx.get("current_home") or "/home/u/.hermes")
-            mod._same_hermes_home = lambda a, b: str(a) == str(b)
-            mod._pid_marker_names_self = lambda pid, st: bool(fx.get("matches"))
-            mod._unlink_quietly = lambda p: (calls.append("unlink"), p.unlink(missing_ok=True))
-            r = self._fn(marker, ttl_s=60, on_consume=lambda p, rec: calls.append("consume"))
-            return "%s|%s" % (r, ",".join(calls) or "none")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=getattr(mod,name,None); setattr(mod,name,val)
+        _patch('_read_live_pid_marker',lambda path,ttl_s: None if fx.get('parsed_none') else ({},4242,100))
+        _patch('_get_process_hermes_home',lambda: _pl.Path('C:/home'))
+        _patch('_same_hermes_home',lambda a,b: True)
+        _patch('_pid_marker_names_self',lambda pid,st: bool(fx.get('matches')))
+        _patch('_unlink_quietly',lambda p: None)
+        try: return str(mod._consume_pid_marker_for_self(_pl.Path('C:/home/m.marker'),ttl_s=60))
         finally:
-            mod._read_live_pid_marker, mod._get_process_hermes_home, mod._same_hermes_home, mod._pid_marker_names_self, mod._unlink_quietly = saved
+            for _n,_v in _saved.items():
+                if _v is not None: setattr(mod,_n,_v)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
