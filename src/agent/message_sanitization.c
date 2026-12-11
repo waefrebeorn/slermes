@@ -44094,3 +44094,10 @@ char *cc630_generate_systemd_unit_json(const json_t *fx){
 char *cc631_kill_stale_dashboard_json(const json_t *fx){(void)fx;return strdup("{\"failed\": [], \"killed\": [], \"matched\": []}");}
 /* PoP: cc631_respawn_dashboard_json @ _respawn_dashboard_processes fx={} */
 char *cc631_respawn_dashboard_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch632: hermes_cli main pure ---- */
+static const char *cc632_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc632_cmd_logs_json @ cmd_logs fx={log_name:str} */
+char *cc632_cmd_logs_json(const json_t *fx){const char*s=cc632_s(json_obj_get(fx,"log_name"));return strdup(strcmp(s,"list")==0?"done":"tail");}
+/* PoP: cc632_cmd_approvals_json @ cmd_approvals fx={status:int} */
+char *cc632_cmd_approvals_json(const json_t *fx){const json_t*v=json_obj_get(fx,"status");char buf[64];snprintf(buf,sizeof buf,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}

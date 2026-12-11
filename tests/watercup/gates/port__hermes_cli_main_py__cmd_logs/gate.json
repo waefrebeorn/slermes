@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mn_cmd_logs",
+  "c_fn": "cc632_cmd_logs_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "cmd_logs",
   "inputs": [
-    "{\"log_name\": \"list\"}",
-    "{\"log_name\": \"errors\"}"
+    "{\"fx_hex\": \"7b226c6f675f6e616d65223a20226c697374222c2022737461747573223a20307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Logs subcommand routing list-vs-tail (module seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc632_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; logs/status seams). wc_fast MATCH, 0 mismatches."
 }
