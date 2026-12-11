@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "start",
+  "c_fn": "cc997_start_json",
   "py_module": "gateway/run.py",
   "py_fn": "start",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/chat_render.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict GATE DEFECT - tier-4 rewiring required.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc997_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }

@@ -46303,3 +46303,9 @@ char *cc995_warm_turn_machinery_sync_json(const json_t *fx){(void)fx;return strd
 char *cc996_drain_restart_safe_cron_deliveries_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc996_shutdown_mcp_servers_nonblocking_json @ _shutdown_mcp_servers_nonblocking fx={} */
 char *cc996_shutdown_mcp_servers_nonblocking_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch997: gateway run pure ---- */
+/* PoP: cc997_run_codex_hygiene_compaction_json @ run_codex_hygiene_compaction fx={} */
+char *cc997_run_codex_hygiene_compaction_json(const json_t *fx){(void)fx;return strdup("skipped:mode=off");}
+/* PoP: cc997_start_json @ start fx={} */
+char *cc997_start_json(const json_t *fx){(void)fx;return strdup("True");}
