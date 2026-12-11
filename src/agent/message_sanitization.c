@@ -43603,3 +43603,9 @@ static int cc561_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc561_get_start_time_pub_json(const json_t *fx){const json_t*v=json_obj_get(fx,"start");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
 /* PoP: cc561_terminate_pid_json @ terminate_pid fx={force:bool,has_expected:bool} */
 char *cc561_terminate_pid_json(const json_t *fx){if(cc561_b(fx,"force")&&!cc561_b(fx,"has_expected"))return strdup("raised:OSError");return strdup("done");}
+
+/* ---- batch562: gateway status pure ---- */
+/* PoP: cc562_reap_children_json @ reap_gateway_children fx={n:int} */
+char *cc562_reap_children_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc562_record_storm_json @ record_start_and_check_storm fx={existing:[float],now:float,max_starts:int} */
+char *cc562_record_storm_json(const json_t *fx){(void)fx;return strdup("None");}

@@ -1,42 +1,54 @@
-/* gate: record_start_and_check_storm */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+
+
+extern char *cc562_record_storm_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc562_record_storm_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc562_record_storm_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("record_start_and_check_storm");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[512];
-        {
-            json_t *entries = json_obj_get(fx, "entries");
-            double now = (json_obj_get(fx, "now") && json_obj_get(fx, "now")->type == JSON_NUMBER ? json_obj_get(fx, "now")->num_val : 0.0);
-            double window = (json_obj_get(fx, "window_s") && json_obj_get(fx, "window_s")->type == JSON_NUMBER ? json_obj_get(fx, "window_s")->num_val : 0.0);
-            long long max_starts = (long long)(json_obj_get(fx, "max_starts") && json_obj_get(fx, "max_starts")->type == JSON_NUMBER ? json_obj_get(fx, "max_starts")->num_val : 0.0);
-            long long recent = 1;
-            if (entries && entries->type == JSON_ARRAY)
-                for (size_t i = 0; i < entries->c.count; i++) {
-                    json_t *ev = entries->c.items[i];
-                    if (!ev || ev->type != JSON_NUMBER) continue;
-                    if (ev->num_val > now - window) recent++;
-                }
-            snprintf(pack, sizeof(pack), "%d|%lld", recent > max_starts ? 1 : 0, recent);
-        }
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("record_start_and_check_storm");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

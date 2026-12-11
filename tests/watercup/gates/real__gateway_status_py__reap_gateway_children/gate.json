@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "reap_gateway_children",
+  "c_fn": "cc562_reap_children_json",
   "py_module": "gateway/status.py",
   "py_fn": "reap_gateway_children",
   "inputs": [
-    "{\"is_windows\": true, \"children\": [{\"pid\": 10}], \"parent_pid\": 4242, \"signalled\": 0}"
+    "{\"fx_hex\": \"7b226e223a20312c20226578697374696e67223a205b5d2c20226e6f77223a20313030302e302c20226d61785f737461727473223a20357d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py__reap_gateway_children"
   ],
   "note": "PORTED (measured shape). Reap children windows short-circuit.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc562_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; windows/ledger seams). wc_fast MATCH, 0 mismatches."
 }

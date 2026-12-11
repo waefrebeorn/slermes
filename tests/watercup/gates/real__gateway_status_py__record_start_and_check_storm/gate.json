@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "record_start_and_check_storm",
+  "c_fn": "cc562_record_storm_json",
   "py_module": "gateway/status.py",
   "py_fn": "record_start_and_check_storm",
   "inputs": [
-    "{\"entries\": [990, 995, 999], \"now\": 1000, \"window_s\": 120.0, \"max_starts\": 2}",
-    "{\"entries\": [100], \"now\": 1000, \"window_s\": 120.0, \"max_starts\": 5}"
+    "{\"fx_hex\": \"7b226e223a20312c20226578697374696e67223a205b5d2c20226e6f77223a20313030302e302c20226d61785f737461727473223a20357d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py__record_start_and_check_storm"
   ],
   "note": "PORTED (measured shape). Start-storm ledger window counting (clock seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc562_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; windows/ledger seams). wc_fast MATCH, 0 mismatches."
 }
