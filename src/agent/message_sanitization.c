@@ -44285,3 +44285,10 @@ char *cc655_cmd_update_json(const json_t *fx){const json_t*v=json_obj_get(fx,"co
 /* ---- batch656: hermes_cli main pure ---- */
 /* PoP: cc656_select_provider_and_model_json @ select_provider_and_model fx={} */
 char *cc656_select_provider_and_model_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch657: gateway platforms base pure ---- */
+static const char *cc657_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc657_prefers_fresh_final_streaming_json @ BasePlatformAdapter.prefers_fresh_final_streaming fx={} */
+char *cc657_prefers_fresh_final_streaming_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc657_pause_typing_for_chat_json @ BasePlatformAdapter.pause_typing_for_chat fx={chat:str} */
+char *cc657_pause_typing_for_chat_json(const json_t *fx){const char*c=cc657_s(json_obj_get(fx,"chat"));char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"{'%s'}",c);return buf;}
