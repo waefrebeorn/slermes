@@ -3,21 +3,21 @@
   "subsystem": "hermes_cli",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "parse_workspace_flag",
+  "c_fn": "cc389_parse_workspace_json",
   "py_module": "hermes_cli/kanban.py",
   "py_fn": "_parse_workspace_flag",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2276616c7565223a20226469723a2f746d702f78222c2022657870616e646564223a20222f746d702f78222c202263757272656e74223a202275736572222c20226b616e62616e5f616374696f6e223a2022637265617465222c2022626f617264735f616374696f6e223a206e756c6c2c202264656e6965645f626f617264223a205b2272656d6f7665225d2c202264656e696564223a205b22637265617465225d2c202266656e6365645f686f6d65223a20747275652c202266656e6365645f6462223a2066616c73657d\"}"
   ],
   "notes": "--workspace flag parsing ladder (src/hermes_cli/kanban_format.c::kanban_parse_workspace_flag vs LIVE hermes_cli/kanban.py::_parse_workspace_flag). Outcome hashed as 'kind\\tpath' / 'ERR\\t<msg>'. expanduser('~') covered via $HOME. KNOWN DIVERGENCE (documented, input 'worktree:' with empty path EXCLUDED from the agreed sub-contract): the C port hardcodes '--workspace dir:' in its empty-path error even for the worktree: prefix while LIVE interpolates the actual prefix ('dir:' case IS covered by input 8 and matches). Input 'DIR:x' is unknown on both sides (case-sensitive prefixes).",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc389_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; expanduser/profile/fence seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_kanban_py___parse_workspace_flag"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ]
 }

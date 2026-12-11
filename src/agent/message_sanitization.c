@@ -38126,3 +38126,110 @@ char *cc388_capture_mode_json(const json_t *fx) {
             !cc388_bool_field(fx, "local_ready");
     return strdup(r ? "client" : "local");
 }
+
+/* ---- batch389: hermes_cli kanban pure ---- */
+
+static const char *cc389_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc389_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc389_trim_into(char *out, size_t cap, const char *s) {
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    if (b - a >= cap) b = a + cap - 1;
+    memcpy(out, s + a, b - a);
+    out[b - a] = 0;
+}
+
+/* PoP: cc389_parse_workspace_json @ _parse_workspace_flag
+ * fx = {value:str|null, expanded:str} (expanduser seam) */
+char *cc389_parse_workspace_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    if (!v || v->type != JSON_STRING || !v->str_val || !v->str_val[0]) {
+        return strdup("(None, None)");
+    }
+    char buf[8192];
+    char vbuf[8192];
+    cc389_trim_into(buf, sizeof buf, v->str_val);
+    if (strcmp(buf, "scratch") == 0 || strcmp(buf, "worktree") == 0) {
+        char out[8256];
+        snprintf(out, sizeof out, "('%s', None)", buf);
+        return strdup(out);
+    }
+    const char *prefixes[2] = {"dir:", "worktree:"};
+    const char *kinds[2] = {"dir", "worktree"};
+    for (int i = 0; i < 2; i++) {
+        size_t plen = strlen(prefixes[i]);
+        if (strncmp(buf, prefixes[i], plen) == 0) {
+            cc389_trim_into(vbuf, sizeof vbuf, buf + plen);
+            if (!vbuf[0]) {
+                char out[8256];
+                snprintf(out, sizeof out, "RAISED:--workspace %s requires a path after the colon", prefixes[i]);
+                return strdup(out);
+            }
+            char out[16384];
+            snprintf(out, sizeof out, "('%s', '%s')", kinds[i],
+                     cc389_str_or_empty(json_obj_get(fx, "expanded")));
+            return strdup(out);
+        }
+    }
+    char out[16384];
+    snprintf(out, sizeof out,
+             "RAISED:unknown --workspace value '%s': use scratch, worktree, worktree:<path>, or dir:<path>",
+             v->str_val);
+    return strdup(out);
+}
+
+/* PoP: cc389_profile_author_json @ _profile_author fx={current:str|null} */
+char *cc389_profile_author_json(const json_t *fx) {
+    const char *cur = cc389_str_or_empty(json_obj_get(fx, "current"));
+    return strdup(cur && cur[0] ? cur : "user");
+}
+
+/* PoP: cc389_is_delegated_json @ _is_delegated_child_cli_mutation
+ * fx = {kanban_action:str|null, boards_action:str|null,
+ *       denied_board:[str], denied:[str], fenced_home:bool, fenced_db:bool} */
+char *cc389_is_delegated_json(const json_t *fx) {
+    const char *action = cc389_str_or_empty(json_obj_get(fx, "kanban_action"));
+    const char *has_action = (json_obj_get(fx, "kanban_action") &&
+                              json_obj_get(fx, "kanban_action")->type == JSON_STRING) ? "1" : "";
+    (void)has_action;
+    if (strcmp(action, "boards") == 0) {
+        const char *ba = cc389_str_or_empty(json_obj_get(fx, "boards_action"));
+        const char *eff = ba[0] ? ba : "list";
+        const json_t *denied = json_obj_get(fx, "denied_board");
+        int found = 0;
+        if (denied && denied->type == JSON_ARRAY) {
+            for (size_t i = 0; i < denied->c.count; i++) {
+                if (strcmp(cc389_str_or_empty(denied->c.items[i]), eff) == 0) found = 1;
+            }
+        }
+        if (!found) return strdup("False");
+    } else {
+        const json_t *denied = json_obj_get(fx, "denied");
+        int found = 0;
+        if (denied && denied->type == JSON_ARRAY) {
+            for (size_t i = 0; i < denied->c.count; i++) {
+                if (strcmp(cc389_str_or_empty(denied->c.items[i]), action) == 0) found = 1;
+            }
+        }
+        if (!found) return strdup("False");
+    }
+    const json_t *fh = json_obj_get(fx, "fenced_home");
+    const json_t *fd = json_obj_get(fx, "fenced_db");
+    int r = (fh && fh->type == JSON_BOOL && fh->bool_val) ||
+            (fd && fd->type == JSON_BOOL && fd->bool_val);
+    return strdup(r ? "True" : "False");
+}
