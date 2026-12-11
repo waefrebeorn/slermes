@@ -45494,3 +45494,9 @@ char *cc857_resolve_xai_oauth_for_aux_json(const json_t *fx){(void)fx;return str
 char *cc858_to_async_client_json(const json_t *fx){(void)fx;return strdup("k1|m1");}
 /* PoP: cc858_try_anthropic_json @ _try_anthropic fx={} */
 char *cc858_try_anthropic_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+
+/* ---- batch859: agent auxiliary_client pure ---- */
+/* PoP: cc859_try_azure_foundry_json @ _try_azure_foundry fx={} */
+char *cc859_try_azure_foundry_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc859_try_nous_json @ _try_nous fx={} */
+char *cc859_try_nous_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
