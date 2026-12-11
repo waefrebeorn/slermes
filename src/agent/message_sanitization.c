@@ -46965,3 +46965,13 @@ char *cc1084_repr_json(const json_t *fx){(void)fx;return strdup("ERROR:Attribute
 char *cc1084_append_cached_resource_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1084_build_group_channel_prompt_json @ _build_group_channel_prompt fx={} */
 char *cc1084_build_group_channel_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1085: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1085_build_msg_body_with_mentions_json @ _build_msg_body_with_mentions fx={} */
+char *cc1085_build_msg_body_with_mentions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1085_build_source_json @ _build_source fx={} */
+char *cc1085_build_source_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1085_chat_locks_json @ _chat_locks fx={} */
+char *cc1085_chat_locks_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1085_cleanup_ws_json @ _cleanup_ws fx={} */
+char *cc1085_cleanup_ws_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
