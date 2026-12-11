@@ -42808,3 +42808,19 @@ static const char *cc495_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc495_sync_state_path_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s/.sync_state",cc495_s(json_obj_get(fx,"skills_dir")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
 /* PoP: cc495_org_dir_json @ _org_dir fx={skills_dir:str,org_name:str} */
 char *cc495_org_dir_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s/%s",cc495_s(json_obj_get(fx,"skills_dir")),cc495_s(json_obj_get(fx,"org_name")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
+
+/* ---- batch496: tools skills_sync_client pure ---- */
+static int cc496_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc496_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc496_jwt_decode_json @ _decode_jwt_payload_unverified fx={payload:{},raises:bool} */
+char *cc496_jwt_decode_json(const json_t *fx){
+ if(cc496_b(fx,"raises"))return strdup("{}");
+ const json_t*v=json_obj_get(fx,"payload");if(!v||v->type==JSON_NULL)return strdup("{}");
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+/* PoP: cc496_device_label_json @ _default_device_label fx={hostname:str,suffix:str,uuid2:str,host_raises:bool} */
+char *cc496_device_label_json(const json_t *fx){
+ char host[4096];snprintf(host,sizeof host,"%s",cc496_b(fx,"host_raises")?"":cc496_s(json_obj_get(fx,"hostname")));
+ char*dot=strchr(host,46);if(dot)*dot=0;
+ char shortb[4096];size_t w=0;for(char*p=host;*p;p++){if((*p>='0'&&*p<='9')||(*p>='a'&&*p<='z')||(*p>='A'&&*p<='Z')||*p=='-'||*p=='_')shortb[w++]=*p;}shortb[w]=0;
+ if(w){char out[8192];snprintf(out,sizeof out,"%s-%s",shortb,cc496_s(json_obj_get(fx,"suffix")));return strdup(out);}
+ return strdup(cc496_s(json_obj_get(fx,"uuid2")));}
