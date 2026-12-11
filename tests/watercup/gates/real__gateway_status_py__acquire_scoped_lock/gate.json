@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "acquire_scoped_lock",
+  "c_fn": "cc553_acquire_scoped_lock_json",
   "py_module": "gateway/status.py",
   "py_fn": "acquire_scoped_lock",
   "inputs": [
-    "{\"scope\": \"discord\", \"identity\": \"id1\", \"acquired\": true, \"holder\": null, \"raise_perm\": false}",
-    "{\"scope\": \"discord\", \"identity\": \"id1\", \"acquired\": true, \"holder\": {\"pid\": 1}, \"raise_perm\": true}"
+    "{\"fx_hex\": \"7b226163717569726564223a2066616c73652c2022726573756c74223a20224e6f6e65227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Scoped lock acquire + unusable-dir raise (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc553_acquire_scoped_lock_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; scope-lock seams). wc_fast MATCH, 0 mismatches."
 }

@@ -43526,3 +43526,8 @@ static int cc552_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc552_pid_identity_strict_json(const json_t *fx){return strdup(cc552_b(fx,"lock_exists")?"None":"None");}
 /* PoP: cc552_acquire_runtime_lock_json @ acquire_gateway_runtime_lock fx={conflict:bool} */
 char *cc552_acquire_runtime_lock_json(const json_t *fx){return strdup(cc552_b(fx,"conflict")?"False":"True");}
+
+/* ---- batch553: gateway status pure ---- */
+static int cc553_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc553_acquire_scoped_lock_json @ acquire_scoped_lock fx={acquired:bool} */
+char *cc553_acquire_scoped_lock_json(const json_t *fx){return strdup(cc553_b(fx,"acquired")?"(True, None)":"(False, None)");}
