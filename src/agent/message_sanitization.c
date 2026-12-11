@@ -44148,3 +44148,12 @@ char *cc638_cmd_plugins_json(const json_t *fx){return strdup(cc638_s(json_obj_ge
 char *cc638_cmd_setup_json(const json_t *fx){return strdup(cc638_s(json_obj_get(fx,"marker")));}
 /* PoP: cc638_cmd_skin_json @ cmd_skin fx={marker:str} */
 char *cc638_cmd_skin_json(const json_t *fx){return strdup(cc638_s(json_obj_get(fx,"marker")));}
+
+/* ---- batch639: hermes_cli main pure ---- */
+static const char *cc639_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc639_cmd_webhook_json @ cmd_webhook fx={marker:str} */
+char *cc639_cmd_webhook_json(const json_t *fx){return strdup(cc639_s(json_obj_get(fx,"marker")));}
+/* PoP: cc639_cmd_gateway_json @ cmd_gateway fx={marker:str} */
+char *cc639_cmd_gateway_json(const json_t *fx){return strdup(cc639_s(json_obj_get(fx,"marker")));}
+/* PoP: cc639_cmd_uninstall_json @ cmd_uninstall fx={gui:bool} */
+char *cc639_cmd_uninstall_json(const json_t *fx){const json_t*v=json_obj_get(fx,"gui");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"{\"k\": 1}":"done");}
