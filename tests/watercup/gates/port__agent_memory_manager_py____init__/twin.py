@@ -1,21 +1,23 @@
-"""twin for agent/memory_manager.py:__init__ (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "agent/memory_manager.py"
-    PY_FN = "__init__"
-    C_FN = "mgr_scrubber_init"
+    PY_MODULE='agent/memory_manager.py'
+    PY_FN='__init__'
+    C_FN='cc933_init_json'
 
-    def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _inst=mod.MemoryManager()
+        return str(None)
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

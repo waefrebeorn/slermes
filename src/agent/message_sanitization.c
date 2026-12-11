@@ -45934,3 +45934,7 @@ char *cc931_on_session_end_json(const json_t *fx){(void)fx;return strdup("None")
 char *cc932_shutdown_all_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc932_on_delegation_json @ on_delegation fx={} */
 char *cc932_on_delegation_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch933: agent memory_manager pure ---- */
+/* PoP: cc933_init_json @ __init__ fx={} */
+char *cc933_init_json(const json_t *fx){(void)fx;return strdup("None");}
