@@ -38233,3 +38233,90 @@ char *cc389_is_delegated_json(const json_t *fx) {
             (fd && fd->type == JSON_BOOL && fd->bool_val);
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch390: tools registry pure ---- */
+
+static const char *cc390_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc390_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc390_bool_of(const json_t *v) {
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc390_normalize_result_json @ ToolRegistry._normalize_handler_result
+ * fx = {name:str, result:any, bound:str, error_result:any, result_type:str}
+ * (bound/tool_error seams) */
+char *cc390_normalize_result_json(const json_t *fx) {
+    const json_t *result = json_obj_get(fx, "result");
+    if (result && result->type == JSON_STRING) {
+        return strdup(cc390_str_or_empty(json_obj_get(fx, "bound")));
+    }
+    if (result && result->type == JSON_OBJECT) {
+        const json_t *mm = json_obj_get(result, "_multimodal");
+        const json_t *content = json_obj_get(result, "content");
+        if (cc390_bool_of(mm) && content && content->type == JSON_ARRAY) {
+            return cc390_render_any(result);
+        }
+    }
+    const json_t *er = json_obj_get(fx, "error_result");
+    return cc390_render_any(er ? er : json_null());
+}
+
+/* PoP: cc390_toolset_exposable_json @ ToolRegistry._toolset_has_exposable_tools
+ * fx = {toolset:str, entries:[{toolset:str, has_check:bool, check_result:bool}]} */
+char *cc390_toolset_exposable_json(const json_t *fx) {
+    const char *toolset = cc390_str_or_empty(json_obj_get(fx, "toolset"));
+    const json_t *entries = json_obj_get(fx, "entries");
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const json_t *e = entries->c.items[i];
+            if (!e || e->type != JSON_OBJECT) continue;
+            if (strcmp(cc390_str_or_empty(json_obj_get(e, "toolset")), toolset) != 0) continue;
+            if (!cc390_bool_of(json_obj_get(e, "has_check"))) return strdup("True");
+            if (cc390_bool_of(json_obj_get(e, "check_result"))) return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc390_override_allowed_json @ ToolRegistry._plugin_override_allowed
+ * fx = {scope:str|null, ns:str, policies:[["scope-or-empty","ns",bool]]} */
+char *cc390_override_allowed_json(const json_t *fx) {
+    const json_t *scope_v = json_obj_get(fx, "scope");
+    int has_scope = scope_v && scope_v->type == JSON_STRING;
+    const char *scope = cc390_str_or_empty(scope_v);
+    const char *ns = cc390_str_or_empty(json_obj_get(fx, "ns"));
+    const json_t *policies = json_obj_get(fx, "policies");
+    int found = 0;
+    int allowed = 0;
+    if (policies && policies->type == JSON_ARRAY) {
+        for (size_t pass = 0; pass < 2 && !found; pass++) {
+            for (size_t i = 0; i < policies->c.count; i++) {
+                const json_t *p = policies->c.items[i];
+                if (!p || p->type != JSON_ARRAY || p->c.count < 3) continue;
+                const char *ps = cc390_str_or_empty(p->c.items[0]);
+                const char *pn = cc390_str_or_empty(p->c.items[1]);
+                int scope_match = (pass == 0)
+                    ? (has_scope && strcmp(ps, scope) == 0)
+                    : (!has_scope || strcmp(ps, "") == 0);
+                if (pass == 0 && !has_scope) break;
+                if (scope_match && strcmp(pn, ns) == 0) {
+                    found = 1;
+                    allowed = cc390_bool_of(p->c.items[2]);
+                    break;
+                }
+            }
+        }
+    }
+    return strdup(found && allowed ? "True" : "False");
+}

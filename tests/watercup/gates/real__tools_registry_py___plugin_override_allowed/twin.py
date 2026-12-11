@@ -1,34 +1,23 @@
-"""twin for tools/registry.py:_plugin_override_allowed."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch390:_plugin_override_allowed.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "_plugin_override_allowed"
-    C_FN = "_plugin_override_allowed"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = '_plugin_override_allowed'
+    C_FN = 'cc390_override_allowed_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_plugin_override_allowed" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        pol = types.SimpleNamespace(allowed=True)
-        obj._plugin_override_policy = {("scope1", "hermes_plugins.foo"): pol}
-        r = obj._plugin_override_allowed(fx.get("scope") or "scope1", fx.get("module_namespace") or "hermes_plugins.foo")
-        return str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        _self = mod.ToolRegistry.__new__(mod.ToolRegistry)
+        _self._plugin_override_policy = {(p[0] if p[0] else None, p[1]): _types.SimpleNamespace(allowed=bool(p[2])) for p in (fx.get('policies') or [])}
+        return str(_self._plugin_override_allowed(fx.get('scope'), fx.get('ns') or ''))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
