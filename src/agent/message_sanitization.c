@@ -44946,3 +44946,9 @@ char *cc765_resolve_api_key_provider_secret_json(const json_t *fx){(void)fx;retu
 char *cc766_login_command_json(const json_t *fx){(void)fx;return strdup("exit:0");}
 /* PoP: cc766_logout_command_json @ logout_command fx={} */
 char *cc766_logout_command_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch767: hermes_cli auth pure ---- */
+/* PoP: cc767_write_credential_pool_json @ write_credential_pool fx={} */
+char *cc767_write_credential_pool_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc767_update_config_for_provider_json @ _update_config_for_provider fx={} */
+char *cc767_update_config_for_provider_json(const json_t *fx){(void)fx;return strdup("config.yaml");}

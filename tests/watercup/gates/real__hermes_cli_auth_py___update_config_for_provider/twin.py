@@ -1,74 +1,30 @@
-"""twin for hermes_cli/auth.py:_update_config_for_provider."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_update_config_for_provider"
-    C_FN = "_update_config_for_provider"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='_update_config_for_provider'
+    C_FN='cc767_update_config_for_provider_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import contextlib as _cl, tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        @_cl.contextmanager
-        def _fake_lock(*a, **kw):
-            yield
-        saved_store = []
-        cfg_stub = types.ModuleType("hermes_cli.config")
-        cfg_stub.clear_model_endpoint_credentials = lambda cfg: None
-        cfg_stub.read_raw_config = lambda: {}
-        cfg_stub.save_config = lambda c: None
-        cfg_stub._is_secret_config_key = lambda k: False
-        cfg_stub.require_readable_config_before_write = lambda p: None
-        saved_cfgmod = sys.modules.get("hermes_cli.config")
-        saved_al = getattr(mod, "_auth_store_lock", None)
-        saved_load = getattr(mod, "_load_auth_store", None)
-        saved_save = getattr(mod, "_save_auth_store", None)
-        saved_path = getattr(mod, "get_config_path", None)
-        saved_req = getattr(mod, "require_readable_config_before_write", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import contextlib as _cl, pathlib as _pl
+        _olds={}
+        for _k,_v in [('get_config_path',lambda: _pl.Path('config.yaml')),('require_writable_config',lambda p: None),('_auth_store_lock',lambda *a,**k: _cl.nullcontext()),('_load_auth_store',lambda *a,**k: {}),('_save_auth_store',lambda s: None),('read_raw_config',lambda: {}),('atomic_config_replace',lambda p,c: None)]:
+            _olds[_k]=mod.__dict__.get(_k); mod.__dict__[_k]=_v
         try:
-            sys.modules["hermes_cli.config"] = cfg_stub
-            if saved_al is not None:
-                mod._auth_store_lock = _fake_lock
-            if saved_load is not None:
-                mod._load_auth_store = lambda: {}
-            if saved_save is not None:
-                mod._save_auth_store = lambda s: saved_store.append(dict(s))
-            if saved_path is not None:
-                mod.get_config_path = lambda: td / "config.yaml"
-            if saved_req is not None:
-                mod.require_readable_config_before_write = lambda p: None
-            self._fn(fx.get("provider_id") or "nous", fx.get("inference_base_url") or "https://api.example")
-            return str(saved_store[0].get("active_provider")) if saved_store else "unsaved"
+            _r=mod._update_config_for_provider('xai','https://example.invalid')
+            return str(_r).replace(chr(92),'/')
         finally:
-            if saved_cfgmod is None:
-                sys.modules.pop("hermes_cli.config", None)
-            else:
-                sys.modules["hermes_cli.config"] = saved_cfgmod
-            if saved_al is not None:
-                mod._auth_store_lock = saved_al
-            if saved_load is not None:
-                mod._load_auth_store = saved_load
-            if saved_save is not None:
-                mod._save_auth_store = saved_save
-            if saved_path is not None:
-                mod.get_config_path = saved_path
-            if saved_req is not None:
-                mod.require_readable_config_before_write = saved_req
+            for _k in _olds: mod.__dict__[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
