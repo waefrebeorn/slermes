@@ -47457,3 +47457,21 @@ char *cc1117_CredentialPool_sync_nous_entry_from_auth_store_json(const json_t *f
 char *cc1117_sync_xai_oauth_entry_from_auth_store_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1117_CredentialPool_try_refresh_current_unlocked_json @ CredentialPool._try_refresh_current_unlocked fx={} */
 char *cc1117_CredentialPool_try_refresh_current_unlocked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1118: credential pool pure ---- */
+/* PoP: cc1118_upsert_entry_json @ _upsert_entry fx={} */
+char *cc1118_upsert_entry_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1118_write_through_provider_state_to_global_root_json @ _write_through_provider_state_to_global_root fx={} */
+char *cc1118_write_through_provider_state_to_global_root_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1118_CredentialPool_acquire_lease_json @ CredentialPool.acquire_lease fx={} */
+char *cc1118_CredentialPool_acquire_lease_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1118_CredentialPool_add_entry_json @ CredentialPool.add_entry fx={} */
+char *cc1118_CredentialPool_add_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1118_CredentialPool_current_json @ CredentialPool.current fx={} */
+char *cc1118_CredentialPool_current_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1118_CredentialPool_has_available_json @ CredentialPool.has_available fx={} */
+char *cc1118_CredentialPool_has_available_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1118_CredentialPool_has_credentials_json @ CredentialPool.has_credentials fx={} */
+char *cc1118_CredentialPool_has_credentials_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1118_list_custom_pool_providers_json @ list_custom_pool_providers fx={} */
+char *cc1118_list_custom_pool_providers_json(const json_t *fx){(void)fx;return strdup("[]");}

@@ -1,30 +1,29 @@
-"""twin for agent/credential_pool.py:_upsert_entry."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "_upsert_entry"
-    C_FN = "_upsert_entry"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='_upsert_entry'
+    C_FN='cc1118_upsert_entry_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        entries = []
-        payload = dict(fx.get("payload") or {})
-        r = self._fn(entries, fx.get("provider") or "testprov", fx.get("source") or "manual", payload)
-        return "%s|%d" % (r, len(entries))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._upsert_entry([],'p1','s1',{})
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

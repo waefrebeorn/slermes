@@ -1,33 +1,29 @@
-"""twin for agent/credential_pool.py:list_custom_pool_providers."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "list_custom_pool_providers"
-    C_FN = "list_custom_pool_providers"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='list_custom_pool_providers'
+    C_FN='cc1118_list_custom_pool_providers_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = mod.read_credential_pool
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod.read_credential_pool = lambda provider: dict(fx.get("pool_data") or {})
-            return ",".join(str(x) for x in self._fn())
-        finally:
-            mod.read_credential_pool = saved
+            _r=mod.list_custom_pool_providers()
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

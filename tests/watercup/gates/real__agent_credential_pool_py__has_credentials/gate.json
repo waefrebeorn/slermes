@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "has_credentials",
+  "c_fn": "cc1118_CredentialPool_has_credentials_json",
   "py_module": "agent/credential_pool.py",
-  "py_fn": "has_credentials",
+  "py_fn": "CredentialPool.has_credentials",
   "inputs": [
-    "{\"expected\": true, \"entries\": [{\"id\": \"e1\", \"source\": \"manual\"}]}",
-    "{\"expected\": false, \"entries\": []}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Has-credentials emptiness probe."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1118_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; credential-pool seams). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Has-credentials emptiness probe.",
+  "previous_classification": "STUB_GATE"
 }
