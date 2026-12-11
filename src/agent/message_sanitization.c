@@ -39769,3 +39769,94 @@ char *cc406_fastlane_repr_json(const json_t *fx) {
     snprintf(buf + pos, sizeof buf - pos, ")");
     return strdup(buf);
 }
+
+/* ---- batch407: tools skill_usage pure ---- */
+
+static int cc407_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc407_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc407_in_names(const json_t *fx, const char *key, const char *name) {
+    const json_t *arr = json_obj_get(fx, key);
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count; i++) {
+            if (strcmp(cc407_str_or_empty(arr->c.items[i]), name) == 0) return 1;
+        }
+    }
+    return 0;
+}
+
+/* PoP: cc407_is_bundled_json @ is_bundled fx={skill_name:str, names:[str]} */
+char *cc407_is_bundled_json(const json_t *fx) {
+    int r = cc407_in_names(fx, "names", cc407_str_or_empty(json_obj_get(fx, "skill_name")));
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc407_is_hub_json @ is_hub_installed fx={skill_name:str, names:[str]} */
+char *cc407_is_hub_json(const json_t *fx) {
+    int r = cc407_in_names(fx, "names", cc407_str_or_empty(json_obj_get(fx, "skill_name")));
+    return strdup(r ? "True" : "False");
+}
+
+static long long cc407_int_or(const json_t *v, long long fb) {
+    if (!v) return fb;
+    if (v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v->type == JSON_STRING && v->str_val) {
+        char *end = NULL;
+        long long x = strtoll(v->str_val, &end, 10);
+        if (end && end != v->str_val && !*end) return x;
+        return fb;
+    }
+    return fb;
+}
+
+/* PoP: cc407_activity_count_json @ activity_count fx={record:{}} */
+char *cc407_activity_count_json(const json_t *fx) {
+    const json_t *rec = json_obj_get(fx, "record");
+    long long total = 0;
+    if (rec && rec->type == JSON_OBJECT) {
+        total += cc407_int_or(json_obj_get(rec, "use_count"), 0);
+        total += cc407_int_or(json_obj_get(rec, "view_count"), 0);
+        total += cc407_int_or(json_obj_get(rec, "patch_count"), 0);
+    }
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", total);
+    return strdup(buf);
+}
+
+/* PoP: cc407_latest_activity_json @ latest_activity_at
+ * fx = {record:{}, epochs:{key:float|null}} (_parse_iso_timestamp seam) */
+char *cc407_latest_activity_json(const json_t *fx) {
+    const json_t *rec = json_obj_get(fx, "record");
+    const json_t *eps = json_obj_get(fx, "epochs");
+    if (!rec || rec->type != JSON_OBJECT || !eps || eps->type != JSON_OBJECT) return strdup("None");
+    const char *keys[3] = {"last_used_at", "last_viewed_at", "last_patched_at"};
+    const char *best = NULL;
+    double best_ts = 0;
+    int have = 0;
+    for (int i = 0; i < 3; i++) {
+        const json_t *ev = json_obj_get(eps, keys[i]);
+        if (!ev || ev->type == JSON_NULL) continue;
+        double ts = ev->num_val;
+        if (!have || ts > best_ts) {
+            have = 1;
+            best_ts = ts;
+            best = cc407_str_or_empty(json_obj_get(rec, keys[i]));
+        }
+    }
+    return strdup(have && best ? best : "None");
+}
+
+/* PoP: cc407_is_agent_created_json @ is_agent_created
+ * fx = {bundled:bool, hub:bool, find_local:bool, find_ext:bool} */
+char *cc407_is_agent_created_json(const json_t *fx) {
+    (void)fx;
+    int r = !(cc407_bool_field(fx, "bundled") || cc407_bool_field(fx, "hub")) &&
+            (cc407_bool_field(fx, "find_local") || !cc407_bool_field(fx, "find_ext"));
+    return strdup(r ? "True" : "False");
+}

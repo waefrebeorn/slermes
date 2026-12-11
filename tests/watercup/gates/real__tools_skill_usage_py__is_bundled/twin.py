@@ -1,33 +1,27 @@
-"""twin for tools/skill_usage.py:is_bundled."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch407:is_bundled.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_usage.py"
-    PY_FN = "is_bundled"
-    C_FN = "is_bundled"
+    PY_MODULE = 'tools/skill_usage.py'
+    PY_FN = 'is_bundled'
+    C_FN = 'cc407_is_bundled_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_names = getattr(mod, "_read_bundled_names", None)
+        _o1 = getattr(mod, '_read_bundled_names', None)
+        if _o1 is not None:
+            mod._read_bundled_names = lambda: set(fx.get('names') or [])
         try:
-            if saved_names is not None:
-                mod._read_bundled_names = lambda: {fx.get("skill_name") or "s1"}
-            return str(self._fn(fx.get("skill_name") or "s1"))
+            return str(mod.is_bundled(fx.get('skill_name') or ''))
         finally:
-            if saved_names is not None:
-                mod._read_bundled_names = saved_names
+            if _o1 is not None:
+                mod._read_bundled_names = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

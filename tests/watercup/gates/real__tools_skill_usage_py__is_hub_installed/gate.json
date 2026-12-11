@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_hub_installed",
+  "c_fn": "cc407_is_hub_json",
   "py_module": "tools/skill_usage.py",
   "py_fn": "is_hub_installed",
   "inputs": [
-    "{\"skill_name\": \"s1\", \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b22736b696c6c5f6e616d65223a20226d792d736b696c6c222c20226e616d6573223a205b226d792d736b696c6c225d2c20227265636f7264223a207b227573655f636f756e74223a20322c2022766965775f636f756e74223a20332c202270617463685f636f756e74223a20342c20226c6173745f757365645f6174223a2022323032362d31322d30315430303a30303a30305a222c20226c6173745f7669657765645f6174223a2022323032362d31322d30355430303a30303a30305a222c20226c6173745f706174636865645f6174223a206e756c6c7d2c202265706f636873223a207b226c6173745f757365645f6174223a203130302e302c20226c6173745f7669657765645f6174223a203230302e302c20226c6173745f706174636865645f6174223a206e756c6c7d2c202262756e646c6564223a2066616c73652c2022687562223a2066616c73652c202266696e645f6c6f63616c223a20747275652c202266696e645f657874223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Is hub installed primed-names arm (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc407_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; bundled/hub/parse/find seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Is hub installed primed-names arm (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

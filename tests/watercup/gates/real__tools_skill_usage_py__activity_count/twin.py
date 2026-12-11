@@ -1,25 +1,21 @@
-"""twin for tools/skill_usage.py:activity_count."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch407:activity_count.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_usage.py"
-    PY_FN = "activity_count"
-    C_FN = "activity_count"
+    PY_MODULE = 'tools/skill_usage.py'
+    PY_FN = 'activity_count'
+    C_FN = 'cc407_activity_count_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("record") or {"use_count": 2, "view_count": 3, "patch_count": 4}))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        return str(mod.activity_count(_copy.deepcopy(fx.get('record') or {})))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
