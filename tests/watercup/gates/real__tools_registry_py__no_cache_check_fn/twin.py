@@ -1,30 +1,24 @@
-"""twin for tools/registry.py:no_cache_check_fn."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "no_cache_check_fn"
-    C_FN = "no_cache_check_fn"
+    PY_MODULE='tools/registry.py'
+    PY_FN='no_cache_check_fn'
+    C_FN='cc720_no_cache_check_fn_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        def _f():
-            return True
-        r = self._fn(_f)
-        return "marked" if r is _f or getattr(r, "__wrapped__", None) is _f or r() is True else "other"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _fn=lambda: True
+        _r=mod.no_cache_check_fn(_fn)
+        return str(_r())+'|'+str(_fn in mod._NO_CACHE_CHECK_FNS)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

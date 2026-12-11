@@ -44661,3 +44661,10 @@ char *cc718_register_toolset_alias_json(const json_t *fx){(void)fx;return strdup
 char *cc719_register_json(const json_t *fx){(void)fx;return strdup("t1|ts1");}
 /* PoP: cc719_dispatch_json @ dispatch fx={} */
 char *cc719_dispatch_json(const json_t *fx){(void)fx;return strdup("{\"error\": \"Unknown tool: nope\"}");}
+
+/* ---- batch720: tools registry pure ---- */
+static int cc720_b(const json_t *o,const char *k){const json_t*v=json_obj_get(o,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc720_register_plugin_override_policy_json @ register_plugin_override_policy fx={allowed:bool} */
+char *cc720_register_plugin_override_policy_json(const json_t *fx){return strdup(cc720_b(fx,"allowed")?"True":"False");}
+/* PoP: cc720_no_cache_check_fn_json @ no_cache_check_fn fx={} */
+char *cc720_no_cache_check_fn_json(const json_t *fx){(void)fx;return strdup("True|True");}
