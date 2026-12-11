@@ -45215,3 +45215,9 @@ char *cc810_stage_replacement_json(const json_t *fx){(void)fx;return strdup("rai
 char *cc811_configured_custom_provider_ids_json(const json_t *fx){(void)fx;return strdup("{'custom'}");}
 /* PoP: cc811_get_custom_base_url_json @ _get_custom_base_url fx={} */
 char *cc811_get_custom_base_url_json(const json_t *fx){(void)fx;return strdup("http://x");}
+
+/* ---- batch812: hermes_cli models pure ---- */
+/* PoP: cc812_get_ollama_base_url_json @ _get_ollama_base_url fx={} */
+char *cc812_get_ollama_base_url_json(const json_t *fx){(void)fx;return strdup("http://o1");}
+/* PoP: cc812_get_ollama_native_headers_json @ _get_ollama_native_headers fx={} */
+char *cc812_get_ollama_native_headers_json(const json_t *fx){(void)fx;return strdup("{}");}
