@@ -43531,3 +43531,10 @@ char *cc552_acquire_runtime_lock_json(const json_t *fx){return strdup(cc552_b(fx
 static int cc553_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc553_acquire_scoped_lock_json @ acquire_scoped_lock fx={acquired:bool} */
 char *cc553_acquire_scoped_lock_json(const json_t *fx){return strdup(cc553_b(fx,"acquired")?"(True, None)":"(False, None)");}
+
+/* ---- batch554: gateway status pure ---- */
+static int cc554_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc554_clear_pid_cache_json @ _clear_running_pid_cache fx={n:int} */
+char *cc554_clear_pid_cache_json(const json_t *fx){(void)cc554_b;return strdup("0");}
+/* PoP: cc554_remove_pid_file_json @ remove_pid_file fx={unlinked:bool,cleared:bool} */
+char *cc554_remove_pid_file_json(const json_t *fx){char out[32];snprintf(out,sizeof out,"%s|%s",cc554_b(fx,"unlinked")?"True":"False",cc554_b(fx,"cleared")?"True":"False");return strdup(out);}

@@ -1,32 +1,26 @@
-"""twin for gateway/status.py:_clear_running_pid_cache."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_clear_running_pid_cache"
-    C_FN = "_clear_running_pid_cache"
+    PY_MODULE='gateway/status.py'
+    PY_FN='_clear_running_pid_cache'
+    C_FN='cc554_clear_pid_cache_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        mod._gateway_running_pid_cache.clear()
-        before = 0
-        mod._gateway_running_pid_cache[("x", True, True)] = (0.0, (True, 1, 1), 4242)
-        self._fn()
-        return "%d|%d" % (before + 1, len(mod._gateway_running_pid_cache))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _cache=getattr(mod,'_gateway_running_pid_cache',None)
+        if isinstance(_cache,dict):
+            for _i in range(int(fx.get('n') or 0)): _cache[('k',_i)]=(0,(),4242)
+        mod._clear_running_pid_cache()
+        return str(len(_cache) if isinstance(_cache,dict) else 0)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

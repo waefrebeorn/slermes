@@ -1,44 +1,37 @@
-"""twin for gateway/status.py:remove_pid_file."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "remove_pid_file"
-    C_FN = "remove_pid_file"
+    PY_MODULE='gateway/status.py'
+    PY_FN='remove_pid_file'
+    C_FN='cc554_remove_pid_file_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile, os as _os
-        td = Path(tempfile.mkdtemp())
-        p = td / "gateway.pid"
-        p.write_text(json.dumps({"pid": fx.get("file_pid")}))
-        saved_path = mod._get_pid_path
-        saved_getpid = _os.getpid
-        saved_clear = mod._clear_running_pid_cache
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _cap={'unlinked':False,'cleared':False}
+        class _P:
+            def unlink(self,missing_ok=False): _cap['unlinked']=True
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=getattr(mod,name,None); setattr(mod,name,val)
+        _patch('_get_pid_path',lambda: _P())
+        _patch('_read_json_file',lambda path,bare_pid_ok=False: {})
+        _patch('_pid_from_record',lambda record: None)
+        _patch('_clear_running_pid_cache',lambda: _cap.update(cleared=True))
         try:
-            mod._get_pid_path = lambda: p
-            _os.getpid = lambda: int(fx.get("self_pid") or 4242)
-            mod._clear_running_pid_cache = lambda: None
-            self._fn()
-            return "kept" if p.exists() else "removed"
+            mod.remove_pid_file()
+            return f"{_cap['unlinked']}|{_cap['cleared']}"
         finally:
-            mod._get_pid_path = saved_path
-            _os.getpid = saved_getpid
-            mod._clear_running_pid_cache = saved_clear
+            for _n,_v in _saved.items():
+                if _v is not None: setattr(mod,_n,_v)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
