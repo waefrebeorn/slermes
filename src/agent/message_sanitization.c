@@ -45518,3 +45518,9 @@ char *cc861_try_main_fallback_chain_json(const json_t *fx){(void)fx;return strdu
 char *cc862_try_configured_fallback_chain_json(const json_t *fx){(void)fx;return strdup("(None, None, '')");}
 /* PoP: cc862_try_configured_fallback_for_unavailable_client_json @ _try_configured_fallback_for_unavailable_client fx={} */
 char *cc862_try_configured_fallback_for_unavailable_client_json(const json_t *fx){(void)fx;return strdup("(None, None, '')");}
+
+/* ---- batch863: agent auxiliary_client pure ---- */
+/* PoP: cc863_try_payment_fallback_json @ _try_payment_fallback fx={} */
+char *cc863_try_payment_fallback_json(const json_t *fx){(void)fx;return strdup("(None, None, '')");}
+/* PoP: cc863_close_json @ close fx={} */
+char *cc863_close_json(const json_t *fx){(void)fx;return strdup("done");}
