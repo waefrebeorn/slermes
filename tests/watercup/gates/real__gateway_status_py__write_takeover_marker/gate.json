@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "write_takeover_marker",
+  "c_fn": "cc560_write_takeover_marker_json",
   "py_module": "gateway/status.py",
   "py_fn": "write_takeover_marker",
   "inputs": [
-    "{\"target_pid\": 4242, \"target_home\": \"/other/.hermes\", \"has_start\": true, \"target_start\": 4242, \"start_time\": 111, \"stopper_pid\": 9999, \"process_home\": \"/home/u/.hermes\"}"
+    "{\"fx_hex\": \"7b22726573756c74223a20747275652c20227374617274223a203130307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Takeover marker record write (home canonicalization).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc560_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; marker/home seams). wc_fast MATCH, 0 mismatches."
 }

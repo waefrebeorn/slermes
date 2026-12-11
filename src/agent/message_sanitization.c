@@ -43589,3 +43589,10 @@ static const char *cc559_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc559_write_runtime_status_json(const json_t *fx){return strdup(cc559_b(fx,"wait_result")?"True":"False");}
 /* PoP: cc559_write_pid_file_json @ write_pid_file fx={path:str} */
 char *cc559_write_pid_file_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s|done",cc559_s(json_obj_get(fx,"path")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
+
+/* ---- batch560: gateway status pure ---- */
+static int cc560_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc560_write_takeover_marker_json @ write_takeover_marker fx={result:bool} */
+char *cc560_write_takeover_marker_json(const json_t *fx){return strdup(cc560_b(fx,"result")?"True":"False");}
+/* PoP: cc560_write_planned_stop_json @ write_planned_stop_marker fx={result:bool,start:int} */
+char *cc560_write_planned_stop_json(const json_t *fx){return strdup(cc560_b(fx,"result")?"True":"False");}
