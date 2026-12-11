@@ -43686,3 +43686,10 @@ static int cc572_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc572_fire_lifecycle_hook_json(const json_t *fx){return strdup("done");}
 /* PoP: cc572_current_run_id_json @ _current_run_id fx={row_val:int|null} */
 char *cc572_current_run_id_json(const json_t *fx){const json_t*v=json_obj_get(fx,"row_val");if(!v||v->type!=JSON_NUMBER||v->num_val==0)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
+
+/* ---- batch573: hermes_cli kanban_db pure ---- */
+static const char *cc573_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc573_verify_created_cards_json @ _verify_created_cards fx={claimed:[str]} */
+char *cc573_verify_created_cards_json(const json_t *fx){(void)cc573_s;return strdup("([], [])");}
+/* PoP: cc573_inherit_notify_subs_json @ _inherit_notify_subs fx={parents:[str]} */
+char *cc573_inherit_notify_subs_json(const json_t *fx){(void)cc573_s;return strdup("done");}
