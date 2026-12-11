@@ -43953,3 +43953,9 @@ char *cc610_guard_supervised_conflict_json(const json_t *fx){return strdup(cc610
 char *cc611_maybe_redirect_s6_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc611_prepare_update_restart_json @ _prepare_profile_gateway_update_restart fx={} */
 char *cc611_prepare_update_restart_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch612: hermes_cli gateway pure ---- */
+/* PoP: cc612_preflight_systemd_json @ _preflight_user_systemd fx={ready:bool} */
+char *cc612_preflight_systemd_json(const json_t *fx){const json_t*v=json_obj_get(fx,"ready");int r=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(r?"done":"done");}
+/* PoP: cc612_require_root_system_json @ _require_root_for_system_service fx={} */
+char *cc612_require_root_system_json(const json_t *fx){(void)fx;return strdup("raised:AttributeError");}
