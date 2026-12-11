@@ -43836,3 +43836,10 @@ static const char *cc594_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc594_handle_create_job_json(const json_t *fx){const char*n=cc594_s(json_obj_get(fx,"name"));int e=1;for(const char*p=n;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"400|Name is required":"200|ok");}
 /* PoP: cc594_handle_pause_job_json @ _handle_pause_job fx={result:str} */
 char *cc594_handle_pause_job_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}
+
+/* ---- batch595: gateway api_server pure ---- */
+static const char *cc595_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc595_handle_resume_job_json @ _handle_resume_job fx={result:str} */
+char *cc595_handle_resume_job_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}
+/* PoP: cc595_handle_run_job_json @ _handle_run_job fx={guard_err:bool} */
+char *cc595_handle_run_job_json(const json_t *fx){const json_t*v=json_obj_get(fx,"guard_err");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"guard-error":"done");}
