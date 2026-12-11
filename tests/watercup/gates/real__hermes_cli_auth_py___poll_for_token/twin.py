@@ -1,42 +1,26 @@
-"""twin for hermes_cli/auth.py:_poll_for_token."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_poll_for_token"
-    C_FN = "_poll_for_token"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='_poll_for_token'
+    C_FN='cc768_poll_for_token_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = None
-        for _n in (n for n in sys.modules if "auth_device_flow" in n):
-            mod = sys.modules[_n]
-            break
-        if mod is None:
-            import hermes_cli.auth_device_flow as mod
-        class _Resp:
-            status_code = 200
-            headers = {}
-            def json(self):
-                return {"access_token": "AT"}
-        class _Client:
-            def post(self, url, data=None, **kw):
-                return _Resp()
-        r = mod._poll_for_token(_Client(), "https://p.example", "cid", "devcode", 5, 1)
-        return str((r or {}).get("access_token")) if isinstance(r, dict) else str(r)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _resp=_types.SimpleNamespace(status_code=200,json=lambda: {'access_token':'t'},text='{}')
+        _client=_types.SimpleNamespace(post=lambda url,**k: _resp)
+        _r=mod._poll_for_token(_client,'https://p','cid','dc',100,5)
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

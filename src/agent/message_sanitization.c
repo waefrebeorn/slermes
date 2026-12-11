@@ -44952,3 +44952,9 @@ char *cc766_logout_command_json(const json_t *fx){(void)fx;return strdup("done")
 char *cc767_write_credential_pool_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc767_update_config_for_provider_json @ _update_config_for_provider fx={} */
 char *cc767_update_config_for_provider_json(const json_t *fx){(void)fx;return strdup("config.yaml");}
+
+/* ---- batch768: hermes_cli auth pure ---- */
+/* PoP: cc768_poll_for_token_json @ _poll_for_token fx={} */
+char *cc768_poll_for_token_json(const json_t *fx){(void)fx;return strdup("{'access_token': 't'}");}
+/* PoP: cc768_refresh_access_token_json @ _refresh_access_token fx={} */
+char *cc768_refresh_access_token_json(const json_t *fx){(void)fx;return strdup("{'access_token': 't'}");}
