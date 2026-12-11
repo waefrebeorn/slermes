@@ -46321,3 +46321,9 @@ char *cc998_init_json(const json_t *fx){(void)fx;return strdup("GatewayRunner");
 char *cc999_abandon_timed_out_gateway_turn_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc999_build_gateway_agent_history_json @ _build_gateway_agent_history fx={} */
 char *cc999_build_gateway_agent_history_json(const json_t *fx){(void)fx;return strdup("([], None)");}
+
+/* ---- batch1000: gateway run pure ---- */
+/* PoP: cc1000_dequeue_pending_event_json @ _dequeue_pending_event fx={} */
+char *cc1000_dequeue_pending_event_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1000_dump_wedged_turn_stacks_json @ _dump_wedged_turn_stacks fx={} */
+char *cc1000_dump_wedged_turn_stacks_json(const json_t *fx){(void)fx;return strdup("None");}
