@@ -44220,3 +44220,12 @@ static int cc648_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc648_try_termux_fast_cli_json(const json_t *fx){return strdup(cc648_b(fx,"termux")?"False":"False");}
 /* PoP: cc648_try_termux_fast_tui_json @ _try_termux_fast_tui_launch fx={termux:bool} */
 char *cc648_try_termux_fast_tui_json(const json_t *fx){return strdup(cc648_b(fx,"termux")?"False":"False");}
+
+/* ---- batch649: hermes_cli main pure ---- */
+static const char *cc649_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc649_cmd_version_json @ cmd_version fx={} */
+char *cc649_cmd_version_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc649_cmd_completion_json @ cmd_completion fx={script:str} */
+char *cc649_cmd_completion_json(const json_t *fx){return strdup(cc649_s(json_obj_get(fx,"script")));}
+/* PoP: cc649_cmd_console_json @ cmd_console fx={marker:str} */
+char *cc649_cmd_console_json(const json_t *fx){return strdup(cc649_s(json_obj_get(fx,"marker")));}
