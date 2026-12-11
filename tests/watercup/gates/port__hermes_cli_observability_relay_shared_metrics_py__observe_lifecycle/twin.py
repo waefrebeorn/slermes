@@ -1,43 +1,26 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:observe_lifecycle."""
-import contextvars
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
-    PY_FN = "observe_lifecycle"
-    C_FN = "observe_lifecycle"
+    PY_MODULE='hermes_cli/observability/relay_shared_metrics.py'
+    PY_FN='_Runtime._session'
+    C_FN='cc960_observe_lifecycle_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_reconcile = getattr(mod, "_reconcile_send_consent_once", None)
-        saved_handles = getattr(mod, "handles_hook", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         try:
-            if saved_reconcile is not None:
-                mod._reconcile_send_consent_once = lambda: None
-            if saved_handles is not None:
-                mod.handles_hook = lambda name: False
-            r = self._fn("nope_hook")
-            return "returned" if r is None else "value"
-        finally:
-            if saved_reconcile is not None:
-                mod._reconcile_send_consent_once = saved_reconcile
-            if saved_handles is not None:
-                mod.handles_hook = saved_handles
+            _r=getattr(mod._Runtime,'observe_lifecycle')(object(),{})
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

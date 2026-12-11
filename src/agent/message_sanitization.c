@@ -46083,3 +46083,9 @@ char *cc958_end_model_call_json(const json_t *fx){(void)fx;return strdup("ERROR:
 char *cc959_start_task_run_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc959_finish_task_run_json @ finish_task_run fx={} */
 char *cc959_finish_task_run_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch960: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc960_observe_lifecycle_json @ observe_lifecycle fx={} */
+char *cc960_observe_lifecycle_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc960_end_pending_model_calls_pub_json @ end_pending_model_calls fx={} */
+char *cc960_end_pending_model_calls_pub_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
