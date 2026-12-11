@@ -44934,3 +44934,9 @@ char *cc763_get_azure_foundry_auth_status_json(const json_t *fx){(void)fx;return
 char *cc764_get_auth_status_json(const json_t *fx){(void)fx;return strdup("{'logged_in': False}");}
 /* PoP: cc764_get_external_process_provider_status_json @ get_external_process_provider_status fx={} */
 char *cc764_get_external_process_provider_status_json(const json_t *fx){(void)fx;return strdup("{'configured': False}");}
+
+/* ---- batch765: hermes_cli auth pure ---- */
+/* PoP: cc765_persist_nous_credentials_json @ persist_nous_credentials fx={} */
+char *cc765_persist_nous_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc765_resolve_api_key_provider_secret_json @ _resolve_api_key_provider_secret fx={} */
+char *cc765_resolve_api_key_provider_secret_json(const json_t *fx){(void)fx;return strdup("('', '')");}

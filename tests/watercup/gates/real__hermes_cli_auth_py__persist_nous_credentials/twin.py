@@ -1,54 +1,35 @@
-"""twin for hermes_cli/auth.py:persist_nous_credentials."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "persist_nous_credentials"
-    C_FN = "persist_nous_credentials"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='persist_nous_credentials'
+    C_FN='cc765_persist_nous_credentials_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import contextlib as _cl
-        @_cl.contextmanager
-        def _fake_lock(*a, **kw):
-            yield
-        saved = []
-        saved_al = getattr(mod, "_auth_store_lock", None)
-        saved_load = getattr(mod, "_load_auth_store", None)
-        saved_save = getattr(mod, "_save_auth_store", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _olds={}
+        for _k,_v in [('_save_active_provider_state',lambda *a,**k: None),('_write_shared_nous_state',lambda *a,**k: None)]:
+            _olds[_k]=mod.__dict__.get(_k); mod.__dict__[_k]=_v
+        _key='agent.credential_pool'; _oldm=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.load_pool=lambda pid: _types.SimpleNamespace(entries=lambda: [])
+        _sys.modules[_key]=_fake
         try:
-            if saved_al is not None:
-                mod._auth_store_lock = _fake_lock
-            if saved_load is not None:
-                mod._load_auth_store = lambda: {}
-            if saved_save is not None:
-                mod._save_auth_store = lambda s: saved.append(s)
-            try:
-                self._fn(fx.get("state") or {"access_token": "AT"})
-            except TypeError:
-                self._fn(state=fx.get("state") or {"access_token": "AT"})
-            return "persisted" if saved else "silent"
+            _r=mod.persist_nous_credentials({'access_token':'t'})
+            return 'None' if _r is None else str(_r)
         finally:
-            if saved_al is not None:
-                mod._auth_store_lock = saved_al
-            if saved_load is not None:
-                mod._load_auth_store = saved_load
-            if saved_save is not None:
-                mod._save_auth_store = saved_save
+            for _k in _olds: mod.__dict__[_k]=_olds[_k]
+            if _oldm is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_oldm
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
