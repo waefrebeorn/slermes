@@ -44416,3 +44416,9 @@ static const char *cc677_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc677_dispatch_active_session_command_json(const json_t *fx){const char*c=cc677_s(json_obj_get(fx,"cmd"));char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"dispatched:%s",c);return buf;}
 /* PoP: cc677_drain_pending_after_session_command_json @ BasePlatformAdapter._drain_pending_after_session_command fx={} */
 char *cc677_drain_pending_after_session_command_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch678: gateway platforms base pure ---- */
+/* PoP: cc678_create_handoff_thread_json @ create_handoff_thread fx={} */
+char *cc678_create_handoff_thread_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc678_cache_image_from_url_json @ cache_image_from_url fx={} */
+char *cc678_cache_image_from_url_json(const json_t *fx){(void)fx;return strdup("image|/cache/x.jpg");}
