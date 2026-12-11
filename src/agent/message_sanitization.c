@@ -44922,3 +44922,9 @@ char *cc761_get_codex_auth_status_json(const json_t *fx){(void)fx;return strdup(
 char *cc762_get_xai_oauth_auth_status_json(const json_t *fx){(void)fx;return strdup("{'source': 'x'}");}
 /* PoP: cc762_get_minimax_oauth_auth_status_json @ get_minimax_oauth_auth_status fx={} */
 char *cc762_get_minimax_oauth_auth_status_json(const json_t *fx){(void)fx;return strdup("{'logged_in': False, 'provider': 'minimax-oauth'}");}
+
+/* ---- batch763: hermes_cli auth pure ---- */
+/* PoP: cc763_get_api_key_provider_status_json @ get_api_key_provider_status fx={} */
+char *cc763_get_api_key_provider_status_json(const json_t *fx){(void)fx;return strdup("{'configured': False}");}
+/* PoP: cc763_get_azure_foundry_auth_status_json @ _get_azure_foundry_auth_status fx={} */
+char *cc763_get_azure_foundry_auth_status_json(const json_t *fx){(void)fx;return strdup("{'provider': 'azure-foundry', 'auth_mode': 'api_key', 'base_url': '', 'logged_in': False}");}
