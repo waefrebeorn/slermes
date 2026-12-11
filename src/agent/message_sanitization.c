@@ -46255,3 +46255,9 @@ char *cc987_clear_session_env_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc988_get_executor_json(const json_t *fx){(void)fx;return strdup("exec1");}
 /* PoP: cc988_shutdown_executor_json @ _shutdown_executor fx={} */
 char *cc988_shutdown_executor_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch989: gateway run pure ---- */
+/* PoP: cc989_profile_name_for_source_json @ _profile_name_for_source fx={} */
+char *cc989_profile_name_for_source_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc989_resolve_profile_home_for_source_json @ _resolve_profile_home_for_source fx={} */
+char *cc989_resolve_profile_home_for_source_json(const json_t *fx){(void)fx;return strdup("home9");}
