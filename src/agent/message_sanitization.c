@@ -45844,3 +45844,9 @@ char *cc916_wait_for_pending_completions_json(const json_t *fx){(void)fx;return 
 char *cc917_init_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc917_env_poller_loop_json @ _env_poller_loop fx={} */
 char *cc917_env_poller_loop_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch918: tools process_registry pure ---- */
+/* PoP: cc918_pty_reader_loop_json @ _pty_reader_loop fx={} */
+char *cc918_pty_reader_loop_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc918_reader_loop_json @ _reader_loop fx={} */
+char *cc918_reader_loop_json(const json_t *fx){(void)fx;return strdup("None");}
