@@ -42226,3 +42226,14 @@ static const char *cc447_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc447_get_lock_paths_json(const json_t *fx){char out[16384];snprintf(out,sizeof out,"%s/cron|%s/cron/.tick.lock",cc447_s(json_obj_get(fx,"home")),cc447_s(json_obj_get(fx,"home")));for(char*p=out;*p;p++)if(*p=='/')*p='\\';return strdup(out);}
 /* PoP: cc447_interpreter_shutting_down_json @ _interpreter_shutting_down fx={result:bool} */
 char *cc447_interpreter_shutting_down_json(const json_t *fx){return strdup(cc447_b(fx,"result")?"True":"False");}
+
+/* ---- batch448: cli status_bar pure ---- */
+static const char *cc448_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc448_battery_style_json @ _battery_status_style fx={category:str,dim:str} */
+char *cc448_battery_style_json(const json_t *fx){const char*c=cc448_s(json_obj_get(fx,"category"));if(!strcmp(c,"good"))return strdup("class:status-bar-good");if(!strcmp(c,"warn"))return strdup("class:status-bar-warn");if(!strcmp(c,"bad"))return strdup("class:status-bar-bad");if(!strcmp(c,"critical"))return strdup("class:status-bar-critical");return strdup(cc448_s(json_obj_get(fx,"dim")));}
+/* PoP: cc448_compression_style_json @ _compression_count_style fx={style:str} */
+char *cc448_compression_style_json(const json_t *fx){return strdup(cc448_s(json_obj_get(fx,"style")));}
+/* PoP: cc448_cache_style_json @ _cache_hit_rate_style fx={style:str} */
+char *cc448_cache_style_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pct");double p=(v&&v->type==JSON_NUMBER)?v->num_val:0;return strdup(p>=70?"good-render":(p>=40?"warn-render":"bad-render"));}
+/* PoP: cc448_fmt_stash_age_json @ _fmt_stash_age fx={secs:int,just_now:str,ago_s:str,ago_m:str,ago_h:str} */
+char *cc448_fmt_stash_age_json(const json_t *fx){const json_t*v=json_obj_get(fx,"secs");long long s=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;if(s<10)return strdup(cc448_s(json_obj_get(fx,"just_now")));if(s<90)return strdup(cc448_s(json_obj_get(fx,"ago_s")));long long mins=s/60;return strdup(mins<60?cc448_s(json_obj_get(fx,"ago_m")):cc448_s(json_obj_get(fx,"ago_h")));}

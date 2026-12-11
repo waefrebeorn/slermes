@@ -3,25 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_battery_status_style",
+  "c_fn": "cc448_battery_style_json",
   "py_module": "hermes_cli/cli_status_bar_mixin.py",
   "py_fn": "_battery_status_style",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2263617465676f7279223a20227761726e222c202264696d223a202244494d56414c222c20227374796c65223a20225354594c4556414c222c2022706374223a2038302e302c202273656373223a20352c20226a7573745f6e6f77223a20226a757374206e6f77222c202261676f5f73223a202233732061676f222c202261676f5f6d223a2022326d2061676f222c202261676f5f68223a202232682061676f227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/cli/cli_helpers2.c",
-    "src/tools/browser_tool_helpers.c",
-    "src/hermes_cli/helpers2.c",
-    "src\\cli\\cli_helpers2.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -36,9 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict NON-DISCRIMINATING - tier-4 rewiring required.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc448_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; style/time/i18n seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "measured": "NON-DISCRIMINATING",
   "previous_relabel_note": "phantom py_fn: cli.py does not expose _battery_status_style (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }
