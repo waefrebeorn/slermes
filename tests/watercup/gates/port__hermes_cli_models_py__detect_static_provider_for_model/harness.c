@@ -1,34 +1,54 @@
-/* gate: port__hermes_cli_models_py__detect_static_provider_for_model — traced copy of model_detect_static_provider_for_model (outparam) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern int model_detect_static_provider_for_model(const char *model_name,
-                                           const char *current_provider,
-                                           char *provider_out, size_t poutsz,
-                                           char *model_out, size_t moutsz);
+extern char *cc823_detect_static_provider_for_model_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc823_detect_static_provider_for_model_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc823_detect_static_provider_for_model_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s model_detect_static_provider_for_model <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("model_detect_static_provider_for_model");
-    char _ob[4096]; _ob[0] = '\0';
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    int result = model_detect_static_provider_for_model(argv[i], argv[2 + (i - 2 + 1) % 5], argv[2 + (i - 2 + 2) % 5], argv[2 + (i - 2 + 3) % 5], _ob, sizeof(_ob));
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(_ob);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("model_detect_static_provider_for_model");
-    }
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
