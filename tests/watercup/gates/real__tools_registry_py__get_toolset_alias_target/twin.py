@@ -1,36 +1,25 @@
-"""twin for tools/registry.py:get_toolset_alias_target."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch432:get_toolset_alias_target.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "get_toolset_alias_target"
-    C_FN = "get_toolset_alias_target"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = 'get_toolset_alias_target'
+    C_FN = 'cc432_alias_target_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "get_toolset_alias_target" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _reg = mod.ToolRegistry.__new__(mod.ToolRegistry)
         import threading as _th
-        obj._lock = _th.RLock()
-        obj._toolset_aliases = {"al": "ts"}
-        obj._tools = {}
-        r = obj.get_toolset_alias_target(fx.get("alias") or "al")
-        return str(r)
+        _reg._lock = _th.Lock()
+        _reg._toolset_aliases = dict(fx.get('aliases') or {})
+        _r = _reg.get_toolset_alias_target(fx.get('alias') or '')
+        return _r if _r is not None else 'None'
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

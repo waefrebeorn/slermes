@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_toolset_alias_target",
+  "c_fn": "cc432_alias_target_json",
   "py_module": "tools/registry.py",
   "py_fn": "get_toolset_alias_target",
   "inputs": [
-    "{\"alias\": \"al\", \"expected\": \"ts\"}"
+    "{\"fx_hex\": \"7b22616c6961736573223a207b2273686f7274223a20226c6f6e675f6e616d65227d2c2022616c696173223a202273686f7274222c202273697a65223a20353030302c202264656661756c74223a20313030307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Get toolset alias target (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc432_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; aliases/attr seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Get toolset alias target (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

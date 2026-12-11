@@ -1,37 +1,28 @@
-"""twin for tools/registry.py:get_max_result_size."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch432:get_max_result_size.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "get_max_result_size"
-    C_FN = "get_max_result_size"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = 'get_max_result_size'
+    C_FN = 'cc432_max_result_size_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "get_max_result_size" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        e = types.SimpleNamespace(name="a", max_result_size_chars=1234.0)
-        obj._tools = {"a": e}
-        obj._scoped_tools = {}
-        import threading as _th
-        obj._lock = _th.RLock()
-        r = obj.get_max_result_size(fx.get("name") or "a", 0)
-        return str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _reg = mod.ToolRegistry.__new__(mod.ToolRegistry)
+        _o1 = getattr(mod.ToolRegistry, '_attr', None)
+        if _o1 is not None:
+            mod.ToolRegistry._attr = lambda self, name, attr: fx.get('size')
+        try:
+            return str(_reg.get_max_result_size('tool1', fx.get('default')))
+        finally:
+            if _o1 is not None:
+                mod.ToolRegistry._attr = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

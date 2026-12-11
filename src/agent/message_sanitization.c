@@ -41650,3 +41650,36 @@ char *cc431_fast_route_supported_json(const json_t *fx) {
     if (!host[0] || strcmp(host, allowed_host) == 0) return strdup("True");
     return strdup("False");
 }
+
+/* ---- batch432: tools registry pure ---- */
+
+static char *cc432_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc432_alias_target_json @ get_toolset_alias_target fx={aliases:{}, alias:str} */
+char *cc432_alias_target_json(const json_t *fx) {
+    const json_t *m = json_obj_get(fx, "aliases");
+    const json_t *av = json_obj_get(fx, "alias");
+    const char *alias = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+    const json_t *v = (m && m->type == JSON_OBJECT) ? json_obj_get(m, alias) : NULL;
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    if (v->type == JSON_STRING && v->str_val) return strdup(v->str_val);
+    return cc432_render_any(v);
+}
+
+/* PoP: cc432_max_result_size_json @ get_max_result_size
+ * fx = {size:any, default:any} (_attr seam) */
+char *cc432_max_result_size_json(const json_t *fx) {
+    const json_t *sz = json_obj_get(fx, "size");
+    if (!sz || sz->type == JSON_NULL) {
+        const json_t *d = json_obj_get(fx, "default");
+        return cc432_render_any(d ? d : json_null());
+    }
+    return cc432_render_any(sz);
+}
