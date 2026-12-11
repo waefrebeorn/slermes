@@ -1,54 +1,54 @@
-/* gate: _hermes_exe_shims */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
-#include <stdint.h>
+#include "hermes_json.h"
+
+
+extern char *cc456_hermes_exe_shims_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc456_hermes_exe_shims_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc456_hermes_exe_shims_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_hermes_exe_shims");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[1024];
-        pack[0] = '\0';
-        {
-            if ((json_obj_get(fx, "is_windows") && json_obj_get(fx, "is_windows")->type == JSON_BOOL && json_obj_get(fx, "is_windows")->bool_val ? 1 : 0)) {
-                json_t *names = json_obj_get(fx, "names");
-                int has_gw = 0;
-                if (names && names->type == JSON_ARRAY)
-                    for (size_t i = 0; i < names->c.count; i++) {
-                        json_t *nv = names->c.items[i];
-                        if (!nv || nv->type != JSON_STRING) continue;
-                        if (!strcmp(nv->str_val, "hermes-gateway")) has_gw = 1;
-                    }
-                if (names && names->type == JSON_ARRAY)
-                    for (size_t i = 0; i < names->c.count; i++) {
-                        json_t *nv = names->c.items[i];
-                        if (!nv || nv->type != JSON_STRING) continue;
-                        if (*pack) strncat(pack, ",", sizeof(pack) - strlen(pack) - 1);
-                        strncat(pack, nv->str_val, sizeof(pack) - strlen(pack) - 1);
-                    }
-                if (!has_gw) {
-                    if (*pack) strncat(pack, ",", sizeof(pack) - strlen(pack) - 1);
-                    strncat(pack, "hermes-gateway", sizeof(pack) - strlen(pack) - 1);
-                }
-            }
-            if (!*pack) snprintf(pack, sizeof(pack), "none");
-        }
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_hermes_exe_shims");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

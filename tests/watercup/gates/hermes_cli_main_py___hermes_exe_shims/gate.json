@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_u_hermes_exe_shims",
+  "c_fn": "cc456_hermes_exe_shims_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_hermes_exe_shims",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22686f6f6b223a20226865726d65735f636c692e6f6c645f757064617465725f6d61696e2e5f6865726d65735f6578655f7368696d73227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

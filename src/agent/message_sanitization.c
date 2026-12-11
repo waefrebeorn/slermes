@@ -42313,3 +42313,8 @@ char *cc455_require_root_json(const json_t *fx){const json_t*v=json_obj_get(fx,"
 char *cc455_systemd_operational_json(const json_t *fx){if(cc455_b(fx,"raises"))return strdup("False");char buf[256];snprintf(buf,sizeof buf,"%s",cc455_s(json_obj_get(fx,"stdout")));char*p=buf;while(*p==' '||*p==9||*p==10||*p==13)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9||e[-1]==10||e[-1]==13))*--e=0;for(char*q=p;*q;q++)if(*q>='A'&&*q<='Z')*q+=32;int ok=!strcmp(p,"running")||!strcmp(p,"degraded")||!strcmp(p,"starting")||!strcmp(p,"initializing");return strdup(ok?"True":"False");}
 /* PoP: cc455_running_under_supervisor_json @ _running_under_gateway_supervisor fx={result:bool} */
 char *cc455_running_under_supervisor_json(const json_t *fx){return strdup(cc455_b(fx,"result")?"True":"False");}
+
+/* ---- batch456: hermes_cli main pure ---- */
+static const char *cc456_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc456_hermes_exe_shims_json @ _hermes_exe_shims fx={hook:str} */
+char *cc456_hermes_exe_shims_json(const json_t *fx){return strdup(cc456_s(json_obj_get(fx,"hook")));}
