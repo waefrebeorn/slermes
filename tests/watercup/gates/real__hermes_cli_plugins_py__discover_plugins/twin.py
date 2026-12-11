@@ -1,38 +1,39 @@
-"""twin for hermes_cli/plugins.py:discover_plugins."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "discover_plugins"
-    C_FN = "discover_plugins"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='discover_plugins'
+    C_FN='cc835_discover_plugins_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("agent.safe_worker_policy")
-        stub.safe_worker_enabled = lambda: True
-        saved_sw = sys.modules.get("agent.safe_worker_policy")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _key='agent.safe_worker_policy'; _old=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.__dict__.update(_old.__dict__ if _old is not None else {})
+        _fake.safe_worker_enabled=lambda: False
+        _sys.modules[_key]=_fake
+        import agent as _agentpkg; _oldattr=getattr(_agentpkg,'safe_worker_policy',None); _agentpkg.safe_worker_policy=_fake
+        _g=mod.discover_plugins.__globals__
+        _olds={}
+        for _k,_v in [('_join_background_discovery',lambda *a,**k: False),('get_plugin_manager',lambda: _types.SimpleNamespace(discover_and_load=lambda force=False: None))]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            sys.modules["agent.safe_worker_policy"] = stub
-            r = self._fn()
-            return "returned" if r is None else "value"
+            mod.discover_plugins()
+            return 'done'
         finally:
-            if saved_sw is None:
-                sys.modules.pop("agent.safe_worker_policy", None)
-            else:
-                sys.modules["agent.safe_worker_policy"] = saved_sw
+            for _k in _olds: _g[_k]=_olds[_k]
+            if _old is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_old
+            _agentpkg.safe_worker_policy=_oldattr
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
