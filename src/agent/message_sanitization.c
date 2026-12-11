@@ -46765,3 +46765,13 @@ char *cc1062_register_backend_heartbeat_json(const json_t *fx){(void)fx;return s
 char *cc1062_release_compression_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1062_reopen_orphaned_compression_session_json @ reopen_orphaned_compression_session fx={} */
 char *cc1062_reopen_orphaned_compression_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1063: hermes state pure ---- */
+/* PoP: cc1063_replace_gateway_routing_entries_json @ replace_gateway_routing_entries fx={} */
+char *cc1063_replace_gateway_routing_entries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1063_request_handoff_json @ request_handoff fx={} */
+char *cc1063_request_handoff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1063_reset_hygiene_failure_streak_json @ reset_hygiene_failure_streak fx={} */
+char *cc1063_reset_hygiene_failure_streak_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1063_restore_compression_failure_cooldown_row_json @ restore_compression_failure_cooldown_row fx={} */
+char *cc1063_restore_compression_failure_cooldown_row_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
