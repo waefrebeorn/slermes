@@ -42192,3 +42192,16 @@ char *cc443_known_assignees_json(const json_t *fx){
  char *r=cc443_render(arr);json_free(arr);return r;}
 /* PoP: cc443_latest_summary_json @ latest_summary fx={has_row:bool,summary:str|null} */
 char *cc443_latest_summary_json(const json_t *fx){const json_t*v=json_obj_get(fx,"has_row");int has=v&&v->type==JSON_BOOL&&v->bool_val;if(!has)return strdup("None");const json_t*s=json_obj_get(fx,"summary");if(s&&s->type==JSON_STRING&&s->str_val)return strdup(s->str_val);return strdup("None");}
+
+/* ---- batch444: gateway base pure ---- */
+static int cc444_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc444_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc444_media_recency_json @ _media_delivery_recency_seconds fx={trust:bool,custom:str,default:float} */
+char *cc444_media_recency_json(const json_t *fx){
+ if(!cc444_b(fx,"trust"))return strdup("0.0");
+ const json_t *dv=json_obj_get(fx,"default"); double def=(dv&&dv->type==JSON_NUMBER)?dv->num_val:0;
+ const char *c=cc444_s(json_obj_get(fx,"custom"));
+ while(*c==' '||*c==9||*c==10||*c==13)c++; size_t n=strlen(c); while(n&&(c[n-1]==' '||c[n-1]==9||c[n-1]==10||c[n-1]==13))n--;
+ double val=def;
+ if(n){char buf[256];if(n>=sizeof buf)n=sizeof buf-1;memcpy(buf,c,n);buf[n]=0;char*e=NULL;double v=strtod(buf,&e);if(e&&*e==0)val=v>0?v:0;/* _or_default: on exception returns default; float() may raise -> default */ if(!(e&&*e==0))val=def;}
+ char out[64]; if(val==(double)(long long)val)snprintf(out,sizeof out,"%.1f",val);else snprintf(out,sizeof out,"%g",val); return strdup(out);}
