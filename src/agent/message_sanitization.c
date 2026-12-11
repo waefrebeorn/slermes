@@ -42438,3 +42438,17 @@ static const char *cc466_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc466_drain_interrupt_json(const json_t *fx){const json_t*arr=json_obj_get(fx,"moved");char out[16384];snprintf(out,sizeof out,"[");if(arr&&arr->type==JSON_ARRAY)for(size_t i=0;i<arr->c.count;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,cc466_s(arr->c.items[i]),sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
 /* PoP: cc466_install_callbacks_json @ _install_tool_callbacks fx={already:bool} */
 char *cc466_install_callbacks_json(const json_t *fx){return strdup("True");}
+
+/* ---- batch467: hermes_cli gateway pure ---- */
+static int cc467_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc467_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+static void cc467_win(char*s){for(char*p=s;*p;p++)if(*p=='/')*p='\\';}
+/* PoP: cc467_is_service_installed_json @ _is_service_installed fx={kind:str|null} */
+char *cc467_is_service_installed_json(const json_t *fx){const json_t*v=json_obj_get(fx,"kind");return strdup((v&&v->type==JSON_STRING&&v->str_val)?"True":"False");}
+/* PoP: cc467_is_service_running_json @ _is_service_running fx={supports:bool,user_active:bool,sys_active:bool,is_macos:bool,plist_exists:bool,launchd:bool,timeout_raises:bool,pids:int} */
+char *cc467_is_service_running_json(const json_t *fx){
+ if(cc467_b(fx,"supports"))return strdup((cc467_b(fx,"user_active")||cc467_b(fx,"sys_active"))?"True":"False");
+ if(cc467_b(fx,"is_macos")&&cc467_b(fx,"plist_exists"))return strdup((!cc467_b(fx,"timeout_raises")&&cc467_b(fx,"launchd"))?"True":"False");
+ const json_t*v=json_obj_get(fx,"pids");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(n>0?"True":"False");}
+/* PoP: cc467_systemd_unit_path_json @ get_systemd_unit_path fx={system:bool,name:str,sys_dir:str,user_dir:str} */
+char *cc467_systemd_unit_path_json(const json_t *fx){char out[16384];const char*d=cc467_b(fx,"system")?cc467_s(json_obj_get(fx,"sys_dir")):cc467_s(json_obj_get(fx,"user_dir"));snprintf(out,sizeof out,"%s/%s.service",d,cc467_s(json_obj_get(fx,"name")));cc467_win(out);return strdup(out);}

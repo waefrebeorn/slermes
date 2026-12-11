@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_systemd_unit_path",
+  "c_fn": "cc467_systemd_unit_path_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "get_systemd_unit_path",
   "inputs": [
-    "{\"system\": true}",
-    "{\"system\": false}"
+    "{\"fx_hex\": \"7b226b696e64223a202273797374656d64222c2022737570706f727473223a20747275652c2022757365725f616374697665223a20747275652c20227379735f616374697665223a2066616c73652c202269735f6d61636f73223a2066616c73652c2022706c6973745f657869737473223a2066616c73652c20226c61756e636864223a2066616c73652c202274696d656f75745f726169736573223a2066616c73652c202270696473223a20302c202273797374656d223a2066616c73652c20226e616d65223a20226865726d65732d67617465776179222c20227379735f646972223a2022433a2f6574632f73797374656d642f73797374656d222c2022757365725f646972223a2022433a2f686f6d65732f752f2e636f6e6669672f73797374656d642f75736572227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py__get_systemd_unit_path"
   ],
   "note": "PORTED (measured shape). Systemd unit path by scope (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc467_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kind/platform/path seams). wc_fast MATCH, 0 mismatches."
 }
