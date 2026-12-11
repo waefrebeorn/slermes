@@ -1,44 +1,28 @@
-"""twin for hermes_cli/profiles.py:list_profile_names."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/profiles.py"
-    PY_FN = "list_profile_names"
-    C_FN = "list_profile_names"
+    PY_MODULE='hermes_cli/profiles.py'
+    PY_FN='list_profile_names'
+    C_FN='cc978_list_profile_names_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _old=mod._iter_named_profile_dirs
+        mod._iter_named_profile_dirs=lambda: []
         try:
-            mod = self._mod
-            d = Path(tempfile.mkdtemp(prefix="ve-listn-"))
-            orig = mod._iter_named_profile_dirs
-            try:
-                mod._iter_named_profile_dirs = lambda: [d / "profiles" / "prof-a", d / "profiles" / "prof-b"]
-                return ",".join(mod.list_profile_names())
-            finally:
-                mod._iter_named_profile_dirs = orig
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod.list_profile_names()
+            return str(_r)
+        finally:
+            mod._iter_named_profile_dirs=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

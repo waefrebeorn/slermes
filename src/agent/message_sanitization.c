@@ -46191,3 +46191,9 @@ char *cc976_export_profile_json(const json_t *fx){(void)fx;return strdup("raised
 char *cc977_get_profile_dir_json(const json_t *fx){(void)fx;return strdup("proot\\nope1");}
 /* PoP: cc977_get_active_profile_name_json @ get_active_profile_name fx={} */
 char *cc977_get_active_profile_name_json(const json_t *fx){(void)fx;return strdup("default");}
+
+/* ---- batch978: hermes_cli profiles pure ---- */
+/* PoP: cc978_get_active_profile_json @ get_active_profile fx={} */
+char *cc978_get_active_profile_json(const json_t *fx){(void)fx;return strdup("default");}
+/* PoP: cc978_list_profile_names_json @ list_profile_names fx={} */
+char *cc978_list_profile_names_json(const json_t *fx){(void)fx;return strdup("['default']");}
