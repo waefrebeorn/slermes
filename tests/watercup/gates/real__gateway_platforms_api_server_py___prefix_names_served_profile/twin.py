@@ -1,38 +1,33 @@
-"""twin for gateway/platforms/api_server.py:_prefix_names_served_profile."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_prefix_names_served_profile"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='_prefix_names_served_profile'
+    C_FN='cc683_prefix_names_served_profile_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import hermes_cli.profiles as _prof
-        saved = _prof.profile_matches_home
-        try:
-            def _match(profile, home=None):
-                if fx.get("raises"):
-                    raise RuntimeError("boom")
-                return bool(fx.get("matches"))
-            _prof.profile_matches_home = _match
-            return "1" if self._fn(fx.get("profile") or "") else "0"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, sys as _sys
+        _fake=_types.ModuleType('hermes_cli.profiles')
+        if fx.get('raises'):
+            def _pm(p): raise RuntimeError('boom')
+        else:
+            def _pm(p): return bool(fx.get('matches'))
+        _fake.profile_matches_home=_pm
+        _saved=_sys.modules.get('hermes_cli.profiles'); _sys.modules['hermes_cli.profiles']=_fake
+        try: return str(mod._prefix_names_served_profile('work'))
         finally:
-            _prof.profile_matches_home = saved
+            if _saved is None: _sys.modules.pop('hermes_cli.profiles',None)
+            else: _sys.modules['hermes_cli.profiles']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

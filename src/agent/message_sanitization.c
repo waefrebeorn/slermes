@@ -44434,3 +44434,11 @@ char *cc679_new_json(const json_t *fx){return strdup(cc679_s(json_obj_get(fx,"ty
 static const char *cc680_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc680_init_json @ BasePlatformAdapter.__init__ fx={attrs:str} */
 char *cc680_init_json(const json_t *fx){const char*a=cc680_s(json_obj_get(fx,"attrs"));char *buf=(char*)malloc(8192);if(!buf)return strdup("");snprintf(buf,8192,"%s",a);return buf;}
+
+/* ---- batch683: gateway platforms api pure ---- */
+static int cc683_b(const json_t *o,const char *k){const json_t*v=json_obj_get(o,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc683_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc683_prefix_names_served_profile_json @ _prefix_names_served_profile fx={matches:bool,raises:bool} */
+char *cc683_prefix_names_served_profile_json(const json_t *fx){if(cc683_b(fx,"raises"))return strdup("False");return strdup(cc683_b(fx,"matches")?"True":"False");}
+/* PoP: cc683_room_grant_token_json @ _room_grant_token fx={token:str} */
+char *cc683_room_grant_token_json(const json_t *fx){return strdup(cc683_s(json_obj_get(fx,"token")));}

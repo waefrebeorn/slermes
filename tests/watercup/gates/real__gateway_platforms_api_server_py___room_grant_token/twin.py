@@ -1,34 +1,27 @@
-"""twin for gateway/platforms/api_server.py:_room_grant_token."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_room_grant_token"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='_room_grant_token'
+    C_FN='cc683_room_grant_token_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import gateway.platforms.api_server_room_grants as _grants
-        saved = _grants._room_grant_token
-        try:
-            _grants._room_grant_token = lambda request: fx.get("token")
-            return mod.APIServerAdapter._room_grant_token(types.SimpleNamespace())
-        finally:
-            _grants._room_grant_token = saved
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _old=getattr(mod,'_room_grants',None)
+        _fake=_types.SimpleNamespace(_room_grant_token=lambda req: str(fx.get('token')))
+        mod._room_grants=_fake
+        try: return str(mod.APIServerAdapter._room_grant_token(_types.SimpleNamespace()))
+        finally: mod._room_grants=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
