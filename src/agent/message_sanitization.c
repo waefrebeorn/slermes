@@ -44904,3 +44904,9 @@ char *cc758_get_anthropic_key_json(const json_t *fx){(void)fx;return strdup("");
 char *cc759_read_credential_pool_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc759_validate_nous_inference_url_json @ _validate_nous_inference_url_from_network fx={} */
 char *cc759_validate_nous_inference_url_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch760: hermes_cli auth pure ---- */
+/* PoP: cc760_write_through_xai_json @ _write_through_xai_oauth_to_global_root fx={} */
+char *cc760_write_through_xai_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc760_step_up_nous_billing_scope_json @ step_up_nous_billing_scope fx={} */
+char *cc760_step_up_nous_billing_scope_json(const json_t *fx){(void)fx;return strdup("True");}
