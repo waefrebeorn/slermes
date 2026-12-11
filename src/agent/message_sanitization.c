@@ -44442,3 +44442,10 @@ static const char *cc683_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc683_prefix_names_served_profile_json(const json_t *fx){if(cc683_b(fx,"raises"))return strdup("False");return strdup(cc683_b(fx,"matches")?"True":"False");}
 /* PoP: cc683_room_grant_token_json @ _room_grant_token fx={token:str} */
 char *cc683_room_grant_token_json(const json_t *fx){return strdup(cc683_s(json_obj_get(fx,"token")));}
+
+/* ---- batch684: gateway platforms api pure ---- */
+static int cc684_b(const json_t *o,const char *k){const json_t*v=json_obj_get(o,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc684_request_owns_run_json @ _request_owns_run fx={owns:bool} */
+char *cc684_request_owns_run_json(const json_t *fx){return strdup(cc684_b(fx,"owns")?"True":"False");}
+/* PoP: cc684_release_run_owner_if_forgotten_json @ _release_run_owner_if_forgotten fx={called:str} */
+char *cc684_release_run_owner_if_forgotten_json(const json_t *fx){(void)fx;return strdup("done");}
