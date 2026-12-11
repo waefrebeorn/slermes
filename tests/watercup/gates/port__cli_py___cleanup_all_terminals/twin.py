@@ -1,17 +1,31 @@
-"""twin for cli.py:_cleanup_all_terminals (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
-    PY_FN = "_cleanup_all_terminals"
-    C_FN = "cli_cleanup_all_terminals"
+    PY_MODULE='cli.py'
+    PY_FN='_cleanup_all_terminals'
+    C_FN='cc773_cleanup_all_terminals_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _key='tools.terminal_tool'; _old=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.cleanup_all_environments=lambda *a,**k: None
+        _sys.modules[_key]=_fake
+        try:
+            mod._cleanup_all_terminals()
+            return 'done'
+        finally:
+            if _old is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_old
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

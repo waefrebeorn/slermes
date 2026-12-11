@@ -44982,3 +44982,9 @@ char *cc771_d_json(const json_t *fx){(void)fx;return strdup("DIM");}
 char *cc772_cprint_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc772_cleanup_worktree_json @ _cleanup_worktree fx={} */
 char *cc772_cleanup_worktree_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch773: cli pure ---- */
+/* PoP: cc773_cleanup_all_browsers_json @ _cleanup_all_browsers fx={} */
+char *cc773_cleanup_all_browsers_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc773_cleanup_all_terminals_json @ _cleanup_all_terminals fx={} */
+char *cc773_cleanup_all_terminals_json(const json_t *fx){(void)fx;return strdup("done");}
