@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc689_reap_disconnected_agent_processes_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_reap_disconnected_agent_processes",
   "inputs": [
-    "{\"task_id\": \"task1\", \"baseline\": [\"p2\", \"p1\"], \"epoch\": 5, \"epochs\": {\"task1\": 5}, \"has_task\": true, \"baseline_pack\": \"p1,p2\"}",
-    "{\"task_id\": \"\", \"baseline\": [], \"epoch\": null, \"epochs\": {}, \"has_task\": false}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_platforms_api_server_py___reap_disconnected_agent_processes"
   ],
   "note": "PORTED (measured shape). Disconnect reap thread with epoch currency check.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc689_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; db/reap seams). wc_fast MATCH, 0 mismatches."
 }

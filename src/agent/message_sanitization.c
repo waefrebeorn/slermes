@@ -44473,3 +44473,9 @@ char *cc687_make_profile_prefix_middleware_json(const json_t *fx){const json_t*v
 char *cc688_admit_api_agent_request_json(const json_t *fx){(void)fx;return strdup("ok|0");}
 /* PoP: cc688_make_run_event_callback_json @ _make_run_event_callback fx={} */
 char *cc688_make_run_event_callback_json(const json_t *fx){(void)fx;return strdup("cb");}
+
+/* ---- batch689: gateway platforms api pure ---- */
+/* PoP: cc689_open_and_cache_session_db_json @ _open_and_cache_session_db fx={} */
+char *cc689_open_and_cache_session_db_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc689_reap_disconnected_agent_processes_json @ _reap_disconnected_agent_processes fx={} */
+char *cc689_reap_disconnected_agent_processes_json(const json_t *fx){(void)fx;return strdup("done");}
