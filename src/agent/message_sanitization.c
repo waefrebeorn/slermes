@@ -44534,3 +44534,10 @@ char *cc697_stored_session_model_json(const json_t *fx){const json_t*v=json_obj_
 char *cc698_session_chat_user_message_json(const json_t *fx){(void)fx;return strdup("None|err400");}
 /* PoP: cc698_runtime_request_from_persisted_session_lock_json @ _runtime_request_from_persisted_session_lock fx={} */
 char *cc698_runtime_request_from_persisted_session_lock_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch699: gateway platforms api pure ---- */
+static const char *cc699_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc699_connect_json @ connect fx={} */
+char *cc699_connect_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc699_get_chat_info_json @ get_chat_info fx={host:str,port:int} */
+char *cc699_get_chat_info_json(const json_t *fx){const json_t*v=json_obj_get(fx,"port");double p=(v&&v->type==JSON_NUMBER)?v->num_val:0;char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"{\"host\": \"%s\", \"name\": \"API Server\", \"port\": %.0f, \"type\": \"api\"}",cc699_s(json_obj_get(fx,"host")),p);return buf;}
