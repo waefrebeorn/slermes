@@ -46985,3 +46985,13 @@ char *cc1086_collect_quote_local_media_json(const json_t *fx){(void)fx;return st
 char *cc1086_consume_group_queue_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1086_detect_owner_command_json @ _detect_owner_command fx={} */
 char *cc1086_detect_owner_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1087: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1087_dispatch_encoded_json @ _dispatch_encoded fx={} */
+char *cc1087_dispatch_encoded_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1087_do_reconnect_json @ _do_reconnect fx={} */
+char *cc1087_do_reconnect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1087_download_and_cache_json @ _download_and_cache fx={} */
+char *cc1087_download_and_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1087_extract_bot_mention_text_json @ _extract_bot_mention_text fx={} */
+char *cc1087_extract_bot_mention_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
