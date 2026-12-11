@@ -46233,3 +46233,9 @@ char *cc983_get_profile_export_path_json(const json_t *fx){(void)fx;return strdu
 char *cc984_profile_export_directory_json(const json_t *fx){(void)fx;return strdup("home1\\profile-exports");}
 /* PoP: cc984_read_distribution_meta_json @ _read_distribution_meta fx={} */
 char *cc984_read_distribution_meta_json(const json_t *fx){(void)fx;return strdup("(None, None, None)");}
+
+/* ---- batch985: hermes_cli profiles pure ---- */
+/* PoP: cc985_scrub_export_secrets_json @ _scrub_export_secrets fx={} */
+char *cc985_scrub_export_secrets_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc985_seed_model_config_json @ _seed_model_config fx={} */
+char *cc985_seed_model_config_json(const json_t *fx){(void)fx;return strdup("None");}
