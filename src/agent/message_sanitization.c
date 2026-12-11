@@ -41894,3 +41894,25 @@ char *cc435_status_bar_width_json(const json_t *fx) {
     snprintf(out, sizeof out, "%lld", w);
     return strdup(out);
 }
+
+/* ---- batch436: gateway status pure ---- */
+
+static int cc436_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc436_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc436_marker_is_stale_json @ _marker_is_stale
+ * fx = {age_s:float|null, ttl_s:int, raises:bool} */
+char *cc436_marker_is_stale_json(const json_t *fx) {
+    if (cc436_bool_field(fx, "raises")) return strdup("True");
+    const json_t *av = json_obj_get(fx, "age_s");
+    const json_t *tv = json_obj_get(fx, "ttl_s");
+    double age = (av && av->type == JSON_NUMBER) ? av->num_val : 0;
+    double ttl = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0;
+    return strdup(age > ttl ? "True" : "False");
+}

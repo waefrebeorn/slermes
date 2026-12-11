@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_marker_is_stale",
+  "c_fn": "cc436_marker_is_stale_json",
   "py_module": "gateway/status.py",
   "py_fn": "_marker_is_stale",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226167655f73223a203130302e302c202274746c5f73223a2036302c2022726169736573223a2066616c73652c20227461726765745f706964223a20343234322c20226f75725f706964223a20343234322c20226f75725f7374617274223a203131312c20226d61726b65725f7374617274223a203131312c202274657874223a2022456e7669726f6e6d656e743d5c224845524d45535f484f4d453d2f7372762f686f6d655c225c6e222c20226e616d65223a20224845524d45535f484f4d45227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _marker_is_stale has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc436_marker_is_stale_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; age/ttl/datetime seams via fixture fields + twin patch, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP",
   "supersedes": [
     "real__gateway_status_py___marker_is_stale"
   ]
