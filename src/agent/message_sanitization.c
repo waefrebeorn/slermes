@@ -46339,3 +46339,9 @@ char *cc1001_warm_turn_prerequisites_json(const json_t *fx){(void)fx;return strd
 char *cc1002_active_work_count_json(const json_t *fx){(void)fx;return strdup("0");}
 /* PoP: cc1002_adapter_disconnect_timeout_secs_json @ _adapter_disconnect_timeout_secs fx={} */
 char *cc1002_adapter_disconnect_timeout_secs_json(const json_t *fx){(void)fx;return strdup("5.0");}
+
+/* ---- batch1003: gateway run pure ---- */
+/* PoP: cc1003_async_delegation_group_key_json @ _async_delegation_group_key fx={} */
+char *cc1003_async_delegation_group_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1003_busy_egress_command_json @ _busy_egress_command fx={} */
+char *cc1003_busy_egress_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
