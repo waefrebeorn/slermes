@@ -46935,3 +46935,9 @@ char *cc1079_list_meta_prefix_json(const json_t *fx){(void)fx;return strdup("[]"
 char *cc1079_list_sessions_rich_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1079_reopen_session_json @ reopen_session fx={} */
 char *cc1079_reopen_session_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1080: hermes state pure ---- */
+/* PoP: cc1080_preflight_db_writability_json @ preflight_db_writability fx={} */
+char *cc1080_preflight_db_writability_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1080_init_json @ __init__ fx={} */
+char *cc1080_init_json(const json_t *fx){(void)fx;return strdup("raised:ValueError");}

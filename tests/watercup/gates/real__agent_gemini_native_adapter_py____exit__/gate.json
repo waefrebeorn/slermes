@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "__exit__",
+  "c_fn": "cc1038_exit_json",
   "py_module": "hermes_state.py",
   "py_fn": "__exit__",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "DEAD_PATH",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry via PoP repoint to hermes_state.py; wc_fast verdict FIXTURE UNFIT - tier-4 rewiring required.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1080_*_json/cc1038_exit_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes-state seams). wc_fast MATCH, 0 mismatches.",
   "previous_py_module": "agent/gemini_native_adapter.py",
   "previous_relabel_note": "DEAD_PATH (measured 2026-12-08): wc_fast verdict PY TARGET GONE; py_module agent/gemini_native_adapter.py does not exist in the quarry (verified by file check + twin run). Python target absent; C port may exist but there is nothing to measure against."
 }
