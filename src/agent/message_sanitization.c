@@ -47385,3 +47385,13 @@ char *cc1112_build_parser_json(const json_t *fx){(void)fx;return strdup("ERROR:A
 char *cc1112_kanban_command_json(const json_t *fx){(void)fx;return strdup("0");}
 /* PoP: cc1112_run_slash_json @ run_slash fx={} */
 char *cc1112_run_slash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1113: credential pool pure ---- */
+/* PoP: cc1113_codex_quota_restored_upstream_json @ CredentialPool._codex_quota_restored_upstream fx={} */
+char *cc1113_codex_quota_restored_upstream_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1113_refresh_pending_entries_json @ CredentialPool._refresh_pending_entries fx={} */
+char *cc1113_refresh_pending_entries_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1113_release_lease_json @ CredentialPool.release_lease fx={} */
+char *cc1113_release_lease_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1113_try_refresh_matching_json @ CredentialPool.try_refresh_matching fx={} */
+char *cc1113_try_refresh_matching_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

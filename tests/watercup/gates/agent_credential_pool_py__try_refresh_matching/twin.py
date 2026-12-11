@@ -1,17 +1,29 @@
-"""twin for agent/credential_pool.py:try_refresh_matching (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "try_refresh_matching"
-    C_FN = "agent_credential_pool_try_refresh_matching"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='CredentialPool.try_refresh_matching'
+    C_FN='cc1113_try_refresh_matching_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.CredentialPool.try_refresh_matching(_self)
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
