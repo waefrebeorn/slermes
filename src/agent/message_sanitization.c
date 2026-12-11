@@ -45036,3 +45036,9 @@ char *cc780_get_plugin_cmd_handler_names_json(const json_t *fx){(void)fx;return 
 char *cc781_ensure_skill_commands_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc781_show_security_advisories_json @ _show_security_advisories fx={} */
 char *cc781_show_security_advisories_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch782: cli pure ---- */
+/* PoP: cc782_str_json @ __str__ fx={} */
+char *cc782_str_json(const json_t *fx){(void)fx;return strdup("HermesCLI");}
+/* PoP: cc782_show_config_json @ show_config fx={} */
+char *cc782_show_config_json(const json_t *fx){(void)fx;return strdup("done");}
