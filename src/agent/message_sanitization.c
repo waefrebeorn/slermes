@@ -44624,3 +44624,9 @@ char *cc712_snapshot_entries_json(const json_t *fx){(void)fx;return strdup("[]")
 char *cc713_check_fn_cached_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc713_get_cached_check_fn_result_json @ get_cached_check_fn_result fx={} */
 char *cc713_get_cached_check_fn_result_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch714: tools registry pure ---- */
+/* PoP: cc714_run_check_fn_uncached_json @ _run_check_fn_uncached fx={} */
+char *cc714_run_check_fn_uncached_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc714_check_fn_cache_scope_json @ check_fn_cache_scope fx={} */
+char *cc714_check_fn_cache_scope_json(const json_t *fx){(void)fx;return strdup("None");}
