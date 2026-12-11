@@ -43373,3 +43373,8 @@ char *cc535_effective_runtime_req_json(const json_t *fx){
  if(!v){const json_t*lk=json_obj_get(fx,"from_lock");if(lk&&lk->type==JSON_OBJECT)v=lk;}
  if(!v)v=fb;
  char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v?v:json_null());return o;}
+
+/* ---- batch536: gateway base pure ---- */
+static int cc536_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc536_can_merge_json @ _can_merge_text_debounce_events fx={same_sender:bool,conflicts:bool} */
+char *cc536_can_merge_json(const json_t *fx){return strdup((cc536_b(fx,"same_sender")&&!cc536_b(fx,"conflicts"))?"True":"False");}
