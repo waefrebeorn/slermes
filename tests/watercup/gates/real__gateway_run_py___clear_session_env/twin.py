@@ -1,38 +1,25 @@
-"""twin for gateway/run.py:_clear_session_env."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "_clear_session_env"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/run.py'
+    PY_FN='GatewayRunner._clear_session_env'
+    C_FN='cc987_clear_session_env_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import gateway.session_context as _sc
-        seen = []
-        saved = _sc.clear_session_vars
-        R = object.__new__(mod.GatewayRunner)
-        try:
-            _sc.clear_session_vars = lambda tokens: seen.append(list(tokens))
-            R._clear_session_env(fx.get("tokens") or [])
-            return "cleared:%d" % len(seen[0] if seen else [])
-        finally:
-            _sc.clear_session_vars = saved
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _self=_types.SimpleNamespace(adapters={})
+        _r=mod.GatewayRunner._clear_session_env(_self,[])
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

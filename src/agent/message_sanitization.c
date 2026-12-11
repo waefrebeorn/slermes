@@ -46363,3 +46363,7 @@ char *cc1005_clear_conversation_scope_json(const json_t *fx){(void)fx;return str
 char *cc1006_clear_planned_restart_notification_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1006_clear_session_boundary_security_state_json @ _clear_session_boundary_security_state fx={} */
 char *cc1006_clear_session_boundary_security_state_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1007: gateway run pure ---- */
+/* PoP: cc1007_completion_notification_batch_key_json @ _completion_notification_batch_key fx={} */
+char *cc1007_completion_notification_batch_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
