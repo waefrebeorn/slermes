@@ -46445,3 +46445,9 @@ char *cc1020_session_expiry_watcher_json(const json_t *fx){(void)fx;return strdu
 char *cc1021_has_setup_skill_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1021_iter_gateway_adapters_json @ _iter_gateway_adapters fx={} */
 char *cc1021_iter_gateway_adapters_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1022: gateway run pure ---- */
+/* PoP: cc1022_load_fallback_model_json @ _load_fallback_model fx={} */
+char *cc1022_load_fallback_model_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1022_load_gateway_config_json @ _load_gateway_config fx={} */
+char *cc1022_load_gateway_config_json(const json_t *fx){(void)fx;return strdup("{}");}

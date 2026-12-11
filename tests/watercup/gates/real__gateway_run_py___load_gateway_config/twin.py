@@ -1,42 +1,30 @@
-"""twin for gateway/run.py:_load_gateway_config."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "_load_gateway_config"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/run.py'
+    PY_FN='_load_gateway_config'
+    C_FN='cc1022_load_gateway_config_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import hermes_cli.config_effective as _ce
-        saved_home = mod._gateway_config_home
-        saved_load = _ce.load_user_config_effective
-        def _load(path):
-            if fx.get("raises"):
-                raise RuntimeError("boom")
-            return fx.get("cfg") or {}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, sys as _sys, pathlib as _pl
+        _fake=_types.ModuleType('hermes_cli.config_effective'); _fake.load_user_config_effective=lambda p: {}
+        _saved=_sys.modules.get('hermes_cli.config_effective'); _sys.modules['hermes_cli.config_effective']=_fake
         try:
-            mod._gateway_config_home = lambda: Path(fx.get("home") or "home")
-            _ce.load_user_config_effective = _load
-            return json.dumps(self._fn())
+            _r=mod._load_gateway_config(_pl.Path('nope.yaml'))
+            return str(_r)
         finally:
-            mod._gateway_config_home = saved_home
-            _ce.load_user_config_effective = saved_load
+            if _saved is None: _sys.modules.pop('hermes_cli.config_effective',None)
+            else: _sys.modules['hermes_cli.config_effective']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

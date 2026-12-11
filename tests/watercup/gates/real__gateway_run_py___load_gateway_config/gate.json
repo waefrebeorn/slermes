@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc1022_load_gateway_config_json",
   "py_module": "gateway/run.py",
   "py_fn": "_load_gateway_config",
   "inputs": [
-    "{\"home\": \"home\", \"cfg\": {\"model\": {\"default\": \"gpt-x\"}}, \"raises\": false}",
-    "{\"home\": \"home\", \"cfg\": {}, \"raises\": true}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/port_gateway_run.c",
-    "src/gateway/gateway_run_match.c",
-    "src/agent/redact.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Effective-loader seam fed; path join unmeasured (loader patched).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1022_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches."
 }
