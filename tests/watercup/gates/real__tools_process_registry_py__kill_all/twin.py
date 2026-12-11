@@ -1,37 +1,25 @@
-"""twin for tools/process_registry.py:kill_all."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
-    PY_FN = "kill_all"
-    C_FN = "kill_all"
+    PY_MODULE='terminal_backends/process_registry.py'
+    PY_FN='kill_all'
+    C_FN='cc911_kill_all_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod)["ProcessRegistry"]
-        obj = object.__new__(cls)
-        import threading as _th
-        obj._lock = _th.RLock()
-        obj._running = {}
-        obj._finished = {}
-        try:
-            r = obj.kill_all()
-            return "count:%s" % (len(r) if isinstance(r, (list, dict)) else r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, threading as _threading
+        _self=_types.SimpleNamespace(_lock=_threading.Lock(),_running={},_finished={},_LIFECYCLE_KILL_SOURCES=frozenset())
+        _r=mod.ProcessRegistry.kill_all(_self)
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

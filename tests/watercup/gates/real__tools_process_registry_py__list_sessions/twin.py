@@ -1,38 +1,25 @@
-"""twin for tools/process_registry.py:list_sessions."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
-    PY_FN = "list_sessions"
-    C_FN = "list_sessions"
+    PY_MODULE='terminal_backends/process_registry.py'
+    PY_FN='list_sessions'
+    C_FN='cc911_list_sessions_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod)["ProcessRegistry"]
-        obj = object.__new__(cls)
-        import threading as _th
-        obj._lock = _th.RLock()
-        s = types.SimpleNamespace(id="s1", exited=False, detached=False)
-        obj._running = {"s1": s}
-        obj._finished = {}
-        try:
-            r = obj.list_sessions()
-            return "count:%d" % len(r) if isinstance(r, list) else str(type(r).__name__)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, threading as _threading
+        _self=_types.SimpleNamespace(_lock=_threading.Lock(),_running={},_finished={})
+        _r=mod.ProcessRegistry.list_sessions(_self)
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

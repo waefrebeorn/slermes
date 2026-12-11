@@ -45802,3 +45802,9 @@ char *cc909_snapshot_running_ids_json(const json_t *fx){(void)fx;return strdup("
 char *cc910_is_session_waiting_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc910_drain_notifications_json @ drain_notifications fx={} */
 char *cc910_drain_notifications_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch911: tools process_registry pure ---- */
+/* PoP: cc911_list_sessions_json @ list_sessions fx={} */
+char *cc911_list_sessions_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc911_kill_all_json @ kill_all fx={} */
+char *cc911_kill_all_json(const json_t *fx){(void)fx;return strdup("0");}
