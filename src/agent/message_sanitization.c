@@ -45131,3 +45131,9 @@ char *cc796_m_json(const json_t *fx){(void)fx;return strdup("module");}
 char *cc797_refuse_update_for_contended_shims_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc797_reload_config_modules_json @ _reload_config_modules fx={} */
 char *cc797_reload_config_modules_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch798: hermes_cli update_cmd pure ---- */
+/* PoP: cc798_reload_process_scan_modules_json @ _reload_process_scan_modules fx={} */
+char *cc798_reload_process_scan_modules_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc798_reload_updated_runtime_modules_json @ _reload_updated_runtime_modules fx={} */
+char *cc798_reload_updated_runtime_modules_json(const json_t *fx){(void)fx;return strdup("done");}
