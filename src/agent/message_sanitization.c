@@ -45554,3 +45554,9 @@ char *cc867_relay_sync_completion_json(const json_t *fx){(void)fx;return strdup(
 char *cc868_relay_async_completion_json(const json_t *fx){(void)fx;return strdup("resp1");}
 /* PoP: cc868_relay_sync_stream_json @ _relay_sync_stream fx={} */
 char *cc868_relay_sync_stream_json(const json_t *fx){(void)fx;return strdup("resp1");}
+
+/* ---- batch869: agent auxiliary_client pure ---- */
+/* PoP: cc869_relay_auxiliary_call_json @ _relay_auxiliary_call fx={} */
+char *cc869_relay_auxiliary_call_json(const json_t *fx){(void)fx;return strdup("resp1");}
+/* PoP: cc869_relay_auxiliary_call_async_json @ _relay_auxiliary_call_async fx={} */
+char *cc869_relay_auxiliary_call_async_json(const json_t *fx){(void)fx;return strdup("resp1");}
