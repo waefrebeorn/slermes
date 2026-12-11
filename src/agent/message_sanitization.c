@@ -40407,3 +40407,44 @@ char *cc412_inchannel_json(const json_t *fx) {
     }
     return strdup(cc412_bool_field(fx, "scalar") ? "True" : "False");
 }
+
+/* ---- batch413: hermes_cli plugins manager pure ---- */
+
+static int cc413_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc413_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc413_has_injector_json @ PluginManager.has_gateway_message_injector
+ * fx = {has_injector:bool} */
+char *cc413_has_injector_json(const json_t *fx) {
+    return strdup(cc413_bool_field(fx, "has_injector") ? "True" : "False");
+}
+
+/* PoP: cc413_clear_injector_json @ PluginManager.clear_gateway_message_injector
+ * fx = {has_injector:bool, owner_match:bool} -> after has_injector */
+char *cc413_clear_injector_json(const json_t *fx) {
+    int after = cc413_bool_field(fx, "has_injector") && !cc413_bool_field(fx, "owner_match");
+    return strdup(after ? "True" : "False");
+}
+
+/* PoP: cc413_set_injector_json @ PluginManager.set_gateway_message_injector
+ * fx = {owner:str, injector:str} -> "<owner>|<injector>" */
+char *cc413_set_injector_json(const json_t *fx) {
+    const char *o = cc413_str_or_empty(json_obj_get(fx, "owner"));
+    const char *i = cc413_str_or_empty(json_obj_get(fx, "injector"));
+    char out[8192];
+    snprintf(out, sizeof out, "%s|%s", o, i);
+    return strdup(out);
+}
+
+/* PoP: cc413_has_portable_json @ PluginManager.has_portable_mcp_servers fx={servers:[str]} */
+char *cc413_has_portable_json(const json_t *fx) {
+    const json_t *s = json_obj_get(fx, "servers");
+    int r = s && s->type == JSON_ARRAY && s->c.count > 0;
+    return strdup(r ? "True" : "False");
+}

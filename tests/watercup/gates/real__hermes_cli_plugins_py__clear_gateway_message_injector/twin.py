@@ -1,34 +1,24 @@
-"""twin for hermes_cli/plugins.py:clear_gateway_message_injector."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch413:clear_gateway_message_injector.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "clear_gateway_message_injector"
-    C_FN = "clear_gateway_message_injector"
+    PY_MODULE = 'hermes_cli/plugins.py'
+    PY_FN = 'clear_gateway_message_injector'
+    C_FN = 'cc413_clear_injector_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "clear_gateway_message_injector" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        owner = object()
-        obj._gateway_message_injector = (owner, lambda **kw: True)
-        obj.clear_gateway_message_injector(owner if fx.get("matching") else object())
-        return "None" if obj._gateway_message_injector is None else "kept"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _self = mod.PluginManager.__new__(mod.PluginManager)
+        _owner = object()
+        _self._gateway_message_injector = (_owner, lambda *a: True) if fx.get('has_injector') else None
+        _self.clear_gateway_message_injector(_owner if fx.get('owner_match') else object())
+        return str(_self.has_gateway_message_injector)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
