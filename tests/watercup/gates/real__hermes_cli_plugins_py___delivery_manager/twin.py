@@ -1,44 +1,38 @@
-"""twin for hermes_cli/plugins.py:_delivery_manager."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "_delivery_manager"
-    C_FN = "_delivery_manager"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='_delivery_manager'
+    C_FN='cc462_delivery_manager_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        fake = types.SimpleNamespace(_discovered=True)
-        saved = {k: getattr(mod, k, None) for k in ("get_plugin_manager", "_join_background_discovery")}
-        saved_abandoned = getattr(mod, "_delivery_join_abandoned", False)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _cap={'joined':0,'discover':0}
+        _mgr=_types.SimpleNamespace(_discovered=bool(fx.get('discovered')),discover_and_load=lambda: _cap.update(discover=_cap['discover']+1))
+        _o1=getattr(mod,'get_plugin_manager',None)
+        if _o1 is not None: mod.get_plugin_manager=lambda: _mgr
+        _o2=getattr(mod,'_join_background_discovery',None)
+        def _join():
+            _cap['joined']+=1; return bool(fx.get('joined'))
+        if _o2 is not None: mod._join_background_discovery=_join
+        _saved=getattr(mod,'_delivery_join_abandoned',False); mod._delivery_join_abandoned=False
         try:
-            if saved.get("get_plugin_manager") is not None:
-                mod.get_plugin_manager = lambda: fake
-            if saved.get("_join_background_discovery") is not None:
-                mod._join_background_discovery = lambda *a, **kw: False
-            mod._delivery_join_abandoned = True
-            r = self._fn()
-            return "same" if r is fake else "other"
+            mod._delivery_manager()
+            return f"{bool(_cap['joined'])}|{bool(_cap['discover'])}|{bool(mod._delivery_join_abandoned)}"
         finally:
-            if saved.get("get_plugin_manager") is not None:
-                mod.get_plugin_manager = saved["get_plugin_manager"]
-            if saved.get("_join_background_discovery") is not None:
-                mod._join_background_discovery = saved["_join_background_discovery"]
-            mod._delivery_join_abandoned = saved_abandoned
+            mod._delivery_join_abandoned=_saved
+            if _o1 is not None: mod.get_plugin_manager=_o1
+            if _o2 is not None: mod._join_background_discovery=_o2
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

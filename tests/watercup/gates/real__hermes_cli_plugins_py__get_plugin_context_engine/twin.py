@@ -1,35 +1,28 @@
-"""twin for hermes_cli/plugins.py:get_plugin_context_engine."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "get_plugin_context_engine"
-    C_FN = "get_plugin_context_engine"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='get_plugin_context_engine'
+    C_FN='cc462_context_engine_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_ensure_plugins_discovered", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _o1=getattr(mod,'_ensure_plugins_discovered',None)
+        if _o1 is not None: mod._ensure_plugins_discovered=lambda: _types.SimpleNamespace(_context_engine=fx.get('engine'))
         try:
-            if saved is not None:
-                mod._ensure_plugins_discovered = lambda: types.SimpleNamespace(_context_engine=fx.get("engine"))
-            return str(self._fn())
+            _r=mod.get_plugin_context_engine(); return _r if isinstance(_r,str) else str(_r)
         finally:
-            if saved is not None:
-                mod._ensure_plugins_discovered = saved
+            if _o1 is not None: mod._ensure_plugins_discovered=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

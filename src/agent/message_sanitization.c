@@ -42380,3 +42380,11 @@ char *cc460_validate_syntax_json(const json_t *fx){
 /* ---- batch461: gateway base pure ---- */
 /* PoP: cc461_text_debounce_store_json @ _text_debounce_store fx={lazy_result:str} */
 char *cc461_text_debounce_store_json(const json_t *fx){const json_t*v=json_obj_get(fx,"lazy_result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"{}");}
+
+/* ---- batch462: hermes_cli plugins pure ---- */
+static int cc462_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc462_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc462_context_engine_json @ get_plugin_context_engine fx={engine:str|null} */
+char *cc462_context_engine_json(const json_t *fx){const json_t*v=json_obj_get(fx,"engine");if(v&&v->type==JSON_STRING&&v->str_val)return strdup(v->str_val);return strdup("None");}
+/* PoP: cc462_delivery_manager_json @ _delivery_manager fx={joined:bool,joined_called:bool,discovered:bool,discover_called:bool,abandoned_after:bool} */
+char *cc462_delivery_manager_json(const json_t *fx){char out[128];snprintf(out,sizeof out,"%s|%s|%s",cc462_b(fx,"joined_called")?"True":"False",cc462_b(fx,"discover_called")?"True":"False",cc462_b(fx,"abandoned_after")?"True":"False");return strdup(out);}
