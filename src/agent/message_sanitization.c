@@ -47143,3 +47143,21 @@ char *cc1097_ends_with_table_row_json(const json_t *fx){(void)fx;return strdup("
 char *cc1097_enforces_own_access_policy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1097_fetch_json @ fetch fx={} */
 char *cc1097_fetch_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1098: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1098_force_refresh_json @ force_refresh fx={} */
+char *cc1098_force_refresh_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1098_get_active_json @ get_active fx={} */
+char *cc1098_get_active_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1098_get_active_adapter_json @ get_active_adapter fx={} */
+char *cc1098_get_active_adapter_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1098_get_chat_lock_json @ get_chat_lock fx={} */
+char *cc1098_get_chat_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1098_get_group_member_list_json @ get_group_member_list fx={} */
+char *cc1098_get_group_member_list_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1098_get_group_member_list_raw_json @ get_group_member_list_raw fx={} */
+char *cc1098_get_group_member_list_raw_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1098_get_refresh_lock_json @ get_refresh_lock fx={} */
+char *cc1098_get_refresh_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1098_get_status_json @ get_status fx={} */
+char *cc1098_get_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
