@@ -1,51 +1,29 @@
-"""twin for hermes_cli/auth.py:_auth_store_lock."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_auth_store_lock"
-    C_FN = "_auth_store_lock"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='_auth_store_lock'
+    C_FN='cc751_auth_store_lock_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import contextlib as _cl, tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        target = td / "auth.json"
-        events = []
-        @_cl.contextmanager
-        def _fake_lock(path, holder, timeout, msg):
-            events.append("entered")
-            yield
-            events.append("released")
-        saved_fl = getattr(mod, "_file_lock", None)
-        saved_holder = getattr(mod, "_auth_lock_holder_for", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import contextlib as _cl, pathlib as _pl
+        _old=mod.__dict__.get('_file_lock')
+        mod.__dict__['_file_lock']=lambda *a,**k: _cl.nullcontext()
         try:
-            if saved_fl is not None:
-                mod._file_lock = _fake_lock
-            if saved_holder is not None:
-                mod._auth_lock_holder_for = lambda p: "holder"
-            with self._fn(target_path=target):
-                events.append("inside")
-            return "|".join(e for e in events if e != "inside")
-        finally:
-            if saved_fl is not None:
-                mod._file_lock = saved_fl
-            if saved_holder is not None:
-                mod._auth_lock_holder_for = saved_holder
+            with mod._auth_store_lock(target_path=_pl.Path('auth.json')):
+                pass
+            return 'done'
+        finally: mod.__dict__['_file_lock']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

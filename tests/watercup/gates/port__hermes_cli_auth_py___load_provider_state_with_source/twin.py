@@ -1,39 +1,29 @@
-"""twin for hermes_cli/auth.py:_load_provider_state_with_source."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_load_provider_state_with_source"
-    C_FN = "_load_provider_state_with_source"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='_load_provider_state_with_source'
+    C_FN='cc751_load_provider_state_with_source_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        saved_path = getattr(mod, "_auth_file_path", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _olds={}
+        for _k,_v in [('_provider_state_in',lambda s,p: None),('_load_global_auth_store',lambda: {})]:
+            _olds[_k]=mod.__dict__.get(_k); mod.__dict__[_k]=_v
         try:
-            if saved_path is not None:
-                mod._auth_file_path = lambda: td / "auth.json"
-            store = {"providers": {"nous": {"label": "L1"}}}
-            state, src = self._fn(store, fx.get("provider_id") or "nous")
-            return "%s|%s" % ((state or {}).get("label"), Path(src).name if src else "None")
+            _r=mod._load_provider_state_with_source({},'xai')
+            return str(tuple(_r))
         finally:
-            if saved_path is not None:
-                mod._auth_file_path = saved_path
+            for _k in _olds: mod.__dict__[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

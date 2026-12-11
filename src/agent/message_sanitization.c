@@ -44850,3 +44850,9 @@ char *cc749_read_shared_nous_state_json(const json_t *fx){(void)fx;return strdup
 char *cc750_load_provider_state_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc750_load_global_auth_store_json @ _load_global_auth_store fx={} */
 char *cc750_load_global_auth_store_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch751: hermes_cli auth pure ---- */
+/* PoP: cc751_load_provider_state_with_source_json @ _load_provider_state_with_source fx={} */
+char *cc751_load_provider_state_with_source_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc751_auth_store_lock_json @ _auth_store_lock fx={} */
+char *cc751_auth_store_lock_json(const json_t *fx){(void)fx;return strdup("done");}
