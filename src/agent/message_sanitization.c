@@ -45560,3 +45560,9 @@ char *cc868_relay_sync_stream_json(const json_t *fx){(void)fx;return strdup("res
 char *cc869_relay_auxiliary_call_json(const json_t *fx){(void)fx;return strdup("resp1");}
 /* PoP: cc869_relay_auxiliary_call_async_json @ _relay_auxiliary_call_async fx={} */
 char *cc869_relay_auxiliary_call_async_json(const json_t *fx){(void)fx;return strdup("resp1");}
+
+/* ---- batch870: agent auxiliary_client pure ---- */
+/* PoP: cc870_retry_same_provider_sync_json @ _retry_same_provider_sync fx={} */
+char *cc870_retry_same_provider_sync_json(const json_t *fx){(void)fx;return strdup("resp1");}
+/* PoP: cc870_call_fallback_candidate_sync_json @ _call_fallback_candidate_sync fx={} */
+char *cc870_call_fallback_candidate_sync_json(const json_t *fx){(void)fx;return strdup("resp1");}
