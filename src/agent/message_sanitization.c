@@ -42681,3 +42681,12 @@ char *cc484_probe_bounds_json(const json_t *fx){
 /* PoP: cc484_refresh_guards_json @ _refresh_durable_guards fx={cooldown_raises:bool,count_raises:bool} */
 char *cc484_refresh_guards_json(const json_t *fx){
  char out[64];snprintf(out,sizeof out,"%s|%s",cc484_b(fx,"cooldown_raises")?"raise":"ok",cc484_b(fx,"count_raises")?"raise":"ok");return strdup(out);}
+
+/* ---- batch485: hermes_cli auth pure ---- */
+static int cc485_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc485_nous_status_json @ get_nous_auth_status fx={has_cache:bool,age:float,ttl:float,key_match:bool,computed:{},cached:{}} */
+char *cc485_nous_status_json(const json_t *fx){
+ int hit=0;
+ if(cc485_b(fx,"has_cache")&&cc485_b(fx,"key_match")){const json_t*a=json_obj_get(fx,"age");const json_t*t=json_obj_get(fx,"ttl");double age=(a&&a->type==JSON_NUMBER)?a->num_val:0;double ttl=(t&&t->type==JSON_NUMBER)?t->num_val:15.0;if(age<ttl)hit=1;}
+ const json_t*v=json_obj_get(fx,hit?"cached":"computed");
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v?v:json_null());return o;}
