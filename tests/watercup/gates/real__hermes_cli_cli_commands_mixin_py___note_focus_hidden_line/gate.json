@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_note_focus_hidden_line",
+  "c_fn": "cc387_note_focus_json",
   "py_module": "hermes_cli/cli_commands_mixin.py",
   "py_fn": "_note_focus_hidden_line",
   "inputs": [
-    "{\"function_name\": \"toolX\"}"
+    "{\"fx_hex\": \"7b2273756273797374656d223a20226d656d6f7279222c2022656e61626c6564223a20747275652c20227361766564223a20747275652c202263757272656e74223a2066616c73652c2022617267223a20226f6e222c2022746172676574223a202254727565222c20227573616765223a202275736167652d7473222c20226c6162656c223a202254696d657374616d7073222c2022666f6375735f656e61626c6564223a20747275652c202273617665645f6d6f6465223a206e756c6c2c20226c617374223a206e756c6c2c2022776f756c64223a20747275652c202268696464656e223a20322c2022666e223a20227465726d696e616c227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Focus hidden-line counting increment (owner located, seam primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc387_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; save/command-arg/toggle/display seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

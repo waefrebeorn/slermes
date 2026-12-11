@@ -1,46 +1,35 @@
-"""twin for hermes_cli/cli_commands_mixin.py:_note_focus_hidden_line."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch387:_note_focus_hidden_line.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_commands_mixin.py"
-    PY_FN = "_note_focus_hidden_line"
-    C_FN = "_note_focus_hidden_line"
+    PY_MODULE = 'hermes_cli/cli_commands_mixin.py'
+    PY_FN = '_note_focus_hidden_line'
+    C_FN = 'cc387_note_focus_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_note_focus_hidden_line" in vars(_v):
-                owner_cls = _v
-                break
-        stub = types.ModuleType("hermes_cli.focus_view")
-        stub.would_display_tool_line = lambda saved, name, last: True
-        saved_fv = sys.modules.get("hermes_cli.focus_view")
-        obj = object.__new__(owner_cls)
-        obj._focus_view_enabled = True
-        obj._focus_saved_tool_progress = None
-        obj._focus_last_counted_tool = None
-        obj._focus_hidden_lines = 0
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_cli.focus_view as _fv
+        _o1 = getattr(_fv, 'would_display_tool_line', None)
+        if _o1 is not None:
+            _fv.would_display_tool_line = lambda saved, fn_name, last: bool(fx.get('would'))
+        _self = mod.CLICommandsMixin.__new__(mod.CLICommandsMixin)
+        _self._focus_view_enabled = bool(fx.get('focus_enabled'))
+        _self._focus_saved_tool_progress = fx.get('saved_mode')
+        _self._focus_last_counted_tool = fx.get('last')
+        _self._focus_hidden_lines = int(fx.get('hidden') or 0)
         try:
-            sys.modules["hermes_cli.focus_view"] = stub
-            obj._note_focus_hidden_line(fx.get("function_name") or "toolX")
-            return "%s|%s" % (obj._focus_hidden_lines, obj._focus_last_counted_tool)
+            _self._note_focus_hidden_line(fx.get('fn') or '')
+            _last = _self._focus_last_counted_tool
+            return f"{_self._focus_hidden_lines}|{_last if _last is not None else 'None'}"
         finally:
-            if saved_fv is None:
-                sys.modules.pop("hermes_cli.focus_view", None)
-            else:
-                sys.modules["hermes_cli.focus_view"] = saved_fv
+            if _o1 is not None:
+                _fv.would_display_tool_line = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

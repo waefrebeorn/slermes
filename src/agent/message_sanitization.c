@@ -37973,3 +37973,90 @@ char *cc386_supports_checkpoint_json(const json_t *fx) {
     }
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch387: hermes_cli cli_commands_mixin pure ---- */
+
+static int cc387_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc387_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc387_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc387_save_write_json @ CLICommandsMixin._save_write_approval
+ * fx = {subsystem:str, enabled:bool, saved:bool} (save seam)
+ * -> calls dumps | saved */
+char *cc387_save_write_json(const json_t *fx) {
+    json_t *call = json_array();
+    const char *sub = cc387_str_or_empty(json_obj_get(fx, "subsystem"));
+    size_t cap = strlen(sub) + 32;
+    char *key = (char *)malloc(cap);
+    if (!key) return strdup("");
+    snprintf(key, cap, "%s.write_approval", sub);
+    json_append(call, json_string(key));
+    json_append(call, json_bool(cc387_bool_field(fx, "enabled") ? 1 : 0));
+    free(key);
+    json_t *outer = json_array();
+    json_append(outer, call);
+    char *cr = cc387_render_any(outer);
+    json_free(outer);
+    const char *sv = cc387_bool_field(fx, "saved") ? "True" : "False";
+    size_t ocap = strlen(cr) + strlen(sv) + 4;
+    char *out = (char *)malloc(ocap);
+    if (!out) { free(cr); return strdup(""); }
+    snprintf(out, ocap, "%s|%s", cr, sv);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc387_timestamps_cmd_json @ CLICommandsMixin._handle_timestamps_command
+ * fx = {current:bool, arg:str, target:str|null, usage:str, label:str}
+ * (command_arg/toggle_target/t seams) -> calls dumps */
+char *cc387_timestamps_cmd_json(const json_t *fx) {
+    json_t *call = json_object();
+    json_set(call, "arg", json_string(cc387_str_or_empty(json_obj_get(fx, "arg"))));
+    json_set(call, "current", json_bool(cc387_bool_field(fx, "current") ? 1 : 0));
+    json_set(call, "usage", json_string(cc387_str_or_empty(json_obj_get(fx, "usage"))));
+    json_set(call, "status_line", json_string(""));
+    json_set(call, "config_key", json_string("display.timestamps"));
+    json_set(call, "label", json_string(cc387_str_or_empty(json_obj_get(fx, "label"))));
+    json_set(call, "failed", json_string("timestamps"));
+    const json_t *tgt = json_obj_get(fx, "target");
+    const char *tv = "status";
+    if (tgt && tgt->type == JSON_STRING) tv = (strcmp(tgt->str_val, "True") == 0) ? "True" :
+        (strcmp(tgt->str_val, "False") == 0) ? "False" : tgt->str_val;
+    json_set(call, "new_state", json_string(tv));
+    char *r = cc387_render_any(call);
+    json_free(call);
+    return r;
+}
+
+/* PoP: cc387_note_focus_json @ CLICommandsMixin._note_focus_hidden_line
+ * fx = {focus_enabled:bool, saved:any, last:str|null, would:bool,
+ *       hidden:int, fn:str} (would_display seam) -> "<hidden>|<last>" */
+char *cc387_note_focus_json(const json_t *fx) {
+    const json_t *hv = json_obj_get(fx, "hidden");
+    long long hidden = (hv && hv->type == JSON_NUMBER) ? (long long)hv->num_val : 0;
+    const char *last = cc387_str_or_empty(json_obj_get(fx, "last"));
+    char lbuf[4096];
+    snprintf(lbuf, sizeof lbuf, "%s", last);
+    if (cc387_bool_field(fx, "focus_enabled") && cc387_bool_field(fx, "would")) {
+        hidden += 1;
+        snprintf(lbuf, sizeof lbuf, "%s", cc387_str_or_empty(json_obj_get(fx, "fn")));
+    }
+    char out[8192];
+    if (lbuf[0]) snprintf(out, sizeof out, "%lld|%s", hidden, lbuf);
+    else snprintf(out, sizeof out, "%lld|None", hidden);
+    return strdup(out);
+}

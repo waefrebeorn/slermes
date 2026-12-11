@@ -1,41 +1,33 @@
-"""twin for hermes_cli/cli_commands_mixin.py:_save_write_approval."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch387:_save_write_approval.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_commands_mixin.py"
-    PY_FN = "_save_write_approval"
-    C_FN = "_save_write_approval"
+    PY_MODULE = 'hermes_cli/cli_commands_mixin.py'
+    PY_FN = '_save_write_approval'
+    C_FN = 'cc387_save_write_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_save_write_approval" in vars(_v):
-                owner_cls = _v
-                break
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_save = getattr(mod, "_save", None)
-        calls = []
-        obj = object.__new__(owner_cls)
+        import json as _j
+        _captured = {}
+        _o1 = getattr(mod, '_save', None)
+        if _o1 is not None:
+            def _save(key, val):
+                _captured['call'] = [key, val]
+                return bool(fx.get('saved'))
+            mod._save = _save
         try:
-            if saved_save is not None:
-                mod._save = lambda *a, **kw: calls.append(a)
-            obj._save_write_approval(fx.get("subsystem") or "skills", bool(fx.get("enabled", True)))
-            return str(calls[0][0]) if calls else "none"
+            _r = mod.CLICommandsMixin._save_write_approval(object(), fx.get('subsystem') or '', bool(fx.get('enabled')))
+            return f"{_j.dumps([_captured.get('call')], sort_keys=True)}|{str(_r)}"
         finally:
-            if saved_save is not None:
-                mod._save = saved_save
+            if _o1 is not None:
+                mod._save = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
