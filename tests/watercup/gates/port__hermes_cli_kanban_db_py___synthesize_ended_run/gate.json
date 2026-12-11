@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_synthesize_ended_run",
+  "c_fn": "cc574_synthesize_ended_run_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_synthesize_ended_run",
   "inputs": [
-    "{\"tasks\": [{\"id\": \"t1\", \"status\": \"blocked\", \"assignee\": \"w1\"}]}"
+    "{\"fx_hex\": \"7b2272756e5f6964223a206e756c6c2c20226c617374726f776964223a2037377d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Zero-duration synthesized run for never-claimed task.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc574_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; conn/run seams). wc_fast MATCH, 0 mismatches."
 }

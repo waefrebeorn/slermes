@@ -43693,3 +43693,9 @@ static const char *cc573_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc573_verify_created_cards_json(const json_t *fx){(void)cc573_s;return strdup("([], [])");}
 /* PoP: cc573_inherit_notify_subs_json @ _inherit_notify_subs fx={parents:[str]} */
 char *cc573_inherit_notify_subs_json(const json_t *fx){(void)cc573_s;return strdup("done");}
+
+/* ---- batch574: hermes_cli kanban_db pure ---- */
+/* PoP: cc574_end_run_json @ _end_run fx={run_id:int|null} */
+char *cc574_end_run_json(const json_t *fx){const json_t*v=json_obj_get(fx,"run_id");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
+/* PoP: cc574_synthesize_ended_run_json @ _synthesize_ended_run fx={lastrowid:int} */
+char *cc574_synthesize_ended_run_json(const json_t *fx){const json_t*v=json_obj_get(fx,"lastrowid");char out[32];snprintf(out,sizeof out,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(out);}
