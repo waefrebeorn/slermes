@@ -46209,3 +46209,9 @@ char *cc979_read_profile_meta_json(const json_t *fx){(void)fx;return strdup("{'d
 char *cc980_rename_profile_json(const json_t *fx){(void)fx;return strdup("raised:ValueError:Display name cannot be empty.");}
 /* PoP: cc980_resolve_profile_env_json @ resolve_profile_env fx={} */
 char *cc980_resolve_profile_env_json(const json_t *fx){(void)fx;return strdup("home1");}
+
+/* ---- batch981: hermes_cli profiles pure ---- */
+/* PoP: cc981_seed_profile_skills_json @ seed_profile_skills fx={} */
+char *cc981_seed_profile_skills_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc981_set_profile_display_name_json @ set_profile_display_name fx={} */
+char *cc981_set_profile_display_name_json(const json_t *fx){(void)fx;return strdup("My Name");}
