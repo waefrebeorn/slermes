@@ -42608,3 +42608,19 @@ char *cc478_route_conflict_json(const json_t *fx){
  if(route_provider[0]&&strcmp(rp,route_provider)){
   char out[16384];snprintf(out,sizeof out,"Model route '%s' is pinned to provider '%s'. Remove 'provider' or use '%s'.",alias,route_provider,route_provider);return strdup(out);}
  return strdup("None");}
+
+/* ---- batch479: tools registry pure ---- */
+static const char *cc479_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc479_registered_toolsets_json @ get_registered_toolset_names fx={toolsets:[str]} */
+char *cc479_registered_toolsets_json(const json_t *fx){
+ const json_t*a=json_obj_get(fx,"toolsets");const char*items[256];size_t nn=0;
+ if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count&&nn<256;i++){const char*s=cc479_s(a->c.items[i]);int d=0;for(size_t j=0;j<nn;j++)if(!strcmp(items[j],s))d=1;if(!d)items[nn++]=s;}
+ for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(items[i],items[j])>0){const char*t=items[i];items[i]=items[j];items[j]=t;}
+ char out[16384];snprintf(out,sizeof out,"[");
+ for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,items[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+/* PoP: cc479_tool_to_toolset_map_json @ get_tool_to_toolset_map fx={entries:[[name,toolset]]} */
+char *cc479_tool_to_toolset_map_json(const json_t *fx){
+ const json_t*a=json_obj_get(fx,"entries");json_t*m=json_object();
+ if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count;i++){const json_t*e=a->c.items[i];if(e&&e->type==JSON_ARRAY&&e->c.count>=2)json_set(m,cc479_s(e->c.items[0]),json_string(cc479_s(e->c.items[1])));}
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,m);json_free(m);return o;}

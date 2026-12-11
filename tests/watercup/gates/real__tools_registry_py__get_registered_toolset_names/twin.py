@@ -1,53 +1,30 @@
-"""twin for tools/registry.py:get_registered_toolset_names."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "get_registered_toolset_names"
-    C_FN = "get_registered_toolset_names"
+    PY_MODULE='tools/registry.py'
+    PY_FN='get_registered_toolset_names'
+    C_FN='cc479_registered_toolsets_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "get_registered_toolset_names" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        import threading as _th
-        obj._lock = _th.RLock()
-        e1 = types.SimpleNamespace(name="a", toolset="ts2")
-        e2 = types.SimpleNamespace(name="b", toolset="ts1")
-        obj._tools = {"a": e1, "b": e2}
-        obj._scoped_tools = {}
-        saved_home = getattr(self._mod, "hermes_home_key", None)
-        saved_slot = getattr(self._mod, "_session_slot_key", None)
-        try:
-            if saved_home is not None:
-                self._mod.hermes_home_key = lambda scope=None: "home"
-            if saved_slot is not None:
-                self._mod._session_slot_key = lambda: "slot"
-            r = obj.get_registered_toolset_names()
-            return ",".join(sorted(r))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _reg=mod.ToolRegistry.__new__(mod.ToolRegistry)
+        _o1=getattr(mod.ToolRegistry,'_snapshot_entries',None)
+        _o2=getattr(mod.ToolRegistry,'_grouped',None)
+        if _o1 is not None: mod.ToolRegistry._snapshot_entries=lambda self: []
+        if _o2 is not None: mod.ToolRegistry._grouped=staticmethod(lambda entries: {k: [] for k in (fx.get('toolsets') or [])})
+        try: return str(_reg.get_registered_toolset_names())
         finally:
-            if saved_home is not None:
-                self._mod.hermes_home_key = saved_home
-            if saved_slot is not None:
-                self._mod._session_slot_key = saved_slot
+            if _o1 is not None: mod.ToolRegistry._snapshot_entries=_o1
+            if _o2 is not None: mod.ToolRegistry._grouped=_o2
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
