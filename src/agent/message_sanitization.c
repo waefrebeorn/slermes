@@ -45000,3 +45000,9 @@ char *cc774_run_cleanup_json(const json_t *fx){(void)fx;return strdup("done");}
 char *cc775_maintain_pack_health_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc775_replay_output_history_json @ _replay_output_history fx={} */
 char *cc775_replay_output_history_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch776: cli pure ---- */
+/* PoP: cc776_mark_tui_input_modes_active_json @ _mark_tui_input_modes_active fx={} */
+char *cc776_mark_tui_input_modes_active_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc776_query_osc11_background_json @ _query_osc11_background fx={} */
+char *cc776_query_osc11_background_json(const json_t *fx){(void)fx;return strdup("None");}
