@@ -43241,3 +43241,18 @@ static char *cc523_build(const json_t *node,const char *manifest_hash,int top){
 char *cc523_build_root_tree_json(const json_t *fx){
  const json_t*mv=json_obj_get(fx,"manifest_hash");const char*mh=(mv&&mv->type==JSON_STRING&&mv->str_val)?mv->str_val:NULL;
  return cc523_build(json_obj_get(fx,"node"),mh,1);}
+
+/* ---- batch524: tools skills_sync_client pure ---- */
+static const char *cc524_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+// build nested node json from flat {path:hash} then render sorted
+static void cc524_insert(json_t *root,const char *path,const char *hash){
+ char buf[8192];snprintf(buf,sizeof buf,"%s",path);
+ char*parts[64];int np=0;char*p=buf;parts[np++]=p;for(;*p;p++)if(*p==47){*p=0;if(np<64)parts[np++]=p+1;}
+ json_t*node=root;
+ for(int i=0;i<np-1;i++){json_t*ch=json_obj_get(node,parts[i]);if(!ch||ch->type!=JSON_OBJECT){ch=json_object();json_set(node,parts[i],ch);}node=ch;}
+ json_t*leaf=json_object();json_set(leaf,"__tree__",json_string(hash));json_set(node,parts[np-1],leaf);}
+/* PoP: cc524_assemble_root_json @ _assemble_root_from_skill_trees fx={skill_trees:{path:hash}} */
+char *cc524_assemble_root_json(const json_t *fx){
+ json_t*root=json_object();const json_t*st=json_obj_get(fx,"skill_trees");
+ if(st&&st->type==JSON_OBJECT)for(size_t i=0;i<st->c.count;i++)cc524_insert(root,st->c.keys[i],cc524_s(st->c.items[i]));
+ char*o=(char*)malloc(65536);size_t p=0;snprintf(o,65536,"rootbuilt|");p=strlen(o);ms96_render_sorted(o,65536,&p,root);json_free(root);return o;}
