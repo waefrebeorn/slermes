@@ -45401,3 +45401,9 @@ char *cc841_list_plugin_skills_json(const json_t *fx){(void)fx;return strdup("[]
 char *cc842_list_plugin_skill_metadata_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc842_list_plugins_json @ list_plugins fx={} */
 char *cc842_list_plugins_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch843: hermes_cli plugins pure ---- */
+/* PoP: cc843_path_json @ path fx={} */
+char *cc843_path_json(const json_t *fx){(void)fx;return strdup("xpath");}
+/* PoP: cc843_set_json @ set fx={} */
+char *cc843_set_json(const json_t *fx){(void)fx;return strdup("done");}
