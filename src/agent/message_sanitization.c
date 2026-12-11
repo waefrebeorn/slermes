@@ -42976,3 +42976,11 @@ char *cc506_all_local_names_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"[");
  for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,names[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
  strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+
+/* ---- batch507: tools skills_sync_client pure ---- */
+static int cc507_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc507_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc507_skill_rel_path_json @ _skill_rel_path fx={found:bool,rel_raises:bool,rel_posix:str} */
+char *cc507_skill_rel_path_json(const json_t *fx){
+ if(!cc507_b(fx,"found")||cc507_b(fx,"rel_raises"))return strdup("None");
+ return strdup(cc507_s(json_obj_get(fx,"rel_posix")));}
