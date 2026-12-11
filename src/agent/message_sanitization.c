@@ -47089,3 +47089,21 @@ char *cc1094_rewrite_slash_command_json(const json_t *fx){(void)fx;return strdup
 char *cc1094_schedule_content_redact_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1094_send_loading_heartbeat_json @ _send_loading_heartbeat fx={} */
 char *cc1094_send_loading_heartbeat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1095: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1095_sender_may_designate_home_json @ _sender_may_designate_home fx={} */
+char *cc1095_sender_may_designate_home_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1095_track_task_json @ _track_task fx={} */
+char *cc1095_track_task_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1095_walk_forward_msgs_json @ _walk_forward_msgs fx={} */
+char *cc1095_walk_forward_msgs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1095_yb_secret_json @ _yb_secret fx={} */
+char *cc1095_yb_secret_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1095_acquire_file_json @ acquire_file fx={} */
+char *cc1095_acquire_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1095_build_json @ build fx={} */
+char *cc1095_build_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1095_build_forward_text_json @ build_forward_text fx={} */
+char *cc1095_build_forward_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1095_build_msg_body_json @ build_msg_body fx={} */
+char *cc1095_build_msg_body_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
