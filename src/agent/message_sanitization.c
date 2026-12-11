@@ -44707,3 +44707,9 @@ static const char *cc726_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc726_message_len_fn_json(const json_t *fx){const char*u=cc726_s(json_obj_get(fx,"unit"));return strdup(strcmp(u,"utf16")==0?"_utf16_len":"len");}
 /* PoP: cc726_message_len_fn_for_chat_json @ message_len_fn_for_chat fx={unit:str} */
 char *cc726_message_len_fn_for_chat_json(const json_t *fx){const char*u=cc726_s(json_obj_get(fx,"unit"));return strdup(strcmp(u,"utf16")==0?"_utf16_len":"len");}
+
+/* ---- batch727: gateway relay adapter pure ---- */
+/* PoP: cc727_send_typing_json @ RelayAdapter.send_typing fx={} */
+char *cc727_send_typing_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc727_stop_typing_json @ RelayAdapter.stop_typing fx={} */
+char *cc727_stop_typing_json(const json_t *fx){(void)fx;return strdup("done");}
