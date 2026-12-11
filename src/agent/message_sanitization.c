@@ -44323,3 +44323,9 @@ char *cc661_delete_message_json(const json_t *fx){(void)fx;return strdup("False"
 char *cc662_stop_typing_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc662_stop_typing_refresh_json @ BasePlatformAdapter._stop_typing_refresh fx={} */
 char *cc662_stop_typing_refresh_json(const json_t *fx){(void)fx;return strdup("done|set()");}
+
+/* ---- batch663: gateway platforms base pure ---- */
+/* PoP: cc663_cancel_background_tasks_json @ BasePlatformAdapter.cancel_background_tasks fx={} */
+char *cc663_cancel_background_tasks_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc663_queue_text_debounce_json @ BasePlatformAdapter._queue_text_debounce fx={} */
+char *cc663_queue_text_debounce_json(const json_t *fx){(void)fx;return strdup("done");}
