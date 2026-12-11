@@ -1,17 +1,22 @@
-"""twin for agent/backend_identity.py:_norm_base_url (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_norm_base_url"
-    C_FN = "_norm_base_url"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='_norm_base_url'
+    C_FN='cc653_norm_base_url_json'
 
-    def norm(self, c, result):
-        c.valstr(str(result))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        return str(mod._norm_base_url(str(fx.get('url'))))
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

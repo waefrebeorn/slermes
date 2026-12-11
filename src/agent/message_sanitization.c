@@ -44255,3 +44255,17 @@ char *cc652_cmd_proxy_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rc"
 char *cc652_cmd_security_json(const json_t *fx){(void)fx;return strdup("exit:2");}
 /* PoP: cc652_cmd_chat_json @ cmd_chat fx={code:int} */
 char *cc652_cmd_chat_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+
+/* ---- batch653: hermes_cli main pure ---- */
+static const char *cc653_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc653_module_getattr_json @ __getattr__ fx={name:str} */
+char *cc653_module_getattr_json(const json_t *fx){const char*n=cc653_s(json_obj_get(fx,"name"));char buf[512];snprintf(buf,sizeof buf,"raised:AttributeError:%s",n);return strdup(buf);}
+/* PoP: cc653_norm_base_url_json @ _norm_base_url fx={url:str} */
+char *cc653_norm_base_url_json(const json_t *fx){
+ const char*u=cc653_s(json_obj_get(fx,"url"));
+ while(*u==' '||*u=='\t'||*u=='\n'||*u=='\r')u++;
+ size_t len=strlen(u);while(len>0&&(u[len-1]==' '||u[len-1]=='\t'||u[len-1]=='\n'||u[len-1]=='\r'))len--;
+ while(len>0&&u[len-1]=='/')len--;
+ char *out=strdup("");if(!out)return out;memcpy(out,u,len);out[len]=0;
+ for(size_t i=0;i<len;i++)if(out[i]>='A'&&out[i]<='Z')out[i]=out[i]-'A'+'a';
+ return out;}
