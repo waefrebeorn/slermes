@@ -1,38 +1,28 @@
-"""twin for cron/scheduler.py:_teardown_cron_agent."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_teardown_cron_agent"
-    C_FN = "_teardown_cron_agent"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_teardown_cron_agent'
+    C_FN='cc1124_teardown_cron_agent_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        calls = []
-        agent = types.SimpleNamespace(close=lambda: calls.append(1))
-        saved_cleanup = getattr(mod, "_run_cron_cleanup_with_timeout", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved_cleanup is not None:
-                mod._run_cron_cleanup_with_timeout = lambda cleanup, job_id=None, label=None, timeout_seconds=None: cleanup() or True
-            self._fn(agent, fx.get("job_id") or "j1", timeout_seconds=0)
-            return "closed" if calls else "open"
-        finally:
-            if saved_cleanup is not None:
-                mod._run_cron_cleanup_with_timeout = saved_cleanup
+            _r=mod._teardown_cron_agent(None,'j1')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

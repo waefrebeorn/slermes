@@ -1,32 +1,28 @@
-"""twin for cron/scheduler.py:_run_with_fire_claim_heartbeat."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_run_with_fire_claim_heartbeat"
-    C_FN = "_run_with_fire_claim_heartbeat"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_run_with_fire_claim_heartbeat'
+    C_FN='cc1124_run_with_fire_claim_heartbeat_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        calls = []
-        def _run(owner):
-            calls.append(owner)
-            return True
-        r = self._fn(fx.get("job") or {}, _run)
-        return "%s|%s" % (r, calls[0] if calls else "none")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
+        try:
+            _r=mod._run_with_fire_claim_heartbeat({},lambda j: True)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

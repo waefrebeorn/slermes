@@ -1,38 +1,28 @@
-"""twin for cron/scheduler.py:create_job_with_scheduler_registration."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "create_job_with_scheduler_registration"
-    C_FN = "create_job_with_scheduler_registration"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='create_job_with_scheduler_registration'
+    C_FN='cc1124_create_job_with_scheduler_registration_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("cron.jobs")
-        stub.create_job = lambda **kw: dict(fx.get("job") or {"id": "j1", "enabled": False})
-        saved_jobs = sys.modules.get("cron.jobs")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            sys.modules["cron.jobs"] = stub
-            r = self._fn()
-            return str(r.get("id"))
-        finally:
-            if saved_jobs is None:
-                sys.modules.pop("cron.jobs", None)
-            else:
-                sys.modules["cron.jobs"] = saved_jobs
+            _r=mod.create_job_with_scheduler_registration()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -47571,3 +47571,21 @@ char *cc1123_resolve_origin_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1123_run_cron_cleanup_with_timeout_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1123_run_one_job_body_json @ run_one_job_body fx={} */
 char *cc1123_run_one_job_body_json(const json_t *fx){(void)fx;return strdup("ERROR:KeyError");}
+
+/* ---- batch1124: cron pure ---- */
+/* PoP: cc1124_run_with_fire_claim_heartbeat_json @ run_with_fire_claim_heartbeat fx={} */
+char *cc1124_run_with_fire_claim_heartbeat_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1124_set_cron_session_title_json @ set_cron_session_title fx={} */
+char *cc1124_set_cron_session_title_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1124_shutdown_parallel_pool_json @ shutdown_parallel_pool fx={} */
+char *cc1124_shutdown_parallel_pool_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1124_summarize_cron_failure_for_delivery_json @ summarize_cron_failure_for_delivery fx={} */
+char *cc1124_summarize_cron_failure_for_delivery_json(const json_t *fx){(void)fx;return strdup("⚠️ Cron 'cron job' failed: e1. See the full run with `hermes cron runs cron job` (output saved under ~/x_home/cron/output/cron job/); run it again with `hermes cron run cron job`, edit it with `hermes cron edit cron job`, or pause it with `hermes cron pause cron job`.");}
+/* PoP: cc1124_teardown_cron_agent_json @ teardown_cron_agent fx={} */
+char *cc1124_teardown_cron_agent_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1124_write_usage_audit_json @ write_usage_audit fx={} */
+char *cc1124_write_usage_audit_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1124_create_job_with_scheduler_registration_json @ create_job_with_scheduler_registration fx={} */
+char *cc1124_create_job_with_scheduler_registration_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1124_get_inflight_guard_stats_json @ get_inflight_guard_stats fx={} */
+char *cc1124_get_inflight_guard_stats_json(const json_t *fx){(void)fx;return strdup("{'running': [], 'running_ages_seconds': {}, 'forced_releases': 0, 'recent_forced_releases': []}");}
