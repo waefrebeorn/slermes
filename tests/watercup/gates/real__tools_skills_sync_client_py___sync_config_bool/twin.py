@@ -1,63 +1,38 @@
-"""twin for tools/skills_sync_client.py:_sync_config_bool (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "slermes/tools/skills_sync_client.py"
-    PY_FN = "_sync_config_bool"
-    C_FN = "ssc_sync_config_bool"
+    PY_MODULE='tools/skills_sync.py'
+    PY_FN='_sync_config_bool'
+    C_FN='cc502_config_bool_json'
 
-    def norm(self, c, result):
-        c.valstr("true" if result else "false")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import importlib.util as _ilu
+        _spec=_ilu.spec_from_file_location('ssc_mod','C:/Users/eman5/slermes/slermes/tools/skills_sync_client.py')
+        mod=_ilu.module_from_spec(_spec); _spec.loader.exec_module(mod)
+        import os as _os
+        _saved=_os.environ.get('HERMES_SYNC_TEST_KNOB')
+        if fx.get('env') is None: _os.environ.pop('HERMES_SYNC_TEST_KNOB',None)
+        else: _os.environ['HERMES_SYNC_TEST_KNOB']=fx.get('env')
+        _cfgmod=__import__('hermes_cli.config',fromlist=['load_config'])
+        _o1=getattr(_cfgmod,'load_config',None)
+        def _lc():
+            if fx.get('raises'): raise RuntimeError('x')
+            return {'sync': {'enabled': fx.get('cfg'),'knob': fx.get('cfg')}}
+        _cfgmod.load_config=_lc
+        try: return str(mod._sync_config_bool('HERMES_SYNC_TEST_KNOB','knob',default=bool(fx.get('default'))))
+        finally:
+            if _saved is None: _os.environ.pop('HERMES_SYNC_TEST_KNOB',None)
+            else: _os.environ['HERMES_SYNC_TEST_KNOB']=_saved
+            if _o1 is not None: _cfgmod.load_config=_o1
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

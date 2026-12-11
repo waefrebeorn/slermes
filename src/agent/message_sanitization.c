@@ -42888,3 +42888,28 @@ char *cc501_stable_device_id_json(const json_t *fx){
  const char*env=cc501_s(json_obj_get(fx,"env_name"));char*e2=(char*)env+strlen(env);char*p2=(char*)env;while(*p2==' '||*p2==9)p2++;while(e2>p2&&(e2[-1]==' '||e2[-1]==9))--e2;
  if(e2>p2){char out[8192];snprintf(out,sizeof out,"%.*s",(int)(e2-p2),p2);return strdup(out);}
  return strdup(cc501_s(json_obj_get(fx,"default_label")));}
+
+/* ---- batch502: tools skills_sync_client pure ---- */
+static int cc502_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc502_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+// returns 1 true, 0 false, -1 unknown
+static int cc502_parse(const json_t *v){
+ if(!v||v->type==JSON_NULL)return -1;
+ if(v->type==JSON_BOOL)return v->bool_val?1:0;
+ char buf[256];if(v->type==JSON_STRING)snprintf(buf,sizeof buf,"%s",v->str_val);else if(v->type==JSON_NUMBER)snprintf(buf,sizeof buf,"%lld",(long long)v->num_val);else return -1;
+ char*p=buf;while(*p==' '||*p==9)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9))--e;*e=0;for(char*q=p;*q;q++)if(*q>='A'&&*q<='Z')*q+=32;
+ if(!strcmp(p,"1")||!strcmp(p,"true")||!strcmp(p,"yes")||!strcmp(p,"on"))return 1;
+ if(!strcmp(p,"0")||!strcmp(p,"false")||!strcmp(p,"no")||!strcmp(p,"off")||!p[0])return 0;
+ return -1;}
+/* PoP: cc502_config_bool_json @ _sync_config_bool fx={env:str|null,cfg:any,default:bool,raises:bool} */
+char *cc502_config_bool_json(const json_t *fx){
+ int r=cc502_parse(json_obj_get(fx,"env"));
+ if(r>=0)return strdup(r?"True":"False");
+ if(!cc502_b(fx,"raises")){r=cc502_parse(json_obj_get(fx,"cfg"));if(r>=0)return strdup(r?"True":"False");}
+ return strdup(cc502_b(fx,"default")?"True":"False");}
+/* PoP: cc502_feature_enabled_json @ sync_feature_enabled fx={env:str|null,cfg:any,raises:bool} */
+char *cc502_feature_enabled_json(const json_t *fx){
+ int r=cc502_parse(json_obj_get(fx,"env"));
+ if(r>=0)return strdup(r?"True":"False");
+ if(!cc502_b(fx,"raises")){r=cc502_parse(json_obj_get(fx,"cfg"));if(r>=0)return strdup(r?"True":"False");}
+ return strdup("False");}
