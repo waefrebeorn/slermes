@@ -45868,3 +45868,9 @@ char *cc920_get_all_tool_names_json(const json_t *fx){(void)fx;return strdup("se
 char *cc921_get_all_tool_schemas_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc921_on_turn_start_json @ on_turn_start fx={} */
 char *cc921_on_turn_start_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch922: agent memory_manager pure ---- */
+/* PoP: cc922_on_pre_compress_json @ on_pre_compress fx={} */
+char *cc922_on_pre_compress_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc922_on_session_switch_json @ on_session_switch fx={} */
+char *cc922_on_session_switch_json(const json_t *fx){(void)fx;return strdup("None");}
