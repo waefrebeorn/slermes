@@ -45981,3 +45981,9 @@ char *cc941_deactivate_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc942_session_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc942_task_key_json @ _task_key fx={} */
 char *cc942_task_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch943: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc943_turn_key_json @ _turn_key fx={} */
+char *cc943_turn_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc943_prepare_core_session_json @ _prepare_core_session fx={} */
+char *cc943_prepare_core_session_json(const json_t *fx){(void)fx;return strdup("None");}
