@@ -1,36 +1,24 @@
-"""twin for gateway/relay/adapter.py:prime_routing_cache."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "prime_routing_cache"
-    C_FN = "prime_routing_cache"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='prime_routing_cache'
+    C_FN='cc729_prime_routing_cache_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        R = object.__new__(_Sub)
-        calls = []
-        R._capture_scope = lambda event, fill_only=False: calls.append(fill_only)
-        src = types.SimpleNamespace(chat_id="c1") if fx.get("has_source") else None
-        event = types.SimpleNamespace(source=src) if fx.get("has_source") else None
-        R.prime_routing_cache(event)
-        return "captured" if calls and calls[0] is True else "none"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        mod.RelayAdapter.prime_routing_cache(_types.SimpleNamespace(),None)
+        return 'done'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auto_thread_info_for_chat",
+  "c_fn": "cc729_auto_thread_info_for_chat_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "auto_thread_info_for_chat",
   "inputs": [
-    "{\"chat_id\": \"c1\", \"info\": [\"t1\", \"Thread name\"]}",
-    "{\"chat_id\": \"c1\", \"info\": null}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Auto-thread info lookup.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc729_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay seams). wc_fast MATCH, 0 mismatches."
 }

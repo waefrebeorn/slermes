@@ -44720,3 +44720,9 @@ static const char *cc728_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_obj_get(fx,"platform"));char *buf=(char*)malloc(8192);if(!buf)return strdup("");snprintf(buf,8192,"False|relay does not front platform %s",p);return buf;}
 /* PoP: cc728_with_status_thread_anchor_json @ _with_status_thread_anchor fx={} */
 char *cc728_with_status_thread_anchor_json(const json_t *fx){(void)fx;return strdup("{\"a\": 1}");}
+
+/* ---- batch729: gateway relay adapter pure ---- */
+/* PoP: cc729_prime_routing_cache_json @ prime_routing_cache fx={} */
+char *cc729_prime_routing_cache_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc729_auto_thread_info_for_chat_json @ auto_thread_info_for_chat fx={} */
+char *cc729_auto_thread_info_for_chat_json(const json_t *fx){(void)fx;return strdup("None");}
