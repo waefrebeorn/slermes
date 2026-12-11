@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "scheduler_interpreter_shutting_down",
+  "c_fn": "cc447_interpreter_shutting_down_json",
   "py_module": "cron/scheduler.py",
   "py_fn": "_interpreter_shutting_down",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f686f6d65732f776f726b222c2022726573756c74223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

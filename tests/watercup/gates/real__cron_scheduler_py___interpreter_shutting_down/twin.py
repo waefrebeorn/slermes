@@ -1,37 +1,26 @@
-"""twin for cron/scheduler.py:_interpreter_shutting_down."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_interpreter_shutting_down"
-    C_FN = "_interpreter_shutting_down"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_interpreter_shutting_down'
+    C_FN='cc447_interpreter_shutting_down_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("tools.interpreter_shutdown")
-        stub.interpreter_shutting_down = lambda exc=None: bool(fx.get("shutting"))
-        saved_is = sys.modules.get("tools.interpreter_shutdown")
-        try:
-            sys.modules["tools.interpreter_shutdown"] = stub
-            return str(self._fn())
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _is=__import__('agent.interpreter_shutdown',fromlist=['interpreter_shutting_down'])
+        _o1=getattr(_is,'interpreter_shutting_down',None); _is.interpreter_shutting_down=lambda exc=None: bool(fx.get('result'))
+        try: return str(mod._interpreter_shutting_down(None))
         finally:
-            if saved_is is None:
-                sys.modules.pop("tools.interpreter_shutdown", None)
-            else:
-                sys.modules["tools.interpreter_shutdown"] = saved_is
+            if _o1 is not None: _is.interpreter_shutting_down=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

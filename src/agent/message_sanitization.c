@@ -42218,3 +42218,11 @@ static char *cc446_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)ret
 char *cc446_get_active_provider_json(const json_t *fx){const json_t*v=json_obj_get(fx,"active");if(v&&v->type==JSON_STRING&&v->str_val)return strdup(v->str_val);if(v&&v->type!=JSON_NULL)return cc446_render(v);return strdup("None");}
 /* PoP: cc446_get_provider_state_json @ get_provider_auth_state fx={state:any} */
 char *cc446_get_provider_state_json(const json_t *fx){const json_t*v=json_obj_get(fx,"state");return cc446_render(v?v:json_null());}
+
+/* ---- batch447: cron scheduler pure ---- */
+static int cc447_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc447_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc447_get_lock_paths_json @ _get_lock_paths fx={home:str} */
+char *cc447_get_lock_paths_json(const json_t *fx){char out[16384];snprintf(out,sizeof out,"%s/cron|%s/cron/.tick.lock",cc447_s(json_obj_get(fx,"home")),cc447_s(json_obj_get(fx,"home")));for(char*p=out;*p;p++)if(*p=='/')*p='\\';return strdup(out);}
+/* PoP: cc447_interpreter_shutting_down_json @ _interpreter_shutting_down fx={result:bool} */
+char *cc447_interpreter_shutting_down_json(const json_t *fx){return strdup(cc447_b(fx,"result")?"True":"False");}
