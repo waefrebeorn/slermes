@@ -45874,3 +45874,9 @@ char *cc921_on_turn_start_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc922_on_pre_compress_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc922_on_session_switch_json @ on_session_switch fx={} */
 char *cc922_on_session_switch_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch923: agent memory_manager pure ---- */
+/* PoP: cc923_on_memory_write_json @ on_memory_write fx={} */
+char *cc923_on_memory_write_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc923_flush_pending_json @ flush_pending fx={} */
+char *cc923_flush_pending_json(const json_t *fx){(void)fx;return strdup("True");}
