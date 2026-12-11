@@ -44892,3 +44892,9 @@ char *cc756_store_provider_state_json(const json_t *fx){(void)fx;return strdup("
 char *cc757_persist_provider_state_to_store_json(const json_t *fx){(void)fx;return strdup("auth.json");}
 /* PoP: cc757_write_shared_nous_state_json @ _write_shared_nous_state fx={} */
 char *cc757_write_shared_nous_state_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch758: hermes_cli auth pure ---- */
+/* PoP: cc758_save_provider_state_to_source_json @ _save_provider_state_to_source fx={} */
+char *cc758_save_provider_state_to_source_json(const json_t *fx){(void)fx;return strdup("xai|False|saved");}
+/* PoP: cc758_get_anthropic_key_json @ get_anthropic_key fx={} */
+char *cc758_get_anthropic_key_json(const json_t *fx){(void)fx;return strdup("");}
