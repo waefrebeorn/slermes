@@ -43385,3 +43385,16 @@ static int cc537_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc537_cleanup_finished_task_json(const json_t *fx){
  if(cc537_b(fx,"still_active"))return strdup("False|False");
  return strdup("True|True");}
+
+/* ---- batch538: gateway base pure ---- */
+static int cc538_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc538_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc538_release_guard_json @ _release_session_guard fx={has_current:bool,guard_given:bool,is_same:bool} */
+char *cc538_release_guard_json(const json_t *fx){
+ if(!cc538_b(fx,"has_current"))return strdup("False");
+ if(cc538_b(fx,"guard_given")&&!cc538_b(fx,"is_same"))return strdup("True");
+ return strdup("False");}
+/* PoP: cc538_release_platform_lock_json @ _release_platform_lock fx={has_identity:bool,scope:str,identity:str} */
+char *cc538_release_platform_lock_json(const json_t *fx){
+ if(!cc538_b(fx,"has_identity"))return strdup("False");
+ char out[16384];snprintf(out,sizeof out,"%s|%s|True",cc538_s(json_obj_get(fx,"scope")),cc538_s(json_obj_get(fx,"identity")));return strdup(out);}
