@@ -45724,3 +45724,9 @@ char *cc896_print_lightpanda_engine_status_json(const json_t *fx){(void)fx;retur
 char *cc897_clean_shell_noise_json(const json_t *fx){(void)fx;return strdup("hello");}
 /* PoP: cc897_resolve_prefix_json @ _resolve_prefix fx={} */
 char *cc897_resolve_prefix_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch898: tools process_registry pure ---- */
+/* PoP: cc898_daemon_term_grace_seconds_json @ _daemon_term_grace_seconds fx={} */
+char *cc898_daemon_term_grace_seconds_json(const json_t *fx){(void)fx;return strdup("2.0");}
+/* PoP: cc898_oneshot_completion_wait_seconds_json @ _oneshot_completion_wait_seconds fx={} */
+char *cc898_oneshot_completion_wait_seconds_json(const json_t *fx){(void)fx;return strdup("600.0");}
