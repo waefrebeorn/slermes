@@ -43161,3 +43161,19 @@ char *cc519_list_org_names_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"[");
  for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,names[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
  strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+
+/* ---- batch520: tools skills_sync_client pure ---- */
+static int cc520_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc520_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc520_resolve_org_identity_json @ resolve_org_identity fx={identity:{},err:str|null} */
+char *cc520_resolve_org_identity_json(const json_t *fx){
+ const char*err=cc520_s(json_obj_get(fx,"err"));if(err[0]){char out[16384];snprintf(out,sizeof out,"ERROR:SyncInertError:%s",err);return strdup(out);}
+ const json_t*id=json_obj_get(fx,"identity");const json_t*claims=(id&&id->type==JSON_OBJECT)?json_obj_get(id,"claims"):NULL;
+ const char*oid=(claims&&claims->type==JSON_OBJECT)?cc520_s(json_obj_get(claims,"org_id")):"";
+ if(!oid[0])return strdup("ERROR:SyncInertError:no organisation associated with this account");
+ const char*role=(claims&&claims->type==JSON_OBJECT)?cc520_s(json_obj_get(claims,"org_role")):"";
+ if(!role[0])return strdup("ERROR:SyncInertError:this account isn't a member of a shared organisation");
+ char*tmp=(char*)malloc(65536);size_t p=0;tmp[0]=0;ms96_render_sorted(tmp,65536,&p,id&&id->type==JSON_OBJECT?id:json_null());
+ json_t*copy=json_parse(tmp,NULL);free(tmp);
+ if(copy&&copy->type==JSON_OBJECT){json_set(copy,"org_id",json_string(oid));json_set(copy,"org_role",json_string(role));}
+ char*o=(char*)malloc(65536);p=0;o[0]=0;ms96_render_sorted(o,65536,&p,copy?copy:json_null());if(copy)json_free(copy);return o;}

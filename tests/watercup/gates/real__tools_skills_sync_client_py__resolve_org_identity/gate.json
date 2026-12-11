@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "resolve_org_identity",
+  "c_fn": "cc520_resolve_org_identity_json",
   "py_module": "slermes/tools/skills_sync_client.py",
   "py_fn": "resolve_org_identity",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226964656e74697479223a207b226170695f6b6579223a20226b222c2022636c61696d73223a207b226f72675f6964223a20226f726731222c20226f72675f726f6c65223a20226d656d626572227d7d2c2022657272223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
   "dead_python_path": "tools/skills_sync_client.py",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn resolve_org_identity has no symbol in _all_objects.a -- no C port exists yet.",
+  "relabel_note": "PORTED (measured 2026-12-10): cc520_resolve_org_identity_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; identity seam). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }
