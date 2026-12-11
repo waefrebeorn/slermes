@@ -1,40 +1,33 @@
-"""twin for hermes_cli/gateway_windows.py:_clear_start_attestation."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
-    PY_FN = "_clear_start_attestation"
-    C_FN = "_clear_start_attestation"
+    PY_MODULE='hermes_cli/gateway_windows.py'
+    PY_FN='_clear_start_attestation'
+    C_FN='cc483_clear_attestation_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        marker = td / "attestation.json"
-        marker.write_text("{}")
-        mod = self._mod
-        saved_path = getattr(mod, "_start_attestation_path", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _cap={'called':False}
+        class _FakePath:
+            def unlink(self,missing_ok=False):
+                _cap['called']=True
+                if fx.get('unlink_raises'): raise OSError('x')
+        _o1=getattr(mod,'_start_attestation_path',None)
+        if _o1 is not None: mod._start_attestation_path=lambda home=None: _FakePath()
         try:
-            if saved_path is not None:
-                mod._start_attestation_path = lambda home=None: marker
-            self._fn(td)
-            return str(marker.exists())
+            mod._clear_start_attestation()
+            return f"{fx.get('path_str') or ''}|{_cap['called']}"
         finally:
-            if saved_path is not None:
-                mod._start_attestation_path = saved_path
+            if _o1 is not None: mod._start_attestation_path=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

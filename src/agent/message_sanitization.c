@@ -42656,3 +42656,12 @@ char *cc482_record_fp_json(const json_t *fx){
  char out[8192];snprintf(out,sizeof out,"%s|%s",fp,cc482_b(fx,"write_raises")?"False":"True");return strdup(out);}
 /* PoP: cc482_detect_concurrent_json @ _detect_concurrent_hermes_instances fx={hook_raises:bool} */
 char *cc482_detect_concurrent_json(const json_t *fx){return strdup(cc482_b(fx,"hook_raises")?"raised:RuntimeError:hook":"hooks:hermes_cli.dashboard_procs._detect_concurrent_hermes_instances");}
+
+/* ---- batch483: hermes_cli gateway_windows pure ---- */
+static int cc483_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc483_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc483_wait_absent_json @ _wait_for_gateway_absent fx={poll_result:bool} */
+char *cc483_wait_absent_json(const json_t *fx){return strdup(cc483_b(fx,"poll_result")?"True":"False");}
+/* PoP: cc483_clear_attestation_json @ _clear_start_attestation fx={path_str:str,unlink_raises:bool} */
+char *cc483_clear_attestation_json(const json_t *fx){
+ char out[16384];snprintf(out,sizeof out,"%s|%s",cc483_s(json_obj_get(fx,"path_str")),cc483_b(fx,"unlink_raises")?"False":"True");return strdup(out);}

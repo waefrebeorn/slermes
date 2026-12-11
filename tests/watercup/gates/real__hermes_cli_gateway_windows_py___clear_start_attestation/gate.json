@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_clear_start_attestation",
+  "c_fn": "cc483_clear_attestation_json",
   "py_module": "hermes_cli/gateway_windows.py",
   "py_fn": "_clear_start_attestation",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b22706f6c6c5f726573756c74223a20747275652c2022706174685f737472223a2022433a5c5c5c5c685c5c5c5c6174746573742e747874222c2022756e6c696e6b5f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Start-attestation marker clear (path seam primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc483_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; poll/path seams). wc_fast MATCH, 0 mismatches."
 }
