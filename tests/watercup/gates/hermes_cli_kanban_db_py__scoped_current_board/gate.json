@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdbport_scoped_current_board",
+  "c_fn": "cc464_scoped_board_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "scoped_current_board",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227461736b5f6e6f6e65223a2066616c73652c20227461736b5f737461747573223a202272756e6e696e67222c202263757272656e745f72756e5f6964223a20352c202265787065637465645f72756e5f6964223a20352c20226f7574636f6d65223a206e756c6c2c20227465726d696e616c223a206e756c6c2c20226576656e745f6b696e64223a206e756c6c2c2022736c7567223a2022776f726b227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

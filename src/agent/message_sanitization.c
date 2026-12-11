@@ -42395,3 +42395,27 @@ static int cc463_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc463_go_dormant_json(const json_t *fx){if(!cc463_b(fx,"has")||cc463_b(fx,"raises"))return strdup("False");return strdup(cc463_b(fx,"result")?"True":"False");}
 /* PoP: cc463_max_len_for_chat_json @ max_message_length_for_chat fx={max_len:int} */
 char *cc463_max_len_for_chat_json(const json_t *fx){const json_t*v=json_obj_get(fx,"max_len");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char out[32];snprintf(out,sizeof out,"%lld",n);return strdup(out);}
+
+/* ---- batch464: hermes_cli kanban_db pure ---- */
+static int cc464_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc464_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc464_goal_run_status_json @ goal_run_status fx={task_none:bool,task_status:str,current_run_id:int|null,expected_run_id:int|null,outcome:str|null,terminal:str|null,event_kind:str|null} */
+char *cc464_goal_run_status_json(const json_t *fx){
+ if(cc464_b(fx,"task_none"))return strdup("None");
+ const json_t *ev=json_obj_get(fx,"expected_run_id");
+ if(ev&&ev->type==JSON_NUMBER){
+  const json_t *tv=json_obj_get(fx,"terminal");
+  if(tv&&tv->type==JSON_STRING&&tv->str_val)return strdup(tv->str_val);
+  const json_t *ov=json_obj_get(fx,"outcome");
+  int has_outcome=ov&&ov->type==JSON_STRING&&ov->str_val;
+  const json_t *cv=json_obj_get(fx,"current_run_id");
+  long long cur=(cv&&cv->type==JSON_NUMBER)?(long long)cv->num_val:0;
+  if(has_outcome||cur!=(long long)ev->num_val)return strdup("superseded");
+ }
+ const char *st=cc464_s(json_obj_get(fx,"task_status"));
+ if(!strcmp(st,"ready")||!strcmp(st,"todo")){
+  if(!strcmp(cc464_s(json_obj_get(fx,"event_kind")),"changes_requested"))return strdup("changes_requested");
+ }
+ return strdup(st);}
+/* PoP: cc464_scoped_board_json @ scoped_current_board fx={slug:str} */
+char *cc464_scoped_board_json(const json_t *fx){return strdup(cc464_s(json_obj_get(fx,"slug")));}
