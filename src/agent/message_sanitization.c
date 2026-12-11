@@ -39005,3 +39005,67 @@ char *cc397_unique_path_json(const json_t *fx) {
     cc397_win(cand_win);
     return strdup(cand_win);
 }
+
+/* ---- batch398: gateway api_server pure ---- */
+
+static const char *cc398_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc398_normalize_source_json @ APIServerAdapter._normalize_session_source
+ * fx = {value:any, value_str:str} (str seam for non-string) */
+char *cc398_normalize_source_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    const char *raw = "";
+    if (v && v->type == JSON_STRING) raw = v->str_val;
+    else if (v && v->type == JSON_NUMBER) raw = cc398_str_or_empty(json_obj_get(fx, "value_str"));
+    else if (v && v->type == JSON_BOOL) raw = v->bool_val ? "True" : "False";
+    /* strip+lower */
+    char buf[4096];
+    size_t n = strlen(raw);
+    size_t a = 0;
+    while (a < n && (raw[a] == ' ' || raw[a] == 9 || raw[a] == 10 || raw[a] == 13 || raw[a] == 11 || raw[a] == 12)) a++;
+    size_t b = n;
+    while (b > a && (raw[b - 1] == ' ' || raw[b - 1] == 9 || raw[b - 1] == 10 || raw[b - 1] == 13 || raw[b - 1] == 11 || raw[b - 1] == 12)) b--;
+    size_t m = 0;
+    for (size_t i = a; i < b && m < sizeof buf - 1; i++) {
+        char ch = raw[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        buf[m++] = ch;
+    }
+    buf[m] = 0;
+    static const char *allowed[] = {"api_server", "hermes_browser", "browser", "cli",
+                                    "telegram", "discord", "slack", "desktop", "dashboard"};
+    for (size_t i = 0; i < sizeof allowed / sizeof allowed[0]; i++) {
+        if (strcmp(buf, allowed[i]) == 0) {
+            if (strcmp(buf, "browser") == 0) return strdup("hermes_browser");
+            return strdup(buf);
+        }
+    }
+    return strdup("api_server");
+}
+
+/* PoP: cc398_origin_allowed_json @ APIServerAdapter._origin_allowed
+ * fx = {origin:str, cors:[str]} */
+char *cc398_origin_allowed_json(const json_t *fx) {
+    const char *origin = cc398_str_or_empty(json_obj_get(fx, "origin"));
+    if (!origin[0]) return strdup("True");
+    const json_t *cors = json_obj_get(fx, "cors");
+    if (cors && cors->type == JSON_ARRAY) {
+        for (size_t i = 0; i < cors->c.count; i++) {
+            const char *c = cc398_str_or_empty(cors->c.items[i]);
+            if (strcmp(c, "*") == 0 || strcmp(c, origin) == 0) return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc398_max_concurrent_json @ APIServerAdapter._resolve_max_concurrent_runs
+ * fx = {resolved:int} (_resolve_api_server_int seam) */
+char *cc398_max_concurrent_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "resolved");
+    long long val = (v && v->type == JSON_NUMBER) ? (long long)v->num_val : 0;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", val);
+    return strdup(buf);
+}

@@ -1,37 +1,23 @@
-"""twin for gateway/platforms/api_server.py:_origin_allowed."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch398:_origin_allowed.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_origin_allowed"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_origin_allowed'
+    C_FN = 'cc398_origin_allowed_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._cors_origins = list(fx.get("origins") or [])
-        return "1" if R._origin_allowed(fx.get("origin") or "") else "0"
+        _Sub = type('_Sub', (mod.APIServerAdapter,), {'connect': lambda self: None, 'disconnect': lambda self: None, 'get_chat_info': lambda self, cid: {}, 'send': lambda self, *a, **kw: None})
+        _self = _Sub.__new__(_Sub)
+        _self._cors_origins = list(fx.get('cors') or [])
+        return str(_self._origin_allowed(fx.get('origin') or ''))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

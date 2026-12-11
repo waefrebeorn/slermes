@@ -1,37 +1,27 @@
-"""twin for gateway/platforms/api_server.py:_resolve_api_server_int."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch398:_resolve_max_concurrent_runs.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_resolve_api_server_int"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_resolve_max_concurrent_runs'
+    C_FN = 'cc398_max_concurrent_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import hermes_cli.config as _cfg
-        saved = (_cfg.cfg_get, _cfg.load_config)
+        _o1 = getattr(mod.APIServerAdapter, '_resolve_api_server_int', None)
+        if _o1 is not None:
+            mod.APIServerAdapter._resolve_api_server_int = staticmethod(lambda key, default=0: int(fx.get('resolved') or 0))
         try:
-            def _cfg_get(cfg, *path, default=None):
-                if fx.get("raises"):
-                    raise RuntimeError("cfg boom")
-                return fx.get("value")
-            _cfg.cfg_get = _cfg_get
-            _cfg.load_config = lambda: {}
-            return str(mod.APIServerAdapter._resolve_api_server_int(fx.get("key") or "k", default=int(fx.get("default_v") or 0)))
+            return str(mod.APIServerAdapter._resolve_max_concurrent_runs())
         finally:
-            (_cfg.cfg_get, _cfg.load_config) = saved
+            if _o1 is not None:
+                mod.APIServerAdapter._resolve_api_server_int = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

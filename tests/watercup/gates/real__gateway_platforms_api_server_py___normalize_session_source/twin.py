@@ -1,27 +1,21 @@
-"""twin for gateway/platforms/api_server.py:_normalize_session_source."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch398:_normalize_session_source.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_normalize_session_source"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_normalize_session_source'
+    C_FN = 'cc398_normalize_source_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        R = object.__new__(mod.APIServerAdapter)
-        return R._normalize_session_source(fx.get("value"))
+        import copy as _copy
+        return mod.APIServerAdapter._normalize_session_source(_copy.deepcopy(fx.get('value')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

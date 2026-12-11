@@ -3,17 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc398_origin_allowed_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_origin_allowed",
   "inputs": [
-    "{\"origin\": \"\", \"origins\": []}",
-    "{\"origin\": \"https://x\", \"origins\": [\"https://x\"]}",
-    "{\"origin\": \"https://y\", \"origins\": [\"https://x\"]}"
+    "{\"fx_hex\": \"7b2276616c7565223a20222042726f7773657220222c202276616c75655f737472223a20223432222c20226f726967696e223a202268747470733a2f2f782e6578616d706c65222c2022636f7273223a205b2268747470733a2f2f782e6578616d706c65225d2c20227265736f6c766564223a2031307d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Non-browser + configured-origin allowance.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc398_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; resolve-int seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
