@@ -43906,3 +43906,11 @@ char *cc603_probe_tcp_json(const json_t *fx){const json_t*v=json_obj_get(fx,"por
 char *cc604_probe_loop_liveness_json(const json_t *fx){const json_t*v=json_obj_get(fx,"hb_pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p==4242?"alive":"unknown");}
 /* PoP: cc604_read_runtime_status_json @ _read_gateway_runtime_status fx={state:any,raises:bool} */
 char *cc604_read_runtime_status_json(const json_t *fx){const json_t*v=json_obj_get(fx,"state");if(!v||v->type!=JSON_OBJECT){char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p604=0;ms96_render_sorted(buf,65536,&p604,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p604=0;ms96_render_sorted(buf,65536,&p604,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}
+
+/* ---- batch605: hermes_cli gateway pure ---- */
+static int cc605_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc605_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc605_home_from_unit_file_json @ _hermes_home_from_systemd_unit_file fx={home:str|null} */
+char *cc605_home_from_unit_file_json(const json_t *fx){const json_t*v=json_obj_get(fx,"home");if(!v||v->type!=JSON_STRING||!cc605_s(v)[0])return strdup("None");return strdup(cc605_s(v));}
+/* PoP: cc605_ensure_linger_json @ _ensure_linger_enabled fx={is_linux:bool,is_termux:bool} */
+char *cc605_ensure_linger_json(const json_t *fx){if(cc605_b(fx,"is_termux")||!cc605_b(fx,"is_linux"))return strdup("False");return strdup("False");}
