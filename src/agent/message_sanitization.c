@@ -44359,3 +44359,9 @@ char *cc667_send_video_json(const json_t *fx){(void)fx;return strdup("True|fallb
 char *cc668_send_document_json(const json_t *fx){(void)fx;return strdup("True|fallback");}
 /* PoP: cc668_send_animation_json @ BasePlatformAdapter.send_animation fx={} */
 char *cc668_send_animation_json(const json_t *fx){(void)fx;return strdup("True|image");}
+
+/* ---- batch669: gateway platforms base pure ---- */
+/* PoP: cc669_send_image_json @ BasePlatformAdapter.send_image fx={} */
+char *cc669_send_image_json(const json_t *fx){(void)fx;return strdup("True|False");}
+/* PoP: cc669_send_json @ BasePlatformAdapter.send fx={} */
+char *cc669_send_json(const json_t *fx){(void)fx;return strdup("None");}

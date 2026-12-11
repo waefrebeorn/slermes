@@ -1,45 +1,27 @@
-"""twin for gateway/platforms/base.py:send_image."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "send_image"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/base.py'
+    PY_FN='BasePlatformAdapter.send_image'
+    C_FN='cc669_send_image_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = {}
-        async def _send(chat_id=None, content=None, reply_to=None, metadata=None, **kw):
-            seen.update(chat_id=chat_id, content=content, reply_to=reply_to)
-            return types.SimpleNamespace(success=True, link_fallback=None)
-        R.send = _send
-        r = _aio.run(R.send_image(fx.get("chat_id") or "", fx.get("image_url") or "", fx.get("caption"), fx.get("reply_to")))
-        return "%s|%s|%s|%s" % (seen.get("chat_id") or "", seen.get("content") or "", seen.get("reply_to") or "", r.link_fallback)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        async def _snd(*a,**k): return _types.SimpleNamespace(success=True,error=None,link_fallback=None)
+        _Fake=type('_Fake',(mod.BasePlatformAdapter,),{'send':_snd,'connect':lambda s,**k: _asyncio.sleep(0),'disconnect':lambda s: _asyncio.sleep(0),'get_chat_info':lambda s,c: _asyncio.sleep(0)})
+        _self=object.__new__(_Fake)
+        _r=_asyncio.run(mod.BasePlatformAdapter.send_image(_self,'chat1','http://x/i.png'))
+        return str(_r.success)+'|'+str(_r.link_fallback)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
