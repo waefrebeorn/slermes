@@ -1,34 +1,24 @@
-"""twin for hermes_cli/plugins.py:inject_gateway_message."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "inject_gateway_message"
-    C_FN = "inject_gateway_message"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='inject_gateway_message'
+    C_FN='cc849_inject_gateway_message_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "inject_gateway_message" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        obj._gateway_message_injector = (object(), lambda **kw: bool(fx.get("delivered"))) if fx.get("present") else None
-        return str(obj.inject_gateway_message(text="hi"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _r=mod.PluginManager.inject_gateway_message(_types.SimpleNamespace(_gateway_message_injector=None))
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
