@@ -42757,3 +42757,11 @@ static int cc491_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc491_has_conflicting_json(const json_t *fx){const json_t*v=json_obj_get(fx,"n_scopes");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(n>1?"True":"False");}
 /* PoP: cc491_has_legacy_json @ has_legacy_hermes_units fx={found:bool} */
 char *cc491_has_legacy_json(const json_t *fx){return strdup(cc491_b(fx,"found")?"True":"False");}
+
+/* ---- batch492: cli pure ---- */
+static int cc492_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc492_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc492_claim_active_json @ _claim_active_session fx={has_lease:bool,acquire_raises:bool,message:str|null} */
+char *cc492_claim_active_json(const json_t *fx){
+ if(cc492_b(fx,"has_lease")||cc492_b(fx,"acquire_raises"))return strdup("True");
+ const char*m=cc492_s(json_obj_get(fx,"message"));if(m[0])return strdup("False");return strdup("True");}
