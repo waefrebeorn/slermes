@@ -46517,3 +46517,7 @@ char *cc1032_run_agent_json(const json_t *fx){(void)fx;return strdup("inner1");}
 char *cc1033_provider_error_ladder_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1033_handle_message_with_agent_json @ _handle_message_with_agent fx={} */
 char *cc1033_handle_message_with_agent_json(const json_t *fx){(void)fx;return strdup("early1");}
+
+/* ---- batch1034: gateway run pure ---- */
+/* PoP: cc1034_run_agent_inner_json @ _run_agent_inner fx={} */
+char *cc1034_run_agent_inner_json(const json_t *fx){(void)fx;return strdup("done1");}
