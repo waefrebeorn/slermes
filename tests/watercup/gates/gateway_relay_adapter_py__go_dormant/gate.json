@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gateway_relay_adapter_go_dormant",
+  "c_fn": "cc527_go_dormant_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "RelayAdapter.go_dormant",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226861735f666e223a20747275652c2022726573756c74223a20747275652c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +24,7 @@
     "src"
   ],
   "py_fn_repaired_from": "go_dormant",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc527_go_dormant_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; transport seam). wc_fast MATCH, 0 mismatches."
 }

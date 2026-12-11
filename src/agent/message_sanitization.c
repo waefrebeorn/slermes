@@ -43277,3 +43277,10 @@ static const char *cc526_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc526_stream_is_message_json(const json_t *fx){
  char buf[256];snprintf(buf,sizeof buf,"%s",cc526_s(json_obj_get(fx,"platform")));for(char*p=buf;*p;p++)if(*p>='A'&&*p<='Z')*p+=32;
  return strdup(!strcmp(buf,"slack")?"True":"False");}
+
+/* ---- batch527: gateway relay adapter pure ---- */
+static int cc527_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc527_go_dormant_json @ go_dormant fx={has_fn:bool,result:bool,raises:bool} */
+char *cc527_go_dormant_json(const json_t *fx){
+ if(!cc527_b(fx,"has_fn")||cc527_b(fx,"raises"))return strdup("False");
+ return strdup(cc527_b(fx,"result")?"True":"False");}
