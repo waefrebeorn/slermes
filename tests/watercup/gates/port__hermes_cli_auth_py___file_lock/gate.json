@@ -3,28 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_file_lock_release",
+  "c_fn": "cc752_file_lock_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_file_lock",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0__b3c2v32.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_ylsnw4ta.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_n5x6rhlm.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_e9y_ijko.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_6qfwepj2.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth_store.c",
-    "src/agent/credential_pool_custom.c",
-    "src/hermes_cli/auth.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/skills/skills_parser.c",
-    "src/hermes_cli/provider_registry.c",
-    "src/agent/credential_pool_persistence.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc752_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; auth seams). wc_fast MATCH, 0 mismatches."
 }

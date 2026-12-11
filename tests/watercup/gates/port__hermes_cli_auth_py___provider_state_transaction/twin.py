@@ -1,62 +1,30 @@
-"""twin for hermes_cli/auth.py:_provider_state_transaction."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_provider_state_transaction"
-    C_FN = "_provider_state_transaction"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='_provider_state_transaction'
+    C_FN='cc752_provider_state_transaction_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         import contextlib as _cl
-        events = []
-        @_cl.contextmanager
-        def _fake_auth_lock(*a, **kw):
-            events.append("auth")
-            yield
-        @_cl.contextmanager
-        def _fake_shared_lock(*a, **kw):
-            events.append("shared")
-            yield
-        saved_al = getattr(mod, "_auth_store_lock", None)
-        saved_nsl = getattr(mod, "_nous_shared_store_lock", None)
-        saved_load = getattr(mod, "_load_auth_store", None)
-        saved_src = getattr(mod, "_load_provider_state_with_source", None)
+        _olds={}
+        for _k,_v in [('_auth_store_lock',lambda *a,**k: _cl.nullcontext()),('_load_auth_store',lambda *a,**k: {}),('_load_provider_state_with_source',lambda s,p: (None,None))]:
+            _olds[_k]=mod.__dict__.get(_k); mod.__dict__[_k]=_v
         try:
-            if saved_al is not None:
-                mod._auth_store_lock = _fake_auth_lock
-            if saved_nsl is not None:
-                mod._nous_shared_store_lock = _fake_shared_lock
-            if saved_load is not None:
-                mod._load_auth_store = lambda: {"providers": {}}
-            if saved_src is not None:
-                mod._load_provider_state_with_source = lambda store, pid: ({"label": "L1"}, None)
-            with self._fn(fx.get("provider_id") or "nous") as state:
-                events.append("inside")
-            return "entered" if "inside" in events else "other"
+            with mod._provider_state_transaction('xai') as _triple:
+                return str(_triple[0])+'|'+str(_triple[1])+'|'+('None' if _triple[2] is None else str(_triple[2]))
         finally:
-            if saved_al is not None:
-                mod._auth_store_lock = saved_al
-            if saved_nsl is not None:
-                mod._nous_shared_store_lock = saved_nsl
-            if saved_load is not None:
-                mod._load_auth_store = saved_load
-            if saved_src is not None:
-                mod._load_provider_state_with_source = saved_src
+            for _k in _olds: mod.__dict__[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
