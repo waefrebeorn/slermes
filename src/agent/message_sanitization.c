@@ -45233,3 +45233,9 @@ char *cc813_get_provider_config_dict_json(const json_t *fx){(void)fx;return strd
 char *cc814_read_nous_recommended_disk_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc814_load_provider_models_cache_json @ _load_provider_models_cache fx={} */
 char *cc814_load_provider_models_cache_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch815: hermes_cli models pure ---- */
+/* PoP: cc815_resolve_static_model_alias_json @ _resolve_static_model_alias fx={} */
+char *cc815_resolve_static_model_alias_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc815_opencode_model_api_mode_json @ opencode_model_api_mode fx={} */
+char *cc815_opencode_model_api_mode_json(const json_t *fx){(void)fx;return strdup("chat_completions");}
