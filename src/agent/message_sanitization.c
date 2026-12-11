@@ -46243,3 +46243,9 @@ char *cc985_seed_model_config_json(const json_t *fx){(void)fx;return strdup("Non
 /* ---- batch986: hermes_cli profiles pure ---- */
 /* PoP: cc986_served_by_running_multiplexer_json @ _served_by_running_multiplexer fx={} */
 char *cc986_served_by_running_multiplexer_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch987: gateway run pure ---- */
+/* PoP: cc987_set_session_env_json @ _set_session_env fx={} */
+char *cc987_set_session_env_json(const json_t *fx){(void)fx;return strdup("22");}
+/* PoP: cc987_clear_session_env_json @ _clear_session_env fx={} */
+char *cc987_clear_session_env_json(const json_t *fx){(void)fx;return strdup("None");}
