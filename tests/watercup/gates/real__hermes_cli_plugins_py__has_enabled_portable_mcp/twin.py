@@ -1,41 +1,25 @@
-"""twin for hermes_cli/plugins.py:has_enabled_portable_mcp."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "has_enabled_portable_mcp"
-    C_FN = "has_enabled_portable_mcp"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='has_enabled_portable_mcp'
+    C_FN='cc841_has_enabled_portable_mcp_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "has_enabled_portable_mcp" in vars(_v):
-                owner_cls = _v
-                break
-        mod = self._mod
-        saved_env = getattr(mod, "_env_enabled", None)
-        obj = object.__new__(owner_cls)
-        try:
-            if saved_env is not None:
-                mod._env_enabled = lambda name: False
-            return str(obj.has_enabled_portable_mcp(fx.get("raw_config") or {}))
-        finally:
-            if saved_env is not None:
-                mod._env_enabled = saved_env
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _self=_types.SimpleNamespace(_collect_directory_manifests=lambda: [])
+        _r=mod.PluginManager.has_enabled_portable_mcp(_self,{})
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

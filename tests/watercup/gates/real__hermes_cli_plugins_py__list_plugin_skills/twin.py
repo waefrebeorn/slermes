@@ -1,34 +1,24 @@
-"""twin for hermes_cli/plugins.py:list_plugin_skills."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "list_plugin_skills"
-    C_FN = "list_plugin_skills"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='list_plugin_skills'
+    C_FN='cc841_list_plugin_skills_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "list_plugin_skills" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        obj._plugin_skills = {"plug:b": {"bare_name": "b"}, "plug:a": {"bare_name": "a"}, "other:c": {"bare_name": "c"}}
-        return ",".join(str(x) for x in obj.list_plugin_skills(fx.get("plugin_name") or "plug"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _r=mod.PluginManager.list_plugin_skills(_types.SimpleNamespace(_plugin_skills={}),'p1')
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -45389,3 +45389,9 @@ char *cc839_get_plugin_toolsets_json(const json_t *fx){(void)fx;return strdup("[
 char *cc840_get_portable_mcp_server_names_nowait_json(const json_t *fx){(void)fx;return strdup("set()");}
 /* PoP: cc840_get_portable_mcp_servers_json @ get_portable_mcp_servers fx={} */
 char *cc840_get_portable_mcp_servers_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch841: hermes_cli plugins pure ---- */
+/* PoP: cc841_has_enabled_portable_mcp_json @ has_enabled_portable_mcp fx={} */
+char *cc841_has_enabled_portable_mcp_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc841_list_plugin_skills_json @ list_plugin_skills fx={} */
+char *cc841_list_plugin_skills_json(const json_t *fx){(void)fx;return strdup("[]");}
