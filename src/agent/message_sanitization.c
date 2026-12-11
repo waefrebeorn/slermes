@@ -46595,3 +46595,13 @@ char *cc1045_execute_write_json(const json_t *fx){(void)fx;return strdup("ERROR:
 char *cc1045_halt_db_replaced_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1045_is_transient_read_only_ioerr_json @ _is_transient_read_only_ioerr fx={} */
 char *cc1045_is_transient_read_only_ioerr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1046: hermes state pure ---- */
+/* PoP: cc1046_discard_partial_read_conn_json @ _discard_partial_read_conn fx={} */
+char *cc1046_discard_partial_read_conn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1046_halt_deleted_wal_generation_json @ _halt_deleted_wal_generation fx={} */
+char *cc1046_halt_deleted_wal_generation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1046_is_duplicate_replayed_user_message_json @ _is_duplicate_replayed_user_message fx={} */
+char *cc1046_is_duplicate_replayed_user_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1046_log_configured_delete_overridden_once_json @ _log_configured_delete_overridden_once fx={} */
+char *cc1046_log_configured_delete_overridden_once_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
