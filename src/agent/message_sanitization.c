@@ -44449,3 +44449,9 @@ static int cc684_b(const json_t *o,const char *k){const json_t*v=json_obj_get(o,
 char *cc684_request_owns_run_json(const json_t *fx){return strdup(cc684_b(fx,"owns")?"True":"False");}
 /* PoP: cc684_release_run_owner_if_forgotten_json @ _release_run_owner_if_forgotten fx={called:str} */
 char *cc684_release_run_owner_if_forgotten_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch685: gateway platforms api pure ---- */
+/* PoP: cc685_release_pending_api_work_json @ _release_pending_api_work fx={count:int} */
+char *cc685_release_pending_api_work_json(const json_t *fx){const json_t*v=json_obj_get(fx,"count");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;long long r=n>0?n-1:0;char *buf=(char*)malloc(256);if(!buf)return strdup("");snprintf(buf,256,"%lld|False",r);return buf;}
+/* PoP: cc685_reserve_pending_api_work_json @ _reserve_pending_api_work fx={count:int} */
+char *cc685_reserve_pending_api_work_json(const json_t *fx){const json_t*v=json_obj_get(fx,"count");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char *buf=(char*)malloc(256);if(!buf)return strdup("");snprintf(buf,256,"%lld",n+1);return buf;}
