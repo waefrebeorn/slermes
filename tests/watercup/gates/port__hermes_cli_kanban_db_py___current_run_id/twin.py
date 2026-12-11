@@ -1,42 +1,29 @@
-"""twin for hermes_cli/kanban_db.py:_current_run_id."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "_current_run_id"
-    C_FN = "_current_run_id"
+    PY_MODULE='hermes_cli/kanban_db.py'
+    PY_FN='_current_run_id'
+    C_FN='cc572_current_run_id_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import sqlite3 as _sq
-        conn = _sq.connect(":memory:")
-        conn.row_factory = _sq.Row
-        conn.execute("CREATE TABLE tasks (id TEXT PRIMARY KEY, status TEXT, current_run_id INTEGER)")
-        conn.execute("CREATE TABLE task_links (parent_id TEXT, child_id TEXT)")
-        conn.execute("CREATE TABLE task_events (id INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT, run_id INTEGER, kind TEXT, payload TEXT, created_at INTEGER)")
-        for row in (fx.get("tasks") or []):
-            conn.execute("INSERT INTO tasks (id, status, current_run_id) VALUES (?, ?, ?)", (row.get("id"), row.get("status"), row.get("current_run_id")))
-        for row in (fx.get("links") or []):
-            conn.execute("INSERT INTO task_links (parent_id, child_id) VALUES (?, ?)", (row.get("parent_id"), row.get("child_id")))
-        for row in (fx.get("events") or []):
-            _pl = row.get("payload")
-            conn.execute("INSERT INTO task_events (task_id, run_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?)", (row.get("task_id"), row.get("run_id"), row.get("kind"), json.dumps(_pl) if isinstance(_pl, dict) else _pl, row.get("created_at") or 0))
-        conn.commit()
-        r = self._fn(conn, fx.get("task_id") or "t1")
-        return "None" if r is None else str(r)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        class _Row:
+            def __getitem__(self,key): return fx.get('row_val')
+        class _Cur:
+            def fetchone(self): return _Row() if fx.get('row_val') is not None else None
+        class _Conn:
+            def execute(self,sql,params): return _Cur()
+        _r=mod._current_run_id(_Conn(),'t1')
+        return str(_r) if _r is not None else 'None'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -43679,3 +43679,10 @@ static int cc571_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc571_pause_gateways_json(const json_t *fx){(void)cc571_b;return strdup("None");}
 /* PoP: cc571_resume_gateways_json @ _resume_windows_gateways_after_update fx={has_token:bool} */
 char *cc571_resume_gateways_json(const json_t *fx){(void)cc571_b;return strdup("done");}
+
+/* ---- batch572: hermes_cli kanban_db pure ---- */
+static int cc572_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc572_fire_lifecycle_hook_json @ _fire_kanban_lifecycle_hook fx={raises:bool} */
+char *cc572_fire_lifecycle_hook_json(const json_t *fx){return strdup("done");}
+/* PoP: cc572_current_run_id_json @ _current_run_id fx={row_val:int|null} */
+char *cc572_current_run_id_json(const json_t *fx){const json_t*v=json_obj_get(fx,"row_val");if(!v||v->type!=JSON_NUMBER||v->num_val==0)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
