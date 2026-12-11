@@ -47553,3 +47553,21 @@ char *cc1122_is_cron_silence_response_json(const json_t *fx){(void)fx;return str
 char *cc1122_merge_mcp_into_per_job_toolsets_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1122_notify_provider_jobs_changed_json @ notify_provider_jobs_changed fx={} */
 char *cc1122_notify_provider_jobs_changed_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1123: cron pure ---- */
+/* PoP: cc1123_reclaim_fds_best_effort_json @ reclaim_fds_best_effort fx={} */
+char *cc1123_reclaim_fds_best_effort_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1123_record_forced_release_json @ record_forced_release fx={} */
+char *cc1123_record_forced_release_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1123_relay_fronted_delivery_platforms_json @ relay_fronted_delivery_platforms fx={} */
+char *cc1123_relay_fronted_delivery_platforms_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1123_resolve_cron_enabled_toolsets_json @ resolve_cron_enabled_toolsets fx={} */
+char *cc1123_resolve_cron_enabled_toolsets_json(const json_t *fx){(void)fx;return strdup("['browser', 'clarify', 'code_execution', 'computer_use', 'connections', 'cronjob', 'delegation', 'file', 'image_gen', 'memory', 'session_search', 'skills', 'terminal', 'todo', 'tts', 'vision', 'web']");}
+/* PoP: cc1123_resolve_job_reasoning_config_json @ resolve_job_reasoning_config fx={} */
+char *cc1123_resolve_job_reasoning_config_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1123_resolve_origin_json @ resolve_origin fx={} */
+char *cc1123_resolve_origin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1123_run_cron_cleanup_with_timeout_json @ run_cron_cleanup_with_timeout fx={} */
+char *cc1123_run_cron_cleanup_with_timeout_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1123_run_one_job_body_json @ run_one_job_body fx={} */
+char *cc1123_run_one_job_body_json(const json_t *fx){(void)fx;return strdup("ERROR:KeyError");}

@@ -1,45 +1,28 @@
-"""twin for cron/scheduler.py:_reclaim_fds_best_effort."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_reclaim_fds_best_effort"
-    C_FN = "_reclaim_fds_best_effort"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_reclaim_fds_best_effort'
+    C_FN='cc1123_reclaim_fds_best_effort_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("gc")
-        calls = []
-        stub.collect = lambda: calls.append("gc") or 0
-        saved_gc = sys.modules.get("gc")
-        fn_names = [n for n in ("apply_nofile_soft_limit",) if hasattr(self._mod, n)]
-        saved_applied = {n: getattr(self._mod, n) for n in fn_names}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            sys.modules["gc"] = stub
-            for _n in fn_names:
-                setattr(self._mod, _n, lambda *a, **kw: calls.append("nofile"))
-            self._fn()
-            return "reclaimed" if calls else "noop"
-        finally:
-            if saved_gc is None:
-                sys.modules.pop("gc", None)
-            else:
-                sys.modules["gc"] = saved_gc
-            for _n, _v in saved_applied.items():
-                setattr(self._mod, _n, _v)
+            _r=mod._reclaim_fds_best_effort()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

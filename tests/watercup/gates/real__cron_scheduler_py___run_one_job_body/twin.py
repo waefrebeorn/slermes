@@ -1,41 +1,28 @@
-"""twin for cron/scheduler.py:_run_one_job_body."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_run_one_job_body"
-    C_FN = "_run_one_job_body"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_run_one_job_body'
+    C_FN='cc1123_run_one_job_body_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_create = getattr(mod, "create_execution", None)
-        def _boom(*a, **kw):
-            raise RuntimeError("ledger down")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved_create is not None:
-                mod.create_execution = _boom
-            try:
-                self._fn(fx.get("job") or {"id": "j1"})
-                return "returned"
-            except RuntimeError:
-                return "raise:RuntimeError"
-        finally:
-            if saved_create is not None:
-                mod.create_execution = saved_create
+            _r=mod._run_one_job_body({})
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

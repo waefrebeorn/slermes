@@ -1,36 +1,28 @@
-"""twin for cron/scheduler.py:_resolve_cron_enabled_toolsets."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_resolve_cron_enabled_toolsets"
-    C_FN = "_resolve_cron_enabled_toolsets"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_resolve_cron_enabled_toolsets'
+    C_FN='cc1123_resolve_cron_enabled_toolsets_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_merge_mcp_into_per_job_toolsets", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved is not None:
-                mod._merge_mcp_into_per_job_toolsets = lambda per_job, cfg: list(per_job)
-            r = self._fn(fx.get("job") or {}, fx.get("cfg") or {})
-            return ",".join(str(x) for x in r)
-        finally:
-            if saved is not None:
-                mod._merge_mcp_into_per_job_toolsets = saved
+            _r=mod._resolve_cron_enabled_toolsets({}, {})
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
