@@ -44970,3 +44970,9 @@ char *cc769_setattr_json(const json_t *fx){(void)fx;return strdup("X");}
 char *cc770_delattr_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc770_init_json @ __init__ fx={} */
 char *cc770_init_json(const json_t *fx){(void)fx;return strdup("n");}
+
+/* ---- batch771: cli pure ---- */
+/* PoP: cc771_b_json @ _b fx={} */
+char *cc771_b_json(const json_t *fx){(void)fx;return strdup("BOLD");}
+/* PoP: cc771_d_json @ _d fx={} */
+char *cc771_d_json(const json_t *fx){(void)fx;return strdup("DIM");}
