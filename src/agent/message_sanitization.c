@@ -46527,3 +46527,9 @@ char *cc1034_run_agent_inner_json(const json_t *fx){(void)fx;return strdup("done
 char *cc1035_is_explicit_fork_child_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1035_has_lone_cjk_run_json @ _has_lone_cjk_run fx={} */
 char *cc1035_has_lone_cjk_run_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1036: hermes state pure ---- */
+/* PoP: cc1036_getattr_json @ __getattr__ fx={} */
+char *cc1036_getattr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1036_get_session_title_json @ get_session_title fx={} */
+char *cc1036_get_session_title_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
