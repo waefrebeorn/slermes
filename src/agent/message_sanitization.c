@@ -43887,3 +43887,10 @@ char *cc601_locate_launchd_service_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,"pid");char buf[96];snprintf(buf,sizeof buf,"('gui/501', %.0f)",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc601_probe_launchd_running_json @ _probe_launchd_service_running fx={exists:bool,supervising:bool} */
 char *cc601_probe_launchd_running_json(const json_t *fx){if(!cc601_b(fx,"exists"))return strdup("False");return strdup(cc601_b(fx,"supervising")?"True":"False");}
+
+/* ---- batch602: hermes_cli gateway pure ---- */
+static int cc602_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc602_probe_systemd_running_json @ _probe_systemd_service_running fx={system:bool,active:bool} */
+char *cc602_probe_systemd_running_json(const json_t *fx){char buf[64];snprintf(buf,sizeof buf,"(%s, %s)",cc602_b(fx,"system")?"True":"False",cc602_b(fx,"active")?"True":"False");return strdup(buf);}
+/* PoP: cc602_probe_loop_tick_socket_json @ _probe_loop_tick_socket fx={is_socket:bool} */
+char *cc602_probe_loop_tick_socket_json(const json_t *fx){return strdup(cc602_b(fx,"is_socket")?"True":"None");}
