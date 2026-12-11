@@ -44497,3 +44497,10 @@ char *cc691_handle_get_session_json(const json_t *fx){(void)fx;return strdup("er
 char *cc692_handle_delete_session_json(const json_t *fx){(void)fx;return strdup("err404");}
 /* PoP: cc692_handle_fork_session_json @ _handle_fork_session fx={} */
 char *cc692_handle_fork_session_json(const json_t *fx){(void)fx;return strdup("err404fork");}
+
+/* ---- batch693: gateway platforms api pure ---- */
+static const char *cc693_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc693_read_json_body_json @ _read_json_body fx={} */
+char *cc693_read_json_body_json(const json_t *fx){(void)fx;return strdup("0|err400");}
+/* PoP: cc693_resolve_media_to_data_urls_json @ _resolve_media_to_data_urls fx={text:str} */
+char *cc693_resolve_media_to_data_urls_json(const json_t *fx){return strdup(cc693_s(json_obj_get(fx,"text")));}

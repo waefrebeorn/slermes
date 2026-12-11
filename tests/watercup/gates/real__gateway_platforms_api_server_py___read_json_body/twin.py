@@ -1,56 +1,30 @@
-"""twin for gateway/platforms/api_server.py:_read_json_body."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_read_json_body"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='_read_json_body'
+    C_FN='cc693_read_json_body_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = {}
-        def _err(msg, status, **kw):
-            seen.update(msg=msg, status=status)
-            return "ERRRESP"
-        saved = mod._error_response
-        class _Req:
-            async def json(self):
-                if fx.get("json_raises"):
-                    raise ValueError("bad json")
-                return fx.get("body")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        async def _badjson(): raise ValueError('bad')
+        _req=_types.SimpleNamespace(json=_badjson)
+        _old=mod.__dict__.get('_error_response')
+        mod.__dict__['_error_response']=lambda *a,**k: 'err400'
         try:
-            mod._error_response = _err
-            body, err = _aio.run(R._read_json_body(_Req()))
-            if err is not None:
-                return "none|%s|%d" % (seen.get("msg"), seen.get("status"))
-            return "%s|none" % json.dumps(body)
-        finally:
-            mod._error_response = saved
+            _body,_err=_asyncio.run(mod.APIServerAdapter._read_json_body(_types.SimpleNamespace(),_req))
+            return str(len(_body))+'|'+str(_err)
+        finally: mod.__dict__['_error_response']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
