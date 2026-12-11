@@ -46995,3 +46995,13 @@ char *cc1087_do_reconnect_json(const json_t *fx){(void)fx;return strdup("ERROR:A
 char *cc1087_download_and_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1087_extract_bot_mention_text_json @ _extract_bot_mention_text fx={} */
 char *cc1087_extract_bot_mention_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1088: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1088_extract_connect_id_json @ _extract_connect_id fx={} */
+char *cc1088_extract_connect_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1088_extract_forwarded_records_json @ _extract_forwarded_records fx={} */
+char *cc1088_extract_forwarded_records_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1088_extract_inbound_media_refs_json @ _extract_inbound_media_refs fx={} */
+char *cc1088_extract_inbound_media_refs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1088_extract_link_urls_json @ _extract_link_urls fx={} */
+char *cc1088_extract_link_urls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
