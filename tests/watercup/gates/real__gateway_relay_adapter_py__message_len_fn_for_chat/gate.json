@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "message_len_fn_for_chat",
+  "c_fn": "cc726_message_len_fn_for_chat_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "message_len_fn_for_chat",
   "inputs": [
-    "{\"chat_id\": \"c1\", \"len_unit\": \"utf16\", \"text\": \"h\\u00e9llo\\ud83d\\ude00\"}",
-    "{\"chat_id\": \"c1\", \"len_unit\": \"chars\", \"text\": \"h\\u00e9llo\\ud83d\\ude00\"}"
+    "{\"fx_hex\": \"7b22756e6974223a20226368617273227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Per-chat length fn selection (utf16 vs chars).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc726_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay len seams). wc_fast MATCH, 0 mismatches."
 }

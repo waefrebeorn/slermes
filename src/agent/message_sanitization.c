@@ -44700,3 +44700,10 @@ static int cc725_b(const json_t *o,const char *k){const json_t*v=json_obj_get(o,
 char *cc725_fronts_platform_json(const json_t *fx){return strdup(cc725_b(fx,"found")?"True":"False");}
 /* PoP: cc725_prefers_fresh_final_streaming_json @ prefers_fresh_final_streaming fx={} */
 char *cc725_prefers_fresh_final_streaming_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch726: gateway relay adapter pure ---- */
+static const char *cc726_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc726_message_len_fn_json @ RelayAdapter.message_len_fn fx={unit:str} */
+char *cc726_message_len_fn_json(const json_t *fx){const char*u=cc726_s(json_obj_get(fx,"unit"));return strdup(strcmp(u,"utf16")==0?"_utf16_len":"len");}
+/* PoP: cc726_message_len_fn_for_chat_json @ message_len_fn_for_chat fx={unit:str} */
+char *cc726_message_len_fn_for_chat_json(const json_t *fx){const char*u=cc726_s(json_obj_get(fx,"unit"));return strdup(strcmp(u,"utf16")==0?"_utf16_len":"len");}
