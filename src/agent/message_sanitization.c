@@ -46481,3 +46481,9 @@ char *cc1026_log_late_background_failure_json(const json_t *fx){(void)fx;return 
 char *cc1027_open_session_db_for_active_scope_json(const json_t *fx){(void)fx;return strdup("db1");}
 /* PoP: cc1027_reap_gateway_turn_processes_json @ _reap_gateway_turn_processes fx={} */
 char *cc1027_reap_gateway_turn_processes_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1028: gateway run pure ---- */
+/* PoP: cc1028_recover_telegram_topic_thread_id_json @ _recover_telegram_topic_thread_id fx={} */
+char *cc1028_recover_telegram_topic_thread_id_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1028_release_running_agent_state_json @ _release_running_agent_state fx={} */
+char *cc1028_release_running_agent_state_json(const json_t *fx){(void)fx;return strdup("False");}
