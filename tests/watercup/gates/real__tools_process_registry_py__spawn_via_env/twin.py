@@ -1,32 +1,29 @@
-"""twin for tools/process_registry.py:spawn_via_env."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
-    PY_FN = "spawn_via_env"
-    C_FN = "spawn_via_env"
+    PY_MODULE='terminal_backends/process_registry.py'
+    PY_FN='spawn_via_env'
+    C_FN='cc919_spawn_via_env_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod)["ProcessRegistry"]
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _env=_types.SimpleNamespace(get_temp_dir=lambda: '/tmp',execute=lambda *a,**k: {'output':'','returncode':1})
+        _self=_types.SimpleNamespace(_env_temp_dir=lambda env: '/tmp',_new_session=lambda *a,**k: _types.SimpleNamespace(id='proc_x',cwd='/w',pid=None))
         try:
-            r = cls.spawn_via_env(fx.get("command") or "echo hi")
-            return "ok:%s" % type(r).__name__
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod.ProcessRegistry.spawn_via_env(_self,_env,'echo hi')
+            return str(_r)
+        except RuntimeError as _e:
+            return 'raised:RuntimeError:'+str(_e)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

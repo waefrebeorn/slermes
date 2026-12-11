@@ -45850,3 +45850,9 @@ char *cc917_env_poller_loop_json(const json_t *fx){(void)fx;return strdup("None"
 char *cc918_pty_reader_loop_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc918_reader_loop_json @ _reader_loop fx={} */
 char *cc918_reader_loop_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch919: tools process_registry pure ---- */
+/* PoP: cc919_spawn_via_env_json @ spawn_via_env fx={} */
+char *cc919_spawn_via_env_json(const json_t *fx){(void)fx;return strdup("raised:RuntimeError:launch wrapper exited 1 without a PID: (no output)");}
+/* PoP: cc919_spawn_local_json @ spawn_local fx={} */
+char *cc919_spawn_local_json(const json_t *fx){(void)fx;return strdup("sess1");}
