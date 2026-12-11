@@ -39701,3 +39701,71 @@ char *cc405_default_export_ignore_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch406: agent auxiliary repr ---- */
+
+static int cc406_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc406_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* python repr for a json value (dict single-quoted, insertion order) */
+static void cc406_py_repr(char *out, size_t cap, size_t *pos, const json_t *v) {
+    if (!v || v->type == JSON_NULL) {
+        *pos += (size_t)snprintf(out + *pos, cap - *pos, "None");
+        return;
+    }
+    if (v->type == JSON_BOOL) {
+        *pos += (size_t)snprintf(out + *pos, cap - *pos, "%s", v->bool_val ? "True" : "False");
+        return;
+    }
+    if (v->type == JSON_NUMBER) {
+        if (v->num_val == (double)(long long)v->num_val) {
+            *pos += (size_t)snprintf(out + *pos, cap - *pos, "%lld", (long long)v->num_val);
+        } else {
+            *pos += (size_t)snprintf(out + *pos, cap - *pos, "%.17g", v->num_val);
+        }
+        return;
+    }
+    if (v->type == JSON_STRING) {
+        *pos += (size_t)snprintf(out + *pos, cap - *pos, "'%s'", v->str_val ? v->str_val : "");
+        return;
+    }
+    if (v->type == JSON_ARRAY) {
+        *pos += (size_t)snprintf(out + *pos, cap - *pos, "[");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) *pos += (size_t)snprintf(out + *pos, cap - *pos, ", ");
+            cc406_py_repr(out, cap, pos, v->c.items[i]);
+        }
+        *pos += (size_t)snprintf(out + *pos, cap - *pos, "]");
+        return;
+    }
+    if (v->type == JSON_OBJECT) {
+        *pos += (size_t)snprintf(out + *pos, cap - *pos, "{");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) *pos += (size_t)snprintf(out + *pos, cap - *pos, ", ");
+            *pos += (size_t)snprintf(out + *pos, cap - *pos, "'%s': ", v->c.keys[i]);
+            cc406_py_repr(out, cap, pos, v->c.items[i]);
+        }
+        *pos += (size_t)snprintf(out + *pos, cap - *pos, "}");
+        return;
+    }
+    *pos += (size_t)snprintf(out + *pos, cap - *pos, "None");
+}
+
+/* PoP: cc406_fastlane_repr_json @ CompressionFastLane.__repr__
+ * fx = {certified:bool, reasoning_config:any} */
+char *cc406_fastlane_repr_json(const json_t *fx) {
+    char buf[16384];
+    size_t pos = 0;
+    pos += (size_t)snprintf(buf + pos, sizeof buf - pos,
+                             "CompressionFastLane(certified_non_reasoning=%s, reasoning_config=",
+                             cc406_bool_field(fx, "certified") ? "True" : "False");
+    cc406_py_repr(buf, sizeof buf, &pos, json_obj_get(fx, "reasoning_config"));
+    snprintf(buf + pos, sizeof buf - pos, ")");
+    return strdup(buf);
+}
