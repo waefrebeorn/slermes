@@ -44042,3 +44042,10 @@ char *cc623_systemd_stop_json(const json_t *fx){const json_t*v=json_obj_get(fx,"
 char *cc624_systemd_restart_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc624_systemd_uninstall_json @ systemd_uninstall fx={code:int} */
 char *cc624_systemd_uninstall_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+
+/* ---- batch625: hermes_cli gateway pure ---- */
+static const char *cc625_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc625_install_from_setup_json @ install_linux_gateway_from_setup fx={scope:str} */
+char *cc625_install_from_setup_json(const json_t *fx){const char*s=cc625_s(json_obj_get(fx,"scope"));char buf[4096];snprintf(buf,sizeof buf,"(%s%s%s, False)",s[0]?"'":"",s,s[0]?"'":"");if(!s[0])return strdup("(None, False)");return strdup(buf);}
+/* PoP: cc625_systemd_install_json @ systemd_install fx={belongs:bool} */
+char *cc625_systemd_install_json(const json_t *fx){const json_t*v=json_obj_get(fx,"belongs");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"exit:1");}

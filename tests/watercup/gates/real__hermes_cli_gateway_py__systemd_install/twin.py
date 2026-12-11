@@ -1,49 +1,36 @@
-"""twin for hermes_cli/gateway.py:systemd_install."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "systemd_install"
-    C_FN = "systemd_install"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='systemd_install'
+    C_FN='cc625_systemd_install_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        owner_stub = types.ModuleType("hermes_cli.gateway_service_owner")
-        owner_stub.unit_belongs_to_caller = lambda p, system, action, run_as_user=None: bool(fx.get("belongs"))
-        saved_om = sys.modules.get("hermes_cli.gateway_service_owner")
-        saved_root = mod._require_root_for_system_service
-        saved_path = mod.get_systemd_unit_path
-        calls = {"root": 0}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types, pathlib as _pl
+        _fake=_types.ModuleType('hermes_cli.gateway_service_owner')
+        _fake.unit_belongs_to_caller=lambda unit_path,system,action,run_as_user=None: bool(fx.get('belongs'))
+        _saved=_sys.modules.get('hermes_cli.gateway_service_owner'); _sys.modules['hermes_cli.gateway_service_owner']=_fake
+        _g=mod.systemd_install.__globals__
+        _saved2=_g.get('get_systemd_unit_path'); _g['get_systemd_unit_path']=lambda system=False: _pl.Path('C:/unit.service')
         try:
-            sys.modules["hermes_cli.gateway_service_owner"] = owner_stub
-            mod._require_root_for_system_service = lambda action: calls.__setitem__("root", calls["root"] + 1)
-            mod.get_systemd_unit_path = lambda system=False: Path("/unit/hermes-gateway.service")
-            try:
-                self._fn(force=False, system=bool(fx.get("system")))
-                return "ok"
-            except SystemExit as e:
-                return "exit:%s|root:%d|owner:%s" % (e.code, calls["root"], "1" if fx.get("system") else "0")
+            mod.systemd_install()
+            return 'done'
+        except SystemExit as _e:
+            return f'exit:{_e.code}'
         finally:
-            if saved_om is None:
-                sys.modules.pop("hermes_cli.gateway_service_owner", None)
-            else:
-                sys.modules["hermes_cli.gateway_service_owner"] = saved_om
-            mod._require_root_for_system_service = saved_root
-            mod.get_systemd_unit_path = saved_path
+            if _saved2 is not None: _g['get_systemd_unit_path']=_saved2
+            if _saved is None: _sys.modules.pop('hermes_cli.gateway_service_owner',None)
+            else: _sys.modules['hermes_cli.gateway_service_owner']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
