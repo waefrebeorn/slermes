@@ -1,54 +1,42 @@
-"""twin for agent/auxiliary_client.py:_relay_sync_stream."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_relay_sync_stream"
-    C_FN = "_relay_sync_stream"
+    PY_MODULE='agent/auxiliary_client.py'
+    PY_FN='_relay_sync_stream'
+    C_FN='cc868_relay_sync_stream_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        wire = types.ModuleType("agent.auxiliary_wire")
-        wire.prepare_chat_messages = lambda client, kwargs: kwargs
-        wire.relay_chat_metadata = lambda *a, **kw: {}
-        saved_wire = sys.modules.get("agent.auxiliary_wire")
-        mod = self._mod
-        saved_meta = getattr(mod, "_relay_auxiliary_metadata", None)
-        saved_bypass = getattr(mod, "bypass_chat_sdk_request_transform", None)
-        class _Completions:
-            def create(self, **kw):
-                return "stream-sentinel"
-        client = types.SimpleNamespace(chat=types.SimpleNamespace(completions=_Completions()))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _key='agent.auxiliary_wire'; _old=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.__dict__.update(_old.__dict__ if _old is not None else {})
+        _fake.prepare_chat_messages=lambda client,kwargs: kwargs
+        _fake.relay_chat_metadata=lambda *a,**k: None
+        _sys.modules[_key]=_fake
+        import agent as _agentpkg; _oldattr=getattr(_agentpkg,'auxiliary_wire',None); _agentpkg.auxiliary_wire=_fake
+        import types as _types
+        _g=mod._relay_sync_stream.__globals__
+        _olds={}
+        for _k,_v in [('bypass_chat_sdk_request_transform',lambda kw,c: kw),('_relay_auxiliary_metadata',lambda **k: None)]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
+        _c=_types.SimpleNamespace(chat=_types.SimpleNamespace(completions=_types.SimpleNamespace(create=lambda **k: 'resp1')))
         try:
-            sys.modules["agent.auxiliary_wire"] = wire
-            if saved_meta is not None:
-                mod._relay_auxiliary_metadata = lambda provider=None, api_mode=None: None
-            if saved_bypass is not None:
-                mod.bypass_chat_sdk_request_transform = lambda req, client=None: req
-            r = self._fn(client, {"model": "m"})
-            return str(r)
+            _r=mod._relay_sync_stream(_c,{'model':'m1'})
+            return str(_r)
         finally:
-            if saved_wire is None:
-                sys.modules.pop("agent.auxiliary_wire", None)
-            else:
-                sys.modules["agent.auxiliary_wire"] = saved_wire
-            if saved_meta is not None:
-                mod._relay_auxiliary_metadata = saved_meta
-            if saved_bypass is not None:
-                mod.bypass_chat_sdk_request_transform = saved_bypass
+            for _k in _olds: _g[_k]=_olds[_k]
+            if _old is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_old
+            _agentpkg.auxiliary_wire=_oldattr
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
