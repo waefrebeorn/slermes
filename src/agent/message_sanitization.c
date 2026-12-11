@@ -42913,3 +42913,10 @@ char *cc502_feature_enabled_json(const json_t *fx){
  if(r>=0)return strdup(r?"True":"False");
  if(!cc502_b(fx,"raises")){r=cc502_parse(json_obj_get(fx,"cfg"));if(r>=0)return strdup(r?"True":"False");}
  return strdup("False");}
+
+/* ---- batch503: tools skills_sync_client pure ---- */
+static int cc503_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc503_dev_gate_open_json @ dev_gate_open fx={admin:bool,raises:bool} */
+char *cc503_dev_gate_open_json(const json_t *fx){if(cc503_b(fx,"raises"))return strdup("False");return strdup(cc503_b(fx,"admin")?"True":"False");}
+/* PoP: cc503_org_available_json @ org_sync_available fx={raises:bool} */
+char *cc503_org_available_json(const json_t *fx){return strdup(cc503_b(fx,"raises")?"False":"True");}
