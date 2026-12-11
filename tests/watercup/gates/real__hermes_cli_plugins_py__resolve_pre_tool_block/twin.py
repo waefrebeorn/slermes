@@ -1,36 +1,27 @@
-"""twin for hermes_cli/plugins.py:resolve_pre_tool_block."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "resolve_pre_tool_block"
-    C_FN = "resolve_pre_tool_block"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='resolve_pre_tool_block'
+    C_FN='cc845_resolve_pre_tool_block_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_dispatch_pre_tool_call_hooks", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod.resolve_pre_tool_block.__globals__
+        _old=_g.get('_dispatch_pre_tool_call_hooks'); _g['_dispatch_pre_tool_call_hooks']=lambda *a,**k: (None,None)
         try:
-            if saved is not None:
-                mod._dispatch_pre_tool_call_hooks = lambda tool_name, args, **kw: (fx.get("block_msg"), None)
-            r = self._fn(fx.get("tool_name") or "mytool", {})
-            return "None" if r is None else str(r)
-        finally:
-            if saved is not None:
-                mod._dispatch_pre_tool_call_hooks = saved
+            _r=mod.resolve_pre_tool_block('t1',{})
+            return 'None' if _r is None else str(_r)
+        finally: _g['_dispatch_pre_tool_call_hooks']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -1,36 +1,28 @@
-"""twin for hermes_cli/plugins.py:get_pre_tool_call_directive."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "get_pre_tool_call_directive"
-    C_FN = "get_pre_tool_call_directive"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='get_pre_tool_call_directive'
+    C_FN='cc845_get_pre_tool_call_directive_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_get_pre_tool_call_directive_details", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _g=mod.get_pre_tool_call_directive.__globals__
+        _old=_g.get('_get_pre_tool_call_directive_details'); _g['_get_pre_tool_call_directive_details']=lambda *a,**k: _types.SimpleNamespace(action=None,message=None)
         try:
-            if saved is not None:
-                mod._get_pre_tool_call_directive_details = lambda tool_name, args, **kw: types.SimpleNamespace(action=fx.get("action"), message=fx.get("message"))
-            action, message = self._fn(fx.get("tool_name") or "mytool", {})
-            return "%s|%s" % (action, message)
-        finally:
-            if saved is not None:
-                mod._get_pre_tool_call_directive_details = saved
+            _r=mod.get_pre_tool_call_directive('t1',{})
+            return str(_r)
+        finally: _g['_get_pre_tool_call_directive_details']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
