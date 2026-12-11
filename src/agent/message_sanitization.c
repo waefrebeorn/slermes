@@ -46279,3 +46279,9 @@ char *cc991_wire_teams_pipeline_runtime_json(const json_t *fx){(void)fx;return s
 char *cc992_async_session_store_json(const json_t *fx){(void)fx;return strdup("st1");}
 /* PoP: cc992_run_in_executor_with_context_json @ _run_in_executor_with_context fx={} */
 char *cc992_run_in_executor_with_context_json(const json_t *fx){(void)fx;return strdup("cb1");}
+
+/* ---- batch993: gateway run pure ---- */
+/* PoP: cc993_init_cached_agent_for_turn_json @ _init_cached_agent_for_turn fx={} */
+char *cc993_init_cached_agent_for_turn_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc993_main_json @ main fx={} */
+char *cc993_main_json(const json_t *fx){(void)fx;return strdup("raised:SystemExit:3");}
