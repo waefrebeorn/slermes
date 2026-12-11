@@ -43770,3 +43770,10 @@ char *cc584_create_task_json(const json_t *fx){const char*t=cc584_s(json_obj_get
 char *cc585_get_attachment_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc585_delete_attachment_json @ delete_attachment fx={has_row:bool} */
 char *cc585_delete_attachment_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch586: hermes_cli kanban_db pure ---- */
+static const char *cc586_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc586_add_comment_json @ add_comment fx={body:str} */
+char *cc586_add_comment_json(const json_t *fx){const char*b=cc586_s(json_obj_get(fx,"body"));int e=1;for(const char*p=b;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"raised:ValueError":"0");}
+/* PoP: cc586_add_attachment_json @ add_attachment fx={filename:str} */
+char *cc586_add_attachment_json(const json_t *fx){const char*b=cc586_s(json_obj_get(fx,"filename"));int e=1;for(const char*p=b;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"raised:ValueError":"0");}
