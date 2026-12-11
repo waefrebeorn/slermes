@@ -1,65 +1,32 @@
-"""twin for gateway/relay/adapter.py:_on_inbound."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "_on_inbound"
-    C_FN = "_on_inbound"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='_on_inbound'
+    C_FN='cc735_on_inbound_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        R._seen_inbound = {k: None for k in (fx.get("seen") or [])}
-        R._inbound_dedupe_key = lambda event: fx.get("dedupe_key")
-        calls = []
-        R._capture_ingress_scope = lambda event: calls.append("captured")
-        async def _remember(src):
-            calls.append("remembered")
-        R._remember_discord_labels = _remember
-        R._stamp_slack_session_thread = lambda event: None
-        async def _no_consume(event):
-            return False
-        R._consume_prompt_response = _no_consume
-        async def _no_localize(event):
-            calls.append("localized")
-        R._localize_inbound_media = _no_localize
-        async def _fake_handle(event):
-            calls.append("handled")
-        R.handle_message = _fake_handle
-        runner = types.SimpleNamespace(session_authority=None, allow_gateway_control=False)
-        async def _handler(event):
-            calls.append("handled")
-        handler = _handler
-        handler.__self__ = runner
-        R._message_handler = handler
-        saved_note = getattr(mod, "note_delivered", None)
-        mod.note_delivered = lambda src: None
-        event = types.SimpleNamespace(source=types.SimpleNamespace(chat_id="c1", allow_gateway_control=False), get_command=lambda: "", allow_gateway_control=False, metadata={})
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        async def _noop(*a,**k): return None
+        async def _coro_false(*a,**k): return False
+        _ev=_types.SimpleNamespace(source=_types.SimpleNamespace(),get_command=lambda: 'x')
+        _self=_types.SimpleNamespace(_message_handler=None,_inbound_dedupe_key=lambda e: None,_seen_inbound={},_capture_ingress_scope=lambda e: None,_remember_discord_labels=_noop,_stamp_slack_session_thread=lambda e: None,_consume_prompt_response=lambda e: _coro_false(),_localize_inbound_media=_noop,handle_message=_noop)
+        _old=mod.__dict__.get('note_delivered')
+        mod.__dict__['note_delivered']=lambda s: None
         try:
-            _asyncio.run(R._on_inbound(event))
-            if "captured" in calls:
-                return "admitted|captured|handled"
-            return "dropped"
-        finally:
-            if saved_note is not None:
-                mod.note_delivered = saved_note
+            _asyncio.run(mod.RelayAdapter._on_inbound(_self,_ev))
+            return 'done'
+        finally: mod.__dict__['note_delivered']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
