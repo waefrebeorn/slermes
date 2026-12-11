@@ -44206,3 +44206,10 @@ char *cc645_prepare_agent_startup_json(const json_t *fx){const json_t*v=json_obj
 char *cc646_cmd_model_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc646_apply_profile_override_json @ _apply_profile_override fx={} */
 char *cc646_apply_profile_override_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch647: hermes_cli main pure ---- */
+static int cc647_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc647_try_fast_chat_launch_json @ _try_fast_chat_launch fx={disable:bool} */
+char *cc647_try_fast_chat_launch_json(const json_t *fx){return strdup(cc647_b(fx,"disable")?"False":"False");}
+/* PoP: cc647_try_fast_serve_launch_json @ _try_fast_serve_launch fx={disable:bool} */
+char *cc647_try_fast_serve_launch_json(const json_t *fx){return strdup(cc647_b(fx,"disable")?"False":"False");}

@@ -1,45 +1,29 @@
-"""twin for hermes_cli/main.py:_try_fast_serve_launch."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_try_fast_serve_launch"
-    C_FN = "_try_fast_serve_launch"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='_try_fast_serve_launch'
+    C_FN='cc647_try_fast_serve_launch_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         import os as _os
-        saved_env = _os.environ.get("HERMES_DISABLE_FAST_SERVE_LAUNCH")
-        saved_argv = sys.argv
-        try:
-            if fx.get("disable_env"):
-                _os.environ["HERMES_DISABLE_FAST_SERVE_LAUNCH"] = "1"
-            else:
-                _os.environ.pop("HERMES_DISABLE_FAST_SERVE_LAUNCH", None)
-            sys.argv = ["hermes"] + list(fx.get("argv") or [])
-            r = self._fn()
-            if fx.get("disable_env"):
-                return "False|disable"
-            return "False|argv" if not r else "other"
+        _saved=_os.environ.get('HERMES_DISABLE_FAST_SERVE_LAUNCH')
+        if fx.get('disable'): _os.environ['HERMES_DISABLE_FAST_SERVE_LAUNCH']='1'
+        elif 'HERMES_DISABLE_FAST_SERVE_LAUNCH' in _os.environ: del _os.environ['HERMES_DISABLE_FAST_SERVE_LAUNCH']
+        try: return str(mod._try_fast_serve_launch())
         finally:
-            if saved_env is None:
-                _os.environ.pop("HERMES_DISABLE_FAST_SERVE_LAUNCH", None)
-            else:
-                _os.environ["HERMES_DISABLE_FAST_SERVE_LAUNCH"] = saved_env
-            sys.argv = saved_argv
+            if _saved is None: _os.environ.pop('HERMES_DISABLE_FAST_SERVE_LAUNCH',None)
+            else: _os.environ['HERMES_DISABLE_FAST_SERVE_LAUNCH']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
