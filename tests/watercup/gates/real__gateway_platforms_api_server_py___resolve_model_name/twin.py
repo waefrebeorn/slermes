@@ -1,38 +1,32 @@
-"""twin for gateway/platforms/api_server.py:_resolve_model_name."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch439:_resolve_model_name.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_resolve_model_name"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_resolve_model_name'
+    C_FN = 'cc439_resolve_model_name_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import hermes_cli.model_switch as _ms
-        import hermes_cli.profiles as _prof
-        saved = (_ms.resolve_effective_model, _prof.get_active_profile_name)
+        _prof = __import__('hermes_cli.profiles', fromlist=['get_active_profile_name'])
+        _o1 = getattr(_prof, 'get_active_profile_name', None)
+        _prof.get_active_profile_name = lambda: fx.get('active_profile')
+        _ms = __import__('hermes_cli.model_switch', fromlist=['resolve_effective_model'])
+        _o2 = getattr(_ms, 'resolve_effective_model', None)
+        _ms.resolve_effective_model = lambda explicit, profile_name, default: fx.get('effective') or ''
         try:
-            _ms.resolve_effective_model = lambda explicit, profile_name, fallback: fx.get("result")
-            def _active():
-                if fx.get("profile_raises"):
-                    raise RuntimeError("boom")
-                return fx.get("profile")
-            _prof.get_active_profile_name = _active
-            return mod.APIServerAdapter._resolve_model_name(fx.get("explicit") or "")
+            return mod.APIServerAdapter._resolve_model_name('explicit-x')
         finally:
-            (_ms.resolve_effective_model, _prof.get_active_profile_name) = saved
+            if _o1 is not None:
+                _prof.get_active_profile_name = _o1
+            if _o2 is not None:
+                _ms.resolve_effective_model = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

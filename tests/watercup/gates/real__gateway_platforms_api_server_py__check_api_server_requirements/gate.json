@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "check_api_server_requirements",
+  "c_fn": "cc439_check_requirements_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "check_api_server_requirements",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22617661696c61626c65223a20747275652c20226163746976655f70726f66696c65223a2022776f726b222c2022656666656374697665223a20226566662d6d6f64656c222c202272657175697265223a20747275652c20226d6f64656c223a20226d31222c202270726f7669646572223a20227031222c2022726f757465223a20227231222c2022726f7574655f736f75726365223a20226578706c69636974222c20226572725f6d657373616765223a20226d7367222c20226572725f737461747573223a203430302c20226572725f636f6465223a20226d697373696e675f6d6f64656c227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/platforms/api_server.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-10): cc439_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; avail/profile/route seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

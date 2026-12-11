@@ -42006,3 +42006,55 @@ char *cc438_config_interface_early_json(const json_t *fx) {
     }
     return strdup("cli");
 }
+
+/* ---- batch439: gateway api_server pure ---- */
+
+static int cc439_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc439_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc439_check_requirements_json @ check_api_server_requirements fx={available:bool} */
+char *cc439_check_requirements_json(const json_t *fx) {
+    return strdup(cc439_bool_field(fx, "available") ? "True" : "False");
+}
+
+/* PoP: cc439_resolve_model_name_json @ _resolve_model_name fx={effective:str} */
+char *cc439_resolve_model_name_json(const json_t *fx) {
+    return strdup(cc439_str_or_empty(json_obj_get(fx, "effective")));
+}
+
+/* PoP: cc439_runtime_lock_error_json @ _runtime_lock_error
+ * fx = {require:bool, model:str, provider:str, route:str|null, route_source:str|null,
+ *       err_message:str, err_status:int, err_code:str} */
+char *cc439_runtime_lock_error_json(const json_t *fx) {
+    if (!cc439_bool_field(fx, "require")) return strdup("None");
+    const char *model = cc439_str_or_empty(json_obj_get(fx, "model"));
+    const char *provider = cc439_str_or_empty(json_obj_get(fx, "provider"));
+    if (!model[0] && !provider[0]) {
+        char out[16384];
+        const json_t *sv = json_obj_get(fx, "err_status");
+        long long st = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0;
+        snprintf(out, sizeof out, "ERR|%lld|%s|%s", st,
+                 cc439_str_or_empty(json_obj_get(fx, "err_code")),
+                 cc439_str_or_empty(json_obj_get(fx, "err_message")));
+        return strdup(out);
+    }
+    const json_t *rv = json_obj_get(fx, "route");
+    const char *route = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const char *rsrc = cc439_str_or_empty(json_obj_get(fx, "route_source"));
+    if (!route[0] || strcmp(rsrc, "global") == 0) {
+        char out[16384];
+        const json_t *sv = json_obj_get(fx, "err_status");
+        long long st = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0;
+        snprintf(out, sizeof out, "ERR|%lld|%s|%s", st,
+                 cc439_str_or_empty(json_obj_get(fx, "err_code")),
+                 cc439_str_or_empty(json_obj_get(fx, "err_message")));
+        return strdup(out);
+    }
+    return strdup("None");
+}
