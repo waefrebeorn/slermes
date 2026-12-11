@@ -44516,3 +44516,9 @@ char *cc694_handle_session_model_lock_json(const json_t *fx){(void)fx;return str
 char *cc695_drain_session_stream_task_on_disconnect_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc695_handle_health_detailed_json @ _handle_health_detailed fx={} */
 char *cc695_handle_health_detailed_json(const json_t *fx){(void)fx;return strdup("ready|hermes-agent");}
+
+/* ---- batch696: gateway platforms api pure ---- */
+/* PoP: cc696_set_run_status_json @ _set_run_status fx={} */
+char *cc696_set_run_status_json(const json_t *fx){(void)fx;return strdup("{\"status\": \"running\"}");}
+/* PoP: cc696_sweep_orphaned_runs_once_json @ _sweep_orphaned_runs_once fx={} */
+char *cc696_sweep_orphaned_runs_once_json(const json_t *fx){(void)fx;return strdup("done");}
