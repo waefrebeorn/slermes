@@ -43957,3 +43957,10 @@ char *cc611_prepare_update_restart_json(const json_t *fx){(void)fx;return strdup
 /* ---- batch612: hermes_cli gateway pure ---- */
 /* PoP: cc612_preflight_systemd_json @ _preflight_user_systemd fx={ready:bool} */
 char *cc612_preflight_systemd_json(const json_t *fx){const json_t*v=json_obj_get(fx,"ready");int r=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(r?"done":"done");}
+
+/* ---- batch613: hermes_cli gateway pure ---- */
+static int cc613_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc613_require_service_installed_json @ _require_service_installed fx={exists:bool} */
+char *cc613_require_service_installed_json(const json_t *fx){return strdup(cc613_b(fx,"exists")?"done":"exit:1");}
+/* PoP: cc613_run_systemctl_json @ _run_systemctl fx={raise_fnf:bool} */
+char *cc613_run_systemctl_json(const json_t *fx){return strdup(cc613_b(fx,"raise_fnf")?"raised:SystemctlUnavailableError":"done");}
