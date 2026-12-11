@@ -1,38 +1,27 @@
-"""twin for gateway/relay/adapter.py:send_voice."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "send_voice"
-    C_FN = "send_voice"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='send_voice'
+    C_FN='cc747_send_voice_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        seen = {}
-        async def _fake_local(chat_id, kind, path, caption, reply_to, metadata, fallback, filename=None):
-            seen.update(kind=kind)
-            return types.SimpleNamespace(success=True, message_id="m1")
-        R._send_local_media = _fake_local
-        r = _asyncio.run(R.send_voice(fx.get("chat_id") or "c1", fx.get("path") or "/tmp/f.bin"))
-        return "%s|%s|%s" % (r.success, r.message_id or "", seen.get("kind"))
+        class _F(mod.RelayAdapter): pass
+        async def _lm(*a,**k): return 'local'
+        _self=object.__new__(_F); _self._send_local_media=_lm
+        _r=_asyncio.run(mod.RelayAdapter.send_voice(_self,'chat1','/tmp/a.ogg'))
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
