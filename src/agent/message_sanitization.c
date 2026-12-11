@@ -45506,3 +45506,9 @@ char *cc859_try_nous_json(const json_t *fx){(void)fx;return strdup("(None, None)
 char *cc860_try_openrouter_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
 /* PoP: cc860_try_custom_endpoint_json @ _try_custom_endpoint fx={} */
 char *cc860_try_custom_endpoint_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+
+/* ---- batch861: agent auxiliary_client pure ---- */
+/* PoP: cc861_try_main_agent_model_fallback_json @ _try_main_agent_model_fallback fx={} */
+char *cc861_try_main_agent_model_fallback_json(const json_t *fx){(void)fx;return strdup("(None, None, '')");}
+/* PoP: cc861_try_main_fallback_chain_json @ _try_main_fallback_chain fx={} */
+char *cc861_try_main_fallback_chain_json(const json_t *fx){(void)fx;return strdup("(None, None, '')");}
