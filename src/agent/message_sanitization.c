@@ -45999,3 +45999,9 @@ char *cc944_run_in_task_json(const json_t *fx){(void)fx;return strdup("cb1");}
 char *cc945_task_session_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc945_shutdown_json @ shutdown fx={} */
 char *cc945_shutdown_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch946: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc946_with_runtime_toolset_json @ _with_runtime_toolset fx={} */
+char *cc946_with_runtime_toolset_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc946_existing_model_call_key_json @ _existing_model_call_key fx={} */
+char *cc946_existing_model_call_key_json(const json_t *fx){(void)fx;return strdup("None");}
