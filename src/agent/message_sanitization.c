@@ -39365,3 +39365,142 @@ char *cc402_merge_cooldown_json(const json_t *fx) {
     json_free(cur);
     return r;
 }
+
+/* ---- batch403: cron scheduler pure ---- */
+
+static int cc403_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc403_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc403_float_render(double f, char *out, size_t cap) {
+    if (f == (double)(long long)f && f > -9e15 && f < 9e15) {
+        snprintf(out, cap, "%.1f", f);
+        return;
+    }
+    for (int prec = 1; prec <= 17; prec++) {
+        char fmt[16];
+        snprintf(fmt, sizeof fmt, "%%.%dg", prec);
+        snprintf(out, cap, fmt, f);
+        if (strtod(out, NULL) == f) break;
+    }
+    if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E')) {
+        size_t n = strlen(out);
+        if (n + 2 < cap) { out[n++] = '.'; out[n++] = '0'; out[n] = 0; }
+    }
+}
+
+/* PoP: cc403_inactivity_json @ _cron_inactivity_seconds fx={raw:str} */
+char *cc403_inactivity_json(const json_t *fx) {
+    const char *raw0 = cc403_str_or_empty(json_obj_get(fx, "raw"));
+    char raw[4096];
+    size_t n = strlen(raw0);
+    size_t a = 0;
+    while (a < n && (raw0[a] == ' ' || raw0[a] == 9 || raw0[a] == 10 || raw0[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (raw0[b - 1] == ' ' || raw0[b - 1] == 9 || raw0[b - 1] == 10 || raw0[b - 1] == 13)) b--;
+    if (b - a >= sizeof raw) b = a + sizeof raw - 1;
+    memcpy(raw, raw0 + a, b - a);
+    raw[b - a] = 0;
+    if (!raw[0]) return strdup("600.0");
+    char *end = NULL;
+    double v = strtod(raw, &end);
+    if (end == raw || (end && *end)) return strdup("600.0");
+    char out[64];
+    cc403_float_render(v, out, sizeof out);
+    return strdup(out);
+}
+
+/* PoP: cc403_lock_errno_json @ _is_lock_contention_errno
+ * fx = {err_no:int|null, has_fcntl:bool, ewouldblock:int, eagain:int, eacces:int, edeadlk:int} */
+char *cc403_lock_errno_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "err_no");
+    if (!ev || ev->type == JSON_NULL) return strdup("False");
+    long long eno = (long long)ev->num_val;
+    const json_t *a1 = json_obj_get(fx, "ewouldblock");
+    const json_t *a2 = json_obj_get(fx, "eagain");
+    const json_t *a3 = json_obj_get(fx, "eacces");
+    const json_t *a4 = json_obj_get(fx, "edeadlk");
+    long long ew = a1 ? (long long)a1->num_val : 0;
+    long long ea = a2 ? (long long)a2->num_val : 0;
+    long long ec = a3 ? (long long)a3->num_val : 0;
+    long long ed = a4 ? (long long)a4->num_val : 0;
+    int r = 0;
+    if (cc403_bool_field(fx, "has_fcntl")) {
+        r = eno == ew || eno == ea || eno == ec;
+    } else if (cc403_bool_field(fx, "has_msvcrt")) {
+        r = eno == ec || eno == ed;
+    }
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc403_failure_nudge_json @ _failure_streak_nudge
+ * fx = {job:{}, cfg:any, raises:bool} (load_config seam) */
+char *cc403_failure_nudge_json(const json_t *fx) {
+    const json_t *job = json_obj_get(fx, "job");
+    if (!job || job->type != JSON_OBJECT) return strdup("");
+    const json_t *sched = json_obj_get(job, "schedule");
+    const char *kind = (sched && sched->type == JSON_OBJECT) ? cc403_str_or_empty(json_obj_get(sched, "kind")) : "";
+    if (strcmp(kind, "cron") != 0 && strcmp(kind, "interval") != 0) return strdup("");
+    long long threshold = 3;
+    if (!cc403_bool_field(fx, "raises")) {
+        const json_t *cfg = json_obj_get(fx, "cfg");
+        if (cfg && cfg->type == JSON_OBJECT) {
+            const json_t *cron = json_obj_get(cfg, "cron");
+            const json_t *tv = (cron && cron->type == JSON_OBJECT) ? json_obj_get(cron, "failure_nudge_threshold") : NULL;
+            if (tv && tv->type == JSON_NUMBER) threshold = (long long)tv->num_val;
+            else if (tv && tv->type == JSON_STRING) threshold = atoll(tv->str_val);
+            else if (tv) threshold = (long long)tv->num_val;
+        }
+    }
+    if (threshold <= 0) return strdup("");
+    const json_t *sv = json_obj_get(job, "failure_streak");
+    long long streak_val = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0;
+    long long streak = streak_val + 1;
+    if (streak < threshold) return strdup("");
+    const char *ref = cc403_str_or_empty(json_obj_get(job, "name"));
+    if (!ref[0]) ref = cc403_str_or_empty(json_obj_get(job, "id"));
+    if (!ref[0]) ref = "this job";
+    char out[8192];
+    snprintf(out, sizeof out,
+             "\nThis job has failed %lld runs in a row \xe2\x80\x94 worth a review. "
+             "Fix its prompt/config, or pause it with `hermes cron pause %s` "
+             "(resume/remove also available) to stop the noise.", streak, ref);
+    return strdup(out);
+}
+
+/* PoP: cc403_job_interval_json @ _job_interval_minutes
+ * fx = {job:{}, cron_result:float|null, parsed:{}} (parse/cron seams) */
+char *cc403_job_interval_json(const json_t *fx) {
+    const json_t *job = json_obj_get(fx, "job");
+    if (!job || job->type != JSON_OBJECT) return strdup("None");
+    const json_t *sched = json_obj_get(job, "schedule");
+    if (sched && sched->type == JSON_STRING) {
+        sched = json_obj_get(fx, "parsed");
+    }
+    if (!sched || sched->type != JSON_OBJECT) return strdup("None");
+    const char *kind = cc403_str_or_empty(json_obj_get(sched, "kind"));
+    if (strcmp(kind, "interval") == 0) {
+        const json_t *mv = json_obj_get(sched, "minutes");
+        if (!mv || mv->type == JSON_NULL) return strdup("None");
+        if (mv->type == JSON_NUMBER && mv->num_val == 0) return strdup("None");
+        if (mv->type == JSON_NUMBER) {
+            char out[64];
+            cc403_float_render(mv->num_val, out, sizeof out);
+            return strdup(out);
+        }
+        return strdup("None");
+    }
+    if (strcmp(kind, "cron") == 0) {
+        const json_t *cv = json_obj_get(fx, "cron_result");
+        if (!cv || cv->type == JSON_NULL) return strdup("None");
+        char out[64];
+        cc403_float_render(cv->num_val, out, sizeof out);
+        return strdup(out);
+    }
+    return strdup("None");
+}
