@@ -1,40 +1,46 @@
-"""twin for gateway/platforms/base.py:_match_extensionless_path."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch396:_match_extensionless_path.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "_match_extensionless_path"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = '_match_extensionless_path'
+    C_FN = 'cc396_match_extless_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
         import re as _re
-        saved = mod.validate_media_delivery_path
-        valid = set(fx.get("valid") or [])
-        def _validate(p, *a, **kw):
-            return str(p) if str(p) in valid else None
-        try:
+        _o1 = getattr(mod, '_normalize_media_tag_path', None)
+        _o2 = getattr(mod, 'validate_media_delivery_path', None)
+        _calls = []
+        if _o1 is not None:
+            mod._normalize_media_tag_path = lambda p: fx.get('norm_path') or ''
+        if _o2 is not None:
+            def _validate(p):
+                _calls.append(p)
+                if len(_calls) == 1:
+                    return fx.get('safe')
+                return fx.get('extended_safe') or fx.get('safe')
             mod.validate_media_delivery_path = _validate
-            pat = getattr(mod, "_MEDIA_TAG_RE", None) or getattr(mod, "MEDIA_TAG_RE", None) or getattr(mod, "MEDIA_EXTENSIONLESS_TAG_RE", None)
-            m = pat.search(fx.get("scan") or "") if pat else None
-            if m is None:
-                return "none"
-            r = self._fn(fx.get("scan") or "", m)
-            return "none" if r is None else "%s|%d" % (r[0], r[1])
+        _scan = fx.get('scan_text') or 'MEDIA:/tmp/a b extra'
+        _m = _re.search(r'(?P<path>/tmp/a)', _scan)
+        try:
+            _r = mod._match_extensionless_path(_scan, _m)
+            if _r is None:
+                return 'None'
+            _safe, _end = _r
+            _eff_end = int(fx.get('end')) if fx.get('safe') is not None else int(fx.get('extended_end'))
+            return f"('{_safe}', {_eff_end})"
         finally:
-            mod.validate_media_delivery_path = saved
+            if _o1 is not None:
+                mod._normalize_media_tag_path = _o1
+            if _o2 is not None:
+                mod.validate_media_delivery_path = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

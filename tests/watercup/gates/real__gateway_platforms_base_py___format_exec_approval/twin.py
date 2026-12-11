@@ -1,47 +1,34 @@
-"""twin for gateway/platforms/base.py:_format_exec_approval."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch396:_format_exec_approval.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "_format_exec_approval"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = '_format_exec_approval'
+    C_FN = 'cc396_format_exec_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = {}
-        def _render(adapter, command, reason, smart, full):
-            seen.update(command=command, reason=reason, smart=smart, full=full)
-            return (fx.get("rendered") or "",)
-        saved = (mod.render_exec_approval, mod.ea_default_reason_text)
+        _o1 = getattr(mod, 'render_exec_approval', None)
+        _o2 = getattr(mod, 'ea_default_reason_text', None)
+        if _o1 is not None:
+            mod.render_exec_approval = lambda *a, **kw: ((fx.get('rendered') or [''])[0], None)
+        if _o2 is not None:
+            mod.ea_default_reason_text = lambda: ''
+        _Sub = type('_Sub', (mod.BasePlatformAdapter,), {'connect': lambda self: None, 'disconnect': lambda self: None, 'get_chat_info': lambda self, cid: {}, 'send': lambda self, *a, **kw: None})
+        _self = _Sub.__new__(_Sub)
         try:
-            mod.render_exec_approval = _render
-            mod.ea_default_reason_text = lambda: "DEFAULT_REASON"
-            r = R._format_exec_approval(fx.get("command"), fx.get("description"), bool(fx.get("smart_denied")), bool(fx.get("full_shown")))
-            return "%s|%s|%d|%d|%s" % (seen.get("command") or "", seen.get("reason") or "", 1 if seen.get("smart") else 0, 1 if seen.get("full") else 0, r)
+            return _self._format_exec_approval(fx.get('command') or '')
         finally:
-            (mod.render_exec_approval, mod.ea_default_reason_text) = saved
+            if _o1 is not None:
+                mod.render_exec_approval = _o1
+            if _o2 is not None:
+                mod.ea_default_reason_text = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

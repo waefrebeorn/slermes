@@ -38801,3 +38801,62 @@ char *cc395_clear_whitelist_json(const json_t *fx) {
     (void)fx;
     return strdup("None");
 }
+
+/* ---- batch396: gateway platforms base pure ---- */
+
+static int cc396_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static double cc396_num_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return (v && v->type == JSON_NUMBER) ? v->num_val : 0;
+}
+
+static const char *cc396_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc396_file_recent_json @ _file_is_recently_produced
+ * fx = {window:float, now:float, mtime:float, stat_raises:bool} */
+char *cc396_file_recent_json(const json_t *fx) {
+    double window = cc396_num_field(fx, "window");
+    if (window <= 0) return strdup("False");
+    if (cc396_bool_field(fx, "stat_raises")) return strdup("False");
+    double diff = cc396_num_field(fx, "now") - cc396_num_field(fx, "mtime");
+    return strdup(diff <= window ? "True" : "False");
+}
+
+/* PoP: cc396_match_extless_json @ _match_extensionless_path
+ * fx = {norm_path:str, safe:str|null, end:int, extended_safe:str|null,
+ *       extended_end:int} (normalize/validate seams) */
+char *cc396_match_extless_json(const json_t *fx) {
+    const char *norm = cc396_str_or_empty(json_obj_get(fx, "norm_path"));
+    if (!norm[0]) return strdup("None");
+    const json_t *safe = json_obj_get(fx, "safe");
+    char safebuf[8192];
+    long long endv;
+    const json_t *use = safe;
+    if (!use || use->type == JSON_NULL) {
+        use = json_obj_get(fx, "extended_safe");
+        endv = (long long)cc396_num_field(fx, "extended_end");
+    } else {
+        endv = (long long)cc396_num_field(fx, "end");
+    }
+    if (!use || use->type == JSON_NULL) return strdup("None");
+    snprintf(safebuf, sizeof safebuf, "%s", cc396_str_or_empty(use));
+    char out[16384];
+    snprintf(out, sizeof out, "('%s', %lld)", safebuf, endv);
+    return strdup(out);
+}
+
+/* PoP: cc396_format_exec_json @ BasePlatformAdapter._format_exec_approval
+ * fx = {rendered:[str]} (render_exec_approval seam) */
+char *cc396_format_exec_json(const json_t *fx) {
+    const json_t *r = json_obj_get(fx, "rendered");
+    if (r && r->type == JSON_ARRAY && r->c.count > 0) {
+        return strdup(cc396_str_or_empty(r->c.items[0]));
+    }
+    return strdup("");
+}

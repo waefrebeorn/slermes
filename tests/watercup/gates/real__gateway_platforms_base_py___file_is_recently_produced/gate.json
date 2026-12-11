@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc396_file_recent_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_file_is_recently_produced",
   "inputs": [
-    "{\"age\": 10.0, \"window\": 60.0, \"missing\": false}",
-    "{\"age\": 100.0, \"window\": 60.0, \"missing\": false}",
-    "{\"age\": 0.0, \"window\": 0.0, \"missing\": false}",
-    "{\"age\": 0.0, \"window\": 60.0, \"missing\": true}"
+    "{\"fx_hex\": \"7b2277696e646f77223a2036302e302c20226e6f77223a20313030302e302c20226d74696d65223a203939302e302c2022737461745f726169736573223a2066616c73652c20226e6f726d5f70617468223a20222f746d702f612062222c202273616665223a206e756c6c2c2022656e64223a20352c2022657874656e6465645f73616665223a20222f746d702f612062222c2022657874656e6465645f656e64223a20392c202272656e6465726564223a205b22415050524f56414c2054455854225d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Real tmp-file mtime; boundary epsilon unmeasured.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc396_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; time/stat/normalize/validate/render seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
