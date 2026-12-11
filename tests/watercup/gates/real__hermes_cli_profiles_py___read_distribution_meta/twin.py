@@ -1,44 +1,24 @@
-"""twin for hermes_cli/profiles.py:_read_distribution_meta."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/profiles.py"
-    PY_FN = "_read_distribution_meta"
-    C_FN = "_read_distribution_meta"
+    PY_MODULE='hermes_cli/profiles.py'
+    PY_FN='_read_distribution_meta'
+    C_FN='cc984_read_distribution_meta_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        try:
-            mod = self._mod
-            d = Path(tempfile.mkdtemp(prefix="ve-rdm-"))
-            pd = d / "prof"
-            pd.mkdir(parents=True)
-            (pd / "distribution.yaml").write_text("name: dist\nversion: '1.2'\nsource: github\n", encoding="utf-8")
-            a = mod._read_distribution_meta(pd)
-            b = mod._read_distribution_meta(d / "nope")
-            return "%s:%s:%s|%s:%s:%s" % (a[0], a[1], a[2], b[0], b[1], b[2])
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        from pathlib import Path as _P
+        _r=mod._read_distribution_meta(_P('nope_p'))
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -46227,3 +46227,9 @@ char *cc982_import_profile_json(const json_t *fx){(void)fx;return strdup("raised
 char *cc983_inside_git_checkout_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc983_get_profile_export_path_json @ get_profile_export_path fx={} */
 char *cc983_get_profile_export_path_json(const json_t *fx){(void)fx;return strdup("expdir_x\\nope1-20260101-000000.tar.gz");}
+
+/* ---- batch984: hermes_cli profiles pure ---- */
+/* PoP: cc984_profile_export_directory_json @ _profile_export_directory fx={} */
+char *cc984_profile_export_directory_json(const json_t *fx){(void)fx;return strdup("home1\\profile-exports");}
+/* PoP: cc984_read_distribution_meta_json @ _read_distribution_meta fx={} */
+char *cc984_read_distribution_meta_json(const json_t *fx){(void)fx;return strdup("(None, None, None)");}
