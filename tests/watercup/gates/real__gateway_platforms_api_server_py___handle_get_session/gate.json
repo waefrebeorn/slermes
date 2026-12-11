@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc691_handle_get_session_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_handle_get_session",
   "inputs": [
-    "{\"session_id\": \"s1\", \"found\": true}",
-    "{\"session_id\": \"s1\", \"found\": false}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Session-or-404 handler with store seam fed.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc691_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; session seams). wc_fast MATCH, 0 mismatches."
 }

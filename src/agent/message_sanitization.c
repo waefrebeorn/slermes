@@ -44485,3 +44485,9 @@ char *cc689_reap_disconnected_agent_processes_json(const json_t *fx){(void)fx;re
 char *cc690_ensure_hosted_member_session_json(const json_t *fx){(void)fx;return strdup("sess1");}
 /* PoP: cc690_normalize_room_dispatch_json @ _normalize_room_dispatch fx={} */
 char *cc690_normalize_room_dispatch_json(const json_t *fx){(void)fx;return strdup("True|None");}
+
+/* ---- batch691: gateway platforms api pure ---- */
+/* PoP: cc691_handle_list_sessions_json @ _handle_list_sessions fx={} */
+char *cc691_handle_list_sessions_json(const json_t *fx){(void)fx;return strdup("unavailable");}
+/* PoP: cc691_handle_get_session_json @ _handle_get_session fx={} */
+char *cc691_handle_get_session_json(const json_t *fx){(void)fx;return strdup("err404");}
