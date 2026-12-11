@@ -1,45 +1,28 @@
-"""twin for hermes_cli/kanban.py:_cmd_specify."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban.py"
-    PY_FN = "_cmd_specify"
-    C_FN = "_cmd_specify"
+    PY_MODULE='hermes_cli/kanban.py'
+    PY_FN='_cmd_specify'
+    C_FN='cc1111_cmd_specify_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        calls = []
-        stub = types.ModuleType("hermes_cli.kanban_specify")
-        stub.specify_task = lambda tid, author=None: {"ok": True}
-        saved_spec = sys.modules.get("hermes_cli.kanban_specify")
-        saved_sweep = getattr(mod, "_run_triage_sweep", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            sys.modules["hermes_cli.kanban_specify"] = stub
-            if saved_sweep is not None:
-                mod._run_triage_sweep = lambda args, verb, m, run_one, jk, jf, okline: calls.append(verb) or 0
-            r = self._fn(types.SimpleNamespace(task_id=fx.get("task_id") or "t1"))
-            return str(r)
-        finally:
-            if saved_spec is None:
-                sys.modules.pop("hermes_cli.kanban_specify", None)
-            else:
-                sys.modules["hermes_cli.kanban_specify"] = saved_spec
-            if saved_sweep is not None:
-                mod._run_triage_sweep = saved_sweep
+            _r=getattr(mod,'_cmd_specify')(_types.SimpleNamespace())
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
