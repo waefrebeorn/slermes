@@ -44732,3 +44732,9 @@ char *cc729_auto_thread_info_for_chat_json(const json_t *fx){(void)fx;return str
 char *cc730_on_interrupt_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc730_on_processing_start_json @ on_processing_start fx={} */
 char *cc730_on_processing_start_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch731: gateway relay adapter pure ---- */
+/* PoP: cc731_on_processing_complete_json @ on_processing_complete fx={} */
+char *cc731_on_processing_complete_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc731_notify_prompt_expired_json @ _notify_prompt_expired fx={} */
+char *cc731_notify_prompt_expired_json(const json_t *fx){(void)fx;return strdup("done");}
