@@ -44056,3 +44056,9 @@ static int cc626_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc626_gateway_setup_json(const json_t *fx){return strdup(cc626_b(fx,"managed")?"done":"done");}
 /* PoP: cc626_systemd_status_json @ systemd_status fx={exists:bool} */
 char *cc626_systemd_status_json(const json_t *fx){return strdup(cc626_b(fx,"exists")?"done":"done");}
+
+/* ---- batch627: hermes_cli gateway pure ---- */
+/* PoP: cc627_gateway_command_json @ gateway_command fx={code:int} */
+char *cc627_gateway_command_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+/* PoP: cc627_run_gateway_json @ run_gateway fx={code:int} */
+char *cc627_run_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}

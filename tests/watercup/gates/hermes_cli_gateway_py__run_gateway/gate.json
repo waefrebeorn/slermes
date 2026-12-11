@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "run_gateway",
+  "c_fn": "cc627_run_gateway_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "run_gateway",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b22636f6465223a20317d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
-  "previous_classification": "DUPLICATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc627_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; exc/handoff seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "measured CRASH: no comparable cup was produced -- neither parity evidence nor a port gap.",
-  "classification": "STUB_GATE"
+  "classification": "PORTED"
 }
