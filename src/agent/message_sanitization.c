@@ -43270,3 +43270,10 @@ char *cc525_format_hints_platform_json(const json_t *fx){
  if(m&&m->type==JSON_OBJECT)for(size_t i=0;i<m->c.count;i++){char*tmp=(char*)malloc(65536);size_t p=0;tmp[0]=0;ms96_render_sorted(tmp,65536,&p,m->c.items[i]);json_t*c=json_parse(tmp,NULL);free(tmp);json_set(merged,m->c.keys[i],c?c:json_null());}
  if(!json_obj_get(merged,"format_hints")){char*tmp=(char*)malloc(65536);size_t p=0;tmp[0]=0;ms96_render_sorted(tmp,65536,&p,hints);json_t*c=json_parse(tmp,NULL);free(tmp);json_set(merged,"format_hints",c?c:json_null());}
  char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,merged);json_free(merged);return o;}
+
+/* ---- batch526: gateway relay adapter pure ---- */
+static const char *cc526_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc526_stream_is_message_json @ stream_is_message_for_chat fx={platform:str|null} */
+char *cc526_stream_is_message_json(const json_t *fx){
+ char buf[256];snprintf(buf,sizeof buf,"%s",cc526_s(json_obj_get(fx,"platform")));for(char*p=buf;*p;p++)if(*p>='A'&&*p<='Z')*p+=32;
+ return strdup(!strcmp(buf,"slack")?"True":"False");}
