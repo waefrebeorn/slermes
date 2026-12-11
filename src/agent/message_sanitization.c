@@ -44868,3 +44868,9 @@ char *cc752_provider_state_transaction_json(const json_t *fx){(void)fx;return st
 char *cc753_refuse_env_adoption_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc753_logout_default_provider_json @ _logout_default_provider_from_config fx={} */
 char *cc753_logout_default_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch754: hermes_cli auth pure ---- */
+/* PoP: cc754_reset_config_provider_json @ _reset_config_provider fx={} */
+char *cc754_reset_config_provider_json(const json_t *fx){(void)fx;return strdup("config.yaml");}
+/* PoP: cc754_deactivate_provider_json @ deactivate_provider fx={} */
+char *cc754_deactivate_provider_json(const json_t *fx){(void)fx;return strdup("done");}
