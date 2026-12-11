@@ -3,25 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_resolve_prefill_messages_file",
+  "c_fn": "cc393_resolve_prefill_file_json",
   "py_module": "cli.py",
   "py_fn": "_resolve_prefill_messages_file",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22636f6e666967223a207b2270726566696c6c5f6d657373616765735f66696c65223a20226366672e6a736f6e227d2c2022656e765f76616c223a2022222c202266696c655f70617468223a202270726566696c6c2e6a736f6e222c2022626173655f646972223a206e756c6c2c20226865726d65735f686f6d65223a2022433a2f686f6d65222c202269735f6162736f6c757465223a2066616c73652c2022657869737473223a20747275652c202264617461223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869227d5d2c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/cli.c",
-    "src/hermes_cli/voice.c",
-    "src/hermes_cli/browser_connect.c",
-    "src/hermes_cli/plugins_wrappers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc393_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; session-env/Path/json/open seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

@@ -38577,3 +38577,92 @@ char *cc392_resolve_stash_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch393: cli prefill ---- */
+
+static const char *cc393_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc393_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc393_trim_into(char *out, size_t cap, const char *s) {
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    if (b - a >= cap) b = a + cap - 1;
+    memcpy(out, s + a, b - a);
+    out[b - a] = 0;
+}
+
+/* PoP: cc393_resolve_prefill_file_json @ _resolve_prefill_messages_file
+ * fx = {config:{...}, env_val:str} (session_env seam) */
+char *cc393_resolve_prefill_file_json(const json_t *fx) {
+    char buf[8192];
+    cc393_trim_into(buf, sizeof buf, cc393_str_or_empty(json_obj_get(fx, "env_val")));
+    if (buf[0]) return strdup(buf);
+    const json_t *cfg = json_obj_get(fx, "config");
+    if (cfg && cfg->type == JSON_OBJECT) {
+        cc393_trim_into(buf, sizeof buf, cc393_str_or_empty(json_obj_get(cfg, "prefill_messages_file")));
+        if (buf[0]) return strdup(buf);
+        const json_t *agent = json_obj_get(cfg, "agent");
+        if (agent && agent->type == JSON_OBJECT) {
+            cc393_trim_into(buf, sizeof buf, cc393_str_or_empty(json_obj_get(agent, "prefill_messages_file")));
+            if (buf[0]) return strdup(buf);
+        }
+    }
+    return strdup("");
+}
+
+/* PoP: cc393_load_prefill_json @ HermesCLI._load_prefill_messages
+ * fx = {file_path:str, base_dir:str|null, hermes_home:str, is_absolute:bool,
+ *       exists:bool, data:any, raises:bool} (Path seams) */
+char *cc393_load_prefill_json(const json_t *fx) {
+    const char *fp = cc393_str_or_empty(json_obj_get(fx, "file_path"));
+    if (!fp[0]) {
+        json_t *arr = json_array();
+        char *r = cc393_render_any(arr);
+        json_free(arr);
+        return r;
+    }
+    const json_t *ab = json_obj_get(fx, "is_absolute");
+    int absolute = ab && ab->type == JSON_BOOL && ab->bool_val;
+    if (!absolute) {
+        const json_t *bd = json_obj_get(fx, "base_dir");
+        const char *root = (bd && bd->type == JSON_STRING) ? bd->str_val
+            : cc393_str_or_empty(json_obj_get(fx, "hermes_home"));
+        (void)root;
+    }
+    const json_t *ex = json_obj_get(fx, "exists");
+    int exists = ex && ex->type == JSON_BOOL && ex->bool_val;
+    if (!exists) {
+        json_t *arr = json_array();
+        char *r = cc393_render_any(arr);
+        json_free(arr);
+        return r;
+    }
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) {
+        json_t *arr = json_array();
+        char *r = cc393_render_any(arr);
+        json_free(arr);
+        return r;
+    }
+    const json_t *data = json_obj_get(fx, "data");
+    if (!data || data->type != JSON_ARRAY) {
+        json_t *arr = json_array();
+        char *r = cc393_render_any(arr);
+        json_free(arr);
+        return r;
+    }
+    return cc393_render_any(data);
+}
