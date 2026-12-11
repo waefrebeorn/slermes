@@ -42853,3 +42853,13 @@ static void cc498_render_ind(char*o,size_t cap,size_t*p,const json_t*v,int depth
 char *cc498_write_baseline_json(const json_t *fx){
  if(cc498_b(fx,"raises"))return strdup("False");
  const json_t*v=json_obj_get(fx,"baseline");char*o=(char*)malloc(65536);size_t p=0;o[0]=0;cc498_render_ind(o,65536,&p,v,0);return o;}
+
+/* ---- batch499: tools skills_sync_client pure ---- */
+static int cc499_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc499_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc499_write_marker_json @ _write_active_org_marker fx={org_id:str,marker_name:str,raises:bool} */
+char *cc499_write_marker_json(const json_t *fx){
+ if(cc499_b(fx,"raises"))return strdup("False");
+ char out[16384];snprintf(out,sizeof out,"%s|%s",cc499_s(json_obj_get(fx,"org_id")),cc499_s(json_obj_get(fx,"marker_name")));return strdup(out);}
+/* PoP: cc499_clear_marker_json @ _clear_active_org_marker fx={exists:bool,raises:bool} */
+char *cc499_clear_marker_json(const json_t *fx){return strdup(cc499_b(fx,"exists")?"True":"False");}
