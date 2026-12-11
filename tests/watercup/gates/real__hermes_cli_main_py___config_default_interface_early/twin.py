@@ -1,47 +1,45 @@
-"""twin for hermes_cli/main.py:_config_default_interface_early."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch438:_config_default_interface_early.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_config_default_interface_early"
-    C_FN = "_config_default_interface_early"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_config_default_interface_early'
+    C_FN = 'cc438_config_interface_early_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        stub = types.ModuleType("hermes_cli.config_backend")
-        stub.config_exists = lambda p: bool(fx.get("config_exists"))
-        stub.read_config_doc = lambda p: fx.get("doc")
-        saved_b = sys.modules.get("hermes_cli.config_backend")
-        saved_path = getattr(mod, "_early_interface_config_path", None)
-        saved_cache = getattr(mod, "_EARLY_INTERFACE_CACHE", None)
+        _cb = __import__('hermes_cli.config_backend', fromlist=['config_exists', 'read_config_doc'])
+        _o1 = getattr(_cb, 'config_exists', None)
+        _o2 = getattr(_cb, 'read_config_doc', None)
+        def _ce(p):
+            return bool(fx.get('exists'))
+        def _rc(p):
+            if fx.get('raises'):
+                raise RuntimeError('x')
+            return {'display': {'interface': fx.get('iface')}}
+        _cb.config_exists = _ce
+        _cb.read_config_doc = _rc
+        _o_path = getattr(mod, '_early_interface_config_path', None)
+        if _o_path is not None:
+            mod._early_interface_config_path = lambda: 'C:/cfg.yaml'
+        _o_cache = getattr(mod, '_EARLY_INTERFACE_CACHE', None)
+        mod._EARLY_INTERFACE_CACHE = None
         try:
-            sys.modules["hermes_cli.config_backend"] = stub
-            if saved_path is not None:
-                mod._early_interface_config_path = lambda: Path("/x/config.yaml")
-            if hasattr(mod, "_EARLY_INTERFACE_CACHE"):
-                mod._EARLY_INTERFACE_CACHE = None
-            return self._fn()
+            return mod._config_default_interface_early()
         finally:
-            if saved_b is None:
-                sys.modules.pop("hermes_cli.config_backend", None)
-            else:
-                sys.modules["hermes_cli.config_backend"] = saved_b
-            if saved_path is not None:
-                mod._early_interface_config_path = saved_path
-            if hasattr(mod, "_EARLY_INTERFACE_CACHE"):
-                mod._EARLY_INTERFACE_CACHE = saved_cache
+            if _o1 is not None:
+                _cb.config_exists = _o1
+            if _o2 is not None:
+                _cb.read_config_doc = _o2
+            if _o_path is not None:
+                mod._early_interface_config_path = _o_path
+            mod._EARLY_INTERFACE_CACHE = _o_cache
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

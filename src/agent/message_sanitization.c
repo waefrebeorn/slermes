@@ -41950,3 +41950,59 @@ char *cc437_with_hints_for_chat_json(const json_t *fx) {
     if (!sv || sv->type == JSON_NULL) return strdup("None");
     return cc437_render_any(sv);
 }
+
+/* ---- batch438: hermes_cli main pure ---- */
+
+static int cc438_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc438_apply_safe_mode_json @ _apply_safe_mode fx={safe:bool} */
+char *cc438_apply_safe_mode_json(const json_t *fx) {
+    return strdup(cc438_bool_field(fx, "safe") ? "1,1,1" : "");
+}
+
+/* PoP: cc438_apply_bypass_json @ _apply_user_config_bypass fx={ignore:bool} */
+char *cc438_apply_bypass_json(const json_t *fx) {
+    return strdup(cc438_bool_field(fx, "ignore") ? "1" : "");
+}
+
+/* PoP: cc438_exit_after_oneshot_json @ _exit_after_oneshot
+ * fx = {rc_kind:str, rc:int} (os._exit seam) -> exit code */
+char *cc438_exit_after_oneshot_json(const json_t *fx) {
+    const json_t *kv = json_obj_get(fx, "rc_kind");
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "int";
+    if (strcmp(kind, "none") == 0) return strdup("0");
+    if (strcmp(kind, "other") == 0) return strdup("1");
+    const json_t *rv = json_obj_get(fx, "rc");
+    long long rc = (rv && rv->type == JSON_NUMBER) ? (long long)rv->num_val : 0;
+    char out[32];
+    snprintf(out, sizeof out, "%lld", rc);
+    return strdup(out);
+}
+
+/* PoP: cc438_config_interface_early_json @ _config_default_interface_early
+ * fx = {exists:bool, iface:str|null, raises:bool} */
+char *cc438_config_interface_early_json(const json_t *fx) {
+    if (cc438_bool_field(fx, "raises") || !cc438_bool_field(fx, "exists")) return strdup("cli");
+    const json_t *iv = json_obj_get(fx, "iface");
+    const char *iface = (iv && iv->type == JSON_STRING && iv->str_val) ? iv->str_val : "";
+    /* strip+lower == tui */
+    size_t n = strlen(iface);
+    size_t a = 0;
+    while (a < n && (iface[a] == ' ' || iface[a] == 9 || iface[a] == 10 || iface[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (iface[b - 1] == ' ' || iface[b - 1] == 9 || iface[b - 1] == 10 || iface[b - 1] == 13)) b--;
+    if (b - a == 3) {
+        char lo[4];
+        for (int i = 0; i < 3; i++) {
+            char c = iface[a + i];
+            if (c >= 'A' && c <= 'Z') c += 32;
+            lo[i] = c;
+        }
+        lo[3] = 0;
+        if (strcmp(lo, "tui") == 0) return strdup("tui");
+    }
+    return strdup("cli");
+}

@@ -1,35 +1,28 @@
-"""twin for hermes_cli/main.py:_apply_user_config_bypass."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch438:_apply_user_config_bypass.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_apply_user_config_bypass"
-    C_FN = "_apply_user_config_bypass"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_apply_user_config_bypass'
+    C_FN = 'cc438_apply_bypass_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import os as _os
-        saved = _os.environ.get("HERMES_IGNORE_USER_CONFIG")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import os as _os, types as _types
+        _o_environ = dict(_os.environ)
+        _os.environ.pop('HERMES_IGNORE_USER_CONFIG', None)
+        _args = _types.SimpleNamespace(ignore_user_config=bool(fx.get('ignore')))
         try:
-            _os.environ.pop("HERMES_IGNORE_USER_CONFIG", None)
-            args = types.SimpleNamespace(ignore_user_config=bool(fx.get("ignore_user_config")))
-            self._fn(args)
-            return _os.environ.get("HERMES_IGNORE_USER_CONFIG", "-")
+            mod._apply_user_config_bypass(_args)
+            return _os.environ.get('HERMES_IGNORE_USER_CONFIG', '')
         finally:
-            _os.environ.pop("HERMES_IGNORE_USER_CONFIG", None)
-            if saved is not None:
-                _os.environ["HERMES_IGNORE_USER_CONFIG"] = saved
+            _os.environ.clear(); _os.environ.update(_o_environ)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
