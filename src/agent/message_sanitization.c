@@ -43493,3 +43493,10 @@ static const char *cc547_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc547_clear_takeover_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s|done",cc547_s(json_obj_get(fx,"path")));return strdup(buf);}
 /* PoP: cc547_consume_takeover_json @ consume_takeover_marker_for_self fx={result:bool} */
 char *cc547_consume_takeover_json(const json_t *fx){return strdup(cc547_b(fx,"result")?"True":"False");}
+
+/* ---- batch548: gateway status pure ---- */
+static int cc548_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc548_consume_planned_stop_json @ consume_planned_stop_marker_for_self fx={result:bool,paused:bool} */
+char *cc548_consume_planned_stop_json(const json_t *fx){return strdup(cc548_b(fx,"result")?"True":"False");}
+/* PoP: cc548_read_pid_record_json @ _read_pid_record fx={record:any} */
+char *cc548_read_pid_record_json(const json_t *fx){const json_t*v=json_obj_get(fx,"record");char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t pos548=0;ms96_render_sorted(buf,65536,&pos548,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}

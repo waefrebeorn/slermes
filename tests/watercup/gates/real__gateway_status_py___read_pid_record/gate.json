@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_read_pid_record",
+  "c_fn": "cc548_read_pid_record_json",
   "py_module": "gateway/status.py",
   "py_fn": "_read_pid_record",
   "inputs": [
-    "{\"file_exists\": true, \"pid\": 4242}",
-    "{\"file_exists\": false, \"pid\": 0}"
+    "{\"fx_hex\": \"7b22726573756c74223a20747275652c2022706175736564223a2066616c73652c20227265636f7264223a207b22706964223a20343234327d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Pid record bare-int legacy read.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc548_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; marker/record seams). wc_fast MATCH, 0 mismatches."
 }

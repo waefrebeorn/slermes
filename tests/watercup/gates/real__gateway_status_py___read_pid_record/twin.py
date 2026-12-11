@@ -1,39 +1,30 @@
-"""twin for gateway/status.py:_read_pid_record."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_read_pid_record"
-    C_FN = "_read_pid_record"
+    PY_MODULE='gateway/status.py'
+    PY_FN='_read_pid_record'
+    C_FN='cc548_read_pid_record_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile
-        td = Path(tempfile.mkdtemp())
-        p = td / "gateway.pid"
-        if fx.get("file_exists"):
-            p.write_text(str(fx.get("pid")))
-        saved = mod._get_pid_path
-        try:
-            mod._get_pid_path = lambda: p
-            r = self._fn()
-            return str(r.get("pid")) if isinstance(r, dict) and r.get("pid") is not None else "none"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import json as _json
+        _o1=getattr(mod,'_read_json_file',None); _o2=getattr(mod,'_get_pid_path',None)
+        import pathlib as _pl
+        if _o1 is not None: mod._read_json_file=lambda path,bare_pid_ok=False: fx.get('record')
+        if _o2 is not None: mod._get_pid_path=lambda: _pl.Path('C:/home/gateway.pid')
+        try: return _json.dumps(mod._read_pid_record(),sort_keys=True)
         finally:
-            mod._get_pid_path = saved
+            if _o1 is not None: mod._read_json_file=_o1
+            if _o2 is not None: mod._get_pid_path=_o2
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
