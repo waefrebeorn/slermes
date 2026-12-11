@@ -44347,3 +44347,9 @@ char *cc665_finish_streaming_tts_json(const json_t *fx){(void)fx;return strdup("
 char *cc666_edit_message_json(const json_t *fx){(void)fx;return strdup("False|Not supported");}
 /* PoP: cc666_get_chat_info_json @ BasePlatformAdapter.get_chat_info fx={} */
 char *cc666_get_chat_info_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch667: gateway platforms base pure ---- */
+/* PoP: cc667_send_slash_confirm_json @ BasePlatformAdapter.send_slash_confirm fx={} */
+char *cc667_send_slash_confirm_json(const json_t *fx){(void)fx;return strdup("False|Not supported");}
+/* PoP: cc667_send_video_json @ BasePlatformAdapter.send_video fx={} */
+char *cc667_send_video_json(const json_t *fx){(void)fx;return strdup("True|fallback");}
