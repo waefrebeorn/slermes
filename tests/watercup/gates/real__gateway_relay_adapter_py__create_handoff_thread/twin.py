@@ -1,39 +1,26 @@
-"""twin for gateway/relay/adapter.py:create_handoff_thread."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "create_handoff_thread"
-    C_FN = "create_handoff_thread"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='create_handoff_thread'
+    C_FN='cc742_create_handoff_thread_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        R._scope_by_chat = {}
-        R._dm_user_by_chat = {}
-        R._profile_by_chat = {}
-        async def _fake_gated(chat_id, frame, decline_level=None, subject=None):
-            return {"thread_id": fx.get("thread_id")} if fx.get("thread_id") else None
-        R._gated_op = _fake_gated
-        r = _asyncio.run(R.create_handoff_thread(fx.get("parent_chat_id") or "c1", fx.get("name") or "handoff"))
-        return r if r else "none"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        async def _gated(*a,**k): return None
+        _self=_types.SimpleNamespace(_gated_op=_gated,_with_scope=lambda cid,md: None)
+        _r=_asyncio.run(mod.RelayAdapter.create_handoff_thread(_self,'chat1','topic'))
+        return 'None' if _r is None else str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

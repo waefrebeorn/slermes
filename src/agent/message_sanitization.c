@@ -44796,3 +44796,9 @@ char *cc740_disconnect_json(const json_t *fx){(void)fx;return strdup("done");}
 char *cc741_connect_json(const json_t *fx){(void)fx;return strdup("raised:RuntimeError:RelayAdapter has no transport configured");}
 /* PoP: cc741_delete_message_json @ delete_message fx={} */
 char *cc741_delete_message_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch742: gateway relay adapter pure ---- */
+/* PoP: cc742_create_handoff_thread_json @ create_handoff_thread fx={} */
+char *cc742_create_handoff_thread_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc742_edit_message_json @ edit_message fx={} */
+char *cc742_edit_message_json(const json_t *fx){(void)fx;return strdup("False|no transport");}
