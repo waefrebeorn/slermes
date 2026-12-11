@@ -42959,3 +42959,20 @@ char *cc505_list_synced_names_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"[");
  for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,names[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
  strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+
+/* ---- batch506: tools skills_sync_client pure ---- */
+static int cc506_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc506_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc506_all_local_names_json @ _all_local_skill_names fx={exists:bool,entries:[[dir,front]],symlink_idx:int,read_raises:bool} */
+char *cc506_all_local_names_json(const json_t *fx){
+ if(cc506_b(fx,"exists")==0&&json_obj_get(fx,"exists")&&json_obj_get(fx,"exists")->type==JSON_BOOL)return strdup("[]");
+ const json_t*a=json_obj_get(fx,"entries");const char*names[256];size_t nn=0;
+ long long sym=-1;const json_t*sv=json_obj_get(fx,"symlink_idx");if(sv&&sv->type==JSON_NUMBER)sym=(long long)sv->num_val;
+ if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count;i++){if((long long)i==sym)continue;const json_t*e=a->c.items[i];if(!e||e->type!=JSON_ARRAY||e->c.count<2)continue;
+  const char*nm=cc506_b(fx,"read_raises")?cc506_s(e->c.items[0]):cc506_s(e->c.items[1]);
+  if(!nm[0])nm=cc506_s(e->c.items[0]);if(!nm[0])continue;
+  int d=0;for(size_t j=0;j<nn;j++)if(!strcmp(names[j],nm))d=1;if(!d&&nn<256)names[nn++]=nm;}
+ for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(names[i],names[j])>0){const char*t=names[i];names[i]=names[j];names[j]=t;}
+ char out[16384];snprintf(out,sizeof out,"[");
+ for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,names[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
