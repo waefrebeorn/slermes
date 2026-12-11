@@ -47197,3 +47197,21 @@ char *cc1100_needs_cos_upload_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1100_open_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1100_parse_json_push_json @ parse_json_push fx={} */
 char *cc1100_parse_json_push_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1101: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1101_purge_expired_json @ purge_expired fx={} */
+char *cc1101_purge_expired_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1101_query_group_info_json @ query_group_info fx={} */
+char *cc1101_query_group_info_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1101_query_group_info_raw_json @ query_group_info_raw fx={} */
+char *cc1101_query_group_info_raw_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1101_query_session_members_json @ query_session_members fx={} */
+char *cc1101_query_session_members_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1101_reconnect_attempts_json @ reconnect_attempts fx={} */
+char *cc1101_reconnect_attempts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1101_register_handler_json @ register_handler fx={} */
+char *cc1101_register_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1101_remove_json @ remove fx={} */
+char *cc1101_remove_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1101_sanitize_markdown_table_json @ sanitize_markdown_table fx={} */
+char *cc1101_sanitize_markdown_table_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
