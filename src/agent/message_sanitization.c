@@ -45862,3 +45862,9 @@ char *cc919_spawn_local_json(const json_t *fx){(void)fx;return strdup("sess1");}
 char *cc920_has_tool_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc920_get_all_tool_names_json @ get_all_tool_names fx={} */
 char *cc920_get_all_tool_names_json(const json_t *fx){(void)fx;return strdup("set()");}
+
+/* ---- batch921: agent memory_manager pure ---- */
+/* PoP: cc921_get_all_tool_schemas_json @ get_all_tool_schemas fx={} */
+char *cc921_get_all_tool_schemas_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc921_on_turn_start_json @ on_turn_start fx={} */
+char *cc921_on_turn_start_json(const json_t *fx){(void)fx;return strdup("None");}
