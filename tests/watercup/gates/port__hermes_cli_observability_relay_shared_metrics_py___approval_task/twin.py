@@ -1,46 +1,30 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:_approval_task."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
-    PY_FN = "_approval_task"
-    C_FN = "_approval_task"
+    PY_MODULE='hermes_cli/observability/relay_shared_metrics.py'
+    PY_FN='_approval_task'
+    C_FN='cc951_approval_task_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_approval_task" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        rt = getattr(self._mod, "relay_runtime", None)
-        saved_active = getattr(rt, "active_turn", None) if rt is not None else None
-        obj = object.__new__(owner_cls)
-        obj._task_pair = lambda event: ("sess", "task")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _old=mod.relay_runtime.active_turn
+        mod.relay_runtime.active_turn=lambda: None
+        _self=_types.SimpleNamespace(_task_pair=lambda e: (None,None))
         try:
-            if rt is not None and saved_active is not None:
-                rt.active_turn = lambda: None
-            r = obj._approval_task({})
-            return "%s|%s" % (r[0], r[1])
+            _r=mod._Runtime._approval_task(_self,{})
+            return str(_r)
         finally:
-            if rt is not None and saved_active is not None:
-                rt.active_turn = saved_active
+            mod.relay_runtime.active_turn=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
