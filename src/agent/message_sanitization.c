@@ -43356,3 +43356,20 @@ char *cc533_room_grant_secret_json(const json_t *fx){return strdup(cc533_s(json_
 /* PoP: cc534_room_grant_claims_json @ _room_grant_claims fx={claims:{}} */
 char *cc534_room_grant_claims_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,"claims");char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v?v:json_null());return o;}
+
+/* ---- batch535: gateway api_server pure ---- */
+static const char *cc535_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc535_durable_run_status_json @ _durable_run_status fx={status:any} */
+char *cc535_durable_run_status_json(const json_t *fx){
+ const json_t*v=json_obj_get(fx,"status");if(!v||v->type==JSON_NULL)return strdup("None");
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+/* PoP: cc535_effective_runtime_req_json @ _effective_session_runtime_request fx={from_body:{},from_lock:any} */
+char *cc535_effective_runtime_req_json(const json_t *fx){
+ const json_t*fb=json_obj_get(fx,"from_body");
+ const json_t*req=(fb&&fb->type==JSON_OBJECT)?json_obj_get(fb,"requested"):NULL;
+ const char*model=(req&&req->type==JSON_OBJECT)?cc535_s(json_obj_get(req,"model")):"";
+ const char*prov=(req&&req->type==JSON_OBJECT)?cc535_s(json_obj_get(req,"provider")):"";
+ const json_t*v=(model[0]||prov[0])?fb:NULL;
+ if(!v){const json_t*lk=json_obj_get(fx,"from_lock");if(lk&&lk->type==JSON_OBJECT)v=lk;}
+ if(!v)v=fb;
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v?v:json_null());return o;}

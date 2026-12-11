@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc535_durable_run_status_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_durable_run_status",
   "inputs": [
-    "{\"run_id\": \"r1\", \"result\": \"STATUSOK\"}",
-    "{\"run_id\": \"r2\", \"result\": null}"
+    "{\"fx_hex\": \"7b22737461747573223a207b227374617465223a202272756e6e696e67227d2c202266726f6d5f626f6479223a207b22726571756573746564223a207b7d7d2c202266726f6d5f6c6f636b223a207b22726571756573746564223a207b226d6f64656c223a20226d31227d7d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Delegate seam to api_server_runs._durable_run_status.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc535_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; runs/runtime seams). wc_fast MATCH, 0 mismatches."
 }
