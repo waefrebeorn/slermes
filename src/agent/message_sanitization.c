@@ -38060,3 +38060,69 @@ char *cc387_note_focus_json(const json_t *fx) {
     else snprintf(out, sizeof out, "%lld|None", hidden);
     return strdup(out);
 }
+
+/* ---- batch388: speech wake_word pure ---- */
+
+static int cc388_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc388_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc388_audio_silent_json @ audio_is_silent
+ * fx = {has_detector:bool, silent:bool} (detector seam) */
+char *cc388_audio_silent_json(const json_t *fx) {
+    int r = cc388_bool_field(fx, "has_detector") && cc388_bool_field(fx, "silent");
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc388_wake_phrase_json @ wake_phrase
+ * fx = {cfg:any, loaded:{...}} (load/_get seams, single-level get) */
+char *cc388_wake_phrase_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    if (!cfg || cfg->type == JSON_NULL) cfg = json_obj_get(fx, "loaded");
+    const char *phrase = "";
+    if (cfg && cfg->type == JSON_OBJECT) {
+        phrase = cc388_str_or_empty(json_obj_get(cfg, "phrase"));
+    }
+    return strdup(phrase && phrase[0] ? phrase : "hey hermes");
+}
+
+/* PoP: cc388_capture_mode_json @ resolve_capture_mode
+ * fx = {cfg:any, loaded:{...}, prefer_client:bool, force_local:bool,
+ *       local_ready:bool} (load/get/ready seams) */
+char *cc388_capture_mode_json(const json_t *fx) {
+    if (cc388_bool_field(fx, "force_local")) return strdup("local");
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    if (!cfg || cfg->type == JSON_NULL) cfg = json_obj_get(fx, "loaded");
+    char rawbuf[256];
+    const char *raw = "auto";
+    if (cfg && cfg->type == JSON_OBJECT) {
+        const json_t *cv = json_obj_get(cfg, "capture");
+        if (cv && cv->type == JSON_STRING && cv->str_val && cv->str_val[0]) raw = cv->str_val;
+        else if (cv && cv->type == JSON_STRING) raw = "";
+    }
+    size_t n = 0;
+    for (size_t i = 0; raw[i] && n < sizeof rawbuf - 1; i++) {
+        char ch = raw[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        if (ch == ' ' || ch == 9 || ch == 10 || ch == 13) {
+            if (n == 0) continue;
+            /* crude internal-space keep; fixtures simple */
+        }
+        rawbuf[n++] = ch;
+    }
+    rawbuf[n] = 0;
+    /* trim trailing whitespace */
+    while (n > 0 && (rawbuf[n - 1] == ' ' || rawbuf[n - 1] == 9 || rawbuf[n - 1] == 10 || rawbuf[n - 1] == 13)) rawbuf[--n] = 0;
+    raw = rawbuf;
+    if (strcmp(raw, "client") == 0 || strcmp(raw, "remote") == 0 || strcmp(raw, "external") == 0) {
+        return strdup("client");
+    }
+    int r = strcmp(raw, "local") != 0 && cc388_bool_field(fx, "prefer_client") &&
+            !cc388_bool_field(fx, "local_ready");
+    return strdup(r ? "client" : "local");
+}

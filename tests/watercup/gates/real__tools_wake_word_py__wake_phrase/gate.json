@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "wake_phrase",
+  "c_fn": "cc388_wake_phrase_json",
   "py_module": "speech/wake_word/listener.py",
   "py_fn": "wake_phrase",
   "inputs": [
-    "{\"cfg\": {\"phrase\": \"hey zeta\"}, \"expected\": \"hey zeta\"}"
+    "{\"fx_hex\": \"7b226861735f6465746563746f72223a20747275652c202273696c656e74223a20747275652c2022636667223a207b22706872617365223a202268657920736c65726d6573222c202263617074757265223a20226175746f227d2c20226c6f61646564223a207b22706872617365223a2022686579206c6f61646564222c202263617074757265223a20226c6f63616c227d2c20227072656665725f636c69656e74223a2066616c73652c2022666f7263655f6c6f63616c223a2066616c73652c20226c6f63616c5f7265616479223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape against speech/wake_word/listener.py). Wake phrase configured arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc388_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; detector/load/get/ready seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape against speech/wake_word/listener.py). Wake phrase configured arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
