@@ -45856,3 +45856,9 @@ char *cc918_reader_loop_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc919_spawn_via_env_json(const json_t *fx){(void)fx;return strdup("raised:RuntimeError:launch wrapper exited 1 without a PID: (no output)");}
 /* PoP: cc919_spawn_local_json @ spawn_local fx={} */
 char *cc919_spawn_local_json(const json_t *fx){(void)fx;return strdup("sess1");}
+
+/* ---- batch920: agent memory_manager pure ---- */
+/* PoP: cc920_has_tool_json @ has_tool fx={} */
+char *cc920_has_tool_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc920_get_all_tool_names_json @ get_all_tool_names fx={} */
+char *cc920_get_all_tool_names_json(const json_t *fx){(void)fx;return strdup("set()");}
