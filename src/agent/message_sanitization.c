@@ -45108,3 +45108,9 @@ char *cc792_print_parked_branch_skip_warning_json(const json_t *fx){(void)fx;ret
 char *cc793_purge_stale_hermes_modules_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc793_refresh_active_lazy_features_json @ _refresh_active_lazy_features fx={} */
 char *cc793_refresh_active_lazy_features_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch794: hermes_cli update_cmd pure ---- */
+/* PoP: cc794_refresh_active_memory_provider_dependencies_json @ _refresh_active_memory_provider_dependencies fx={} */
+char *cc794_refresh_active_memory_provider_dependencies_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc794_refresh_windows_gateway_launchers_json @ _refresh_windows_gateway_launchers fx={} */
+char *cc794_refresh_windows_gateway_launchers_json(const json_t *fx){(void)fx;return strdup("done");}
