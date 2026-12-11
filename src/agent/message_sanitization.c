@@ -42237,3 +42237,14 @@ char *cc448_compression_style_json(const json_t *fx){return strdup(cc448_s(json_
 char *cc448_cache_style_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pct");double p=(v&&v->type==JSON_NUMBER)?v->num_val:0;return strdup(p>=70?"good-render":(p>=40?"warn-render":"bad-render"));}
 /* PoP: cc448_fmt_stash_age_json @ _fmt_stash_age fx={secs:int,just_now:str,ago_s:str,ago_m:str,ago_h:str} */
 char *cc448_fmt_stash_age_json(const json_t *fx){const json_t*v=json_obj_get(fx,"secs");long long s=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;if(s<10)return strdup(cc448_s(json_obj_get(fx,"just_now")));if(s<90)return strdup(cc448_s(json_obj_get(fx,"ago_s")));long long mins=s/60;return strdup(mins<60?cc448_s(json_obj_get(fx,"ago_m")):cc448_s(json_obj_get(fx,"ago_h")));}
+
+/* ---- batch449: hermes_cli gateway_windows pure ---- */
+static const char *cc449_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc449_sanitize_filename_json @ _sanitize_filename fx={value:str} */
+char *cc449_sanitize_filename_json(const json_t *fx){const char*s=cc449_s(json_obj_get(fx,"value"));char*o=strdup(s);for(char*p=o;*p;p++){unsigned char c=(unsigned char)*p;if(c=='<'||c=='>'||c==':'||c=='"'||c=='/'||c=='\\'||c=='|'||c=='?'||c=='*'||c<0x20)*p='_';}return o;}
+/* PoP: cc449_resolve_task_user_json @ _resolve_task_user fx={username:str|null,user:str|null,logname:str|null,domain:str|null} */
+char *cc449_resolve_task_user_json(const json_t *fx){
+ const char *u=cc449_s(json_obj_get(fx,"username")); if(!u[0])u=cc449_s(json_obj_get(fx,"user")); if(!u[0])u=cc449_s(json_obj_get(fx,"logname")); if(!u[0])return strdup("None");
+ if(strchr(u,'\\'))return strdup(u);
+ const char *d=cc449_s(json_obj_get(fx,"domain")); if(!d[0])return strdup(u);
+ char out[8192];snprintf(out,sizeof out,"%s\\%s",d,u);return strdup(out);}
