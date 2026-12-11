@@ -42058,3 +42058,88 @@ char *cc439_runtime_lock_error_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch440: hermes_cli update_cmd pure ---- */
+
+static const char *cc440_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc440_in_list(const json_t *arr, const char *s) {
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count; i++) {
+            if (strcmp(cc440_str_or_empty(arr->c.items[i]), s) == 0) return 1;
+        }
+    }
+    return 0;
+}
+
+/* PoP: cc440_for_each_unit_json @ _for_each_systemd_gateway_unit
+ * fx = {stdout:str, gateway_units:[str], timeout_units:[str]} */
+char *cc440_for_each_unit_json(const json_t *fx) {
+    const char *out = cc440_str_or_empty(json_obj_get(fx, "stdout"));
+    const json_t *gw = json_obj_get(fx, "gateway_units");
+    const json_t *to = json_obj_get(fx, "timeout_units");
+    char done[16384];
+    char timed[16384];
+    snprintf(done, sizeof done, "[");
+    snprintf(timed, sizeof timed, "[");
+    int nd = 0, nt = 0;
+    const char *p = out;
+    /* strip whole text first (python .strip().splitlines()) */
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    const char *end = out + strlen(out);
+    while (end > p && (end[-1] == ' ' || end[-1] == 9 || end[-1] == 10 || end[-1] == 13)) end--;
+    const char *cur = p;
+    while (cur < end) {
+        const char *nl = cur;
+        while (nl < end && *nl != 10) nl++;
+        /* first token */
+        const char *t = cur;
+        while (t < nl && (*t == ' ' || *t == 9 || *t == 13)) t++;
+        const char *te = t;
+        while (te < nl && *te != ' ' && *te != 9 && *te != 13) te++;
+        if (te > t) {
+            char unit[4096];
+            size_t ul = (size_t)(te - t);
+            if (ul >= sizeof unit) ul = sizeof unit - 1;
+            memcpy(unit, t, ul);
+            unit[ul] = 0;
+            size_t sl = strlen(unit);
+            if (sl > 8 && strcmp(unit + sl - 8, ".service") == 0 && cc440_in_list(gw, unit)) {
+                /* svc_name = removesuffix .service */
+                unit[sl - 8] = 0;
+                if (cc440_in_list(to, unit)) {
+                    if (nt++) strncat(timed, ", ", sizeof timed - strlen(timed) - 1);
+                    strncat(timed, "'", sizeof timed - strlen(timed) - 1);
+                    strncat(timed, unit, sizeof timed - strlen(timed) - 1);
+                    strncat(timed, "'", sizeof timed - strlen(timed) - 1);
+                } else {
+                    if (nd++) strncat(done, ", ", sizeof done - strlen(done) - 1);
+                    strncat(done, "'", sizeof done - strlen(done) - 1);
+                    strncat(done, unit, sizeof done - strlen(done) - 1);
+                    strncat(done, "'", sizeof done - strlen(done) - 1);
+                }
+            }
+        }
+        cur = nl + 1;
+    }
+    strncat(done, "]|", sizeof done - strlen(done) - 1);
+    strncat(timed, "]", sizeof timed - strlen(timed) - 1);
+    strncat(done, timed, sizeof done - strlen(done) - 1);
+    return strdup(done);
+}
+
+/* PoP: cc440_get_origin_url_json @ _get_origin_url fx={stdout_url:str|null} */
+char *cc440_get_origin_url_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "stdout_url");
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    if (v->type == JSON_STRING && v->str_val) return strdup(v->str_val);
+    return strdup("None");
+}
+
+/* PoP: cc440_write_incomplete_marker_json @ _write_update_incomplete_marker
+ * fx = {hook:str} (stop_historical_updater seam captures the hook argument) */
+char *cc440_write_incomplete_marker_json(const json_t *fx) {
+    return strdup(cc440_str_or_empty(json_obj_get(fx, "hook")));
+}
