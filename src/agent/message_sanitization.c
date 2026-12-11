@@ -42545,3 +42545,15 @@ char *cc474_resolve_last_session_json(const json_t *fx){
  if(ws[0]){const json_t*a=json_obj_get(fx,"ws_sessions");if(a&&a->type==JSON_ARRAY&&a->c.count>0&&cc474_s(a->c.items[0])[0])return strdup(cc474_s(a->c.items[0]));}
  const json_t*a=json_obj_get(fx,"global_sessions");if(a&&a->type==JSON_ARRAY&&a->c.count>0&&cc474_s(a->c.items[0])[0])return strdup(cc474_s(a->c.items[0]));
  return strdup("None");}
+
+/* ---- batch475: hermes_cli gateway_windows pure ---- */
+static const char *cc475_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc475_install_choice_json @ _install_choice_from_env fx={raw:str|null} */
+char *cc475_install_choice_json(const json_t *fx){
+ const json_t*v=json_obj_get(fx,"raw");if(!v||v->type==JSON_NULL)return strdup("None");
+ char buf[8192];snprintf(buf,sizeof buf,"%s",cc475_s(v));char*p=buf;while(*p==' '||*p==9)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9))--e;*e=0;for(char*q=p;*q;q++)if(*q>='A'&&*q<='Z')*q+=32;
+ if(!strcmp(p,"1")||!strcmp(p,"true")||!strcmp(p,"yes")||!strcmp(p,"y")||!strcmp(p,"on"))return strdup("True");
+ if(!strcmp(p,"0")||!strcmp(p,"false")||!strcmp(p,"no")||!strcmp(p,"n")||!strcmp(p,"off"))return strdup("False");
+ return strdup("None");}
+/* PoP: cc475_should_fall_back_json @ _should_fall_back fx={code:int,pattern_hit:bool} */
+char *cc475_should_fall_back_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");long long c=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;int b1=v&&v->type==JSON_BOOL&&v->bool_val;const json_t*pv=json_obj_get(fx,"pattern_hit");int ph=pv&&pv->type==JSON_BOOL&&pv->bool_val;return strdup((c==124||ph)?"True":"False");}

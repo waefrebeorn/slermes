@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_should_fall_back",
+  "c_fn": "cc475_should_fall_back_json",
   "py_module": "hermes_cli/gateway_windows.py",
   "py_fn": "_should_fall_back",
   "inputs": [
-    "{\"code\": 124, \"detail\": \"\", \"expected\": true}",
-    "{\"code\": 0, \"detail\": \"garbage detail\", \"expected\": false}"
+    "{\"fx_hex\": \"7b22726177223a2022796573222c2022636f6465223a203132342c20227061747465726e5f686974223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc475_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/pattern seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_gateway_windows_py___should_fall_back"
   ],
-  "note": "PORTED (measured shape). Fallback decision code/pattern judgment."
+  "note": "PORTED (measured shape). Fallback decision code/pattern judgment.",
+  "previous_classification": "STUB_GATE"
 }

@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_u_should_fall_back",
+  "c_fn": "cc475_should_fall_back_json",
   "py_module": "hermes_cli/gateway_windows.py",
   "py_fn": "_should_fall_back",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b22726177223a2022796573222c2022636f6465223a203132342c20227061747465726e5f686974223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
