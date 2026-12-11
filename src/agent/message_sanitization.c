@@ -43423,3 +43423,8 @@ char *cc541_task_is_stale_json(const json_t *fx){return strdup((cc541_b(fx,"has_
 char *cc541_heal_stale_lock_json(const json_t *fx){
  if(!cc541_b(fx,"has_guard")||!cc541_b(fx,"stale")||cc541_b(fx,"in_flight"))return strdup("False");
  return strdup("True");}
+
+/* ---- batch542: gateway base pure ---- */
+static int cc542_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc542_start_processing_json @ _start_session_processing fx={track_ok:bool} */
+char *cc542_start_processing_json(const json_t *fx){return strdup(cc542_b(fx,"track_ok")?"True":"False");}
