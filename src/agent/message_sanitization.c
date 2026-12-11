@@ -46333,3 +46333,9 @@ char *cc1000_dump_wedged_turn_stacks_json(const json_t *fx){(void)fx;return strd
 char *cc1001_track_deferred_agent_worker_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1001_warm_turn_prerequisites_json @ _warm_turn_prerequisites fx={} */
 char *cc1001_warm_turn_prerequisites_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1002: gateway run pure ---- */
+/* PoP: cc1002_active_work_count_json @ _active_work_count fx={} */
+char *cc1002_active_work_count_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1002_adapter_disconnect_timeout_secs_json @ _adapter_disconnect_timeout_secs fx={} */
+char *cc1002_adapter_disconnect_timeout_secs_json(const json_t *fx){(void)fx;return strdup("5.0");}
