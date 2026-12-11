@@ -43148,3 +43148,16 @@ char *cc518_opted_in_paths_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"[");
  for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,out_items[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
  strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+
+/* ---- batch519: tools skills_sync_client pure ---- */
+static int cc519_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc519_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc519_list_org_names_json @ list_org_skill_names fx={active:str|null,org_is_dir:bool,rels:[str]} */
+char *cc519_list_org_names_json(const json_t *fx){
+ if(!cc519_s(json_obj_get(fx,"active"))[0]||!cc519_b(fx,"org_is_dir"))return strdup("[]");
+ const json_t*a=json_obj_get(fx,"rels");const char*names[256];size_t nn=0;
+ if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count&&nn<256;i++){const char*r=cc519_s(a->c.items[i]);if(r[0])names[nn++]=r;}
+ for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(names[i],names[j])>0){const char*t=names[i];names[i]=names[j];names[j]=t;}
+ char out[16384];snprintf(out,sizeof out,"[");
+ for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,names[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
