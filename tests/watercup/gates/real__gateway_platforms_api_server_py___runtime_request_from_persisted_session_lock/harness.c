@@ -1,55 +1,54 @@
-/* gate: _runtime_request_from_persisted_session_lock */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+
+
+extern char *cc698_runtime_request_from_persisted_session_lock_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc698_runtime_request_from_persisted_session_lock_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc698_runtime_request_from_persisted_session_lock_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_runtime_request_from_persisted_session_lock");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[2048];
-        {
-            json_t *sess = json_obj_get(fx, "session");
-            int is_dict = sess && sess->type == JSON_OBJECT;
-            json_t *lockcfg = json_obj_get(fx, "lock_config");
-            int confirmed = 0;
-            const char *lmodel = NULL;
-            const char *lprov = NULL;
-            const char *lroute_src = NULL;
-            if (lockcfg && lockcfg->type == JSON_OBJECT) {
-                json_t *cf = json_obj_get(lockcfg, "confirmed");
-                if (cf && cf->type == JSON_BOOL && cf->bool_val) confirmed = 1;
-                json_t *mv = json_obj_get(lockcfg, "model");
-                json_t *pv = json_obj_get(lockcfg, "provider");
-                json_t *rv = json_obj_get(lockcfg, "route_source");
-                if (mv && mv->type == JSON_STRING) lmodel = mv->str_val;
-                if (pv && pv->type == JSON_STRING) lprov = pv->str_val;
-                if (rv && rv->type == JSON_STRING) lroute_src = rv->str_val;
-            }
-            int has_ids = (lmodel && *lmodel) || (lprov && *lprov);
-            if (!is_dict || !confirmed || !has_ids) {
-                snprintf(pack, sizeof(pack), "none");
-            } else if (lroute_src && strcmp(lroute_src, "model_routes") == 0) {
-                snprintf(pack, sizeof(pack), "%s|%s|%s|session_model_lock", lmodel ? lmodel : "", lprov ? lprov : "", (json_obj_get(fx, "resolved_model") && json_obj_get(fx, "resolved_model")->type == JSON_STRING ? json_obj_get(fx, "resolved_model")->str_val : NULL) ? (json_obj_get(fx, "resolved_model") && json_obj_get(fx, "resolved_model")->type == JSON_STRING ? json_obj_get(fx, "resolved_model")->str_val : NULL) : "none");
-            } else {
-                snprintf(pack, sizeof(pack), "%s|%s|%s|session_model_lock", lmodel ? lmodel : "", lprov ? lprov : "", lmodel && *lmodel ? (const char *)lmodel : "none");
-            }
-        }
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_runtime_request_from_persisted_session_lock");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

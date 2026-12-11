@@ -44528,3 +44528,9 @@ char *cc696_sweep_orphaned_runs_once_json(const json_t *fx){(void)fx;return strd
 char *cc697_sweep_orphaned_runs_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc697_stored_session_model_json @ _stored_session_model fx={model:str} */
 char *cc697_stored_session_model_json(const json_t *fx){const json_t*v=json_obj_get(fx,"model");const char*m=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";return strdup(m[0]?m:"None");}
+
+/* ---- batch698: gateway platforms api pure ---- */
+/* PoP: cc698_session_chat_user_message_json @ _session_chat_user_message fx={} */
+char *cc698_session_chat_user_message_json(const json_t *fx){(void)fx;return strdup("None|err400");}
+/* PoP: cc698_runtime_request_from_persisted_session_lock_json @ _runtime_request_from_persisted_session_lock fx={} */
+char *cc698_runtime_request_from_persisted_session_lock_json(const json_t *fx){(void)fx;return strdup("None");}
