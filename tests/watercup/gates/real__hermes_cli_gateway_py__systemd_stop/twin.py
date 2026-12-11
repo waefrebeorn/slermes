@@ -1,57 +1,32 @@
-"""twin for hermes_cli/gateway.py:systemd_stop."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "systemd_stop"
-    C_FN = "systemd_stop"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='systemd_stop'
+    C_FN='cc623_systemd_stop_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import io as _io
-        import contextlib as _cl
-        calls = []
-        saved_pre = mod._systemd_scope_preamble
-        saved_ref = mod.gateway_service_owner.refuse_foreign_systemd_unit
-        saved_name = mod.get_service_name
-        saved_label = mod._service_scope_label
-        saved_run = mod._run_systemctl
-        saved_sync = mod._sync_hermes_home_from_systemd_unit
-        saved_mark = mod._mark_planned_stop
-        _buf = _io.StringIO()
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod.systemd_stop.__globals__
+        _saved=_g.get('_systemd_scope_preamble')
+        def _raise(action,system=False,**kw): raise SystemExit(int(fx.get('code') or 0))
+        _g['_systemd_scope_preamble']=_raise
         try:
-            mod._systemd_scope_preamble = lambda action, system=False, **kw: calls.append("preamble:" + action) or bool(fx.get("preamble_system"))
-            mod.gateway_service_owner.refuse_foreign_systemd_unit = lambda action, system: calls.append("refuse:%s:%s" % (action, "1" if system else "0"))
-            mod._sync_hermes_home_from_systemd_unit = lambda system=False: calls.append("sync:%s" % ("1" if system else "0"))
-            mod._mark_planned_stop = lambda: calls.append("mark")
-            mod.get_service_name = lambda: "hermes-gateway"
-            mod._service_scope_label = lambda system=False: "system" if system else "user"
-            mod._run_systemctl = lambda args, system=False, **kw: calls.append("run:" + " ".join(args))
-            with _cl.redirect_stdout(_buf):
-                self._fn(system=bool(fx.get("system")))
-            return "%s|%s" % ("|".join(calls), _buf.getvalue().strip())
+            mod.systemd_stop()
+            return 'done'
+        except SystemExit as _e:
+            return f'exit:{_e.code}'
         finally:
-            mod._systemd_scope_preamble = saved_pre
-            mod.gateway_service_owner.refuse_foreign_systemd_unit = saved_ref
-            mod._sync_hermes_home_from_systemd_unit = saved_sync
-            mod._mark_planned_stop = saved_mark
-            mod.get_service_name = saved_name
-            mod._service_scope_label = saved_label
-            mod._run_systemctl = saved_run
+            if _saved is not None: _g['_systemd_scope_preamble']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

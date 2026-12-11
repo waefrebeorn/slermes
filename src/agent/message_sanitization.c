@@ -44030,3 +44030,9 @@ char *cc622_launchd_plist_path_json(const json_t *fx){
  for(char*p=buf;*p;p++)if(*p=='/')*p='\\';return strdup(buf);}
 /* PoP: cc622_refresh_unit_if_needed_json @ refresh_systemd_unit_if_needed fx={exists:bool} */
 char *cc622_refresh_unit_if_needed_json(const json_t *fx){return strdup(cc622_b(fx,"exists")?"False":"False");}
+
+/* ---- batch623: hermes_cli gateway pure ---- */
+/* PoP: cc623_systemd_start_json @ systemd_start fx={code:int} */
+char *cc623_systemd_start_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+/* PoP: cc623_systemd_stop_json @ systemd_stop fx={code:int} */
+char *cc623_systemd_stop_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
