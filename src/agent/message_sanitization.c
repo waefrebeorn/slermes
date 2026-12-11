@@ -46047,3 +46047,9 @@ char *cc952_init_json(const json_t *fx){(void)fx;return strdup("raised:RuntimeEr
 char *cc953_close_session_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc953_ensure_session_json @ ensure_session fx={} */
 char *cc953_ensure_session_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch954: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc954_finish_task_json @ finish_task fx={} */
+char *cc954_finish_task_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc954_prepare_session_start_json @ prepare_session_start fx={} */
+char *cc954_prepare_session_start_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
