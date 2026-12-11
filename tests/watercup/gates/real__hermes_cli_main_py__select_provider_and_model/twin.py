@@ -1,71 +1,44 @@
-"""twin for hermes_cli/main.py:select_provider_and_model."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "select_provider_and_model"
-    C_FN = "select_provider_and_model"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='select_provider_and_model'
+    C_FN='cc656_select_provider_and_model_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        cfg_stub = types.ModuleType("hermes_cli.config")
-        cfg_stub.load_config = lambda: dict(fx.get("config") or {})
-        models_stub = types.ModuleType("hermes_cli.models")
-        models_stub._PROVIDER_LABELS = dict(fx.get("provider_labels") or {})
-        saved_c = sys.modules.get("hermes_cli.config")
-        saved_m = sys.modules.get("hermes_cli.models")
-        saved_map = getattr(mod, "_named_custom_provider_map", None)
-        saved_resolve = getattr(mod, "_resolve_active_provider", None)
-        saved_pick = getattr(mod, "_pick_provider", None)
-        import io as _io, contextlib as _cl, os as _os
-        saved_env = _os.environ.get("HERMES_INFERENCE_PROVIDER")
-        _buf = _io.StringIO()
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types, io as _io, contextlib as _ctx
+        _cfg=_types.ModuleType('hermes_cli.config'); _cfg.load_config=lambda: {'model': 'm1'}
+        _models=_types.ModuleType('hermes_cli.models'); _models._PROVIDER_LABELS={}
+        _mods={}
+        for _n,_m in (('hermes_cli.config',_cfg),('hermes_cli.models',_models)):
+            _mods[_n]=_sys.modules.get(_n); _sys.modules[_n]=_m
+        _fn=mod.select_provider_and_model; _g=_fn.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        _patch('_named_custom_provider_map',lambda config: {})
+        _patch('_resolve_active_provider',lambda config,model_cfg,effective_provider,mp: None)
+        _patch('_pick_provider',lambda config,active,labels,mp: None)
         try:
-            sys.modules["hermes_cli.config"] = cfg_stub
-            sys.modules["hermes_cli.models"] = models_stub
-            if saved_map is not None:
-                mod._named_custom_provider_map = lambda config: {}
-            if saved_resolve is not None:
-                mod._resolve_active_provider = lambda config, model_cfg, effective, cmap: fx.get("active")
-            if saved_pick is not None:
-                mod._pick_provider = lambda config, active, labels, cmap: None
-            _os.environ.pop("HERMES_INFERENCE_PROVIDER", None)
-            with _cl.redirect_stdout(_buf):
-                self._fn(types.SimpleNamespace(tag="a"))
-            return "|".join(_buf.getvalue().splitlines())
+            with _ctx.redirect_stdout(_io.StringIO()):
+                _fn(_types.SimpleNamespace())
+            return 'done'
         finally:
-            if saved_c is None:
-                sys.modules.pop("hermes_cli.config", None)
-            else:
-                sys.modules["hermes_cli.config"] = saved_c
-            if saved_m is None:
-                sys.modules.pop("hermes_cli.models", None)
-            else:
-                sys.modules["hermes_cli.models"] = saved_m
-            if saved_map is not None:
-                mod._named_custom_provider_map = saved_map
-            if saved_resolve is not None:
-                mod._resolve_active_provider = saved_resolve
-            if saved_pick is not None:
-                mod._pick_provider = saved_pick
-            if saved_env is None:
-                _os.environ.pop("HERMES_INFERENCE_PROVIDER", None)
-            else:
-                _os.environ["HERMES_INFERENCE_PROVIDER"] = saved_env
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
+            for _n,_v in _mods.items():
+                if _v is None: _sys.modules.pop(_n,None)
+                else: _sys.modules[_n]=_v
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

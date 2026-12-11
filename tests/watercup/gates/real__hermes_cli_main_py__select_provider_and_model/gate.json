@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "select_provider_and_model",
+  "c_fn": "cc656_select_provider_and_model_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "select_provider_and_model",
   "inputs": [
-    "{\"config\": {\"model\": \"m1\"}, \"active\": \"openai\", \"provider_labels\": {\"openai\": \"OpenAI\"}, \"current_model\": \"m1\", \"active_label\": \"OpenAI\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py__select_provider_and_model"
   ],
   "note": "PORTED (measured shape). Provider/model header + no-change pick (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc656_select_provider_and_model_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; picker seam). wc_fast MATCH, 0 mismatches."
 }

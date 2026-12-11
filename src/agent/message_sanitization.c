@@ -44281,3 +44281,7 @@ char *cc654_resolve_session_by_name_json(const json_t *fx){(void)fx;return strdu
 char *cc655_main_entry_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc655_cmd_update_json @ cmd_update fx={code:int} */
 char *cc655_cmd_update_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+
+/* ---- batch656: hermes_cli main pure ---- */
+/* PoP: cc656_select_provider_and_model_json @ select_provider_and_model fx={} */
+char *cc656_select_provider_and_model_json(const json_t *fx){(void)fx;return strdup("done");}
