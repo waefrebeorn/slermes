@@ -42283,3 +42283,12 @@ static const char *cc452_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc452_git_repo_root_json(const json_t *fx){if(cc452_b(fx,"raises"))return strdup("None");const json_t*v=json_obj_get(fx,"normalized");if(v&&v->type==JSON_STRING&&v->str_val)return strdup(v->str_val);return strdup("None");}
 /* PoP: cc452_repo_is_shallow_json @ _repo_is_shallow fx={out:str|null,raises:bool} */
 char *cc452_repo_is_shallow_json(const json_t *fx){if(cc452_b(fx,"raises"))return strdup("False");return strdup(strcmp(cc452_s(json_obj_get(fx,"out")),"true")==0?"True":"False");}
+
+/* ---- batch453: hermes_cli gateway_windows pure ---- */
+static int cc453_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc453_is_admin_json @ _is_running_as_admin fx={elevated:bool} */
+char *cc453_is_admin_json(const json_t *fx){return strdup(cc453_b(fx,"elevated")?"True":"False");}
+/* PoP: cc453_assert_windows_json @ _assert_windows fx={is_win32:bool} */
+char *cc453_assert_windows_json(const json_t *fx){return strdup(cc453_b(fx,"is_win32")?"None":"RAISED:gateway_windows is Windows-only");}
+/* PoP: cc453_stop_drain_timeout_json @ _windows_stop_drain_timeout fx={configured:float|null,raises:bool} */
+char *cc453_stop_drain_timeout_json(const json_t *fx){double c=30.0;if(!cc453_b(fx,"raises")){const json_t*v=json_obj_get(fx,"configured");if(v&&v->type==JSON_NUMBER&&v->num_val!=0)c=v->num_val;}double r=c<1.0?1.0:(c>30.0?30.0:c);char out[64];if(r==(double)(long long)r)snprintf(out,sizeof out,"%.1f",r);else snprintf(out,sizeof out,"%g",r);return strdup(out);}

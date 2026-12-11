@@ -1,36 +1,27 @@
-"""twin for hermes_cli/gateway_windows.py:_assert_windows."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
-    PY_FN = "_assert_windows"
-    C_FN = "_assert_windows"
+    PY_MODULE='hermes_cli/gateway_windows.py'
+    PY_FN='_assert_windows'
+    C_FN='cc453_assert_windows_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        saved_platform = sys.platform
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys
+        _saved=_sys.platform; _sys.platform='win32' if fx.get('is_win32') else 'linux'
         try:
-            sys.platform = "win32" if fx.get("is_windows") else "linux"
-            try:
-                self._fn()
-                return "ok"
-            except RuntimeError:
-                return "raise:RuntimeError"
-        finally:
-            sys.platform = saved_platform
+            mod._assert_windows(); return 'None'
+        except RuntimeError as _e: return f"RAISED:{_e}"
+        finally: _sys.platform=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
