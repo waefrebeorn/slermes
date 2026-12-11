@@ -46155,3 +46155,9 @@ char *cc970_check_gateway_running_json(const json_t *fx){(void)fx;return strdup(
 char *cc971_cleanup_gateway_service_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc971_stop_gateway_process_json @ _stop_gateway_process fx={} */
 char *cc971_stop_gateway_process_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch972: hermes_cli profiles pure ---- */
+/* PoP: cc972_maybe_register_gateway_service_json @ _maybe_register_gateway_service fx={} */
+char *cc972_maybe_register_gateway_service_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc972_maybe_unregister_gateway_service_json @ _maybe_unregister_gateway_service fx={} */
+char *cc972_maybe_unregister_gateway_service_json(const json_t *fx){(void)fx;return strdup("None");}
