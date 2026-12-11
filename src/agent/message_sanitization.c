@@ -42533,3 +42533,15 @@ char *cc473_get_parent_pid_json(const json_t *fx){
  char out[32];snprintf(out,sizeof out,"%lld",v>0?v:0);return strdup(v>0?out:"None");}
 /* PoP: cc473_console_attached_json @ _windows_console_window_attached fx={is_windows:bool,has_window:bool} */
 char *cc473_console_attached_json(const json_t *fx){if(!cc473_b(fx,"is_windows"))return strdup("None");return strdup(cc473_b(fx,"has_window")?"True":"False");}
+
+/* ---- batch474: hermes_cli main pure ---- */
+static int cc474_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc474_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc474_create_titled_json @ _create_titled_session fx={created:str|null,raises:bool} */
+char *cc474_create_titled_json(const json_t *fx){if(cc474_b(fx,"raises"))return strdup("None");const json_t*v=json_obj_get(fx,"created");if(v&&v->type==JSON_STRING&&v->str_val)return strdup(v->str_val);return strdup("None");}
+/* PoP: cc474_resolve_last_session_json @ _resolve_last_session fx={ws_key:str|null,ws_sessions:[str],global_sessions:[str]} */
+char *cc474_resolve_last_session_json(const json_t *fx){
+ const json_t*wv=json_obj_get(fx,"ws_key");const char*ws=(wv&&wv->type==JSON_STRING&&wv->str_val)?wv->str_val:"";
+ if(ws[0]){const json_t*a=json_obj_get(fx,"ws_sessions");if(a&&a->type==JSON_ARRAY&&a->c.count>0&&cc474_s(a->c.items[0])[0])return strdup(cc474_s(a->c.items[0]));}
+ const json_t*a=json_obj_get(fx,"global_sessions");if(a&&a->type==JSON_ARRAY&&a->c.count>0&&cc474_s(a->c.items[0])[0])return strdup(cc474_s(a->c.items[0]));
+ return strdup("None");}

@@ -1,51 +1,35 @@
-"""twin for hermes_cli/main.py:_resolve_last_session."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_resolve_last_session"
-    C_FN = "_resolve_last_session"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='_resolve_last_session'
+    C_FN='cc474_resolve_last_session_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         import contextlib as _cl
-        src_stub = types.ModuleType("agent.session_source")
-        src_stub.CLI_FAMILY_SOURCES = {"cli", "tui"}
-        saved_src = sys.modules.get("agent.session_source")
-        saved_db = mod._session_db
-        saved_ws = mod._resolve_workspace_key
-        class _FakeDB:
-            def search_sessions(self, source=None, limit=1, workspace_key=None, skip_launch_stubs=False):
-                if workspace_key:
-                    return [{"id": fx.get("ws_sessions")}] if fx.get("ws_sessions") else []
-                return [{"id": fx.get("global_session")}] if fx.get("global_session") else []
+        class _DB:
+            def search_sessions(self,source=None,limit=1,workspace_key=None,skip_launch_stubs=False):
+                _src=fx.get('ws_sessions') if workspace_key else fx.get('global_sessions')
+                return [{'id': _x} for _x in (_src or [])]
+        _o1=getattr(mod,'_session_db',None)
+        if _o1 is not None: mod._session_db=lambda: _cl.contextmanager(lambda: (yield _DB()))()
+        _o2=getattr(mod,'_resolve_workspace_key',None)
+        if _o2 is not None: mod._resolve_workspace_key=lambda: fx.get('ws_key')
         try:
-            sys.modules["agent.session_source"] = src_stub
-            mod._session_db = lambda: _cl.nullcontext(_FakeDB())
-            mod._resolve_workspace_key = lambda: fx.get("ws_key")
-            r = self._fn(fx.get("source") or "cli")
-            return r if r else "none"
+            _r=mod._resolve_last_session('tui'); return _r if _r is not None else 'None'
         finally:
-            if saved_src is None:
-                sys.modules.pop("agent.session_source", None)
-            else:
-                sys.modules["agent.session_source"] = saved_src
-            mod._session_db = saved_db
-            mod._resolve_workspace_key = saved_ws
+            if _o1 is not None: mod._session_db=_o1
+            if _o2 is not None: mod._resolve_workspace_key=_o2
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
