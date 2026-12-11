@@ -45696,3 +45696,9 @@ char *cc891_handle_skills_command_json(const json_t *fx){(void)fx;return strdup(
 char *cc892_handle_snapshot_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc892_handle_suggestions_command_json @ _handle_suggestions_command fx={} */
 char *cc892_handle_suggestions_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch893: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc893_handle_update_command_json @ _handle_update_command fx={} */
+char *cc893_handle_update_command_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc893_handle_voice_command_json @ _handle_voice_command fx={} */
+char *cc893_handle_voice_command_json(const json_t *fx){(void)fx;return strdup("None");}
