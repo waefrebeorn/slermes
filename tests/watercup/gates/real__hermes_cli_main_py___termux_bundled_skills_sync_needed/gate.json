@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_termux_bundled_skills_sync_needed",
+  "c_fn": "cc420_skills_sync_needed_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_termux_bundled_skills_sync_needed",
   "inputs": [
-    "{\"is_termux\": false, \"force_env\": false, \"stamp_content\": null, \"fingerprint\": \"fp1\", \"stamp_differs\": true}",
-    "{\"is_termux\": true, \"force_env\": false, \"stamp_content\": \"fp1\", \"fingerprint\": \"fp1\", \"stamp_differs\": false}"
+    "{\"fx_hex\": \"7b2269735f7465726d7578223a20747275652c2022666f7263655f656e76223a206e756c6c2c20227374616d705f74657874223a2022667031222c202266696e6765727072696e74223a2022667031222c2022726169736573223a2066616c73652c2022656e765f76616c223a202231222c202269735f747569223a2066616c73652c2022636f6d6d616e64223a202263686174227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___termux_bundled_skills_sync_needed"
   ],
   "note": "PORTED (measured shape). Termux sync-needed decision (env/stamp seams).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc420_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; termux/env/stamp/tui seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

@@ -40966,3 +40966,57 @@ char *cc419_grant_claims_json(const json_t *fx) {
 char *cc419_run_scope_json(const json_t *fx) {
     return strdup(cc419_str_or_empty(json_obj_get(fx, "scope")));
 }
+
+/* ---- batch420: hermes_cli main pure ---- */
+
+static int cc420_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc420_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc420_skills_sync_needed_json @ _termux_bundled_skills_sync_needed
+ * fx = {is_termux:bool, force_env:str|null, stamp_text:str, fingerprint:str, raises:bool} */
+char *cc420_skills_sync_needed_json(const json_t *fx) {
+    if (!cc420_bool_field(fx, "is_termux")) return strdup("True");
+    const char *fe = cc420_str_or_empty(json_obj_get(fx, "force_env"));
+    if (strcmp(fe, "1") == 0) return strdup("True");
+    if (cc420_bool_field(fx, "raises")) return strdup("True");
+    const char *stamp = cc420_str_or_empty(json_obj_get(fx, "stamp_text"));
+    /* strip */
+    size_t n = strlen(stamp);
+    size_t a = 0;
+    while (a < n && (stamp[a] == ' ' || stamp[a] == 9 || stamp[a] == 10 || stamp[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (stamp[b - 1] == ' ' || stamp[b - 1] == 9 || stamp[b - 1] == 10 || stamp[b - 1] == 13)) b--;
+    char buf[8192];
+    if (b - a >= sizeof buf) b = a + sizeof buf - 1;
+    memcpy(buf, stamp + a, b - a);
+    buf[b - a] = 0;
+    /* utf-8-sig BOM strip */
+    const char *s = buf;
+    if (b - a >= 3 && (unsigned char)s[0] == 0xEF && (unsigned char)s[1] == 0xBB && (unsigned char)s[2] == 0xBF) s += 3;
+    return strdup(strcmp(s, cc420_str_or_empty(json_obj_get(fx, "fingerprint"))) != 0 ? "True" : "False");
+}
+
+/* PoP: cc420_prefetch_json @ _termux_should_prefetch_update_check
+ * fx = {is_termux:bool, env_val:str|null} */
+char *cc420_prefetch_json(const json_t *fx) {
+    if (!cc420_bool_field(fx, "is_termux")) return strdup("True");
+    const char *ev = cc420_str_or_empty(json_obj_get(fx, "env_val"));
+    return strdup(strcmp(ev, "1") == 0 ? "True" : "False");
+}
+
+/* PoP: cc420_background_mcp_json @ _should_background_mcp_startup
+ * fx = {is_tui:bool, command:str|null} (_is_tui_chat_launch seam) */
+char *cc420_background_mcp_json(const json_t *fx) {
+    if (cc420_bool_field(fx, "is_tui")) return strdup("False");
+    const json_t *cv = json_obj_get(fx, "command");
+    if (!cv || cv->type == JSON_NULL) return strdup("True");
+    const char *c = cc420_str_or_empty(cv);
+    int r = strcmp(c, "chat") == 0 || strcmp(c, "rl") == 0;
+    return strdup(r ? "True" : "False");
+}
