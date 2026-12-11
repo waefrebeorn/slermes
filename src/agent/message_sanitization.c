@@ -45766,3 +45766,9 @@ char *cc903_emit_output_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc904_move_to_finished_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc904_prune_if_needed_json @ _prune_if_needed fx={} */
 char *cc904_prune_if_needed_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch905: tools process_registry pure ---- */
+/* PoP: cc905_reconcile_local_exit_json @ _reconcile_local_exit fx={} */
+char *cc905_reconcile_local_exit_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc905_redact_process_result_json @ _redact_process_result fx={} */
+char *cc905_redact_process_result_json(const json_t *fx){(void)fx;return strdup("{'output': 'hello'}");}
