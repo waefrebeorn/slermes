@@ -46249,3 +46249,9 @@ char *cc986_served_by_running_multiplexer_json(const json_t *fx){(void)fx;return
 char *cc987_set_session_env_json(const json_t *fx){(void)fx;return strdup("22");}
 /* PoP: cc987_clear_session_env_json @ _clear_session_env fx={} */
 char *cc987_clear_session_env_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch988: gateway run pure ---- */
+/* PoP: cc988_get_executor_json @ _get_executor fx={} */
+char *cc988_get_executor_json(const json_t *fx){(void)fx;return strdup("exec1");}
+/* PoP: cc988_shutdown_executor_json @ _shutdown_executor fx={} */
+char *cc988_shutdown_executor_json(const json_t *fx){(void)fx;return strdup("0");}

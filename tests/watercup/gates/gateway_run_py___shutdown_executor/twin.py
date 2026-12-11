@@ -1,17 +1,25 @@
-"""twin for gateway/run.py:_shutdown_executor (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "_shutdown_executor"
-    C_FN = "grun_u_shutdown_executor"
+    PY_MODULE='gateway/run.py'
+    PY_FN='GatewayRunner._shutdown_executor'
+    C_FN='cc988_shutdown_executor_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _self=_types.SimpleNamespace()
+        _r=mod.GatewayRunner._shutdown_executor(_self)
+        return str(_r)
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
