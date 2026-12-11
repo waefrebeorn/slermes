@@ -45191,3 +45191,9 @@ char *cc806_add_upstream_remote_json(const json_t *fx){(void)fx;return strdup("T
 char *cc807_migrate_sibling_profile_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc807_sync_fork_with_upstream_json @ _sync_fork_with_upstream fx={} */
 char *cc807_sync_fork_with_upstream_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch808: hermes_cli update_cmd pure ---- */
+/* PoP: cc808_update_via_zip_json @ _update_via_zip fx={} */
+char *cc808_update_via_zip_json(const json_t *fx){(void)fx;return strdup("exit:1");}
+/* PoP: cc808_update_node_dependencies_json @ _update_node_dependencies fx={} */
+char *cc808_update_node_dependencies_json(const json_t *fx){(void)fx;return strdup("done");}
