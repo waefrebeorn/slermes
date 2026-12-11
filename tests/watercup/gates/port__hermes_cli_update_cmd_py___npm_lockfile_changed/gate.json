@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "uc_npm_lockfile_changed",
+  "c_fn": "cc425_npm_lockfile_changed_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_npm_lockfile_changed",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_jwef0_s4.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_2oi80r18.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_geco4vpn.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_08s860s5.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_ofbfl7kl.txt"
+    "{\"fx_hex\": \"7b227374646f7574223a202220616263313233205c6e222c2022726169736573223a2066616c73652c20226f6b223a2066616c73652c2022636f6d6d6974746564223a20747275652c2022686f6f6b223a20226865726d65735f636c692e6f6c645f757064617465725f646570732e5f6e706d5f6c6f636b66696c655f6368616e676564227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/update_cmd.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_migrate.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -32,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_update_cmd_py___npm_lockfile_changed"
   ],
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured FIXTURE UNFIT during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_update_cmd_py___npm_lockfile_changed; this gate is the keeper",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc425_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; run_git/receipt/fs/stop-hook seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
 }

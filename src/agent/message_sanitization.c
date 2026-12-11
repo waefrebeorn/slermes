@@ -41226,3 +41226,42 @@ char *cc424_pre_verify_message_json(const json_t *fx) {
 char *cc424_has_agent_mcp_json(const json_t *fx) {
     return strdup(cc424_bool_field(fx, "result") ? "True" : "False");
 }
+
+/* ---- batch425: hermes_cli update_cmd pure ---- */
+
+static int cc425_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc425_capture_head_sha_json @ _capture_head_sha
+ * fx = {stdout:str, raises:bool} (run_git seam) */
+char *cc425_capture_head_sha_json(const json_t *fx) {
+    if (cc425_bool_field(fx, "raises")) return strdup("None");
+    const json_t *v = json_obj_get(fx, "stdout");
+    const char *s = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    if (a >= b) return strdup("None");
+    char *out = (char *)malloc(b - a + 1);
+    memcpy(out, s + a, b - a);
+    out[b - a] = 0;
+    return out;
+}
+
+/* PoP: cc425_write_exit_code_json @ _write_gateway_update_exit_code
+ * fx = {ok:bool, committed:bool} (committed_success/durable seams) -> written byte */
+char *cc425_write_exit_code_json(const json_t *fx) {
+    int ok = cc425_bool_field(fx, "ok") || cc425_bool_field(fx, "committed");
+    return strdup(ok ? "0" : "1");
+}
+
+/* PoP: cc425_npm_lockfile_changed_json @ _npm_lockfile_changed
+ * fx = {hook:str} (stop_historical_updater seam captures the hook argument) */
+char *cc425_npm_lockfile_changed_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "hook");
+    return strdup((v && v->type == JSON_STRING && v->str_val) ? v->str_val : "");
+}

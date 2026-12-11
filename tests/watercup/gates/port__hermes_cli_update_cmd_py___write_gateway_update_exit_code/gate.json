@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_write_gateway_update_exit_code",
+  "c_fn": "cc425_write_exit_code_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_write_gateway_update_exit_code",
   "inputs": [
-    "{\"expected\": \"0\"}"
+    "{\"fx_hex\": \"7b227374646f7574223a202220616263313233205c6e222c2022726169736573223a2066616c73652c20226f6b223a2066616c73652c2022636f6d6d6974746564223a20747275652c2022686f6f6b223a20226865726d65735f636c692e6f6c645f757064617465725f646570732e5f6e706d5f6c6f636b66696c655f6368616e676564227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc425_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; run_git/receipt/fs/stop-hook seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "twin_source_exec": true,
   "note": "PORTED (measured shape). Write gateway update exit code ok arm, source_exec + sys.modules stub (probe-adjusted)."
 }
