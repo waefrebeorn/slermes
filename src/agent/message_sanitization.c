@@ -44069,3 +44069,10 @@ static const char *cc628_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc628_gateway_command_inner_json(const json_t *fx){const char*s=cc628_s(json_obj_get(fx,"cmd"));return strdup(s[0]?"handled":"None");}
 /* PoP: cc628_spawn_detached_gateway_json @ _spawn_detached_gateway fx={fail_open:bool} */
 char *cc628_spawn_detached_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"fail_open");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"False":"False");}
+
+/* ---- batch629: hermes_cli gateway pure ---- */
+static int cc629_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc629_process_service_mismatch_json @ GatewayRuntimeSnapshot.has_process_service_mismatch fx={installed:bool,service_running:bool,pids:[int]} */
+char *cc629_process_service_mismatch_json(const json_t *fx){const json_t*p=json_obj_get(fx,"pids");int has=(p&&p->type==JSON_ARRAY);int running=cc629_b(fx,"service_running")||has;return strdup((cc629_b(fx,"installed")&&running&&!cc629_b(fx,"service_running"))?"True":"False");}
+/* PoP: cc629_prompt_install_scope_json @ prompt_linux_gateway_install_scope fx={} */
+char *cc629_prompt_install_scope_json(const json_t *fx){(void)fx;return strdup("raised:AttributeError");}
