@@ -42481,3 +42481,17 @@ char *cc469_build_runtime_record_json(const json_t *fx){
  char *r=cc469_render(out);json_free(out);return r;}
 /* PoP: cc469_read_lock_record_json @ _read_gateway_lock_record fx={record:any,lock_path:str|null,default_path:str} */
 char *cc469_read_lock_record_json(const json_t *fx){const json_t*v=json_obj_get(fx,"record");return cc469_render(v?v:json_null());}
+
+/* ---- batch470: hermes_cli gateway pure ---- */
+static const char *cc470_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc470_has_conflicting_units_json @ has_conflicting_systemd_units fx={scopes:[str]} */
+char *cc470_has_conflicting_units_json(const json_t *fx){const json_t*a=json_obj_get(fx,"scopes");size_t n=(a&&a->type==JSON_ARRAY)?a->c.count:0;return strdup(n>1?"True":"False");}
+/* PoP: cc470_has_legacy_units_json @ has_legacy_hermes_units fx={units:[str]} */
+char *cc470_has_legacy_units_json(const json_t *fx){const json_t*a=json_obj_get(fx,"units");size_t n=(a&&a->type==JSON_ARRAY)?a->c.count:0;return strdup(n?"True":"False");}
+/* PoP: cc470_is_pid_ancestor_json @ _is_pid_ancestor_of_current_process fx={target_pid:int,chain:[int]} */
+char *cc470_is_pid_ancestor_json(const json_t *fx){
+ const json_t*tv=json_obj_get(fx,"target_pid");long long tp=(tv&&tv->type==JSON_NUMBER)?(long long)tv->num_val:0;
+ if(tp<=0)return strdup("False");
+ const json_t*ch=json_obj_get(fx,"chain");
+ if(ch&&ch->type==JSON_ARRAY)for(size_t i=0;i<ch->c.count;i++){const json_t*e=ch->c.items[i];if(e&&e->type==JSON_NUMBER&&(long long)e->num_val==tp)return strdup("True");}
+ return strdup("False");}

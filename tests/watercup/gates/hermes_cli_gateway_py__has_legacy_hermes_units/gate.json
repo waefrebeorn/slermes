@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cgw_has_legacy_hermes_units",
+  "c_fn": "cc470_has_legacy_units_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "has_legacy_hermes_units",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2273636f706573223a205b2275736572222c202273797374656d225d2c2022756e697473223a205b5d2c20227461726765745f706964223a20343234322c2022636861696e223a205b3130302c20343234322c20315d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

@@ -1,17 +1,26 @@
-"""twin for hermes_cli/gateway.py:has_conflicting_systemd_units (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "has_conflicting_systemd_units"
-    C_FN = "cgw_has_conflicting_systemd_units"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='has_conflicting_systemd_units'
+    C_FN='cc470_has_conflicting_units_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _o1=getattr(mod,'get_installed_systemd_scopes',None)
+        if _o1 is not None: mod.get_installed_systemd_scopes=lambda: list(fx.get('scopes') or [])
+        try: return str(mod.has_conflicting_systemd_units())
+        finally:
+            if _o1 is not None: mod.get_installed_systemd_scopes=_o1
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
