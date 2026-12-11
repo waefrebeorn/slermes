@@ -1,37 +1,23 @@
-"""twin for agent/memory_manager.py:providers."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch386:providers.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/memory_manager.py"
-    PY_FN = "providers"
-    C_FN = "providers"
+    PY_MODULE = 'agent/memory_manager.py'
+    PY_FN = 'providers'
+    C_FN = 'cc386_providers_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("MemoryManager")
-        if owner_cls is None:
-            for _v in vars(self._mod).values():
-                if isinstance(_v, type) and "providers" in vars(_v):
-                    owner_cls = _v
-                    break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._providers = []
-        r = obj.providers
-        r = r() if callable(r) else r
-        return "count:%d" % len(r) if isinstance(r, list) else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types, json as _j
+        _self = mod.MemoryManager.__new__(mod.MemoryManager)
+        _self._providers = [_types.SimpleNamespace(name=n) for n in (fx.get('provider_names') or [])]
+        return _j.dumps([p.name for p in _self.providers])
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

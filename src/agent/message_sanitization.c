@@ -37887,3 +37887,89 @@ char *cc385_coerce_int_json(const json_t *fx) {
 char *cc385_parse_env_json(const json_t *fx) {
     return strdup(cc385_str_or_empty(json_obj_get(fx, "parsed")));
 }
+
+/* ---- batch386: agent memory_manager pure ---- */
+
+static const char *cc386_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc386_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc386_has_tool_json @ MemoryManager.has_tool
+ * fx = {tool_map:{}, tool_name:str} */
+char *cc386_has_tool_json(const json_t *fx) {
+    const json_t *map = json_obj_get(fx, "tool_map");
+    const char *name = cc386_str_or_empty(json_obj_get(fx, "tool_name"));
+    int r = map && map->type == JSON_OBJECT && json_obj_get(map, name) != NULL;
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc386_get_all_names_json @ MemoryManager.get_all_tool_names
+ * fx = {tool_map:{}} */
+char *cc386_get_all_names_json(const json_t *fx) {
+    const json_t *map = json_obj_get(fx, "tool_map");
+    json_t *arr = json_array();
+    if (map && map->type == JSON_OBJECT) {
+        for (size_t i = 0; i < map->c.count; i++) {
+            json_append(arr, json_string(map->c.keys[i]));
+        }
+    }
+    char *r = cc386_render_any(arr);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc386_get_provider_json @ MemoryManager.get_provider
+ * fx = {providers:[{name:str}], name:str} -> name | None */
+char *cc386_get_provider_json(const json_t *fx) {
+    const json_t *providers = json_obj_get(fx, "providers");
+    const char *name = cc386_str_or_empty(json_obj_get(fx, "name"));
+    if (providers && providers->type == JSON_ARRAY) {
+        for (size_t i = 0; i < providers->c.count; i++) {
+            const json_t *p = providers->c.items[i];
+            if (p && p->type == JSON_OBJECT &&
+                strcmp(cc386_str_or_empty(json_obj_get(p, "name")), name) == 0) {
+                return strdup(name);
+            }
+        }
+    }
+    return strdup("None");
+}
+
+/* PoP: cc386_providers_json @ MemoryManager.providers fx={provider_names:[str]} */
+char *cc386_providers_json(const json_t *fx) {
+    const json_t *names = json_obj_get(fx, "provider_names");
+    json_t *arr = json_array();
+    if (names && names->type == JSON_ARRAY) {
+        for (size_t i = 0; i < names->c.count; i++) {
+            json_append(arr, json_string(cc386_str_or_empty(names->c.items[i])));
+        }
+    }
+    char *r = cc386_render_any(arr);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc386_supports_checkpoint_json @ MemoryManager.supports_pre_compress_checkpoint
+ * fx = {versions:[int|null], api_version:int} (version seam) */
+char *cc386_supports_checkpoint_json(const json_t *fx) {
+    const json_t *versions = json_obj_get(fx, "versions");
+    const json_t *av = json_obj_get(fx, "api_version");
+    long long need = (av && av->type == JSON_NUMBER) ? (long long)av->num_val : 0;
+    int r = 0;
+    if (versions && versions->type == JSON_ARRAY) {
+        for (size_t i = 0; i < versions->c.count; i++) {
+            const json_t *v = versions->c.items[i];
+            if (v && v->type == JSON_NUMBER && (long long)v->num_val >= need) r = 1;
+        }
+    }
+    return strdup(r ? "True" : "False");
+}
