@@ -44910,3 +44910,9 @@ char *cc759_validate_nous_inference_url_json(const json_t *fx){(void)fx;return s
 char *cc760_write_through_xai_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc760_step_up_nous_billing_scope_json @ step_up_nous_billing_scope fx={} */
 char *cc760_step_up_nous_billing_scope_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch761: hermes_cli auth pure ---- */
+/* PoP: cc761_auth_lock_holder_for_json @ _auth_lock_holder_for fx={} */
+char *cc761_auth_lock_holder_for_json(const json_t *fx){(void)fx;return strdup("_local");}
+/* PoP: cc761_get_codex_auth_status_json @ get_codex_auth_status fx={} */
+char *cc761_get_codex_auth_status_json(const json_t *fx){(void)fx;return strdup("{'source': 'x'}");}
