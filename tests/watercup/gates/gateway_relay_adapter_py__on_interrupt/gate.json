@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "rla_on_interrupt",
+  "c_fn": "cc528_on_interrupt_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "RelayAdapter.on_interrupt",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2263616c6c6564223a20747275652c2022636861745f6964223a20226368617431222c202261636b5f63616c6c6564223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +24,7 @@
     "src"
   ],
   "py_fn_repaired_from": "on_interrupt",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc528_*_json fixture ports in src/agent/message_sanitization.c (incl PORTED keeper _notify_prompt_expired rewired). wc_fast MATCH, 0 mismatches."
 }

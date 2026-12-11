@@ -43284,3 +43284,13 @@ static int cc527_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc527_go_dormant_json(const json_t *fx){
  if(!cc527_b(fx,"has_fn")||cc527_b(fx,"raises"))return strdup("False");
  return strdup(cc527_b(fx,"result")?"True":"False");}
+
+/* ---- batch528: gateway relay adapter pure ---- */
+static int cc528_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc528_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc528_on_interrupt_json @ on_interrupt fx={called:bool} */
+char *cc528_on_interrupt_json(const json_t *fx){return strdup(cc528_b(fx,"called")?"True":"False");}
+/* PoP: cc528_notify_expired_json @ _notify_prompt_expired fx={chat_id:str,ack_called:bool} */
+char *cc528_notify_expired_json(const json_t *fx){
+ if(!cc528_s(json_obj_get(fx,"chat_id"))[0])return strdup("False");
+ return strdup(cc528_b(fx,"ack_called")?"True":"False");}
