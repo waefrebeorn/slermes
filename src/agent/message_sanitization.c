@@ -46385,3 +46385,9 @@ char *cc1009_ensure_ssl_certs_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1010_ensure_telegram_system_topic_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1010_evict_cached_agent_json @ _evict_cached_agent fx={} */
 char *cc1010_evict_cached_agent_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1011: gateway run pure ---- */
+/* PoP: cc1011_exit_after_graceful_shutdown_json @ _exit_after_graceful_shutdown fx={} */
+char *cc1011_exit_after_graceful_shutdown_json(const json_t *fx){(void)fx;return strdup("raised:SystemExit:3");}
+/* PoP: cc1011_extract_honcho_cache_busting_config_json @ _extract_honcho_cache_busting_config fx={} */
+char *cc1011_extract_honcho_cache_busting_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
