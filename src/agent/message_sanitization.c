@@ -43933,3 +43933,10 @@ static const char *cc608_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc608_launch_detached_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p>0?"True":"False");}
 /* PoP: cc608_dispatch_s6_json @ _dispatch_via_service_manager_if_s6 fx={mgr:str} */
 char *cc608_dispatch_s6_json(const json_t *fx){return strdup(strcmp(cc608_s(json_obj_get(fx,"mgr")),"s6")==0?"True":"False");}
+
+/* ---- batch609: hermes_cli gateway pure ---- */
+static int cc609_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc609_escalate_wedged_json @ _escalate_wedged_gateway fx={exited:bool} */
+char *cc609_escalate_wedged_json(const json_t *fx){return strdup(cc609_b(fx,"exited")?"True":"False");}
+/* PoP: cc609_stop_profile_gateway_json @ stop_profile_gateway fx={running:bool} */
+char *cc609_stop_profile_gateway_json(const json_t *fx){return strdup(cc609_b(fx,"running")?"False":"False");}

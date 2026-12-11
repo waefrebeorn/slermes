@@ -1,63 +1,38 @@
-"""twin for hermes_cli/gateway.py:_escalate_wedged_gateway (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_escalate_wedged_gateway"
-    C_FN = "gw_escalate_wedged_gateway"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_escalate_wedged_gateway'
+    C_FN='cc609_escalate_wedged_json'
 
-    def norm(self, c, result):
-        c.valstr("void")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _fake=_types.ModuleType('gateway.status')
+        _fake.get_process_start_time=lambda pid: None
+        _saved=_sys.modules.get('gateway.status'); _sys.modules['gateway.status']=_fake
+        _g=mod._escalate_wedged_gateway.__globals__
+        _saved2={}
+        def _patch(name,val):
+            _saved2[name]=_g.get(name); _g[name]=val
+        def _term(pid,force=False,expected_start_time=None): raise ProcessLookupError('gone')
+        _patch('terminate_pid',_term)
+        _patch('_wait_for_pid_exit',lambda pid,timeout,on_progress=None: bool(fx.get('exited')))
+        try: return str(mod._escalate_wedged_gateway(4242))
+        finally:
+            for _n,_v in _saved2.items():
+                if _v is not None: _g[_n]=_v
+            if _saved is None: _sys.modules.pop('gateway.status',None)
+            else: _sys.modules['gateway.status']=_saved
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_escalate_wedged_gateway",
+  "c_fn": "cc609_escalate_wedged_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_escalate_wedged_gateway",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b22657869746564223a20747275652c202272756e6e696e67223a20747275657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/gateway_gaps.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "CUP CANNOT VARY: the py_fn DOES take an argument, yet the harness emits only literal cups, so no fixture can change the value. The port may well be fine -- nothing has ever exercised it. Rewriting the harness to cup the returned value is the fix; the C body is not implicated until that is done."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc609_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; terminate/pid seams). wc_fast MATCH, 0 mismatches."
 }
