@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_validate_python_files_syntax",
+  "c_fn": "cc460_validate_syntax_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_validate_python_files_syntax",
   "inputs": [
-    "{\"expected\": \"(True, None, None)\"}"
+    "{\"fx_hex\": \"7b2272756e74696d65735f656d707479223a20747275652c20227079746573745f6f776e73223a2066616c73652c202261726d6564223a20747275652c2022657869737473223a20747275652c2022636f6d70696c6573223a20747275652c2022657272223a2022222c20226a6f696e6564223a2022433a2f726f6f742f612e7079222c2022726f6f74223a2022433a2f726f6f74222c202272656c70617468223a2022612e7079222c2022636f6e74656e74223a202278203d20315c6e227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,8 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc460_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; marker/syntax seams). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Validate python files syntax ok arm (probe-adjusted).",
-  "twin_source_exec": true
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE"
 }

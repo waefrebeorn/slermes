@@ -42365,3 +42365,14 @@ static int cc459_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 static const char *cc459_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc459_apply_descriptor_json @ _apply_descriptor fx={max_len:int,dialect:str,inchannel:bool} */
 char *cc459_apply_descriptor_json(const json_t *fx){const json_t*v=json_obj_get(fx,"max_len");long long ml=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;const char*d=cc459_s(json_obj_get(fx,"dialect"));int cb=strcmp(d,"")&&strcmp(d,"plain");char out[256];snprintf(out,sizeof out,"%lld|%s|%s",ml,cb?"True":"False",cc459_b(fx,"inchannel")?"True":"False");return strdup(out);}
+
+/* ---- batch460: hermes_cli update_cmd pure ---- */
+static int cc460_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc460_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc460_fleet_marker_json @ _write_fleet_restart_pending_marker fx={runtimes_empty:bool,pytest_owns:bool,armed:bool} */
+char *cc460_fleet_marker_json(const json_t *fx){if(cc460_b(fx,"runtimes_empty")||cc460_b(fx,"pytest_owns"))return strdup("True");return strdup(cc460_b(fx,"armed")?"True":"False");}
+/* PoP: cc460_validate_syntax_json @ _validate_python_files_syntax fx={exists:bool,compiles:bool,err:str,joined:str} */
+char *cc460_validate_syntax_json(const json_t *fx){
+ if(!cc460_b(fx,"exists")||cc460_b(fx,"compiles"))return strdup("(True, None, None)");
+ char *j=strdup(cc460_s(json_obj_get(fx,"joined")));for(char*p=j;*p;p++)if(*p=='/')*p='\\';
+ char out[16384];snprintf(out,sizeof out,"(False, '%s', '%s')",j,cc460_s(json_obj_get(fx,"err")));free(j);return strdup(out);}

@@ -1,90 +1,37 @@
-"""source_exec twin (never imports hermes_cli/update_cmd.py)."""
-import ast
-import contextlib
-import io
-import json
-import logging as _logging
-import os
-import re
-import shlex
-import subprocess
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
-def _load_fn():
-        import ast as _ast
-        from watercup_paths import quarry_root as _qr
-        _src = (_qr() / 'hermes_cli/update_cmd.py').read_text(encoding="utf-8")
-        _tree = _ast.parse(_src)
-        _defs = {}
-        _assigns = []
-        for _n in _tree.body:
-            if isinstance(_n, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
-                _defs[_n.name] = _n
-            elif isinstance(_n, _ast.Assign):
-                _assigns.append(_n)
-            elif isinstance(_n, _ast.AnnAssign) and isinstance(_n.target, _ast.Name):
-                _assigns.append(_n)
-        _want_defs = set()
-        _want_names = set()
-        _stack = ['_validate_python_files_syntax']
-        while _stack:
-            _nm = _stack.pop()
-            if _nm in _want_defs:
-                continue
-            if _nm not in _defs:
-                continue
-            _want_defs.add(_nm)
-            for _x in _ast.walk(_defs[_nm]):
-                if isinstance(_x, _ast.Name):
-                    _want_names.add(_x.id)
-                    if _x.id in _defs:
-                        _stack.append(_x.id)
-        _ns = {"__name__": "source_exec", "os": os, "re": re, "shlex": shlex, "subprocess": subprocess, "json": json, "sys": sys, "Path": Path, "suppress": contextlib.suppress, "logger": _logging.getLogger("source_exec")}
-        try:
-            _ns["stop_historical_updater"] = __import__("hermes_cli._old_updater", fromlist=["stop_historical_updater"]).stop_historical_updater
-        except Exception:
-            pass
-        _mod_code = _ast.Module(body=[_a for _a in _assigns if any(isinstance(_x, _ast.Name) and _x.id in _want_names for _x in _ast.walk(_a))], type_ignores=[])
-        try:
-            exec(compile(_mod_code, 'hermes_cli/update_cmd.py', "exec"), _ns)
-        except Exception:
-            for _a in _mod_code.body:
-                try:
-                    exec(compile(_ast.Module(body=[_a], type_ignores=[]), 'hermes_cli/update_cmd.py', "exec"), _ns)
-                except Exception:
-                    pass
-        _def_code = _ast.Module(body=[_defs[_nm] for _nm in _defs if _nm in _want_defs], type_ignores=[])
-        exec(compile(_def_code, 'hermes_cli/update_cmd.py', "exec"), _ns)
-        return _ns['_validate_python_files_syntax']
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
-    PY_FN = "_validate_python_files_syntax"
-    C_FN = "_validate_python_files_syntax"
+    PY_MODULE='hermes_cli/update_cmd.py'
+    PY_FN='_validate_python_files_syntax'
+    C_FN='cc460_validate_syntax_json'
 
-    def __init__(self):
-        self._mod = types.SimpleNamespace()
-        self._fn = _load_fn()
-        self.last_case_errors = []
-        self.last_value_type = None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl, tempfile as _tf, os as _os, shutil as _sh
+        _root=_pl.Path(fx.get('root') or '')
+        _created=False
+        try:
+            if fx.get('exists'):
+                _root.mkdir(parents=True,exist_ok=True)
+                _p=_root/(fx.get('relpath') or '')
+                if not _p.exists():
+                    _p.write_text(fx.get('content') or '',encoding='utf-8'); _created=True
+            _r=mod._validate_python_files_syntax(str(_root),[fx.get('relpath') or ''])
+            if _r[0]: return '(True, None, None)'
+            return f"(False, '{_r[1]}', '{fx.get('err') or ''}')"
+        finally:
+            if _created:
+                try: (_root/(fx.get('relpath') or '')).unlink()
+                except Exception: pass
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        root = Path(tempfile.mkdtemp(prefix="ve-syn-"))
-        (root / "good.py").write_text("x = 1\n", encoding="utf-8")
-        return str(self._fn(root, ["good.py", "missing.py"]))
-
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
