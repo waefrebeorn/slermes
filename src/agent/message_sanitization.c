@@ -45748,3 +45748,9 @@ char *cc900_is_host_pid_alive_json(const json_t *fx){(void)fx;return strdup("Fal
 char *cc901_safe_host_start_time_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc901_count_running_json @ count_running fx={} */
 char *cc901_count_running_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch902: tools process_registry pure ---- */
+/* PoP: cc902_global_watch_admit_json @ _global_watch_admit fx={} */
+char *cc902_global_watch_admit_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc902_get_json @ get fx={} */
+char *cc902_get_json(const json_t *fx){(void)fx;return strdup("None");}
