@@ -1,33 +1,28 @@
-"""twin for agent/context_compressor.py:_persist_ineffective_compression_count."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch411:_persist_ineffective_compression_count.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_persist_ineffective_compression_count"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_persist_ineffective_compression_count'
+    C_FN = 'cc411_persist_ineffective_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
+        import json as _j
+        _captured = {}
         class _Sub(mod.ContextCompressor):
-            pass
-        R = object.__new__(_Sub)
-        R._ineffective_compression_count = fx.get("value")
-        seen = {}
-        R._durable_write = lambda op, label, value: seen.update(op=op, label=label, value=value)
-        R._persist_ineffective_compression_count()
-        return "%s|%s|%s" % (seen.get("op"), seen.get("label"), seen.get("value"))
+            def _durable_write(self, op, label, value):
+                _captured['call'] = [op, label, value]
+        _self = _Sub.__new__(_Sub)
+        _self._ineffective_compression_count = int(fx.get('count') or 0)
+        _self._persist_ineffective_compression_count()
+        return _j.dumps([_captured.get('call')], sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

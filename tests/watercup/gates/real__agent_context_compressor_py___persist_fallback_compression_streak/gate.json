@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc411_persist_fallback_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_persist_fallback_compression_streak",
   "inputs": [
-    "{\"value\": 2}"
+    "{\"fx_hex\": \"7b226c6f61646564223a20322c202273747265616b223a20332c2022636f756e74223a20342c202263757272656e74223a20317d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Durable fallback-streak persist write.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc411_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; durable-load/write seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

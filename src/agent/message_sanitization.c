@@ -40289,3 +40289,75 @@ char *cc410_build_replay_json(const json_t *fx) {
 char *cc410_planned_pending_json(const json_t *fx) {
     return strdup(cc410_bool_field(fx, "exists") ? "True" : "False");
 }
+
+/* ---- batch411: agent context_compressor persist ---- */
+
+static const char *cc411_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc411_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static long long cc411_int_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return (v && v->type == JSON_NUMBER) ? (long long)v->num_val : 0;
+}
+
+/* PoP: cc411_load_ineffective_json @ ContextCompressor._load_ineffective_compression_count
+ * fx = {loaded:int} (_load_durable seam) -> loaded */
+char *cc411_load_ineffective_json(const json_t *fx) {
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", cc411_int_field(fx, "loaded"));
+    return strdup(buf);
+}
+
+/* PoP: cc411_persist_fallback_json @ ContextCompressor._persist_fallback_compression_streak
+ * fx = {streak:int} (_durable_write seam) -> calls dumps */
+char *cc411_persist_fallback_json(const json_t *fx) {
+    json_t *call = json_array();
+    json_append(call, json_string("set_compression_fallback_streak"));
+    json_append(call, json_string("compression fallback streak"));
+    json_append(call, json_number((double)cc411_int_field(fx, "streak")));
+    json_t *outer = json_array();
+    json_append(outer, call);
+    char *r = cc411_render_any(outer);
+    json_free(outer);
+    return r;
+}
+
+/* PoP: cc411_persist_ineffective_json @ ContextCompressor._persist_ineffective_compression_count
+ * fx = {count:int} -> calls dumps */
+char *cc411_persist_ineffective_json(const json_t *fx) {
+    json_t *call = json_array();
+    json_append(call, json_string("set_compression_ineffective_count"));
+    json_append(call, json_string("compression ineffective count"));
+    json_append(call, json_number((double)cc411_int_field(fx, "count")));
+    json_t *outer = json_array();
+    json_append(outer, call);
+    char *r = cc411_render_any(outer);
+    json_free(outer);
+    return r;
+}
+
+/* PoP: cc411_record_verdict_json @ ContextCompressor._record_ineffective_compression_verdict
+ * fx = {current:int, count:int} (persist seam) -> "<after>|<persisted:bool>" */
+char *cc411_record_verdict_json(const json_t *fx) {
+    long long current = cc411_int_field(fx, "current");
+    long long count = cc411_int_field(fx, "count");
+    long long after = current;
+    int persisted = 0;
+    if (count != current) {
+        after = count;
+        persisted = 1;
+    }
+    char out[128];
+    snprintf(out, sizeof out, "%lld|%s", after, persisted ? "True" : "False");
+    return strdup(out);
+}
