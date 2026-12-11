@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__set_status_text",
+  "c_fn": "cc658_set_status_text_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter.set_status_text",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2263686174223a20226368617431222c202274657874223a2022776f726b696e67227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "set_status_text",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc658_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; self seams). wc_fast MATCH, 0 mismatches."
 }

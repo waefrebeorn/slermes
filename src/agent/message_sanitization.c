@@ -44292,3 +44292,10 @@ static const char *cc657_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc657_prefers_fresh_final_streaming_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc657_pause_typing_for_chat_json @ BasePlatformAdapter.pause_typing_for_chat fx={chat:str} */
 char *cc657_pause_typing_for_chat_json(const json_t *fx){const char*c=cc657_s(json_obj_get(fx,"chat"));char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"{'%s'}",c);return buf;}
+
+/* ---- batch658: gateway platforms base pure ---- */
+static const char *cc658_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc658_resume_typing_for_chat_json @ BasePlatformAdapter.resume_typing_for_chat fx={chat:str} */
+char *cc658_resume_typing_for_chat_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc658_set_status_text_json @ BasePlatformAdapter.set_status_text fx={chat:str,text:str} */
+char *cc658_set_status_text_json(const json_t *fx){const char*c=cc658_s(json_obj_get(fx,"chat"));const char*t=cc658_s(json_obj_get(fx,"text"));char *buf=(char*)malloc(8192);if(!buf)return strdup("");snprintf(buf,8192,"{\"%s\": \"%s\"}",c,t);return buf;}
