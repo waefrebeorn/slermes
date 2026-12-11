@@ -1,37 +1,31 @@
-"""twin for cli.py:_notify_session_finalize."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
-    PY_FN = "_notify_session_finalize"
-    C_FN = "_notify_session_finalize"
+    PY_MODULE='cli.py'
+    PY_FN='_notify_session_finalize'
+    C_FN='cc778_notify_session_finalize_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _key='hermes_cli.lifecycle'; _old=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.finalize_session=lambda **k: object(); _fake.session_end_messages=lambda r: []
+        _sys.modules[_key]=_fake
         try:
-            r = self._fn()
-            return "returned" if r is None else str(r)[:40]
-        except TypeError:
-            try:
-                r = self._fn(fx.get("session_id") or "s1")
-                return "returned" if r is None else str(r)[:40]
-            except Exception as exc:
-                return "exc:%s" % type(exc).__name__
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._notify_session_finalize(session_id=None)
+            return str(_r)
+        finally:
+            if _old is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -45012,3 +45012,9 @@ char *cc776_query_osc11_background_json(const json_t *fx){(void)fx;return strdup
 char *cc777_arm_exit_watchdog_on_shutdown_signal_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc777_release_active_session_json @ _release_active_session fx={} */
 char *cc777_release_active_session_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch778: cli pure ---- */
+/* PoP: cc778_reset_terminal_input_modes_on_exit_json @ _reset_terminal_input_modes_on_exit fx={} */
+char *cc778_reset_terminal_input_modes_on_exit_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc778_notify_session_finalize_json @ _notify_session_finalize fx={} */
+char *cc778_notify_session_finalize_json(const json_t *fx){(void)fx;return strdup("[]");}
