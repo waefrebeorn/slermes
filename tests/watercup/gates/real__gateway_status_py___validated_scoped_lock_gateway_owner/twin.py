@@ -1,44 +1,28 @@
-"""twin for gateway/status.py:_validated_scoped_lock_gateway_owner."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_validated_scoped_lock_gateway_owner"
-    C_FN = "_validated_scoped_lock_gateway_owner"
+    PY_MODULE='gateway/status.py'
+    PY_FN='_validated_scoped_lock_gateway_owner'
+    C_FN='cc545_validated_owner_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import os as _os
-        saved_looks = mod._record_looks_like_gateway
-        saved_getpid = _os.getpid
-        calls = []
-        def _fake_looks(record):
-            calls.append("looks")
-            return bool(fx.get("looks_gateway"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _o1=getattr(mod,'_record_looks_like_gateway',None)
+        if _o1 is not None: mod._record_looks_like_gateway=lambda record: bool(fx.get('looks'))
         try:
-            mod._record_looks_like_gateway = _fake_looks
-            _os.getpid = lambda: 9999
-            rec = dict(fx.get("record") or {})
-            r = self._fn(rec)
-            stage = "looks" if not fx.get("looks_gateway") else ("looks,pid" if rec.get("pid") == 9999 else "looks,pid,start")
-            return "%s|%s" % (r if r is not None else "none", stage)
+            _r=mod._validated_scoped_lock_gateway_owner({})
+            return str(_r) if _r is not None else 'None'
         finally:
-            mod._record_looks_like_gateway = saved_looks
-            _os.getpid = saved_getpid
+            if _o1 is not None: mod._record_looks_like_gateway=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

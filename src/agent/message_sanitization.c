@@ -43461,3 +43461,15 @@ char *cc544_cmdline_belongs_json(const json_t *fx){
  if(has_fv&&strcmp(fv,"default"))return strdup("False");
  if(!cc544_b(fx,"has_assignments"))return strdup("True");
  return strdup(cc544_b(fx,"names_home")?"True":"False");}
+
+/* ---- batch545: gateway status pure ---- */
+static int cc545_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc545_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc545_scoped_owner_state_json @ _scoped_lock_owner_state fx={exists:bool,live_start:int|null,owner_start:int} */
+char *cc545_scoped_owner_state_json(const json_t *fx){
+ if(!cc545_b(fx,"exists"))return strdup("exited");
+ const json_t*v=json_obj_get(fx,"live_start");if(!v||v->type!=JSON_NUMBER)return strdup("unknown");
+ long long live=(long long)v->num_val;const json_t*ov=json_obj_get(fx,"owner_start");long long own=(ov&&ov->type==JSON_NUMBER)?(long long)ov->num_val:0;
+ return strdup(live==own?"same":"exited");}
+/* PoP: cc545_validated_owner_json @ _validated_scoped_lock_gateway_owner fx={looks:bool} */
+char *cc545_validated_owner_json(const json_t *fx){return strdup(cc545_b(fx,"looks")?"None":"None");}

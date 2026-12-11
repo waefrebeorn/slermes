@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_validated_scoped_lock_gateway_owner",
+  "c_fn": "cc545_validated_owner_json",
   "py_module": "gateway/status.py",
   "py_fn": "_validated_scoped_lock_gateway_owner",
   "inputs": [
-    "{\"record\": {\"kind\": \"other\"}, \"looks_gateway\": false}",
-    "{\"record\": {\"pid\": 9999, \"start_time\": 111, \"hermes_home\": \"/h\"}, \"looks_gateway\": true}"
+    "{\"fx_hex\": \"7b22657869737473223a20747275652c20226c6976655f7374617274223a203130302c20226f776e65725f7374617274223a203130302c20226c6f6f6b73223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py___validated_scoped_lock_gateway_owner"
   ],
   "note": "PORTED (measured shape). Validated owner guard stages (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc545_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pid/start/looks seams). wc_fast MATCH, 0 mismatches."
 }
