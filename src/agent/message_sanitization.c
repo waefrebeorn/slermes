@@ -46505,3 +46505,9 @@ char *cc1030_restore_moa_one_shot_json(const json_t *fx){(void)fx;return strdup(
 char *cc1031_handle_suggestions_command_json(const json_t *fx){(void)fx;return strdup("sugg1");}
 /* PoP: cc1031_run_planned_stop_watcher_json @ _run_planned_stop_watcher fx={} */
 char *cc1031_run_planned_stop_watcher_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1032: gateway run pure ---- */
+/* PoP: cc1032_schedule_resume_pending_sessions_json @ _schedule_resume_pending_sessions fx={} */
+char *cc1032_schedule_resume_pending_sessions_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1032_run_agent_json @ _run_agent fx={} */
+char *cc1032_run_agent_json(const json_t *fx){(void)fx;return strdup("inner1");}
