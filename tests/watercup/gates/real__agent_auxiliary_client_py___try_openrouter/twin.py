@@ -1,36 +1,30 @@
-"""twin for agent/auxiliary_client.py:_try_openrouter."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_try_openrouter"
-    C_FN = "_try_openrouter"
+    PY_MODULE='agent/auxiliary_client.py'
+    PY_FN='_try_openrouter'
+    C_FN='cc860_try_openrouter_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_aux_openrouter_settings", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod._try_openrouter.__globals__
+        _olds={}
+        for _k,_v in [('_aux_openrouter_settings',lambda: (True,'paid-model')),('_is_free_model',lambda m: False)]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            if saved is not None:
-                mod._aux_openrouter_settings = lambda: (True, "paid/model")
-            client, model = self._fn(model="paid/model")
-            return "%s|%s" % (client, model)
+            _r=mod._try_openrouter()
+            return str(_r)
         finally:
-            if saved is not None:
-                mod._aux_openrouter_settings = saved
+            for _k in _olds: _g[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

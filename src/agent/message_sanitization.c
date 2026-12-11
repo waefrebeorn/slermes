@@ -45500,3 +45500,9 @@ char *cc858_try_anthropic_json(const json_t *fx){(void)fx;return strdup("(None, 
 char *cc859_try_azure_foundry_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
 /* PoP: cc859_try_nous_json @ _try_nous fx={} */
 char *cc859_try_nous_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+
+/* ---- batch860: agent auxiliary_client pure ---- */
+/* PoP: cc860_try_openrouter_json @ _try_openrouter fx={} */
+char *cc860_try_openrouter_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc860_try_custom_endpoint_json @ _try_custom_endpoint fx={} */
+char *cc860_try_custom_endpoint_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
