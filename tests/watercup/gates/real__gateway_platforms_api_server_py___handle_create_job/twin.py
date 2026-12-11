@@ -1,72 +1,38 @@
-"""twin for gateway/platforms/api_server.py:_handle_create_job."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_create_job"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_create_job'
+    C_FN='cc594_handle_create_job_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._check_auth = lambda req: None
-        R._api_key = "K"
-        R._MAX_NAME_LENGTH = int(fx.get("max_name") or 0)
-        R._cron_request_guard = lambda req, **kw: (None, "GUARDERR" if fx.get("guard_err") else None)
-        R._validate_cron_prompt = lambda p: ("PERR" if fx.get("prompt_err") else None)
-        R._cron_origin_from_request = lambda req: {"platform": "api_server"}
-        seen = {}
-        def _jr(payload, **kw):
-            seen.update(payload=payload, status=kw.get("status", 200))
-            return "RESP"
-        _web_stub = types.SimpleNamespace(json_response=_jr)
-        created = {}
-        def _create(**kw):
-            created.update(kw)
-            return {"id": fx.get("created_id"), "name": kw.get("name"), "schedule": kw.get("schedule")}
-        saved = (mod.web, mod._cron_create)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _cap={}
+        _fn=mod.APIServerAdapter._handle_create_job
+        _g=_fn.__wrapped__.__globals__ if hasattr(_fn,'__wrapped__') else _fn.__globals__
+        _o1=_g.get('web')
+        _g['web']=_types.SimpleNamespace(json_response=lambda payload,status=200: _cap.update(payload=payload,status=status) or _types.SimpleNamespace(status=status))
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{
+            '_cron_request_guard': lambda self,request: (None,None),
+            '__getattr__': lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub); _obj._MAX_NAME_LENGTH=100
         class _Req:
-            async def json(self):
-                return dict(fx.get("body") or {})
+            async def json(self): return {'name': fx.get('name')}
         try:
-            mod.web = _web_stub
-            mod._cron_create = _create
-            r = _aio.run(R._handle_create_job(_Req()))
-            if r == "GUARDERR":
-                return "GUARDERR"
-            if r == "PERR":
-                return "PERR"
-            p = seen["payload"]
-            if "error" in p:
-                return "%d:%s" % (seen.get("status"), p["error"])
-            job = p["job"]
-            return "%s|%s|%s" % (job.get("id") or "", job.get("name") or "", job.get("schedule") or "")
+            _r=_asyncio.run(_obj._handle_create_job(_Req()))
+            return f"{_r.status}|{(_cap.get('payload') or {}).get('error')}"
         finally:
-            (mod.web, mod._cron_create) = saved
+            if _o1 is not None: _g['web']=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

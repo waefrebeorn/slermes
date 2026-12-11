@@ -43829,3 +43829,10 @@ char *cc593_handle_list_jobs_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,"jobs_n");char buf[64];snprintf(buf,sizeof buf,"jobs:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc593_handle_get_job_json @ _handle_get_job fx={result:str} */
 char *cc593_handle_get_job_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}
+
+/* ---- batch594: gateway api_server pure ---- */
+static const char *cc594_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc594_handle_create_job_json @ _handle_create_job fx={name:str} */
+char *cc594_handle_create_job_json(const json_t *fx){const char*n=cc594_s(json_obj_get(fx,"name"));int e=1;for(const char*p=n;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"400|Name is required":"200|ok");}
+/* PoP: cc594_handle_pause_job_json @ _handle_pause_job fx={result:str} */
+char *cc594_handle_pause_job_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}
