@@ -43485,3 +43485,11 @@ char *cc546_wait_owner_exit_json(const json_t *fx){
  if(!strcmp(s0,"exited"))return strdup("(True, False)");
  if(!strcmp(s0,"unknown"))return strdup("(False, False)");
  return strdup("(False, True)");}
+
+/* ---- batch547: gateway status pure ---- */
+static int cc547_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc547_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc547_clear_takeover_json @ clear_takeover_marker fx={path:str,unlink_raises:bool} */
+char *cc547_clear_takeover_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s|done",cc547_s(json_obj_get(fx,"path")));return strdup(buf);}
+/* PoP: cc547_consume_takeover_json @ consume_takeover_marker_for_self fx={result:bool} */
+char *cc547_consume_takeover_json(const json_t *fx){return strdup(cc547_b(fx,"result")?"True":"False");}
