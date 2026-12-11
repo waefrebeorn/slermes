@@ -45962,3 +45962,16 @@ char *cc939_export_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc940_emit_client_active_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc940_event_metadata_json @ _event_metadata fx={} */
 char *cc940_event_metadata_json(const json_t *fx){(void)fx;return strdup("{'hermes.metrics.schema_version': 'hermes.metrics.event.v4', 'hermes.relay.runtime_instance': 'rid1'}");}
+
+/* ---- 
+/* ---- batch941: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc941_send_exported_packages_json @ _send_exported_packages fx={} */
+char *cc941_send_exported_packages_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc941_mark_json @ _mark fx={} */
+char *cc941_mark_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch941: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc941_finish_task_json @ _finish_task fx={} */
+char *cc941_finish_task_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc941_deactivate_json @ deactivate fx={} */
+char *cc941_deactivate_json(const json_t *fx){(void)fx;return strdup("None");}

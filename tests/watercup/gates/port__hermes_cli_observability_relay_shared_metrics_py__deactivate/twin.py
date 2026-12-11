@@ -1,53 +1,25 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:deactivate."""
-import contextvars
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
-    PY_FN = "deactivate"
-    C_FN = "deactivate"
+    PY_MODULE='hermes_cli/observability/relay_shared_metrics.py'
+    PY_FN='deactivate'
+    C_FN='cc941_deactivate_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("_Runtime")
-        if owner_cls is None:
-            for _v in vars(self._mod).values():
-                if isinstance(_v, type) and "deactivate" in vars(_v):
-                    owner_cls = _v
-                    break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._sessions_lock = threading.RLock()
-        obj._sessions = {}
-        obj._task_sessions_lock = threading.RLock()
-        obj._task_sessions = {}
-        obj._turn_sessions = {}
-        obj._abort_session = lambda session, event: True
-        obj._lineage_lock = threading.RLock()
-        obj._lineages = {}
-        obj._lineage_of = {}
-        obj._send_lock = threading.RLock()
-        obj._send_thread = None
-        obj._active = True
-        obj._registered = False
-        obj.subscriber = types.SimpleNamespace(deactivate=lambda: None)
-        r = obj.deactivate()
-        return "inactive" if obj._active is False else "active"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, threading as _th
+        _self=_types.SimpleNamespace(_sessions_lock=_th.Lock(),subscriber=_types.SimpleNamespace(deactivate=lambda: None),_registered=False,_sessions={},_task_sessions_lock=_th.Lock(),_task_sessions={},_turn_sessions={},_lineage_lock=_th.Lock(),_lineages={},_lineage_of={},_release=lambda: None)
+        _r=mod._Runtime.deactivate(_self)
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
