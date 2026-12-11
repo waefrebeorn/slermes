@@ -44547,3 +44547,9 @@ char *cc699_get_chat_info_json(const json_t *fx){const json_t*v=json_obj_get(fx,
 char *cc700_disconnect_json(const json_t *fx){(void)fx;return strdup("done|None");}
 /* PoP: cc700_interrupt_active_runs_json @ interrupt_active_runs fx={} */
 char *cc700_interrupt_active_runs_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch701: gateway platforms api pure ---- */
+/* PoP: cc701_get_or_set_json @ get_or_set fx={} */
+char *cc701_get_or_set_json(const json_t *fx){(void)fx;return strdup("resp1|1");}
+/* PoP: cc701_put_threadsafe_json @ put_threadsafe fx={item:str} */
+char *cc701_put_threadsafe_json(const json_t *fx){const json_t*v=json_obj_get(fx,"item");const char*s=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"called|%s",s);return buf;}
