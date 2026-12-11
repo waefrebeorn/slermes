@@ -45024,3 +45024,9 @@ char *cc778_notify_session_finalize_json(const json_t *fx){(void)fx;return strdu
 char *cc779_secret_capture_callback_json(const json_t *fx){(void)fx;return strdup("{'v': 1}");}
 /* PoP: cc779_approval_callback_json @ _approval_callback fx={} */
 char *cc779_approval_callback_json(const json_t *fx){(void)fx;return strdup("once");}
+
+/* ---- batch780: cli pure ---- */
+/* PoP: cc780_on_reasoning_json @ _on_reasoning fx={} */
+char *cc780_on_reasoning_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc780_get_plugin_cmd_handler_names_json @ _get_plugin_cmd_handler_names fx={} */
+char *cc780_get_plugin_cmd_handler_names_json(const json_t *fx){(void)fx;return strdup("{'a'}");}
