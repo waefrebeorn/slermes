@@ -43098,3 +43098,16 @@ char *cc515_merge_skill_json(const json_t *fx){
  if(oc&&!tc)return strdup("ours");
  if(tc&&!oc)return strdup("theirs");
  return strdup("overlap");}
+
+/* ---- batch516: tools skills_sync_client pure ---- */
+static int cc516_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc516_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc516_default_opt_in_json @ sync_default_opt_in fx={env:str|null,cfg:any,raises:bool} */
+char *cc516_default_opt_in_json(const json_t *fx){
+ int r=cc502_parse(json_obj_get(fx,"env"));if(r>=0)return strdup(r?"True":"False");
+ if(!cc516_b(fx,"raises")){r=cc502_parse(json_obj_get(fx,"cfg"));if(r>=0)return strdup(r?"True":"False");}
+ return strdup("False");}
+/* PoP: cc516_org_auto_propose_json @ sync_org_auto_propose fx={env:str|null,cfg:any,raises:bool} */
+char *cc516_org_auto_propose_json(const json_t *fx){return cc516_default_opt_in_json(fx);}
+/* PoP: cc516_user_head_ref_json @ user_head_ref fx={owner:str} */
+char *cc516_user_head_ref_json(const json_t *fx){char out[16384];snprintf(out,sizeof out,"refs/user/%s/HEAD",cc516_s(json_obj_get(fx,"owner")));return strdup(out);}
