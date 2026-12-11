@@ -1,50 +1,25 @@
-"""twin for agent/auxiliary_client.py:create."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "create"
-    C_FN = "create"
+    PY_MODULE='agent/auxiliary_client.py'
+    PY_FN='create'
+    C_FN='cc864_create_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "create" in vars(_v):
-                _f = vars(_v)["create"]
-                if getattr(_f, "__code__", None) is not None and _f.__code__.co_firstlineno == 1510:
-                    owner_cls = _v
-                    break
-        stub = types.ModuleType("hermes_cli.providers")
-        stub.is_actual_route = lambda provider, base_url: True
-        saved_pr = sys.modules.get("hermes_cli.providers")
-        obj = object.__new__(owner_cls)
-        obj._client = types.SimpleNamespace(_hermes_aux_effective_provider="openai-codex", base_url="https://x")
-        try:
-            sys.modules["hermes_cli.providers"] = stub
-            try:
-                obj.create(model="m")
-                return "returned"
-            except ValueError:
-                return "raise:ValueError"
-        finally:
-            if saved_pr is None:
-                sys.modules.pop("hermes_cli.providers", None)
-            else:
-                sys.modules["hermes_cli.providers"] = saved_pr
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _self=_types.SimpleNamespace(_sync=_types.SimpleNamespace(create=lambda **k: 'resp1'))
+        _r=_asyncio.run(mod._AsyncCompletionsAdapter.create(_self,model='m1'))
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

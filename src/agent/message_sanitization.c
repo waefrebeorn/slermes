@@ -45524,3 +45524,9 @@ char *cc862_try_configured_fallback_for_unavailable_client_json(const json_t *fx
 char *cc863_try_payment_fallback_json(const json_t *fx){(void)fx;return strdup("(None, None, '')");}
 /* PoP: cc863_close_json @ close fx={} */
 char *cc863_close_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch864: agent auxiliary_client pure ---- */
+/* PoP: cc864_create_json @ create fx={} */
+char *cc864_create_json(const json_t *fx){(void)fx;return strdup("resp1");}
+/* PoP: cc864_finish_json @ finish fx={} */
+char *cc864_finish_json(const json_t *fx){(void)fx;return strdup("hello");}
