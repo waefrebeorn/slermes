@@ -44130,3 +44130,12 @@ char *cc636_cmd_debug_json(const json_t *fx){return strdup(cc636_s(json_obj_get(
 char *cc636_cmd_doctor_json(const json_t *fx){return strdup(cc636_s(json_obj_get(fx,"marker")));}
 /* PoP: cc636_cmd_dump_json @ cmd_dump fx={marker:str} */
 char *cc636_cmd_dump_json(const json_t *fx){return strdup(cc636_s(json_obj_get(fx,"marker")));}
+
+/* ---- batch637: hermes_cli main pure ---- */
+static const char *cc637_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc637_cmd_status_json @ cmd_status fx={marker:str} */
+char *cc637_cmd_status_json(const json_t *fx){return strdup(cc637_s(json_obj_get(fx,"marker")));}
+/* PoP: cc637_cmd_kanban_json @ cmd_kanban fx={marker:str} */
+char *cc637_cmd_kanban_json(const json_t *fx){return strdup(cc637_s(json_obj_get(fx,"marker")));}
+/* PoP: cc637_cmd_mcp_json @ cmd_mcp fx={marker:str} */
+char *cc637_cmd_mcp_json(const json_t *fx){return strdup(cc637_s(json_obj_get(fx,"marker")));}
