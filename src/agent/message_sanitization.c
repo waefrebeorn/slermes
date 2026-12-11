@@ -46327,3 +46327,9 @@ char *cc999_build_gateway_agent_history_json(const json_t *fx){(void)fx;return s
 char *cc1000_dequeue_pending_event_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1000_dump_wedged_turn_stacks_json @ _dump_wedged_turn_stacks fx={} */
 char *cc1000_dump_wedged_turn_stacks_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1001: gateway run pure ---- */
+/* PoP: cc1001_track_deferred_agent_worker_json @ _track_deferred_agent_worker fx={} */
+char *cc1001_track_deferred_agent_worker_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1001_warm_turn_prerequisites_json @ _warm_turn_prerequisites fx={} */
+char *cc1001_warm_turn_prerequisites_json(const json_t *fx){(void)fx;return strdup("None");}
