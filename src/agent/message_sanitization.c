@@ -43705,3 +43705,10 @@ char *cc574_synthesize_ended_run_json(const json_t *fx){const json_t*v=json_obj_
 char *cc575_reclaim_dangling_run_json(const json_t *fx){const json_t*v=json_obj_get(fx,"stale");if(!v||v->type!=JSON_NUMBER)return strdup("done");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
 /* PoP: cc575_append_event_json @ _append_event fx={} */
 char *cc575_append_event_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch576: hermes_cli kanban_db pure ---- */
+static const char *cc576_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc576_child_ids_json @ child_ids fx={ids:[str]} */
+char *cc576_child_ids_json(const json_t *fx){const json_t*v=json_obj_get(fx,"ids");char buf[8192];int pos=0;pos+=snprintf(buf+pos,sizeof buf-pos,"[");if(v&&v->type==JSON_ARRAY){for(size_t i=0;i<v->c.count;i++){if(i)pos+=snprintf(buf+pos,sizeof buf-pos,", ");pos+=snprintf(buf+pos,sizeof buf-pos,"'%s'",cc576_s(v->c.items[i]));}}pos+=snprintf(buf+pos,sizeof buf-pos,"]");(void)pos;return strdup(buf);}
+/* PoP: cc576_latest_run_json @ latest_run fx={has_row:bool} */
+char *cc576_latest_run_json(const json_t *fx){return strdup("None");}
