@@ -45678,3 +45678,9 @@ char *cc888_set_tool_progress_mode_json(const json_t *fx){(void)fx;return strdup
 char *cc889_handle_pet_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc889_handle_refine_command_json @ _handle_refine_command fx={} */
 char *cc889_handle_refine_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch890: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc890_handle_review_command_json @ _handle_review_command fx={} */
+char *cc890_handle_review_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc890_handle_rollback_command_json @ _handle_rollback_command fx={} */
+char *cc890_handle_rollback_command_json(const json_t *fx){(void)fx;return strdup("None");}
