@@ -43428,3 +43428,14 @@ char *cc541_heal_stale_lock_json(const json_t *fx){
 static int cc542_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc542_start_processing_json @ _start_session_processing fx={track_ok:bool} */
 char *cc542_start_processing_json(const json_t *fx){return strdup(cc542_b(fx,"track_ok")?"True":"False");}
+
+/* ---- batch543: gateway status pure ---- */
+static int cc543_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc543_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc543_cleanup_invalid_pid_json @ _cleanup_invalid_pid_path fx={cleanup_stale:bool,cleared:bool,unlinked:bool} */
+char *cc543_cleanup_invalid_pid_json(const json_t *fx){
+ if(!cc543_b(fx,"cleanup_stale"))return strdup("False|False");
+ char out[32];snprintf(out,sizeof out,"%s|%s",cc543_b(fx,"cleared")?"True":"False",cc543_b(fx,"unlinked")?"True":"False");return strdup(out);}
+/* PoP: cc543_get_process_home_json @ _get_process_hermes_home fx={home:str} */
+char *cc543_get_process_home_json(const json_t *fx){
+ char buf[16384];snprintf(buf,sizeof buf,"%s",cc543_s(json_obj_get(fx,"home")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}

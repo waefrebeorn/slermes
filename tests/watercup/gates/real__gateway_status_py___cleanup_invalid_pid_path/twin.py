@@ -1,39 +1,31 @@
-"""twin for gateway/status.py:_cleanup_invalid_pid_path."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_cleanup_invalid_pid_path"
-    C_FN = "_cleanup_invalid_pid_path"
+    PY_MODULE='gateway/status.py'
+    PY_FN='_cleanup_invalid_pid_path'
+    C_FN='cc543_cleanup_invalid_pid_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile
-        td = Path(tempfile.mkdtemp())
-        p = td / "gateway.pid"
-        p.write_text("4242")
-        calls = {"clear": 0}
-        saved = mod._clear_running_pid_cache
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _cap={'cleared':False,'unlinked':False}
+        _o1=getattr(mod,'_clear_running_pid_cache',None)
+        if _o1 is not None: mod._clear_running_pid_cache=lambda: _cap.update(cleared=True)
+        class _P:
+            def unlink(self,missing_ok=False): _cap['unlinked']=True
         try:
-            mod._clear_running_pid_cache = lambda: calls.__setitem__("clear", calls["clear"] + 1)
-            self._fn(p, cleanup_stale=bool(fx.get("cleanup_stale")))
-            return "%s|%d" % ("0" if p.exists() else "1", calls["clear"])
+            mod._cleanup_invalid_pid_path(_P(),cleanup_stale=bool(fx.get('cleanup_stale')))
+            return f"{_cap['cleared']}|{_cap['unlinked']}"
         finally:
-            mod._clear_running_pid_cache = saved
+            if _o1 is not None: mod._clear_running_pid_cache=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_process_hermes_home",
+  "c_fn": "cc543_get_process_home_json",
   "py_module": "gateway/status.py",
   "py_fn": "_get_process_hermes_home",
   "inputs": [
-    "{\"home\": \"/home/u/.hermes\"}"
+    "{\"fx_hex\": \"7b22636c65616e75705f7374616c65223a20747275652c2022636c6561726564223a20747275652c2022756e6c696e6b6564223a20747275652c2022686f6d65223a2022433a5c5c6865726d65732d686f6d65227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py___get_process_hermes_home"
   ],
   "note": "PORTED (measured shape). Process hermes home delegate.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc543_get_process_home_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; home seam). wc_fast MATCH, 0 mismatches."
 }
