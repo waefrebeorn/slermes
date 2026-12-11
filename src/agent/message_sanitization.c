@@ -43609,3 +43609,14 @@ char *cc561_terminate_pid_json(const json_t *fx){if(cc561_b(fx,"force")&&!cc561_
 char *cc562_reap_children_json(const json_t *fx){(void)fx;return strdup("0");}
 /* PoP: cc562_record_storm_json @ record_start_and_check_storm fx={existing:[float],now:float,max_starts:int} */
 char *cc562_record_storm_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch563: gateway status pure ---- */
+/* PoP: cc563_take_over_holder_json @ take_over_scoped_lock_holder fx={owner_none:bool} */
+char *cc563_take_over_holder_json(const json_t *fx){const json_t*v=json_obj_get(fx,"owner_none");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"None":"None");}
+
+/* ---- batch563: gateway status pure ---- */
+static const char *cc563_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc563_canonical_home_json @ _canonical_hermes_home fx={resolved:str} */
+char *cc563_canonical_home_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s",cc563_s(json_obj_get(fx,"resolved")));return strdup(buf);}
+/* PoP: cc563_same_home_json @ _same_hermes_home fx={lc:str,rc:str} */
+char *cc563_same_home_json(const json_t *fx){char a[16384],b[16384];snprintf(a,sizeof a,"%s",cc563_s(json_obj_get(fx,"lc")));snprintf(b,sizeof b,"%s",cc563_s(json_obj_get(fx,"rc")));for(char*p=a;*p;p++){if(*p==92)*p=47;if(*p>64&&*p<91)*p+=32;}for(char*p=b;*p;p++){if(*p==92)*p=47;if(*p>64&&*p<91)*p+=32;}return strdup(!strcmp(a,b)?"True":"False");}

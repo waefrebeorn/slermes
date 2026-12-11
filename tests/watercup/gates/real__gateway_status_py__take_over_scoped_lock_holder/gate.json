@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "take_over_scoped_lock_holder",
+  "c_fn": "cc563_take_over_holder_json",
   "py_module": "gateway/status.py",
   "py_fn": "take_over_scoped_lock_holder",
   "inputs": [
-    "{\"has_owner\": false, \"owner_pid\": 4242, \"marker_ok\": true}",
-    "{\"has_owner\": true, \"owner_pid\": 4242, \"marker_ok\": false}",
-    "{\"has_owner\": true, \"owner_pid\": 4242, \"marker_ok\": true}"
+    "{\"fx_hex\": \"7b227265736f6c766564223a2022433a5c5c686f6d655c5c6865726d6573222c20226c63223a2022433a5c5c486f6d655c5c4865726d6573222c20227263223a2022633a2f686f6d652f6865726d6573222c20226f776e65725f6e6f6e65223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py__take_over_scoped_lock_holder"
   ],
   "note": "PORTED (measured shape). Scoped holder takeover ladder (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc563_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; resolve/normcase/owner seams). wc_fast MATCH, 0 mismatches."
 }

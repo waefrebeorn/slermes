@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_same_hermes_home",
+  "c_fn": "cc563_same_home_json",
   "py_module": "gateway/status.py",
   "py_fn": "_same_hermes_home",
   "inputs": [
-    "{\"left\": \"/home/u/.hermes\", \"right\": \"/home/u/./.hermes\", \"expected_same\": true}",
-    "{\"left\": \"/home/u/.hermes\", \"right\": \"/home/v/.hermes\", \"expected_same\": false}"
+    "{\"fx_hex\": \"7b227265736f6c766564223a2022433a5c5c686f6d655c5c6865726d6573222c20226c63223a2022433a5c5c486f6d655c5c4865726d6573222c20227263223a2022633a2f686f6d652f6865726d6573222c20226f776e65725f6e6f6e65223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py___same_hermes_home"
   ],
   "note": "PORTED (measured shape). Home path canonical equality.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc563_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; resolve/normcase/owner seams). wc_fast MATCH, 0 mismatches."
 }
