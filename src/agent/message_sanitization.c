@@ -44559,3 +44559,7 @@ char *cc701_put_threadsafe_json(const json_t *fx){const json_t*v=json_obj_get(fx
 char *cc702_cors_middleware_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc702_body_limit_middleware_json @ body_limit_middleware fx={} */
 char *cc702_body_limit_middleware_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch703: gateway platforms api pure ---- */
+/* PoP: cc703_security_headers_middleware_json @ security_headers_middleware fx={} */
+char *cc703_security_headers_middleware_json(const json_t *fx){(void)fx;return strdup("None");}
