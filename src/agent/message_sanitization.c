@@ -44157,3 +44157,15 @@ char *cc639_cmd_webhook_json(const json_t *fx){return strdup(cc639_s(json_obj_ge
 char *cc639_cmd_gateway_json(const json_t *fx){return strdup(cc639_s(json_obj_get(fx,"marker")));}
 /* PoP: cc639_cmd_uninstall_json @ cmd_uninstall fx={gui:bool} */
 char *cc639_cmd_uninstall_json(const json_t *fx){const json_t*v=json_obj_get(fx,"gui");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"{\"k\": 1}":"done");}
+
+/* ---- batch640: hermes_cli main pure ---- */
+static const char *cc640_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc640_is_termux_env_json @ _is_termux_startup_environment fx={env:{}} */
+char *cc640_is_termux_env_json(const json_t *fx){
+ const json_t*e=json_obj_get(fx,"env");
+ const char*tv=cc640_s(e?json_obj_get(e,"TERMUX_VERSION"):NULL);
+ const char*pf=cc640_s(e?json_obj_get(e,"PREFIX"):NULL);
+ int r=(tv[0]!=0)||(strstr(pf,"com.termux/files/usr")!=NULL)||(strncmp(pf,"/data/data/com.termux/",22)==0);
+ return strdup(r?"True":"False");}
+/* PoP: cc640_set_process_title_json @ _set_process_title fx={} */
+char *cc640_set_process_title_json(const json_t *fx){(void)fx;return strdup("done");}
