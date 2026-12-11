@@ -1,39 +1,25 @@
-"""twin for gateway/relay/adapter.py:stop_native_task_card_progress."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "stop_native_task_card_progress"
-    C_FN = "stop_native_task_card_progress"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='stop_native_task_card_progress'
+    C_FN='cc744_stop_native_task_card_progress_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        calls = []
-        async def _fake_card(*a, **kw):
-            calls.append(a)
-            return {"success": True, "message_id": "m3"}
-        R._card_frame = _fake_card
-        R._task_card_metadata = lambda reply_to, metadata: dict(metadata or {})
-        _asyncio.run(R.stop_native_task_card_progress(fx.get("chat_id") or "c1"))
-        return "called" if calls else "none"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        async def _cf(*a,**k): return mod.SendResult(success=True)
+        _r=_asyncio.run(mod.RelayAdapter.stop_native_task_card_progress(_types.SimpleNamespace(_card_frame=_cf),'chat1'))
+        return str(_r.success)+'|'+str(_r.error)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

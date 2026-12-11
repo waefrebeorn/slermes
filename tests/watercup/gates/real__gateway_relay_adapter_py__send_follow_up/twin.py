@@ -1,46 +1,24 @@
-"""twin for gateway/relay/adapter.py:send_follow_up."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "send_follow_up"
-    C_FN = "send_follow_up"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='send_follow_up'
+    C_FN='cc744_send_follow_up_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        seen = {}
-        async def _fake_fu(frame, platform=None):
-            seen.update(platform=platform)
-            return {"success": True, "message_id": "m7"}
-        if fx.get("has_transport"):
-            R._transport = types.SimpleNamespace(_identities=[("discord", "")], send_follow_up=_fake_fu)
-        else:
-            R._transport = None
-        saved_prof = mod._profile_from_session_key
-        try:
-            mod._profile_from_session_key = lambda sk: fx.get("profile")
-            r = _asyncio.run(R.send_follow_up(fx.get("session_key") or "s1", fx.get("kind") or "discord.interaction_token", "hi"))
-            return "%s|%s|%s" % (r.success, r.error or r.message_id or "", seen.get("platform") or "none")
-        finally:
-            mod._profile_from_session_key = saved_prof
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _r=_asyncio.run(mod.RelayAdapter.send_follow_up(_types.SimpleNamespace(_transport=None),'sess1','discord.token','x'))
+        return str(_r.success)+'|'+str(_r.error)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

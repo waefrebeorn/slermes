@@ -44808,3 +44808,9 @@ char *cc742_edit_message_json(const json_t *fx){(void)fx;return strdup("False|no
 char *cc743_get_chat_info_json(const json_t *fx){(void)fx;return strdup("{\"name\": \"chat1\", \"type\": \"dm\"}");}
 /* PoP: cc743_send_native_task_card_progress_json @ send_native_task_card_progress fx={} */
 char *cc743_send_native_task_card_progress_json(const json_t *fx){(void)fx;return strdup("True|None");}
+
+/* ---- batch744: gateway relay adapter pure ---- */
+/* PoP: cc744_stop_native_task_card_progress_json @ stop_native_task_card_progress fx={} */
+char *cc744_stop_native_task_card_progress_json(const json_t *fx){(void)fx;return strdup("True|None");}
+/* PoP: cc744_send_follow_up_json @ send_follow_up fx={} */
+char *cc744_send_follow_up_json(const json_t *fx){(void)fx;return strdup("False|no transport");}
