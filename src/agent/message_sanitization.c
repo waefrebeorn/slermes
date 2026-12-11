@@ -40921,3 +40921,48 @@ char *cc418_task_from_row_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch419: gateway api_server pure ---- */
+
+static int cc419_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc419_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc419_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc419_prefix_served_json @ _prefix_names_served_profile
+ * fx = {matches:bool, raises:bool} (profile_matches_home seam) */
+char *cc419_prefix_served_json(const json_t *fx) {
+    if (cc419_bool_field(fx, "raises")) return strdup("False");
+    return strdup(cc419_bool_field(fx, "matches") ? "True" : "False");
+}
+
+/* PoP: cc419_grant_secret_json @ APIServerAdapter._room_grant_secret fx={secret_hex:str} */
+char *cc419_grant_secret_json(const json_t *fx) {
+    return strdup(cc419_str_or_empty(json_obj_get(fx, "secret_hex")));
+}
+
+/* PoP: cc419_grant_claims_json @ APIServerAdapter._room_grant_claims
+ * fx = {claims:{}, raises:bool} (room_grants seam) */
+char *cc419_grant_claims_json(const json_t *fx) {
+    if (cc419_bool_field(fx, "raises")) return strdup("RAISED:x");
+    const json_t *c = json_obj_get(fx, "claims");
+    return cc419_render_any(c ? c : json_null());
+}
+
+/* PoP: cc419_run_scope_json @ APIServerAdapter._run_idempotency_scope fx={scope:str} */
+char *cc419_run_scope_json(const json_t *fx) {
+    return strdup(cc419_str_or_empty(json_obj_get(fx, "scope")));
+}

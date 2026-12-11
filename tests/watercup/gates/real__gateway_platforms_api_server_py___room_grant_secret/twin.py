@@ -1,42 +1,29 @@
-"""twin for gateway/platforms/api_server.py:_room_grant_secret."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch419:_room_grant_secret.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_room_grant_secret"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_room_grant_secret'
+    C_FN = 'cc419_grant_secret_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import gateway.platforms.api_server_room_grants as _grants
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        saved = _grants._room_grant_secret
+        _Sub = type('_Sub', (mod.APIServerAdapter,), {'connect': lambda self: None, 'disconnect': lambda self: None, 'get_chat_info': lambda self, cid: {}, 'send': lambda self, *a, **kw: None})
+        _self = _Sub.__new__(_Sub)
+        _o1 = getattr(mod._room_grants, '_room_grant_secret', None)
+        if _o1 is not None:
+            mod._room_grants._room_grant_secret = lambda self_: bytes.fromhex(fx.get('secret_hex') or '')
         try:
-            _grants._room_grant_secret = lambda adapter: bytes.fromhex(fx.get("secret_hex") or "")
-            return R._room_grant_secret().hex()
+            return _self._room_grant_secret().hex()
         finally:
-            _grants._room_grant_secret = saved
+            if _o1 is not None:
+                mod._room_grants._room_grant_secret = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

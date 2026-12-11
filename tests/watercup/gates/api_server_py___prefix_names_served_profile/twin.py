@@ -1,11 +1,11 @@
-'''twin for batch252:_prefix_names_served_profile.'''
+'''twin for batch419:_prefix_names_served_profile.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = 'gateway/platforms/api_server.py'
     PY_FN = '_prefix_names_served_profile'
-    C_FN = 'cc252_prefix_names_json'
+    C_FN = 'cc419_prefix_served_json'
 
     def call(self, inp, inputs, idx=0):
         import json as _json
@@ -13,11 +13,11 @@ class _Twin(TwinBase):
         mod = self._mod
         import hermes_cli.profiles as _prof
         _o1 = getattr(_prof, 'profile_matches_home', None)
-        def _pmh(profile):
-            if fx.get('raises'):
-                raise RuntimeError('boom')
-            return bool(fx.get('matches'))
         if _o1 is not None:
+            def _pmh(name, home=None):
+                if fx.get('raises'):
+                    raise RuntimeError('x')
+                return bool(fx.get('matches'))
             _prof.profile_matches_home = _pmh
         try:
             return str(mod._prefix_names_served_profile(fx.get('profile') or ''))
