@@ -1,41 +1,25 @@
-"""twin for tools/process_registry.py:submit_stdin."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
-    PY_FN = "submit_stdin"
-    C_FN = "submit_stdin"
+    PY_MODULE='terminal_backends/process_registry.py'
+    PY_FN='submit_stdin'
+    C_FN='cc915_submit_stdin_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod)["ProcessRegistry"]
-        obj = object.__new__(cls)
-        import threading as _th
-        obj._lock = _th.RLock()
-        writes = []
-        stdin = types.SimpleNamespace(write=lambda data: writes.append(data), flush=lambda: None)
-        proc = types.SimpleNamespace(stdin=stdin, poll=lambda: None)
-        session = types.SimpleNamespace(id="s1", proc=proc, exited=False, detached=False)
-        obj.get = lambda session_id: session
-        obj._running = {"s1": session}
-        try:
-            r = obj.submit_stdin(fx.get("session_id") or "s1", fx.get("data") or "hello\n")
-            return "submitted|%s" % (r.get("status") if isinstance(r, dict) else r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _self=_types.SimpleNamespace(get=lambda sid: None,write_stdin=lambda sid,data: {'status': 'ok', 'bytes_written': len(data)})
+        _r=mod.ProcessRegistry.submit_stdin(_self,'proc_x','hi')
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

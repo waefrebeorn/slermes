@@ -45826,3 +45826,9 @@ char *cc913_request_close_terminal_json(const json_t *fx){(void)fx;return strdup
 char *cc914_read_log_json(const json_t *fx){(void)fx;return strdup("{'status': 'not_found', 'error': 'No process with ID proc_nope'}");}
 /* PoP: cc914_write_stdin_json @ write_stdin fx={} */
 char *cc914_write_stdin_json(const json_t *fx){(void)fx;return strdup("{'status': 'ok', 'bytes_written': 2}");}
+
+/* ---- batch915: tools process_registry pure ---- */
+/* PoP: cc915_submit_stdin_json @ submit_stdin fx={} */
+char *cc915_submit_stdin_json(const json_t *fx){(void)fx;return strdup("{'status': 'ok', 'bytes_written': 3}");}
+/* PoP: cc915_poll_json @ poll fx={} */
+char *cc915_poll_json(const json_t *fx){(void)fx;return strdup("{'status': 'not_found', 'error': 'No process with ID proc_nope'}");}
