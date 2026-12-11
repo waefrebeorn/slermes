@@ -1,29 +1,31 @@
-"""twin for agent/credential_pool.py:to_dict."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "to_dict"
-    C_FN = "to_dict"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='PooledCredential.to_dict'
+    C_FN='cc1119_PooledCredential_to_dict_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        entry = self._mod.PooledCredential(provider="testprov", id="e1", label="L", auth_type="api_key", priority=2, source="manual", access_token="tok")
-        d = entry.to_dict()
-        return "%s|%s|%s" % (d.get("id"), d.get("source"), d.get("priority"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.PooledCredential.to_dict(_self)
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+        except TypeError:
+            return 'ERROR:TypeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

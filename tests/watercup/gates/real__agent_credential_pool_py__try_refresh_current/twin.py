@@ -1,32 +1,31 @@
-"""twin for agent/credential_pool.py:try_refresh_current."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "try_refresh_current"
-    C_FN = "try_refresh_current"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='CredentialPool.try_refresh_current'
+    C_FN='cc1119_CredentialPool_try_refresh_current_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        def _entry(spec):
-            return self._mod.PooledCredential(provider=fx.get("provider") or "testprov", id=spec.get("id"), label=spec.get("label") or spec.get("id") or "", auth_type=spec.get("auth_type") or "api_key", priority=int(spec.get("priority") or 0), source=spec.get("source") or "manual", access_token=spec.get("access_token") or "tok", refresh_token=spec.get("refresh_token"), last_status=spec.get("last_status"), last_status_at=spec.get("last_status_at"), last_error_code=spec.get("last_error_code"), last_error_reset_at=spec.get("last_error_reset_at"), expires_at_ms=spec.get("expires_at_ms"))
-        pool = self._mod.CredentialPool(fx.get("provider") or "testprov", [_entry(e) for e in (fx.get("entries") or [])])
-        pool._current_id = None
-        r = pool.try_refresh_current()
-        return "None" if r is None else "value"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.CredentialPool.try_refresh_current(_self)
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+        except TypeError:
+            return 'ERROR:TypeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

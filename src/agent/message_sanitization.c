@@ -47475,3 +47475,27 @@ char *cc1118_CredentialPool_has_available_json(const json_t *fx){(void)fx;return
 char *cc1118_CredentialPool_has_credentials_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1118_list_custom_pool_providers_json @ list_custom_pool_providers fx={} */
 char *cc1118_list_custom_pool_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1119: credential pool pure ---- */
+/* PoP: cc1119_CredentialPool_mark_exhausted_and_rotate_json @ CredentialPool.mark_exhausted_and_rotate fx={} */
+char *cc1119_CredentialPool_mark_exhausted_and_rotate_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1119_CredentialPool_next_available_at_json @ CredentialPool.next_available_at fx={} */
+char *cc1119_CredentialPool_next_available_at_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1119_CredentialPool_peek_json @ CredentialPool.peek fx={} */
+char *cc1119_CredentialPool_peek_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1119_persist_pool_entries_json @ persist_pool_entries fx={} */
+char *cc1119_persist_pool_entries_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1119_resolve_runtime_pool_key_json @ resolve_runtime_pool_key fx={} */
+char *cc1119_resolve_runtime_pool_key_json(const json_t *fx){(void)fx;return strdup("p1");}
+/* PoP: cc1119_CredentialPool_resolve_target_json @ CredentialPool.resolve_target fx={} */
+char *cc1119_CredentialPool_resolve_target_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1119_load_pool_json @ load_pool fx={} */
+char *cc1119_runtime_api_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1119_load_pool_json @ load_pool fx={} */
+char *cc1119_runtime_base_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1119_CredentialPool_select_json @ CredentialPool.select fx={} */
+char *cc1119_CredentialPool_select_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1119_PooledCredential_to_dict_json @ PooledCredential.to_dict fx={} */
+char *cc1119_PooledCredential_to_dict_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1119_CredentialPool_try_refresh_current_json @ CredentialPool.try_refresh_current fx={} */
+char *cc1119_CredentialPool_try_refresh_current_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

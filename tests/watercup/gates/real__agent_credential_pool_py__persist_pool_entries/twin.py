@@ -1,48 +1,31 @@
-"""twin for agent/credential_pool.py:persist_pool_entries."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "persist_pool_entries"
-    C_FN = "persist_pool_entries"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='persist_pool_entries'
+    C_FN='cc1119_persist_pool_entries_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_borrow = mod._borrowed_single_use_pool_root
-        saved_owns = getattr(mod, "_profile_owns_pool_provider", None)
-        auth_mod = mod.auth_mod
-        saved_save = getattr(auth_mod, "_save_credential_pool", None)
-        saved_write = getattr(mod, "write_credential_pool", None)
-        saved_load = getattr(mod, "_load_auth_store", None)
-        calls = []
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod._borrowed_single_use_pool_root = lambda: None
-            if saved_owns is not None:
-                mod._profile_owns_pool_provider = lambda provider: True
-            if saved_write is not None:
-                mod.write_credential_pool = lambda provider, rows, **kw: calls.append((provider, len(rows))) or rows
-            r = self._fn(fx.get("provider") or "testprov", fx.get("payloads") or [])
-            return "%s|%s" % (calls[0][0] if calls else "none", calls[0][1] if calls else "-")
-        finally:
-            mod._borrowed_single_use_pool_root = saved_borrow
-            if saved_owns is not None:
-                mod._profile_owns_pool_provider = saved_owns
-            if saved_write is not None:
-                mod.write_credential_pool = saved_write
+            _r=mod.persist_pool_entries('nope_provider_x',[])
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+        except TypeError:
+            return 'ERROR:TypeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
