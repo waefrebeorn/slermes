@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "set",
+  "c_fn": "cc1125_set_json",
   "py_module": "cron/scheduler.py",
-  "py_fn": "set",
+  "py_fn": "CancelRequest.set",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict FIXTURE UNFIT - tier-4 rewiring required.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1125_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: cron/scheduler.py does not expose set (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

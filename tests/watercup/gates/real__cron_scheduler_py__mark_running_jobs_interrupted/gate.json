@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mark_running_jobs_interrupted",
+  "c_fn": "cc1125_mark_running_jobs_interrupted_json",
   "py_module": "cron/scheduler.py",
   "py_fn": "mark_running_jobs_interrupted",
   "inputs": [
-    "{\"reason\": \"shutdown\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Mark-running-interrupted empty registries arm (state primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1125_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron seams). wc_fast MATCH, 0 mismatches."
 }

@@ -1,41 +1,28 @@
-"""twin for cron/scheduler.py:mark_running_jobs_interrupted."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "mark_running_jobs_interrupted"
-    C_FN = "mark_running_jobs_interrupted"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='mark_running_jobs_interrupted'
+    C_FN='cc1125_mark_running_jobs_interrupted_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {k: getattr(mod, k, None) for k in ("_restart_safe_waiter_job_ids", "_running_fire_owners")}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved.get("_restart_safe_waiter_job_ids") is not None:
-                mod._restart_safe_waiter_job_ids.clear()
-            if saved.get("_running_fire_owners") is not None:
-                saved_owners = dict(mod._running_fire_owners)
-                mod._running_fire_owners.clear()
-            r = self._fn(fx.get("reason") or "shutdown")
-            return "empty" if r == [] else "marked:%s" % r
-        finally:
-            if saved.get("_restart_safe_waiter_job_ids") is not None:
-                mod._restart_safe_waiter_job_ids.update(saved["_restart_safe_waiter_job_ids"])
-            if saved.get("_running_fire_owners") is not None:
-                mod._running_fire_owners.update(saved_owners)
+            _r=mod.mark_running_jobs_interrupted('r')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

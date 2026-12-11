@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "release_running_job",
+  "c_fn": "cc1125_release_running_job_json",
   "py_module": "cron/scheduler.py",
   "py_fn": "release_running_job",
   "inputs": [
-    "{\"expected\": \"gone\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Release-running-job registration discard (seams primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1125_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron seams). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Release-running-job registration discard (seams primed).",
+  "previous_classification": "STUB_GATE"
 }

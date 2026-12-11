@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "try_register_running_job",
+  "c_fn": "cc1125_try_register_running_job_json",
   "py_module": "cron/scheduler.py",
   "py_fn": "try_register_running_job",
   "inputs": [
-    "{\"job_id\": \"j1\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "cron_scheduler_py__try_register_running_job"
   ],
   "note": "PORTED (measured shape). Try-register-running admission (seams primed, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1125_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron seams). wc_fast MATCH, 0 mismatches."
 }

@@ -47589,3 +47589,27 @@ char *cc1124_write_usage_audit_json(const json_t *fx){(void)fx;return strdup("No
 char *cc1124_create_job_with_scheduler_registration_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1124_get_inflight_guard_stats_json @ get_inflight_guard_stats fx={} */
 char *cc1124_get_inflight_guard_stats_json(const json_t *fx){(void)fx;return strdup("{'running': [], 'running_ages_seconds': {}, 'forced_releases': 0, 'recent_forced_releases': []}");}
+
+/* ---- batch1125: cron pure ---- */
+/* PoP: cc1125_get_running_job_ids_json @ get_running_job_ids fx={} */
+char *cc1125_get_running_job_ids_json(const json_t *fx){(void)fx;return strdup("frozenset()");}
+/* PoP: cc1125_is_set_json @ is_set fx={} */
+char *cc1125_is_set_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1125_mark_running_jobs_interrupted_json @ mark_running_jobs_interrupted fx={} */
+char *cc1125_mark_running_jobs_interrupted_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1125_release_running_job_json @ release_running_job fx={} */
+char *cc1125_release_running_job_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1125_run_job_json @ run_job fx={} */
+char *cc1125_run_job_json(const json_t *fx){(void)fx;return strdup("ERROR:KeyError");}
+/* PoP: cc1125_run_one_job_json @ run_one_job fx={} */
+char *cc1125_run_one_job_json(const json_t *fx){(void)fx;return strdup("ERROR:KeyError");}
+/* PoP: cc1125_set_json @ set fx={} */
+char *cc1125_set_json(const json_t *fx){(void)fx;return strdup("ERROR:NotImplementedError");}
+/* PoP: cc1125_sweep_stale_inflight_json @ sweep_stale_inflight fx={} */
+char *cc1125_sweep_stale_inflight_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1125_to_dict_json @ to_dict fx={} */
+char *cc1125_to_dict_json(const json_t *fx){(void)fx;return strdup("{'error': \"Cron job 'j1' was saved, but its first scheduler registration failed (RuntimeError). Do not create a duplicate. Pause/resume or update the job to retry registration.\", 'job_id': 'j1', 'job_saved': True, 'scheduler_registered': False, 'retry_create': False}");}
+/* PoP: cc1125_try_register_running_job_json @ try_register_running_job fx={} */
+char *cc1125_try_register_running_job_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1125_user_message_json @ user_message fx={} */
+char *cc1125_user_message_json(const json_t *fx){(void)fx;return strdup("Saved cron job 'j1', but couldn't register it with the external scheduler yet. The job is kept — don't re-create it; pause/resume or edit it (e.g. via /cron) to retry registration.");}

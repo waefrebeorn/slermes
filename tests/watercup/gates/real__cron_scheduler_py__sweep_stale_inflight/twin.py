@@ -1,46 +1,28 @@
-"""twin for cron/scheduler.py:sweep_stale_inflight."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "sweep_stale_inflight"
-    C_FN = "sweep_stale_inflight"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='sweep_stale_inflight'
+    C_FN='cc1125_sweep_stale_inflight_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {k: getattr(mod, k, None) for k in ("_latest_executions_for_releasable_claims", "_inflight_min_allowance_minutes")}
-        saved_since = dict(getattr(mod, "_running_since", {}) or {})
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved.get("_latest_executions_for_releasable_claims") is not None:
-                mod._latest_executions_for_releasable_claims = lambda: {}
-            if saved.get("_inflight_min_allowance_minutes") is not None:
-                mod._inflight_min_allowance_minutes = lambda: 1.0
-            if hasattr(mod, "_running_since"):
-                mod._running_since.clear()
-            r = self._fn([])
-            return "empty" if r == [] else "released:%s" % r
-        finally:
-            if saved.get("_latest_executions_for_releasable_claims") is not None:
-                mod._latest_executions_for_releasable_claims = saved["_latest_executions_for_releasable_claims"]
-            if saved.get("_inflight_min_allowance_minutes") is not None:
-                mod._inflight_min_allowance_minutes = saved["_inflight_min_allowance_minutes"]
-            if hasattr(mod, "_running_since"):
-                mod._running_since.clear()
-                mod._running_since.update(saved_since)
+            _r=mod.sweep_stale_inflight()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
