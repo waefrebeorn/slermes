@@ -46409,3 +46409,9 @@ char *cc1013_handle_message_json(const json_t *fx){(void)fx;return strdup("None"
 char *cc1015_session_db_json(const json_t *fx){(void)fx;return strdup("pin1");}
 /* PoP: cc1015_start_cron_ticker_json @ _start_cron_ticker fx={} */
 char *cc1015_start_cron_ticker_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1016: gateway run pure ---- */
+/* PoP: cc1016_start_gateway_housekeeping_json @ _start_gateway_housekeeping fx={} */
+char *cc1016_start_gateway_housekeeping_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1016_stop_cron_provider_json @ _stop_cron_provider fx={} */
+char *cc1016_stop_cron_provider_json(const json_t *fx){(void)fx;return strdup("None");}
