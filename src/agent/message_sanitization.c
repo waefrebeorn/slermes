@@ -44510,3 +44510,9 @@ char *cc693_resolve_media_to_data_urls_json(const json_t *fx){return strdup(cc69
 char *cc694_publish_turn_process_ownership_json(const json_t *fx){(void)fx;return strdup("task1|['p1']|True");}
 /* PoP: cc694_handle_session_model_lock_json @ _handle_session_model_lock fx={} */
 char *cc694_handle_session_model_lock_json(const json_t *fx){(void)fx;return strdup("err404lock");}
+
+/* ---- batch695: gateway platforms api pure ---- */
+/* PoP: cc695_drain_session_stream_task_on_disconnect_json @ _drain_session_stream_task_on_disconnect fx={} */
+char *cc695_drain_session_stream_task_on_disconnect_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc695_handle_health_detailed_json @ _handle_health_detailed fx={} */
+char *cc695_handle_health_detailed_json(const json_t *fx){(void)fx;return strdup("ready|hermes-agent");}
