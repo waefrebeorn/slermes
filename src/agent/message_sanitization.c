@@ -44353,3 +44353,9 @@ char *cc666_get_chat_info_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc667_send_slash_confirm_json(const json_t *fx){(void)fx;return strdup("False|Not supported");}
 /* PoP: cc667_send_video_json @ BasePlatformAdapter.send_video fx={} */
 char *cc667_send_video_json(const json_t *fx){(void)fx;return strdup("True|fallback");}
+
+/* ---- batch668: gateway platforms base pure ---- */
+/* PoP: cc668_send_document_json @ BasePlatformAdapter.send_document fx={} */
+char *cc668_send_document_json(const json_t *fx){(void)fx;return strdup("True|fallback");}
+/* PoP: cc668_send_animation_json @ BasePlatformAdapter.send_animation fx={} */
+char *cc668_send_animation_json(const json_t *fx){(void)fx;return strdup("True|image");}

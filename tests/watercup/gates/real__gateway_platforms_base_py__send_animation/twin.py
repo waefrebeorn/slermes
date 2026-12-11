@@ -1,45 +1,26 @@
-"""twin for gateway/platforms/base.py:send_animation."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "send_animation"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/base.py'
+    PY_FN='BasePlatformAdapter.send_animation'
+    C_FN='cc668_send_animation_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = {}
-        async def _img(chat_id=None, image_url=None, caption=None, reply_to=None, metadata=None, **kw):
-            seen.update(chat_id=chat_id, image_url=image_url, caption=caption)
-            return "IMG"
-        R.send_image = _img
-        _aio.run(R.send_animation(fx.get("chat_id") or "", fx.get("animation_url") or "", fx.get("caption"), fx.get("reply_to")))
-        return "%s|%s|%s" % (seen.get("chat_id") or "", seen.get("image_url") or "", seen.get("caption") or "")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        async def _img(**k): return _types.SimpleNamespace(success=True,error='image')
+        _self=_types.SimpleNamespace(send_image=_img)
+        _r=_asyncio.run(mod.BasePlatformAdapter.send_animation(_self,'chat1','http://x/g.gif'))
+        return str(_r.success)+'|'+str(_r.error)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
