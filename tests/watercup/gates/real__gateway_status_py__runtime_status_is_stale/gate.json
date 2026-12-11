@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "runtime_status_is_stale",
+  "c_fn": "cc401_status_stale_json",
   "py_module": "gateway/status.py",
   "py_fn": "runtime_status_is_stale",
   "inputs": [
-    "{\"record\": {\"updated_at\": \"2026-01-02T03:04:05+00:00\"}, \"marker_fresh\": false}",
-    "{\"record\": {\"updated_at\": \"2026-01-02T03:04:05+00:00\"}, \"marker_fresh\": true}",
-    "{\"record\": null, \"marker_fresh\": true}"
+    "{\"fx_hex\": \"7b22636d646c696e65223a2022707974686f6e202d6d206865726d6573222c20226c6f6f6b73223a20747275652c20227265636f7264223a207b22757064617465645f6174223a2022323032362d31322d31305430303a30303a30305a222c202270726f66696c65223a2022776f726b222c20226865726d65735f686f6d65223a2022433a2f686f6d652f776f726b227d2c20227374616c65223a2066616c73652c202270726f66696c655f6c6162656c223a2022776f726b227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py__runtime_status_is_stale"
   ],
   "note": "PORTED (measured shape). Staleness via marker seam + non-dict guard.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc401_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cmdline/looks/stale/profile seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

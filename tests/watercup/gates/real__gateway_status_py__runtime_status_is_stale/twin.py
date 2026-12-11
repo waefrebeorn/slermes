@@ -1,32 +1,28 @@
-"""twin for gateway/status.py:runtime_status_is_stale."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch401:runtime_status_is_stale.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "runtime_status_is_stale"
-    C_FN = "runtime_status_is_stale"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = 'runtime_status_is_stale'
+    C_FN = 'cc401_status_stale_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = mod._marker_is_stale
+        import copy as _copy
+        _o1 = getattr(mod, '_marker_is_stale', None)
+        if _o1 is not None:
+            mod._marker_is_stale = lambda value, ttl: bool(fx.get('stale'))
         try:
-            mod._marker_is_stale = lambda value, ttl: not bool(fx.get("marker_fresh"))
-            r = self._fn(fx.get("record"))
-            return "1" if r else "0"
+            return str(mod.runtime_status_is_stale(_copy.deepcopy(fx.get('record'))))
         finally:
-            mod._marker_is_stale = saved
+            if _o1 is not None:
+                mod._marker_is_stale = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

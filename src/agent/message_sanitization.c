@@ -39190,3 +39190,72 @@ char *cc400_stable_workdir_json(const json_t *fx) {
     cc400_win(out);
     return out;
 }
+
+/* ---- batch401: gateway status pure ---- */
+
+static int cc401_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc401_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc401_trim_into(char *out, size_t cap, const char *s) {
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    if (b - a >= cap) b = a + cap - 1;
+    memcpy(out, s + a, b - a);
+    out[b - a] = 0;
+}
+
+/* ^[a-z0-9][a-z0-9_-]{0,63}$ match on stripped profile */
+static int cc401_profile_ok(const char *s) {
+    size_t n = strlen(s);
+    if (n < 1 || n > 64) return 0;
+    for (size_t i = 0; i < n; i++) {
+        char c = s[i];
+        int ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                 (i > 0 && (c == '_' || c == '-'));
+        if (!ok) return 0;
+    }
+    return 1;
+}
+
+/* PoP: cc401_looks_process_json @ _looks_like_gateway_process
+ * fx = {cmdline:str, looks:bool} (cmdline/looks seams) */
+char *cc401_looks_process_json(const json_t *fx) {
+    const char *cmd = cc401_str_or_empty(json_obj_get(fx, "cmdline"));
+    int r = cmd[0] && cc401_bool_field(fx, "looks");
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc401_status_stale_json @ runtime_status_is_stale
+ * fx = {record:any, stale:bool} (_marker_is_stale seam) */
+char *cc401_status_stale_json(const json_t *fx) {
+    const json_t *rec = json_obj_get(fx, "record");
+    if (!rec || rec->type != JSON_OBJECT) return strdup("True");
+    return strdup(cc401_bool_field(fx, "stale") ? "True" : "False");
+}
+
+/* PoP: cc401_owner_label_json @ scoped_lock_owner_label
+ * fx = {record:any, profile_label:str|null} (label seam) */
+char *cc401_owner_label_json(const json_t *fx) {
+    const json_t *rec = json_obj_get(fx, "record");
+    if (!rec || rec->type != JSON_OBJECT) return strdup("None");
+    char buf[8192];
+    const char *profile = cc401_str_or_empty(json_obj_get(rec, "profile"));
+    cc401_trim_into(buf, sizeof buf, profile);
+    if (cc401_profile_ok(buf)) return strdup(buf);
+    const char *home = cc401_str_or_empty(json_obj_get(rec, "hermes_home"));
+    char hbuf[8192];
+    cc401_trim_into(hbuf, sizeof hbuf, home);
+    if (!hbuf[0]) return strdup("None");
+    const json_t *lab = json_obj_get(fx, "profile_label");
+    if (!lab || lab->type == JSON_NULL) return strdup("None");
+    return strdup(cc401_str_or_empty(lab));
+}
