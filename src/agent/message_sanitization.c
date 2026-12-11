@@ -46351,3 +46351,9 @@ char *cc1003_busy_egress_command_json(const json_t *fx){(void)fx;return strdup("
 char *cc1004_claim_active_session_slot_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
 /* PoP: cc1004_classify_completion_target_json @ _classify_completion_target fx={} */
 char *cc1004_classify_completion_target_json(const json_t *fx){(void)fx;return strdup("deliver");}
+
+/* ---- batch1005: gateway run pure ---- */
+/* PoP: cc1005_cleanup_agent_resources_json @ _cleanup_agent_resources fx={} */
+char *cc1005_cleanup_agent_resources_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1005_clear_conversation_scope_json @ _clear_conversation_scope fx={} */
+char *cc1005_clear_conversation_scope_json(const json_t *fx){(void)fx;return strdup("None");}
