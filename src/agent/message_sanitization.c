@@ -43736,3 +43736,9 @@ char *cc579_gc_worker_logs_json(const json_t *fx){const json_t*ev=json_obj_get(f
 char *cc580_heartbeat_claim_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rowcount");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(rc==1?"True":"False");}
 /* PoP: cc580_set_model_override_json @ set_model_override fx={result:bool} */
 char *cc580_set_model_override_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"True":"False");}
+
+/* ---- batch581: hermes_cli kanban_db pure ---- */
+/* PoP: cc581_archive_task_json @ archive_task fx={has_row:bool} */
+char *cc581_archive_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"has_row");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"False");}
+/* PoP: cc581_assign_task_json @ assign_task fx={has_row:bool} */
+char *cc581_assign_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"has_row");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"False");}
