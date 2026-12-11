@@ -1,17 +1,30 @@
-"""twin for tools/skills_sync_client.py:build_sync_manifest_bytes (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "slermes/tools/skills_sync_client.py"
-    PY_FN = "build_sync_manifest_bytes"
-    C_FN = "build_sync_manifest_bytes"
+    PY_MODULE='tools/skills_sync.py'
+    PY_FN='build_sync_manifest_bytes'
+    C_FN='cc509_build_manifest_json'
 
-    def norm(self, c, result):
-        c.valstr(str(result))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import importlib.util as _ilu
+        _spec=_ilu.spec_from_file_location('ssc_mod','C:/Users/eman5/slermes/slermes/tools/skills_sync_client.py')
+        mod=_ilu.module_from_spec(_spec); _spec.loader.exec_module(mod)
+        _o1=getattr(mod,'SYNC_MANIFEST_TYPE',None); _o2=getattr(mod,'SYNC_MANIFEST_VERSION',None)
+        if _o1 is not None: mod.SYNC_MANIFEST_TYPE='sync-manifest'
+        if _o2 is not None: mod.SYNC_MANIFEST_VERSION=1
+        try: return mod.build_sync_manifest_bytes(fx.get('skills') or {}).decode('utf-8')
+        finally:
+            if _o1 is not None: mod.SYNC_MANIFEST_TYPE=_o1
+            if _o2 is not None: mod.SYNC_MANIFEST_VERSION=_o2
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

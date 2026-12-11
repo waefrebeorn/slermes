@@ -42994,3 +42994,18 @@ char *cc508_next_conflict_json(const json_t *fx){
  const json_t*a=json_obj_get(fx,"refs");long long mx=0;int any=0;
  if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count;i++){const char*nm=cc508_s(a->c.items[i]);const char*slash=strrchr(nm,47);const char*tail=slash?slash+1:nm;if(!tail[0])continue;int dig=1;for(const char*p=tail;*p;p++)if(*p<'0'||*p>'9')dig=0;if(dig){long long v=strtoll(tail,NULL,10);if(!any||v>mx)mx=v;any=1;}}
  char out[32];snprintf(out,sizeof out,"%lld",any?mx+1:1);return strdup(out);}
+
+/* ---- batch509: tools skills_sync_client pure ---- */
+static const char *cc509_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc509_build_manifest_json @ build_sync_manifest_bytes fx={skills:{name:bool}} */
+char *cc509_build_manifest_json(const json_t *fx){
+ const json_t*sk=json_obj_get(fx,"skills");json_t*man=json_object();json_set(man,"type",json_string("sync-manifest"));json_set(man,"version",json_number(1));
+ json_t*arr=json_array();
+ if(sk&&sk->type==JSON_OBJECT){
+  const char**names=(const char**)malloc((sk->c.count?sk->c.count:1)*sizeof(char*));size_t nn=0;
+  for(size_t i=0;i<sk->c.count;i++)names[nn++]=sk->c.keys[i];
+  for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(names[i],names[j])>0){const char*t=names[i];names[i]=names[j];names[j]=t;}
+  for(size_t i=0;i<nn;i++){const json_t*ev=json_obj_get(sk,names[i]);int en=ev&&ev->type==JSON_BOOL&&ev->bool_val;json_t*e=json_object();json_set(e,"name",json_string(names[i]));json_set(e,"enabled",json_bool(en));json_append(arr,e);}
+  free(names);}
+ json_set(man,"skills",arr);
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;cc494_render_compact(o,65536,&p,man);json_free(man);return o;}
