@@ -43071,3 +43071,18 @@ char *cc513_skill_trees_json(const json_t *fx){
  const json_t*trees=json_obj_get(fx,"trees");json_t*out=json_object();
  if(trees&&trees->type==JSON_OBJECT)cc513_walk(trees,cc513_s(json_obj_get(fx,"root")),"",out);
  char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,out);json_free(out);return o;}
+
+/* ---- batch514: tools skills_sync_client pure ---- */
+static int cc514_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc514_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc514_read_manifest_root_json @ read_manifest_of_root fx={has_entry:bool,tree_raises:bool,blob_raises:bool,manifest:any,bad_manifest:bool} */
+char *cc514_read_manifest_root_json(const json_t *fx){
+ if(cc514_b(fx,"tree_raises")||cc514_b(fx,"blob_raises")||!cc514_b(fx,"has_entry")||cc514_b(fx,"bad_manifest"))return strdup("None");
+ const json_t*v=json_obj_get(fx,"manifest");if(!v)return strdup("None");
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+/* PoP: cc514_check_version_json @ _check_version fx={hsp_version:str|null,wire:str} */
+char *cc514_check_version_json(const json_t *fx){
+ const char*ver=cc514_s(json_obj_get(fx,"hsp_version"));char major[256];snprintf(major,sizeof major,"%s",ver);char*dot=strchr(major,46);if(dot)*dot=0;
+ const char*wire=cc514_s(json_obj_get(fx,"wire"));
+ if(!strcmp(major,wire))return strdup("ok");
+ char out[16384];snprintf(out,sizeof out,"ERROR:SyncError:this server speaks sync version '%s', but this Hermes speaks %s — update Hermes to sync with it",ver,wire[0]?wire:"1");return strdup(out);}
