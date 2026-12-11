@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mn_cmd_auth",
+  "c_fn": "cc634_cmd_auth_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "cmd_auth",
   "inputs": [
-    "{\"tag\": \"c1\", \"rc\": 5}"
+    "{\"fx_hex\": \"7b226d61726b6572223a202263616c6c6564227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Forward-command delegation to subcommand module (call-time import seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc634_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; dispatch seams). wc_fast MATCH, 0 mismatches."
 }

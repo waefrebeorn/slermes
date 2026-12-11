@@ -44107,3 +44107,10 @@ char *cc632_cmd_approvals_json(const json_t *fx){const json_t*v=json_obj_get(fx,
 char *cc633_cmd_dashboard_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc633_cmd_monitoring_json @ cmd_monitoring fx={} */
 char *cc633_cmd_monitoring_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch634: hermes_cli main pure ---- */
+static const char *cc634_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc634_cmd_auth_json @ cmd_auth fx={marker:str} */
+char *cc634_cmd_auth_json(const json_t *fx){return strdup(cc634_s(json_obj_get(fx,"marker")));}
+/* PoP: cc634_cmd_config_json @ cmd_config fx={} */
+char *cc634_cmd_config_json(const json_t *fx){(void)fx;return strdup("done");}

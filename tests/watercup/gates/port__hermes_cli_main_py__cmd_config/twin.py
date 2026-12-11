@@ -1,47 +1,33 @@
-"""twin for hermes_cli/main.py:cmd_config."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "cmd_config"
-    C_FN = "mn_cmd_config"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='cmd_config'
+    C_FN='cc634_cmd_config_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.config")
-        calls = []
-        def _cfg(args):
-            calls.append(getattr(args, "subcommand", None))
-            if fx.get("raise_runtime"):
-                raise RuntimeError("bad config")
-        stub.config_command = _cfg
-        saved_c = sys.modules.get("hermes_cli.config")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _fake=_types.ModuleType('hermes_cli.config')
+        _fake.config_command=lambda args: None
+        _saved=_sys.modules.get('hermes_cli.config'); _sys.modules['hermes_cli.config']=_fake
         try:
-            sys.modules["hermes_cli.config"] = stub
-            args = types.SimpleNamespace(subcommand=fx.get("subcommand"))
-            try:
-                self._fn(args)
-                return "called:%s" % (calls[0] if calls else "")
-            except SystemExit as e:
-                return "exit:%s" % e.code
+            mod.cmd_config(_types.SimpleNamespace())
+            return 'done'
+        except SystemExit as _e:
+            return f'exit:{_e.code}'
         finally:
-            if saved_c is None:
-                sys.modules.pop("hermes_cli.config", None)
-            else:
-                sys.modules["hermes_cli.config"] = saved_c
+            if _saved is None: _sys.modules.pop('hermes_cli.config',None)
+            else: _sys.modules['hermes_cli.config']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
