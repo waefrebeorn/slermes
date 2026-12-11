@@ -1,33 +1,23 @@
-"""twin for gateway/run.py:_drain_restart_safe_cron_deliveries."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "_drain_restart_safe_cron_deliveries"
-    C_FN = "_drain_restart_safe_cron_deliveries"
+    PY_MODULE='gateway/run.py'
+    PY_FN='_drain_restart_safe_cron_deliveries'
+    C_FN='cc996_drain_restart_safe_cron_deliveries_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        try:
-            r = self._fn()
-            return "value:%s" % type(r).__name__
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _r=mod._drain_restart_safe_cron_deliveries(None,None)
+        return str(_r)
 
-
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

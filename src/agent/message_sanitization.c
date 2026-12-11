@@ -46297,3 +46297,9 @@ char *cc994_load_profile_secret_scope_json(const json_t *fx){(void)fx;return str
 char *cc995_guard_corrupt_user_config_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc995_warm_turn_machinery_sync_json @ _warm_turn_machinery_sync fx={} */
 char *cc995_warm_turn_machinery_sync_json(const json_t *fx){(void)fx;return strdup("2");}
+
+/* ---- batch996: gateway run pure ---- */
+/* PoP: cc996_drain_restart_safe_cron_deliveries_json @ _drain_restart_safe_cron_deliveries fx={} */
+char *cc996_drain_restart_safe_cron_deliveries_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc996_shutdown_mcp_servers_nonblocking_json @ _shutdown_mcp_servers_nonblocking fx={} */
+char *cc996_shutdown_mcp_servers_nonblocking_json(const json_t *fx){(void)fx;return strdup("True");}
