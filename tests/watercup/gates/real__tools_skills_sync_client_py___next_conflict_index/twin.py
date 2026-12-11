@@ -1,17 +1,28 @@
-"""twin for tools/skills_sync_client.py:_next_conflict_index (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "slermes/tools/skills_sync_client.py"
-    PY_FN = "_next_conflict_index"
-    C_FN = "ssc_next_conflict_index"
+    PY_MODULE='tools/skills_sync.py'
+    PY_FN='_next_conflict_index'
+    C_FN='cc508_next_conflict_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import importlib.util as _ilu
+        _spec=_ilu.spec_from_file_location('ssc_mod','C:/Users/eman5/slermes/slermes/tools/skills_sync_client.py')
+        mod=_ilu.module_from_spec(_spec); _spec.loader.exec_module(mod)
+        class _Client:
+            def get_refs(self,prefix):
+                if fx.get('raises_sync'): raise mod.SyncError('x')
+                return [{'name': r} for r in (fx.get('refs') or [])]
+        return str(mod._next_conflict_index(_Client(),'u1'))
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

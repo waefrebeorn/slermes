@@ -42984,3 +42984,13 @@ static const char *cc507_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc507_skill_rel_path_json(const json_t *fx){
  if(!cc507_b(fx,"found")||cc507_b(fx,"rel_raises"))return strdup("None");
  return strdup(cc507_s(json_obj_get(fx,"rel_posix")));}
+
+/* ---- batch508: tools skills_sync_client pure ---- */
+static int cc508_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc508_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc508_next_conflict_json @ _next_conflict_index fx={refs:[str],raises_sync:bool} */
+char *cc508_next_conflict_json(const json_t *fx){
+ if(cc508_b(fx,"raises_sync"))return strdup("1");
+ const json_t*a=json_obj_get(fx,"refs");long long mx=0;int any=0;
+ if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count;i++){const char*nm=cc508_s(a->c.items[i]);const char*slash=strrchr(nm,47);const char*tail=slash?slash+1:nm;if(!tail[0])continue;int dig=1;for(const char*p=tail;*p;p++)if(*p<'0'||*p>'9')dig=0;if(dig){long long v=strtoll(tail,NULL,10);if(!any||v>mx)mx=v;any=1;}}
+ char out[32];snprintf(out,sizeof out,"%lld",any?mx+1:1);return strdup(out);}
