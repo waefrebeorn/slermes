@@ -41573,3 +41573,80 @@ char *cc430_mark_active_if_unset_json(const json_t *fx) {
     const json_t *pv = json_obj_get(fx, "provider");
     return strdup((pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "");
 }
+
+/* ---- batch431: hermes_cli models pure ---- */
+
+static int cc431_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc431_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc431_rstrip_slash(const char *s) {
+    char *out = strdup(s);
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '/') out[--n] = 0;
+    return out;
+}
+
+/* PoP: cc431_deepinfra_catalog_url_json @ _deepinfra_catalog_url
+ * fx = {env_base:str|null, default_base:str, fp:str|null, query:str} */
+char *cc431_deepinfra_catalog_url_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "env_base");
+    const char *base_src = (ev && ev->type == JSON_STRING && ev->str_val && ev->str_val[0])
+                               ? ev->str_val
+                               : cc431_str_or_empty(json_obj_get(fx, "default_base"));
+    char *base = cc431_rstrip_slash(base_src);
+    const json_t *fv = json_obj_get(fx, "fp");
+    const char *fp = (fv && fv->type == JSON_STRING && fv->str_val && fv->str_val[0]) ? fv->str_val : "anon";
+    char out[16384];
+    snprintf(out, sizeof out, "('%s#%s', '%s/models?%s')", base, fp, base,
+             cc431_str_or_empty(json_obj_get(fx, "query")));
+    free(base);
+    return strdup(out);
+}
+
+/* PoP: cc431_deepinfra_base_url_json @ deepinfra_base_url
+ * fx = {section_base:str|null, env_base:str|null, default_base:str} */
+char *cc431_deepinfra_base_url_json(const json_t *fx) {
+    const char *sb = cc431_str_or_empty(json_obj_get(fx, "section_base"));
+    const char *eb = cc431_str_or_empty(json_obj_get(fx, "env_base"));
+    const char *chosen = sb[0] ? sb : (eb[0] ? eb : cc431_str_or_empty(json_obj_get(fx, "default_base")));
+    /* strip then rstrip slash */
+    size_t n = strlen(chosen);
+    size_t a = 0;
+    while (a < n && (chosen[a] == ' ' || chosen[a] == 9 || chosen[a] == 10 || chosen[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (chosen[b - 1] == ' ' || chosen[b - 1] == 9 || chosen[b - 1] == 10 || chosen[b - 1] == 13)) b--;
+    char buf[8192];
+    if (b - a >= sizeof buf) b = a + sizeof buf - 1;
+    memcpy(buf, chosen + a, b - a);
+    buf[b - a] = 0;
+    size_t m = strlen(buf);
+    while (m > 0 && buf[m - 1] == '/') buf[--m] = 0;
+    return strdup(buf);
+}
+
+/* PoP: cc431_fast_route_supported_json @ _fast_mode_route_supported
+ * fx = {branch:str, provider:str|null, provider_ok:bool, host:str} */
+char *cc431_fast_route_supported_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "provider");
+    const char *prov = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    if (prov[0] && !cc431_bool_field(fx, "provider_ok")) return strdup("False");
+    const char *host = cc431_str_or_empty(json_obj_get(fx, "host"));
+    const char *branch = cc431_str_or_empty(json_obj_get(fx, "branch"));
+    const char *allowed_host = NULL;
+    if (strcmp(branch, "anthropic") == 0) allowed_host = "api.anthropic.com";
+    else if (strcmp(branch, "xai") == 0) allowed_host = "api.x.ai";
+    else if (cc431_bool_field(fx, "openai_allows")) allowed_host = "api.openai.com";
+    else {
+        /* allowed values: api.openai.com (x2) + chatgpt.com */
+        int ok = strcmp(host, "api.openai.com") == 0 || strcmp(host, "chatgpt.com") == 0;
+        return strdup(ok ? "True" : "False");
+    }
+    if (!host[0] || strcmp(host, allowed_host) == 0) return strdup("True");
+    return strdup("False");
+}

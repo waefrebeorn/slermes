@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_deepinfra_catalog_url",
+  "c_fn": "cc431_deepinfra_catalog_url_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_deepinfra_catalog_url",
   "inputs": [
-    "{\"expected\": \"https://api.deepinfra.com/v1/openai#anon|https://api.deepinfra.com/v1/openai/models?filter=true&sort_by=hermes\"}"
+    "{\"fx_hex\": \"7b22656e765f62617365223a202268747470733a2f2f6170692e64656570696e6672612e636f6d2f76312f6f70656e61692f222c202264656661756c745f62617365223a202268747470733a2f2f6170692e64656570696e6672612e636f6d2f76312f6f70656e6169222c20226670223a2022616263313233222c20227175657279223a2022747970653d6c6c6d222c202273656374696f6e5f62617365223a206e756c6c2c20226272616e6368223a2022616e7468726f706963222c2022666173745f6d6f64656c223a20747275652c202267726f6b223a2066616c73652c20226f70656e61695f616c6c6f7773223a2066616c73652c202270726f7669646572223a2022616e7468726f706963222c202270726f76696465725f6f6b223a20747275652c2022686f7374223a20226170692e616e7468726f7069632e636f6d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Deepinfra catalog url anon arm (env primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc431_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/fingerprint/host seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Deepinfra catalog url anon arm (env primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -1,36 +1,40 @@
-"""twin for hermes_cli/models.py:_deepinfra_catalog_url."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch431:_deepinfra_catalog_url.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "_deepinfra_catalog_url"
-    C_FN = "_deepinfra_catalog_url"
+    PY_MODULE = 'hermes_cli/models.py'
+    PY_FN = '_deepinfra_catalog_url'
+    C_FN = 'cc431_deepinfra_catalog_url_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        saved_env = {k: os.environ.get(k) for k in ("DEEPINFRA_BASE_URL", "DEEPINFRA_API_KEY")}
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _o1 = getattr(mod, '_provider_env', None)
+        if _o1 is not None:
+            mod._provider_env = lambda name: fx.get('env_base') if name == 'DEEPINFRA_BASE_URL' else None
+        _o2 = getattr(mod, '_DEEPINFRA_DEFAULT_BASE_URL', None)
+        mod._DEEPINFRA_DEFAULT_BASE_URL = fx.get('default_base') or ''
+        _o3 = getattr(mod, '_DEEPINFRA_MODELS_QUERY', None)
+        mod._DEEPINFRA_MODELS_QUERY = fx.get('query') or ''
+        _cp = __import__('agent.credential_persistence', fromlist=['fingerprint_secret_value'])
+        _o4 = getattr(_cp, 'fingerprint_secret_value', None)
+        _cp.fingerprint_secret_value = lambda v: fx.get('fp')
         try:
-            os.environ.pop("DEEPINFRA_BASE_URL", None)
-            os.environ.pop("DEEPINFRA_API_KEY", None)
-            r = self._fn()
-            return "|".join(str(x) for x in r) if isinstance(r, tuple) else str(r)
+            return str(mod._deepinfra_catalog_url())
         finally:
-            for _k, _v in saved_env.items():
-                if _v is None:
-                    os.environ.pop(_k, None)
-                else:
-                    os.environ[_k] = _v
+            if _o1 is not None:
+                mod._provider_env = _o1
+            if _o2 is not None:
+                mod._DEEPINFRA_DEFAULT_BASE_URL = _o2
+            if _o3 is not None:
+                mod._DEEPINFRA_MODELS_QUERY = _o3
+            if _o4 is not None:
+                _cp.fingerprint_secret_value = _o4
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
