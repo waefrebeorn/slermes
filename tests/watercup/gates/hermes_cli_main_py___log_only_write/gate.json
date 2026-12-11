@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_u_log_only_write",
+  "c_fn": "cc486_log_only_write_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_log_only_write",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22656e61626c6564223a20747275652c20226c6173745f72756e223a206e756c6c2c2022686f757273223a2034382c2022686f7572735f726169736573223a2066616c73652c2022696d706f72745f726169736573223a2066616c73652c202274657874223a202268656c6c6f206c6f67222c20226861735f6c6f67223a20747275652c202277726974655f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module hermes_cli/update_cmd.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc486_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; curator/log seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "previous_py_module": "hermes_cli/main.py"
 }

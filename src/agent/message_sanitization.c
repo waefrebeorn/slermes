@@ -42690,3 +42690,18 @@ char *cc485_nous_status_json(const json_t *fx){
  if(cc485_b(fx,"has_cache")&&cc485_b(fx,"key_match")){const json_t*a=json_obj_get(fx,"age");const json_t*t=json_obj_get(fx,"ttl");double age=(a&&a->type==JSON_NUMBER)?a->num_val:0;double ttl=(t&&t->type==JSON_NUMBER)?t->num_val:15.0;if(age<ttl)hit=1;}
  const json_t*v=json_obj_get(fx,hit?"cached":"computed");
  char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v?v:json_null());return o;}
+
+/* ---- batch486: hermes_cli update_cmd pure ---- */
+static int cc486_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc486_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc486_curator_notice_json @ _print_curator_first_run_notice fx={enabled:bool,last_run:str|null,hours:int,hours_raises:bool} */
+char *cc486_curator_notice_json(const json_t *fx){
+ if(cc486_b(fx,"import_raises")||!cc486_b(fx,"enabled"))return strdup("");
+ const char*lr=cc486_s(json_obj_get(fx,"last_run"));if(lr[0])return strdup("");
+ long long hours=168;if(cc486_b(fx,"hours_raises"))hours=168;else{const json_t*v=json_obj_get(fx,"hours");if(v&&v->type==JSON_NUMBER)hours=(long long)v->num_val;}
+ long long days=hours/24;if(days<1)days=1;
+ char out[16384];snprintf(out,sizeof out,"\nℹ Skill curator\n  Background skill maintenance is enabled. First pass is deferred ~%lldd after installation; only agent-created skills are in scope and nothing is ever auto-deleted (archive is recoverable).\n  Preview now:  hermes curator run --dry-run\n  Pause it:     hermes curator pause\n  Docs:         https://hermes-agent.nousresearch.com/docs/user-guide/features/curator\n",days);return strdup(out);}
+/* PoP: cc486_log_only_write_json @ _log_only_write fx={text:str,has_log:bool,write_raises:bool} */
+char *cc486_log_only_write_json(const json_t *fx){
+ const char*txt=cc486_s(json_obj_get(fx,"text"));if(!txt[0])return strdup("False");
+ return strdup(cc486_b(fx,"write_raises")?"False":"True");}
