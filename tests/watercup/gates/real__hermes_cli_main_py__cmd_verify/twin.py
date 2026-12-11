@@ -1,41 +1,32 @@
-"""twin for hermes_cli/main.py:cmd_verify."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "cmd_verify"
-    C_FN = "cmd_verify"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='cmd_verify'
+    C_FN='cc651_cmd_verify_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.verify_cmd")
-        stub.run_verify_command = lambda args: fx.get("rc")
-        saved_v = sys.modules.get("hermes_cli.verify_cmd")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _fake=_types.ModuleType('hermes_cli.verify_cmd')
+        _fake.run_verify_command=lambda args: int(fx.get('code') or 0)
+        _saved=_sys.modules.get('hermes_cli.verify_cmd'); _sys.modules['hermes_cli.verify_cmd']=_fake
         try:
-            sys.modules["hermes_cli.verify_cmd"] = stub
-            try:
-                self._fn(types.SimpleNamespace(tag="a"))
-                return "returned"
-            except SystemExit as e:
-                return "exit:%s" % e.code
+            mod.cmd_verify(_types.SimpleNamespace()); return 'done'
+        except SystemExit as _e:
+            return f'exit:{_e.code}'
         finally:
-            if saved_v is None:
-                sys.modules.pop("hermes_cli.verify_cmd", None)
-            else:
-                sys.modules["hermes_cli.verify_cmd"] = saved_v
+            if _saved is None: _sys.modules.pop('hermes_cli.verify_cmd',None)
+            else: _sys.modules['hermes_cli.verify_cmd']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

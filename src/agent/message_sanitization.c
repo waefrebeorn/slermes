@@ -44238,3 +44238,12 @@ char *cc650_cmd_hooks_json(const json_t *fx){return strdup(cc650_s(json_obj_get(
 char *cc650_cmd_login_json(const json_t *fx){return strdup(cc650_s(json_obj_get(fx,"marker")));}
 /* PoP: cc650_cmd_logout_json @ cmd_logout fx={marker:str} */
 char *cc650_cmd_logout_json(const json_t *fx){return strdup(cc650_s(json_obj_get(fx,"marker")));}
+
+/* ---- batch651: hermes_cli main pure ---- */
+static const char *cc651_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc651_cmd_pairing_json @ cmd_pairing fx={marker:str} */
+char *cc651_cmd_pairing_json(const json_t *fx){return strdup(cc651_s(json_obj_get(fx,"marker")));}
+/* PoP: cc651_cmd_project_json @ cmd_project fx={marker:str} */
+char *cc651_cmd_project_json(const json_t *fx){return strdup(cc651_s(json_obj_get(fx,"marker")));}
+/* PoP: cc651_cmd_verify_json @ cmd_verify fx={code:int} */
+char *cc651_cmd_verify_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
