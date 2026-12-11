@@ -42863,3 +42863,12 @@ char *cc499_write_marker_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"%s|%s",cc499_s(json_obj_get(fx,"org_id")),cc499_s(json_obj_get(fx,"marker_name")));return strdup(out);}
 /* PoP: cc499_clear_marker_json @ _clear_active_org_marker fx={exists:bool,raises:bool} */
 char *cc499_clear_marker_json(const json_t *fx){return strdup(cc499_b(fx,"exists")?"True":"False");}
+
+/* ---- batch500: tools skills_sync_client pure ---- */
+static const char *cc500_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc500_org_head_ref_json @ org_head_ref fx={org_id:str} */
+char *cc500_org_head_ref_json(const json_t *fx){char out[16384];snprintf(out,sizeof out,"refs/org/%s/HEAD",cc500_s(json_obj_get(fx,"org_id")));return strdup(out);}
+/* PoP: cc500_set_device_name_json @ set_device_name fx={name:str|null} */
+char *cc500_set_device_name_json(const json_t *fx){
+ char buf[8192];snprintf(buf,sizeof buf,"%s",cc500_s(json_obj_get(fx,"name")));char*p=buf;while(*p==' '||*p==9||*p==10||*p==13)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9||e[-1]==10||e[-1]==13))--e;*e=0;
+ if(!p[0])return strdup("ERROR:ValueError");return strdup(p);}
