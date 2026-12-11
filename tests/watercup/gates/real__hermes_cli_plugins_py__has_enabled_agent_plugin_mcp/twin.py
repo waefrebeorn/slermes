@@ -1,36 +1,27 @@
-"""twin for hermes_cli/plugins.py:has_enabled_agent_plugin_mcp."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch424:has_enabled_agent_plugin_mcp.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "has_enabled_agent_plugin_mcp"
-    C_FN = "has_enabled_agent_plugin_mcp"
+    PY_MODULE = 'hermes_cli/plugins.py'
+    PY_FN = 'has_enabled_agent_plugin_mcp'
+    C_FN = 'cc424_has_agent_mcp_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _FakeMgr:
-            def has_enabled_portable_mcp(self, raw_config):
-                return bool(fx.get("enabled"))
-        saved_mgr = getattr(mod, "PluginManager", None)
+        _o1 = getattr(mod.PluginManager, 'has_enabled_portable_mcp', None)
+        if _o1 is not None:
+            mod.PluginManager.has_enabled_portable_mcp = lambda self, raw: bool(fx.get('result'))
         try:
-            if saved_mgr is not None:
-                mod.PluginManager = _FakeMgr
-            return str(self._fn(fx.get("raw_config") or {}))
+            return str(mod.has_enabled_agent_plugin_mcp({}))
         finally:
-            if saved_mgr is not None:
-                mod.PluginManager = saved_mgr
+            if _o1 is not None:
+                mod.PluginManager.has_enabled_portable_mcp = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

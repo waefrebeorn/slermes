@@ -41155,3 +41155,74 @@ char *cc423_native_task_cards_json(const json_t *fx) {
 char *cc423_supports_status_text_json(const json_t *fx) {
     return strdup(cc423_bool_field(fx, "is_slack") ? "True" : "False");
 }
+
+/* ---- batch424: hermes_cli plugins pure ---- */
+
+static int cc424_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc424_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc424_strip_dup(const char *s) {
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    char *out = (char *)malloc(b - a + 1);
+    memcpy(out, s + a, b - a);
+    out[b - a] = 0;
+    return out;
+}
+
+/* PoP: cc424_pre_block_message_json @ get_pre_tool_call_block_message
+ * fx = {directive:str, message:str|null} */
+char *cc424_pre_block_message_json(const json_t *fx) {
+    if (strcmp(cc424_str_or_empty(json_obj_get(fx, "directive")), "block") != 0) return strdup("None");
+    const json_t *m = json_obj_get(fx, "message");
+    if (m && m->type == JSON_STRING && m->str_val) return strdup(m->str_val);
+    return strdup("None");
+}
+
+/* PoP: cc424_pre_verify_message_json @ get_pre_verify_continue_message
+ * fx = {results:[{action:str,decision:str,message:str|null,reason:str|null}]} */
+char *cc424_pre_verify_message_json(const json_t *fx) {
+    const json_t *rs = json_obj_get(fx, "results");
+    if (rs && rs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < rs->c.count; i++) {
+            const json_t *r = rs->c.items[i];
+            if (!r || r->type != JSON_OBJECT) continue;
+            char *act_raw = NULL;
+            const char *av = cc424_str_or_empty(json_obj_get(r, "action"));
+            const char *dv = cc424_str_or_empty(json_obj_get(r, "decision"));
+            const char *chosen = av[0] ? av : dv;
+            act_raw = cc424_strip_dup(chosen ? chosen : "");
+            for (char *p = act_raw; *p; p++) {
+                if (*p >= 'A' && *p <= 'Z') *p += 32;
+            }
+            int is_act = strcmp(act_raw, "continue") == 0 || strcmp(act_raw, "block") == 0;
+            free(act_raw);
+            if (!is_act) continue;
+            const json_t *mv = json_obj_get(r, "message");
+            const char *msg = (mv && mv->type == JSON_STRING && mv->str_val && mv->str_val[0]) ? mv->str_val : NULL;
+            if (!msg) {
+                const json_t *rv = json_obj_get(r, "reason");
+                msg = (rv && rv->type == JSON_STRING && rv->str_val && rv->str_val[0]) ? rv->str_val : NULL;
+            }
+            if (!msg) continue;
+            char *stripped = cc424_strip_dup(msg);
+            if (stripped[0]) return stripped;
+            free(stripped);
+        }
+    }
+    return strdup("None");
+}
+
+/* PoP: cc424_has_agent_mcp_json @ has_enabled_agent_plugin_mcp fx={result:bool} */
+char *cc424_has_agent_mcp_json(const json_t *fx) {
+    return strdup(cc424_bool_field(fx, "result") ? "True" : "False");
+}

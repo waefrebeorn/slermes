@@ -1,34 +1,28 @@
-"""twin for hermes_cli/plugins.py:get_pre_tool_call_block_message."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch424:get_pre_tool_call_block_message.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "get_pre_tool_call_block_message"
-    C_FN = "get_pre_tool_call_block_message"
+    PY_MODULE = 'hermes_cli/plugins.py'
+    PY_FN = 'get_pre_tool_call_block_message'
+    C_FN = 'cc424_pre_block_message_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = getattr(mod, "get_pre_tool_call_directive", None)
+        _o1 = getattr(mod, 'get_pre_tool_call_directive', None)
+        if _o1 is not None:
+            mod.get_pre_tool_call_directive = lambda tool_name, args, **kw: (fx.get('directive') or '', fx.get('message'))
         try:
-            if saved is not None:
-                mod.get_pre_tool_call_directive = lambda tool_name, args, **kw: (fx.get("directive"), fx.get("message"))
-            r = self._fn(fx.get("tool_name") or "mytool", {})
-            return "None" if r is None else str(r)
+            _r = mod.get_pre_tool_call_block_message('t', {})
+            return _r if _r is not None else 'None'
         finally:
-            if saved is not None:
-                mod.get_pre_tool_call_directive = saved
+            if _o1 is not None:
+                mod.get_pre_tool_call_directive = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

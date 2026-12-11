@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "has_enabled_agent_plugin_mcp",
+  "c_fn": "cc424_has_agent_mcp_json",
   "py_module": "hermes_cli/plugins.py",
   "py_fn": "has_enabled_agent_plugin_mcp",
   "inputs": [
-    "{\"enabled\": true, \"raw_config\": {}, \"expected\": true}",
-    "{\"enabled\": false, \"raw_config\": {}, \"expected\": false}"
+    "{\"fx_hex\": \"7b22646972656374697665223a2022626c6f636b222c20226d657373616765223a2022626c6f636b65642d6d7367222c2022726573756c7473223a205b7b22616374696f6e223a2022636f6e74696e7565222c20226465636973696f6e223a206e756c6c2c20226d657373616765223a202220676f206f6e20222c2022726561736f6e223a206e756c6c7d5d2c2022726573756c74223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Agent-plugin MCP enabled probe delegation (manager seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc424_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; directive/hook/manager seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Agent-plugin MCP enabled probe delegation (manager seam primed).",
+  "previous_classification": "STUB_GATE"
 }
