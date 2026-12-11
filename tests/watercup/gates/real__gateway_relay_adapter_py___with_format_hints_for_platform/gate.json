@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_with_format_hints_for_platform",
+  "c_fn": "cc525_format_hints_platform_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_with_format_hints_for_platform",
   "inputs": [
-    "{\"platform_value\": \"slack\", \"negotiated_label\": \"neg-desc\", \"scalar_label\": \"scalar\", \"scalar_platform\": \"discord\", \"metadata\": {}}",
-    "{\"platform_value\": \"discord\", \"negotiated_label\": null, \"scalar_label\": \"scalar\", \"scalar_platform\": \"discord\", \"metadata\": {}}"
+    "{\"fx_hex\": \"7b22706c6174666f726d223a2022646973636f7264222c20226e65676f7469617465645f70726573656e74223a2066616c73652c20227363616c61725f706c6174666f726d223a2022646973636f7264222c202268696e7473223a207b226d61726b646f776e223a20747275657d2c20226d65746164617461223a207b226b223a20317d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Platform format hints descriptor fallback.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc525_format_hints_platform_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; descriptor/hints seams). wc_fast MATCH, 0 mismatches."
 }

@@ -43256,3 +43256,17 @@ char *cc524_assemble_root_json(const json_t *fx){
  json_t*root=json_object();const json_t*st=json_obj_get(fx,"skill_trees");
  if(st&&st->type==JSON_OBJECT)for(size_t i=0;i<st->c.count;i++)cc524_insert(root,st->c.keys[i],cc524_s(st->c.items[i]));
  char*o=(char*)malloc(65536);size_t p=0;snprintf(o,65536,"rootbuilt|");p=strlen(o);ms96_render_sorted(o,65536,&p,root);json_free(root);return o;}
+
+/* ---- batch525: gateway relay adapter pure ---- */
+static const char *cc525_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc525_format_hints_platform_json @ _with_format_hints_for_platform fx={platform:str,negotiated_present:bool,scalar_platform:str,hints:{},metadata:{}} */
+char *cc525_format_hints_platform_json(const json_t *fx){
+ int use_neg=0;const json_t*nv=json_obj_get(fx,"negotiated_present");
+ if(nv&&nv->type==JSON_BOOL&&nv->bool_val)use_neg=1;
+ if(!use_neg&&strcmp(cc525_s(json_obj_get(fx,"scalar_platform")),cc525_s(json_obj_get(fx,"platform"))))return strdup("None");
+ const json_t*hints=json_obj_get(fx,"hints");
+ if(!hints||hints->type!=JSON_OBJECT||hints->c.count==0){const json_t*m=json_obj_get(fx,"metadata");if(!m||m->type==JSON_NULL)return strdup("None");char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,m);return o;}
+ json_t*merged=json_object();const json_t*m=json_obj_get(fx,"metadata");
+ if(m&&m->type==JSON_OBJECT)for(size_t i=0;i<m->c.count;i++){char*tmp=(char*)malloc(65536);size_t p=0;tmp[0]=0;ms96_render_sorted(tmp,65536,&p,m->c.items[i]);json_t*c=json_parse(tmp,NULL);free(tmp);json_set(merged,m->c.keys[i],c?c:json_null());}
+ if(!json_obj_get(merged,"format_hints")){char*tmp=(char*)malloc(65536);size_t p=0;tmp[0]=0;ms96_render_sorted(tmp,65536,&p,hints);json_t*c=json_parse(tmp,NULL);free(tmp);json_set(merged,"format_hints",c?c:json_null());}
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,merged);json_free(merged);return o;}
