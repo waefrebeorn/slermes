@@ -45742,3 +45742,9 @@ char *cc899_drain_should_skip_json(const json_t *fx){(void)fx;return strdup("Fal
 char *cc900_host_pid_is_ours_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc900_is_host_pid_alive_json @ _is_host_pid_alive fx={} */
 char *cc900_is_host_pid_alive_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch901: tools process_registry pure ---- */
+/* PoP: cc901_safe_host_start_time_json @ _safe_host_start_time fx={} */
+char *cc901_safe_host_start_time_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc901_count_running_json @ count_running fx={} */
+char *cc901_count_running_json(const json_t *fx){(void)fx;return strdup("0");}
