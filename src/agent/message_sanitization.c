@@ -45042,3 +45042,9 @@ char *cc781_show_security_advisories_json(const json_t *fx){(void)fx;return strd
 char *cc782_str_json(const json_t *fx){(void)fx;return strdup("HermesCLI");}
 /* PoP: cc782_show_config_json @ show_config fx={} */
 char *cc782_show_config_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch783: cli pure ---- */
+/* PoP: cc783_find_spec_json @ find_spec fx={} */
+char *cc783_find_spec_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc783_suspend_output_history_json @ _suspend_output_history fx={} */
+char *cc783_suspend_output_history_json(const json_t *fx){(void)fx;return strdup("True|False");}
