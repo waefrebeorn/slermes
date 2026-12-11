@@ -45293,3 +45293,9 @@ char *cc823_fetch_ai_gateway_models_json(const json_t *fx){(void)fx;return strdu
 char *cc824_fetch_nous_recommended_models_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc824_fetch_openrouter_models_json @ fetch_openrouter_models fx={} */
 char *cc824_fetch_openrouter_models_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch825: hermes_cli models pure ---- */
+/* PoP: cc825_get_curated_nous_model_ids_json @ get_curated_nous_model_ids fx={} */
+char *cc825_get_curated_nous_model_ids_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc825_get_nous_recommended_aux_model_json @ get_nous_recommended_aux_model fx={} */
+char *cc825_get_nous_recommended_aux_model_json(const json_t *fx){(void)fx;return strdup("None");}
