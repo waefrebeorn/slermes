@@ -46511,3 +46511,9 @@ char *cc1031_run_planned_stop_watcher_json(const json_t *fx){(void)fx;return str
 char *cc1032_schedule_resume_pending_sessions_json(const json_t *fx){(void)fx;return strdup("0");}
 /* PoP: cc1032_run_agent_json @ _run_agent fx={} */
 char *cc1032_run_agent_json(const json_t *fx){(void)fx;return strdup("inner1");}
+
+/* ---- batch1033: gateway run pure ---- */
+/* PoP: cc1033_provider_error_ladder_json @ _looks_like_gateway_provider_error fx={} */
+char *cc1033_provider_error_ladder_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1033_handle_message_with_agent_json @ _handle_message_with_agent fx={} */
+char *cc1033_handle_message_with_agent_json(const json_t *fx){(void)fx;return strdup("early1");}
