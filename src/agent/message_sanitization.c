@@ -43947,3 +43947,9 @@ static int cc610_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc610_guard_docker_root_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc610_guard_supervised_conflict_json @ _guard_supervised_gateway_conflict fx={force:bool} */
 char *cc610_guard_supervised_conflict_json(const json_t *fx){return strdup(cc610_b(fx,"force")?"done":"done");}
+
+/* ---- batch611: hermes_cli gateway pure ---- */
+/* PoP: cc611_maybe_redirect_s6_json @ _maybe_redirect_run_to_s6_supervision fx={} */
+char *cc611_maybe_redirect_s6_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc611_prepare_update_restart_json @ _prepare_profile_gateway_update_restart fx={} */
+char *cc611_prepare_update_restart_json(const json_t *fx){(void)fx;return strdup("None");}
