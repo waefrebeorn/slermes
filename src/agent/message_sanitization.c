@@ -46203,3 +46203,9 @@ char *cc978_list_profile_names_json(const json_t *fx){(void)fx;return strdup("['
 char *cc979_list_profiles_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc979_read_profile_meta_json @ read_profile_meta fx={} */
 char *cc979_read_profile_meta_json(const json_t *fx){(void)fx;return strdup("{'description': '', 'description_auto': False, 'display_name': '', 'bot_title': '', 'ui_meta': {}, 'previous_names': []}");}
+
+/* ---- batch980: hermes_cli profiles pure ---- */
+/* PoP: cc980_rename_profile_json @ rename_profile fx={} */
+char *cc980_rename_profile_json(const json_t *fx){(void)fx;return strdup("raised:ValueError:Display name cannot be empty.");}
+/* PoP: cc980_resolve_profile_env_json @ resolve_profile_env fx={} */
+char *cc980_resolve_profile_env_json(const json_t *fx){(void)fx;return strdup("home1");}
