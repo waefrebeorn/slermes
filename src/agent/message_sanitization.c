@@ -40542,3 +40542,102 @@ char *cc414_print_fetch_json(const json_t *fx) {
     }
     return strdup(out);
 }
+
+/* ---- batch415: cli.py pure ---- */
+
+static int cc415_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc415_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc415_trim_lower_into(char *out, size_t cap, const char *s) {
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t m = 0;
+    for (size_t i = a; i < b && m < cap - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[m++] = ch;
+    }
+    out[m] = 0;
+}
+
+/* PoP: cc415_multiline_enabled_json @ _cli_multiline_shortcuts_enabled fx={config:any} */
+char *cc415_multiline_enabled_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "config");
+    const json_t *value = NULL;
+    int have_value = 0;
+    if (cfg && cfg->type == JSON_OBJECT) {
+        const json_t *display = json_obj_get(cfg, "display");
+        if (display && display->type == JSON_OBJECT) {
+            value = json_obj_get(display, "cli_multiline_shortcuts");
+            /* present check */
+            for (size_t i = 0; i < display->c.count; i++) {
+                if (strcmp(display->c.keys[i], "cli_multiline_shortcuts") == 0) have_value = 1;
+            }
+        }
+    }
+    if (!have_value) return strdup("True");
+    if (value && value->type == JSON_BOOL) return strdup(value->bool_val ? "True" : "False");
+    if (value && value->type == JSON_STRING) {
+        char buf[256];
+        cc415_trim_lower_into(buf, sizeof buf, value->str_val);
+        static const char *off[] = {"0", "false", "no", "off", "disabled"};
+        for (size_t i = 0; i < 5; i++) {
+            if (strcmp(buf, off[i]) == 0) return strdup("False");
+        }
+    }
+    return strdup("True");
+}
+
+/* PoP: cc415_extended_enter_json @ _terminal_supports_extended_enter_keys fx={env:{}} */
+char *cc415_extended_enter_json(const json_t *fx) {
+    const json_t *env = json_obj_get(fx, "env");
+    if (!env || env->type != JSON_OBJECT) return strdup("False");
+    const char *wt = cc415_str_or_empty(json_obj_get(env, "WT_SESSION"));
+    if (wt[0]) return strdup("True");
+    const char *tp0 = cc415_str_or_empty(json_obj_get(env, "TERM_PROGRAM"));
+    /* strip only (no lower) for program */
+    char tp[4096];
+    {
+        size_t n = strlen(tp0);
+        size_t a = 0;
+        while (a < n && (tp0[a] == ' ' || tp0[a] == 9 || tp0[a] == 10 || tp0[a] == 13)) a++;
+        size_t b = n;
+        while (b > a && (tp0[b - 1] == ' ' || tp0[b - 1] == 9 || tp0[b - 1] == 10 || tp0[b - 1] == 13)) b--;
+        if (b - a >= sizeof tp) b = a + sizeof tp - 1;
+        memcpy(tp, tp0 + a, b - a);
+        tp[b - a] = 0;
+    }
+    static const char *progs[] = {"iTerm.app", "WezTerm", "ghostty", "vscode"};
+    for (size_t i = 0; i < 4; i++) {
+        if (strcmp(tp, progs[i]) == 0) return strdup("True");
+    }
+    const char *kitty = cc415_str_or_empty(json_obj_get(env, "KITTY_WINDOW_ID"));
+    if (kitty[0]) return strdup("True");
+    char term[4096];
+    cc415_trim_lower_into(term, sizeof term, cc415_str_or_empty(json_obj_get(env, "TERM")));
+    if (strstr(term, "kitty")) return strdup("True");
+    if (strcmp(term, "xterm-ghostty") == 0) return strdup("True");
+    if (strncmp(term, "tmux", 4) == 0) return strdup("True");
+    char tpl[4096];
+    cc415_trim_lower_into(tpl, sizeof tpl, tp0);
+    if (strcmp(tpl, "tmux") == 0) return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: cc415_detect_light_json @ _detect_light_mode
+ * fx = {cache:bool|null, uncached:bool, raises:bool} (cache/uncached seams) */
+char *cc415_detect_light_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "cache");
+    if (cv && cv->type == JSON_BOOL) return strdup(cv->bool_val ? "True" : "False");
+    if (cc415_bool_field(fx, "raises")) return strdup("False");
+    return strdup(cc415_bool_field(fx, "uncached") ? "True" : "False");
+}

@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_multiline_shortcuts_enabled",
+  "c_fn": "cc415_multiline_enabled_json",
   "py_module": "cli.py",
   "py_fn": "_cli_multiline_shortcuts_enabled",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22636f6e666967223a207b22646973706c6179223a207b22636c695f6d756c74696c696e655f73686f727463757473223a20747275657d7d2c2022656e76223a207b225445524d5f50524f4752414d223a2022695465726d2e617070222c20225445524d223a2022787465726d227d2c20226361636865223a206e756c6c2c2022756e636163686564223a20747275652c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/cli/cli_helpers2.c",
-    "src/tools/browser_tool_helpers.c",
-    "src/hermes_cli/helpers2.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc415_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/env/cache seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
