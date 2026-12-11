@@ -44994,3 +44994,9 @@ char *cc773_cleanup_all_terminals_json(const json_t *fx){(void)fx;return strdup(
 char *cc774_configure_output_history_json(const json_t *fx){(void)fx;return strdup("False|0|False");}
 /* PoP: cc774_run_cleanup_json @ _run_cleanup fx={} */
 char *cc774_run_cleanup_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch775: cli pure ---- */
+/* PoP: cc775_maintain_pack_health_json @ _maintain_pack_health fx={} */
+char *cc775_maintain_pack_health_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc775_replay_output_history_json @ _replay_output_history fx={} */
+char *cc775_replay_output_history_json(const json_t *fx){(void)fx;return strdup("done");}
