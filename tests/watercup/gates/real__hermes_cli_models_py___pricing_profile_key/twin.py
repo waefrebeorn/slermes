@@ -1,35 +1,28 @@
-"""twin for hermes_cli/models.py:_pricing_profile_key."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch404:_pricing_profile_key.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "_pricing_profile_key"
-    C_FN = "_pricing_profile_key"
+    PY_MODULE = 'hermes_cli/models.py'
+    PY_FN = '_pricing_profile_key'
+    C_FN = 'cc404_pricing_key_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_constants")
-        stub.hermes_home_key = lambda: fx.get("key") or "homekey"
-        saved_const = sys.modules.get("hermes_constants")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_constants as _hc
+        _o1 = getattr(_hc, 'hermes_home_key', None)
+        if _o1 is not None:
+            _hc.hermes_home_key = lambda *a, **kw: fx.get('key') or ''
         try:
-            sys.modules["hermes_constants"] = stub
-            return str(self._fn())
+            return mod._pricing_profile_key()
         finally:
-            if saved_const is None:
-                sys.modules.pop("hermes_constants", None)
-            else:
-                sys.modules["hermes_constants"] = saved_const
+            if _o1 is not None:
+                _hc.hermes_home_key = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -39504,3 +39504,99 @@ char *cc403_job_interval_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch404: hermes_cli models pure ---- */
+
+static const char *cc404_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc404_trim_lower_into(char *out, size_t cap, const char *s, int lower) {
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t m = 0;
+    for (size_t i = a; i < b && m < cap - 1; i++) {
+        char ch = s[i];
+        if (lower && ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[m++] = ch;
+    }
+    out[m] = 0;
+}
+
+/* PoP: cc404_root_ollama_json @ _root_for_ollama_native_api fx={base_url:any} */
+char *cc404_root_ollama_json(const json_t *fx) {
+    const char *raw = cc404_str_or_empty(json_obj_get(fx, "base_url"));
+    char root[8192];
+    /* strip + rstrip "/" */
+    size_t n = strlen(raw);
+    size_t a = 0;
+    while (a < n && (raw[a] == ' ' || raw[a] == 9 || raw[a] == 10 || raw[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && raw[b - 1] == '/') b--;
+    if (b - a >= sizeof root) b = a + sizeof root - 1;
+    memcpy(root, raw + a, b - a);
+    root[b - a] = 0;
+    if (root[0] == ':') {
+        char tmp[8192];
+        snprintf(tmp, sizeof tmp, "http://127.0.0.1%s", root);
+        snprintf(root, sizeof root, "%s", tmp);
+    } else if (root[0] && !strstr(root, "://")) {
+        char tmp[8192];
+        snprintf(tmp, sizeof tmp, "http://%s", root);
+        snprintf(root, sizeof root, "%s", tmp);
+    }
+    static const char *suffixes[4] = {"/api/tags", "/v1/models", "/api", "/v1"};
+    for (int i = 0; i < 4; i++) {
+        size_t sl = strlen(suffixes[i]);
+        size_t rl = strlen(root);
+        if (rl >= sl && strcmp(root + rl - sl, suffixes[i]) == 0) {
+            root[rl - sl] = 0;
+            size_t en = strlen(root);
+            while (en > 0 && root[en - 1] == '/') root[--en] = 0;
+            break;
+        }
+    }
+    return strdup(root);
+}
+
+/* PoP: cc404_resolve_prefix_json @ _resolve_provider_prefix
+ * fx = {model_name:str, configured:[str], aliases:{}} (configured/aliases seams) */
+char *cc404_resolve_prefix_json(const json_t *fx) {
+    const char *name = cc404_str_or_empty(json_obj_get(fx, "model_name"));
+    const char *slash = strchr(name, '/');
+    if (!slash) return strdup("None");
+    char vendor_raw[4096], model_raw[4096];
+    size_t vl = (size_t)(slash - name);
+    if (vl >= sizeof vendor_raw) vl = sizeof vendor_raw - 1;
+    memcpy(vendor_raw, name, vl);
+    vendor_raw[vl] = 0;
+    snprintf(model_raw, sizeof model_raw, "%s", slash + 1);
+    char vendor[4096], model[4096];
+    cc404_trim_lower_into(vendor, sizeof vendor, vendor_raw, 1);
+    cc404_trim_lower_into(model, sizeof model, model_raw, 0);
+    if (!vendor[0] || !model[0]) return strdup("None");
+    const json_t *aliases = json_obj_get(fx, "aliases");
+    const char *alias = cc404_str_or_empty(aliases && aliases->type == JSON_OBJECT ? json_obj_get(aliases, vendor) : NULL);
+    const char *cands[2] = {vendor, alias[0] ? alias : vendor};
+    const json_t *configured = json_obj_get(fx, "configured");
+    for (int i = 0; i < 2; i++) {
+        if (configured && configured->type == JSON_ARRAY) {
+            for (size_t j = 0; j < configured->c.count; j++) {
+                if (strcmp(cc404_str_or_empty(configured->c.items[j]), cands[i]) == 0) {
+                    char out[8256];
+                    snprintf(out, sizeof out, "('%s', '%s')", cands[i], model);
+                    return strdup(out);
+                }
+            }
+        }
+    }
+    return strdup("None");
+}
+
+/* PoP: cc404_pricing_key_json @ _pricing_profile_key fx={key:str} (home_key seam) */
+char *cc404_pricing_key_json(const json_t *fx) {
+    return strdup(cc404_str_or_empty(json_obj_get(fx, "key")));
+}

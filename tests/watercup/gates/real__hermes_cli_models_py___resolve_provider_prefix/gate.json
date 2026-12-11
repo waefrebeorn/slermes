@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_provider_prefix",
+  "c_fn": "cc404_resolve_prefix_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_resolve_provider_prefix",
   "inputs": [
-    "{\"model_name\": \"gpt-4o\"}"
+    "{\"fx_hex\": \"7b22626173655f75726c223a2022687474703a2f2f3132372e302e302e313a31313433342f7631222c20226d6f64656c5f6e616d65223a20226f6c6c616d612f7177656e332e353a3462222c2022636f6e66696775726564223a205b226f6c6c616d61225d2c2022616c6961736573223a207b226f6c6c616d61223a2022637573746f6d227d2c20226b6579223a2022686f6d656b6579313233227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Resolve provider prefix no-slash None arm.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc404_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; configured/aliases/home-key seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

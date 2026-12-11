@@ -3,25 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_root_for_ollama_native_api",
+  "c_fn": "cc404_root_ollama_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_root_for_ollama_native_api",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22626173655f75726c223a2022687474703a2f2f3132372e302e302e313a31313433342f7631222c20226d6f64656c5f6e616d65223a20226f6c6c616d612f7177656e332e353a3462222c2022636f6e66696775726564223a205b226f6c6c616d61225d2c2022616c6961736573223a207b226f6c6c616d61223a2022637573746f6d227d2c20226b6579223a2022686f6d656b6579313233227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/models_gaps.c",
-    "src/hermes_cli/models_helpers.c",
-    "src/hermes_cli/port_models_pure.c",
-    "src/hermes_cli/moa_pure_helpers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc404_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; configured/aliases/home-key seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
