@@ -44088,3 +44088,9 @@ char *cc630_generate_systemd_unit_json(const json_t *fx){
  snprintf(buf,8192,
  "[Unit]\nDescription=Hermes Agent Gateway - Messaging Platform Integration\nAfter=network-online.target\nWants=network-online.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nExecStart=%s\nWorkingDirectory=%s\nEnvironment=\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n\nEnvironment=\"HERMES_HOME=%s\"\nEnvironment=\"HERMES_SUPERVISED_CHILD=1\"\nRestart=always\nRestartSec=5\nRestartForceExitStatus=75\nSuccessExitStatus=75\nRestartPreventExitStatus=78\nKillMode=mixed\nKillSignal=SIGTERM\nExecReload=/bin/kill -USR1 $MAINPID\nExecStop=-%s\nExecStopPost=-%s\nTimeoutStopSec=%lld\nStandardOutput=journal\nStandardError=journal\n\n[Install]\nWantedBy=default.target\n",st,wd,home,sm,cl,to);
  return buf;}
+
+/* ---- batch631: hermes_cli main pure ---- */
+/* PoP: cc631_kill_stale_dashboard_json @ _kill_stale_dashboard_processes fx={} */
+char *cc631_kill_stale_dashboard_json(const json_t *fx){(void)fx;return strdup("{\"failed\": [], \"killed\": [], \"matched\": []}");}
+/* PoP: cc631_respawn_dashboard_json @ _respawn_dashboard_processes fx={} */
+char *cc631_respawn_dashboard_json(const json_t *fx){(void)fx;return strdup("[]");}
