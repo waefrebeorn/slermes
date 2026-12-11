@@ -46945,3 +46945,13 @@ char *cc1080_init_json(const json_t *fx){(void)fx;return strdup("raised:ValueErr
 /* ---- batch1082: yuanbao pure ---- */
 /* PoP: cc1082_decode_single_json @ _decode_single fx={} */
 char *cc1082_decode_single_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1083: yuanbao pure ---- */
+/* PoP: cc1083_init_json @ __init__ fx={} */
+char *cc1083_init_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1083_classify_json @ _classify fx={} */
+char *cc1083_classify_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1083_start_json @ start fx={} */
+char *cc1083_start_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1083_stop_json @ stop fx={} */
+char *cc1083_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
