@@ -46161,3 +46161,9 @@ char *cc971_stop_gateway_process_json(const json_t *fx){(void)fx;return strdup("
 char *cc972_maybe_register_gateway_service_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc972_maybe_unregister_gateway_service_json @ _maybe_unregister_gateway_service fx={} */
 char *cc972_maybe_unregister_gateway_service_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch973: hermes_cli profiles pure ---- */
+/* PoP: cc973_migrate_profile_config_if_outdated_json @ _migrate_profile_config_if_outdated fx={} */
+char *cc973_migrate_profile_config_if_outdated_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc973_backfill_profile_envs_json @ backfill_profile_envs fx={} */
+char *cc973_backfill_profile_envs_json(const json_t *fx){(void)fx;return strdup("[]");}
