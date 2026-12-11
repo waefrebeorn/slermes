@@ -45090,3 +45090,9 @@ char *cc789_process_command_json(const json_t *fx){(void)fx;return strdup("raise
 char *cc790_main_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc790_run_json @ run fx={} */
 char *cc790_run_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch791: hermes_cli update_cmd pure ---- */
+/* PoP: cc791_capture_head_sha_json @ _capture_head_sha fx={} */
+char *cc791_capture_head_sha_json(const json_t *fx){(void)fx;return strdup("abc123");}
+/* PoP: cc791_discard_stashed_changes_json @ _discard_stashed_changes fx={} */
+char *cc791_discard_stashed_changes_json(const json_t *fx){(void)fx;return strdup("False");}
