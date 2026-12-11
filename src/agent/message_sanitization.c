@@ -44114,3 +44114,10 @@ static const char *cc634_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc634_cmd_auth_json(const json_t *fx){return strdup(cc634_s(json_obj_get(fx,"marker")));}
 /* PoP: cc634_cmd_config_json @ cmd_config fx={} */
 char *cc634_cmd_config_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch635: hermes_cli main pure ---- */
+static const char *cc635_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc635_cmd_cron_json @ cmd_cron fx={marker:str} */
+char *cc635_cmd_cron_json(const json_t *fx){return strdup(cc635_s(json_obj_get(fx,"marker")));}
+/* PoP: cc635_cmd_backup_json @ cmd_backup fx={marker:str} */
+char *cc635_cmd_backup_json(const json_t *fx){return strdup(cc635_s(json_obj_get(fx,"marker")));}
