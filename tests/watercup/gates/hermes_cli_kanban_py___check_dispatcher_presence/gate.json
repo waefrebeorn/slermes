@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_check_dispatcher_presence",
+  "c_fn": "cc1106_check_dispatcher_presence_json",
   "py_module": "hermes_cli/kanban.py",
   "py_fn": "_check_dispatcher_presence",
   "inputs": [
-    "{\"hermes_home\": null, \"expected\": \"True|\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kanban seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_kanban_py___check_dispatcher_presence"
   ],

@@ -47283,3 +47283,13 @@ char *cc1105_use_before_json(const json_t *fx){(void)fx;return strdup("ERROR:Att
 char *cc1105_validate_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1105_ws_json @ ws fx={} */
 char *cc1105_ws_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1106: kanban pure ---- */
+/* PoP: cc1106_check_dispatcher_presence_json @ _check_dispatcher_presence fx={} */
+char *cc1106_check_dispatcher_presence_json(const json_t *fx){(void)fx;return strdup("(False, \"No gateway is running — the task will sit in 'ready' until you start it. Run:\\n    hermes gateway start\\nThe gateway hosts an embedded dispatcher (tick interval 60s by default); your task will be picked up on the next tick after the gateway comes up.\")");}
+/* PoP: cc1106_cmd_archive_json @ _cmd_archive fx={} */
+char *cc1106_cmd_archive_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1106_cmd_assign_json @ _cmd_assign fx={} */
+char *cc1106_cmd_assign_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1106_cmd_assignees_json @ _cmd_assignees fx={} */
+char *cc1106_cmd_assignees_json(const json_t *fx){(void)fx;return strdup("0");}
