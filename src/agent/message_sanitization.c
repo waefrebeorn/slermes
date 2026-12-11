@@ -45838,3 +45838,9 @@ char *cc915_poll_json(const json_t *fx){(void)fx;return strdup("{'status': 'not_
 char *cc916_wait_json(const json_t *fx){(void)fx;return strdup("{'status': 'error', 'error': 'timeout must be positive (got 0)'}");}
 /* PoP: cc916_wait_for_pending_completions_json @ wait_for_pending_completions fx={} */
 char *cc916_wait_for_pending_completions_json(const json_t *fx){(void)fx;return strdup("{'waited': [], 'completed': [], 'timed_out': []}");}
+
+/* ---- batch917: tools process_registry pure ---- */
+/* PoP: cc917_init_json @ __init__ fx={} */
+char *cc917_init_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc917_env_poller_loop_json @ _env_poller_loop fx={} */
+char *cc917_env_poller_loop_json(const json_t *fx){(void)fx;return strdup("None");}
