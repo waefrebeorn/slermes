@@ -40641,3 +40641,82 @@ char *cc415_detect_light_json(const json_t *fx) {
     if (cc415_bool_field(fx, "raises")) return strdup("False");
     return strdup(cc415_bool_field(fx, "uncached") ? "True" : "False");
 }
+
+/* ---- batch416: tools registry pure ---- */
+
+static const char *cc416_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc416_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc416_caller_module_json @ ToolRegistry._caller_module fx={frame_module:str} */
+char *cc416_caller_module_json(const json_t *fx) {
+    return strdup(cc416_str_or_empty(json_obj_get(fx, "frame_module")));
+}
+
+/* PoP: cc416_namespace_of_module_json @ ToolRegistry._plugin_namespace_of_module
+ * fx = {module_namespace:str, scopes:[str]} */
+char *cc416_namespace_of_module_json(const json_t *fx) {
+    const char *mod = cc416_str_or_empty(json_obj_get(fx, "module_namespace"));
+    const json_t *scopes = json_obj_get(fx, "scopes");
+    const char *best = NULL;
+    size_t best_len = 0;
+    if (scopes && scopes->type == JSON_ARRAY) {
+        for (size_t i = 0; i < scopes->c.count; i++) {
+            const char *ns = cc416_str_or_empty(scopes->c.items[i]);
+            size_t nl = strlen(ns);
+            int match = strcmp(mod, ns) == 0 ||
+                        (strncmp(mod, ns, nl) == 0 && mod[nl] == '.');
+            if (match && nl > best_len) {
+                best = ns;
+                best_len = nl;
+            }
+        }
+    }
+    if (best) return strdup(best);
+    if (strncmp(mod, "hermes_plugins.", 15) == 0) {
+        /* first two dotted segments */
+        const char *dot1 = strchr(mod, '.');
+        if (dot1) {
+            const char *dot2 = strchr(dot1 + 1, '.');
+            if (dot2) {
+                size_t n = (size_t)(dot2 - mod);
+                char *out = (char *)malloc(n + 1);
+                if (!out) return strdup("");
+                memcpy(out, mod, n);
+                out[n] = 0;
+                return out;
+            }
+        }
+        return strdup(mod);
+    }
+    return strdup("None");
+}
+
+/* PoP: cc416_plugin_owner_json @ ToolRegistry._plugin_owner_of
+ * fx = {module:str, namespace:str|null} (callable/namespace seams) */
+char *cc416_plugin_owner_json(const json_t *fx) {
+    const char *mod = cc416_str_or_empty(json_obj_get(fx, "module"));
+    if (!mod[0]) return strdup("None");
+    const json_t *ns = json_obj_get(fx, "namespace");
+    if (!ns || ns->type == JSON_NULL) return strdup("None");
+    return strdup(cc416_str_or_empty(ns));
+}
+
+/* PoP: cc416_plugin_scope_json @ ToolRegistry.plugin_scope_for_callable
+ * fx = {module:str, scope:str|null} (callable/scope seams) */
+char *cc416_plugin_scope_json(const json_t *fx) {
+    const char *mod = cc416_str_or_empty(json_obj_get(fx, "module"));
+    if (!mod[0]) return strdup("None");
+    const json_t *ns = json_obj_get(fx, "scope");
+    if (!ns || ns->type == JSON_NULL) return strdup("None");
+    return strdup(cc416_str_or_empty(ns));
+}

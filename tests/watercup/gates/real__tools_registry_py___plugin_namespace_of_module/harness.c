@@ -7,7 +7,7 @@
 #include "hermes_json.h"
 
 
-extern char *cc315_plugin_namespace_json(const json_t *fx);
+extern char *cc416_namespace_of_module_json(const json_t *fx);
 
 static int hexval(char c) {
     if (c >= '0' && c <= '9') return c - '0';
@@ -29,7 +29,7 @@ static char *hex_decode(const char *hex) {
 }
 
 static void run_one(const char *arg) {
-    WCUP_BEGIN("cc315_plugin_namespace_json");
+    WCUP_BEGIN("cc416_namespace_of_module_json");
     char *err = NULL;
     json_t *rawfx = json_parse(arg, &err);
     const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
@@ -38,7 +38,7 @@ static void run_one(const char *arg) {
     free(decoded);
     if (fx != rawfx && rawfx) json_free(rawfx);
     free(err);
-    char *r = cc315_plugin_namespace_json(fx);
+    char *r = cc416_namespace_of_module_json(fx);
     WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
