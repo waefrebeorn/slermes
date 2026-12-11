@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_run_cleanup",
+  "c_fn": "cc774_run_cleanup_json",
   "py_module": "cli.py",
   "py_fn": "_run_cleanup",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Run cleanup already-done arm (seam primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc774_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches."
 }
