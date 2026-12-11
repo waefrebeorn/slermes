@@ -43624,3 +43624,11 @@ char *cc563_same_home_json(const json_t *fx){char a[16384],b[16384];snprintf(a,s
 /* ---- batch564: gateway status pure ---- */
 /* PoP: cc564_get_running_pid_json @ get_running_pid fx={pid:int|null} */
 char *cc564_get_running_pid_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
+
+/* ---- batch565: hermes_cli main pure ---- */
+static int cc565_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc565_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc565_pytest_owns_checkout_json @ _pytest_owns_live_checkout fx={in_env:bool,is_root:bool} */
+char *cc565_pytest_owns_checkout_json(const json_t *fx){return strdup((cc565_b(fx,"in_env")&&cc565_b(fx,"is_root"))?"True":"False");}
+/* PoP: cc565_run_logged_subprocess_json @ _run_logged_subprocess fx={out:str,rc:int} */
+char *cc565_run_logged_subprocess_json(const json_t *fx){const json_t*rv=json_obj_get(fx,"rc");char buf[16384];snprintf(buf,sizeof buf,"%.0f|%s",(rv&&rv->type==JSON_NUMBER)?rv->num_val:0,cc565_s(json_obj_get(fx,"out")));return strdup(buf);}

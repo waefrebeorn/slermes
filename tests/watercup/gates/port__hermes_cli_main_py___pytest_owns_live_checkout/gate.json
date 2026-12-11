@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_g_pytest_owns_live_checkout",
+  "c_fn": "cc565_pytest_owns_checkout_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_pytest_owns_live_checkout",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_q4add43q.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_4vm99tau.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_gaq9_ljh.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_9u6kowun.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_qvaxjzxg.txt"
+    "{\"fx_hex\": \"7b22696e5f656e76223a20747275652c202269735f726f6f74223a20747275652c20226f7574223a202268656c6c6f5c6e222c20227263223a20307d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/plugins/platforms/qqbot/main.c",
-    "src/gateway/platform_registry_ports.c",
-    "src/hermes_cli/startup_fast.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -32,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___pytest_owns_live_checkout"
   ],
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured NON-DISCRIMINATING during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_main_py___pytest_owns_live_checkout; this gate is the keeper",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc565_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/subprocess seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

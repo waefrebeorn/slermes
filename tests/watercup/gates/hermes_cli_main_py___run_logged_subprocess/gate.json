@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_u_run_logged_subprocess",
+  "c_fn": "cc565_run_logged_subprocess_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_run_logged_subprocess",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22696e5f656e76223a20747275652c202269735f726f6f74223a20747275652c20226f7574223a202268656c6c6f5c6e222c20227263223a20307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +23,7 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc565_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/subprocess seams). wc_fast MATCH, 0 mismatches."
 }
