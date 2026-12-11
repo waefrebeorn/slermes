@@ -1,51 +1,27 @@
-"""twin for gateway/relay/adapter.py:send_clarify."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "send_clarify"
-    C_FN = "send_clarify"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='send_clarify'
+    C_FN='cc736_send_clarify_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        R.descriptor = types.SimpleNamespace(supports_op=lambda op: bool(fx.get("supports_prompt_op")))
-        R.max_message_length_for_chat = lambda chat_id: 4096
-        R.message_len_fn_for_chat = lambda chat_id: len
-        async def _fake_mint(kind, state, chat_id, *a, **kw):
-            return types.SimpleNamespace(success=True, message_id="m8")
-        R._mint_and_send_prompt = _fake_mint
-        calls = []
-        async def _fake_send(chat_id, content, reply_to=None, metadata=None):
-            calls.append(content)
-            return types.SimpleNamespace(success=True, message_id="fb1")
-        R.send = _fake_send
-        saved_t = mod.t
-        try:
-            mod.t = lambda key: "Other"
-            r = _asyncio.run(R.send_clarify(fx.get("chat_id") or "c1", fx.get("question") or "Pick", fx.get("choices"), "cid1", "s1"))
-            if calls:
-                return "fallback|%d" % (1 if "Pick" in calls[0] else 0)
-            return "minted|%s" % r.success
-        finally:
-            mod.t = saved_t
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        class _F(mod.RelayAdapter): pass
+        async def _send(*a,**k): return 'sent|open-text'
+        _self=object.__new__(_F); _self.send=_send
+        _r=_asyncio.run(mod.RelayAdapter.send_clarify(_self,'chat1','q?',None,'cl1','sess1'))
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

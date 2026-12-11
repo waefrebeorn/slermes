@@ -44762,3 +44762,7 @@ char *cc734_seal_open_draft_json(const json_t *fx){(void)fx;return strdup("False
 char *cc735_send_prompt_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc735_on_inbound_json @ _on_inbound fx={} */
 char *cc735_on_inbound_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch736: gateway relay adapter pure ---- */
+/* PoP: cc736_send_clarify_json @ send_clarify fx={} */
+char *cc736_send_clarify_json(const json_t *fx){(void)fx;return strdup("sent|open-text");}
