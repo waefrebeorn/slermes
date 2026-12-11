@@ -42801,3 +42801,10 @@ static void cc494_render_compact(char*o,size_t cap,size_t*p,const json_t*v){
 char *cc494_canonical_json_bytes_json(const json_t *fx){char*o=(char*)malloc(65536);size_t p=0;o[0]=0;cc494_render_compact(o,65536,&p,json_obj_get(fx,"obj"));return o;}
 /* PoP: cc494_legacy_state_path_json @ _legacy_sync_state_path fx={skills_dir:str} */
 char *cc494_legacy_state_path_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s/.sync_manifest",cc494_s(json_obj_get(fx,"skills_dir")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
+
+/* ---- batch495: tools skills_sync_client pure ---- */
+static const char *cc495_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc495_sync_state_path_json @ _sync_state_path fx={skills_dir:str} */
+char *cc495_sync_state_path_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s/.sync_state",cc495_s(json_obj_get(fx,"skills_dir")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
+/* PoP: cc495_org_dir_json @ _org_dir fx={skills_dir:str,org_name:str} */
+char *cc495_org_dir_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s/%s",cc495_s(json_obj_get(fx,"skills_dir")),cc495_s(json_obj_get(fx,"org_name")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
