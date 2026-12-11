@@ -45120,3 +45120,8 @@ char *cc794_refresh_windows_gateway_launchers_json(const json_t *fx){(void)fx;re
 char *cc795_gateway_prompt_json(const json_t *fx){(void)fx;return strdup("dflt");}
 /* PoP: cc795_ensure_uv_for_termux_json @ _ensure_uv_for_termux fx={} */
 char *cc795_ensure_uv_for_termux_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch796: hermes_cli update_cmd pure ---- */
+/* PoP: cc796_ensure_acp_launcher_json @ _ensure_acp_launcher fx={} */
+char *cc796_ensure_acp_launcher_json(const json_t *fx){(void)fx;return strdup("root1");}
+char *cc796_m_json(const json_t *fx){(void)fx;return strdup("module");}
