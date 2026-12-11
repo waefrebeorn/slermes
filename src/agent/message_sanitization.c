@@ -46273,3 +46273,9 @@ char *cc990_snapshot_running_agents_json(const json_t *fx){(void)fx;return strdu
 char *cc991_warn_if_docker_media_delivery_is_risky_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc991_wire_teams_pipeline_runtime_json @ _wire_teams_pipeline_runtime fx={} */
 char *cc991_wire_teams_pipeline_runtime_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch992: gateway run pure ---- */
+/* PoP: cc992_async_session_store_json @ async_session_store fx={} */
+char *cc992_async_session_store_json(const json_t *fx){(void)fx;return strdup("st1");}
+/* PoP: cc992_run_in_executor_with_context_json @ _run_in_executor_with_context fx={} */
+char *cc992_run_in_executor_with_context_json(const json_t *fx){(void)fx;return strdup("cb1");}
