@@ -1,33 +1,27 @@
-"""twin for gateway/relay/adapter.py:_apply_descriptor."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "_apply_descriptor"
-    C_FN = "_apply_descriptor"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='_apply_descriptor'
+    C_FN='cc459_apply_descriptor_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        R = object.__new__(_Sub)
-        desc = types.SimpleNamespace(max_message_length=fx.get("max_len"), markdown_dialect=fx.get("markdown_dialect"), supports_inchannel_continuable=bool(fx.get("supports_inchannel")))
-        R._apply_descriptor(desc)
-        return "%s|%s|%s" % (R.MAX_MESSAGE_LENGTH, R.supports_code_blocks, R.supports_inchannel_continuable)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _Sub=type('_Sub',(mod.RelayAdapter,),{'connect':lambda self:None,'disconnect':lambda self:None,'get_chat_info':lambda self,cid:{},'send':lambda self,*a,**kw:None})
+        _self=_Sub.__new__(_Sub)
+        _desc=_types.SimpleNamespace(max_message_length=int(fx.get('max_len') or 0),markdown_dialect=fx.get('dialect') or '',supports_inchannel_continuable=bool(fx.get('inchannel')))
+        _self._apply_descriptor(_desc)
+        return f"{_self.MAX_MESSAGE_LENGTH}|{_self.supports_code_blocks}|{_self.supports_inchannel_continuable}"
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

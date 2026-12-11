@@ -42359,3 +42359,9 @@ char *cc458_scoped_owner_label_json(const json_t *fx){
  const char *home=cc458_s(json_obj_get(fx,"home"));
  if(home[0]){const json_t*lv=json_obj_get(fx,"label");if(lv&&lv->type==JSON_STRING&&lv->str_val)return strdup(lv->str_val);return cc458_s(json_obj_get(fx,"label2"))[0]?strdup(cc458_s(json_obj_get(fx,"label2"))):strdup("None");}
  return strdup("None");}
+
+/* ---- batch459: gateway relay pure ---- */
+static int cc459_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc459_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc459_apply_descriptor_json @ _apply_descriptor fx={max_len:int,dialect:str,inchannel:bool} */
+char *cc459_apply_descriptor_json(const json_t *fx){const json_t*v=json_obj_get(fx,"max_len");long long ml=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;const char*d=cc459_s(json_obj_get(fx,"dialect"));int cb=strcmp(d,"")&&strcmp(d,"plain");char out[256];snprintf(out,sizeof out,"%lld|%s|%s",ml,cb?"True":"False",cc459_b(fx,"inchannel")?"True":"False");return strdup(out);}

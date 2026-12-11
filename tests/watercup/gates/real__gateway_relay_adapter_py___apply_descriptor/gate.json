@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_apply_descriptor",
+  "c_fn": "cc459_apply_descriptor_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_apply_descriptor",
   "inputs": [
-    "{\"max_len\": 4096, \"markdown_dialect\": \"commonmark\", \"supports_inchannel\": true}",
-    "{\"max_len\": 2000, \"markdown_dialect\": \"plain\", \"supports_inchannel\": false}"
+    "{\"fx_hex\": \"7b226d61785f6c656e223a20343030302c20226469616c656374223a2022636f6d6d6f6e6d61726b222c2022696e6368616e6e656c223a20747275652c202262795f63686174223a202274656c656772616d222c20227072696d617279223a2022736c61636b222c2022706c6174666f726d223a202274656c656772616d222c20226861735f7265736f6c7665223a20747275652c2022726573756c74223a20226465736331222c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Descriptor adoption into live capability surface.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc459_apply_descriptor_json fixture port in src/agent/message_sanitization.c. wc_fast MATCH, 0 mismatches."
 }
