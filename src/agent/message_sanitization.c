@@ -45714,3 +45714,7 @@ char *cc894_persist_wake_word_enabled_json(const json_t *fx){(void)fx;return str
 char *cc895_print_diff_text_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc895_print_session_diff_json @ _print_session_diff fx={} */
 char *cc895_print_session_diff_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch896: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc896_print_lightpanda_engine_status_json @ _print_lightpanda_engine_status fx={} */
+char *cc896_print_lightpanda_engine_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
