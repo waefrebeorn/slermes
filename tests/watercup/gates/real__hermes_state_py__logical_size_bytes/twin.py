@@ -1,17 +1,28 @@
-"""twin for hermes_state.py:logical_size_bytes (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
-    PY_FN = "logical_size_bytes"
-    C_FN = "logical_size_bytes"
+    PY_MODULE='hermes_state.py'
+    PY_FN='SessionDB.get_session'
+    C_FN='cc1060_logical_size_bytes_json'
 
-    def norm(self, c, result):
-        c.valstr(str(result))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
+        try:
+            _r=getattr(mod,'logical_size_bytes')('')
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

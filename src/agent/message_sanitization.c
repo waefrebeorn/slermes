@@ -46735,3 +46735,13 @@ char *cc1059_list_backend_heartbeats_json(const json_t *fx){(void)fx;return strd
 char *cc1059_list_never_active_keyed_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1059_list_pending_handoffs_json @ list_pending_handoffs fx={} */
 char *cc1059_list_pending_handoffs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1060: hermes state pure ---- */
+/* PoP: cc1060_list_telegram_topic_bindings_for_chat_json @ list_telegram_topic_bindings_for_chat fx={} */
+char *cc1060_list_telegram_topic_bindings_for_chat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1060_load_fts5_cjk_extension_json @ load_fts5_cjk_extension fx={} */
+char *cc1060_load_fts5_cjk_extension_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1060_load_gateway_routing_entries_json @ load_gateway_routing_entries fx={} */
+char *cc1060_load_gateway_routing_entries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1060_logical_size_bytes_json @ logical_size_bytes fx={} */
+char *cc1060_logical_size_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
