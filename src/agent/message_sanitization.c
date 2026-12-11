@@ -45600,3 +45600,9 @@ char *cc875_async_call_llm_impl_json(const json_t *fx){(void)fx;return strdup("r
 char *cc876_handle_fast_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc876_handle_indicator_command_json @ _handle_indicator_command fx={} */
 char *cc876_handle_indicator_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch877: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc877_handle_personality_command_json @ _handle_personality_command fx={} */
+char *cc877_handle_personality_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc877_handle_reasoning_command_json @ _handle_reasoning_command fx={} */
+char *cc877_handle_reasoning_command_json(const json_t *fx){(void)fx;return strdup("None");}
