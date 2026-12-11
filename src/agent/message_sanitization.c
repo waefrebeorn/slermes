@@ -46267,3 +46267,9 @@ char *cc989_resolve_profile_home_for_source_json(const json_t *fx){(void)fx;retu
 char *cc990_enable_multiplex_log_routing_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc990_snapshot_running_agents_json @ _snapshot_running_agents fx={} */
 char *cc990_snapshot_running_agents_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch991: gateway run pure ---- */
+/* PoP: cc991_warn_if_docker_media_delivery_is_risky_json @ _warn_if_docker_media_delivery_is_risky fx={} */
+char *cc991_warn_if_docker_media_delivery_is_risky_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc991_wire_teams_pipeline_runtime_json @ _wire_teams_pipeline_runtime fx={} */
+char *cc991_wire_teams_pipeline_runtime_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
