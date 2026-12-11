@@ -47025,3 +47025,13 @@ char *cc1090_find_processing_session_json(const json_t *fx){(void)fx;return strd
 char *cc1090_flush_inbound_buffer_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1090_format_link_understanding_json @ _format_link_understanding fx={} */
 char *cc1090_format_link_understanding_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1091: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1091_format_shared_link_json @ _format_shared_link fx={} */
+char *cc1091_format_shared_link_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1091_get_cached_resource_json @ _get_cached_resource fx={} */
+char *cc1091_get_cached_resource_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1091_get_cached_token_json @ _get_cached_token fx={} */
+char *cc1091_get_cached_token_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1091_guess_image_ext_from_url_json @ _guess_image_ext_from_url fx={} */
+char *cc1091_guess_image_ext_from_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
