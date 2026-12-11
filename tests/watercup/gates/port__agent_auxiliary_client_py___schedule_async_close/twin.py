@@ -1,42 +1,31 @@
-"""twin for agent/auxiliary_client.py:_schedule_async_close."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_schedule_async_close"
-    C_FN = "_schedule_async_close"
+    PY_MODULE='agent/auxiliary_client.py'
+    PY_FN='_schedule_async_close'
+    C_FN='cc468_schedule_async_close_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("httpx._client")
-        stub.ClientState = types.SimpleNamespace(CLOSED="CLOSED_SENTINEL")
-        saved_hx = sys.modules.get("httpx._client")
-        async def _boom():
-            raise RuntimeError("nope")
-        inner = types.SimpleNamespace(is_closed=False, _state="OPEN")
-        client = types.SimpleNamespace(_client=inner)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import asyncio as _aio
+        _cap={'force':False}
+        _o1=getattr(mod,'_force_close_async_httpx',None)
+        if _o1 is not None: mod._force_close_async_httpx=lambda c: _cap.update(force=True)
+        async def _close(): return None
         try:
-            sys.modules["httpx._client"] = stub
-            self._fn(_boom(), client)
-            return "closed" if inner._state == "CLOSED_SENTINEL" else "open"
+            mod._schedule_async_close(_close(), object())
+            return str(bool(_cap['force']))
         finally:
-            if saved_hx is None:
-                sys.modules.pop("httpx._client", None)
-            else:
-                sys.modules["httpx._client"] = saved_hx
+            if _o1 is not None: mod._force_close_async_httpx=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

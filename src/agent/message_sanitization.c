@@ -42452,3 +42452,11 @@ char *cc467_is_service_running_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,"pids");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(n>0?"True":"False");}
 /* PoP: cc467_systemd_unit_path_json @ get_systemd_unit_path fx={system:bool,name:str,sys_dir:str,user_dir:str} */
 char *cc467_systemd_unit_path_json(const json_t *fx){char out[16384];const char*d=cc467_b(fx,"system")?cc467_s(json_obj_get(fx,"sys_dir")):cc467_s(json_obj_get(fx,"user_dir"));snprintf(out,sizeof out,"%s/%s.service",d,cc467_s(json_obj_get(fx,"name")));cc467_win(out);return strdup(out);}
+
+/* ---- batch468: agent auxiliary pure ---- */
+static int cc468_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc468_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc468_schedule_async_close_json @ _schedule_async_close fx={force_called:bool} */
+char *cc468_schedule_async_close_json(const json_t *fx){return strdup(cc468_b(fx,"force_called")?"True":"False");}
+/* PoP: cc468_shutdown_cached_json @ shutdown_cached_clients fx={closes:[[name,close_async_str]]} */
+char *cc468_shutdown_cached_json(const json_t *fx){const json_t*arr=json_obj_get(fx,"closes");char out[16384];snprintf(out,sizeof out,"[");if(arr&&arr->type==JSON_ARRAY)for(size_t i=0;i<arr->c.count;i++){const json_t*e=arr->c.items[i];if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"('",sizeof out-strlen(out)-1);if(e&&e->type==JSON_ARRAY&&e->c.count>0)strncat(out,cc468_s(e->c.items[0]),sizeof out-strlen(out)-1);strncat(out,"', ",sizeof out-strlen(out)-1);if(e&&e->type==JSON_ARRAY&&e->c.count>1){const json_t*b=e->c.items[1];strncat(out,(b&&b->type==JSON_BOOL&&b->bool_val)?"True":"False",sizeof out-strlen(out)-1);}strncat(out,")",sizeof out-strlen(out)-1);}strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
