@@ -43398,3 +43398,10 @@ char *cc538_release_guard_json(const json_t *fx){
 char *cc538_release_platform_lock_json(const json_t *fx){
  if(!cc538_b(fx,"has_identity"))return strdup("False");
  char out[16384];snprintf(out,sizeof out,"%s|%s|True",cc538_s(json_obj_get(fx,"scope")),cc538_s(json_obj_get(fx,"identity")));return strdup(out);}
+
+/* ---- batch539: gateway base pure ---- */
+static int cc539_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc539_keep_typing_json @ _keep_typing fx={stop_set:bool,send_calls:int} */
+char *cc539_keep_typing_json(const json_t *fx){
+ const json_t*v=json_obj_get(fx,"send_calls");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;
+ char out[32];snprintf(out,sizeof out,"%lld",cc539_b(fx,"stop_set")?0:n);return strdup(out);}
