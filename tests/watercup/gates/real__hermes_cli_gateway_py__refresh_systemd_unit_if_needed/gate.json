@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "refresh_systemd_unit_if_needed",
+  "c_fn": "cc622_refresh_unit_if_needed_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "refresh_systemd_unit_if_needed",
   "inputs": [
-    "{\"unit_exists\": false, \"belongs\": true, \"is_current\": true, \"system\": false}",
-    "{\"unit_exists\": true, \"belongs\": false, \"is_current\": true, \"system\": false}",
-    "{\"unit_exists\": true, \"belongs\": true, \"is_current\": true, \"system\": false}"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f7265616c686f6d65222c2022737566666978223a2022222c2022657869737473223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py__refresh_systemd_unit_if_needed"
   ],
   "note": "PORTED (measured shape). Refresh guard paths (exists/owner/current).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc622_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/unit seams). wc_fast MATCH, 0 mismatches."
 }

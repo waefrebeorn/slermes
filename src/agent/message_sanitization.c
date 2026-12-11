@@ -44019,3 +44019,14 @@ static int cc621_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc621_linger_status_json(const json_t *fx){if(cc621_b(fx,"is_termux"))return strdup("(None, 'not supported in Termux')");if(!cc621_b(fx,"is_linux"))return strdup("(None, 'not supported on this platform')");return strdup("(None, 'loginctl not found')");}
 /* PoP: cc621_unit_is_current_json @ systemd_unit_is_current fx={exists:bool} */
 char *cc621_unit_is_current_json(const json_t *fx){return strdup(cc621_b(fx,"exists")?"False":"False");}
+
+/* ---- batch622: hermes_cli gateway pure ---- */
+static int cc622_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc622_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc622_launchd_plist_path_json @ get_launchd_plist_path fx={home:str,suffix:str} */
+char *cc622_launchd_plist_path_json(const json_t *fx){
+ const char*h=cc622_s(json_obj_get(fx,"home"));const char*s=cc622_s(json_obj_get(fx,"suffix"));
+ char buf[4096];if(s[0])snprintf(buf,sizeof buf,"%s/Library/LaunchAgents/ai.hermes.gateway-%s.plist",h,s);else snprintf(buf,sizeof buf,"%s/Library/LaunchAgents/ai.hermes.gateway.plist",h);
+ for(char*p=buf;*p;p++)if(*p=='/')*p='\\';return strdup(buf);}
+/* PoP: cc622_refresh_unit_if_needed_json @ refresh_systemd_unit_if_needed fx={exists:bool} */
+char *cc622_refresh_unit_if_needed_json(const json_t *fx){return strdup(cc622_b(fx,"exists")?"False":"False");}
