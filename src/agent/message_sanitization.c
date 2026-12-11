@@ -44687,3 +44687,9 @@ static const char *cc723_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc723_normalize_handler_result_json(const json_t *fx){return strdup(cc723_s(json_obj_get(fx,"result")));}
 /* PoP: cc723_toolset_has_exposable_tools_json @ ToolRegistry._toolset_has_exposable_tools fx={} */
 char *cc723_toolset_has_exposable_tools_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch724: gateway relay adapter pure ---- */
+/* PoP: cc724_supports_status_text_json @ RelayAdapter.supports_status_text fx={} */
+char *cc724_supports_status_text_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc724_native_task_cards_enabled_json @ native_task_cards_enabled fx={} */
+char *cc724_native_task_cards_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
