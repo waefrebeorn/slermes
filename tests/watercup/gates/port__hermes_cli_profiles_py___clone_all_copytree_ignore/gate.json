@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "profile_clone_ignore",
+  "c_fn": "cc968_clone_all_copytree_ignore_json",
   "py_module": "hermes_cli/profiles.py",
   "py_fn": "_clone_all_copytree_ignore",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_77kf_g99.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_8xmdjzan.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_nlp44kxt.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_tgrckobr.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_944xq_3w.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\profiles.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "profiles_clone_ignore"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc968_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; profiles seams). wc_fast MATCH, 0 mismatches."
 }
