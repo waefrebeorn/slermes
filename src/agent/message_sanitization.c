@@ -39600,3 +39600,104 @@ char *cc404_resolve_prefix_json(const json_t *fx) {
 char *cc404_pricing_key_json(const json_t *fx) {
     return strdup(cc404_str_or_empty(json_obj_get(fx, "key")));
 }
+
+/* ---- batch405: hermes_cli profiles pure ---- */
+
+static int cc405_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc405_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc405_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc405_profile_matches_home_json @ profile_matches_home
+ * fx = {target:str, target_raises:bool, home:str, resolved_target:str,
+ *       resolved_home:str} (get_profile_dir/home/path seams) */
+char *cc405_profile_matches_home_json(const json_t *fx) {
+    if (cc405_bool_field(fx, "target_raises")) return strdup("False");
+    const char *rt = cc405_str_or_empty(json_obj_get(fx, "resolved_target"));
+    const char *rh = cc405_str_or_empty(json_obj_get(fx, "resolved_home"));
+    return strdup(strcmp(rt, rh) == 0 ? "True" : "False");
+}
+
+/* PoP: cc405_default_export_ignore_json @ _default_export_ignore inner _ignore
+ * fx = {root_dir:str, directory:str, contents:[str], non_exportable:[str],
+ *       credential:[str], include_root:[str]} (entry seams)
+ * -> sorted dumps list */
+char *cc405_default_export_ignore_json(const json_t *fx) {
+    json_t *out = json_array();
+    /* dedupe-preserve via membership checks against out */
+    /* helper macro inline: add if absent */
+    const json_t *lists[2] = {json_obj_get(fx, "non_exportable"), json_obj_get(fx, "credential")};
+    for (int li = 0; li < 2; li++) {
+        const json_t *arr = lists[li];
+        if (arr && arr->type == JSON_ARRAY) {
+            for (size_t i = 0; i < arr->c.count; i++) {
+                const char *e = cc405_str_or_empty(arr->c.items[i]);
+                int seen = 0;
+                for (size_t j = 0; j < out->c.count; j++) {
+                    if (strcmp(cc405_str_or_empty(out->c.items[j]), e) == 0) seen = 1;
+                }
+                if (!seen) json_append(out, json_string(e));
+            }
+        }
+    }
+    const json_t *contents = json_obj_get(fx, "contents");
+    if (contents && contents->type == JSON_ARRAY) {
+        for (size_t i = 0; i < contents->c.count; i++) {
+            const char *e = cc405_str_or_empty(contents->c.items[i]);
+            if (strcmp(e, "package.json") == 0 || strcmp(e, "package-lock.json") == 0) {
+                int seen = 0;
+                for (size_t j = 0; j < out->c.count; j++) {
+                    if (strcmp(cc405_str_or_empty(out->c.items[j]), e) == 0) seen = 1;
+                }
+                if (!seen) json_append(out, json_string(e));
+            }
+        }
+    }
+    const char *dir = cc405_str_or_empty(json_obj_get(fx, "directory"));
+    const char *root = cc405_str_or_empty(json_obj_get(fx, "root_dir"));
+    if (strcmp(dir, root) == 0 && contents && contents->type == JSON_ARRAY) {
+        const json_t *inc = json_obj_get(fx, "include_root");
+        for (size_t i = 0; i < contents->c.count; i++) {
+            const char *e = cc405_str_or_empty(contents->c.items[i]);
+            int allowed = 0;
+            if (inc && inc->type == JSON_ARRAY) {
+                for (size_t j = 0; j < inc->c.count; j++) {
+                    if (strcmp(cc405_str_or_empty(inc->c.items[j]), e) == 0) allowed = 1;
+                }
+            }
+            if (!allowed) {
+                int seen = 0;
+                for (size_t j = 0; j < out->c.count; j++) {
+                    if (strcmp(cc405_str_or_empty(out->c.items[j]), e) == 0) seen = 1;
+                }
+                if (!seen) json_append(out, json_string(e));
+            }
+        }
+    }
+    /* sort out (twin dumps sorted) */
+    for (size_t i = 0; i < out->c.count; i++) {
+        for (size_t j = i + 1; j < out->c.count; j++) {
+            if (strcmp(cc405_str_or_empty(out->c.items[j]), cc405_str_or_empty(out->c.items[i])) < 0) {
+                json_t *tmp = out->c.items[i];
+                out->c.items[i] = out->c.items[j];
+                out->c.items[j] = tmp;
+            }
+        }
+    }
+    char *r = cc405_render_any(out);
+    json_free(out);
+    return r;
+}
