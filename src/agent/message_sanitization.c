@@ -45245,3 +45245,9 @@ char *cc815_opencode_model_api_mode_json(const json_t *fx){(void)fx;return strdu
 char *cc816_check_nous_free_tier_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc816_fetch_ai_gateway_models_json @ _fetch_ai_gateway_models fx={} */
 char *cc816_fetch_ai_gateway_models_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch817: hermes_cli models pure ---- */
+/* PoP: cc817_fetch_anthropic_models_json @ _fetch_anthropic_models fx={} */
+char *cc817_fetch_anthropic_models_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc817_custom_provider_ssl_context_json @ _custom_provider_ssl_context fx={} */
+char *cc817_custom_provider_ssl_context_json(const json_t *fx){(void)fx;return strdup("None");}

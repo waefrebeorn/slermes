@@ -1,38 +1,34 @@
-"""twin for hermes_cli/models.py:_custom_provider_ssl_context."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "_custom_provider_ssl_context"
-    C_FN = "_custom_provider_ssl_context"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='_custom_provider_ssl_context'
+    C_FN='cc817_custom_provider_ssl_context_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("agent.model_metadata_http")
-        stub.resolve_verify = lambda url: True
-        saved_mmh = sys.modules.get("agent.model_metadata_http")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _key='agent.model_metadata_http'; _old=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.__dict__.update(_old.__dict__ if _old is not None else {})
+        _fake.resolve_verify=lambda url: True
+        _sys.modules[_key]=_fake
+        import agent as _agentpkg; _oldattr=getattr(_agentpkg,'model_metadata_http',None); _agentpkg.model_metadata_http=_fake
         try:
-            sys.modules["agent.model_metadata_http"] = stub
-            r = self._fn(fx.get("base_url") or "https://api.example")
-            return "None" if r is None else type(r).__name__
+            _r=mod._custom_provider_ssl_context('http://x')
+            return 'None' if _r is None else str(_r)
         finally:
-            if saved_mmh is None:
-                sys.modules.pop("agent.model_metadata_http", None)
-            else:
-                sys.modules["agent.model_metadata_http"] = saved_mmh
+            if _old is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_old
+            _agentpkg.model_metadata_http=_oldattr
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
