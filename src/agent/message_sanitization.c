@@ -42318,3 +42318,22 @@ char *cc455_running_under_supervisor_json(const json_t *fx){return strdup(cc455_
 static const char *cc456_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc456_hermes_exe_shims_json @ _hermes_exe_shims fx={hook:str} */
 char *cc456_hermes_exe_shims_json(const json_t *fx){return strdup(cc456_s(json_obj_get(fx,"hook")));}
+
+/* ---- batch457: cron scheduler pure ---- */
+static int cc457_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc457_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc457_is_fd_exhaustion_json @ _is_fd_exhaustion fx={is_oserror:bool,errno:int|null,text_hit:bool} */
+char *cc457_is_fd_exhaustion_json(const json_t *fx){
+ if(cc457_b(fx,"is_oserror")){const json_t*v=json_obj_get(fx,"errno");if(v&&v->type==JSON_NUMBER){long long e=(long long)v->num_val;if(e==24||e==23)return strdup("True");}}
+ return strdup(cc457_b(fx,"text_hit")?"True":"False");}
+/* PoP: cc457_resolve_disabled_toolsets_json @ _resolve_cron_disabled_toolsets fx={allow_sched:bool,user_disabled:[str]} */
+char *cc457_resolve_disabled_toolsets_json(const json_t *fx){
+ const char *base[3]; int allow=cc457_b(fx,"allow_sched");
+ const char *init[3]={"cronjob","messaging","clarify"};
+ char out[16384]; snprintf(out,sizeof out,"[");
+ int first=1; int n=0;
+ if(allow){n=2;}else{n=3;}
+ for(int i=0;i<n;i++){const char*s=allow?init[i+1]:init[i];if(!first)strncat(out,", ",sizeof out-strlen(out)-1);first=0;strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,s,sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ const json_t *ud=json_obj_get(fx,"user_disabled");
+ if(ud&&ud->type==JSON_ARRAY)for(size_t i=0;i<ud->c.count;i++){const char*s=cc457_s(ud->c.items[i]);while(*s==' '||*s==9)s++;char buf[1024];snprintf(buf,sizeof buf,"%s",s);char*e=buf+strlen(buf);while(e>buf&&(e[-1]==' '||e[-1]==9))*--e=0;if(!buf[0])continue;int dup=0;const char*all[16]={"cronjob","messaging","clarify"};for(int j=0;j<3;j++)if(!strcmp(buf,all[j]))dup=1;/* also check already appended via out scan */if(!dup&&strstr(out,buf))dup=1;if(dup)continue;if(!first)strncat(out,", ",sizeof out-strlen(out)-1);first=0;strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,buf,sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
