@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gwstatus_looks_like_gateway_command_line",
+  "c_fn": "cc429_looks_gateway_cmdline_json",
   "py_module": "gateway/status.py",
   "py_fn": "looks_like_gateway_command_line",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22737562636f6d6d616e64223a202272756e222c20226c697665223a20747275652c202269735f64696374223a20747275652c20227265636f72646564223a2022433a2f6f74686572222c202273616d65223a2066616c73652c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

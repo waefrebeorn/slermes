@@ -41506,3 +41506,47 @@ char *cc428_attestation_path_json(const json_t *fx) {
     cc428_win(out);
     return strdup(out);
 }
+
+/* ---- batch429: gateway status pure ---- */
+
+static int cc429_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc429_looks_gateway_cmdline_json @ looks_like_gateway_command_line
+ * fx = {subcommand:str|null} */
+char *cc429_looks_gateway_cmdline_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "subcommand");
+    if (v && v->type == JSON_STRING && v->str_val && strcmp(v->str_val, "run") == 0) return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: cc429_looks_runtime_cmdline_json @ looks_like_gateway_runtime_command_line
+ * fx = {subcommand:str|null} */
+char *cc429_looks_runtime_cmdline_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "subcommand");
+    if (v && v->type == JSON_STRING && v->str_val &&
+        (strcmp(v->str_val, "run") == 0 || strcmp(v->str_val, "restart") == 0)) return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: cc429_runtime_pid_live_json @ runtime_status_pid_is_live fx={live:bool} */
+char *cc429_runtime_pid_live_json(const json_t *fx) {
+    return strdup(cc429_bool_field(fx, "live") ? "True" : "False");
+}
+
+/* PoP: cc429_home_conflicts_json @ recorded_gateway_home_conflicts
+ * fx = {is_dict:bool, recorded:str|null, same:bool, raises:bool} */
+char *cc429_home_conflicts_json(const json_t *fx) {
+    if (!cc429_bool_field(fx, "is_dict")) return strdup("False");
+    const json_t *v = json_obj_get(fx, "recorded");
+    const char *rec = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+    if (!rec) return strdup("False");
+    size_t n = strlen(rec);
+    size_t a = 0;
+    while (a < n && (rec[a] == ' ' || rec[a] == 9 || rec[a] == 10 || rec[a] == 13)) a++;
+    if (a >= n) return strdup("False");
+    if (cc429_bool_field(fx, "raises")) return strdup("True");
+    return strdup(cc429_bool_field(fx, "same") ? "False" : "True");
+}

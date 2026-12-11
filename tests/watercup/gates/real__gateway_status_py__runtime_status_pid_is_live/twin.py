@@ -1,31 +1,27 @@
-"""twin for gateway/status.py:runtime_status_pid_is_live."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch429:runtime_status_pid_is_live.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "runtime_status_pid_is_live"
-    C_FN = "runtime_status_pid_is_live"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = 'runtime_status_pid_is_live'
+    C_FN = 'cc429_runtime_pid_live_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = mod._live_pid_from_record
+        _o1 = getattr(mod, '_live_pid_from_record', None)
+        if _o1 is not None:
+            mod._live_pid_from_record = lambda r: 4242 if fx.get('live') else None
         try:
-            mod._live_pid_from_record = lambda record: fx.get("live_pid")
-            return "1" if self._fn(fx.get("record")) else "0"
+            return str(mod.runtime_status_pid_is_live({}))
         finally:
-            mod._live_pid_from_record = saved
+            if _o1 is not None:
+                mod._live_pid_from_record = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

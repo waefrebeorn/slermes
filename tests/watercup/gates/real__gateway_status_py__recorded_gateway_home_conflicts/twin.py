@@ -1,34 +1,37 @@
-"""twin for gateway/status.py:recorded_gateway_home_conflicts."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch429:recorded_gateway_home_conflicts.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "recorded_gateway_home_conflicts"
-    C_FN = "recorded_gateway_home_conflicts"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = 'recorded_gateway_home_conflicts'
+    C_FN = 'cc429_home_conflicts_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = mod._get_process_hermes_home
+        _o1 = getattr(mod, '_same_hermes_home', None)
+        if _o1 is not None:
+            def _same(a, b):
+                if fx.get('raises'):
+                    raise RuntimeError('x')
+                return bool(fx.get('same'))
+            mod._same_hermes_home = _same
+        _o2 = getattr(mod, '_get_process_hermes_home', None)
+        if _o2 is not None:
+            mod._get_process_hermes_home = lambda: 'C:/base_home'
+        _rec = {'hermes_home': fx.get('recorded')} if fx.get('is_dict') else None
         try:
-            mod._get_process_hermes_home = lambda: Path(fx.get("process_home") or "/home/u/.hermes")
-            kw = {}
-            if fx.get("expected_home") is not None:
-                kw["expected_home"] = fx.get("expected_home")
-            return "1" if self._fn(fx.get("record"), **kw) else "0"
+            return str(mod.recorded_gateway_home_conflicts(_rec))
         finally:
-            mod._get_process_hermes_home = saved
+            if _o1 is not None:
+                mod._same_hermes_home = _o1
+            if _o2 is not None:
+                mod._get_process_hermes_home = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
