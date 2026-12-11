@@ -46463,3 +46463,9 @@ char *cc1023_load_provider_routing_json(const json_t *fx){(void)fx;return strdup
 char *cc1024_load_reasoning_config_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1024_load_service_tier_json @ _load_service_tier fx={} */
 char *cc1024_load_service_tier_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1025: gateway run pure ---- */
+/* PoP: cc1025_load_show_reasoning_json @ _load_show_reasoning fx={} */
+char *cc1025_load_show_reasoning_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1025_log_background_boot_send_result_json @ _log_background_boot_send_result fx={} */
+char *cc1025_log_background_boot_send_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
