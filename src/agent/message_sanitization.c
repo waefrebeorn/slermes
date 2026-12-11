@@ -43341,3 +43341,13 @@ char *cc532_clean_request_string_json(const json_t *fx){
  return strdup(p[0]?p:"None");}
 /* PoP: cc532_run_idempotency_scope_json @ _run_idempotency_scope fx={scope:str} */
 char *cc532_run_idempotency_scope_json(const json_t *fx){const char*s=cc532_s(json_obj_get(fx,"scope"));return strdup(s?s:"");}
+
+/* ---- batch533: gateway api_server pure ---- */
+static int cc533_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc533_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc533_prefix_served_profile_json @ _prefix_names_served_profile fx={matches:bool,raises:bool} */
+char *cc533_prefix_served_profile_json(const json_t *fx){
+ if(cc533_b(fx,"raises"))return strdup("False");
+ return strdup(cc533_b(fx,"matches")?"True":"False");}
+/* PoP: cc533_room_grant_secret_json @ _room_grant_secret fx={secret_hex:str} */
+char *cc533_room_grant_secret_json(const json_t *fx){return strdup(cc533_s(json_obj_get(fx,"secret_hex")));}
