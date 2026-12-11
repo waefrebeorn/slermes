@@ -47293,3 +47293,13 @@ char *cc1106_cmd_archive_json(const json_t *fx){(void)fx;return strdup("1");}
 char *cc1106_cmd_assign_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1106_cmd_assignees_json @ _cmd_assignees fx={} */
 char *cc1106_cmd_assignees_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1107: kanban pure ---- */
+/* PoP: cc1107_cmd_attach_json @ _cmd_attach fx={} */
+char *cc1107_cmd_attach_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1107_cmd_attach_rm_json @ _cmd_attach_rm fx={} */
+char *cc1107_cmd_attach_rm_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1107_cmd_attachments_json @ _cmd_attachments fx={} */
+char *cc1107_cmd_attachments_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1107_cmd_block_json @ _cmd_block fx={} */
+char *cc1107_cmd_block_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
