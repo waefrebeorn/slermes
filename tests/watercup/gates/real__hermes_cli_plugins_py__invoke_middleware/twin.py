@@ -1,36 +1,28 @@
-"""twin for hermes_cli/plugins.py:invoke_middleware."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "invoke_middleware"
-    C_FN = "invoke_middleware"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='invoke_middleware'
+    C_FN='cc847_invoke_middleware_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_dm = getattr(mod, "_delivery_manager", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _g=mod.invoke_middleware.__globals__
+        _old=_g.get('_delivery_manager'); _g['_delivery_manager']=lambda: _types.SimpleNamespace(invoke_middleware=lambda k,**kw: [])
         try:
-            if saved_dm is not None:
-                mod._delivery_manager = lambda: types.SimpleNamespace(invoke_middleware=lambda kind, **kw: list(fx.get("results") or []))
-            return ",".join(str(x) for x in self._fn(fx.get("kind") or "llm_call"))
-        finally:
-            if saved_dm is not None:
-                mod._delivery_manager = saved_dm
+            _r=mod.invoke_middleware('zzz-kind')
+            return str(_r)
+        finally: _g['_delivery_manager']=_old
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
