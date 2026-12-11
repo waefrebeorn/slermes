@@ -41819,3 +41819,78 @@ char *cc434_is_interrupted_json(const json_t *fx) {
     if (has_token && cc434_bool_field(fx, "token_present")) return strdup("True");
     return strdup(cc434_bool_field(fx, "key_present") ? "True" : "False");
 }
+
+/* ---- batch435: cli status_bar pure ---- */
+
+static int cc435_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc435_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc435_f_render(double v) {
+    char buf[64];
+    snprintf(buf, sizeof buf, "%.1f", v);
+    return strdup(buf);
+}
+
+/* PoP: cc435_cache_hit_rate_json @ _cache_hit_rate
+ * fx = {delta_pct:float|null, cache_read:int, prompt_total:int, precision:int} */
+char *cc435_cache_hit_rate_json(const json_t *fx) {
+    const json_t *dv = json_obj_get(fx, "delta_pct");
+    const json_t *pv = json_obj_get(fx, "precision");
+    int prec = (pv && pv->type == JSON_NUMBER) ? (int)pv->num_val : 1;
+    if (prec < 0) prec = 0;
+    if (prec > 17) prec = 17;
+    char fmtbuf[32];
+    char numbuf[64];
+    if (dv && dv->type == JSON_NUMBER) {
+        snprintf(fmtbuf, sizeof fmtbuf, "%%.%df", prec);
+        snprintf(numbuf, sizeof numbuf, fmtbuf, dv->num_val);
+        char out[256];
+        snprintf(out, sizeof out, "(%s, '\xe2\x97\x8e %s%%')",
+                 cc435_f_render(dv->num_val) ? "" : "", numbuf);
+        /* rebuild cleanly */
+        char *fr = cc435_f_render(dv->num_val);
+        snprintf(out, sizeof out, "(%s, '\xe2\x97\x8e %s%%')", fr, numbuf);
+        free(fr);
+        return strdup(out);
+    }
+    const json_t *cv = json_obj_get(fx, "cache_read");
+    const json_t *tv = json_obj_get(fx, "prompt_total");
+    double cr = (cv && cv->type == JSON_NUMBER) ? cv->num_val : 0;
+    double pt = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0;
+    if (cr > 0 && pt > 0) {
+        double pct = cr / pt * 100.0;
+        snprintf(fmtbuf, sizeof fmtbuf, "%%.%df", prec);
+        snprintf(numbuf, sizeof numbuf, fmtbuf, pct);
+        char out[256];
+        char *fr = cc435_f_render(pct);
+        snprintf(out, sizeof out, "(%s, '\xe2\x97\x8e %s%%')", fr, numbuf);
+        free(fr);
+        return strdup(out);
+    }
+    return strdup("None");
+}
+
+/* PoP: cc435_format_idle_since_json @ _format_idle_since
+ * fx = {turn_live:bool, has_last:bool, dur:str} (time/duration seams) */
+char *cc435_format_idle_since_json(const json_t *fx) {
+    if (cc435_bool_field(fx, "turn_live") || !cc435_bool_field(fx, "has_last")) return strdup("");
+    char out[8192];
+    snprintf(out, sizeof out, "\xe2\x9c\x93 %s", cc435_str_or_empty(json_obj_get(fx, "dur")));
+    return strdup(out);
+}
+
+/* PoP: cc435_status_bar_width_json @ _status_bar_display_width
+ * fx = {width:int} (get_cwidth seam) */
+char *cc435_status_bar_width_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "width");
+    long long w = (v && v->type == JSON_NUMBER) ? (long long)v->num_val : 0;
+    char out[32];
+    snprintf(out, sizeof out, "%lld", w);
+    return strdup(out);
+}

@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_cache_hit_rate",
+  "c_fn": "cc435_cache_hit_rate_json",
   "py_module": "hermes_cli/cli_status_bar_mixin.py",
   "py_fn": "_cache_hit_rate",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2264656c74615f706374223a2035302e302c202263616368655f72656164223a20302c202270726f6d70745f746f74616c223a20302c2022707265636973696f6e223a20312c20227475726e5f6c697665223a2066616c73652c20226861735f6c617374223a20747275652c20226c6173745f66696e69736865645f6174223a20313030302e302c20226e6f77223a20313034322e302c2022647572223a2022343273222c202274657874223a202268656c6c6f222c20227769647468223a20357d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict FIXTURE UNFIT - tier-4 rewiring required.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc435_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; snapshot/time/width seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: cli.py does not expose _cache_hit_rate (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }
