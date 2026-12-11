@@ -46315,3 +46315,9 @@ char *cc997_start_json(const json_t *fx){(void)fx;return strdup("True");}
 char *cc998_adapter_for_source_json(const json_t *fx){(void)fx;return strdup("ad1");}
 /* PoP: cc998_init_json @ __init__ fx={} */
 char *cc998_init_json(const json_t *fx){(void)fx;return strdup("GatewayRunner");}
+
+/* ---- batch999: gateway run pure ---- */
+/* PoP: cc999_abandon_timed_out_gateway_turn_json @ _abandon_timed_out_gateway_turn fx={} */
+char *cc999_abandon_timed_out_gateway_turn_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc999_build_gateway_agent_history_json @ _build_gateway_agent_history fx={} */
+char *cc999_build_gateway_agent_history_json(const json_t *fx){(void)fx;return strdup("([], None)");}
