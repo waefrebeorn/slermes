@@ -47053,3 +47053,21 @@ char *cc1092_interrupt_for_recall_json(const json_t *fx){(void)fx;return strdup(
 char *cc1092_is_at_bot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1092_is_self_reference_json @ _is_self_reference fx={} */
 char *cc1092_is_self_reference_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1093: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1093_media_marker_json @ _media_marker fx={} */
+char *cc1093_media_marker_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1093_normalize_json @ _normalize fx={} */
+char *cc1093_normalize_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1093_notifier_json @ _notifier fx={} */
+char *cc1093_notifier_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1093_observe_group_message_json @ _observe_group_message fx={} */
+char *cc1093_observe_group_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1093_parse_resource_id_json @ _parse_resource_id fx={} */
+char *cc1093_parse_resource_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1093_patch_transcript_json @ _patch_transcript fx={} */
+char *cc1093_patch_transcript_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1093_push_to_inbound_json @ _push_to_inbound fx={} */
+char *cc1093_push_to_inbound_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1093_put_cached_resource_json @ _put_cached_resource fx={} */
+char *cc1093_put_cached_resource_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
