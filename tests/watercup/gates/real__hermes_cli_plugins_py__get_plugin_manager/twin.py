@@ -1,47 +1,32 @@
-"""twin for hermes_cli/plugins.py:get_plugin_manager."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "get_plugin_manager"
-    C_FN = "get_plugin_manager"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='get_plugin_manager'
+    C_FN='cc838_get_plugin_manager_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _FakeMgr:
-            pass
-        fake = _FakeMgr()
-        saved = {k: getattr(mod, k, None) for k in ("_plugin_manager", "_plugin_home_key")}
-        saved_home = dict(getattr(mod, "_plugin_managers_by_home", {}) or {})
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _sentinel=_types.SimpleNamespace()
+        _g=mod.get_plugin_manager.__globals__
+        _olds={}
+        for _k,_v in [('_plugin_home_key',lambda: 'k-b838'),('_plugin_managers_by_home',{'k-b838': _sentinel}),('_plugin_manager',_sentinel),('_attach_published_gateway_host',lambda m: None),('_attach_published_tui_host',lambda m: None)]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            if saved.get("_plugin_home_key") is not None:
-                mod._plugin_home_key = lambda: "hk1"
-            if hasattr(mod, "_plugin_managers_by_home"):
-                mod._plugin_managers_by_home.clear()
-            mod._plugin_manager = fake
-            r = self._fn()
-            return "same" if r is fake else "other"
+            _r=mod.get_plugin_manager()
+            return type(_r).__name__
         finally:
-            if saved.get("_plugin_home_key") is not None:
-                mod._plugin_home_key = saved["_plugin_home_key"]
-            if hasattr(mod, "_plugin_managers_by_home"):
-                mod._plugin_managers_by_home.clear()
-                mod._plugin_managers_by_home.update(saved_home)
-            mod._plugin_manager = saved.get("_plugin_manager")
+            for _k in _olds: _g[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

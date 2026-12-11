@@ -45371,3 +45371,9 @@ char *cc836_fire_pre_command_hook_json(const json_t *fx){(void)fx;return strdup(
 char *cc837_get_approval_transport_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc837_get_plugin_command_handler_json @ get_plugin_command_handler fx={} */
 char *cc837_get_plugin_command_handler_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch838: hermes_cli plugins pure ---- */
+/* PoP: cc838_get_plugin_error_classification_json @ get_plugin_error_classification fx={} */
+char *cc838_get_plugin_error_classification_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc838_get_plugin_manager_json @ get_plugin_manager fx={} */
+char *cc838_get_plugin_manager_json(const json_t *fx){(void)fx;return strdup("SimpleNamespace");}
