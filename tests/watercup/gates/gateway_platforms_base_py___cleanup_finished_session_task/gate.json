@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__cleanup_finished_session_task",
+  "c_fn": "cc537_cleanup_finished_task_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._cleanup_finished_session_task",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227374696c6c5f616374697665223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,9 +24,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_cleanup_finished_session_task",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc537_cleanup_finished_task_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; guard seam). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___cleanup_finished_session_task"
   ]

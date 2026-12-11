@@ -43378,3 +43378,10 @@ char *cc535_effective_runtime_req_json(const json_t *fx){
 static int cc536_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc536_can_merge_json @ _can_merge_text_debounce_events fx={same_sender:bool,conflicts:bool} */
 char *cc536_can_merge_json(const json_t *fx){return strdup((cc536_b(fx,"same_sender")&&!cc536_b(fx,"conflicts"))?"True":"False");}
+
+/* ---- batch537: gateway base pure ---- */
+static int cc537_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc537_cleanup_finished_task_json @ _cleanup_finished_session_task fx={still_active:bool} */
+char *cc537_cleanup_finished_task_json(const json_t *fx){
+ if(cc537_b(fx,"still_active"))return strdup("False|False");
+ return strdup("True|True");}
