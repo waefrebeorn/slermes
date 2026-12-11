@@ -40720,3 +40720,72 @@ char *cc416_plugin_scope_json(const json_t *fx) {
     if (!ns || ns->type == JSON_NULL) return strdup("None");
     return strdup(cc416_str_or_empty(ns));
 }
+
+/* ---- batch417: gateway platforms base pure ---- */
+
+static int cc417_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc417_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc417_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc417_tenv_json @ _tenv
+ * fx = {name:str, default:str, env_val:str|null, scoped:str, import_raises:bool} */
+char *cc417_tenv_json(const json_t *fx) {
+    if (cc417_bool_field(fx, "import_raises")) {
+        const json_t *ev = json_obj_get(fx, "env_val");
+        if (ev && ev->type == JSON_STRING) return strdup(ev->str_val);
+        return strdup(cc417_str_or_empty(json_obj_get(fx, "default")));
+    }
+    return strdup(cc417_str_or_empty(json_obj_get(fx, "scoped")));
+}
+
+/* PoP: cc417_chat_not_found_json @ is_chat_level_not_found
+ * fx = {blob:str, subchat:[str], chatlevel:[str]} (blob/const seams) */
+char *cc417_chat_not_found_json(const json_t *fx) {
+    const char *blob = cc417_str_or_empty(json_obj_get(fx, "blob"));
+    const json_t *sub = json_obj_get(fx, "subchat");
+    int has_sub = 0;
+    if (sub && sub->type == JSON_ARRAY) {
+        for (size_t i = 0; i < sub->c.count; i++) {
+            const char *s = cc417_str_or_empty(sub->c.items[i]);
+            if (s[0] && strstr(blob, s)) has_sub = 1;
+        }
+    }
+    const json_t *chat = json_obj_get(fx, "chatlevel");
+    int has_chat = 0;
+    if (chat && chat->type == JSON_ARRAY) {
+        for (size_t i = 0; i < chat->c.count; i++) {
+            const char *s = cc417_str_or_empty(chat->c.items[i]);
+            if (s[0] && strstr(blob, s)) has_chat = 1;
+        }
+    }
+    return strdup(!has_sub && has_chat ? "True" : "False");
+}
+
+/* PoP: cc417_mark_degraded_json @ BasePlatformAdapter._mark_degraded
+ * fx = {code:str, message:str} (_write seam + const seams) -> calls dumps */
+char *cc417_mark_degraded_json(const json_t *fx) {
+    json_t *call = json_object();
+    json_set(call, "status", json_string("connected_degraded"));
+    json_set(call, "platform_state", json_string("retrying"));
+    json_set(call, "error_code", json_string(cc417_str_or_empty(json_obj_get(fx, "code"))));
+    json_set(call, "error_message", json_string(cc417_str_or_empty(json_obj_get(fx, "message"))));
+    json_t *outer = json_array();
+    json_append(outer, call);
+    char *r = cc417_render_any(outer);
+    json_free(outer);
+    return r;
+}
