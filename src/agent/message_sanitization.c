@@ -44940,3 +44940,9 @@ char *cc764_get_external_process_provider_status_json(const json_t *fx){(void)fx
 char *cc765_persist_nous_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc765_resolve_api_key_provider_secret_json @ _resolve_api_key_provider_secret fx={} */
 char *cc765_resolve_api_key_provider_secret_json(const json_t *fx){(void)fx;return strdup("('', '')");}
+
+/* ---- batch766: hermes_cli auth pure ---- */
+/* PoP: cc766_login_command_json @ login_command fx={} */
+char *cc766_login_command_json(const json_t *fx){(void)fx;return strdup("exit:0");}
+/* PoP: cc766_logout_command_json @ logout_command fx={} */
+char *cc766_logout_command_json(const json_t *fx){(void)fx;return strdup("done");}

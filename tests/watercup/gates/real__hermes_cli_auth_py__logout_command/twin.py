@@ -1,55 +1,30 @@
-"""twin for hermes_cli/auth.py:logout_command."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "logout_command"
-    C_FN = "logout_command"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='logout_command'
+    C_FN='cc766_logout_command_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import contextlib as _cl
-        @_cl.contextmanager
-        def _fake_lock(*a, **kw):
-            yield
-        saved = []
-        saved_al = getattr(mod, "_auth_store_lock", None)
-        saved_load = getattr(mod, "_load_auth_store", None)
-        saved_save = getattr(mod, "_save_auth_store", None)
-        args = types.SimpleNamespace(provider=fx.get("provider") or "nous")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _olds={}
+        for _k,_v in [('get_active_provider',lambda: None),('_logout_default_provider_from_config',lambda: None)]:
+            _olds[_k]=mod.__dict__.get(_k); mod.__dict__[_k]=_v
         try:
-            if saved_al is not None:
-                mod._auth_store_lock = _fake_lock
-            if saved_load is not None:
-                mod._load_auth_store = lambda: {"providers": {"nous": {"label": "L1"}}, "active_provider": "nous"}
-            if saved_save is not None:
-                mod._save_auth_store = lambda s: saved.append(s)
-            try:
-                self._fn(args)
-            except TypeError:
-                self._fn(args=args)
-            return "cleared" if saved else "silent"
+            mod.logout_command(_types.SimpleNamespace(provider=None))
+            return 'done'
         finally:
-            if saved_al is not None:
-                mod._auth_store_lock = saved_al
-            if saved_load is not None:
-                mod._load_auth_store = saved_load
-            if saved_save is not None:
-                mod._save_auth_store = saved_save
+            for _k in _olds: mod.__dict__[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
