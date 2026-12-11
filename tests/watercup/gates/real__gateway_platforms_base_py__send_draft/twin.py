@@ -1,52 +1,27 @@
-"""twin for gateway/platforms/base.py:send_draft."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "send_draft"
-    C_FN = "send_draft"
+    PY_MODULE='gateway/platforms/base.py'
+    PY_FN='BasePlatformAdapter.send_draft'
+    C_FN='cc670_send_draft_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("BasePlatformAdapter")
-        if owner_cls is None:
-            return "noclass"
-        sent = []
-        class _Impl(owner_cls):
-            @property
-            def name(self):
-                return "impl"
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def send(self, chat_id, content, reply_to=None, metadata=None):
-                sent.append(content)
-                return types.SimpleNamespace(success=True, message_id="m1", error=None)
-            async def get_chat_info(self, chat_id):
-                return {"name": "x", "type": "dm"}
-        obj = object.__new__(_Impl)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
         try:
-            r = asyncio.run(obj.send_draft("c1", 1, "hi"))
-            return str(r)
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _asyncio.run(mod.BasePlatformAdapter.send_draft(_types.SimpleNamespace(),'chat1',1,'hi'))
+            return 'done'
+        except NotImplementedError as e:
+            return 'raised:'+type(e).__name__+'|'+str(e)
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
