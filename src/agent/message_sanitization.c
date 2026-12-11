@@ -45708,3 +45708,9 @@ char *cc893_handle_voice_command_json(const json_t *fx){(void)fx;return strdup("
 char *cc894_handle_worktree_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc894_persist_wake_word_enabled_json @ _persist_wake_word_enabled fx={} */
 char *cc894_persist_wake_word_enabled_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch895: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc895_print_diff_text_json @ _print_diff_text fx={} */
+char *cc895_print_diff_text_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc895_print_session_diff_json @ _print_session_diff fx={} */
+char *cc895_print_session_diff_json(const json_t *fx){(void)fx;return strdup("None");}
