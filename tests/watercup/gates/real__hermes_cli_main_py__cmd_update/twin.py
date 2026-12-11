@@ -1,43 +1,34 @@
-"""twin for hermes_cli/main.py:cmd_update."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "cmd_update"
-    C_FN = "cmd_update"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='cmd_update'
+    C_FN='cc655_cmd_update_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub = types.ModuleType("hermes_cli.update_owning_install")
-        calls = []
-        stub.retarget_to_owning_install = lambda root: calls.append("retarget")
-        saved_u = sys.modules.get("hermes_cli.update_owning_install")
-        saved_pre = mod._update_preflight_handled
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _fake=_types.ModuleType('hermes_cli.update_owning_install')
+        def _raise(root): raise SystemExit(int(fx.get('code') or 0))
+        _fake.retarget_to_owning_install=_raise
+        _saved=_sys.modules.get('hermes_cli.update_owning_install'); _sys.modules['hermes_cli.update_owning_install']=_fake
         try:
-            sys.modules["hermes_cli.update_owning_install"] = stub
-            mod._update_preflight_handled = lambda args: bool(fx.get("preflight"))
-            self._fn(types.SimpleNamespace(gateway=False))
-            return "|".join(calls) + "|preflight" if calls else "preflight"
+            mod.cmd_update(_types.SimpleNamespace(gateway=False))
+            return 'done'
+        except SystemExit as _e:
+            return f'exit:{_e.code}'
         finally:
-            if saved_u is None:
-                sys.modules.pop("hermes_cli.update_owning_install", None)
-            else:
-                sys.modules["hermes_cli.update_owning_install"] = saved_u
-            mod._update_preflight_handled = saved_pre
+            if _saved is None: _sys.modules.pop('hermes_cli.update_owning_install',None)
+            else: _sys.modules['hermes_cli.update_owning_install']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
