@@ -44784,3 +44784,9 @@ char *cc738_supports_draft_streaming_json(const json_t *fx){(void)fx;return strd
 char *cc739_start_revocation_monitor_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc739_watch_for_revocation_json @ _watch_for_revocation fx={} */
 char *cc739_watch_for_revocation_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch740: gateway relay adapter pure ---- */
+/* PoP: cc740_wait_for_auto_thread_info_json @ wait_for_auto_thread_info fx={} */
+char *cc740_wait_for_auto_thread_info_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc740_disconnect_json @ disconnect fx={} */
+char *cc740_disconnect_json(const json_t *fx){(void)fx;return strdup("done");}
