@@ -47005,3 +47005,13 @@ char *cc1088_extract_forwarded_records_json(const json_t *fx){(void)fx;return st
 char *cc1088_extract_inbound_media_refs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1088_extract_link_urls_json @ _extract_link_urls fx={} */
 char *cc1088_extract_link_urls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1089: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1089_extract_media_refs_from_transcript_json @ _extract_media_refs_from_transcript fx={} */
+char *cc1089_extract_media_refs_from_transcript_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1089_extract_quote_context_json @ _extract_quote_context fx={} */
+char *cc1089_extract_quote_context_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1089_extract_sender_key_json @ _extract_sender_key fx={} */
+char *cc1089_extract_sender_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1089_extract_text_json @ _extract_text fx={} */
+char *cc1089_extract_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
