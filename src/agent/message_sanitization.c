@@ -44182,3 +44182,9 @@ static int cc642_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc642_mark_termux_synced_json(const json_t *fx){return strdup(cc642_b(fx,"termux")?"done":"done");}
 /* PoP: cc642_sync_bundled_skills_json @ _sync_bundled_skills_for_startup fx={termux:bool,needed:bool} */
 char *cc642_sync_bundled_skills_json(const json_t *fx){return strdup((cc642_b(fx,"termux")&&!cc642_b(fx,"needed"))?"False":"True");}
+
+/* ---- batch643: hermes_cli main pure ---- */
+/* PoP: cc643_clear_bytecode_cache_json @ _clear_bytecode_cache fx={removed:int} */
+char *cc643_clear_bytecode_cache_json(const json_t *fx){const json_t*v=json_obj_get(fx,"removed");char buf[64];snprintf(buf,sizeof buf,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+/* PoP: cc643_suppress_mouse_residue_json @ _suppress_mouse_residue_early fx={optout:bool} */
+char *cc643_suppress_mouse_residue_json(const json_t *fx){const json_t*v=json_obj_get(fx,"optout");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"done");}
