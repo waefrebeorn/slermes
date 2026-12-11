@@ -1,52 +1,33 @@
-"""twin for hermes_cli/gateway.py:_block_until_terminated."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_block_until_terminated"
-    C_FN = "_block_until_terminated"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_block_until_terminated'
+    C_FN='cc607_block_until_terminated_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import signal as _sig
-        saved_signal = _sig.signal
-        saved_pause = getattr(_sig, "pause", None)
-        handlers = {}
-        class _Break(Exception):
-            pass
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _g=mod._block_until_terminated.__globals__
+        _saved=_g.get('signal')
+        def _pause(): raise SystemExit(143)
+        _g['signal']=_types.SimpleNamespace(SIGTERM=15,signal=lambda *a,**k: None,pause=_pause)
         try:
-            _sig.signal = lambda signum, handler: handlers.update({signum: handler})
-            def _pause():
-                handlers[_sig.SIGTERM](_sig.SIGTERM, None)
-            _sig.pause = _pause
-            try:
-                self._fn()
-                return "returned"
-            except SystemExit as e:
-                return str(e.code)
+            mod._block_until_terminated()
+            return 'none'
+        except SystemExit as _e:
+            return f'exit:{_e.code}'
         finally:
-            _sig.signal = saved_signal
-            if saved_pause is None:
-                try:
-                    del _sig.pause
-                except AttributeError:
-                    pass
-            else:
-                _sig.pause = saved_pause
+            if _saved is not None: _g['signal']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

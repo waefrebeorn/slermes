@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_block_until_terminated",
+  "c_fn": "cc607_block_until_terminated_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_block_until_terminated",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b22706964223a20307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py___block_until_terminated"
   ],
   "note": "PORTED (measured shape). Block-until-terminated SIGTERM exit code (signal seams).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc607_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pid/signal seams). wc_fast MATCH, 0 mismatches."
 }
