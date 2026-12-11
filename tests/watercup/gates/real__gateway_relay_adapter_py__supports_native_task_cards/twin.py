@@ -1,30 +1,24 @@
-"""twin for gateway/relay/adapter.py:supports_native_task_cards."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch423:supports_native_task_cards.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "supports_native_task_cards"
-    C_FN = "supports_native_task_cards"
+    PY_MODULE = 'gateway/relay/adapter.py'
+    PY_FN = 'supports_native_task_cards'
+    C_FN = 'cc423_native_task_cards_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        R = object.__new__(_Sub)
-        R.descriptor = types.SimpleNamespace(supported_ops=fx.get("supported_ops"))
-        return "1" if R.supports_native_task_cards() else "0"
+        import types as _types
+        _Sub = type('_Sub', (mod.RelayAdapter,), {'connect': lambda self: None, 'disconnect': lambda self: None, 'get_chat_info': lambda self, cid: {}, 'send': lambda self, *a, **kw: None})
+        _self = _Sub.__new__(_Sub)
+        _self.descriptor = _types.SimpleNamespace(supported_ops=fx.get('ops'))
+        return str(_self.supports_native_task_cards())
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

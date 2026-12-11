@@ -41110,3 +41110,48 @@ char *cc422_send_path_degraded_json(const json_t *fx) {
     (void)fx;
     return strdup("False");
 }
+
+/* ---- batch423: gateway relay pure ---- */
+
+static int cc423_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc423_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc423_message_len_fn_json @ message_len_fn fx={mapped_fn:str|null} */
+char *cc423_message_len_fn_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "mapped_fn");
+    if (v && v->type == JSON_STRING && v->str_val && v->str_val[0]) return strdup(v->str_val);
+    return strdup("len");
+}
+
+/* PoP: cc423_minted_here_json @ _minted_here fx={prompt_id:str, nonce:str} */
+char *cc423_minted_here_json(const json_t *fx) {
+    const char *pid = cc423_str_or_empty(json_obj_get(fx, "prompt_id"));
+    const char *nonce = cc423_str_or_empty(json_obj_get(fx, "nonce"));
+    const char *dot = strchr(pid, '.');
+    if (!dot) return strdup("True");
+    size_t hl = (size_t)(dot - pid);
+    int eq = strlen(nonce) == hl && strncmp(pid, nonce, hl) == 0;
+    return strdup(eq ? "True" : "False");
+}
+
+/* PoP: cc423_native_task_cards_json @ supports_native_task_cards fx={ops:[str]|null} */
+char *cc423_native_task_cards_json(const json_t *fx) {
+    const json_t *ops = json_obj_get(fx, "ops");
+    if (ops && ops->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ops->c.count; i++) {
+            if (strcmp(cc423_str_or_empty(ops->c.items[i]), "task_card") == 0) return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc423_supports_status_text_json @ supports_status_text fx={is_slack:bool} */
+char *cc423_supports_status_text_json(const json_t *fx) {
+    return strdup(cc423_bool_field(fx, "is_slack") ? "True" : "False");
+}

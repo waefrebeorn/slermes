@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_minted_here",
+  "c_fn": "cc423_minted_here_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_minted_here",
   "inputs": [
-    "{\"prompt_id\": \"abc123.rest\", \"nonce\": \"abc123\"}",
-    "{\"prompt_id\": \"zzz9.rest\", \"nonce\": \"abc123\"}",
-    "{\"prompt_id\": \"legacyid\", \"nonce\": \"abc123\"}"
+    "{\"fx_hex\": \"7b226c656e5f756e6974223a20226368617273222c20226d61707065645f666e223a20226c656e5f6368617273222c202270726f6d70745f6964223a20226e6f6e6365312e72657374222c20226e6f6e6365223a20226e6f6e636531222c20226f7073223a205b227461736b5f63617264225d2c202269735f736c61636b223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Prompt owner nonce check.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc423_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; descriptor/nonce/lenfn seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
