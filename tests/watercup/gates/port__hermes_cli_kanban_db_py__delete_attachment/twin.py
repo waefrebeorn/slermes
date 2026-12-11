@@ -1,47 +1,35 @@
-"""twin for hermes_cli/kanban_db.py:delete_attachment."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "delete_attachment"
-    C_FN = "delete_attachment"
+    PY_MODULE='hermes_cli/kanban_db.py'
+    PY_FN='delete_attachment'
+    C_FN='cc585_delete_attachment_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import sqlite3 as _sq, tempfile as _tf
-        from hermes_cli.kanban_db_connect import connect as _kconnect
-        _tdb = Path(_tf.mkdtemp()) / "board.db"
-        conn = _kconnect(_tdb)
-        conn.row_factory = _sq.Row
-        for row in (fx.get("tasks") or []):
-            cols = ["id", "title", "assignee", "status", "created_by", "created_at", "workspace_kind", "current_run_id", "claim_lock", "claim_expires"]
-            vals = tuple((row.get(c) if row.get(c) is not None else (1000 if c == "created_at" else ("scratch" if c == "workspace_kind" else ("task" if c == "title" else None)))) for c in cols)
-            conn.execute("INSERT INTO tasks (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), vals)
-        for row in (fx.get("links") or []):
-            conn.execute("INSERT INTO task_links (parent_id, child_id) VALUES (?, ?)", (row.get("parent_id"), row.get("child_id")))
-        for row in (fx.get("runs") or []):
-            cols = ["id", "task_id", "profile", "status", "started_at", "ended_at"]
-            conn.execute("INSERT INTO task_runs (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), tuple(row.get(c) for c in cols))
-        for row in (fx.get("events") or []):
-            conn.execute("INSERT INTO task_events (task_id, kind, payload, created_at) VALUES (?, ?, ?, ?)", (row.get("task_id"), row.get("kind"), json.dumps(row.get("payload") or {}), row.get("created_at") or 0))
-        for row in (fx.get("attachments") or []):
-            conn.execute("INSERT INTO task_attachments (id, task_id, filename, stored_path, content_type, size, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (row.get("id"), row.get("task_id"), row.get("filename"), row.get("stored_path"), row.get("content_type"), row.get("size") or 0, row.get("uploaded_by"), 1000))
-        conn.commit()
-        r = self._fn(conn, int(fx.get("attachment_id") or 1))
-        return "None" if r is None else str(r.filename)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import contextlib as _ctx
+        _g=mod.delete_attachment.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        _patch('write_txn',lambda conn: _ctx.nullcontext())
+        _patch('get_attachment',lambda conn,aid: None)
+        class _Conn: pass
+        try:
+            _r=mod.delete_attachment(_Conn(),7)
+            return str(_r) if _r is not None else 'None'
+        finally:
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

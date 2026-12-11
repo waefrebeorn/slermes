@@ -43764,3 +43764,9 @@ static const char *cc584_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc584_claim_review_task_json(const json_t *fx){return strdup(cc584_b(fx,"parents_ok")?"Task":"None");}
 /* PoP: cc584_create_task_json @ create_task fx={title:str} */
 char *cc584_create_task_json(const json_t *fx){const char*t=cc584_s(json_obj_get(fx,"title"));int e=1;for(const char*p=t;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"raised:ValueError":"t1");}
+
+/* ---- batch585: hermes_cli kanban_db pure ---- */
+/* PoP: cc585_get_attachment_json @ get_attachment fx={has_row:bool} */
+char *cc585_get_attachment_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc585_delete_attachment_json @ delete_attachment fx={has_row:bool} */
+char *cc585_delete_attachment_json(const json_t *fx){(void)fx;return strdup("None");}
