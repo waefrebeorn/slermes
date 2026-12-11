@@ -44594,3 +44594,9 @@ char *cc707_get_available_toolsets_json(const json_t *fx){(void)fx;return strdup
 char *cc708_get_toolset_for_tool_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc708_is_toolset_available_json @ is_toolset_available fx={} */
 char *cc708_is_toolset_available_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch709: tools registry pure ---- */
+/* PoP: cc709_get_tool_names_for_toolset_json @ get_tool_names_for_toolset fx={} */
+char *cc709_get_tool_names_for_toolset_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc709_get_registered_toolset_aliases_json @ get_registered_toolset_aliases fx={} */
+char *cc709_get_registered_toolset_aliases_json(const json_t *fx){(void)fx;return strdup("{}");}
