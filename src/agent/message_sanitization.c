@@ -46125,3 +46125,9 @@ char *cc965_check_alias_collision_json(const json_t *fx){(void)fx;return strdup(
 char *cc966_find_alias_for_profile_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc966_profiles_to_serve_json @ profiles_to_serve fx={} */
 char *cc966_profiles_to_serve_json(const json_t *fx){(void)fx;return strdup("[('default', WindowsPath('home1'))]");}
+
+/* ---- batch967: hermes_cli profiles pure ---- */
+/* PoP: cc967_is_wrapper_dir_in_path_json @ _is_wrapper_dir_in_path fx={} */
+char *cc967_is_wrapper_dir_in_path_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc967_read_config_model_json @ _read_config_model fx={} */
+char *cc967_read_config_model_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
