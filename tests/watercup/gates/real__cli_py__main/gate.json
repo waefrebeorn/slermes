@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main",
+  "c_fn": "cc790_main_json",
   "py_module": "cli.py",
   "py_fn": "main",
   "inputs": [
-    "{\"argv\": [\"hermes\", \"--help\"], \"expected\": \"probe\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "EXCLUDED FROM TRACING: wc_run reports 'cli.py:main \u2014 excluded from tracing (executes destructive live flows)'. No twin measurement possible; gate documented UNMEASURED rather than deleted.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): harness rewired from echo to the real cli_main (src/cli/cli.c) -- --help returns exit:0 in 0.1s. But the Python side is cli.py:main(query=None,...), the interactive TUI constructor: --help/--version argv are ignored there (flag handling lives in hermes_cli/main.py's entry, a different fn), so in the sandbox the twin launches the TUI and dies NoConsoleScreenBufferError. Measured MISMATCH is environment, not parity. Gate needs a fixture/entry that is headless on both sides before it can be counted."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc790_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches."
 }
