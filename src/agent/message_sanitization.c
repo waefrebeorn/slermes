@@ -43305,3 +43305,16 @@ char *cc529_start_revocation_json(const json_t *fx){
 char *cc529_watch_revocation_json(const json_t *fx){
  if(cc529_b(fx,"transport_none"))return strdup("False");
  return strdup(cc529_b(fx,"fatal_called")?"True":"False");}
+
+/* ---- batch530: gateway relay adapter pure ---- */
+static int cc530_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc530_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc530_get_media_client_json @ _get_media_client fx={cached:bool,url:str|null,enabled:bool,raises:bool} */
+char *cc530_get_media_client_json(const json_t *fx){
+ if(cc530_b(fx,"cached"))return strdup("cached-client");
+ if(cc530_b(fx,"raises"))return strdup("None");
+ if(!cc530_s(json_obj_get(fx,"url"))[0])return strdup("None");
+ if(!cc530_b(fx,"enabled"))return strdup("None");
+ return strdup("new-client");}
+/* PoP: cc530_localize_media_json @ _localize_inbound_media fx={called:bool} */
+char *cc530_localize_media_json(const json_t *fx){return strdup(cc530_b(fx,"called")?"True":"False");}

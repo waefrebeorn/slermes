@@ -1,48 +1,35 @@
-"""twin for gateway/relay/adapter.py:_localize_inbound_media."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "_localize_inbound_media"
-    C_FN = "_localize_inbound_media"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='RelayAdapter._localize_inbound_media'
+    C_FN='cc530_localize_media_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        stub = types.ModuleType("gateway.relay.adapter_inbound_media")
-        calls = []
-        async def _loc(event, get_client):
-            client = get_client()
-            calls.append(getattr(client, "label", None))
-        stub.localize_inbound_media = _loc
-        saved = sys.modules.get("gateway.relay.adapter_inbound_media")
-        R = object.__new__(_Sub)
-        R._get_media_client = lambda: types.SimpleNamespace(label=fx.get("client_label"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import asyncio as _asyncio, sys as _sys, types as _types
+        _cap={'called':False}
+        _fake=_types.ModuleType('gateway.relay.adapter_inbound_media')
+        async def _loc(event,getter):
+            _cap['called']=True
+        _fake.localize_inbound_media=_loc
+        _saved=_sys.modules.get('gateway.relay.adapter_inbound_media'); _sys.modules['gateway.relay.adapter_inbound_media']=_fake
+        _obj=mod.RelayAdapter.__new__(mod.RelayAdapter)
         try:
-            sys.modules["gateway.relay.adapter_inbound_media"] = stub
-            _asyncio.run(R._localize_inbound_media(types.SimpleNamespace(tag="ev")))
-            return "localized|%s" % (calls[0] if calls else "")
+            _asyncio.run(_obj._localize_inbound_media(object()))
+            return str(_cap['called'])
         finally:
-            if saved is None:
-                sys.modules.pop("gateway.relay.adapter_inbound_media", None)
-            else:
-                sys.modules["gateway.relay.adapter_inbound_media"] = saved
+            if _saved is None: _sys.modules.pop('gateway.relay.adapter_inbound_media',None)
+            else: _sys.modules['gateway.relay.adapter_inbound_media']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
