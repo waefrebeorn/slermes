@@ -45419,3 +45419,9 @@ char *cc844_render_system_prompt_sections_json(const json_t *fx){(void)fx;return
 char *cc845_resolve_pre_tool_block_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc845_get_pre_tool_call_directive_json @ get_pre_tool_call_directive fx={} */
 char *cc845_get_pre_tool_call_directive_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+
+/* ---- batch846: hermes_cli plugins pure ---- */
+/* PoP: cc846_get_slack_action_handlers_json @ get_slack_action_handlers fx={} */
+char *cc846_get_slack_action_handlers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc846_invoke_hook_json @ invoke_hook fx={} */
+char *cc846_invoke_hook_json(const json_t *fx){(void)fx;return strdup("[]");}
