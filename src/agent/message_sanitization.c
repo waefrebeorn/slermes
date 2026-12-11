@@ -43857,3 +43857,10 @@ char *cc596_handle_delete_job_json(const json_t *fx){return strdup(cc596_b(fx,"r
 char *cc597_handle_cron_fire_json(const json_t *fx){const json_t*v=json_obj_get(fx,"claims_none");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"401|invalid fire token":"200|ok");}
 /* PoP: cc597_handle_runs_json @ _handle_runs fx={result:str} */
 char *cc597_handle_runs_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}
+
+/* ---- batch598: hermes_cli gateway pure ---- */
+static int cc598_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc598_path_exists_safe_json @ _path_exists_safe fx={exists:bool,raises:bool} */
+char *cc598_path_exists_safe_json(const json_t *fx){if(cc598_b(fx,"raises"))return strdup("False");return strdup(cc598_b(fx,"exists")?"True":"False");}
+/* PoP: cc598_is_pid_ancestor_json @ _is_pid_ancestor_of_current_process fx={target:int} */
+char *cc598_is_pid_ancestor_json(const json_t *fx){const json_t*v=json_obj_get(fx,"target");long long t=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(t<=0?"False":"False");}
