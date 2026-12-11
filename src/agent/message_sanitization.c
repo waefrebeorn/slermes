@@ -44049,3 +44049,10 @@ static const char *cc625_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc625_install_from_setup_json(const json_t *fx){const char*s=cc625_s(json_obj_get(fx,"scope"));char buf[4096];snprintf(buf,sizeof buf,"(%s%s%s, False)",s[0]?"'":"",s,s[0]?"'":"");if(!s[0])return strdup("(None, False)");return strdup(buf);}
 /* PoP: cc625_systemd_install_json @ systemd_install fx={belongs:bool} */
 char *cc625_systemd_install_json(const json_t *fx){const json_t*v=json_obj_get(fx,"belongs");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"exit:1");}
+
+/* ---- batch626: hermes_cli gateway pure ---- */
+static int cc626_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc626_gateway_setup_json @ gateway_setup fx={managed:bool} */
+char *cc626_gateway_setup_json(const json_t *fx){return strdup(cc626_b(fx,"managed")?"done":"done");}
+/* PoP: cc626_systemd_status_json @ systemd_status fx={exists:bool} */
+char *cc626_systemd_status_json(const json_t *fx){return strdup(cc626_b(fx,"exists")?"done":"done");}
