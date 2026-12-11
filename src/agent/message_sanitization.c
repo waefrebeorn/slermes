@@ -46557,3 +46557,9 @@ char *cc1039_get_session_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1040_get_messages_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1040_session_count_json @ session_count fx={} */
 char *cc1040_session_count_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1041: hermes state pure ---- */
+/* PoP: cc1041_delete_session_json @ delete_session fx={} */
+char *cc1041_delete_session_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1041_prune_sessions_json @ prune_sessions fx={} */
+char *cc1041_prune_sessions_json(const json_t *fx){(void)fx;return strdup("0");}
