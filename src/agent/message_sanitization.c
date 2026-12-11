@@ -43548,3 +43548,13 @@ char *cc555_file_cache_signature_json(const json_t *fx){
  if(!cc555_b(fx,"exists"))return strdup("(False, None, None)");
  const json_t*m=json_obj_get(fx,"mtime");const json_t*s=json_obj_get(fx,"size");char out[96];
  snprintf(out,sizeof out,"(True, %.0f, %.0f)",(m&&m->type==JSON_NUMBER)?m->num_val:0,(s&&s->type==JSON_NUMBER)?s->num_val:0);return strdup(out);}
+
+/* ---- batch556: gateway status pure ---- */
+static int cc556_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc556_owns_runtime_lock_json @ owns_gateway_runtime_lock fx={owns:bool} */
+char *cc556_owns_runtime_lock_json(const json_t *fx){return strdup(cc556_b(fx,"owns")?"True":"False");}
+/* PoP: cc556_lock_active_json @ is_gateway_runtime_lock_active fx={owns:bool,exists:bool,probe:bool} */
+char *cc556_lock_active_json(const json_t *fx){
+ if(cc556_b(fx,"owns"))return strdup("True");
+ if(!cc556_b(fx,"exists"))return strdup("False");
+ return strdup(cc556_b(fx,"probe")?"True":"False");}

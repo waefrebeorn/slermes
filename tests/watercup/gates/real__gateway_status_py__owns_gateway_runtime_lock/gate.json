@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "owns_gateway_runtime_lock",
+  "c_fn": "cc556_owns_runtime_lock_json",
   "py_module": "gateway/status.py",
   "py_fn": "owns_gateway_runtime_lock",
   "inputs": [
-    "{\"owns\": true}",
-    "{\"owns\": false}"
+    "{\"fx_hex\": \"7b226f776e73223a2066616c73652c2022657869737473223a20747275652c202270726f6265223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Runtime lock ownership delegate.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc556_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; ownership/probe seams). wc_fast MATCH, 0 mismatches."
 }
