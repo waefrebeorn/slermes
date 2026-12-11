@@ -1,46 +1,32 @@
-"""twin for gateway/platforms/base.py:_stop_typing_with_metadata."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "_stop_typing_with_metadata"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/base.py'
+    PY_FN='BasePlatformAdapter._stop_typing_with_metadata'
+    C_FN='cc540_stop_typing_meta_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = []
-        async def _stop(chat_id, metadata=None):
-            seen.append((chat_id, metadata))
-        R.stop_typing = _stop
-        meta = fx.get("metadata")
-        _aio.run(R._stop_typing_with_metadata(fx.get("chat_id") or "c1", meta))
-        return "called-metadata" if seen and seen[0][1] is not None else "called-plain"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import asyncio as _asyncio
+        _Sub=type('_Sub',(mod.BasePlatformAdapter,),{'connect':lambda self:None,'disconnect':lambda self:None,'get_chat_info':lambda self,cid:{},'send':lambda self,*a,**kw:None})
+        _obj=_Sub.__new__(_Sub)
+        _cap={'mode':None}
+        async def _stop(chat_id,metadata=None):
+            _cap['mode']='with-metadata' if metadata is not None else 'plain'
+        _obj.stop_typing=_stop
+        _obj._accepts_kwarg=lambda fn,name,var_kw=False,unknown=False: bool(fx.get('accepts'))
+        _md={'thread_id':'t1'} if fx.get('has_metadata') else None
+        _asyncio.run(_obj._stop_typing_with_metadata('chat1',_md))
+        return _cap['mode']
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

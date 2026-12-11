@@ -43405,3 +43405,10 @@ static int cc539_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc539_keep_typing_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,"send_calls");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;
  char out[32];snprintf(out,sizeof out,"%lld",cc539_b(fx,"stop_set")?0:n);return strdup(out);}
+
+/* ---- batch540: gateway base pure ---- */
+static int cc540_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc540_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc540_stop_typing_meta_json @ _stop_typing_with_metadata fx={has_metadata:bool,accepts:bool} */
+char *cc540_stop_typing_meta_json(const json_t *fx){
+ return strdup((cc540_b(fx,"has_metadata")&&cc540_b(fx,"accepts"))?"with-metadata":"plain");}

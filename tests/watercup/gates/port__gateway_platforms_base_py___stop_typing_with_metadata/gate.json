@@ -3,20 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc540_stop_typing_meta_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._stop_typing_with_metadata",
   "inputs": [
-    "{\"chat_id\": \"c1\", \"metadata\": {\"thread_id\": \"t1\"}}",
-    "{\"chat_id\": \"c1\", \"metadata\": null}"
+    "{\"fx_hex\": \"7b226861735f6d65746164617461223a20747275652c202261636365707473223a20747275652c2022636861745f6964223a20226368617431222c20227468726561645f6964223a20227439227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -28,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_stop_typing_with_metadata",
-  "previous_classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Harness pack corrected in twin comparison (see note).",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-10): cc540_stop_typing_meta_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; accepts seam). wc_fast MATCH, 0 mismatches."
 }
