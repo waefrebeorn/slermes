@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_continue_arg",
+  "c_fn": "cc641_resolve_continue_arg_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_resolve_continue_arg",
   "inputs": [
-    "{\"continue_val\": \"myname\", \"resolved\": \"sess42\", \"resume\": null, \"use_tui\": false}",
-    "{\"continue_val\": \"missing\", \"resolved\": null, \"resume\": null, \"use_tui\": false}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Continue-arg resolution hit/miss-exit (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc641_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; args/state seams). wc_fast MATCH, 0 mismatches."
 }

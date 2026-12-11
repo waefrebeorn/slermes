@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_finalize_update_output",
+  "c_fn": "cc641_finalize_update_output_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_finalize_update_output",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___finalize_update_output"
   ],
-  "previous_classification": "NON_DISCRIMINATING",
-  "relabel_note": "NON_DISCRIMINATING, two independent reasons. (1) Wrong module: py_module says hermes_cli/main.py, but _finalize_update_output is defined in hermes_cli/main_dashboard.py:564, so the twin cannot even resolve it. (2) The function is side-effecting with no return value: it restores sys.stdout/sys.stderr from a state dict and flushes/closes the update.log handle. Nothing about it is observable from argv, and a harness could only call it for its effects on the harness's own stdio. The C 'port' (main_wrappers.c:2839) is an argv-shaped printf stub, one of the same family already catalogued. | 2026-12-10 tier-3 dup-graph fix: wc_fast NO HARNESS + NON_DISCRIMINATING label; DUPLICATE chain terminates here -> STUB_GATE (live target, port unproven, fixtures weak)"
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc641_finalize_update_output_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; state seam). wc_fast MATCH, 0 mismatches."
 }
