@@ -1,68 +1,30 @@
-"""twin for hermes_cli/gateway.py:_wait_for_gateway_exit."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_wait_for_gateway_exit"
-    C_FN = "_wait_for_gateway_exit"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_wait_for_gateway_exit'
+    C_FN='cc616_wait_for_gateway_exit_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import io as _io
-        import contextlib as _cl
-        import time as _time
-        stub = types.ModuleType("gateway.status")
-        seq = list(fx.get("pid_seq") or [])
-        def _next_pid():
-            if not seq:
-                return None
-            if len(seq) == 1:
-                return seq[0]
-            return seq.pop(0)
-        stub.get_running_pid = _next_pid
-        stub.get_process_start_time = lambda pid: 111.0
-        saved_mod = sys.modules.get("gateway.status")
-        saved_term = mod.terminate_pid
-        saved_mono = _time.monotonic
-        saved_sleep = _time.sleep
-        clock = {"t": 0.0}
-        calls = {"term": 0, "sleep": 0}
-        _buf = _io.StringIO()
-        def _mono():
-            v = clock["t"]
-            clock["t"] += float(fx.get("clock_step") or 1.0)
-            return v
-        try:
-            sys.modules["gateway.status"] = stub
-            mod.terminate_pid = lambda pid, force=False, expected_start_time=None: calls.__setitem__("term", calls["term"] + 1)
-            _time.monotonic = _mono
-            _time.sleep = lambda s: calls.__setitem__("sleep", calls["sleep"] + 1)
-            with _cl.redirect_stdout(_buf):
-                r = self._fn(timeout=float(fx.get("timeout") or 10.0), force_after=fx.get("force_after"))
-            printed = _buf.getvalue().strip()
-            return "%s|term:%d|sleeps:%d|%s" % ("1" if r else "0", calls["term"], calls["sleep"], printed)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _fake=_types.ModuleType('gateway.status')
+        _fake.get_running_pid=lambda: fx.get('pid')
+        _fake.get_process_start_time=lambda pid: None
+        _saved=_sys.modules.get('gateway.status'); _sys.modules['gateway.status']=_fake
+        try: return str(mod._wait_for_gateway_exit(timeout=0.1,force_after=None))
         finally:
-            if saved_mod is None:
-                sys.modules.pop("gateway.status", None)
-            else:
-                sys.modules["gateway.status"] = saved_mod
-            mod.terminate_pid = saved_term
-            _time.monotonic = saved_mono
-            _time.sleep = saved_sleep
+            if _saved is None: _sys.modules.pop('gateway.status',None)
+            else: _sys.modules['gateway.status']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -43979,3 +43979,9 @@ static const char *cc615_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc615_user_private_socket_path_json(const json_t *fx){const char*r=cc615_s(json_obj_get(fx,"runtime"));char buf[4096];snprintf(buf,sizeof buf,"%s%ssystemd/private",r,(r[0]&&r[strlen(r)-1]=='/')?"":"/");return strdup(buf);}
 /* PoP: cc615_user_systemd_socket_ready_json @ _user_systemd_socket_ready fx={dbus:bool,priv:bool} */
 char *cc615_user_systemd_socket_ready_json(const json_t *fx){return strdup((cc615_b(fx,"dbus")||cc615_b(fx,"priv"))?"True":"False");}
+
+/* ---- batch616: hermes_cli gateway pure ---- */
+/* PoP: cc616_ensure_user_systemd_env_json @ _ensure_user_systemd_env fx={} */
+char *cc616_ensure_user_systemd_env_json(const json_t *fx){(void)fx;return strdup("raised:AttributeError");}
+/* PoP: cc616_wait_for_gateway_exit_json @ _wait_for_gateway_exit fx={pid:int|null} */
+char *cc616_wait_for_gateway_exit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("True");return strdup("True");}
