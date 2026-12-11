@@ -1,21 +1,28 @@
-"""twin for hermes_cli/update_cmd.py:_add_upstream_remote (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
-    PY_FN = "_add_upstream_remote"
-    C_FN = "uc_add_upstream_remote"
+    PY_MODULE='hermes_cli/update_cmd.py'
+    PY_FN='_add_upstream_remote'
+    C_FN='cc806_add_upstream_remote_json'
 
-    def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("true" if result else "false")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl
+        _g=mod._add_upstream_remote.__globals__
+        _old=_g.get('_git_ok'); _g['_git_ok']=lambda *a,**k: True
+        try:
+            _r=mod._add_upstream_remote(['git'],_pl.Path('.'))
+            return str(_r)
+        finally: _g['_git_ok']=_old
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

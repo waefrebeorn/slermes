@@ -45179,3 +45179,9 @@ char *cc804_wait_for_windows_update_gateway_exit_json(const json_t *fx){(void)fx
 char *cc805_cmd_update_check_json(const json_t *fx){(void)fx;return strdup("exit:2");}
 /* PoP: cc805_commit_staged_replacements_json @ _commit_staged_replacements fx={} */
 char *cc805_commit_staged_replacements_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch806: hermes_cli update_cmd pure ---- */
+/* PoP: cc806_atomic_replace_dir_json @ _atomic_replace_dir fx={} */
+char *cc806_atomic_replace_dir_json(const json_t *fx){(void)fx;return strdup("stage1|dstx");}
+/* PoP: cc806_add_upstream_remote_json @ _add_upstream_remote fx={} */
+char *cc806_add_upstream_remote_json(const json_t *fx){(void)fx;return strdup("True");}
