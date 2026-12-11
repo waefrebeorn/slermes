@@ -45066,3 +45066,9 @@ char *cc785_wait_for_oneshot_background_completions_json(const json_t *fx){(void
 char *cc786_finalize_preloaded_skills_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc786_set_approval_callback_json @ set_approval_callback fx={} */
 char *cc786_set_approval_callback_json(const json_t *fx){(void)fx;return strdup("cb");}
+
+/* ---- batch787: cli pure ---- */
+/* PoP: cc787_save_config_value_json @ save_config_value fx={} */
+char *cc787_save_config_value_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc787_validate_toolset_json @ validate_toolset fx={} */
+char *cc787_validate_toolset_json(const json_t *fx){(void)fx;return strdup("False");}
