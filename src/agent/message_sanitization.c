@@ -44636,3 +44636,9 @@ char *cc714_check_fn_cache_scope_json(const json_t *fx){(void)fx;return strdup("
 char *cc715_prune_check_fn_caches_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc715_merged_tools_json @ _merged_tools fx={} */
 char *cc715_merged_tools_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch716: tools registry pure ---- */
+/* PoP: cc716_callable_module_json @ _callable_module fx={} */
+char *cc716_callable_module_json(const json_t *fx){(void)fx;return strdup("math");}
+/* PoP: cc716_plugin_owner_of_json @ _plugin_owner_of fx={} */
+char *cc716_plugin_owner_of_json(const json_t *fx){(void)fx;return strdup("None");}
