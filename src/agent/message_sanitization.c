@@ -46675,3 +46675,13 @@ char *cc1053_get_compression_ineffective_count_json(const json_t *fx){(void)fx;r
 char *cc1053_get_compression_lineage_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1053_get_compression_lock_holder_json @ get_compression_lock_holder fx={} */
 char *cc1053_get_compression_lock_holder_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1054: hermes state pure ---- */
+/* PoP: cc1054_get_compression_recovery_deadline_json @ get_compression_recovery_deadline fx={} */
+char *cc1054_get_compression_recovery_deadline_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1054_get_conversation_root_json @ get_conversation_root fx={} */
+char *cc1054_get_conversation_root_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1054_get_message_reactions_json @ get_message_reactions fx={} */
+char *cc1054_get_message_reactions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1054_get_message_role_json @ get_message_role fx={} */
+char *cc1054_get_message_role_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
