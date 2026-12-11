@@ -42872,3 +42872,19 @@ char *cc500_org_head_ref_json(const json_t *fx){char out[16384];snprintf(out,siz
 char *cc500_set_device_name_json(const json_t *fx){
  char buf[8192];snprintf(buf,sizeof buf,"%s",cc500_s(json_obj_get(fx,"name")));char*p=buf;while(*p==' '||*p==9||*p==10||*p==13)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9||e[-1]==10||e[-1]==13))--e;*e=0;
  if(!p[0])return strdup("ERROR:ValueError");return strdup(p);}
+
+/* ---- batch501: tools skills_sync_client pure ---- */
+static int cc501_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc501_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc501_write_provenance_json @ _write_org_provenance fx={data:{},raises:bool} */
+char *cc501_write_provenance_json(const json_t *fx){
+ if(cc501_b(fx,"raises"))return strdup("False");
+ const json_t*v=json_obj_get(fx,"data");char*o=(char*)malloc(65536);size_t p=0;o[0]=0;
+ // json.dumps(data,indent=2) without sort: insertion order preserved by renderer input fx keys order
+ cc498_render_ind(o,65536,&p,v,0);return o;}
+/* PoP: cc501_stable_device_id_json @ stable_device_id fx={file_exists:bool,file_val:str|null,env_name:str|null,default_label:str,write_raises:bool} */
+char *cc501_stable_device_id_json(const json_t *fx){
+ if(cc501_b(fx,"file_exists")){const char*v=cc501_s(json_obj_get(fx,"file_val"));char*p=(char*)v;while(*p==' '||*p==9||*p==10||*p==13)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9||e[-1]==10||e[-1]==13))--e;if(e>p){char out[8192];snprintf(out,sizeof out,"%.*s",(int)(e-p),p);return strdup(out);}}
+ const char*env=cc501_s(json_obj_get(fx,"env_name"));char*e2=(char*)env+strlen(env);char*p2=(char*)env;while(*p2==' '||*p2==9)p2++;while(e2>p2&&(e2[-1]==' '||e2[-1]==9))--e2;
+ if(e2>p2){char out[8192];snprintf(out,sizeof out,"%.*s",(int)(e2-p2),p2);return strdup(out);}
+ return strdup(cc501_s(json_obj_get(fx,"default_label")));}
