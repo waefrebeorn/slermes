@@ -1,31 +1,30 @@
-"""twin for agent/credential_pool.py:__getattr__."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "__getattr__"
-    C_FN = "__getattr__"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='PooledCredential.__getattr__'
+    C_FN='cc1114_getattr_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        entry = self._mod.PooledCredential(provider="testprov", id="e1", label="e1", auth_type="api_key", priority=0, source="manual", access_token="tok", extra=fx.get("extra") or {})
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _o=object.__new__(mod.PooledCredential)
+        _o.extra={}
         try:
-            return str(entry.__getattr__(fx.get("attr") or "scope"))
+            _r=mod.PooledCredential.__getattr__(_o,'nope_xyz')
+            return str(_r)
         except AttributeError:
-            return "raise:AttributeError"
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

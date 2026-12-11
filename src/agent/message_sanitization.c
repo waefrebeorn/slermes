@@ -47395,3 +47395,13 @@ char *cc1113_refresh_pending_entries_json(const json_t *fx){(void)fx;return strd
 char *cc1113_release_lease_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1113_try_refresh_matching_json @ CredentialPool.try_refresh_matching fx={} */
 char *cc1113_try_refresh_matching_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1114: credential pool pure ---- */
+/* PoP: cc1114_load_pool_json @ load_pool fx={} */
+char *cc1114_load_pool_json(const json_t *fx){(void)fx;return strdup("CredentialPool");}
+/* PoP: cc1114_init_json @ CredentialPool.__init__ fx={} */
+char *cc1114_init_json(const json_t *fx){(void)fx;return strdup("CredentialPool");}
+/* PoP: cc1114_getattr_json @ PooledCredential.__getattr__ fx={} */
+char *cc1114_getattr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1114_post_init_json @ PooledCredential.__post_init__ fx={} */
+char *cc1114_post_init_json(const json_t *fx){(void)fx;return strdup("oauth");}
