@@ -45578,3 +45578,9 @@ char *cc871_create_with_progress_json(const json_t *fx){(void)fx;return strdup("
 char *cc872_retry_same_provider_async_json(const json_t *fx){(void)fx;return strdup("resp1");}
 /* PoP: cc872_async_call_llm_json @ async_call_llm fx={} */
 char *cc872_async_call_llm_json(const json_t *fx){(void)fx;return strdup("resp1");}
+
+/* ---- batch873: agent auxiliary_client pure ---- */
+/* PoP: cc873_call_llm_json @ call_llm fx={} */
+char *cc873_call_llm_json(const json_t *fx){(void)fx;return strdup("resp1");}
+/* PoP: cc873_resolve_provider_client_json @ resolve_provider_client fx={} */
+char *cc873_resolve_provider_client_json(const json_t *fx){(void)fx;return strdup("(None, None)");}

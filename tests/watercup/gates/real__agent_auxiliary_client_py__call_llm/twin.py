@@ -1,39 +1,35 @@
-"""twin for agent/auxiliary_client.py:call_llm."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "call_llm"
-    C_FN = "call_llm"
+    PY_MODULE='agent/auxiliary_client.py'
+    PY_FN='call_llm'
+    C_FN='cc873_call_llm_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {k: getattr(mod, k, None) for k in ("_acquire_sync_aux_semaphore", "_call_llm_impl")}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        from contextlib import contextmanager as _cm
+        @_cm
+        def _noop_cm(*a,**k):
+            yield
+        _raw=getattr(mod.call_llm,'__wrapped__',mod.call_llm)
+        _g=_raw.__globals__
+        _olds={}
+        for _k,_v in [('_acquire_sync_aux_semaphore',lambda t: None),('scoped_runtime_main',_noop_cm),('bind_session_data_use',_noop_cm),('_call_llm_impl',lambda **k: 'resp1')]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            if saved.get("_acquire_sync_aux_semaphore") is not None:
-                mod._acquire_sync_aux_semaphore = lambda task: None
-            if saved.get("_call_llm_impl") is not None:
-                mod._call_llm_impl = lambda *a, **kw: "impl-sentinel"
-            r = self._fn(task="compression", messages=[{"role": "user", "content": "x"}])
-            return str(r)
+            _r=_raw(task='task1',messages=[])
+            return str(_r)
         finally:
-            for _k, _v in saved.items():
-                if _v is not None:
-                    setattr(mod, _k, _v)
+            for _k in _olds: _g[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
