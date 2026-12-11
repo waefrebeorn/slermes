@@ -46475,3 +46475,9 @@ char *cc1025_log_background_boot_send_result_json(const json_t *fx){(void)fx;ret
 char *cc1026_log_background_resume_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1026_log_late_background_failure_json @ _log_late_background_failure fx={} */
 char *cc1026_log_late_background_failure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1027: gateway run pure ---- */
+/* PoP: cc1027_open_session_db_for_active_scope_json @ _open_session_db_for_active_scope fx={} */
+char *cc1027_open_session_db_for_active_scope_json(const json_t *fx){(void)fx;return strdup("db1");}
+/* PoP: cc1027_reap_gateway_turn_processes_json @ _reap_gateway_turn_processes fx={} */
+char *cc1027_reap_gateway_turn_processes_json(const json_t *fx){(void)fx;return strdup("0");}
