@@ -43439,3 +43439,25 @@ char *cc543_cleanup_invalid_pid_json(const json_t *fx){
 /* PoP: cc543_get_process_home_json @ _get_process_hermes_home fx={home:str} */
 char *cc543_get_process_home_json(const json_t *fx){
  char buf[16384];snprintf(buf,sizeof buf,"%s",cc543_s(json_obj_get(fx,"home")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
+
+/* ---- batch544: gateway status pure ---- */
+static int cc544_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc544_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc544_record_matches_live_json @ _record_matches_live_gateway_pid fx={live_cmdline:str|null,record_looks:bool,runtime_looks:bool,host_serves:bool,belongs:bool,has_expected:bool} */
+char *cc544_record_matches_live_json(const json_t *fx){
+ const char*live=cc544_s(json_obj_get(fx,"live_cmdline"));
+ if(!live[0])return strdup(cc544_b(fx,"record_looks")?"True":"False");
+ if(!cc544_b(fx,"runtime_looks"))return strdup("False");
+ if(cc544_b(fx,"has_expected")&&cc544_b(fx,"host_serves"))return strdup("True");
+ if(!cc544_b(fx,"has_expected"))return strdup("True");
+ return strdup(cc544_b(fx,"belongs")?"True":"False");}
+/* PoP: cc544_cmdline_belongs_json @ _command_line_belongs_to_profile fx={profile_name:str|null,flag_value:str|null,names_home:bool,has_assignments:bool} */
+char *cc544_cmdline_belongs_json(const json_t *fx){
+ const char*pn=cc544_s(json_obj_get(fx,"profile_name"));const json_t*pnv=json_obj_get(fx,"profile_name");int has_pn=pnv&&pnv->type==JSON_STRING;
+ const char*fv=cc544_s(json_obj_get(fx,"flag_value"));const json_t*fvv=json_obj_get(fx,"flag_value");int has_fv=fvv&&fvv->type==JSON_STRING;
+ if(has_pn&&strcmp(pn,"default")){
+  if(has_fv&&!strcmp(fv,pn))return strdup("True");
+  return strdup(cc544_b(fx,"names_home")?"True":"False");}
+ if(has_fv&&strcmp(fv,"default"))return strdup("False");
+ if(!cc544_b(fx,"has_assignments"))return strdup("True");
+ return strdup(cc544_b(fx,"names_home")?"True":"False");}
