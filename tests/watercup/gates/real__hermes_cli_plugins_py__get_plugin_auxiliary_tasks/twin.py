@@ -1,36 +1,27 @@
-"""twin for hermes_cli/plugins.py:get_plugin_auxiliary_tasks."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "get_plugin_auxiliary_tasks"
-    C_FN = "get_plugin_auxiliary_tasks"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='get_plugin_auxiliary_tasks'
+    C_FN='cc477_get_aux_tasks_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_ensure_plugins_discovered", None)
-        try:
-            if saved is not None:
-                mod._ensure_plugins_discovered = lambda: types.SimpleNamespace(_aux_tasks={"b_task": {"key": "b_task"}, "a_task": {"key": "a_task"}})
-            r = self._fn()
-            return ",".join(str(d.get("key")) for d in r)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, json as _j
+        _o1=getattr(mod,'_ensure_plugins_discovered',None)
+        if _o1 is not None: mod._ensure_plugins_discovered=lambda: _types.SimpleNamespace(_aux_tasks=fx.get('tasks') or {})
+        try: return _j.dumps(mod.get_plugin_auxiliary_tasks(),sort_keys=True)
         finally:
-            if saved is not None:
-                mod._ensure_plugins_discovered = saved
+            if _o1 is not None: mod._ensure_plugins_discovered=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

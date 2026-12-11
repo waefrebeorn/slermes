@@ -42574,3 +42574,18 @@ char *cc476_default_model_for_provider_json(const json_t *fx){
 char *cc476_get_model_config_dict_json(const json_t *fx){
  if(cc476_b(fx,"raises"))return strdup("{}");
  const json_t*v=json_obj_get(fx,"model_cfg");if(v&&v->type==JSON_OBJECT)return cc476_render(v);return strdup("{}");}
+
+/* ---- batch477: hermes_cli plugins pure ---- */
+static char *cc477_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("None");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+/* PoP: cc477_get_plugin_commands_json @ get_plugin_commands fx={commands:{}} */
+char *cc477_get_plugin_commands_json(const json_t *fx){const json_t*v=json_obj_get(fx,"commands");return cc477_render(v?v:json_null());}
+/* PoP: cc477_get_aux_tasks_json @ get_plugin_auxiliary_tasks fx={tasks:{key:any}} */
+char *cc477_get_aux_tasks_json(const json_t *fx){
+ const json_t*m=json_obj_get(fx,"tasks");json_t*arr=json_array();
+ if(m&&m->type==JSON_OBJECT){
+  const char**keys=(const char**)malloc((m->c.count?m->c.count:1)*sizeof(char*));size_t nn=0;
+  for(size_t i=0;i<m->c.count;i++)keys[nn++]=m->c.keys[i];
+  for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(keys[i],keys[j])>0){const char*t=keys[i];keys[i]=keys[j];keys[j]=t;}
+  for(size_t i=0;i<nn;i++){const json_t*v=json_obj_get(m,keys[i]);char*r=cc477_render(v?v:json_null());json_t*c=json_parse(r,NULL);free(r);json_append(arr,c?c:json_null());}
+  free(keys);}
+ char*r=cc477_render(arr);json_free(arr);return r;}

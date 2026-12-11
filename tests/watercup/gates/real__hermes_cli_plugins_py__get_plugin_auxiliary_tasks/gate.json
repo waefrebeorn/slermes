@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_plugin_auxiliary_tasks",
+  "c_fn": "cc477_get_aux_tasks_json",
   "py_module": "hermes_cli/plugins.py",
   "py_fn": "get_plugin_auxiliary_tasks",
   "inputs": [
-    "{\"expected\": \"a_task,b_task\"}"
+    "{\"fx_hex\": \"7b22636f6d6d616e6473223a207b22625f636d64223a207b226465736372697074696f6e223a202242227d7d2c20227461736b73223a207b227a6b6579223a207b2276223a20327d2c2022616b6579223a207b2276223a20317d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Auxiliary tasks sorted listing (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc477_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; manager seams). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Auxiliary tasks sorted listing (seam primed).",
+  "previous_classification": "STUB_GATE"
 }
