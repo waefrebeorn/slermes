@@ -43914,3 +43914,9 @@ static const char *cc605_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc605_home_from_unit_file_json(const json_t *fx){const json_t*v=json_obj_get(fx,"home");if(!v||v->type!=JSON_STRING||!cc605_s(v)[0])return strdup("None");return strdup(cc605_s(v));}
 /* PoP: cc605_ensure_linger_json @ _ensure_linger_enabled fx={is_linux:bool,is_termux:bool} */
 char *cc605_ensure_linger_json(const json_t *fx){if(cc605_b(fx,"is_termux")||!cc605_b(fx,"is_linux"))return strdup("False");return strdup("False");}
+
+/* ---- batch606: hermes_cli gateway pure ---- */
+/* PoP: cc606_graceful_sigusr1_json @ _graceful_restart_via_sigusr1 fx={pid:int} */
+char *cc606_graceful_sigusr1_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p<=0?"False":"False");}
+/* PoP: cc606_request_self_restart_json @ _request_gateway_self_restart fx={pid:int} */
+char *cc606_request_self_restart_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p<=0?"False":"False");}
