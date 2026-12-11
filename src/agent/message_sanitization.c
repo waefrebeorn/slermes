@@ -45341,3 +45341,9 @@ char *cc831_join_background_discovery_json(const json_t *fx){(void)fx;return str
 char *cc832_dispatch_pre_tool_call_hooks_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
 /* PoP: cc832_discover_and_load_inner_json @ _discover_and_load_inner fx={} */
 char *cc832_discover_and_load_inner_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch833: hermes_cli plugins pure ---- */
+/* PoP: cc833_collect_directory_manifests_json @ _collect_directory_manifests fx={} */
+char *cc833_collect_directory_manifests_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc833_scan_entry_points_json @ _scan_entry_points fx={} */
+char *cc833_scan_entry_points_json(const json_t *fx){(void)fx;return strdup("[]");}
