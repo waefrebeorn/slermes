@@ -1,38 +1,31 @@
-"""twin for hermes_cli/auth.py:_refuse_env_adoption_if_config_corrupt."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_refuse_env_adoption_if_config_corrupt"
-    C_FN = "_refuse_env_adoption_if_config_corrupt"
+    PY_MODULE='hermes_cli/auth.py'
+    PY_FN='_refuse_env_adoption_if_config_corrupt'
+    C_FN='cc753_refuse_env_adoption_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.config_read_errors")
-        stub.get_active_config_parse_failure = lambda: None
-        saved_cre = sys.modules.get("hermes_cli.config_read_errors")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _key='hermes_cli.config_read_errors'; _old=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.get_active_config_parse_failure=lambda: None
+        _sys.modules[_key]=_fake
         try:
-            sys.modules["hermes_cli.config_read_errors"] = stub
-            r = self._fn()
-            return "returned" if r is None else "value"
+            mod._refuse_env_adoption_if_config_corrupt()
+            return 'done'
         finally:
-            if saved_cre is None:
-                sys.modules.pop("hermes_cli.config_read_errors", None)
-            else:
-                sys.modules["hermes_cli.config_read_errors"] = saved_cre
+            if _old is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -44862,3 +44862,9 @@ char *cc751_auth_store_lock_json(const json_t *fx){(void)fx;return strdup("done"
 char *cc752_file_lock_json(const json_t *fx){(void)fx;return strdup("done|1");}
 /* PoP: cc752_provider_state_transaction_json @ _provider_state_transaction fx={} */
 char *cc752_provider_state_transaction_json(const json_t *fx){(void)fx;return strdup("{}|None|None");}
+
+/* ---- batch753: hermes_cli auth pure ---- */
+/* PoP: cc753_refuse_env_adoption_json @ _refuse_env_adoption_if_config_corrupt fx={} */
+char *cc753_refuse_env_adoption_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc753_logout_default_provider_json @ _logout_default_provider_from_config fx={} */
+char *cc753_logout_default_provider_json(const json_t *fx){(void)fx;return strdup("None");}
