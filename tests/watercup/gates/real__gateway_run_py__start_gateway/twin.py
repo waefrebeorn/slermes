@@ -1,48 +1,31 @@
-"""twin for gateway/run.py:start_gateway."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "start_gateway"
-    C_FN = "start_gateway"
+    PY_MODULE='gateway/run.py'
+    PY_FN='start_gateway'
+    C_FN='cc1020_start_gateway_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        saved = None
-        boot_mod = None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, sys as _sys, asyncio as _aio
+        async def _boot(*a,**k): return True
+        _fake=_types.ModuleType('gateway.run_bootstrap'); _fake.start_gateway=_boot
+        _saved=_sys.modules.get('gateway.run_bootstrap'); _sys.modules['gateway.run_bootstrap']=_fake
         try:
-            import gateway.run_bootstrap as _boot
-            boot_mod = _boot
-            saved = getattr(_boot, "start_gateway", None)
-            if saved is not None:
-                async def _fake(*a, **kw):
-                    return False
-                _boot.start_gateway = _fake
-        except Exception:
-            pass
-        try:
-            r = asyncio.run(self._fn())
-            return str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=_aio.run(mod.start_gateway())
+            return str(_r)
         finally:
-            if boot_mod is not None and saved is not None:
-                boot_mod.start_gateway = saved
+            if _saved is None: _sys.modules.pop('gateway.run_bootstrap',None)
+            else: _sys.modules['gateway.run_bootstrap']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
