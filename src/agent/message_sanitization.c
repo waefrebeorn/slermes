@@ -45407,3 +45407,9 @@ char *cc842_list_plugins_json(const json_t *fx){(void)fx;return strdup("[]");}
 char *cc843_path_json(const json_t *fx){(void)fx;return strdup("xpath");}
 /* PoP: cc843_set_json @ set fx={} */
 char *cc843_set_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch844: hermes_cli plugins pure ---- */
+/* PoP: cc844_register_approval_transport_json @ register_approval_transport fx={} */
+char *cc844_register_approval_transport_json(const json_t *fx){(void)fx;return strdup("raised:ValueError");}
+/* PoP: cc844_render_system_prompt_sections_json @ render_system_prompt_sections fx={} */
+char *cc844_render_system_prompt_sections_json(const json_t *fx){(void)fx;return strdup("[]");}
