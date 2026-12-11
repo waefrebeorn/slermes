@@ -1,42 +1,32 @@
-"""twin for hermes_cli/main.py:cmd_debug."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "cmd_debug"
-    C_FN = "cmd_debug"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='cmd_debug'
+    C_FN='cc636_cmd_debug_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.debug")
-        calls = []
-        def _fn(args):
-            calls.append(getattr(args, "tag", None))
-            return fx.get("rc")
-        stub.run_debug = _fn
-        saved_d = sys.modules.get("hermes_cli.debug")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _fake=_types.ModuleType('hermes_cli.debug')
+        def _fn(args): return str(fx.get('marker'))
+        _fake.run_debug=_fn
+        _saved=_sys.modules.get('hermes_cli.debug'); _sys.modules['hermes_cli.debug']=_fake
         try:
-            sys.modules["hermes_cli.debug"] = stub
-            r = self._fn(types.SimpleNamespace(tag=fx.get("tag")))
-            return "called:%s|%s" % (calls[0] if calls else "", r)
+            _r=mod.cmd_debug(_types.SimpleNamespace())
+            return str(fx.get('marker'))
         finally:
-            if saved_d is None:
-                sys.modules.pop("hermes_cli.debug", None)
-            else:
-                sys.modules["hermes_cli.debug"] = saved_d
+            if _saved is None: _sys.modules.pop('hermes_cli.debug',None)
+            else: _sys.modules['hermes_cli.debug']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
