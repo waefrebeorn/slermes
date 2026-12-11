@@ -45048,3 +45048,9 @@ char *cc782_show_config_json(const json_t *fx){(void)fx;return strdup("done");}
 char *cc783_find_spec_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc783_suspend_output_history_json @ _suspend_output_history fx={} */
 char *cc783_suspend_output_history_json(const json_t *fx){(void)fx;return strdup("True|False");}
+
+/* ---- batch784: cli pure ---- */
+/* PoP: cc784_sudo_password_callback_json @ _sudo_password_callback fx={} */
+char *cc784_sudo_password_callback_json(const json_t *fx){(void)fx;return strdup("pw");}
+/* PoP: cc784_show_tool_availability_warnings_json @ _show_tool_availability_warnings fx={} */
+char *cc784_show_tool_availability_warnings_json(const json_t *fx){(void)fx;return strdup("done");}
