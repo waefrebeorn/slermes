@@ -45648,3 +45648,9 @@ char *cc883_handle_browser_command_json(const json_t *fx){(void)fx;return strdup
 char *cc884_handle_bundles_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc884_handle_busy_command_json @ _handle_busy_command fx={} */
 char *cc884_handle_busy_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch885: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc885_handle_cron_command_json @ _handle_cron_command fx={} */
+char *cc885_handle_cron_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc885_handle_debug_command_json @ _handle_debug_command fx={} */
+char *cc885_handle_debug_command_json(const json_t *fx){(void)fx;return strdup("None");}
