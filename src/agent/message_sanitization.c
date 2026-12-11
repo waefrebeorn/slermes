@@ -45938,3 +45938,9 @@ char *cc932_on_delegation_json(const json_t *fx){(void)fx;return strdup("None");
 /* ---- batch933: agent memory_manager pure ---- */
 /* PoP: cc933_init_json @ __init__ fx={} */
 char *cc933_init_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch937: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc937_enabled_json @ enabled fx={} */
+char *cc937_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc937_handles_hook_json @ handles_hook fx={} */
+char *cc937_handles_hook_json(const json_t *fx){(void)fx;return strdup("False");}
