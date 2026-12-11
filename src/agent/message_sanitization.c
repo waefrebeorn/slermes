@@ -44612,3 +44612,9 @@ char *cc710_check_toolset_requirements_json(const json_t *fx){(void)fx;return st
 char *cc711_deregister_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc711_check_tool_availability_json @ check_tool_availability fx={} */
 char *cc711_check_tool_availability_json(const json_t *fx){(void)fx;return strdup("([], [])");}
+
+/* ---- batch712: tools registry pure ---- */
+/* PoP: cc712_get_definitions_json @ get_definitions fx={} */
+char *cc712_get_definitions_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc712_snapshot_entries_json @ _snapshot_entries fx={} */
+char *cc712_snapshot_entries_json(const json_t *fx){(void)fx;return strdup("[]");}

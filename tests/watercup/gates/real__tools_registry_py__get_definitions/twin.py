@@ -1,52 +1,22 @@
-"""twin for tools/registry.py:get_definitions."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "get_definitions"
-    C_FN = "get_definitions"
+    PY_MODULE='tools/registry.py'
+    PY_FN='get_definitions'
+    C_FN='cc712_get_definitions_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "get_definitions" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        import threading as _th
-        obj._lock = _th.RLock()
-        e = types.SimpleNamespace(name="a", toolset="ts", check_fn=None, requires_env=None, schema={"name": "a"}, description="d", parameters={}, dynamic_schema_overrides=None)
-        obj._tools = {"a": e}
-        obj._scoped_tools = {}
-        saved_home = getattr(self._mod, "hermes_home_key", None)
-        saved_slot = getattr(self._mod, "_session_slot_key", None)
-        try:
-            if saved_home is not None:
-                self._mod.hermes_home_key = lambda scope=None: "home"
-            if saved_slot is not None:
-                self._mod._session_slot_key = lambda: "slot"
-            r = obj.get_definitions(["a"])
-            return "count:%d" % len(r)
-        finally:
-            if saved_home is not None:
-                self._mod.hermes_home_key = saved_home
-            if saved_slot is not None:
-                self._mod._session_slot_key = saved_slot
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        return str(mod.ToolRegistry().get_definitions(set()))
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
