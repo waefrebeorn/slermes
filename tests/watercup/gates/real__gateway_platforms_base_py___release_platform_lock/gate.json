@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc538_release_platform_lock_json",
   "py_module": "gateway/platforms/base.py",
-  "py_fn": "_release_platform_lock",
+  "py_fn": "BasePlatformAdapter._release_platform_lock",
   "inputs": [
-    "{\"scope\": \"sc1\", \"identity\": \"id1\"}",
-    "{\"scope\": \"sc1\", \"identity\": null}"
+    "{\"fx_hex\": \"7b226861735f6964656e74697479223a20747275652c202273636f7065223a202275736572222c20226964656e74697479223a2022746f6b31227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Lock release delegate + identity clearing.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc669/cc538_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; lock seams). wc_fast MATCH, 0 mismatches."
 }

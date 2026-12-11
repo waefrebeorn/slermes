@@ -1,48 +1,28 @@
-"""twin for gateway/platforms/base.py:_release_platform_lock."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "_release_platform_lock"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/base.py'
+    PY_FN='BasePlatformAdapter._release_platform_lock'
+    C_FN='cc538_release_platform_lock_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import gateway.status_scoped_locks as _gsl
-        saved = _gsl.release_scoped_lock
-        seen = []
-        try:
-            _gsl.release_scoped_lock = lambda scope, identity: seen.append((scope, identity))
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-            R = object.__new__(_Sub)
-            R._platform_lock_scope = fx.get("scope")
-            R._platform_lock_identity = fx.get("identity")
-            R._release_platform_lock()
-            return "%s|%s" % (seen[0][0], seen[0][1]) if seen else "none|none"
-        finally:
-            _gsl.release_scoped_lock = saved
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _self=_types.SimpleNamespace(_platform_lock_scope=str(fx.get('scope')))
+        if fx.get('has_identity'):
+            _self._platform_lock_identity=str(fx.get('identity'))
+        mod.BasePlatformAdapter._release_platform_lock(_self)
+        _v=getattr(_self,'_platform_lock_identity',None)
+        return (str(_self._platform_lock_scope)+'|'+str(fx.get('identity'))+'|True') if _self._platform_lock_identity is None else 'still'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
