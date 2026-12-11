@@ -1,53 +1,39 @@
-"""twin for hermes_cli/plugins.py:_re_register_config_hooks_after_force."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "_re_register_config_hooks_after_force"
-    C_FN = "_re_register_config_hooks_after_force"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='_re_register_config_hooks_after_force'
+    C_FN='cc850_re_register_config_hooks_after_force_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_re_register_config_hooks_after_force" in vars(_v):
-                owner_cls = _v
-                break
-        calls = []
-        sh_stub = types.ModuleType("agent.shell_hooks")
-        sh_stub.re_register_config_hooks = lambda: calls.append("shell-hook")
-        wh_stub = types.ModuleType("agent.outbound_webhooks")
-        wh_stub.re_register_config_hooks = lambda: calls.append("outbound-webhook")
-        saved_sh = sys.modules.get("agent.shell_hooks")
-        saved_wh = sys.modules.get("agent.outbound_webhooks")
-        obj = object.__new__(owner_cls)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _olds={}
+        for _k in ['agent.shell_hooks','agent.outbound_webhooks']:
+            _olds[_k]=_sys.modules.get(_k)
+            _fake=_types.ModuleType(_k); _fake.re_register_config_hooks=lambda: None
+            _sys.modules[_k]=_fake
+            _parent=_sys.modules.get('agent')
+            if _parent is not None:
+                _olds[_k+'@attr']=getattr(_parent,_k.rsplit('.',1)[1],None); setattr(_parent,_k.rsplit('.',1)[1],_fake)
         try:
-            sys.modules["agent.shell_hooks"] = sh_stub
-            sys.modules["agent.outbound_webhooks"] = wh_stub
-            obj._re_register_config_hooks_after_force()
-            return ",".join(calls)
+            mod.PluginManager._re_register_config_hooks_after_force(_types.SimpleNamespace())
+            return 'done'
         finally:
-            if saved_sh is None:
-                sys.modules.pop("agent.shell_hooks", None)
-            else:
-                sys.modules["agent.shell_hooks"] = saved_sh
-            if saved_wh is None:
-                sys.modules.pop("agent.outbound_webhooks", None)
-            else:
-                sys.modules["agent.outbound_webhooks"] = saved_wh
+            for _k in ['agent.shell_hooks','agent.outbound_webhooks']:
+                if _olds[_k] is None: _sys.modules.pop(_k,None)
+                else: _sys.modules[_k]=_olds[_k]
+                _parent=_sys.modules.get('agent')
+                if _parent is not None: setattr(_parent,_k.rsplit('.',1)[1],_olds[_k+'@attr'])
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

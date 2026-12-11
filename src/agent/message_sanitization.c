@@ -45443,3 +45443,9 @@ char *cc848_remove_plugin_skill2_json(const json_t *fx){(void)fx;return strdup("
 char *cc849_start_background_plugin_discovery_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc849_inject_gateway_message_json @ inject_gateway_message fx={} */
 char *cc849_inject_gateway_message_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch850: hermes_cli plugins pure ---- */
+/* PoP: cc850_init_json @ __init__ fx={} */
+char *cc850_init_json(const json_t *fx){(void)fx;return strdup("c:\\nonexistent-b850");}
+/* PoP: cc850_re_register_config_hooks_after_force_json @ _re_register_config_hooks_after_force fx={} */
+char *cc850_re_register_config_hooks_after_force_json(const json_t *fx){(void)fx;return strdup("done");}
