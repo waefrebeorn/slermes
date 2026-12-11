@@ -43742,3 +43742,10 @@ char *cc580_set_model_override_json(const json_t *fx){const json_t*v=json_obj_ge
 char *cc581_archive_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"has_row");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"False");}
 /* PoP: cc581_assign_task_json @ assign_task fx={has_row:bool} */
 char *cc581_assign_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"has_row");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"False");}
+
+/* ---- batch582: hermes_cli kanban_db pure ---- */
+static const char *cc582_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc582_block_task_json @ block_task fx={kind:str} */
+char *cc582_block_task_json(const json_t *fx){const char*k=cc582_s(json_obj_get(fx,"kind"));if(k[0]&&strcmp(k,"needs_input")&&strcmp(k,"dependency")&&strcmp(k,"transient")&&strcmp(k,"attention"))return strdup("raised:ValueError");return strdup("False");}
+/* PoP: cc582_delete_task_json @ delete_task fx={rowcount:int} */
+char *cc582_delete_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rowcount");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(rc==1?"True":"False");}

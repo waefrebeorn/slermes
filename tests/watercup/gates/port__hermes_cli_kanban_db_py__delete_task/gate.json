@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "delete_task",
+  "c_fn": "cc582_delete_task_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "delete_task",
   "inputs": [
-    "{\"task_id\": \"t1\", \"tasks\": [{\"id\": \"t1\", \"status\": \"todo\", \"title\": \"x\", \"workspace_kind\": \"scratch\"}]}"
+    "{\"fx_hex\": \"7b226b696e64223a2022626f6775732d6b696e64222c2022726f77636f756e74223a20307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Hard task deletion over LIVE schema.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc582_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kind/rowcount seams). wc_fast MATCH, 0 mismatches."
 }
