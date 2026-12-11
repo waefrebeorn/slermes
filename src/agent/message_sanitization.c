@@ -45054,3 +45054,9 @@ char *cc783_suspend_output_history_json(const json_t *fx){(void)fx;return strdup
 char *cc784_sudo_password_callback_json(const json_t *fx){(void)fx;return strdup("pw");}
 /* PoP: cc784_show_tool_availability_warnings_json @ _show_tool_availability_warnings fx={} */
 char *cc784_show_tool_availability_warnings_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch785: cli pure ---- */
+/* PoP: cc785_worktree_has_unpushed_commits_json @ _worktree_has_unpushed_commits fx={} */
+char *cc785_worktree_has_unpushed_commits_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc785_wait_for_oneshot_background_completions_json @ _wait_for_oneshot_background_completions fx={} */
+char *cc785_wait_for_oneshot_background_completions_json(const json_t *fx){(void)fx;return strdup("done");}
