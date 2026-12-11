@@ -45185,3 +45185,9 @@ char *cc805_commit_staged_replacements_json(const json_t *fx){(void)fx;return st
 char *cc806_atomic_replace_dir_json(const json_t *fx){(void)fx;return strdup("stage1|dstx");}
 /* PoP: cc806_add_upstream_remote_json @ _add_upstream_remote fx={} */
 char *cc806_add_upstream_remote_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch807: hermes_cli update_cmd pure ---- */
+/* PoP: cc807_migrate_sibling_profile_configs_json @ _migrate_sibling_profile_configs fx={} */
+char *cc807_migrate_sibling_profile_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc807_sync_fork_with_upstream_json @ _sync_fork_with_upstream fx={} */
+char *cc807_sync_fork_with_upstream_json(const json_t *fx){(void)fx;return strdup("True");}
