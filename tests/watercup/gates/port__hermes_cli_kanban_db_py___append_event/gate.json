@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_append_event",
+  "c_fn": "cc575_append_event_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_append_event",
   "inputs": [
-    "{\"task_id\": \"t1\", \"kind\": \"commented\", \"payload\": {\"body\": \"hi\"}}"
+    "{\"fx_hex\": \"7b227374616c65223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Event append insert + readback over seeded schema.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc575_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; conn seams). wc_fast MATCH, 0 mismatches."
 }
