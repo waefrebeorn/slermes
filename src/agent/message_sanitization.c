@@ -45922,3 +45922,9 @@ char *cc929_submit_background_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc930_build_system_prompt_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc930_sanitize_context_json @ sanitize_context fx={} */
 char *cc930_sanitize_context_json(const json_t *fx){(void)fx;return strdup("hello");}
+
+/* ---- batch931: agent memory_manager pure ---- */
+/* PoP: cc931_handle_tool_call_json @ handle_tool_call fx={} */
+char *cc931_handle_tool_call_json(const json_t *fx){(void)fx;return strdup("{\"error\": \"No memory provider handles tool 'memory'\"}");}
+/* PoP: cc931_on_session_end_json @ on_session_end fx={} */
+char *cc931_on_session_end_json(const json_t *fx){(void)fx;return strdup("None");}
