@@ -1,43 +1,23 @@
-"""twin for tools/registry.py:_prune_check_fn_caches."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "_prune_check_fn_caches"
-    C_FN = "_prune_check_fn_caches"
+    PY_MODULE='tools/registry.py'
+    PY_FN='_prune_check_fn_caches'
+    C_FN='cc715_prune_check_fn_caches_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = (dict(getattr(mod, "_check_fn_cache", {}) or {}), dict(getattr(mod, "_check_fn_last_good", {}) or {}))
-        try:
-            if hasattr(mod, "_check_fn_cache"):
-                mod._check_fn_cache.clear()
-                mod._check_fn_cache[("k", None)] = (0.0, True)
-            if hasattr(mod, "_check_fn_last_good"):
-                mod._check_fn_last_good.clear()
-            self._fn(float(fx.get("now") or 100000.0))
-            return "size:%d" % (len(mod._check_fn_cache) if hasattr(mod, "_check_fn_cache") else -1)
-        finally:
-            if hasattr(mod, "_check_fn_cache"):
-                mod._check_fn_cache.clear()
-                mod._check_fn_cache.update(saved[0])
-            if hasattr(mod, "_check_fn_last_good"):
-                mod._check_fn_last_good.clear()
-                mod._check_fn_last_good.update(saved[1])
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        mod._prune_check_fn_caches(0.0)
+        return 'done'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

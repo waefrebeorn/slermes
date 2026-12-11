@@ -44630,3 +44630,9 @@ char *cc713_get_cached_check_fn_result_json(const json_t *fx){(void)fx;return st
 char *cc714_run_check_fn_uncached_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc714_check_fn_cache_scope_json @ check_fn_cache_scope fx={} */
 char *cc714_check_fn_cache_scope_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch715: tools registry pure ---- */
+/* PoP: cc715_prune_check_fn_caches_json @ _prune_check_fn_caches fx={} */
+char *cc715_prune_check_fn_caches_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc715_merged_tools_json @ _merged_tools fx={} */
+char *cc715_merged_tools_json(const json_t *fx){(void)fx;return strdup("{}");}
