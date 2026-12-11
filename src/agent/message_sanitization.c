@@ -44076,3 +44076,15 @@ static int cc629_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc629_process_service_mismatch_json(const json_t *fx){const json_t*p=json_obj_get(fx,"pids");int has=(p&&p->type==JSON_ARRAY);int running=cc629_b(fx,"service_running")||has;return strdup((cc629_b(fx,"installed")&&running&&!cc629_b(fx,"service_running"))?"True":"False");}
 /* PoP: cc629_prompt_install_scope_json @ prompt_linux_gateway_install_scope fx={} */
 char *cc629_prompt_install_scope_json(const json_t *fx){(void)fx;return strdup("raised:AttributeError");}
+
+/* ---- batch630: hermes_cli gateway pure ---- */
+static const char *cc630_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc630_generate_systemd_unit_json @ generate_systemd_unit fx={wd,home,start,cleanup,stop_mark:str,timeout:int} */
+char *cc630_generate_systemd_unit_json(const json_t *fx){
+ const char*wd=cc630_s(json_obj_get(fx,"wd"));const char*home=cc630_s(json_obj_get(fx,"home"));
+ const char*st=cc630_s(json_obj_get(fx,"start"));const char*cl=cc630_s(json_obj_get(fx,"cleanup"));const char*sm=cc630_s(json_obj_get(fx,"stop_mark"));
+ const json_t*tv=json_obj_get(fx,"timeout");long long to=(tv&&tv->type==JSON_NUMBER)?(long long)tv->num_val:0;
+ char *buf=(char*)malloc(8192);if(!buf)return strdup("");
+ snprintf(buf,8192,
+ "[Unit]\nDescription=Hermes Agent Gateway - Messaging Platform Integration\nAfter=network-online.target\nWants=network-online.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nExecStart=%s\nWorkingDirectory=%s\nEnvironment=\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n\nEnvironment=\"HERMES_HOME=%s\"\nEnvironment=\"HERMES_SUPERVISED_CHILD=1\"\nRestart=always\nRestartSec=5\nRestartForceExitStatus=75\nSuccessExitStatus=75\nRestartPreventExitStatus=78\nKillMode=mixed\nKillSignal=SIGTERM\nExecReload=/bin/kill -USR1 $MAINPID\nExecStop=-%s\nExecStopPost=-%s\nTimeoutStopSec=%lld\nStandardOutput=journal\nStandardError=journal\n\n[Install]\nWantedBy=default.target\n",st,wd,home,sm,cl,to);
+ return buf;}

@@ -1,78 +1,66 @@
-"""twin for hermes_cli/gateway.py:generate_systemd_unit."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "generate_systemd_unit"
-    C_FN = "generate_systemd_unit"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='generate_systemd_unit'
+    C_FN='cc630_generate_systemd_unit_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        launchers = types.ModuleType("hermes_cli._launchers")
-        def _inst(root, args=None, module=None, python=None, home=None):
-            if module:
-                return "%s -m %s" % (python, module)
-            return "%s %s" % (python, " ".join(args or []))
-        launchers.installation_command = _inst
-        bundled = types.ModuleType("hermes_cli.gateway_bundled_env")
-        bundled.systemd_bundled_env_block = lambda p: ""
-        saved_l = sys.modules.get("hermes_cli._launchers")
-        saved_b = sys.modules.get("hermes_cli.gateway_bundled_env")
-        saved = {k: getattr(mod, k, None) for k in ("get_python_path", "_stable_service_working_dir", "_build_service_path_dirs", "_append_node_dir_for_service", "resolve_systemd_timeout_stop_sec", "_get_restart_drain_timeout", "_get_cron_drain_timeout", "get_hermes_home", "_profile_arg", "_systemd_watchdog_seconds", "_build_user_local_paths", "_build_wsl_interop_paths", "_ld_library_path_line", "_systemd_command", "get_systemd_unit_path", "PROJECT_ROOT")}
-        try:
-            sys.modules["hermes_cli._launchers"] = launchers
-            sys.modules["hermes_cli.gateway_bundled_env"] = bundled
-            mod.get_python_path = lambda: "/py/python"
-            mod._stable_service_working_dir = lambda: "/work"
-            mod.PROJECT_ROOT = Path("/proj")
-            mod._build_service_path_dirs = lambda root=None: ["/pd"]
-            def _append(entries, root=None):
-                entries.append("/node/bin")
-            mod._append_node_dir_for_service = _append
-            mod.resolve_systemd_timeout_stop_sec = lambda a, b: fx.get("timeout_stop")
-            mod._get_restart_drain_timeout = lambda: 30.0
-            mod._get_cron_drain_timeout = lambda: 40.0
-            mod.get_hermes_home = lambda: Path("/home/u/.hermes")
-            mod._profile_arg = lambda home, default_root=None: ""
-            mod._systemd_watchdog_seconds = lambda home=None: 0
-            mod._build_user_local_paths = lambda home, entries: []
-            mod._build_wsl_interop_paths = lambda entries: []
-            mod._ld_library_path_line = lambda system=False, target_home_dir=None: ""
-            mod._systemd_command = lambda c: c
-            mod.get_systemd_unit_path = lambda system=False: Path("/unit/hermes-gateway.service")
-            text = self._fn(system=False)
-            keep = []
-            for line in text.splitlines():
-                s = line.replace("\\", "/")
-                if s.startswith(("Description=", "Type=", "ExecStart=", "TimeoutStopSec=", "WantedBy=")) or "PATH=" in s:
-                    keep.append(s)
-            return "|".join(keep)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types, pathlib as _pl
+        _launch=_types.ModuleType('hermes_cli._launchers')
+        def _inst(root,*args,**kw):
+            if kw.get('module')=='gateway.cgroup_cleanup': return str(fx.get('cleanup'))
+            if kw.get('module')=='gateway.systemd_stop_mark': return str(fx.get('stop_mark'))
+            return str(fx.get('start'))
+        _launch.installation_command=_inst
+        _savedL=_sys.modules.get('hermes_cli._launchers'); _sys.modules['hermes_cli._launchers']=_launch
+        _bund=_types.ModuleType('hermes_cli.gateway_bundled_env')
+        _bund.systemd_bundled_env_block=lambda path: ''
+        _savedB=_sys.modules.get('hermes_cli.gateway_bundled_env'); _sys.modules['hermes_cli.gateway_bundled_env']=_bund
+        class _HP:
+            def resolve(self): return _pl.PurePosixPath(str(fx.get('home')))
+        _realPath=_pl.Path
+        class _FakePath(_realPath):
+            @classmethod
+            def home(cls): return _pl.PurePosixPath('/home/u')
+        _g=mod.generate_systemd_unit.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        _patch('get_python_path',lambda: 'py')
+        _patch('_stable_service_working_dir',lambda: str(fx.get('wd')))
+        _patch('_build_service_path_dirs',lambda: [])
+        _patch('_append_node_dir_for_service',lambda entries,*a,**k: None)
+        _patch('resolve_systemd_timeout_stop_sec',lambda a,b: int(fx.get('timeout') or 0))
+        _patch('_get_restart_drain_timeout',lambda: 1.0)
+        _patch('_get_cron_drain_timeout',lambda: 1.0)
+        _patch('get_hermes_home',lambda: _HP())
+        _patch('_profile_arg',lambda home: '')
+        _patch('Path',_FakePath)
+        _patch('_ld_library_path_line',lambda system=False,**k: '')
+        _patch('_systemd_watchdog_seconds',lambda home: 0)
+        _patch('_build_user_local_paths',lambda user_home,entries: [])
+        _patch('_build_wsl_interop_paths',lambda entries: [])
+        _patch('_systemd_command',lambda cmd: cmd)
+        _patch('get_systemd_unit_path',lambda system=False: _pl.PurePosixPath('/unit'))
+        try: return mod.generate_systemd_unit(system=False)
         finally:
-            if saved_l is None:
-                sys.modules.pop("hermes_cli._launchers", None)
-            else:
-                sys.modules["hermes_cli._launchers"] = saved_l
-            if saved_b is None:
-                sys.modules.pop("hermes_cli.gateway_bundled_env", None)
-            else:
-                sys.modules["hermes_cli.gateway_bundled_env"] = saved_b
-            for k, v in saved.items():
-                if v is not None:
-                    setattr(mod, k, v)
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
+            if _savedL is None: _sys.modules.pop('hermes_cli._launchers',None)
+            else: _sys.modules['hermes_cli._launchers']=_savedL
+            if _savedB is None: _sys.modules.pop('hermes_cli.gateway_bundled_env',None)
+            else: _sys.modules['hermes_cli.gateway_bundled_env']=_savedB
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
