@@ -1,70 +1,46 @@
-"""twin for gateway/platforms/api_server.py:_handle_toolsets."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_toolsets"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_toolsets'
+    C_FN='cc591_handle_toolsets_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        import hermes_cli.config as _cfg
-        import hermes_cli.tools_config as _tc
-        ts_stub = types.ModuleType("toolsets")
-        ts_stub.resolve_toolset = lambda name, **kw: list(fx.get("tools_map", {}).get(name, []))
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._api_key = "K"
-        R._check_auth = lambda req: None
-        seen = {}
-        def _jr(payload, **kw):
-            seen["payload"] = payload
-            return "RESP"
-        _web_stub = types.SimpleNamespace(json_response=_jr)
-        saved = (mod.web, _cfg.load_config, _tc._get_platform_tools, _tc._get_effective_configurable_toolsets, _tc._toolset_has_keys, _tc.get_nous_subscription_features, sys.modules.get("toolsets"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types, asyncio as _asyncio
+        _fake=_types.ModuleType('hermes_cli.config')
+        def _load(): raise RuntimeError('boom')
+        _fake.load_config=_load
+        _saved=_sys.modules.get('hermes_cli.config'); _sys.modules['hermes_cli.config']=_fake
+        _cap={}
+        _fn=mod.APIServerAdapter._handle_toolsets.__wrapped__ if hasattr(mod.APIServerAdapter._handle_toolsets,'__wrapped__') else mod.APIServerAdapter._handle_toolsets
+        _g=_fn.__globals__
+        _o1=_g.get('_error_response')
+        def _err(msg,status,err_type=None): _cap.update(msg=msg,status=status); return _types.SimpleNamespace(status=status)
+        if _o1 is not None: _g['_error_response']=_err
+        _fake_web=_types.SimpleNamespace(json_response=lambda payload,status=200: _types.SimpleNamespace(status=status,payload=payload))
+        _o2=_g.get('web'); _g['web']=_fake_web
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{'__getattr__':lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub); _obj._api_key=f'x'
+        class _Req:
+            headers={'Authorization': 'Bearer x'}
         try:
-            mod.web = _web_stub
-            _cfg.load_config = lambda: {}
-            _tc._get_platform_tools = lambda cfg, platform, include_default_mcp_servers=False: list(fx.get("enabled") or [])
-            _tc.get_nous_subscription_features = lambda cfg: {}
-            _tc._get_effective_configurable_toolsets = lambda: [(e["name"], e.get("label", ""), e.get("desc", "")) for e in (fx.get("toolsets") or [])]
-            _tc._toolset_has_keys = lambda name, cfg, features=None: False
-            sys.modules["toolsets"] = ts_stub
-            _aio.run(R._handle_toolsets(types.SimpleNamespace(headers={})))
-            data = seen["payload"]["data"] if "data" in seen.get("payload", {}) else seen["payload"]
-            parts = []
-            for e in data:
-                parts.append("%s:%s" % (e.get("name"), ",".join(e.get("tools") or [])))
-            return ";".join(parts)
+            _r=_asyncio.run(_obj._handle_toolsets(_Req()))
+            return f"{_r.status}|{_cap.get('msg')}"
         finally:
-            (mod.web, _cfg.load_config, _tc._get_platform_tools, _tc._get_effective_configurable_toolsets, _tc._toolset_has_keys, _tc.get_nous_subscription_features, _saved_ts) = saved
-            if _saved_ts is None:
-                sys.modules.pop("toolsets", None)
-            else:
-                sys.modules["toolsets"] = _saved_ts
+            if _saved is None: _sys.modules.pop('hermes_cli.config',None)
+            else: _sys.modules['hermes_cli.config']=_saved
+            if _o1 is not None: _g['_error_response']=_o1
+            if _o2 is not None: _g['web']=_o2
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

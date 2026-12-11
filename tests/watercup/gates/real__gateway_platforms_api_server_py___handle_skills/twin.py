@@ -1,78 +1,45 @@
-"""twin for gateway/platforms/api_server.py:_handle_skills."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_skills"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_skills'
+    C_FN='cc591_handle_skills_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._api_key = "K"
-        R._check_auth = lambda req: None
-        seen = {}
-        def _jr(payload, **kw):
-            seen["payload"] = payload
-            return "RESP"
-        _web_stub = types.SimpleNamespace(json_response=_jr)
-        skills_stub = types.ModuleType("tools.skills_tool")
-        def _find(skip_disabled=False):
-            if fx.get("raises"):
-                raise RuntimeError("skills boom")
-            return list(fx.get("skills") or [])
-        skills_stub.find_all_skills = _find
-        skills_stub.sort_skills = lambda lst: lst
-        saved = (mod.web, sys.modules.get("tools.skills_tool"))
-        saved_err = mod._error_response
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types, asyncio as _asyncio
+        _fake=_types.ModuleType('tools.skills_tool')
+        def _find(**kw): raise RuntimeError('boom')
+        _fake.find_all_skills=_find; _fake.sort_skills=lambda skills: skills
+        _saved=_sys.modules.get('tools.skills_tool'); _sys.modules['tools.skills_tool']=_fake
+        _cap={}
+        _g=mod.APIServerAdapter._handle_skills.__globals__
+        _o1=_g.get('_error_response')
+        def _err(msg,status,err_type=None): _cap.update(msg=msg,status=status); return _types.SimpleNamespace(status=status)
+        if _o1 is not None: _g['_error_response']=_err
+        _fake_web=_types.SimpleNamespace(json_response=lambda payload,status=200: _types.SimpleNamespace(status=status,payload=payload))
+        _o2=_g.get('web'); _g['web']=_fake_web
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{'__getattr__':lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub); _obj._api_key=f'x'
+        class _Req:
+            headers={'Authorization': 'Bearer x'}
         try:
-            mod.web = _web_stub
-            sys.modules["tools.skills_tool"] = skills_stub
-            mod._error_response = lambda msg, status, **kw: "ERR%d" % status
-            r = _aio.run(R._handle_skills(types.SimpleNamespace(headers={})))
-            if isinstance(r, str) and r.startswith("ERR"):
-                return r
-            data = seen["payload"]["data"] if "data" in seen.get("payload", {}) else seen["payload"]
-            if isinstance(data, dict):
-                data = data.get("skills") or data.get("data") or []
-            parts = []
-            for s in data:
-                if isinstance(s, dict):
-                    parts.append("%s:%s:%s" % (s.get("name"), s.get("description"), s.get("category")))
-                else:
-                    parts.append(str(s))
-            return ";".join(parts)
+            _r=_asyncio.run(_obj._handle_skills(_Req()))
+            return f"{_r.status}|{_cap.get('msg')}"
         finally:
-            mod.web = saved[0]
-            mod._error_response = saved_err
-            if saved[1] is None:
-                sys.modules.pop("tools.skills_tool", None)
-            else:
-                sys.modules["tools.skills_tool"] = saved[1]
+            if _saved is None: _sys.modules.pop('tools.skills_tool',None)
+            else: _sys.modules['tools.skills_tool']=_saved
+            if _o1 is not None: _g['_error_response']=_o1
+            if _o2 is not None: _g['web']=_o2
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

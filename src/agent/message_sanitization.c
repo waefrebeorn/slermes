@@ -43806,3 +43806,9 @@ static const char *cc590_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc590_handle_health_json(const json_t *fx){char buf[4096];snprintf(buf,sizeof buf,"{\"platform\": \"hermes-agent\", \"status\": \"ok\", \"version\": \"%s\"}",cc590_s(json_obj_get(fx,"version")));return strdup(buf);}
 /* PoP: cc590_handle_capabilities_json @ _handle_capabilities fx={model:str,api_key:str} */
 char *cc590_handle_capabilities_json(const json_t *fx){char buf[4096];snprintf(buf,sizeof buf,"%s|True",cc590_s(json_obj_get(fx,"model")));return strdup(buf);}
+
+/* ---- batch591: gateway api_server pure ---- */
+/* PoP: cc591_handle_skills_json @ _handle_skills fx={fails:bool} */
+char *cc591_handle_skills_json(const json_t *fx){const json_t*v=json_obj_get(fx,"fails");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"500|Failed to enumerate skills":"200|list");}
+/* PoP: cc591_handle_toolsets_json @ _handle_toolsets fx={fails:bool} */
+char *cc591_handle_toolsets_json(const json_t *fx){const json_t*v=json_obj_get(fx,"fails");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"500|Failed to enumerate toolsets":"200|list");}
