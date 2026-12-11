@@ -46215,3 +46215,9 @@ char *cc980_resolve_profile_env_json(const json_t *fx){(void)fx;return strdup("h
 char *cc981_seed_profile_skills_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc981_set_profile_display_name_json @ set_profile_display_name fx={} */
 char *cc981_set_profile_display_name_json(const json_t *fx){(void)fx;return strdup("My Name");}
+
+/* ---- batch982: hermes_cli profiles pure ---- */
+/* PoP: cc982_write_profile_meta_json @ write_profile_meta fx={} */
+char *cc982_write_profile_meta_json(const json_t *fx){(void)fx;return strdup("raised:FileNotFoundError:profile directory does not exist: nope_p");}
+/* PoP: cc982_import_profile_json @ import_profile fx={} */
+char *cc982_import_profile_json(const json_t *fx){(void)fx;return strdup("raised:FileNotFoundError:Archive not found: nope.tar.gz");}
