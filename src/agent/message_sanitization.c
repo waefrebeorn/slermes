@@ -42711,3 +42711,12 @@ static int cc487_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 static const char *cc487_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc487_debounce_store_json @ _text_debounce_store fx={existing:str|null} */
 char *cc487_debounce_store_json(const json_t *fx){const char*e=cc487_s(json_obj_get(fx,"existing"));return strdup(e[0]?e:"{}");}
+
+/* ---- batch488: gateway relay adapter pure ---- */
+static long long cc488_num(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return (v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;}
+/* PoP: cc488_descriptor_for_chat_json @ _descriptor_for_chat fx={per_platform_max:int|null,scalar_max:int} */
+char *cc488_descriptor_for_chat_json(const json_t *fx){
+ const json_t*pv=json_obj_get(fx,"per_platform_max");long long v=(pv&&pv->type==JSON_NUMBER)?(long long)pv->num_val:cc488_num(fx,"scalar_max");
+ char out[64];snprintf(out,sizeof out,"%lld",v);return strdup(out);}
+/* PoP: cc488_max_len_for_chat_json @ max_message_length_for_chat fx={per_platform_max:int|null,scalar_max:int} */
+char *cc488_max_len_for_chat_json(const json_t *fx){return cc488_descriptor_for_chat_json(fx);}
