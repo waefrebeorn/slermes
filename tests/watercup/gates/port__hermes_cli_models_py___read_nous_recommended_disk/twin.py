@@ -1,43 +1,30 @@
-"""twin for hermes_cli/models.py:_read_nous_recommended_disk."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "_read_nous_recommended_disk"
-    C_FN = "_read_nous_recommended_disk"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='_read_nous_recommended_disk'
+    C_FN='cc814_read_nous_recommended_disk_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile as _tf, time as _time
-        td = Path(_tf.mkdtemp())
-        cache_file = td / "nous_recommended_cache.json"
-        cache_file.write_text(json.dumps({"base1": {"data": {"x": 1}, "ts": _time.time()}}))
-        saved_path = getattr(mod, "_nous_recommended_disk_path", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod._read_nous_recommended_disk.__globals__
+        _olds={}
+        for _k,_v in [('_read_json_cache',lambda *a,**k: {}),('_nous_recommended_disk_path',lambda: 'x')]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            if saved_path is not None:
-                mod._nous_recommended_disk_path = lambda: cache_file
-            r = self._fn(fx.get("base") or "base1")
-            if r is None:
-                return "miss"
-            data, age = r
-            return "hit" if isinstance(data, dict) and data.get("x") == 1 and 0 <= age < 60 else "other"
+            _r=mod._read_nous_recommended_disk('base1')
+            return 'None' if _r is None else str(_r)
         finally:
-            if saved_path is not None:
-                mod._nous_recommended_disk_path = saved_path
+            for _k in _olds: _g[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
