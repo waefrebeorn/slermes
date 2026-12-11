@@ -42264,3 +42264,14 @@ char *cc450_configured_ids_json(const json_t *fx){
  strncat(out,"}",sizeof out-strlen(out)-1);return strdup(out);}
 /* PoP: cc450_provider_cache_path_json @ _provider_models_cache_path fx={home:str} */
 char *cc450_provider_cache_path_json(const json_t *fx){char out[16384];snprintf(out,sizeof out,"%s/provider_models_cache.json",cc450_s(json_obj_get(fx,"home")));for(char*p=out;*p;p++)if(*p=='/')*p='\\';return strdup(out);}
+
+/* ---- batch451: tools registry pure ---- */
+static const char *cc451_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc451_get_all_tool_names_json @ get_all_tool_names fx={names:[str]} */
+char *cc451_get_all_tool_names_json(const json_t *fx){
+ const json_t *arr=json_obj_get(fx,"names"); if(!arr||arr->type!=JSON_ARRAY)return strdup("[]");
+ const char *items[256];size_t nn=0;for(size_t i=0;i<arr->c.count&&nn<256;i++)items[nn++]=cc451_s(arr->c.items[i]);
+ for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(items[i],items[j])>0){const char*t=items[i];items[i]=items[j];items[j]=t;}
+ char out[16384];snprintf(out,sizeof out,"[");
+ for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,items[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}

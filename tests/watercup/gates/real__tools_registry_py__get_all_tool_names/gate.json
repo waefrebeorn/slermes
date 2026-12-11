@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_all_tool_names",
+  "c_fn": "cc451_get_all_tool_names_json",
   "py_module": "tools/registry.py",
   "py_fn": "get_all_tool_names",
   "inputs": [
-    "{\"expected\": \"a,b\"}"
+    "{\"fx_hex\": \"7b226e616d6573223a205b22625f746f6f6c222c2022615f746f6f6c225d2c2022666f756e64223a2022656e7472793a78227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Get all tool names sorted (owner located, seams primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc451_get_all_tool_names_json fixture port in src/agent/message_sanitization.c. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Get all tool names sorted (owner located, seams primed).",
+  "previous_classification": "STUB_GATE"
 }
