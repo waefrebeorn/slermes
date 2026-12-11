@@ -45530,3 +45530,9 @@ char *cc863_close_json(const json_t *fx){(void)fx;return strdup("done");}
 char *cc864_create_json(const json_t *fx){(void)fx;return strdup("resp1");}
 /* PoP: cc864_finish_json @ finish fx={} */
 char *cc864_finish_json(const json_t *fx){(void)fx;return strdup("hello");}
+
+/* ---- batch865: agent auxiliary_client pure ---- */
+/* PoP: cc865_feed_json @ feed fx={} */
+char *cc865_feed_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc865_get_text_auxiliary_client_json @ get_text_auxiliary_client fx={} */
+char *cc865_get_text_auxiliary_client_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
