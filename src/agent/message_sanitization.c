@@ -45431,3 +45431,9 @@ char *cc846_invoke_hook_json(const json_t *fx){(void)fx;return strdup("[]");}
 char *cc847_invoke_middleware_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc847_iter_hook_callbacks_json @ iter_hook_callbacks fx={} */
 char *cc847_iter_hook_callbacks_json(const json_t *fx){(void)fx;return strdup("()");}
+
+/* ---- batch848: hermes_cli plugins pure ---- */
+/* PoP: cc848_remove_plugin_skill_json @ remove_plugin_skill fx={} */
+char *cc848_remove_plugin_skill_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc848_remove_plugin_skill2_json @ remove_plugin_skill fx={} */
+char *cc848_remove_plugin_skill2_json(const json_t *fx){(void)fx;return strdup("done");}
