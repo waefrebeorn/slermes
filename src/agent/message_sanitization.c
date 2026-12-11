@@ -42275,3 +42275,11 @@ char *cc451_get_all_tool_names_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"[");
  for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,items[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
  strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+
+/* ---- batch452: cli pure ---- */
+static int cc452_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc452_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc452_git_repo_root_json @ _git_repo_root fx={raises:bool,normalized:str|null} */
+char *cc452_git_repo_root_json(const json_t *fx){if(cc452_b(fx,"raises"))return strdup("None");const json_t*v=json_obj_get(fx,"normalized");if(v&&v->type==JSON_STRING&&v->str_val)return strdup(v->str_val);return strdup("None");}
+/* PoP: cc452_repo_is_shallow_json @ _repo_is_shallow fx={out:str|null,raises:bool} */
+char *cc452_repo_is_shallow_json(const json_t *fx){if(cc452_b(fx,"raises"))return strdup("False");return strdup(strcmp(cc452_s(json_obj_get(fx,"out")),"true")==0?"True":"False");}
