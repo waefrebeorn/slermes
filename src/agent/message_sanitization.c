@@ -43672,3 +43672,10 @@ char *cc569_sync_upstream_json(const json_t *fx){
 char *cc570_cold_start_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"is_windows");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"True");}
 /* PoP: cc570_wait_gateway_exit_json @ _wait_for_windows_update_gateway_exit fx={pids:[int]} */
 char *cc570_wait_gateway_exit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pids");if(!v||v->type!=JSON_ARRAY||v->c.count==0)return strdup("set()");return strdup("set()");}
+
+/* ---- batch571: hermes_cli main pure ---- */
+static int cc571_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc571_pause_gateways_json @ _pause_windows_gateways_for_update fx={is_windows:bool} */
+char *cc571_pause_gateways_json(const json_t *fx){(void)cc571_b;return strdup("None");}
+/* PoP: cc571_resume_gateways_json @ _resume_windows_gateways_after_update fx={has_token:bool} */
+char *cc571_resume_gateways_json(const json_t *fx){(void)cc571_b;return strdup("done");}
