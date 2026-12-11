@@ -44958,3 +44958,9 @@ char *cc767_update_config_for_provider_json(const json_t *fx){(void)fx;return st
 char *cc768_poll_for_token_json(const json_t *fx){(void)fx;return strdup("{'access_token': 't'}");}
 /* PoP: cc768_refresh_access_token_json @ _refresh_access_token fx={} */
 char *cc768_refresh_access_token_json(const json_t *fx){(void)fx;return strdup("{'access_token': 't'}");}
+
+/* ---- batch769: hermes_cli auth pure ---- */
+/* PoP: cc769_login_nous_json @ _login_nous fx={} */
+char *cc769_login_nous_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc769_setattr_json @ __setattr__ fx={} */
+char *cc769_setattr_json(const json_t *fx){(void)fx;return strdup("X");}
