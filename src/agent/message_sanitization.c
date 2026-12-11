@@ -42508,3 +42508,28 @@ char *cc471_advertise_env_json(const json_t *fx){const json_t*v=json_obj_get(fx,
 static int cc472_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc472_flush_debounce_now_json @ _flush_text_debounce_now fx={result:bool} */
 char *cc472_flush_debounce_now_json(const json_t *fx){return strdup(cc472_b(fx,"result")?"True":"False");}
+
+/* ---- batch473: hermes_cli gateway pure ---- */
+static int cc473_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc473_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc473_get_parent_pid_json @ _get_parent_pid fx={pid:int,ppid:int|null,psutil_kind:str,ps_stdout:str,ps_rc:int,is_windows:bool,has_ps:bool} */
+char *cc473_get_parent_pid_json(const json_t *fx){
+ const json_t*pv=json_obj_get(fx,"pid");long long pid=(pv&&pv->type==JSON_NUMBER)?(long long)pv->num_val:0;
+ if(pid<=1)return strdup("None");
+ const char *kind=cc473_s(json_obj_get(fx,"psutil_kind"));
+ if(!strcmp(kind,"ok")){const json_t*v=json_obj_get(fx,"ppid");if(v&&v->type==JSON_NUMBER&&v->num_val!=0){char out[32];snprintf(out,sizeof out,"%lld",(long long)v->num_val);return strdup(out);}return strdup("None");}
+ if(!strcmp(kind,"raise"))return strdup("None");
+ /* import-error fallthrough to ps */
+ if(cc473_b(fx,"is_windows")||!cc473_b(fx,"has_ps"))return strdup("None");
+ const json_t*rv=json_obj_get(fx,"ps_rc");long long rc=(rv&&rv->type==JSON_NUMBER)?(long long)rv->num_val:0;
+ const char*raw=cc473_s(json_obj_get(fx,"ps_stdout"));
+ const char*p=raw;while(*p==' '||*p==9||*p==10||*p==13)p++;
+ if(rc!=0||!*p)return strdup("None");
+ /* last line */
+ const char*last=p;for(const char*q=p;*q;q++)if(*q==10&&q[1])last=q+1;
+ while(*last==' '||*last==9||*last==13)last++;
+ char*e=(char*)last+strlen(last);while(e>last&&(e[-1]==' '||e[-1]==9||e[-1]==13||e[-1]==10))--e;*e=0;
+ char*end=NULL;long long v=strtoll(last,&end,10);if(end==last||*end)return strdup("None");
+ char out[32];snprintf(out,sizeof out,"%lld",v>0?v:0);return strdup(v>0?out:"None");}
+/* PoP: cc473_console_attached_json @ _windows_console_window_attached fx={is_windows:bool,has_window:bool} */
+char *cc473_console_attached_json(const json_t *fx){if(!cc473_b(fx,"is_windows"))return strdup("None");return strdup(cc473_b(fx,"has_window")?"True":"False");}

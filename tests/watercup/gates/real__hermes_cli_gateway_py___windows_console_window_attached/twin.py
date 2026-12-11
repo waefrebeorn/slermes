@@ -1,49 +1,33 @@
-"""twin for hermes_cli/gateway.py:_windows_console_window_attached."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_windows_console_window_attached"
-    C_FN = "_windows_console_window_attached"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_windows_console_window_attached'
+    C_FN='cc473_console_attached_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_win = mod.is_windows
-        stub = types.ModuleType("ctypes")
-        class _K32:
-            pass
-        k32 = _K32()
-        if fx.get("raise_attr"):
-            pass
-        else:
-            k32.GetConsoleWindow = lambda: 1234 if fx.get("has_window") else 0
-        stub.windll = types.SimpleNamespace(kernel32=k32)
-        saved_ct = sys.modules.get("ctypes")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _o1=getattr(mod,'is_windows',None)
+        if _o1 is not None: mod.is_windows=lambda: bool(fx.get('is_windows'))
+        _fake=_types.ModuleType('ctypes')
+        _fake.windll=_types.SimpleNamespace(kernel32=_types.SimpleNamespace(GetConsoleWindow=lambda: 123 if fx.get('has_window') else 0))
+        _saved=_sys.modules.get('ctypes'); _sys.modules['ctypes']=_fake
         try:
-            mod.is_windows = lambda: bool(fx.get("is_windows"))
-            sys.modules["ctypes"] = stub
-            r = self._fn()
-            return "none" if r is None else str(r)
+            _r=mod._windows_console_window_attached(); return str(_r) if _r is not None else 'None'
         finally:
-            mod.is_windows = saved_win
-            if saved_ct is None:
-                sys.modules.pop("ctypes", None)
-            else:
-                sys.modules["ctypes"] = saved_ct
+            if _o1 is not None: mod.is_windows=_o1
+            if _saved is None: _sys.modules.pop('ctypes',None)
+            else: _sys.modules['ctypes']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
