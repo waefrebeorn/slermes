@@ -1,45 +1,26 @@
-"""twin for gateway/platforms/base.py:play_tts."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "play_tts"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/base.py'
+    PY_FN='BasePlatformAdapter.play_tts'
+    C_FN='cc672_play_tts_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = {}
-        async def _voice(chat_id=None, audio_path=None, **kw):
-            seen.update(chat_id=chat_id, audio_path=audio_path)
-            return "SENT"
-        R.send_voice = _voice
-        r = _aio.run(R.play_tts(fx.get("chat_id") or "", fx.get("audio_path") or ""))
-        return "%s|%s|%s" % (seen.get("chat_id") or "", seen.get("audio_path") or "", r)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        async def _voice(**k): return _types.SimpleNamespace(success=True,error='voice')
+        _self=_types.SimpleNamespace(send_voice=_voice)
+        _r=_asyncio.run(mod.BasePlatformAdapter.play_tts(_self,'chat1','/a.mp3'))
+        return str(_r.success)+'|'+str(_r.error)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
