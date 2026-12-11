@@ -42720,3 +42720,22 @@ char *cc488_descriptor_for_chat_json(const json_t *fx){
  char out[64];snprintf(out,sizeof out,"%lld",v);return strdup(out);}
 /* PoP: cc488_max_len_for_chat_json @ max_message_length_for_chat fx={per_platform_max:int|null,scalar_max:int} */
 char *cc488_max_len_for_chat_json(const json_t *fx){return cc488_descriptor_for_chat_json(fx);}
+
+/* ---- batch489: hermes_cli kanban_db pure ---- */
+static int cc489_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc489_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc489_goal_run_status_json @ goal_run_status fx={task_none:bool,task_status:str,task_run:int|null,expected_run:int|null,outcome:str|null,outcome_row:bool,last_kind:str|null,terminal_status:str|null} */
+char *cc489_goal_run_status_json(const json_t *fx){
+ if(cc489_b(fx,"task_none"))return strdup("None");
+ const json_t*ev=json_obj_get(fx,"expected_run");
+ if(ev&&ev->type==JSON_NUMBER){
+  long long exp=(long long)ev->num_val;
+  const char*outcome=cc489_b(fx,"outcome_row")?cc489_s(json_obj_get(fx,"outcome")):NULL;
+  if(outcome){const json_t*ov=json_obj_get(fx,"outcome");if(ov->type==JSON_NULL)outcome=NULL;}
+  const char*ts=cc489_s(json_obj_get(fx,"terminal_status"));
+  if(outcome&&ts[0])return strdup(ts);
+  const json_t*tr=json_obj_get(fx,"task_run");long long trun=(tr&&tr->type==JSON_NUMBER)?(long long)tr->num_val:-1;
+  if(outcome||trun!=exp)return strdup("superseded");}
+ if(!strcmp(cc489_s(json_obj_get(fx,"task_status")),"ready")||!strcmp(cc489_s(json_obj_get(fx,"task_status")),"todo")){
+  if(!strcmp(cc489_s(json_obj_get(fx,"last_kind")),"changes_requested"))return strdup("changes_requested");}
+ return strdup(cc489_s(json_obj_get(fx,"task_status")));}
