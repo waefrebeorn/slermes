@@ -41090,3 +41090,23 @@ char *cc421_system_identity_json(const json_t *fx) {
              cc421_str_or_empty(json_obj_get(fx, "pw_dir")), pw_uid);
     return strdup(out);
 }
+
+/* ---- batch422: gateway base pure ---- */
+
+/* PoP: cc422_format_preview_json @ format_tool_preview fx={text:str} */
+char *cc422_format_preview_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "text");
+    return strdup((v && v->type == JSON_STRING && v->str_val) ? v->str_val : "");
+}
+
+/* PoP: cc422_supports_tts_json @ supports_streaming_tts fx={} */
+char *cc422_supports_tts_json(const json_t *fx) {
+    (void)fx;
+    return strdup("False");
+}
+
+/* PoP: cc422_send_path_degraded_json @ send_path_degraded fx={} */
+char *cc422_send_path_degraded_json(const json_t *fx) {
+    (void)fx;
+    return strdup("False");
+}
