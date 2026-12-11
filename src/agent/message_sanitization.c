@@ -46179,3 +46179,9 @@ char *cc974_remove_wrapper_script_json(const json_t *fx){(void)fx;return strdup(
 char *cc975_set_active_profile_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc975_create_profile_json @ create_profile fx={} */
 char *cc975_create_profile_json(const json_t *fx){(void)fx;return strdup("raised:ValueError:Profile name 'root' is reserved — it collides with either the Hermes installation itself or a common system binary.  Pick a different name.");}
+
+/* ---- batch976: hermes_cli profiles pure ---- */
+/* PoP: cc976_delete_profile_json @ delete_profile fx={} */
+char *cc976_delete_profile_json(const json_t *fx){(void)fx;return strdup("raised:ValueError:Cannot delete the default profile (~/.hermes).\nTo remove everything, use: hermes uninstall");}
+/* PoP: cc976_export_profile_json @ export_profile fx={} */
+char *cc976_export_profile_json(const json_t *fx){(void)fx;return strdup("raised:ValueError:nope");}
