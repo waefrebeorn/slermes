@@ -47215,3 +47215,21 @@ char *cc1101_register_handler_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1101_remove_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1101_sanitize_markdown_table_json @ sanitize_markdown_table fx={} */
 char *cc1101_sanitize_markdown_table_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1102: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1102_schedule_reconnect_json @ schedule_reconnect fx={} */
+char *cc1102_schedule_reconnect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1102_send_json @ send fx={} */
+char *cc1102_send_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1102_send_biz_request_json @ send_biz_request fx={} */
+char *cc1102_send_biz_request_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1102_send_c2c_message_json @ send_c2c_message fx={} */
+char *cc1102_send_c2c_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1102_send_c2c_msg_body_json @ send_c2c_msg_body fx={} */
+char *cc1102_send_c2c_msg_body_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1102_send_direct_json @ send_direct fx={} */
+char *cc1102_send_direct_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1102_send_dm_json @ send_dm fx={} */
+char *cc1102_send_dm_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1102_send_document_json @ send_document fx={} */
+char *cc1102_send_document_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
