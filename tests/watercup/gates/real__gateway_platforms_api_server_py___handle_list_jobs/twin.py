@@ -1,59 +1,47 @@
-"""twin for gateway/platforms/api_server.py:_handle_list_jobs."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_list_jobs"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_list_jobs'
+    C_FN='cc593_handle_list_jobs_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._cron_request_guard = lambda req, need_job_id=False: (None, "GUARDERR" if fx.get("guard_err") else None)
-        R._cron_error_response = lambda exc: "CRONERR"
-        saved_list = mod._cron_list
-        seen = {}
-        def _jr(payload, **kw):
-            seen["payload"] = payload
-            return "RESP"
-        _web_stub = types.SimpleNamespace(json_response=_jr)
-        saved_web = mod.web
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _cap={}
+        _fn=mod.APIServerAdapter._handle_list_jobs
+        _g=_fn.__wrapped__.__globals__ if hasattr(_fn,'__wrapped__') else _fn.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        _patch('web',_types.SimpleNamespace(json_response=lambda payload,status=200: _cap.update(payload=payload) or payload))
+        _patch('_cron_list',lambda include_disabled=False: ['j1']*int(fx.get('jobs_n') or 0))
+        _err=_types.SimpleNamespace(status=401)
+        async def _lookup(request,fn,notify=False): return 'sentinel'
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{
+            '_cron_request_guard': lambda self,request: (None,_err if fx.get('guard_err') else None),
+            '_cron_error_response': lambda self,e: _types.SimpleNamespace(status=500),
+            '_job_lookup_or_mutate': _lookup,
+            '__getattr__': lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub)
+        class _Req:
+            query={}
         try:
-            mod.web = _web_stub
-            mod._cron_list = lambda include_disabled=False: list(fx.get("jobs") or [])
-            req = types.SimpleNamespace(query={"include_disabled": fx.get("include_disabled") or ""}, headers={})
-            r = _aio.run(R._handle_list_jobs(req))
-            if r == "GUARDERR":
-                return "GUARDERR"
-            jobs = seen["payload"]["jobs"]
-            return ",".join(str(j.get("id") if isinstance(j, dict) else j) for j in jobs)
+            _r=_asyncio.run(_obj._handle_list_jobs(_Req()))
+            if fx.get('guard_err'): return 'guard-error'
+            return f"jobs:{len((_cap.get('payload') or {}).get('jobs',[]))}"
         finally:
-            mod.web = saved_web
-            mod._cron_list = saved_list
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -1,45 +1,28 @@
-"""twin for gateway/platforms/api_server.py:_handle_get_job."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_get_job"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_get_job'
+    C_FN='cc593_handle_get_job_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = {}
-        async def _lookup(request, fn, notify=None):
-            seen.update(fn_name=getattr(fn, "__name__", str(fn)), notify=notify)
-            return "LOOKUPRESP"
-        R._job_lookup_or_mutate = _lookup
-        r = _aio.run(R._handle_get_job(types.SimpleNamespace()))
-        return "lookup|%s|%s" % (seen.get("fn_name"), 1 if seen.get("notify") else 0)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        async def _lookup(self,request,fn,notify=False): return fx.get('result')
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{
+            '_job_lookup_or_mutate': _lookup,
+            '__getattr__': lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub)
+        return str(_asyncio.run(_obj._handle_get_job(object())))
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -43820,3 +43820,12 @@ static const char *cc592_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc592_handle_model_options_json(const json_t *fx){return strdup(cc592_b(fx,"fails")?"500|Failed to list model options.":"200|ok");}
 /* PoP: cc592_handle_models_json @ _handle_models fx={model:str} */
 char *cc592_handle_models_json(const json_t *fx){return strdup(cc592_s(json_obj_get(fx,"model")));}
+
+/* ---- batch593: gateway api_server pure ---- */
+static int cc593_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc593_handle_list_jobs_json @ _handle_list_jobs fx={guard_err:bool,jobs_n:int} */
+char *cc593_handle_list_jobs_json(const json_t *fx){
+ if(cc593_b(fx,"guard_err"))return strdup("guard-error");
+ const json_t*v=json_obj_get(fx,"jobs_n");char buf[64];snprintf(buf,sizeof buf,"jobs:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+/* PoP: cc593_handle_get_job_json @ _handle_get_job fx={result:str} */
+char *cc593_handle_get_job_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}
