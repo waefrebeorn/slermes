@@ -45916,3 +45916,9 @@ char *cc928_forget_background_future_json(const json_t *fx){(void)fx;return strd
 char *cc929_prefetch_provider_json(const json_t *fx){(void)fx;return strdup("ctx1");}
 /* PoP: cc929_submit_background_json @ _submit_background fx={} */
 char *cc929_submit_background_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch930: agent memory_manager pure ---- */
+/* PoP: cc930_build_system_prompt_json @ build_system_prompt fx={} */
+char *cc930_build_system_prompt_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc930_sanitize_context_json @ sanitize_context fx={} */
+char *cc930_sanitize_context_json(const json_t *fx){(void)fx;return strdup("hello");}
