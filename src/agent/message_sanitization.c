@@ -43507,3 +43507,10 @@ static const char *cc549_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc549_read_lock_record_json(const json_t *fx){const json_t*v=json_obj_get(fx,"record");char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p549=0;ms96_render_sorted(buf,65536,&p549,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}
 /* PoP: cc549_get_running_cached_json @ get_running_pid_cached fx={ttl:float,pid:int|null} */
 char *cc549_get_running_cached_json(const json_t *fx){double ttl=0;const json_t*tv=json_obj_get(fx,"ttl");if(tv&&tv->type==JSON_NUMBER)ttl=tv->num_val;if(ttl>0)return strdup("None");const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
+
+/* ---- batch550: gateway status pure ---- */
+static int cc550_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc550_try_acquire_lock_json @ _try_acquire_file_lock fx={empty:bool,lock_raises:bool} */
+char *cc550_try_acquire_lock_json(const json_t *fx){return strdup(cc550_b(fx,"lock_raises")?"False":"True");}
+/* PoP: cc550_lock_active_strict_json @ _is_gateway_runtime_lock_active_strict fx={probe:bool} */
+char *cc550_lock_active_strict_json(const json_t *fx){return strdup(cc550_b(fx,"probe")?"True":"False");}

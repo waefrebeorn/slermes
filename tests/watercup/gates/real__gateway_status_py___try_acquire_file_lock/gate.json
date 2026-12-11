@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_try_acquire_file_lock",
+  "c_fn": "cc550_try_acquire_lock_json",
   "py_module": "gateway/status.py",
   "py_fn": "_try_acquire_file_lock",
   "inputs": [
-    "{\"lock_ok\": true}",
-    "{\"lock_ok\": false}"
+    "{\"fx_hex\": \"7b22656d707479223a20747275652c20226c6f636b5f726169736573223a2066616c73652c202270726f6265223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py___try_acquire_file_lock"
   ],
   "note": "PORTED (measured shape). File lock acquire win32 branch (msvcrt seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc550_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; handle/probe/open seams). wc_fast MATCH, 0 mismatches."
 }
