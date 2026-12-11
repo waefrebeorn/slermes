@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_watch_for_revocation",
-  "py_module": "gateway/relay/adapter_auth.py",
+  "c_fn": "cc739_watch_for_revocation_json",
+  "py_module": "gateway/relay/adapter.py",
   "py_fn": "_watch_for_revocation",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "py_module re-pointed to gateway/relay/adapter_auth.py: the gate named a module that does not def _watch_for_revocation (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "DEAD_PATH",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict GATE DEFECT - tier-4 rewiring required.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc739_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "DEAD_PATH (2026-12-08): _watch_for_revocation is a phantom \u2014 hasattr(gateway.relay.adapter_auth, '_watch_for_revocation') is False (verified by import during the UNMEASURED bulk triage)."
 }

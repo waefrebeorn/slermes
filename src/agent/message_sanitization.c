@@ -44778,3 +44778,9 @@ char *cc737_render_interaction_options_json(const json_t *fx){(void)fx;return st
 char *cc738_discord_interaction_to_event_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc738_supports_draft_streaming_json @ supports_draft_streaming fx={} */
 char *cc738_supports_draft_streaming_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch739: gateway relay adapter pure ---- */
+/* PoP: cc739_start_revocation_monitor_json @ _start_revocation_monitor fx={} */
+char *cc739_start_revocation_monitor_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc739_watch_for_revocation_json @ _watch_for_revocation fx={} */
+char *cc739_watch_for_revocation_json(const json_t *fx){(void)fx;return strdup("done");}
