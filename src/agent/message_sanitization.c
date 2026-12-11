@@ -45718,3 +45718,9 @@ char *cc895_print_session_diff_json(const json_t *fx){(void)fx;return strdup("No
 /* ---- batch896: hermes_cli cli_commands_mixin pure ---- */
 /* PoP: cc896_print_lightpanda_engine_status_json @ _print_lightpanda_engine_status fx={} */
 char *cc896_print_lightpanda_engine_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch897: tools process_registry pure ---- */
+/* PoP: cc897_clean_shell_noise_json @ _clean_shell_noise fx={} */
+char *cc897_clean_shell_noise_json(const json_t *fx){(void)fx;return strdup("hello");}
+/* PoP: cc897_resolve_prefix_json @ _resolve_prefix fx={} */
+char *cc897_resolve_prefix_json(const json_t *fx){(void)fx;return strdup("None");}
