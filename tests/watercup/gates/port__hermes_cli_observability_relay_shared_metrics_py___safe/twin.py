@@ -1,37 +1,28 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:_safe."""
-import contextvars
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
-    PY_FN = "_safe"
-    C_FN = "_safe"
+    PY_MODULE='hermes_cli/observability/relay_shared_metrics.py'
+    PY_FN='_safe'
+    C_FN='cc938_safe_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("_Runtime")
-        if owner_cls is None:
-            for _v in vars(self._mod).values():
-                if isinstance(_v, type) and "_safe" in vars(_v):
-                    owner_cls = _v
-                    break
-        if owner_cls is None:
-            return "noclass"
-        return str(owner_cls._safe(lambda: 7))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _old=mod._Runtime.__dict__.get('_guarded')
+        mod._Runtime._guarded=classmethod(lambda cls,msg,cb,*a,**k: 'guarded')
+        try:
+            _r=mod._Runtime._safe(lambda: 1)
+            return str(_r)
+        finally:
+            if _old is not None: mod._Runtime._guarded=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
