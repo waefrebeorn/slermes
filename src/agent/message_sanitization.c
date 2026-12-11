@@ -42920,3 +42920,24 @@ static int cc503_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc503_dev_gate_open_json(const json_t *fx){if(cc503_b(fx,"raises"))return strdup("False");return strdup(cc503_b(fx,"admin")?"True":"False");}
 /* PoP: cc503_org_available_json @ org_sync_available fx={raises:bool} */
 char *cc503_org_available_json(const json_t *fx){return strdup(cc503_b(fx,"raises")?"False":"True");}
+
+/* ---- batch504: tools skills_sync_client pure ---- */
+static int cc504_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc504_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc504_parse_manifest_json @ parse_sync_manifest fx={value:any|null,bad_json:bool} */
+char *cc504_parse_manifest_json(const json_t *fx){
+ if(cc504_b(fx,"bad_json"))return strdup("None");
+ const json_t*v=json_obj_get(fx,"value");if(!v||v->type!=JSON_OBJECT)return strdup("None");
+ if(strcmp(cc504_s(json_obj_get(v,"type")),"sync-manifest"))return strdup("None");
+ const json_t*ver=json_obj_get(v,"version");if(!ver||ver->type!=JSON_NUMBER||ver->num_val!=1)return strdup("None");
+ const json_t*sk=json_obj_get(v,"skills");if(!sk||sk->type!=JSON_ARRAY)return strdup("None");
+ json_t*out=json_object();
+ for(size_t i=0;i<sk->c.count;i++){const json_t*e=sk->c.items[i];if(!e||e->type!=JSON_OBJECT){json_free(out);return strdup("None");}const char*nm=cc504_s(json_obj_get(e,"name"));const json_t*en=json_obj_get(e,"enabled");if(!nm[0]||!en||en->type!=JSON_BOOL){json_free(out);return strdup("None");}json_set(out,nm,json_bool(en->bool_val));}
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,out);json_free(out);return o;}
+/* PoP: cc504_is_eligible_json @ is_sync_eligible fx={bundled:bool,hub:bool,found:bool,external:bool,rel_org:bool,rel_raises:bool} */
+char *cc504_is_eligible_json(const json_t *fx){
+ if(cc504_b(fx,"bundled")||cc504_b(fx,"hub"))return strdup("False");
+ if(!cc504_b(fx,"found"))return strdup("False");
+ if(cc504_b(fx,"external"))return strdup("False");
+ if(!cc504_b(fx,"rel_raises")&&cc504_b(fx,"rel_org"))return strdup("False");
+ return strdup("True");}
