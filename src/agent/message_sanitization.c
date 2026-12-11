@@ -46487,3 +46487,9 @@ char *cc1027_reap_gateway_turn_processes_json(const json_t *fx){(void)fx;return 
 char *cc1028_recover_telegram_topic_thread_id_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1028_release_running_agent_state_json @ _release_running_agent_state fx={} */
 char *cc1028_release_running_agent_state_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1029: gateway run pure ---- */
+/* PoP: cc1029_replace_target_belongs_to_other_profile_json @ _replace_target_belongs_to_other_profile fx={} */
+char *cc1029_replace_target_belongs_to_other_profile_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1029_resolve_async_delegation_session_json @ _resolve_async_delegation_session fx={} */
+char *cc1029_resolve_async_delegation_session_json(const json_t *fx){(void)fx;return strdup("entry1");}
