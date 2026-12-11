@@ -44372,3 +44372,10 @@ static const char *cc670_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc670_send_image_file_json(const json_t *fx){(void)fx;return strdup("True|fallback");}
 /* PoP: cc670_send_draft_json @ BasePlatformAdapter.send_draft fx={type_name:str} */
 char *cc670_send_draft_json(const json_t *fx){const char*n=cc670_s(json_obj_get(fx,"type_name"));char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"raised:NotImplementedError|%s does not implement send_draft",n);return buf;}
+
+/* ---- batch671: gateway platforms base pure ---- */
+static const char *cc671_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc671_send_clarify_json @ BasePlatformAdapter.send_clarify fx={question:str} */
+char *cc671_send_clarify_json(const json_t *fx){const char*q=cc671_s(json_obj_get(fx,"question"));char *buf=(char*)malloc(8192);if(!buf)return strdup("");snprintf(buf,8192,"\xe2\x9d\x93 %s",q);return buf;}
+/* PoP: cc671_send_voice_json @ BasePlatformAdapter.send_voice fx={} */
+char *cc671_send_voice_json(const json_t *fx){(void)fx;return strdup("True|fallback");}

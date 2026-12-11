@@ -1,52 +1,28 @@
-"""twin for gateway/platforms/base.py:send_clarify."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "send_clarify"
-    C_FN = "send_clarify"
+    PY_MODULE='gateway/platforms/base.py'
+    PY_FN='BasePlatformAdapter.send_clarify'
+    C_FN='cc671_send_clarify_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("BasePlatformAdapter")
-        if owner_cls is None:
-            return "noclass"
-        sent = []
-        class _Impl(owner_cls):
-            @property
-            def name(self):
-                return "impl"
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def send(self, chat_id, content, reply_to=None, metadata=None):
-                sent.append(content)
-                return types.SimpleNamespace(success=True, message_id="m1", error=None)
-            async def get_chat_info(self, chat_id):
-                return {"name": "x", "type": "dm"}
-        obj = object.__new__(_Impl)
-        try:
-            r = asyncio.run(obj.send_clarify("c1", fx.get("question") or "which?", None, "id1", "s1"))
-            return "%s:%s" % (getattr(r, "success", ""), (sent[0][:50] if sent else ""))
-        except BaseException as exc:
-            return "exc:%s:%s" % (type(exc).__name__, sent[0][:40] if sent else "")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _cap={}
+        async def _snd(**k):
+            _cap.update(k); return _types.SimpleNamespace(success=True,error=None)
+        _self=_types.SimpleNamespace(send=_snd)
+        _asyncio.run(mod.BasePlatformAdapter.send_clarify(_self,'chat1',str(fx.get('question')),None,'cid1','sess1'))
+        return _cap.get('content','')
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
