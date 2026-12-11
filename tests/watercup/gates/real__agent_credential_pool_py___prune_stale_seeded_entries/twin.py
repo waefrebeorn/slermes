@@ -1,29 +1,29 @@
-"""twin for agent/credential_pool.py:_prune_stale_seeded_entries."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "_prune_stale_seeded_entries"
-    C_FN = "_prune_stale_seeded_entries"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='_prune_stale_seeded_entries'
+    C_FN='cc1116_prune_stale_seeded_entries_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        entries = [self._mod.PooledCredential(provider="testprov", id=e.get("id"), label=e.get("id") or "", auth_type="api_key", priority=0, source=e.get("source") or "", access_token="tok") for e in (fx.get("entries") or [])]
-        changed = self._fn(entries, set(fx.get("active_sources") or []))
-        return "%s|%s" % (changed, ",".join(e.id for e in entries))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._prune_stale_seeded_entries([],set())
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

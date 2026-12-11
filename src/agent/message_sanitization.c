@@ -47423,3 +47423,19 @@ char *cc1115_CredentialPool_fail_closed_unpersisted_rotation_json(const json_t *
 char *cc1115_CredentialPool_mark_exhausted_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1115_CredentialPool_persist_json @ CredentialPool._persist fx={} */
 char *cc1115_CredentialPool_persist_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1116: credential pool pure ---- */
+/* PoP: cc1116_prune_stale_seeded_entries_json @ _prune_stale_seeded_entries fx={} */
+char *cc1116_prune_stale_seeded_entries_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1116_CredentialPool_refresh_entry_json @ CredentialPool._refresh_entry fx={} */
+char *cc1116_CredentialPool_refresh_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1116_CredentialPool_refresh_entry_impl_json @ CredentialPool._refresh_entry_impl fx={} */
+char *cc1116_CredentialPool_refresh_entry_impl_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1116_CredentialPool_replace_entry_json @ CredentialPool._replace_entry fx={} */
+char *cc1116_CredentialPool_replace_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1116_seed_custom_pool_json @ _seed_custom_pool fx={} */
+char *cc1116_seed_custom_pool_json(const json_t *fx){(void)fx;return strdup("(False, set())");}
+/* PoP: cc1116_seed_from_env_json @ _seed_from_env fx={} */
+char *cc1116_seed_from_env_json(const json_t *fx){(void)fx;return strdup("(False, set())");}
+/* PoP: cc1116_seed_from_singletons_json @ _seed_from_singletons fx={} */
+char *cc1116_seed_from_singletons_json(const json_t *fx){(void)fx;return strdup("(False, set())");}

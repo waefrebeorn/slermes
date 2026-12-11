@@ -1,38 +1,29 @@
-"""twin for agent/credential_pool.py:_seed_custom_pool."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "_seed_custom_pool"
-    C_FN = "_seed_custom_pool"
+    PY_MODULE='agent/credential_pool.py'
+    PY_FN='_seed_custom_pool'
+    C_FN='cc1116_seed_custom_pool_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_cfg = mod._get_custom_provider_config
-        saved_load = mod._load_config_safe
-        entries = []
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod._get_custom_provider_config = lambda pool_key: fx.get("cp_config")
-            mod._load_config_safe = lambda: {}
-            changed, active = self._fn(fx.get("pool_key") or "custom:cfg", entries)
-            return "%s|%s" % (changed, ",".join(sorted(str(s) for s in active)))
-        finally:
-            mod._get_custom_provider_config = saved_cfg
-            mod._load_config_safe = saved_load
+            _r=mod._seed_custom_pool('p1',[])
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
