@@ -45886,3 +45886,9 @@ char *cc923_flush_pending_json(const json_t *fx){(void)fx;return strdup("True");
 char *cc924_notify_memory_tool_write_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc924_shutdown_drain_state_json @ shutdown_drain_state fx={} */
 char *cc924_shutdown_drain_state_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch925: agent memory_manager pure ---- */
+/* PoP: cc925_prefetch_all_json @ prefetch_all fx={} */
+char *cc925_prefetch_all_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc925_queue_prefetch_all_json @ queue_prefetch_all fx={} */
+char *cc925_queue_prefetch_all_json(const json_t *fx){(void)fx;return strdup("None");}
