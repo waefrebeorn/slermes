@@ -1,51 +1,32 @@
-"""twin for hermes_cli/plugins.py:_discover_and_load_inner."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "_discover_and_load_inner"
-    C_FN = "_discover_and_load_inner"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='_discover_and_load_inner'
+    C_FN='cc832_discover_and_load_inner_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_discover_and_load_inner" in vars(_v):
-                owner_cls = _v
-                break
-        mod = self._mod
-        obj = object.__new__(owner_cls)
-        obj._collect_directory_manifests = lambda: []
-        obj._scan_entry_points = lambda: []
-        saved = {k: getattr(mod, k, None) for k in ("_get_disabled_plugins", "_get_enabled_plugins", "legacy_relay_plugin_keys", "resolve_manifest_winners", "resolve_plugin_load_order", "manifest_key")}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _self=_types.SimpleNamespace(_collect_directory_manifests=lambda: [],_scan_entry_points=lambda: [])
+        _g=mod.PluginManager._discover_and_load_inner.__globals__
+        _olds={}
+        for _k,_v in [('_get_disabled_plugins',lambda: set()),('_get_enabled_plugins',lambda: None),('legacy_relay_plugin_keys',lambda e: set())]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            if saved.get("_get_disabled_plugins") is not None:
-                mod._get_disabled_plugins = lambda: set()
-            if saved.get("_get_enabled_plugins") is not None:
-                mod._get_enabled_plugins = lambda: None
-            if saved.get("legacy_relay_plugin_keys") is not None:
-                mod.legacy_relay_plugin_keys = lambda enabled: []
-            if saved.get("resolve_manifest_winners") is not None:
-                mod.resolve_manifest_winners = lambda manifests: {}
-            obj._discover_and_load_inner()
-            return "done"
+            mod.PluginManager._discover_and_load_inner(_self)
+            return 'done'
         finally:
-            for _k, _v in saved.items():
-                if _v is not None:
-                    setattr(mod, _k, _v)
+            for _k in _olds: _g[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

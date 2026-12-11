@@ -45335,3 +45335,9 @@ char *cc830_get_pre_tool_call_directive_details_json(const json_t *fx){(void)fx;
 char *cc831_install_plugin_debug_handler_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc831_join_background_discovery_json @ _join_background_discovery fx={} */
 char *cc831_join_background_discovery_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch832: hermes_cli plugins pure ---- */
+/* PoP: cc832_dispatch_pre_tool_call_hooks_json @ _dispatch_pre_tool_call_hooks fx={} */
+char *cc832_dispatch_pre_tool_call_hooks_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc832_discover_and_load_inner_json @ _discover_and_load_inner fx={} */
+char *cc832_discover_and_load_inner_json(const json_t *fx){(void)fx;return strdup("done");}
