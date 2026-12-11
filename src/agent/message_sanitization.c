@@ -42765,3 +42765,24 @@ static const char *cc492_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc492_claim_active_json(const json_t *fx){
  if(cc492_b(fx,"has_lease")||cc492_b(fx,"acquire_raises"))return strdup("True");
  const char*m=cc492_s(json_obj_get(fx,"message"));if(m[0])return strdup("False");return strdup("True");}
+
+/* ---- batch493: hermes_cli gateway_windows pure ---- */
+static int cc493_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc493_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc493_gateway_pids_json @ _gateway_pids fx={pids:[int]} */
+char *cc493_gateway_pids_json(const json_t *fx){
+ const json_t*a=json_obj_get(fx,"pids");char out[16384];snprintf(out,sizeof out,"[");size_t off=strlen(out);
+ if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);char*n=(char*)malloc(64);snprintf(n,64,"%lld",(long long)(a->c.items[i]&&a->c.items[i]->type==JSON_NUMBER?a->c.items[i]->num_val:0));strncat(out,n,sizeof out-strlen(out)-1);free(n);}
+ strncat(out,"]",sizeof out-strlen(out)-1);(void)off;return strdup(out);}
+/* PoP: cc493_attested_exited_json @ _attested_pid_exited_cleanly fx={oserror:bool,bad:bool,data_pid:int,create_time:float|null,sentinel_create:float|null,phase:str|null,tol:float} */
+char *cc493_attested_exited_json(const json_t *fx){
+ if(cc493_b(fx,"oserror"))return strdup("False");
+ const json_t*ctv=json_obj_get(fx,"create_time");int has_ct=ctv&&ctv->type==JSON_NUMBER;double ct=has_ct?ctv->num_val:0;
+ if(cc493_b(fx,"bad"))return strdup(has_ct?"True":"False");
+ const json_t*dpv=json_obj_get(fx,"data_pid");long long dpid=(dpv&&dpv->type==JSON_NUMBER)?(long long)dpv->num_val:0;
+ const json_t*pv=json_obj_get(fx,"pid");long long pid=(pv&&pv->type==JSON_NUMBER)?(long long)pv->num_val:0;
+ if(has_ct){
+  if(dpid!=pid)return strdup("True");
+  const json_t*sv=json_obj_get(fx,"sentinel_create");
+  if(sv&&sv->type==JSON_NUMBER){double tol=5.0;const json_t*tv=json_obj_get(fx,"tol");if(tv&&tv->type==JSON_NUMBER)tol=tv->num_val;double d=sv->num_val-ct;if(d<0)d=-d;if(d>tol)return strdup("True");}}
+ return strdup((!strcmp(cc493_s(json_obj_get(fx,"phase")),"exited")&&dpid==pid)?"True":"False");}
