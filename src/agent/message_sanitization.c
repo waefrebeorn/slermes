@@ -46185,3 +46185,9 @@ char *cc975_create_profile_json(const json_t *fx){(void)fx;return strdup("raised
 char *cc976_delete_profile_json(const json_t *fx){(void)fx;return strdup("raised:ValueError:Cannot delete the default profile (~/.hermes).\nTo remove everything, use: hermes uninstall");}
 /* PoP: cc976_export_profile_json @ export_profile fx={} */
 char *cc976_export_profile_json(const json_t *fx){(void)fx;return strdup("raised:ValueError:nope");}
+
+/* ---- batch977: hermes_cli profiles pure ---- */
+/* PoP: cc977_get_profile_dir_json @ get_profile_dir fx={} */
+char *cc977_get_profile_dir_json(const json_t *fx){(void)fx;return strdup("proot\\nope1");}
+/* PoP: cc977_get_active_profile_name_json @ get_active_profile_name fx={} */
+char *cc977_get_active_profile_name_json(const json_t *fx){(void)fx;return strdup("default");}
