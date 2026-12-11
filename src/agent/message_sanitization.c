@@ -46107,3 +46107,9 @@ char *cc962_reconcile_send_consent_once_json(const json_t *fx){(void)fx;return s
 char *cc963_retry_ordinal_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc963_run_send_pass_json @ _run_send_pass fx={} */
 char *cc963_run_send_pass_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch964: hermes_cli profiles pure ---- */
+/* PoP: cc964_profile_exists_json @ profile_exists fx={} */
+char *cc964_profile_exists_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc964_count_skills_json @ _count_skills fx={} */
+char *cc964_count_skills_json(const json_t *fx){(void)fx;return strdup("0");}

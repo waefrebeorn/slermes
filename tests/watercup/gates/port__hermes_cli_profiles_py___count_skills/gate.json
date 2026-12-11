@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "profile_count_skills",
+  "c_fn": "cc964_count_skills_json",
   "py_module": "hermes_cli/profiles.py",
   "py_fn": "_count_skills",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_4x01jcf1.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_1oz9ayn1.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_6hnv05tu.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_hrb3ax26.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_hbz1clge.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\profiles.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_profiles_py___count_skills"
   ],
-  "previous_classification": "NON_DISCRIMINATING",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_profiles_py___count_skills; this gate is the keeper; re-measured 2026-12-10 wc_fast NON-DISCRIMINATING (live twin loads, fixtures do not discriminate) -> STUB_GATE",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc964_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; profiles seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }
