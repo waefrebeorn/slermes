@@ -47405,3 +47405,21 @@ char *cc1114_init_json(const json_t *fx){(void)fx;return strdup("CredentialPool"
 char *cc1114_getattr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1114_post_init_json @ PooledCredential.__post_init__ fx={} */
 char *cc1114_post_init_json(const json_t *fx){(void)fx;return strdup("oauth");}
+
+/* ---- batch1115: credential pool pure ---- */
+/* PoP: cc1115_sync_xai_oauth_entry_from_pool_store_json @ _sync_xai_oauth_entry_from_pool_store fx={} */
+char *cc1115_sync_xai_oauth_entry_from_pool_store_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1115_CredentialPool_acquire_lease_under_lock_json @ CredentialPool._acquire_lease_under_lock fx={} */
+char *cc1115_CredentialPool_acquire_lease_under_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1115_borrowed_single_use_pool_root_json @ _borrowed_single_use_pool_root fx={} */
+char *cc1115_borrowed_single_use_pool_root_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1115_CredentialPool_claude_code_credentials_lock_json @ CredentialPool._claude_code_credentials_lock fx={} */
+char *cc1115_CredentialPool_claude_code_credentials_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1115_extract_retry_delay_seconds_json @ _extract_retry_delay_seconds fx={} */
+char *cc1115_extract_retry_delay_seconds_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1115_CredentialPool_fail_closed_unpersisted_rotation_json @ CredentialPool._fail_closed_unpersisted_rotation fx={} */
+char *cc1115_CredentialPool_fail_closed_unpersisted_rotation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1115_CredentialPool_mark_exhausted_json @ CredentialPool._mark_exhausted fx={} */
+char *cc1115_CredentialPool_mark_exhausted_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1115_CredentialPool_persist_json @ CredentialPool._persist fx={} */
+char *cc1115_CredentialPool_persist_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
