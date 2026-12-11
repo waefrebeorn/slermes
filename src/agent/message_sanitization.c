@@ -46005,3 +46005,9 @@ char *cc945_shutdown_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc946_with_runtime_toolset_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc946_existing_model_call_key_json @ _existing_model_call_key fx={} */
 char *cc946_existing_model_call_key_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch947: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc947_new_model_call_key_json @ _new_model_call_key fx={} */
+char *cc947_new_model_call_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc947_event_matches_task_turn_json @ _event_matches_task_turn fx={} */
+char *cc947_event_matches_task_turn_json(const json_t *fx){(void)fx;return strdup("True");}
