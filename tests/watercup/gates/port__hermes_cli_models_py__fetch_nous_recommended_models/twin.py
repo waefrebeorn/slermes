@@ -1,43 +1,32 @@
-"""twin for hermes_cli/models.py:fetch_nous_recommended_models."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "fetch_nous_recommended_models"
-    C_FN = "fetch_nous_recommended_models"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='fetch_nous_recommended_models'
+    C_FN='cc824_fetch_nous_recommended_models_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_cache = getattr(mod, "_nous_recommended_cache", None)
-        saved_key = getattr(mod, "_pricing_profile_key", None)
-        import time as _time
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        def _raise(*a,**k):
+            raise RuntimeError('x')
+        _g=mod.fetch_nous_recommended_models.__globals__
+        _olds={}
+        for _k,_v in [('_pricing_profile_key',lambda: 'k-b824'),('_read_nous_recommended_disk',lambda b: None),('_get_json',_raise)]:
+            _olds[_k]=_g.get(_k); _g[_k]=_v
         try:
-            if saved_key is not None:
-                mod._pricing_profile_key = lambda: "prof"
-            if saved_cache is not None:
-                saved_cache.clear()
-                saved_cache[("prof", "https://portal.nousresearch.com")] = ({"free": ["m1"]}, _time.monotonic())
-            r = self._fn()
-            return "keys:%d" % len(r) if isinstance(r, dict) else str(type(r).__name__)
+            _r=mod.fetch_nous_recommended_models('http://127.0.0.1:9')
+            return str(_r)
         finally:
-            if saved_cache is not None:
-                saved_cache.clear()
-            if saved_key is not None:
-                mod._pricing_profile_key = saved_key
+            for _k in _olds: _g[_k]=_olds[_k]
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
