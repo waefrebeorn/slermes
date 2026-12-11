@@ -43057,3 +43057,17 @@ char *cc512_wire_address_json(const json_t *fx){
  for(int i=0;i<32;i++)snprintf(out+7+i*2,3,"%02x",dig[i]);out[71]=0;return strdup(out);}
 /* PoP: cc512_user_conflict_ref_json @ user_conflict_ref fx={owner:str,n:int} */
 char *cc512_user_conflict_ref_json(const json_t *fx){const json_t*v=json_obj_get(fx,"n");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char out[16384];snprintf(out,sizeof out,"refs/user/%s/conflict/%lld",cc512_s(json_obj_get(fx,"owner")),n);return strdup(out);}
+
+/* ---- batch513: tools skills_sync_client pure ---- */
+static const char *cc513_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc513_root_tree_of_commit_json @ _root_tree_of_commit fx={tree:str} */
+char *cc513_root_tree_of_commit_json(const json_t *fx){return strdup(cc513_s(json_obj_get(fx,"tree")));}
+/* PoP: cc513_skill_trees_json @ _skill_trees_of_root fx={trees:{hash:[{name,kind,hash}]}},root:str} */
+static void cc513_walk(const json_t*trees,const char*th,const char*prefix,json_t*out){
+ const json_t*ents=json_obj_get(trees,th);if(!ents||ents->type!=JSON_ARRAY)return;
+ for(size_t i=0;i<ents->c.count;i++){const json_t*e=ents->c.items[i];if(e&&e->type==JSON_OBJECT&&!strcmp(cc513_s(json_obj_get(e,"name")),"SKILL.md")&&!strcmp(cc513_s(json_obj_get(e,"kind")),"blob")){if(prefix[0])json_set(out,prefix,json_string(th));return;}}
+ for(size_t i=0;i<ents->c.count;i++){const json_t*e=ents->c.items[i];if(e&&e->type==JSON_OBJECT&&!strcmp(cc513_s(json_obj_get(e,"kind")),"tree")){char child[8192];if(prefix[0])snprintf(child,sizeof child,"%s/%s",prefix,cc513_s(json_obj_get(e,"name")));else snprintf(child,sizeof child,"%s",cc513_s(json_obj_get(e,"name")));cc513_walk(trees,cc513_s(json_obj_get(e,"hash")),child,out);}}}
+char *cc513_skill_trees_json(const json_t *fx){
+ const json_t*trees=json_obj_get(fx,"trees");json_t*out=json_object();
+ if(trees&&trees->type==JSON_OBJECT)cc513_walk(trees,cc513_s(json_obj_get(fx,"root")),"",out);
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,out);json_free(out);return o;}

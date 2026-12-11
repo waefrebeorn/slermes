@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_skill_trees_of_root",
+  "c_fn": "cc513_skill_trees_json",
   "py_module": "slermes/tools/skills_sync_client.py",
   "py_fn": "_skill_trees_of_root",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2274726565223a2022747265656861736831222c2022726f6f74223a2022726f6f7468617368222c20227472656573223a207b22726f6f7468617368223a205b7b226e616d65223a2022636174222c20226b696e64223a202274726565222c202268617368223a202263617468617368227d5d2c202263617468617368223a205b7b226e616d65223a2022534b494c4c2e6d64222c20226b696e64223a2022626c6f62222c202268617368223a2022626c6f6231227d5d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
   "dead_python_path": "tools/skills_sync_client.py",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _skill_trees_of_root has no symbol in _all_objects.a -- no C port exists yet.",
+  "relabel_note": "PORTED (measured 2026-12-10): cc513_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; client seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }
