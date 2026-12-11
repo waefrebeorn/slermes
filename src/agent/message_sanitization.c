@@ -42739,3 +42739,14 @@ char *cc489_goal_run_status_json(const json_t *fx){
  if(!strcmp(cc489_s(json_obj_get(fx,"task_status")),"ready")||!strcmp(cc489_s(json_obj_get(fx,"task_status")),"todo")){
   if(!strcmp(cc489_s(json_obj_get(fx,"last_kind")),"changes_requested"))return strdup("changes_requested");}
  return strdup(cc489_s(json_obj_get(fx,"task_status")));}
+
+/* ---- batch490: hermes_cli plugins pure ---- */
+static int cc490_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc490_ensure_discovered_json @ _ensure_plugins_discovered fx={force:bool,raises:bool} */
+char *cc490_ensure_discovered_json(const json_t *fx){
+ if(cc490_b(fx,"raises"))return strdup("raised:True");
+ char out[64];snprintf(out,sizeof out,"manager|force=%s",cc490_b(fx,"force")?"True":"False");return strdup(out);}
+/* PoP: cc490_reset_managers_json @ _reset_plugin_managers_for_tests fx={n:int,unload_raises:bool} */
+char *cc490_reset_managers_json(const json_t *fx){
+ const json_t*v=json_obj_get(fx,"n");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;
+ char out[64];snprintf(out,sizeof out,"%lld|cleared",n);return strdup(out);}
