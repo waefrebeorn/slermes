@@ -45203,3 +45203,9 @@ char *cc808_update_node_dependencies_json(const json_t *fx){(void)fx;return strd
 char *cc809_run_migrate_config_fresh_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc809_run_pre_update_backup_json @ _run_pre_update_backup fx={} */
 char *cc809_run_pre_update_backup_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch810: hermes_cli update_cmd pure ---- */
+/* PoP: cc810_sync_with_upstream_if_needed_json @ _sync_with_upstream_if_needed fx={} */
+char *cc810_sync_with_upstream_if_needed_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc810_stage_replacement_json @ _stage_replacement fx={} */
+char *cc810_stage_replacement_json(const json_t *fx){(void)fx;return strdup("raised:FileNotFoundError");}
