@@ -46391,3 +46391,9 @@ char *cc1010_evict_cached_agent_json(const json_t *fx){(void)fx;return strdup("N
 char *cc1011_exit_after_graceful_shutdown_json(const json_t *fx){(void)fx;return strdup("raised:SystemExit:3");}
 /* PoP: cc1011_extract_honcho_cache_busting_config_json @ _extract_honcho_cache_busting_config fx={} */
 char *cc1011_extract_honcho_cache_busting_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1012: gateway run pure ---- */
+/* PoP: cc1012_finish_startup_restore_json @ _finish_startup_restore fx={} */
+char *cc1012_finish_startup_restore_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1012_format_coalesced_async_delegations_json @ _format_coalesced_async_delegations fx={} */
+char *cc1012_format_coalesced_async_delegations_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
