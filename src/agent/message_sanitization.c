@@ -38860,3 +38860,148 @@ char *cc396_format_exec_json(const json_t *fx) {
     }
     return strdup("");
 }
+
+/* ---- batch397: hermes_cli kanban_db pure ---- */
+
+static const char *cc397_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc397_win(char *s) {
+    for (size_t i = 0; s && s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+/* PoP: cc397_safe_name_json @ _safe_attachment_name fx={raw:str} */
+char *cc397_safe_name_json(const json_t *fx) {
+    const char *raw = cc397_str_or_empty(json_obj_get(fx, "raw"));
+    char *buf = strdup(raw);
+    if (!buf) return strdup("");
+    for (size_t i = 0; buf[i]; i++) if (buf[i] == 92) buf[i] = '/';
+    char *base = strrchr(buf, '/');
+    const char *name = base ? base + 1 : buf;
+    /* strip + printable filter */
+    char out[4096];
+    size_t n = 0;
+    for (size_t i = 0; name[i] && n < sizeof out - 1; i++) {
+        unsigned char c = (unsigned char)name[i];
+        if (c < 0x20 || c == 0x7f) continue;
+        out[n++] = (char)c;
+    }
+    out[n] = 0;
+    /* strip both ends (spaces/tabs) */
+    size_t a = 0;
+    while (out[a] == ' ' || out[a] == 9) a++;
+    size_t b = n;
+    while (b > a && (out[b - 1] == ' ' || out[b - 1] == 9 || out[b - 1] == 10 || out[b - 1] == 13)) b--;
+    /* second strip after filter (python strips again), then lstrip dots, then strip */
+    char tmp[4096];
+    size_t m = 0;
+    for (size_t i = a; i < b; i++) tmp[m++] = out[i];
+    tmp[m] = 0;
+    size_t a2 = 0;
+    while (tmp[a2] == '.') a2++;
+    /* strip again */
+    while (tmp[a2] == ' ' || tmp[a2] == 9) a2++;
+    size_t b2 = m;
+    while (b2 > a2 && (tmp[b2 - 1] == ' ' || tmp[b2 - 1] == 9)) b2--;
+    free(buf);
+    if (b2 <= a2) return strdup("RAISED:invalid attachment filename");
+    if (b2 - a2 > 200) b2 = a2 + 200;
+    char *res = (char *)malloc(b2 - a2 + 1);
+    if (!res) return strdup("");
+    memcpy(res, tmp + a2, b2 - a2);
+    res[b2 - a2] = 0;
+    return res;
+}
+
+static int cc397_in_list(const json_t *fx, const char *key, const char *name) {
+    const json_t *arr = json_obj_get(fx, key);
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count; i++) {
+            if (strcmp(cc397_str_or_empty(arr->c.items[i]), name) == 0) return 1;
+        }
+    }
+    return 0;
+}
+
+/* PoP: cc397_collision_free_json @ _collision_free_path
+ * fx = {dest_dir:str, safe_name:str, existing:[str]} (exists seam) */
+char *cc397_collision_free_json(const json_t *fx) {
+    const char *dir = cc397_str_or_empty(json_obj_get(fx, "dest_dir"));
+    const char *safe = cc397_str_or_empty(json_obj_get(fx, "safe_name"));
+    char stem[4096], ext[4096];
+    const char *dotp = strchr(safe, '.');
+    const char *dot = "";
+    if (dotp) {
+        size_t sl = (size_t)(dotp - safe);
+        if (sl >= sizeof stem) sl = sizeof stem - 1;
+        memcpy(stem, safe, sl);
+        stem[sl] = 0;
+        dot = ".";
+        snprintf(ext, sizeof ext, "%s", dotp + 1);
+    } else {
+        snprintf(stem, sizeof stem, "%s", safe);
+        ext[0] = 0;
+    }
+    char cand[8192];
+    snprintf(cand, sizeof cand, "%s", safe);
+    int n = 1;
+    while (cc397_in_list(fx, "existing", cand)) {
+        snprintf(cand, sizeof cand, "%s (%d)%s%s", stem, n, dot, ext);
+        n++;
+    }
+    char out[16384];
+    snprintf(out, sizeof out, "%s/%s", dir, cand);
+    cc397_win(out);
+    return strdup(out);
+}
+
+/* PoP: cc397_unique_path_json @ _unique_attachment_path
+ * fx = {directory:str, filename:str, used:[str], existing:[str]} */
+char *cc397_unique_path_json(const json_t *fx) {
+    const char *dir = cc397_str_or_empty(json_obj_get(fx, "directory"));
+    const char *filename = cc397_str_or_empty(json_obj_get(fx, "filename"));
+    /* Path(filename).name: basename after last slash (posix+win both via our seam: twin uses real Path on windows) */
+    const char *base = filename;
+    for (size_t i = 0; filename[i]; i++) {
+        if (filename[i] == '/' || filename[i] == 92) base = filename + i + 1;
+    }
+    char safe_name[4096];
+    snprintf(safe_name, sizeof safe_name, "%s", base[0] ? base : "artifact");
+    /* stem/suffix: last dot */
+    char stem[4096], suffix[4096];
+    const char *dotp = strrchr(safe_name, '.');
+    if (dotp && dotp != safe_name) {
+        size_t sl = (size_t)(dotp - safe_name);
+        if (sl >= sizeof stem) sl = sizeof stem - 1;
+        memcpy(stem, safe_name, sl);
+        stem[sl] = 0;
+        snprintf(suffix, sizeof suffix, "%s", dotp);
+    } else {
+        snprintf(stem, sizeof stem, "%s", safe_name);
+        suffix[0] = 0;
+    }
+    if (!stem[0]) snprintf(stem, sizeof stem, "artifact");
+    char cand[8192];
+    snprintf(cand, sizeof cand, "%s/%s", dir, safe_name);
+    char cand_win[16384];
+    int idx = 1;
+    for (;;) {
+        snprintf(cand_win, sizeof cand_win, "%s", cand);
+        cc397_win(cand_win);
+        int clash = cc397_in_list(fx, "used", cand_win) || cc397_in_list(fx, "existing", cand_win) ||
+                    cc397_in_list(fx, "existing", cand);
+        if (!clash) {
+            /* also treat basename of candidate as clash key when next iteration differs */
+            const char *bn = strrchr(cand, '/');
+            bn = bn ? bn + 1 : cand;
+            if (cc397_in_list(fx, "existing", bn) || cc397_in_list(fx, "used", bn)) clash = 1;
+        }
+        if (!clash) break;
+        snprintf(cand, sizeof cand, "%s/%s_%d%s", dir, stem, idx, suffix);
+        idx++;
+    }
+    snprintf(cand_win, sizeof cand_win, "%s", cand);
+    cc397_win(cand_win);
+    return strdup(cand_win);
+}

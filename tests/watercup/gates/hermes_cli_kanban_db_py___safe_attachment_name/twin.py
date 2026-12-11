@@ -1,15 +1,23 @@
-"""twin for hermes_cli/kanban_db.py:_safe_attachment_name (thin: shared runtime, cross-OS)."""
+'''twin for batch397:_safe_attachment_name.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "_safe_attachment_name"
-    C_FN = "kdbport_u_safe_attachment_name"
+    PY_MODULE = 'hermes_cli/kanban_db.py'
+    PY_FN = '_safe_attachment_name'
+    C_FN = 'cc397_safe_name_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        try:
+            return mod._safe_attachment_name(fx.get('raw') or '')
+        except ValueError as _e:
+            return f"RAISED:{_e}"
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
