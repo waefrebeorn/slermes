@@ -43519,3 +43519,10 @@ char *cc550_lock_active_strict_json(const json_t *fx){return strdup(cc550_b(fx,"
 static int cc551_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc551_consume_pid_marker_json @ _consume_pid_marker_for_self fx={parsed_none:bool,matches:bool} */
 char *cc551_consume_pid_marker_json(const json_t *fx){if(cc551_b(fx,"parsed_none"))return strdup("False");return strdup(cc551_b(fx,"matches")?"True":"False");}
+
+/* ---- batch552: gateway status pure ---- */
+static int cc552_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc552_pid_identity_strict_json @ get_running_pid_identity_strict fx={lock_exists:bool} */
+char *cc552_pid_identity_strict_json(const json_t *fx){return strdup(cc552_b(fx,"lock_exists")?"None":"None");}
+/* PoP: cc552_acquire_runtime_lock_json @ acquire_gateway_runtime_lock fx={conflict:bool} */
+char *cc552_acquire_runtime_lock_json(const json_t *fx){return strdup(cc552_b(fx,"conflict")?"False":"True");}

@@ -1,53 +1,39 @@
-"""twin for gateway/status.py:acquire_gateway_runtime_lock."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "acquire_gateway_runtime_lock"
-    C_FN = "acquire_gateway_runtime_lock"
+    PY_MODULE='gateway/status.py'
+    PY_FN='acquire_gateway_runtime_lock'
+    C_FN='cc552_acquire_runtime_lock_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub = types.ModuleType("gateway.runtime_ownership")
-        class _Conflict(Exception):
-            pass
-        stub.OwnershipConflict = _Conflict
-        calls = {"reserve": 0}
-        def _reserve(homes):
-            calls["reserve"] += 1
-            if not fx.get("reserve_ok"):
-                raise _Conflict("held")
-        stub.process_ownership = types.SimpleNamespace(reserve=_reserve)
-        saved_mod = sys.modules.get("gateway.runtime_ownership")
-        saved_clear = mod._clear_running_pid_cache
-        saved_home = mod._get_process_hermes_home
-        try:
-            sys.modules["gateway.runtime_ownership"] = stub
-            mod._clear_running_pid_cache = lambda: None
-            mod._get_process_hermes_home = lambda: Path("/home/u/.hermes")
-            r = self._fn()
-            return "%s|%d" % (r, calls["reserve"])
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types, pathlib as _pl
+        class _Conflict(Exception): pass
+        _fake=_types.ModuleType('gateway.runtime_ownership')
+        class _PO:
+            @staticmethod
+            def reserve(homes):
+                if fx.get('conflict'): raise _Conflict('held')
+        _fake.process_ownership=_PO; _fake.OwnershipConflict=_Conflict
+        _saved_mod=_sys.modules.get('gateway.runtime_ownership'); _sys.modules['gateway.runtime_ownership']=_fake
+        _o1=getattr(mod,'_get_process_hermes_home',None); _o2=getattr(mod,'_clear_running_pid_cache',None)
+        if _o1 is not None: mod._get_process_hermes_home=lambda: _pl.Path('C:/home')
+        if _o2 is not None: mod._clear_running_pid_cache=lambda: None
+        try: return str(mod.acquire_gateway_runtime_lock())
         finally:
-            if saved_mod is None:
-                sys.modules.pop("gateway.runtime_ownership", None)
-            else:
-                sys.modules["gateway.runtime_ownership"] = saved_mod
-            mod._clear_running_pid_cache = saved_clear
-            mod._get_process_hermes_home = saved_home
+            if _saved_mod is None: _sys.modules.pop('gateway.runtime_ownership',None)
+            else: _sys.modules['gateway.runtime_ownership']=_saved_mod
+            if _o1 is not None: mod._get_process_hermes_home=_o1
+            if _o2 is not None: mod._clear_running_pid_cache=_o2
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

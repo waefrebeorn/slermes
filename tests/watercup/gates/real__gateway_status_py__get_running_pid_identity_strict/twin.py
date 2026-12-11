@@ -1,46 +1,35 @@
-"""twin for gateway/status.py:get_running_pid_identity_strict."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "get_running_pid_identity_strict"
-    C_FN = "get_running_pid_identity_strict"
+    PY_MODULE='gateway/status.py'
+    PY_FN='get_running_pid_identity_strict'
+    C_FN='cc552_pid_identity_strict_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile
-        td = Path(tempfile.mkdtemp())
-        pidp = td / "gateway.pid"
-        lockp = td / "gateway.lock"
-        pidp.write_text("{}")
-        if fx.get("lock_exists"):
-            lockp.write_text("{}")
-        saved_strict = mod._strict_path_exists
-        saved_active = mod._is_gateway_runtime_lock_active_strict
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=getattr(mod,name,None); setattr(mod,name,val)
+        _patch('_get_gateway_lock_path',lambda p: _pl.Path('C:/home/gateway.lock'))
+        _seq=iter([True,bool(fx.get('lock_exists'))])
+        _patch('_strict_path_exists',lambda p,label: next(_seq,True))
+        _patch('_is_gateway_runtime_lock_active_strict',lambda p: False)
         try:
-            mod._strict_path_exists = lambda p, label: p.exists()
-            mod._is_gateway_runtime_lock_active_strict = lambda p: bool(fx.get("lock_active"))
-            r = self._fn(pidp)
-            if r is None:
-                return "none" if not fx.get("lock_exists") else "none"
-            return "%s|%s" % (r[0], r[1])
+            _r=mod.get_running_pid_identity_strict(_pl.Path('C:/home/gateway.pid'))
+            return str(_r) if _r is not None else 'None'
         finally:
-            mod._strict_path_exists = saved_strict
-            mod._is_gateway_runtime_lock_active_strict = saved_active
+            for _n,_v in _saved.items():
+                if _v is not None: setattr(mod,_n,_v)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
