@@ -42941,3 +42941,21 @@ char *cc504_is_eligible_json(const json_t *fx){
  if(cc504_b(fx,"external"))return strdup("False");
  if(!cc504_b(fx,"rel_raises")&&cc504_b(fx,"rel_org"))return strdup("False");
  return strdup("True");}
+
+/* ---- batch505: tools skills_sync_client pure ---- */
+static int cc505_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc505_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc505_list_synced_names_json @ list_synced_skill_names fx={usage:{},opt_out:bool,eligible:[str]} */
+char *cc505_list_synced_names_json(const json_t *fx){
+ const json_t*u=json_obj_get(fx,"usage");const json_t*el=json_obj_get(fx,"eligible");
+ const char*names[256];size_t nn=0;
+ if(el&&el->type==JSON_ARRAY)for(size_t i=0;i<el->c.count&&nn<256;i++){const char*n=cc505_s(el->c.items[i]);if(!n[0])continue;
+  const json_t*rec=(u&&u->type==JSON_OBJECT)?json_obj_get(u,n):NULL;int has=rec&&rec->type==JSON_OBJECT;
+  const json_t*sv=has?json_obj_get(rec,"sync"):NULL;
+  if(cc505_b(fx,"opt_out")){if(sv&&sv->type==JSON_BOOL&&!sv->bool_val)continue;}
+  else{if(!(sv&&sv->type==JSON_BOOL&&sv->bool_val))continue;}
+  int d=0;for(size_t j=0;j<nn;j++)if(!strcmp(names[j],n))d=1;if(!d)names[nn++]=n;}
+ for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(names[i],names[j])>0){const char*t=names[i];names[i]=names[j];names[j]=t;}
+ char out[16384];snprintf(out,sizeof out,"[");
+ for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,names[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
