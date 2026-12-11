@@ -43028,3 +43028,21 @@ char *cc510_list_modified_json(const json_t *fx){
  char out[16384];snprintf(out,sizeof out,"[");
  for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,names[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
  strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+
+/* ---- batch511: tools skills_sync_client pure ---- */
+static int cc511_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc511_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc511_skill_fingerprint_json @ _skill_dir_fingerprint fx={files:[[rel,content]],raises:bool} */
+char *cc511_skill_fingerprint_json(const json_t *fx){
+ if(cc511_b(fx,"raises"))return strdup("");
+ const json_t*a=json_obj_get(fx,"files");
+ cc115_sha256_ctx ctx;cc115_sha256_init(&ctx);
+ if(a&&a->type==JSON_ARRAY){
+  const char**rels=(const char**)malloc((a->c.count?a->c.count:1)*sizeof(char*));size_t nn=0;
+  for(size_t i=0;i<a->c.count;i++){const json_t*e=a->c.items[i];if(e&&e->type==JSON_ARRAY&&e->c.count>=2)rels[nn++]=cc511_s(e->c.items[0]);}
+  for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(rels[i],rels[j])>0){const char*t=rels[i];rels[i]=rels[j];rels[j]=t;}
+  for(size_t i=0;i<nn;i++){const char*content="";for(size_t k=0;k<a->c.count;k++){const json_t*e=a->c.items[k];if(e&&e->type==JSON_ARRAY&&e->c.count>=2&&!strcmp(cc511_s(e->c.items[0]),rels[i]))content=cc511_s(e->c.items[1]);}
+   cc115_sha256_update(&ctx,(const unsigned char*)rels[i],strlen(rels[i]));unsigned char z=0;cc115_sha256_update(&ctx,&z,1);cc115_sha256_update(&ctx,(const unsigned char*)content,strlen(content));cc115_sha256_update(&ctx,&z,1);}
+  free(rels);}
+ unsigned char dig[32];cc115_sha256_final(&ctx,dig);
+ char out[65];for(int i=0;i<32;i++)snprintf(out+i*2,3,"%02x",dig[i]);out[64]=0;return strdup(out);}
