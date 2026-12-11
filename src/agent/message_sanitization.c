@@ -42631,3 +42631,18 @@ static int cc480_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc480_wait_dbus_socket_json(const json_t *fx){
  if(!cc480_b(fx,"poll_ok"))return strdup("False|False");
  return strdup(cc480_b(fx,"ensure_called")?"True|True":"True|False");}
+
+/* ---- batch481: cron scheduler pure ---- */
+static int cc481_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc481_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc481_cleanup_timeout_json @ _cron_cleanup_timeout_seconds fx={configured:float|null,bad:bool} */
+char *cc481_cleanup_timeout_json(const json_t *fx){
+ if(cc481_b(fx,"bad"))return strdup("10.0");
+ const json_t*v=json_obj_get(fx,"configured");if(!v||v->type==JSON_NULL)return strdup("10.0");
+ double d=0;if(v->type==JSON_NUMBER)d=v->num_val;else if(v->type==JSON_STRING){char*e=NULL;d=strtod(v->str_val,&e);if(e==v->str_val||*e)return strdup("10.0");}else return strdup("10.0");
+ if(d<0)return strdup("10.0");
+ char out[64];if(d==(long long)d)snprintf(out,sizeof out,"%.1f",d);else snprintf(out,sizeof out,"%.17g",d);return strdup(out);}
+/* PoP: cc481_usage_audit_path_json @ _usage_audit_path fx={home:str} */
+char *cc481_usage_audit_path_json(const json_t *fx){
+ char buf[16384];snprintf(buf,sizeof buf,"%s/cron/usage_audit.jsonl",cc481_s(json_obj_get(fx,"home")));
+ for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
