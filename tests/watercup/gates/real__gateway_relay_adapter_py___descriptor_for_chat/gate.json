@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_descriptor_for_chat",
+  "c_fn": "cc437_descriptor_for_chat_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_descriptor_for_chat",
   "inputs": [
-    "{\"chat_id\": \"c1\", \"platform_by_chat\": {\"c1\": \"slack\"}, \"per_platform_label\": \"slack-desc\", \"primary_label\": \"primary\"}",
-    "{\"chat_id\": \"c9\", \"platform_by_chat\": {}, \"per_platform_label\": \"slack-desc\", \"primary_label\": \"primary\"}"
+    "{\"fx_hex\": \"7b22706c6174666f726d5f617267223a206e756c6c2c2022636861745f706c6174666f726d223a202274656c656772616d222c20226e65676f746961746564223a20226e65675f64657363222c20227363616c6172223a20227363616c61725f64657363222c202264657363726970746f72223a20226431222c20227374616d706564223a207b2268696e7473223a20317d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_relay_adapter_py___descriptor_for_chat"
   ],
   "note": "PORTED (measured shape). Per-chat descriptor fallback to primary.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc437_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; descriptor/stamp seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

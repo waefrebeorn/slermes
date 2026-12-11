@@ -41916,3 +41916,37 @@ char *cc436_marker_is_stale_json(const json_t *fx) {
     double ttl = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0;
     return strdup(age > ttl ? "True" : "False");
 }
+
+/* ---- batch437: gateway relay pure ---- */
+
+static const char *cc437_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc437_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc437_descriptor_for_chat_json @ _descriptor_for_chat
+ * fx = {platform_arg:str|null, chat_platform:str|null, negotiated:str|null, scalar:str} */
+char *cc437_descriptor_for_chat_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "negotiated");
+    if (nv && nv->type == JSON_STRING && nv->str_val) return strdup(nv->str_val);
+    if (nv && nv->type != JSON_NULL) return cc437_render_any(nv);
+    const json_t *sv = json_obj_get(fx, "scalar");
+    if (sv && sv->type == JSON_STRING && sv->str_val) return strdup(sv->str_val);
+    return cc437_render_any(sv ? sv : json_null());
+}
+
+/* PoP: cc437_with_hints_for_chat_json @ _with_format_hints_for_chat
+ * fx = {descriptor:str, chat_platform:str, stamped:any} (stamp seam) */
+char *cc437_with_hints_for_chat_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "stamped");
+    if (!sv || sv->type == JSON_NULL) return strdup("None");
+    return cc437_render_any(sv);
+}

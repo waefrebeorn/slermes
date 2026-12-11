@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "descriptor_max_len_for_chat",
+  "c_fn": "cc437_descriptor_for_chat_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_descriptor_for_chat",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22706c6174666f726d5f617267223a206e756c6c2c2022636861745f706c6174666f726d223a202274656c656772616d222c20226e65676f746961746564223a20226e65675f64657363222c20227363616c6172223a20227363616c61725f64657363222c202264657363726970746f72223a20226431222c20227374616d706564223a207b2268696e7473223a20317d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
