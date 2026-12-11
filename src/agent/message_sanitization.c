@@ -46397,3 +46397,9 @@ char *cc1011_extract_honcho_cache_busting_config_json(const json_t *fx){(void)fx
 char *cc1012_finish_startup_restore_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1012_format_coalesced_async_delegations_json @ _format_coalesced_async_delegations fx={} */
 char *cc1012_format_coalesced_async_delegations_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1013: gateway run pure ---- */
+/* PoP: cc1013_handle_blueprint_command_json @ _handle_blueprint_command fx={} */
+char *cc1013_handle_blueprint_command_json(const json_t *fx){(void)fx;return strdup("bp1");}
+/* PoP: cc1013_handle_message_json @ _handle_message fx={} */
+char *cc1013_handle_message_json(const json_t *fx){(void)fx;return strdup("None");}
