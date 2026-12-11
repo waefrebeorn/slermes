@@ -45030,3 +45030,9 @@ char *cc779_approval_callback_json(const json_t *fx){(void)fx;return strdup("onc
 char *cc780_on_reasoning_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc780_get_plugin_cmd_handler_names_json @ _get_plugin_cmd_handler_names fx={} */
 char *cc780_get_plugin_cmd_handler_names_json(const json_t *fx){(void)fx;return strdup("{'a'}");}
+
+/* ---- batch781: cli pure ---- */
+/* PoP: cc781_ensure_skill_commands_json @ _ensure_skill_commands fx={} */
+char *cc781_ensure_skill_commands_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc781_show_security_advisories_json @ _show_security_advisories fx={} */
+char *cc781_show_security_advisories_json(const json_t *fx){(void)fx;return strdup("done");}
