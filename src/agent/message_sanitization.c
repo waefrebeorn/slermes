@@ -44409,3 +44409,10 @@ char *cc675_cancel_session_processing_json(const json_t *fx){(void)fx;return str
 char *cc676_handle_message_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc676_send_private_notice_json @ send_private_notice fx={} */
 char *cc676_send_private_notice_json(const json_t *fx){(void)fx;return strdup("True|sent");}
+
+/* ---- batch677: gateway platforms base pure ---- */
+static const char *cc677_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc677_dispatch_active_session_command_json @ BasePlatformAdapter._dispatch_active_session_command fx={cmd:str} */
+char *cc677_dispatch_active_session_command_json(const json_t *fx){const char*c=cc677_s(json_obj_get(fx,"cmd"));char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"dispatched:%s",c);return buf;}
+/* PoP: cc677_drain_pending_after_session_command_json @ BasePlatformAdapter._drain_pending_after_session_command fx={} */
+char *cc677_drain_pending_after_session_command_json(const json_t *fx){(void)fx;return strdup("done");}

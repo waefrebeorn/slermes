@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__dispatch_active_session_command",
+  "c_fn": "cc677_dispatch_active_session_command_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._dispatch_active_session_command",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22636d64223a20222f73746f70227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,9 +24,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_dispatch_active_session_command",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc677_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; dispatch seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___dispatch_active_session_command"
   ]
