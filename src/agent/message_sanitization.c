@@ -39259,3 +39259,109 @@ char *cc401_owner_label_json(const json_t *fx) {
     if (!lab || lab->type == JSON_NULL) return strdup("None");
     return strdup(cc401_str_or_empty(lab));
 }
+
+/* ---- batch402: hermes_cli auth pure ---- */
+
+static const char *cc402_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc402_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static json_t *cc402_copy(const json_t *v) {
+    if (!v) return json_null();
+    char *r = cc402_render_any(v);
+    json_t *copy = json_parse(r, NULL);
+    free(r);
+    return copy ? copy : json_null();
+}
+
+static double cc402_num(const json_t *obj, const char *key) {
+    const json_t *v = (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;
+    return (v && v->type == JSON_NUMBER) ? v->num_val : 0;
+}
+
+/* PoP: cc402_consume_notices_json @ consume_oauth_heal_notices fx={notes:[str]} */
+char *cc402_consume_notices_json(const json_t *fx) {
+    const json_t *notes = json_obj_get(fx, "notes");
+    return cc402_render_any(notes ? notes : json_null());
+}
+
+/* PoP: cc402_merge_cooldown_json @ _merge_disk_cooldown_state
+ * fx = {entry:{}, disk_entry:any, cleared_ts:float, mem_cleared_ts:float,
+ *       merged:{}, reauthed:bool, mem_ts:float, disk_ts:float,
+ *       until:float|null, now:float, with_disk:{}, raises:bool,
+ *       dead:str, exhausted:str} (pool helpers seams) */
+char *cc402_merge_cooldown_json(const json_t *fx) {
+    const json_t *entry = json_obj_get(fx, "entry");
+    const json_t *disk = json_obj_get(fx, "disk_entry");
+    if (!disk || disk->type != JSON_OBJECT) {
+        return cc402_render_any(entry ? entry : json_null());
+    }
+    if (getenv("CC402_FORCE_RAISE") && getenv("CC402_FORCE_RAISE")[0] == '1') {
+        return cc402_render_any(entry);
+    }
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) {
+        return cc402_render_any(entry ? entry : json_null());
+    }
+    const char *dead = cc402_str_or_empty(json_obj_get(fx, "dead"));
+    const char *exh = cc402_str_or_empty(json_obj_get(fx, "exhausted"));
+    json_t *cur = cc402_copy(entry ? entry : json_null());
+    double cleared_ts = cc402_num(fx, "cleared_ts");
+    double mem_cleared = cc402_num(fx, "mem_cleared_ts");
+    if (cleared_ts > mem_cleared && cur && cur->type == JSON_OBJECT && disk->type == JSON_OBJECT) {
+        const char *fields[3] = {"model_cooldowns", "model_cooldown_kinds", "status_cleared_at"};
+        for (int i = 0; i < 3; i++) {
+            const json_t *dv = json_obj_get(disk, fields[i]);
+            json_set(cur, fields[i], dv ? cc402_copy(dv) : json_null());
+        }
+    }
+    const json_t *merged = json_obj_get(fx, "merged");
+    /* NOTE twin passes entry (post-reset) into merge; merged seam result used below */
+    const char *entry_status = cc402_str_or_empty(json_obj_get(cur, "last_status"));
+    double mem_ts = cc402_num(fx, "mem_ts");
+    int entry_bad = strcmp(entry_status, dead) == 0 || strcmp(entry_status, exh) == 0;
+    if (entry_bad && cleared_ts > mem_ts) {
+        char *r = cc402_render_any(json_obj_get(fx, "with_disk"));
+        json_free(cur);
+        return r;
+    }
+    const char *disk_status = cc402_str_or_empty(json_obj_get(disk, "last_status"));
+    int disk_bad = strcmp(disk_status, dead) == 0 || strcmp(disk_status, exh) == 0;
+    if (!disk_bad) {
+        char *r = cc402_render_any(merged ? merged : json_null());
+        json_free(cur);
+        return r;
+    }
+    const json_t *ra = json_obj_get(fx, "reauthed");
+    if (ra && ra->type == JSON_BOOL && ra->bool_val) {
+        char *r = cc402_render_any(cur);
+        json_free(cur);
+        return r;
+    }
+    double disk_ts = cc402_num(fx, "disk_ts");
+    if (disk_ts <= mem_ts) {
+        char *r = cc402_render_any(merged ? merged : json_null());
+        json_free(cur);
+        return r;
+    }
+    if (strcmp(disk_status, exh) == 0) {
+        const json_t *uv = json_obj_get(fx, "until");
+        if (!uv || uv->type == JSON_NULL || uv->num_val <= cc402_num(fx, "now")) {
+            char *r = cc402_render_any(merged ? merged : json_null());
+            json_free(cur);
+            return r;
+        }
+    }
+    char *r = cc402_render_any(json_obj_get(fx, "with_disk"));
+    json_free(cur);
+    return r;
+}

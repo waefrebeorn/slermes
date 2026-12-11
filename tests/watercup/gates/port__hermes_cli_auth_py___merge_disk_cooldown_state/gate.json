@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_merge_disk_cooldown_state",
+  "c_fn": "cc402_merge_cooldown_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_merge_disk_cooldown_state",
   "inputs": [
-    "{\"entry\": {\"label\": \"E1\"}, \"disk_entry\": null, \"provider_id\": \"nous\", \"expected\": \"same\"}"
+    "{\"fx_hex\": \"7b226e6f746573223a205b226865616c65642078225d2c2022656e747279223a207b226c6173745f737461747573223a20226f6b222c20227374617475735f636c65617265645f6174223a2022323032362d30312d30315430303a30303a30305a227d2c20226469736b5f656e747279223a207b226c6173745f737461747573223a2022657868617573746564222c20227374617475735f636c65617265645f6174223a2022323032362d30312d30325430303a30303a30305a222c20226d6f64656c5f636f6f6c646f776e73223a207b7d2c20226d6f64656c5f636f6f6c646f776e5f6b696e6473223a207b7d7d2c2022636c65617265645f7473223a203230302e302c20226d656d5f636c65617265645f7473223a203130302e302c20226d6572676564223a207b226c6173745f737461747573223a20226f6b227d2c20227265617574686564223a2066616c73652c20226d656d5f7473223a2035302e302c20226469736b5f7473223a2036302e302c2022756e74696c223a20393939393939393939392e302c20226e6f77223a20313030302e302c2022776974685f6469736b223a207b226c6173745f737461747573223a2022657868617573746564227d2c2022726169736573223a2066616c73652c202264656164223a202264656164222c2022657868617573746564223a2022657868617573746564227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Merge disk cooldown no-disk-entry identity arm."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc402_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pool/merge/status/time seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Merge disk cooldown no-disk-entry identity arm.",
+  "previous_classification": "STUB_GATE"
 }

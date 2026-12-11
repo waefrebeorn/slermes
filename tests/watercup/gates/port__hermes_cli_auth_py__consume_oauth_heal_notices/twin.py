@@ -1,19 +1,29 @@
-"""twin for hermes_cli/auth.py:consume_oauth_heal_notices (thin: shared runtime, cross-OS)."""
+'''twin for batch402:consume_oauth_heal_notices.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "consume_oauth_heal_notices"
-    C_FN = "consume_oauth_heal_notices"
+    PY_MODULE = 'hermes_cli/auth.py'
+    PY_FN = 'consume_oauth_heal_notices'
+    C_FN = 'cc402_consume_notices_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import json as _j
+        _o1 = getattr(mod, '_oauth_heal_notices', None)
+        if _o1 is not None:
+            _o1.clear()
+            _o1.extend(fx.get('notes') or [])
+        try:
+            return _j.dumps(mod.consume_oauth_heal_notices())
+        finally:
+            if _o1 is not None:
+                _o1.clear()
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
