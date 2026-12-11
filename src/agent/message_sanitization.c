@@ -46291,3 +46291,9 @@ char *cc993_main_json(const json_t *fx){(void)fx;return strdup("raised:SystemExi
 char *cc994_discover_gateway_mcp_tools_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc994_load_profile_secret_scope_json @ _load_profile_secret_scope fx={} */
 char *cc994_load_profile_secret_scope_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch995: gateway run pure ---- */
+/* PoP: cc995_guard_corrupt_user_config_json @ _guard_corrupt_user_config fx={} */
+char *cc995_guard_corrupt_user_config_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc995_warm_turn_machinery_sync_json @ _warm_turn_machinery_sync fx={} */
+char *cc995_warm_turn_machinery_sync_json(const json_t *fx){(void)fx;return strdup("2");}

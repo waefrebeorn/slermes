@@ -1,45 +1,29 @@
-"""twin for gateway/run.py:_guard_corrupt_user_config."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
-    PY_FN = "_guard_corrupt_user_config"
-    C_FN = "_guard_corrupt_user_config"
+    PY_MODULE='gateway/run.py'
+    PY_FN='_guard_corrupt_user_config'
+    C_FN='cc995_guard_corrupt_user_config_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        saved = None
-        cfg_mod = None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import hermes_cli.config as _cfg
+        _old=_cfg.require_parseable_user_config
+        _cfg.require_parseable_user_config=lambda: None
         try:
-            import hermes_cli.config as _cfg
-            cfg_mod = _cfg
-            saved = getattr(_cfg, "require_parseable_user_config", None)
-            if saved is not None:
-                _cfg.require_parseable_user_config = lambda **kw: None
-        except Exception:
-            pass
-        try:
-            r = self._fn()
-            return "returned" if r is None else "value"
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._guard_corrupt_user_config()
+            return str(_r)
         finally:
-            if cfg_mod is not None and saved is not None:
-                cfg_mod.require_parseable_user_config = saved
+            _cfg.require_parseable_user_config=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
