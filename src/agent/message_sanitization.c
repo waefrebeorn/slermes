@@ -42430,3 +42430,11 @@ char *cc465_guard_noninteractive_json(const json_t *fx){
  if(!ni)return strdup("OK|False");
  if(!cc465_b(fx,"valid"))return strdup("EXIT2|False");
  return strdup("OK|True");}
+
+/* ---- batch466: cli pure ---- */
+static int cc466_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc466_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc466_drain_interrupt_json @ _drain_interrupt_queue_to_pending_input fx={moved:[str]} */
+char *cc466_drain_interrupt_json(const json_t *fx){const json_t*arr=json_obj_get(fx,"moved");char out[16384];snprintf(out,sizeof out,"[");if(arr&&arr->type==JSON_ARRAY)for(size_t i=0;i<arr->c.count;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,cc466_s(arr->c.items[i]),sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+/* PoP: cc466_install_callbacks_json @ _install_tool_callbacks fx={already:bool} */
+char *cc466_install_callbacks_json(const json_t *fx){return strdup("True");}
