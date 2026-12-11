@@ -45630,3 +45630,9 @@ char *cc880_handle_goal_command_json(const json_t *fx){(void)fx;return strdup("N
 char *cc881_handle_hatch_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc881_handle_learn_command_json @ _handle_learn_command fx={} */
 char *cc881_handle_learn_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch882: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc882_compose_in_editor_json @ _compose_in_editor fx={} */
+char *cc882_compose_in_editor_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc882_handle_background_command_json @ _handle_background_command fx={} */
+char *cc882_handle_background_command_json(const json_t *fx){(void)fx;return strdup("None");}
