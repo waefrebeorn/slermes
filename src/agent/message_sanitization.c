@@ -43964,3 +43964,10 @@ static int cc613_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc613_require_service_installed_json(const json_t *fx){return strdup(cc613_b(fx,"exists")?"done":"exit:1");}
 /* PoP: cc613_run_systemctl_json @ _run_systemctl fx={raise_fnf:bool} */
 char *cc613_run_systemctl_json(const json_t *fx){return strdup(cc613_b(fx,"raise_fnf")?"raised:SystemctlUnavailableError":"done");}
+
+/* ---- batch614: hermes_cli gateway pure ---- */
+static const char *cc614_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc614_user_dbus_socket_path_json @ _user_dbus_socket_path fx={runtime:str} */
+char *cc614_user_dbus_socket_path_json(const json_t *fx){const char*r=cc614_s(json_obj_get(fx,"runtime"));char buf[4096];snprintf(buf,sizeof buf,"%s%sbus",r,(r[0]&&r[strlen(r)-1]=='/')?"":"/");return strdup(buf);}
+/* PoP: cc614_system_scope_wizard_root_json @ _system_scope_wizard_would_need_root fx={} */
+char *cc614_system_scope_wizard_root_json(const json_t *fx){(void)fx;return strdup("raised:AttributeError");}
