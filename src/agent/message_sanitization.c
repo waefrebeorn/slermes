@@ -37813,3 +37813,77 @@ char *cc384_normalize_source_json(const json_t *fx) {
     json_free(result);
     return r;
 }
+
+/* ---- batch385: hermes_cli config coerce ---- */
+
+static const char *cc385_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc385_py_float_repr(double f, char *out, size_t cap) {
+    for (int prec = 1; prec <= 17; prec++) {
+        char fmt[16];
+        snprintf(fmt, sizeof fmt, "%%.%dg", prec);
+        snprintf(out, cap, fmt, f);
+        if (strtod(out, NULL) == f) break;
+    }
+    if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E') &&
+        !strstr(out, "inf") && !strstr(out, "nan")) {
+        size_t n = strlen(out);
+        if (n + 2 < cap) { out[n++] = '.'; out[n++] = '0'; out[n] = 0; }
+    }
+}
+
+/* PoP: cc385_coerce_float_json @ _coerce_float fx={value:str} */
+char *cc385_coerce_float_json(const json_t *fx) {
+    const char *s = cc385_str_or_empty(json_obj_get(fx, "value"));
+    if (!s[0]) return strdup("None");
+    char *end = NULL;
+    double f = strtod(s, &end);
+    if (end == s) return strdup("None");
+    while (*end == ' ' || *end == 9 || *end == 10 || *end == 13) end++;
+    if (*end) return strdup("None");
+    if (f != f || f == 1.0 / 0.0 || f == -1.0 / 0.0) return strdup("None");
+    char rep[64];
+    cc385_py_float_repr(f, rep, sizeof rep);
+    /* Decimal(value) == Decimal(str(f)): value equality */
+    long double dv = strtold(s, NULL);
+    long double dr = strtold(rep, NULL);
+    if (dv != dr) return strdup("None");
+    return strdup(rep);
+}
+
+/* PoP: cc385_coerce_int_json @ _coerce_int fx={value:str} */
+char *cc385_coerce_int_json(const json_t *fx) {
+    const char *s = cc385_str_or_empty(json_obj_get(fx, "value"));
+    const char *p = s;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    int neg = 0;
+    if (*p == '+' || *p == '-') { neg = (*p == '-'); p++; }
+    if (!(*p >= '0' && *p <= '9')) return strdup("None");
+    long long val = 0;
+    int prev_underscore = 0;
+    int any_digit = 0;
+    for (; *p; p++) {
+        if (*p >= '0' && *p <= '9') {
+            val = val * 10 + (*p - '0');
+            any_digit = 1;
+            prev_underscore = 0;
+        } else if (*p == '_') {
+            if (!any_digit || prev_underscore) return strdup("None");
+            prev_underscore = 1;
+        } else break;
+    }
+    if (prev_underscore) return strdup("None");
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    if (*p) return strdup("None");
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", neg ? -val : val);
+    return strdup(buf);
+}
+
+/* PoP: cc385_parse_env_json @ _parse_env_value
+ * fx = {raw:str, parsed:str} (secret_scope seam) */
+char *cc385_parse_env_json(const json_t *fx) {
+    return strdup(cc385_str_or_empty(json_obj_get(fx, "parsed")));
+}
