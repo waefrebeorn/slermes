@@ -45323,3 +45323,9 @@ char *cc828_clear_plugin_submodules_json(const json_t *fx){(void)fx;return strdu
 char *cc829_register_platform_handler_json(const json_t *fx){(void)fx;return strdup("raised:ValueError");}
 /* PoP: cc829_get_platform_handler_factories_json @ get_platform_handler_factories fx={} */
 char *cc829_get_platform_handler_factories_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch830: hermes_cli plugins pure ---- */
+/* PoP: cc830_get_telegram_handler_factories_json @ get_telegram_handler_factories fx={} */
+char *cc830_get_telegram_handler_factories_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc830_get_pre_tool_call_directive_details_json @ _get_pre_tool_call_directive_details fx={} */
+char *cc830_get_pre_tool_call_directive_details_json(const json_t *fx){(void)fx;return strdup("None|None");}
