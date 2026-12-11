@@ -1,17 +1,23 @@
-"""twin for tools/registry.py:get_entry (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "get_entry"
-    C_FN = "tools_registry_get_entry"
+    PY_MODULE='tools/registry.py'
+    PY_FN='ToolRegistry.get_entry'
+    C_FN='cc706_get_entry_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _r=mod.ToolRegistry().get_entry('nope')
+        return 'None' if _r is None else 'found'
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

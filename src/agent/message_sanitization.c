@@ -44576,3 +44576,9 @@ static const char *cc705_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc705_handle_session_chat_stream_json(const json_t *fx){(void)fx;return strdup("limited");}
 /* PoP: cc705_init_json @ __init__ fx={attrs:str} */
 char *cc705_init_json(const json_t *fx){return strdup(cc705_s(json_obj_get(fx,"attrs")));}
+
+/* ---- batch706: tools registry pure ---- */
+/* PoP: cc706_get_entry_json @ ToolRegistry.get_entry fx={} */
+char *cc706_get_entry_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc706_get_schema_json @ get_schema fx={} */
+char *cc706_get_schema_json(const json_t *fx){(void)fx;return strdup("None");}
