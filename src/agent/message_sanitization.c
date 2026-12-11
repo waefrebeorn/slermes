@@ -43128,3 +43128,23 @@ char *cc517_read_sync_state_json(const json_t *fx){
 char *cc517_write_sync_state_json(const json_t *fx){
  if(cc517_b(fx,"raises"))return strdup("False");
  const json_t*v=json_obj_get(fx,"data");char*o=(char*)malloc(65536);size_t p=0;o[0]=0;cc498_render_ind(o,65536,&p,v,0);return o;}
+
+/* ---- batch518: tools skills_sync_client pure ---- */
+static int cc518_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc518_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc518_resolve_base_url_json @ resolve_sync_base_url fx={env:str|null,cfg_base:str|null,default:str,raises:bool} */
+char *cc518_resolve_base_url_json(const json_t *fx){
+ char buf[16384];const char*src=NULL;
+ const json_t*ev=json_obj_get(fx,"env");
+ if(ev&&ev->type==JSON_STRING&&ev->str_val){snprintf(buf,sizeof buf,"%s",ev->str_val);char*p=buf;while(*p==' '||*p==9)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9))--e;*e=0;while(e>p&&e[-1]==47)*--e=0;if(p[0])src=p;}
+ if(!src&&!cc518_b(fx,"raises")){const json_t*cv=json_obj_get(fx,"cfg_base");if(cv&&cv->type==JSON_STRING&&cv->str_val){snprintf(buf,sizeof buf,"%s",cv->str_val);char*p=buf;while(*p==' '||*p==9)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9))--e;*e=0;while(e>p&&e[-1]==47)*--e=0;if(p[0])src=p;}}
+ if(!src){const char*d=cc518_s(json_obj_get(fx,"default"));if(d[0])src=d;else return strdup("None");}
+ return strdup(src);}
+/* PoP: cc518_opted_in_paths_json @ _opted_in_rel_paths fx={names:[str],rels:{name:str|null}} */
+char *cc518_opted_in_paths_json(const json_t *fx){
+ const json_t*names=json_obj_get(fx,"names");const json_t*rels=json_obj_get(fx,"rels");
+ const char*out_items[256];size_t nn=0;
+ if(names&&names->type==JSON_ARRAY)for(size_t i=0;i<names->c.count&&nn<256;i++){const char*n=cc518_s(names->c.items[i]);const json_t*rv=(rels&&rels->type==JSON_OBJECT)?json_obj_get(rels,n):NULL;if(rv&&rv->type==JSON_STRING&&rv->str_val)out_items[nn++]=rv->str_val;}
+ char out[16384];snprintf(out,sizeof out,"[");
+ for(size_t i=0;i<nn;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,out_items[i],sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}
+ strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
