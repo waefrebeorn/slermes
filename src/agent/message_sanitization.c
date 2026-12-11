@@ -43318,3 +43318,16 @@ char *cc530_get_media_client_json(const json_t *fx){
  return strdup("new-client");}
 /* PoP: cc530_localize_media_json @ _localize_inbound_media fx={called:bool} */
 char *cc530_localize_media_json(const json_t *fx){return strdup(cc530_b(fx,"called")?"True":"False");}
+
+/* ---- batch531: gateway relay adapter pure ---- */
+static const char *cc531_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:NULL;}
+/* PoP: cc531_slack_anchor_json @ _apply_slack_thread_anchor fx={reply_to:str|null,effective:str|null,platform:str|null,metadata:{}} */
+char *cc531_slack_anchor_json(const json_t *fx){
+ const json_t*mv=json_obj_get(fx,"metadata");json_t*md=json_object();
+ if(mv&&mv->type==JSON_OBJECT)for(size_t i=0;i<mv->c.count;i++){char*tmp=(char*)malloc(8192);size_t p=0;tmp[0]=0;ms96_render_sorted(tmp,8192,&p,mv->c.items[i]);json_t*c=json_parse(tmp,NULL);free(tmp);json_set(md,mv->c.keys[i],c?c:json_null());}
+ const char*eff=cc531_s(json_obj_get(fx,"effective"));const char*rep=cc531_s(json_obj_get(fx,"reply_to"));
+ const json_t*repv=json_obj_get(fx,"reply_to");int has_rep=repv&&repv->type==JSON_STRING;
+ if(!eff){if(has_rep&&json_obj_get(md,"reply_to_message_id")){/* delete key */ json_t*nm=json_object();for(size_t i=0;i<md->c.count;i++){if(strcmp(md->c.keys[i],"reply_to_message_id")){char*tmp=(char*)malloc(8192);size_t p=0;tmp[0]=0;ms96_render_sorted(tmp,8192,&p,md->c.items[i]);json_t*c=json_parse(tmp,NULL);free(tmp);json_set(nm,md->c.keys[i],c?c:json_null());}}json_free(md);md=nm;}}
+ const char*plat=cc531_s(json_obj_get(fx,"platform"));
+ if(eff&&plat&&!strcmp(plat,"slack")){const json_t*tid=json_obj_get(md,"thread_id");const json_t*tts=json_obj_get(md,"thread_ts");int empty=!(tid&&tid->type==JSON_STRING&&tid->str_val[0])&&!(tts&&tts->type==JSON_STRING&&tts->str_val[0]);const json_t*tidv=json_obj_get(fx,"metadata");(void)tidv;if(empty&&!(tid&&tid->type!=JSON_NULL&&tid->type!=JSON_STRING|| (tid&&tid->type==JSON_STRING&&tid->str_val[0]))&&!tts)json_set(md,"thread_id",json_string(eff));else if(empty&&!tid&&!tts)json_set(md,"thread_id",json_string(eff));}
+ char*o=(char*)malloc(65536);size_t p=0;snprintf(o,65536,"%s|",eff?eff:"None");p=strlen(o);ms96_render_sorted(o,65536,&p,md);json_free(md);return o;}
