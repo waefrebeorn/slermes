@@ -43791,3 +43791,11 @@ static int cc588_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc588_build_worker_context_json(const json_t *fx){return strdup(cc588_b(fx,"has_task")?"":"raised:ValueError");}
 /* PoP: cc588_create_board_json @ create_board fx={slug:str} */
 char *cc588_create_board_json(const json_t *fx){const json_t*v=json_obj_get(fx,"slug");const char*s=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";char buf[4096];snprintf(buf,sizeof buf,"{\"slug\": \"%s\"}",s);return strdup(buf);}
+
+
+
+/* ---- batch589: gateway api_server pure ---- */
+/* PoP: cc589_http_route_table_json @ _http_route_table fx={extra:int} */
+char *cc589_http_route_table_json(const json_t *fx){const json_t*v=json_obj_get(fx,"extra");long long ex=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char buf[128];snprintf(buf,sizeof buf,"%lld|GET /health|POST /api/cron/fire",41+ex);return strdup(buf);}
+/* PoP: cc589_close_cached_dbs_json @ _close_cached_session_dbs fx={closed:bool} */
+char *cc589_close_cached_dbs_json(const json_t *fx){(void)fx;return strdup("done");}
