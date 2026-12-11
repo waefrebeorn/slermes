@@ -42557,3 +42557,20 @@ char *cc475_install_choice_json(const json_t *fx){
  return strdup("None");}
 /* PoP: cc475_should_fall_back_json @ _should_fall_back fx={code:int,pattern_hit:bool} */
 char *cc475_should_fall_back_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");long long c=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;int b1=v&&v->type==JSON_BOOL&&v->bool_val;const json_t*pv=json_obj_get(fx,"pattern_hit");int ph=pv&&pv->type==JSON_BOOL&&pv->bool_val;return strdup((c==124||ph)?"True":"False");}
+
+/* ---- batch476: hermes_cli models pure ---- */
+static int cc476_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc476_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+static char *cc476_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("{}");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+/* PoP: cc476_default_model_for_provider_json @ get_default_model_for_provider fx={models:[str],in_silent:bool,preferred:str|null,fallback:str|null,profile_ok:bool} */
+char *cc476_default_model_for_provider_json(const json_t *fx){
+ const json_t *models=json_obj_get(fx,"models"); size_t nm=(models&&models->type==JSON_ARRAY)?models->c.count:0;
+ if(cc476_b(fx,"in_silent")){const json_t*pv=json_obj_get(fx,"preferred");const char*pref=(pv&&pv->type==JSON_STRING&&pv->str_val)?pv->str_val:"";
+  if(pref[0]){int in=0;if(models&&models->type==JSON_ARRAY)for(size_t i=0;i<models->c.count;i++)if(!strcmp(cc476_s(models->c.items[i]),pref))in=1;if(in||nm==0)return strdup(pref);}}
+ if(nm>0)return strdup(cc476_s(models->c.items[0]));
+ if(cc476_b(fx,"profile_ok")){const json_t*fv=json_obj_get(fx,"fallback");if(fv&&fv->type==JSON_STRING&&fv->str_val)return strdup(fv->str_val);}
+ return strdup("");}
+/* PoP: cc476_get_model_config_dict_json @ _get_model_config_dict fx={model_cfg:any,raises:bool} */
+char *cc476_get_model_config_dict_json(const json_t *fx){
+ if(cc476_b(fx,"raises"))return strdup("{}");
+ const json_t*v=json_obj_get(fx,"model_cfg");if(v&&v->type==JSON_OBJECT)return cc476_render(v);return strdup("{}");}
