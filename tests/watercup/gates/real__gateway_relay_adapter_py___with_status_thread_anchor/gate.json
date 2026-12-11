@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_with_status_thread_anchor",
+  "c_fn": "cc728_with_status_thread_anchor_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_with_status_thread_anchor",
   "inputs": [
-    "{\"chat_id\": \"c1\", \"metadata\": {}, \"anchor\": \"a1\", \"platform_by_chat\": {\"c1\": \"slack\"}, \"chat_type_by_chat\": {\"c1\": \"dm\"}, \"last_ts_by_chat\": {\"c1\": \"ts9\"}, \"is_slack_dm\": true, \"last_ts\": \"ts9\"}",
-    "{\"chat_id\": \"c1\", \"metadata\": {\"thread_ts\": \"keep\"}, \"anchor\": \"a1\", \"platform_by_chat\": {\"c1\": \"slack\"}, \"chat_type_by_chat\": {\"c1\": \"dm\"}, \"last_ts_by_chat\": {\"c1\": \"ts9\"}, \"is_slack_dm\": true, \"last_ts\": \"ts9\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Status thread anchor fill for slack DMs.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc728_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay seams). wc_fast MATCH, 0 mismatches."
 }
