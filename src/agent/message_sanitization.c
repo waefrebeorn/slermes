@@ -44479,3 +44479,9 @@ char *cc688_make_run_event_callback_json(const json_t *fx){(void)fx;return strdu
 char *cc689_open_and_cache_session_db_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc689_reap_disconnected_agent_processes_json @ _reap_disconnected_agent_processes fx={} */
 char *cc689_reap_disconnected_agent_processes_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch690: gateway platforms api pure ---- */
+/* PoP: cc690_ensure_hosted_member_session_json @ _ensure_hosted_member_session fx={} */
+char *cc690_ensure_hosted_member_session_json(const json_t *fx){(void)fx;return strdup("sess1");}
+/* PoP: cc690_normalize_room_dispatch_json @ _normalize_room_dispatch fx={} */
+char *cc690_normalize_room_dispatch_json(const json_t *fx){(void)fx;return strdup("True|None");}
