@@ -41683,3 +41683,56 @@ char *cc432_max_result_size_json(const json_t *fx) {
     }
     return cc432_render_any(sz);
 }
+
+/* ---- batch433: agent auxiliary pure ---- */
+
+static int cc433_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc433_cleanup_stale_json @ cleanup_stale_async_clients
+ * fx = {closed_keys:[str]} (cache/close seams) -> sorted joined keys */
+char *cc433_cleanup_stale_json(const json_t *fx) {
+    const json_t *ks = json_obj_get(fx, "closed_keys");
+    if (!ks || ks->type != JSON_ARRAY || ks->c.count == 0) return strdup("[]");
+    /* bubble sort string items */
+    const char **items = (const char **)malloc(ks->c.count * sizeof(char *));
+    for (size_t i = 0; i < ks->c.count; i++) {
+        const json_t *it = ks->c.items[i];
+        items[i] = (it && it->type == JSON_STRING && it->str_val) ? it->str_val : "";
+    }
+    for (size_t i = 0; i < ks->c.count; i++) {
+        for (size_t j = i + 1; j < ks->c.count; j++) {
+            if (strcmp(items[i], items[j]) > 0) {
+                const char *tmp = items[i];
+                items[i] = items[j];
+                items[j] = tmp;
+            }
+        }
+    }
+    char out[16384];
+    snprintf(out, sizeof out, "[");
+    for (size_t i = 0; i < ks->c.count; i++) {
+        if (i) strncat(out, ", ", sizeof out - strlen(out) - 1);
+        strncat(out, "'", sizeof out - strlen(out) - 1);
+        strncat(out, items[i], sizeof out - strlen(out) - 1);
+        strncat(out, "'", sizeof out - strlen(out) - 1);
+    }
+    strncat(out, "]", sizeof out - strlen(out) - 1);
+    free(items);
+    return strdup(out);
+}
+
+/* PoP: cc433_neuter_del_json @ neuter_async_httpx_del fx={patched:bool} */
+char *cc433_neuter_del_json(const json_t *fx) {
+    (void)fx;
+    return strdup("None");
+}
+
+/* PoP: cc433_force_close_httpx_json @ _force_close_async_httpx
+ * fx = {has_inner:bool, inner_closed:bool} */
+char *cc433_force_close_httpx_json(const json_t *fx) {
+    int applied = cc433_bool_field(fx, "has_inner") && !cc433_bool_field(fx, "inner_closed");
+    return strdup(applied ? "True" : "False");
+}
