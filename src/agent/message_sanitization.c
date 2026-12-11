@@ -43294,3 +43294,14 @@ char *cc528_on_interrupt_json(const json_t *fx){return strdup(cc528_b(fx,"called
 char *cc528_notify_expired_json(const json_t *fx){
  if(!cc528_s(json_obj_get(fx,"chat_id"))[0])return strdup("False");
  return strdup(cc528_b(fx,"ack_called")?"True":"False");}
+
+/* ---- batch529: gateway relay adapter pure ---- */
+static int cc529_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc529_start_revocation_json @ _start_revocation_monitor fx={has_live:bool,create_raises:bool,created:bool} */
+char *cc529_start_revocation_json(const json_t *fx){
+ if(cc529_b(fx,"has_live"))return strdup("False");
+ return strdup(cc529_b(fx,"create_raises")?"None":(cc529_b(fx,"created")?"True":"False"));}
+/* PoP: cc529_watch_revocation_json @ _watch_for_revocation fx={transport_none:bool,fatal_called:bool} */
+char *cc529_watch_revocation_json(const json_t *fx){
+ if(cc529_b(fx,"transport_none"))return strdup("False");
+ return strdup(cc529_b(fx,"fatal_called")?"True":"False");}
