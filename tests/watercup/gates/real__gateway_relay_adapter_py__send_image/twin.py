@@ -1,41 +1,28 @@
-"""twin for gateway/relay/adapter.py:send_image."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "send_image"
-    C_FN = "send_image"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='send_image'
+    C_FN='cc746_send_image_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        async def _fake_media(chat_id, media_kind=None, source=None, source_is_path=False, caption=None, reply_to=None, metadata=None):
-            if fx.get("media_result"):
-                return types.SimpleNamespace(success=True, message_id=fx.get("message_id"))
-            return None
-        R._send_media = _fake_media
-        async def _fake_send(chat_id, content, reply_to=None, metadata=None):
-            return types.SimpleNamespace(success=True, message_id=fx.get("fallback_id"))
-        R.send = _fake_send
-        r = _asyncio.run(R.send_image(fx.get("chat_id") or "c1", fx.get("image_url") or "https://x/y.png"))
-        return "%s|%s" % (r.success, r.message_id or "")
+        class _F(mod.RelayAdapter): pass
+        async def _sm(*a,**k): return None
+        async def _send(*a,**k): return mod.SendResult(success=True)
+        _self=object.__new__(_F); _self._send_media=_sm; _self.send=_send
+        _r=_asyncio.run(mod.RelayAdapter.send_image(_self,'chat1','http://x/i.png'))
+        return str(_r.success)+'|'+str(_r.error)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

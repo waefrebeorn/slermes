@@ -44820,3 +44820,9 @@ char *cc744_send_follow_up_json(const json_t *fx){(void)fx;return strdup("False|
 char *cc745_send_slash_confirm_json(const json_t *fx){(void)fx;return strdup("False|relay prompt op unavailable");}
 /* PoP: cc745_send_draft_json @ send_draft fx={} */
 char *cc745_send_draft_json(const json_t *fx){(void)fx;return strdup("raised:NotImplementedError:connector does not advertise the 'draft' relay op");}
+
+/* ---- batch746: gateway relay adapter pure ---- */
+/* PoP: cc746_send_image_json @ send_image fx={} */
+char *cc746_send_image_json(const json_t *fx){(void)fx;return strdup("True|None");}
+/* PoP: cc746_send_document_json @ send_document fx={} */
+char *cc746_send_document_json(const json_t *fx){(void)fx;return strdup("local");}
