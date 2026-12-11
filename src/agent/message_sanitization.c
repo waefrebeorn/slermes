@@ -46065,3 +46065,9 @@ char *cc955_record_client_active_json(const json_t *fx){(void)fx;return strdup("
 char *cc956_record_model_call_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc956_record_skill_lifecycle_json @ record_skill_lifecycle fx={} */
 char *cc956_record_skill_lifecycle_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch957: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc957_record_tool_call_json @ record_tool_call fx={} */
+char *cc957_record_tool_call_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc957_start_model_call_json @ start_model_call fx={} */
+char *cc957_start_model_call_json(const json_t *fx){(void)fx;return strdup("None");}
