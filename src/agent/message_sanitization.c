@@ -42589,3 +42589,22 @@ char *cc477_get_aux_tasks_json(const json_t *fx){
   for(size_t i=0;i<nn;i++){const json_t*v=json_obj_get(m,keys[i]);char*r=cc477_render(v?v:json_null());json_t*c=json_parse(r,NULL);free(r);json_append(arr,c?c:json_null());}
   free(keys);}
  char*r=cc477_render(arr);json_free(arr);return r;}
+
+/* ---- batch478: gateway api_server pure ---- */
+static int cc478_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc478_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc478_session_override_json @ _session_model_override_for fx={has_key:bool,runner_none:bool,override:any} */
+char *cc478_session_override_json(const json_t *fx){
+ if(!cc478_b(fx,"has_key")||cc478_b(fx,"runner_none"))return strdup("None");
+ const json_t*v=json_obj_get(fx,"override");if(!v||v->type!=JSON_OBJECT)return strdup("None");
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+/* PoP: cc478_route_conflict_json @ _request_route_conflict_error fx={provider:str|null,route_is_dict:bool,has_override:bool,route_provider:str|null,route_api_key:str|null,route_base_url:str|null,requested_model:str|null} */
+char *cc478_route_conflict_json(const json_t *fx){
+ const char*rp=cc478_s(json_obj_get(fx,"provider"));
+ if(!rp[0]||!cc478_b(fx,"route_is_dict"))return strdup("None");
+ if(cc478_b(fx,"has_override"))return strdup("None");
+ const char*route_provider=cc478_s(json_obj_get(fx,"route_provider"));
+ const char*alias=cc478_s(json_obj_get(fx,"requested_model")); if(!alias[0])alias="requested model";
+ if(route_provider[0]&&strcmp(rp,route_provider)){
+  char out[16384];snprintf(out,sizeof out,"Model route '%s' is pinned to provider '%s'. Remove 'provider' or use '%s'.",alias,route_provider,route_provider);return strdup(out);}
+ return strdup("None");}
