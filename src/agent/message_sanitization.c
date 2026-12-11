@@ -42205,3 +42205,9 @@ char *cc444_media_recency_json(const json_t *fx){
  double val=def;
  if(n){char buf[256];if(n>=sizeof buf)n=sizeof buf-1;memcpy(buf,c,n);buf[n]=0;char*e=NULL;double v=strtod(buf,&e);if(e&&*e==0)val=v>0?v:0;/* _or_default: on exception returns default; float() may raise -> default */ if(!(e&&*e==0))val=def;}
  char out[64]; if(val==(double)(long long)val)snprintf(out,sizeof out,"%.1f",val);else snprintf(out,sizeof out,"%g",val); return strdup(out);}
+
+/* ---- batch445: hermes_cli plugins pure ---- */
+static int cc445_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc445_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc445_has_portable_mcp_json @ PluginManager.has_portable_mcp_servers fx={count:int} */
+char *cc445_has_portable_mcp_json(const json_t *fx){const json_t*v=json_obj_get(fx,"count");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(n?"True":"False");}
