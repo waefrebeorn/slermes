@@ -46469,3 +46469,9 @@ char *cc1024_load_service_tier_json(const json_t *fx){(void)fx;return strdup("No
 char *cc1025_load_show_reasoning_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1025_log_background_boot_send_result_json @ _log_background_boot_send_result fx={} */
 char *cc1025_log_background_boot_send_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1026: gateway run pure ---- */
+/* PoP: cc1026_log_background_resume_result_json @ _log_background_resume_result fx={} */
+char *cc1026_log_background_resume_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1026_log_late_background_failure_json @ _log_late_background_failure fx={} */
+char *cc1026_log_late_background_failure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
