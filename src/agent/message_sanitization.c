@@ -42419,3 +42419,14 @@ char *cc464_goal_run_status_json(const json_t *fx){
  return strdup(st);}
 /* PoP: cc464_scoped_board_json @ scoped_current_board fx={slug:str} */
 char *cc464_scoped_board_json(const json_t *fx){return strdup(cc464_s(json_obj_get(fx,"slug")));}
+
+/* ---- batch465: hermes_cli main pure ---- */
+static int cc465_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc465_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc465_guard_noninteractive_json @ _guard_noninteractive_user_config fx={validated:bool,oneshot:str|null,query:str|null,valid:bool} */
+char *cc465_guard_noninteractive_json(const json_t *fx){
+ if(cc465_b(fx,"validated"))return strdup("OK|True");
+ int ni=cc465_s(json_obj_get(fx,"oneshot"))[0]||cc465_s(json_obj_get(fx,"query"))[0];
+ if(!ni)return strdup("OK|False");
+ if(!cc465_b(fx,"valid"))return strdup("EXIT2|False");
+ return strdup("OK|True");}
