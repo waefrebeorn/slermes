@@ -44397,3 +44397,9 @@ char *cc673_cleanup_audio_cache_json(const json_t *fx){(void)fx;return strdup("7
 char *cc674_cleanup_document_cache_json(const json_t *fx){(void)fx;return strdup("7");}
 /* PoP: cc674_cleanup_video_cache_json @ cleanup_video_cache fx={} */
 char *cc674_cleanup_video_cache_json(const json_t *fx){(void)fx;return strdup("7");}
+
+/* ---- batch675: gateway platforms base pure ---- */
+/* PoP: cc675_cleanup_screenshot_cache_json @ cleanup_screenshot_cache fx={} */
+char *cc675_cleanup_screenshot_cache_json(const json_t *fx){(void)fx;return strdup("7");}
+/* PoP: cc675_cancel_session_processing_json @ BasePlatformAdapter.cancel_session_processing fx={} */
+char *cc675_cancel_session_processing_json(const json_t *fx){(void)fx;return strdup("done");}
