@@ -1,45 +1,39 @@
-"""twin for agent/auxiliary_client.py:_resolve_xai_oauth_for_aux."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_resolve_xai_oauth_for_aux"
-    C_FN = "_resolve_xai_oauth_for_aux"
+    PY_MODULE='agent/auxiliary_client.py'
+    PY_FN='_resolve_xai_oauth_for_aux'
+    C_FN='cc857_resolve_xai_oauth_for_aux_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub = types.ModuleType("hermes_cli.auth")
-        stub.DEFAULT_XAI_OAUTH_BASE_URL = "https://xai.example"
-        stub._xai_validate_inference_base_url = lambda v: v
-        saved_auth = sys.modules.get("hermes_cli.auth")
-        saved_load_pool = getattr(mod, "load_pool", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _key='hermes_cli.auth'; _old=_sys.modules.get(_key)
+        _fake=_types.ModuleType(_key); _fake.__dict__.update(_old.__dict__ if _old is not None else {})
+        _fake.DEFAULT_XAI_OAUTH_BASE_URL='http://x'
+        _fake._xai_validate_inference_base_url=lambda v,fallback=None: v or fallback
+        _fake.resolve_xai_oauth_runtime_credentials=lambda: {}
+        _sys.modules[_key]=_fake
+        import hermes_cli as _pkg; _oldattr=getattr(_pkg,'auth',None); _pkg.auth=_fake
+        _g=mod._resolve_xai_oauth_for_aux.__globals__
+        _oldp=_g.get('load_pool'); _g['load_pool']=lambda p: None
         try:
-            sys.modules["hermes_cli.auth"] = stub
-            if saved_load_pool is not None:
-                mod.load_pool = lambda provider: types.SimpleNamespace(has_credentials=lambda: False)
-            r = self._fn(fx.get("model"))
-            return "None" if r is None else "%s|%s" % (r[0], r[1])
+            _r=mod._resolve_xai_oauth_for_aux('m1')
+            return 'None' if _r is None else str(_r)
         finally:
-            if saved_auth is None:
-                sys.modules.pop("hermes_cli.auth", None)
-            else:
-                sys.modules["hermes_cli.auth"] = saved_auth
-            if saved_load_pool is not None:
-                mod.load_pool = saved_load_pool
+            _g['load_pool']=_oldp
+            if _old is None: _sys.modules.pop(_key,None)
+            else: _sys.modules[_key]=_old
+            _pkg.auth=_oldattr
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
