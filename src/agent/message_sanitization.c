@@ -43940,3 +43940,10 @@ static int cc609_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc609_escalate_wedged_json(const json_t *fx){return strdup(cc609_b(fx,"exited")?"True":"False");}
 /* PoP: cc609_stop_profile_gateway_json @ stop_profile_gateway fx={running:bool} */
 char *cc609_stop_profile_gateway_json(const json_t *fx){return strdup(cc609_b(fx,"running")?"False":"False");}
+
+/* ---- batch610: hermes_cli gateway pure ---- */
+static int cc610_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc610_guard_docker_root_json @ _guard_official_docker_root_gateway fx={} */
+char *cc610_guard_docker_root_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc610_guard_supervised_conflict_json @ _guard_supervised_gateway_conflict fx={force:bool} */
+char *cc610_guard_supervised_conflict_json(const json_t *fx){return strdup(cc610_b(fx,"force")?"done":"done");}

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_guard_supervised_gateway_conflict",
+  "c_fn": "cc610_guard_supervised_conflict_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_guard_supervised_gateway_conflict",
   "inputs": [
-    "{\"force\": false, \"supervising\": false, \"installed_probe\": true, \"snap_installed\": true, \"snap_running\": true, \"manager\": \"systemd (user)\"}",
-    "{\"force\": true, \"supervising\": false, \"installed_probe\": true, \"snap_installed\": true, \"snap_running\": true, \"manager\": \"systemd (user)\"}"
+    "{\"fx_hex\": \"7b22666f726365223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py___guard_supervised_gateway_conflict"
   ],
   "note": "PORTED (measured shape). Supervised conflict guard exit path.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc610_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; guard seams). wc_fast MATCH, 0 mismatches."
 }

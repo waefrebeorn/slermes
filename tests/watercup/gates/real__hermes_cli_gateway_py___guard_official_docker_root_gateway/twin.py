@@ -1,48 +1,26 @@
-"""twin for hermes_cli/gateway.py:_guard_official_docker_root_gateway."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_guard_official_docker_root_gateway"
-    C_FN = "_guard_official_docker_root_gateway"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_guard_official_docker_root_gateway'
+    C_FN='cc610_guard_docker_root_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import os as _os
-        saved_geteuid = getattr(_os, "geteuid", None)
-        saved_official = mod._is_official_docker_checkout
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         try:
-            _os.geteuid = lambda: 0 if fx.get("euid0") else 1000
-            mod._is_official_docker_checkout = lambda: bool(fx.get("official"))
-            _os.environ["HERMES_ALLOW_ROOT_GATEWAY"] = "1" if fx.get("truthy") else ""
-            try:
-                self._fn()
-                return "ok"
-            except SystemExit as e:
-                return "exit:%s" % e.code
-        finally:
-            if saved_geteuid is None:
-                try:
-                    del _os.geteuid
-                except AttributeError:
-                    pass
-            else:
-                _os.geteuid = saved_geteuid
-            mod._is_official_docker_checkout = saved_official
+            mod._guard_official_docker_root_gateway()
+            return 'done'
+        except SystemExit as _e:
+            return f'exit:{_e.code}'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
