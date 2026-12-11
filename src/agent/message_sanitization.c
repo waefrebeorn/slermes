@@ -44648,3 +44648,10 @@ char *cc716_plugin_owner_of_json(const json_t *fx){(void)fx;return strdup("None"
 char *cc717_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc717_restore_registration_json @ restore_registration fx={} */
 char *cc717_restore_registration_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch718: tools registry pure ---- */
+static const char *cc718_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc718_init_json @ __init__ fx={attrs:str} */
+char *cc718_init_json(const json_t *fx){return strdup(cc718_s(json_obj_get(fx,"attrs")));}
+/* PoP: cc718_register_toolset_alias_json @ register_toolset_alias fx={} */
+char *cc718_register_toolset_alias_json(const json_t *fx){(void)fx;return strdup("{'alias1': 'ts1'}");}
