@@ -42460,3 +42460,24 @@ static const char *cc468_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc468_schedule_async_close_json(const json_t *fx){return strdup(cc468_b(fx,"force_called")?"True":"False");}
 /* PoP: cc468_shutdown_cached_json @ shutdown_cached_clients fx={closes:[[name,close_async_str]]} */
 char *cc468_shutdown_cached_json(const json_t *fx){const json_t*arr=json_obj_get(fx,"closes");char out[16384];snprintf(out,sizeof out,"[");if(arr&&arr->type==JSON_ARRAY)for(size_t i=0;i<arr->c.count;i++){const json_t*e=arr->c.items[i];if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"('",sizeof out-strlen(out)-1);if(e&&e->type==JSON_ARRAY&&e->c.count>0)strncat(out,cc468_s(e->c.items[0]),sizeof out-strlen(out)-1);strncat(out,"', ",sizeof out-strlen(out)-1);if(e&&e->type==JSON_ARRAY&&e->c.count>1){const json_t*b=e->c.items[1];strncat(out,(b&&b->type==JSON_BOOL&&b->bool_val)?"True":"False",sizeof out-strlen(out)-1);}strncat(out,")",sizeof out-strlen(out)-1);}strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
+
+/* ---- batch469: gateway status pure ---- */
+static char *cc469_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("None");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+static json_t *cc469_copy(const json_t *v){if(!v)return json_null();char*r=cc469_render(v);json_t*c=json_parse(r,NULL);free(r);return c?c:json_null();}
+/* PoP: cc469_build_runtime_record_json @ _build_runtime_status_record fx={pid_record:{},identity:{},now_iso:str} */
+char *cc469_build_runtime_record_json(const json_t *fx){
+ json_t *out=json_object();
+ const json_t *pr=json_obj_get(fx,"pid_record");
+ if(pr&&pr->type==JSON_OBJECT)for(size_t i=0;i<pr->c.count;i++)json_set(out,pr->c.keys[i],cc469_copy(pr->c.items[i]));
+ json_set(out,"gateway_state",json_string("starting"));
+ json_set(out,"exit_reason",json_null());
+ json_set(out,"restart_requested",json_bool(0));
+ json_set(out,"active_agents",json_number(0));
+ json_set(out,"platforms",json_object());
+ json_t *ss=json_object();json_set(ss,"status",json_string("unknown"));json_set(out,"session_store",ss);
+ const json_t *nv=json_obj_get(fx,"now_iso");json_set(out,"updated_at",json_string((nv&&nv->type==JSON_STRING&&nv->str_val)?nv->str_val:""));
+ const json_t *id=json_obj_get(fx,"identity");
+ if(id&&id->type==JSON_OBJECT)for(size_t i=0;i<id->c.count;i++)json_set(out,id->c.keys[i],cc469_copy(id->c.items[i]));
+ char *r=cc469_render(out);json_free(out);return r;}
+/* PoP: cc469_read_lock_record_json @ _read_gateway_lock_record fx={record:any,lock_path:str|null,default_path:str} */
+char *cc469_read_lock_record_json(const json_t *fx){const json_t*v=json_obj_get(fx,"record");return cc469_render(v?v:json_null());}
