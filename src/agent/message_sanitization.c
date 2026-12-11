@@ -44247,3 +44247,11 @@ char *cc651_cmd_pairing_json(const json_t *fx){return strdup(cc651_s(json_obj_ge
 char *cc651_cmd_project_json(const json_t *fx){return strdup(cc651_s(json_obj_get(fx,"marker")));}
 /* PoP: cc651_cmd_verify_json @ cmd_verify fx={code:int} */
 char *cc651_cmd_verify_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
+
+/* ---- batch652: hermes_cli main pure ---- */
+/* PoP: cc652_cmd_proxy_json @ cmd_proxy fx={rc:int} */
+char *cc652_cmd_proxy_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rc");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char buf[64];if(rc!=0)snprintf(buf,sizeof buf,"exit:%lld",rc);else snprintf(buf,sizeof buf,"done");return strdup(buf);}
+/* PoP: cc652_cmd_security_json @ cmd_security fx={} */
+char *cc652_cmd_security_json(const json_t *fx){(void)fx;return strdup("exit:2");}
+/* PoP: cc652_cmd_chat_json @ cmd_chat fx={code:int} */
+char *cc652_cmd_chat_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
