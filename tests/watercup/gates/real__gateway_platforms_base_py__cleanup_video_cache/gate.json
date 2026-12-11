@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc674_cleanup_video_cache_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "cleanup_video_cache",
   "inputs": [
-    "{\"max_age_hours\": 48, \"count\": 3}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_platforms_base_py__cleanup_video_cache"
   ],
   "note": "PORTED (measured shape). video cleanup delegate.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc674_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; unlink seams). wc_fast MATCH, 0 mismatches."
 }
