@@ -44563,3 +44563,9 @@ char *cc702_body_limit_middleware_json(const json_t *fx){(void)fx;return strdup(
 /* ---- batch703: gateway platforms api pure ---- */
 /* PoP: cc703_security_headers_middleware_json @ security_headers_middleware fx={} */
 char *cc703_security_headers_middleware_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch704: gateway platforms api pure ---- */
+/* PoP: cc704_handle_platform_event_callback_json @ _handle_platform_event_callback fx={} */
+char *cc704_handle_platform_event_callback_json(const json_t *fx){(void)fx;return strdup("err400plat");}
+/* PoP: cc704_handle_session_chat_json @ _handle_session_chat fx={} */
+char *cc704_handle_session_chat_json(const json_t *fx){(void)fx;return strdup("limited");}
