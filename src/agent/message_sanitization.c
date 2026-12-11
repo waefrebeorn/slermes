@@ -43351,3 +43351,8 @@ char *cc533_prefix_served_profile_json(const json_t *fx){
  return strdup(cc533_b(fx,"matches")?"True":"False");}
 /* PoP: cc533_room_grant_secret_json @ _room_grant_secret fx={secret_hex:str} */
 char *cc533_room_grant_secret_json(const json_t *fx){return strdup(cc533_s(json_obj_get(fx,"secret_hex")));}
+
+/* ---- batch534: gateway api_server pure ---- */
+/* PoP: cc534_room_grant_claims_json @ _room_grant_claims fx={claims:{}} */
+char *cc534_room_grant_claims_json(const json_t *fx){
+ const json_t*v=json_obj_get(fx,"claims");char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v?v:json_null());return o;}
