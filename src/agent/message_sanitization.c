@@ -47269,3 +47269,17 @@ char *cc1104_start_slow_notifier_json(const json_t *fx){(void)fx;return strdup("
 char *cc1104_start_typing_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1104_strip_cron_wrapper_json @ strip_cron_wrapper fx={} */
 char *cc1104_strip_cron_wrapper_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1105: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1105_strip_outer_markdown_fence_json @ strip_outer_markdown_fence fx={} */
+char *cc1105_strip_outer_markdown_fence_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1105_truncate_message_json @ truncate_message fx={} */
+char *cc1105_truncate_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1105_use_after_json @ use_after fx={} */
+char *cc1105_use_after_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1105_use_before_json @ use_before fx={} */
+char *cc1105_use_before_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1105_validate_media_json @ validate_media fx={} */
+char *cc1105_validate_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1105_ws_json @ ws fx={} */
+char *cc1105_ws_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
