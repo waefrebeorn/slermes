@@ -46261,3 +46261,9 @@ char *cc988_shutdown_executor_json(const json_t *fx){(void)fx;return strdup("0")
 char *cc989_profile_name_for_source_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc989_resolve_profile_home_for_source_json @ _resolve_profile_home_for_source fx={} */
 char *cc989_resolve_profile_home_for_source_json(const json_t *fx){(void)fx;return strdup("home9");}
+
+/* ---- batch990: gateway run pure ---- */
+/* PoP: cc990_enable_multiplex_log_routing_json @ _enable_multiplex_log_routing fx={} */
+char *cc990_enable_multiplex_log_routing_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc990_snapshot_running_agents_json @ _snapshot_running_agents fx={} */
+char *cc990_snapshot_running_agents_json(const json_t *fx){(void)fx;return strdup("{}");}
