@@ -43086,3 +43086,15 @@ char *cc514_check_version_json(const json_t *fx){
  const char*wire=cc514_s(json_obj_get(fx,"wire"));
  if(!strcmp(major,wire))return strdup("ok");
  char out[16384];snprintf(out,sizeof out,"ERROR:SyncError:this server speaks sync version '%s', but this Hermes speaks %s — update Hermes to sync with it",ver,wire[0]?wire:"1");return strdup(out);}
+
+/* ---- batch515: tools skills_sync_client pure ---- */
+static const char *cc515_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:NULL;}
+/* PoP: cc515_merge_skill_json @ _merge_skill fx={base:str|null,ours:str|null,theirs:str|null} */
+char *cc515_merge_skill_json(const json_t *fx){
+ const char*b=cc515_s(json_obj_get(fx,"base"));const char*o=cc515_s(json_obj_get(fx,"ours"));const char*t=cc515_s(json_obj_get(fx,"theirs"));
+ int eq_ot=(o==t)||(o&&t&&!strcmp(o,t));
+ if(eq_ot)return strdup(o?"either":"none");
+ int oc=!((b==o)||(b&&o&&!strcmp(b,o)));int tc=!((b==t)||(b&&t&&!strcmp(b,t)));
+ if(oc&&!tc)return strdup("ours");
+ if(tc&&!oc)return strdup("theirs");
+ return strdup("overlap");}
