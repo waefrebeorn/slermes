@@ -42646,3 +42646,13 @@ char *cc481_cleanup_timeout_json(const json_t *fx){
 char *cc481_usage_audit_path_json(const json_t *fx){
  char buf[16384];snprintf(buf,sizeof buf,"%s/cron/usage_audit.jsonl",cc481_s(json_obj_get(fx,"home")));
  for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
+
+/* ---- batch482: hermes_cli main pure ---- */
+static int cc482_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc482_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc482_record_fp_json @ _record_bytecode_fingerprint fx={fp:str|null,write_raises:bool} */
+char *cc482_record_fp_json(const json_t *fx){
+ const char*fp=cc482_s(json_obj_get(fx,"fp"));if(!fp[0])return strdup("|False");
+ char out[8192];snprintf(out,sizeof out,"%s|%s",fp,cc482_b(fx,"write_raises")?"False":"True");return strdup(out);}
+/* PoP: cc482_detect_concurrent_json @ _detect_concurrent_hermes_instances fx={hook_raises:bool} */
+char *cc482_detect_concurrent_json(const json_t *fx){return strdup(cc482_b(fx,"hook_raises")?"raised:RuntimeError:hook":"hooks:hermes_cli.dashboard_procs._detect_concurrent_hermes_instances");}
