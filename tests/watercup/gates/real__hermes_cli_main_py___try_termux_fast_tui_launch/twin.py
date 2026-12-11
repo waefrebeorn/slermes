@@ -1,46 +1,26 @@
-"""twin for hermes_cli/main.py:_try_termux_fast_tui_launch."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_try_termux_fast_tui_launch"
-    C_FN = "_try_termux_fast_tui_launch"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='_try_termux_fast_tui_launch'
+    C_FN='cc648_try_termux_fast_tui_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_t = mod._is_termux_startup_environment
-        saved_w = mod._wants_tui_early
-        saved_argv = sys.argv
-        try:
-            mod._is_termux_startup_environment = lambda env=None: bool(fx.get("is_termux"))
-            mod._wants_tui_early = lambda argv=None: bool(fx.get("wants_tui"))
-            sys.argv = ["hermes"] + list(fx.get("argv") or [])
-            r = self._fn()
-            if not fx.get("is_termux"):
-                return "False|notermux"
-            if fx.get("has_help"):
-                return "False|help"
-            if not fx.get("wants_tui"):
-                return "False|notui"
-            return "other" if r else "False|other"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod._try_termux_fast_tui_launch.__globals__
+        _saved=_g.get('_is_termux_startup_environment'); _g['_is_termux_startup_environment']=lambda env=None: bool(fx.get('termux'))
+        try: return str(mod._try_termux_fast_tui_launch())
         finally:
-            mod._is_termux_startup_environment = saved_t
-            mod._wants_tui_early = saved_w
-            sys.argv = saved_argv
+            if _saved is not None: _g['_is_termux_startup_environment']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

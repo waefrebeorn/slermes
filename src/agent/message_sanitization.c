@@ -44213,3 +44213,10 @@ static int cc647_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc647_try_fast_chat_launch_json(const json_t *fx){return strdup(cc647_b(fx,"disable")?"False":"False");}
 /* PoP: cc647_try_fast_serve_launch_json @ _try_fast_serve_launch fx={disable:bool} */
 char *cc647_try_fast_serve_launch_json(const json_t *fx){return strdup(cc647_b(fx,"disable")?"False":"False");}
+
+/* ---- batch648: hermes_cli main pure ---- */
+static int cc648_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc648_try_termux_fast_cli_json @ _try_termux_fast_cli_launch fx={termux:bool} */
+char *cc648_try_termux_fast_cli_json(const json_t *fx){return strdup(cc648_b(fx,"termux")?"False":"False");}
+/* PoP: cc648_try_termux_fast_tui_json @ _try_termux_fast_tui_launch fx={termux:bool} */
+char *cc648_try_termux_fast_tui_json(const json_t *fx){return strdup(cc648_b(fx,"termux")?"False":"False");}

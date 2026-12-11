@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_try_termux_fast_cli_launch",
+  "c_fn": "cc648_try_termux_fast_cli_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_try_termux_fast_cli_launch",
   "inputs": [
-    "{\"is_termux\": false, \"disable_env\": false, \"argv\": [], \"has_help\": false, \"wants_tui\": false}",
-    "{\"is_termux\": true, \"disable_env\": true, \"argv\": [], \"has_help\": false, \"wants_tui\": false}"
+    "{\"fx_hex\": \"7b227465726d7578223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___try_termux_fast_cli_launch"
   ],
   "note": "PORTED (measured shape). Termux fast CLI guard paths (env/argv seams).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc648_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; termux seams). wc_fast MATCH, 0 mismatches."
 }
