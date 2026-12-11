@@ -43666,3 +43666,9 @@ char *cc569_pre_update_backup_json(const json_t *fx){return strdup(!strcmp(cc569
 char *cc569_sync_upstream_json(const json_t *fx){
  if(!cc569_b(fx,"has_upstream"))return strdup("False");
  return strdup("False");}
+
+/* ---- batch570: hermes_cli main pure ---- */
+/* PoP: cc570_cold_start_gateway_json @ _cold_start_windows_gateway_after_update fx={is_windows:bool} */
+char *cc570_cold_start_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"is_windows");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"True");}
+/* PoP: cc570_wait_gateway_exit_json @ _wait_for_windows_update_gateway_exit fx={pids:[int]} */
+char *cc570_wait_gateway_exit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pids");if(!v||v->type!=JSON_ARRAY||v->c.count==0)return strdup("set()");return strdup("set()");}

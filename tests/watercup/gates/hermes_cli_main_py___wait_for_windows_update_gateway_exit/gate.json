@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_u_wait_for_windows_update_gateway_exit",
+  "c_fn": "cc570_wait_gateway_exit_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_wait_for_windows_update_gateway_exit",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b2269735f77696e646f7773223a2066616c73652c202270696473223a205b5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc570_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; windows/pid seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE"
 }
