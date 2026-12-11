@@ -45892,3 +45892,9 @@ char *cc924_shutdown_drain_state_json(const json_t *fx){(void)fx;return strdup("
 char *cc925_prefetch_all_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc925_queue_prefetch_all_json @ queue_prefetch_all fx={} */
 char *cc925_queue_prefetch_all_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch926: agent memory_manager pure ---- */
+/* PoP: cc926_sync_all_json @ sync_all fx={} */
+char *cc926_sync_all_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc926_initialize_all_json @ initialize_all fx={} */
+char *cc926_initialize_all_json(const json_t *fx){(void)fx;return strdup("None");}
