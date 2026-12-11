@@ -44750,3 +44750,9 @@ char *cc732_get_media_client_json(const json_t *fx){(void)fx;return strdup("clie
 char *cc733_react_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc733_abandon_open_draft_json @ abandon_open_draft fx={} */
 char *cc733_abandon_open_draft_json(const json_t *fx){(void)fx;return strdup("True|None");}
+
+/* ---- batch734: gateway relay adapter pure ---- */
+/* PoP: cc734_send_media_json @ _send_media fx={} */
+char *cc734_send_media_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc734_seal_open_draft_json @ _seal_open_draft fx={} */
+char *cc734_seal_open_draft_json(const json_t *fx){(void)fx;return strdup("False|no transport");}

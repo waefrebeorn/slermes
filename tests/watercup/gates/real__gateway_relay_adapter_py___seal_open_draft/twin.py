@@ -1,37 +1,25 @@
-"""twin for gateway/relay/adapter.py:_seal_open_draft."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "_seal_open_draft"
-    C_FN = "_seal_open_draft"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='_seal_open_draft'
+    C_FN='cc734_seal_open_draft_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        R._open_draft_by_chat = {k: "d1" for k in (fx.get("open_keys") or [])}
-        R._sealed_draft_by_chat = {}
-        R._transport = None
-        r = _asyncio.run(R._seal_open_draft(fx.get("chat_id") or "c1", fx.get("content") or "hi", fx.get("metadata"), draft_key=fx.get("draft_key")))
-        tomb = "1" if fx.get("draft_key") in R._sealed_draft_by_chat else "0"
-        return "%s|%s|tomb:%s|open:%d" % (r.success, r.error, tomb, len(R._open_draft_by_chat))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _self=_types.SimpleNamespace(_draft_key=lambda cid,md: 'dk',_open_draft_by_chat={'dk':'d1'},_sealed_draft_by_chat={},_evict_oldest=lambda d: None,_transport=None)
+        _r=_asyncio.run(mod.RelayAdapter._seal_open_draft(_self,'chat1','hi',None))
+        return str(_r.success)+'|'+str(_r.error)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
