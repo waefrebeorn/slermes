@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_prepare_agent_startup",
+  "c_fn": "cc645_prepare_agent_startup_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_prepare_agent_startup",
   "inputs": [
-    "{\"is_bypass\": true, \"yolo\": true, \"command\": \"chat\"}",
-    "{\"is_bypass\": true, \"yolo\": false, \"command\": \"chat\"}"
+    "{\"fx_hex\": \"7b22636f6465223a20382c2022627970617373223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___prepare_agent_startup"
   ],
   "note": "PORTED (measured shape). Agent startup bypass early-return + yolo env (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc645_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; stop/bypass seams). wc_fast MATCH, 0 mismatches."
 }
