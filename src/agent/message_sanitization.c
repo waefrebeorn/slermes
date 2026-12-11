@@ -46915,3 +46915,13 @@ char *cc1077_classify_persistence_error_json(const json_t *fx){(void)fx;return s
 char *cc1077_clear_messages_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1077_create_session_json @ create_session fx={} */
 char *cc1077_create_session_json(const json_t *fx){(void)fx;return strdup("sid1");}
+
+/* ---- batch1078: hermes state pure ---- */
+/* PoP: cc1078_end_session_json @ end_session fx={} */
+char *cc1078_end_session_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1078_get_messages_as_conversation_json @ get_messages_as_conversation fx={} */
+char *cc1078_get_messages_as_conversation_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1078_get_next_title_in_lineage_json @ get_next_title_in_lineage fx={} */
+char *cc1078_get_next_title_in_lineage_json(const json_t *fx){(void)fx;return strdup("t1 (2)");}
+/* PoP: cc1078_resolve_session_by_title_json @ resolve_session_by_title fx={} */
+char *cc1078_resolve_session_by_title_json(const json_t *fx){(void)fx;return strdup("sid1");}

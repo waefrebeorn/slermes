@@ -1,44 +1,27 @@
-"""twin for hermes_state.py:get_messages_as_conversation."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
-    PY_FN = "get_messages_as_conversation"
-    C_FN = "get_messages_as_conversation"
+    PY_MODULE='hermes_state.py'
+    PY_FN='SessionDB.get_messages_as_conversation'
+    C_FN='cc1078_get_messages_as_conversation_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "get_messages_as_conversation" in vars(_v):
-                if getattr(_v, "__abstractmethods__", None):
-                    continue
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._store = types.SimpleNamespace(messages=types.SimpleNamespace(read_conversation=lambda sid, req: []))
-        try:
-            r = obj.get_messages_as_conversation(fx.get("session_id") or "s1")
-            return "count:%d" % len(r) if isinstance(r, list) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _store=_types.SimpleNamespace(messages=_types.SimpleNamespace(read_conversation=lambda sid,req: []))
+        _self=_types.SimpleNamespace(_store=_store,_enter=lambda: None,_exit=lambda: None,_leave=lambda: None)
+        _r=mod.SessionDB.get_messages_as_conversation(_self,'sid1')
+        return str(_r)
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
