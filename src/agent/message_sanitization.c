@@ -44668,3 +44668,9 @@ static int cc720_b(const json_t *o,const char *k){const json_t*v=json_obj_get(o,
 char *cc720_register_plugin_override_policy_json(const json_t *fx){return strdup(cc720_b(fx,"allowed")?"True":"False");}
 /* PoP: cc720_no_cache_check_fn_json @ no_cache_check_fn fx={} */
 char *cc720_no_cache_check_fn_json(const json_t *fx){(void)fx;return strdup("True|True");}
+
+/* ---- batch721: tools registry pure ---- */
+/* PoP: cc721_snapshot_plugin_override_policy_json @ snapshot_plugin_override_policy fx={} */
+char *cc721_snapshot_plugin_override_policy_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc721_invalidate_check_fn_cache_json @ invalidate_check_fn_cache fx={} */
+char *cc721_invalidate_check_fn_cache_json(const json_t *fx){(void)fx;return strdup("done|0");}

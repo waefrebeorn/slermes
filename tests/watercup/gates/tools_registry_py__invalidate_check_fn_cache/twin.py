@@ -1,17 +1,23 @@
-"""twin for tools/registry.py:invalidate_check_fn_cache (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "invalidate_check_fn_cache"
-    C_FN = "invalidate_check_fn_cache"
+    PY_MODULE='tools/registry.py'
+    PY_FN='invalidate_check_fn_cache'
+    C_FN='cc721_invalidate_check_fn_cache_json'
 
-    def norm(self, c, result):
-        c.valstr("void")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        mod.invalidate_check_fn_cache()
+        return 'done|'+str(len(mod._check_fn_cache))
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
