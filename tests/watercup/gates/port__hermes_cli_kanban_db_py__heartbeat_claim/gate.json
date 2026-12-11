@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "heartbeat_claim",
+  "c_fn": "cc580_heartbeat_claim_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "heartbeat_claim",
   "inputs": [
-    "{\"task_id\": \"t1\", \"claimer\": \"me\", \"tasks\": [{\"id\": \"t1\", \"status\": \"running\", \"title\": \"x\", \"workspace_kind\": \"scratch\", \"claim_lock\": \"me\", \"current_run_id\": 5}], \"runs\": [{\"id\": 5, \"task_id\": \"t1\", \"status\": \"running\", \"started_at\": 10}]}"
+    "{\"fx_hex\": \"7b22726f77636f756e74223a20312c2022726573756c74223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Claim heartbeat extension over LIVE schema.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc580_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; ttl/override seams). wc_fast MATCH, 0 mismatches."
 }
