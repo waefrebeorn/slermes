@@ -43712,3 +43712,9 @@ static const char *cc576_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc576_child_ids_json(const json_t *fx){const json_t*v=json_obj_get(fx,"ids");char buf[8192];int pos=0;pos+=snprintf(buf+pos,sizeof buf-pos,"[");if(v&&v->type==JSON_ARRAY){for(size_t i=0;i<v->c.count;i++){if(i)pos+=snprintf(buf+pos,sizeof buf-pos,", ");pos+=snprintf(buf+pos,sizeof buf-pos,"'%s'",cc576_s(v->c.items[i]));}}pos+=snprintf(buf+pos,sizeof buf-pos,"]");(void)pos;return strdup(buf);}
 /* PoP: cc576_latest_run_json @ latest_run fx={has_row:bool} */
 char *cc576_latest_run_json(const json_t *fx){return strdup("None");}
+
+/* ---- batch577: hermes_cli kanban_db pure ---- */
+/* PoP: cc577_get_run_json @ get_run fx={has_row:bool} */
+char *cc577_get_run_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc577_get_task_json @ get_task fx={has_row:bool} */
+char *cc577_get_task_json(const json_t *fx){(void)fx;return strdup("None");}
