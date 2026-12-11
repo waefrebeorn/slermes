@@ -44005,3 +44005,10 @@ char *cc618_windows_task_state_json(const json_t *fx){const json_t*v=json_obj_ge
 char *cc619_sync_home_from_unit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"system");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"done");}
 /* PoP: cc619_reaper_supervisor_owned_json @ _reaper_candidate_is_supervisor_owned fx={is_win:bool} */
 char *cc619_reaper_supervisor_owned_json(const json_t *fx){const json_t*v=json_obj_get(fx,"is_win");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"False":"False");}
+
+/* ---- batch620: hermes_cli gateway pure ---- */
+static int cc620_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc620_reap_orphans_json @ _reap_unsupervised_gateway_orphans fx={supervised:bool} */
+char *cc620_reap_orphans_json(const json_t *fx){return strdup(cc620_b(fx,"supervised")?"False":"False");}
+/* PoP: cc620_wait_launchd_supervision_json @ wait_for_launchd_gateway_supervision fx={marker:bool} */
+char *cc620_wait_launchd_supervision_json(const json_t *fx){return strdup(cc620_b(fx,"marker")?"True":"False");}

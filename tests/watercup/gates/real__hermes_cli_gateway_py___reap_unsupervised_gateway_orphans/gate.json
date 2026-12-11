@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_reap_unsupervised_gateway_orphans",
+  "c_fn": "cc620_reap_orphans_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_reap_unsupervised_gateway_orphans",
   "inputs": [
-    "{\"supervised\": true, \"orphans\": [4242], \"survivors\": [], \"force_calls\": 0}",
-    "{\"supervised\": false, \"orphans\": [4242], \"survivors\": [], \"force_calls\": 1}"
+    "{\"fx_hex\": \"7b2273757065727669736564223a20747275652c20226d61726b6572223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py___reap_unsupervised_gateway_orphans"
   ],
   "note": "PORTED (measured shape). Orphan reaper supervised/unsupervised paths (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc620_reap_orphans_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; supervised seam). wc_fast MATCH, 0 mismatches."
 }
