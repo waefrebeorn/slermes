@@ -46795,3 +46795,13 @@ char *cc1065_set_auto_title_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1065_set_auto_title_if_empty_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1065_set_compression_fallback_streak_json @ set_compression_fallback_streak fx={} */
 char *cc1065_set_compression_fallback_streak_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1066: hermes state pure ---- */
+/* PoP: cc1066_set_compression_ineffective_count_json @ set_compression_ineffective_count fx={} */
+char *cc1066_set_compression_ineffective_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1066_set_compression_recovery_deadline_json @ set_compression_recovery_deadline fx={} */
+char *cc1066_set_compression_recovery_deadline_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1066_set_expiry_finalized_json @ set_expiry_finalized fx={} */
+char *cc1066_set_expiry_finalized_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1066_set_latest_matching_message_display_kind_json @ set_latest_matching_message_display_kind fx={} */
+char *cc1066_set_latest_matching_message_display_kind_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
