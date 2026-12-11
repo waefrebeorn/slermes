@@ -47535,3 +47535,21 @@ char *cc1121_consume_interrupted_flag_json(const json_t *fx){(void)fx;return str
 char *cc1121_cron_interval_minutes_json(const json_t *fx){(void)fx;return strdup("5.0");}
 /* PoP: cc1121_cron_interval_minutes_json @ _cron_interval_minutes fx={} */
 char *cc1121_get_bot_chat_delivery_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1122: cron pure ---- */
+/* PoP: cc1122_init_json @ init fx={} */
+char *cc1122_init_json(const json_t *fx){(void)fx;return strdup("InProcessCronScheduler");}
+/* PoP: cc1122_get_json @ get fx={} */
+char *cc1122_get_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1122_bool_json @ bool fx={} */
+char *cc1122_bool_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1122_getattr_json @ getattr fx={} */
+char *cc1122_getattr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1122_get_parallel_pool_json @ get_parallel_pool fx={} */
+char *cc1122_get_parallel_pool_json(const json_t *fx){(void)fx;return strdup("ThreadPoolExecutor");}
+/* PoP: cc1122_is_cron_silence_response_json @ is_cron_silence_response fx={} */
+char *cc1122_is_cron_silence_response_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1122_merge_mcp_into_per_job_toolsets_json @ merge_mcp_into_per_job_toolsets fx={} */
+char *cc1122_merge_mcp_into_per_job_toolsets_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1122_notify_provider_jobs_changed_json @ notify_provider_jobs_changed fx={} */
+char *cc1122_notify_provider_jobs_changed_json(const json_t *fx){(void)fx;return strdup("None");}

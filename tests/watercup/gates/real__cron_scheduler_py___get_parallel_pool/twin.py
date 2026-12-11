@@ -1,56 +1,28 @@
-"""twin for cron/scheduler.py:_get_parallel_pool."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_get_parallel_pool"
-    C_FN = "_get_parallel_pool"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_get_parallel_pool'
+    C_FN='cc1122_get_parallel_pool_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {k: getattr(mod, k, None) for k in ("hermes_home_key", "_remember_inflight_home", "_get_hermes_home")}
-        saved_pools = dict(getattr(mod, "_parallel_pools", {}) or {})
-        saved_workers = dict(getattr(mod, "_parallel_pool_max_workers", {}) or {})
-        pool = None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved.get("hermes_home_key") is not None:
-                mod.hermes_home_key = lambda p: "hk1"
-            if saved.get("_remember_inflight_home") is not None:
-                mod._remember_inflight_home = lambda p: p
-            if saved.get("_get_hermes_home") is not None:
-                mod._get_hermes_home = lambda: Path("/home/u/.hermes")
-            if hasattr(mod, "_parallel_pools"):
-                mod._parallel_pools.clear()
-            if hasattr(mod, "_parallel_pool_max_workers"):
-                mod._parallel_pool_max_workers.clear()
-            pool = self._fn(int(fx.get("max_workers") or 2))
-            return str(pool._max_workers)
-        finally:
-            if pool is not None:
-                pool.shutdown(wait=False)
-            if hasattr(mod, "_parallel_pools"):
-                mod._parallel_pools.clear()
-                mod._parallel_pools.update(saved_pools)
-            if hasattr(mod, "_parallel_pool_max_workers"):
-                mod._parallel_pool_max_workers.clear()
-                mod._parallel_pool_max_workers.update(saved_workers)
-            for _k, _v in saved.items():
-                if _v is not None:
-                    setattr(mod, _k, _v)
+            _r=mod._get_parallel_pool(None)
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

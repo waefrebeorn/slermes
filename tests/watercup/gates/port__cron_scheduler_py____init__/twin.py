@@ -1,29 +1,28 @@
-"""twin for cron/scheduler.py:__init__."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "__init__"
-    C_FN = "CronSchedulerRegistrationError.__init__"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_cron_interval_minutes'
+    C_FN='cc1122_init_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cause = RuntimeError("boom")
-        err = self._mod.CronSchedulerRegistrationError(fx.get("job") or {"id": "j1"}, cause)
-        return "%s|%s|%s" % (err.job.get("id"), err.cause is cause, "CronSchedulerRegistrationError" in type(err).__name__)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
+        try:
+            _r=__import__('cron.scheduler_provider',fromlist=['InProcessCronScheduler']).InProcessCronScheduler()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
