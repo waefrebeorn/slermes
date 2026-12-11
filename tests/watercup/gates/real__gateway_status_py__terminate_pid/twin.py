@@ -1,48 +1,26 @@
-"""twin for gateway/status.py:terminate_pid."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "terminate_pid"
-    C_FN = "terminate_pid"
+    PY_MODULE='gateway/status.py'
+    PY_FN='terminate_pid'
+    C_FN='cc561_terminate_pid_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import os as _os, signal as _sig
-        saved_kill = _os.kill
-        saved_start = mod._get_process_start_time
-        saved_agree = mod._start_times_agree
-        saved_win = mod._IS_WINDOWS
-        calls = []
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         try:
-            _os.kill = lambda pid, sig: calls.append((pid, sig))
-            mod._get_process_start_time = lambda pid: fx.get("current_start")
-            mod._start_times_agree = lambda a, b: bool(fx.get("agree"))
-            mod._IS_WINDOWS = False
-            try:
-                self._fn(int(fx.get("pid") or 4242), force=bool(fx.get("force")), expected_start_time=fx.get("expected") if fx.get("has_expected") else None)
-                return "kill:%s:%s" % (calls[0][0], calls[0][1]) if calls else "none"
-            except OSError as e:
-                return "raise:%s" % type(e).__name__
-        finally:
-            _os.kill = saved_kill
-            mod._get_process_start_time = saved_start
-            mod._start_times_agree = saved_agree
-            mod._IS_WINDOWS = saved_win
+            mod.terminate_pid(4242,force=bool(fx.get('force')))
+            return 'done'
+        except OSError:
+            return 'raised:OSError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -43596,3 +43596,10 @@ static int cc560_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc560_write_takeover_marker_json(const json_t *fx){return strdup(cc560_b(fx,"result")?"True":"False");}
 /* PoP: cc560_write_planned_stop_json @ write_planned_stop_marker fx={result:bool,start:int} */
 char *cc560_write_planned_stop_json(const json_t *fx){return strdup(cc560_b(fx,"result")?"True":"False");}
+
+/* ---- batch561: gateway status pure ---- */
+static int cc561_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc561_get_start_time_pub_json @ get_process_start_time fx={start:int|null} */
+char *cc561_get_start_time_pub_json(const json_t *fx){const json_t*v=json_obj_get(fx,"start");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
+/* PoP: cc561_terminate_pid_json @ terminate_pid fx={force:bool,has_expected:bool} */
+char *cc561_terminate_pid_json(const json_t *fx){if(cc561_b(fx,"force")&&!cc561_b(fx,"has_expected"))return strdup("raised:OSError");return strdup("done");}

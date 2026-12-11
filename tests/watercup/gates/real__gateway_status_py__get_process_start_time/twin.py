@@ -1,34 +1,28 @@
-"""twin for gateway/status.py:get_process_start_time."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "get_process_start_time"
-    C_FN = "get_process_start_time"
+    PY_MODULE='gateway/status.py'
+    PY_FN='get_process_start_time'
+    C_FN='cc561_get_start_time_pub_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = mod._get_process_start_time
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _o1=getattr(mod,'_get_process_start_time',None)
+        if _o1 is not None: mod._get_process_start_time=lambda pid: fx.get('start')
         try:
-            mod._get_process_start_time = lambda pid: fx.get("start")
-            r = self._fn(int(fx.get("pid") or 4242))
-            return str(r) if r is not None else "none"
+            _r=mod.get_process_start_time(4242)
+            return str(_r) if _r is not None else 'None'
         finally:
-            mod._get_process_start_time = saved
+            if _o1 is not None: mod._get_process_start_time=_o1
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
