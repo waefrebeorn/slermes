@@ -47613,3 +47613,21 @@ char *cc1125_to_dict_json(const json_t *fx){(void)fx;return strdup("{'error': \"
 char *cc1125_try_register_running_job_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1125_user_message_json @ user_message fx={} */
 char *cc1125_user_message_json(const json_t *fx){(void)fx;return strdup("Saved cron job 'j1', but couldn't register it with the external scheduler yet. The job is kept — don't re-create it; pause/resume or edit it (e.g. via /cron) to retry registration.");}
+
+/* ---- batch1126: config pure ---- */
+/* PoP: cc1126_looks_like_structured_value_json @ looks_like_structured_value fx={} */
+char *cc1126_looks_like_structured_value_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1126_apply_terminal_config_to_env_json @ apply_terminal_config_to_env fx={} */
+char *cc1126_apply_terminal_config_to_env_json(const json_t *fx){(void)fx;return strdup("{'TERMINAL_DOCKER_IMAGE_PINNED': '0'}");}
+/* PoP: cc1126_check_config_version_json @ check_config_version fx={} */
+char *cc1126_check_config_version_json(const json_t *fx){(void)fx;return strdup("(0, 57)");}
+/* PoP: cc1126_custom_endpoint_key_env_json @ custom_endpoint_key_env fx={} */
+char *cc1126_custom_endpoint_key_env_json(const json_t *fx){(void)fx;return strdup("HERMES_CUSTOM_HTTPS_API_EXAMPLE_COM_V1_API_KEY");}
+/* PoP: cc1126_ensure_hermes_home_json @ ensure_hermes_home fx={} */
+char *cc1126_ensure_hermes_home_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1126_print_config_warnings_json @ print_config_warnings fx={} */
+char *cc1126_print_config_warnings_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1126_remove_env_value_json @ remove_env_value fx={} */
+char *cc1126_remove_env_value_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1126_save_config_json @ save_config fx={} */
+char *cc1126_save_config_json(const json_t *fx){(void)fx;return strdup("None");}

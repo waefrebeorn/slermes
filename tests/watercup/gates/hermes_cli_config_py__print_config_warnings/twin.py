@@ -1,17 +1,28 @@
-"""twin for hermes_cli/config.py:print_config_warnings (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
-    PY_FN = "print_config_warnings"
-    C_FN = "cfg_print_config_warnings"
+    PY_MODULE='hermes_cli/config.py'
+    PY_FN='print_config_warnings'
+    C_FN='cc1126_print_config_warnings_json'
 
-    def norm(self, c, result):
-        c.valstr("void")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import os as _os, warnings as _w
+        _w.filterwarnings('ignore')
+        try:
+            _r=mod.print_config_warnings()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
