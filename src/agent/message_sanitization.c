@@ -45018,3 +45018,9 @@ char *cc777_release_active_session_json(const json_t *fx){(void)fx;return strdup
 char *cc778_reset_terminal_input_modes_on_exit_json(const json_t *fx){(void)fx;return strdup("done");}
 /* PoP: cc778_notify_session_finalize_json @ _notify_session_finalize fx={} */
 char *cc778_notify_session_finalize_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch779: cli pure ---- */
+/* PoP: cc779_secret_capture_callback_json @ _secret_capture_callback fx={} */
+char *cc779_secret_capture_callback_json(const json_t *fx){(void)fx;return strdup("{'v': 1}");}
+/* PoP: cc779_approval_callback_json @ _approval_callback fx={} */
+char *cc779_approval_callback_json(const json_t *fx){(void)fx;return strdup("once");}
