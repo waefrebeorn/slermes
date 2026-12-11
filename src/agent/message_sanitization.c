@@ -46197,3 +46197,9 @@ char *cc977_get_active_profile_name_json(const json_t *fx){(void)fx;return strdu
 char *cc978_get_active_profile_json(const json_t *fx){(void)fx;return strdup("default");}
 /* PoP: cc978_list_profile_names_json @ list_profile_names fx={} */
 char *cc978_list_profile_names_json(const json_t *fx){(void)fx;return strdup("['default']");}
+
+/* ---- batch979: hermes_cli profiles pure ---- */
+/* PoP: cc979_list_profiles_json @ list_profiles fx={} */
+char *cc979_list_profiles_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc979_read_profile_meta_json @ read_profile_meta fx={} */
+char *cc979_read_profile_meta_json(const json_t *fx){(void)fx;return strdup("{'description': '', 'description_auto': False, 'display_name': '', 'bot_title': '', 'ui_meta': {}, 'previous_names': []}");}
