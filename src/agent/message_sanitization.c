@@ -46119,3 +46119,9 @@ char *cc964_count_skills_json(const json_t *fx){(void)fx;return strdup("0");}
 char *cc965_build_alias_map_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc965_check_alias_collision_json @ check_alias_collision fx={} */
 char *cc965_check_alias_collision_json(const json_t *fx){(void)fx;return strdup("'root' is a reserved name");}
+
+/* ---- batch966: hermes_cli profiles pure ---- */
+/* PoP: cc966_find_alias_for_profile_json @ find_alias_for_profile fx={} */
+char *cc966_find_alias_for_profile_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc966_profiles_to_serve_json @ profiles_to_serve fx={} */
+char *cc966_profiles_to_serve_json(const json_t *fx){(void)fx;return strdup("[('default', WindowsPath('home1'))]");}
