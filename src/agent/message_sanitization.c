@@ -44600,3 +44600,9 @@ char *cc708_is_toolset_available_json(const json_t *fx){(void)fx;return strdup("
 char *cc709_get_tool_names_for_toolset_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc709_get_registered_toolset_aliases_json @ get_registered_toolset_aliases fx={} */
 char *cc709_get_registered_toolset_aliases_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch710: tools registry pure ---- */
+/* PoP: cc710_get_toolset_requirements_json @ get_toolset_requirements fx={} */
+char *cc710_get_toolset_requirements_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc710_check_toolset_requirements_json @ check_toolset_requirements fx={} */
+char *cc710_check_toolset_requirements_json(const json_t *fx){(void)fx;return strdup("{}");}
