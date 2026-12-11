@@ -39069,3 +39069,63 @@ char *cc398_max_concurrent_json(const json_t *fx) {
     snprintf(buf, sizeof buf, "%lld", val);
     return strdup(buf);
 }
+
+/* ---- batch399: hermes_cli main pure ---- */
+
+static int cc399_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc399_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc399_win(char *s) {
+    for (size_t i = 0; s && s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+/* PoP: cc399_plugin_discovery_json @ _plugin_cli_discovery_needed
+ * fx = {first:str|null, builtins:[str]} (argv/builtins seams) */
+char *cc399_plugin_discovery_json(const json_t *fx) {
+    const json_t *fv = json_obj_get(fx, "first");
+    if (!fv || fv->type == JSON_NULL) return strdup("False");
+    const char *first = cc399_str_or_empty(fv);
+    const json_t *builtins = json_obj_get(fx, "builtins");
+    if (builtins && builtins->type == JSON_ARRAY) {
+        for (size_t i = 0; i < builtins->c.count; i++) {
+            if (strcmp(cc399_str_or_empty(builtins->c.items[i]), first) == 0) {
+                return strdup("False");
+            }
+        }
+    }
+    return strdup("True");
+}
+
+/* PoP: cc399_stamp_path_json @ _termux_bundled_skills_stamp_path fx={home:str} */
+char *cc399_stamp_path_json(const json_t *fx) {
+    const char *home = cc399_str_or_empty(json_obj_get(fx, "home"));
+    char out[8192];
+    snprintf(out, sizeof out, "%s/skills/.termux_bundled_sync_stamp", home);
+    cc399_win(out);
+    return strdup(out);
+}
+
+/* PoP: cc399_fingerprint_json @ _termux_bundled_skills_fingerprint
+ * fx = {git_fp:str, identity:str, mtime_ns:int, size:int, stat_raises:bool} */
+char *cc399_fingerprint_json(const json_t *fx) {
+    const char *git_fp = cc399_str_or_empty(json_obj_get(fx, "git_fp"));
+    if (git_fp[0]) return strdup(git_fp);
+    const char *identity = cc399_str_or_empty(json_obj_get(fx, "identity"));
+    char out[8192];
+    if (cc399_bool_field(fx, "stat_raises")) {
+        snprintf(out, sizeof out, "skills:%s:missing", identity);
+        return strdup(out);
+    }
+    const json_t *mv = json_obj_get(fx, "mtime_ns");
+    const json_t *sv = json_obj_get(fx, "size");
+    long long mtime = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
+    long long size = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0;
+    snprintf(out, sizeof out, "skills:%s:%lld:%lld", identity, mtime, size);
+    return strdup(out);
+}
