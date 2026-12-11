@@ -42376,3 +42376,7 @@ char *cc460_validate_syntax_json(const json_t *fx){
  if(!cc460_b(fx,"exists")||cc460_b(fx,"compiles"))return strdup("(True, None, None)");
  char *j=strdup(cc460_s(json_obj_get(fx,"joined")));for(char*p=j;*p;p++)if(*p=='/')*p='\\';
  char out[16384];snprintf(out,sizeof out,"(False, '%s', '%s')",j,cc460_s(json_obj_get(fx,"err")));free(j);return strdup(out);}
+
+/* ---- batch461: gateway base pure ---- */
+/* PoP: cc461_text_debounce_store_json @ _text_debounce_store fx={lazy_result:str} */
+char *cc461_text_debounce_store_json(const json_t *fx){const json_t*v=json_obj_get(fx,"lazy_result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"{}");}
