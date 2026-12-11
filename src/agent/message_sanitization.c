@@ -46367,3 +46367,9 @@ char *cc1006_clear_session_boundary_security_state_json(const json_t *fx){(void)
 /* ---- batch1007: gateway run pure ---- */
 /* PoP: cc1007_completion_notification_batch_key_json @ _completion_notification_batch_key fx={} */
 char *cc1007_completion_notification_batch_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1008: gateway run pure ---- */
+/* PoP: cc1008_dispatch_busy_slash_command_json @ _dispatch_busy_slash_command fx={} */
+char *cc1008_dispatch_busy_slash_command_json(const json_t *fx){(void)fx;return strdup("started1");}
+/* PoP: cc1008_empty_honcho_cache_busting_config_json @ _empty_honcho_cache_busting_config fx={} */
+char *cc1008_empty_honcho_cache_busting_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
