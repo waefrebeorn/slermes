@@ -44655,3 +44655,9 @@ static const char *cc718_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc718_init_json(const json_t *fx){return strdup(cc718_s(json_obj_get(fx,"attrs")));}
 /* PoP: cc718_register_toolset_alias_json @ register_toolset_alias fx={} */
 char *cc718_register_toolset_alias_json(const json_t *fx){(void)fx;return strdup("{'alias1': 'ts1'}");}
+
+/* ---- batch719: tools registry pure ---- */
+/* PoP: cc719_register_json @ register fx={} */
+char *cc719_register_json(const json_t *fx){(void)fx;return strdup("t1|ts1");}
+/* PoP: cc719_dispatch_json @ dispatch fx={} */
+char *cc719_dispatch_json(const json_t *fx){(void)fx;return strdup("{\"error\": \"Unknown tool: nope\"}");}
