@@ -1,41 +1,31 @@
-"""twin for hermes_cli/main.py:_advertise_agent_env."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_advertise_agent_env"
-    C_FN = "_advertise_agent_env"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='_advertise_agent_env'
+    C_FN='cc471_advertise_env_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         import os as _os
-        saved = {k: _os.environ.get(k) for k in ("AI_AGENT", "HERMES_AGENT")}
+        _saved=dict(_os.environ)
+        if fx.get('existing_ai') is None: _os.environ.pop('AI_AGENT',None)
+        else: _os.environ['AI_AGENT']=fx.get('existing_ai')
+        _os.environ.pop('HERMES_AGENT',None)
         try:
-            for k in saved:
-                _os.environ.pop(k, None)
-            if fx.get("preset_ai_agent"):
-                _os.environ["AI_AGENT"] = fx.get("preset_ai_agent")
-            self._fn()
-            return "%s|%s" % (_os.environ.get("AI_AGENT", "-"), _os.environ.get("HERMES_AGENT", "-"))
+            mod._advertise_agent_env()
+            return f"{_os.environ.get('AI_AGENT','')}|{_os.environ.get('HERMES_AGENT','')}"
         finally:
-            for k in saved:
-                _os.environ.pop(k, None)
-            for k, v in saved.items():
-                if v is not None:
-                    _os.environ[k] = v
+            _os.environ.clear(); _os.environ.update(_saved)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

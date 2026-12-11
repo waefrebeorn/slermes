@@ -42495,3 +42495,11 @@ char *cc470_is_pid_ancestor_json(const json_t *fx){
  const json_t*ch=json_obj_get(fx,"chain");
  if(ch&&ch->type==JSON_ARRAY)for(size_t i=0;i<ch->c.count;i++){const json_t*e=ch->c.items[i];if(e&&e->type==JSON_NUMBER&&(long long)e->num_val==tp)return strdup("True");}
  return strdup("False");}
+
+/* ---- batch471: hermes_cli main pure ---- */
+static int cc471_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc471_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc471_print_version_json @ _print_version_info fx={check:bool} */
+char *cc471_print_version_json(const json_t *fx){return strdup(cc471_b(fx,"check")?"True":"False");}
+/* PoP: cc471_advertise_env_json @ _advertise_agent_env fx={existing_ai:str|null} */
+char *cc471_advertise_env_json(const json_t *fx){const json_t*v=json_obj_get(fx,"existing_ai");const char*ai=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"hermes-agent";char out[8192];snprintf(out,sizeof out,"%s|true",ai);return strdup(out);}
