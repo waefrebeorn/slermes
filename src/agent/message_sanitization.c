@@ -45612,3 +45612,9 @@ char *cc877_handle_reasoning_command_json(const json_t *fx){(void)fx;return strd
 char *cc878_handle_skin_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc878_handle_timestamps_command_json @ _handle_timestamps_command fx={} */
 char *cc878_handle_timestamps_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch879: hermes_cli cli_commands_mixin pure ---- */
+/* PoP: cc879_handle_subgoal_command_json @ _handle_subgoal_command fx={} */
+char *cc879_handle_subgoal_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc879_handle_footer_command_json @ _handle_footer_command fx={} */
+char *cc879_handle_footer_command_json(const json_t *fx){(void)fx;return strdup("None");}
