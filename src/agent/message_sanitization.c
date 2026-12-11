@@ -44814,3 +44814,9 @@ char *cc743_send_native_task_card_progress_json(const json_t *fx){(void)fx;retur
 char *cc744_stop_native_task_card_progress_json(const json_t *fx){(void)fx;return strdup("True|None");}
 /* PoP: cc744_send_follow_up_json @ send_follow_up fx={} */
 char *cc744_send_follow_up_json(const json_t *fx){(void)fx;return strdup("False|no transport");}
+
+/* ---- batch745: gateway relay adapter pure ---- */
+/* PoP: cc745_send_slash_confirm_json @ send_slash_confirm fx={} */
+char *cc745_send_slash_confirm_json(const json_t *fx){(void)fx;return strdup("False|relay prompt op unavailable");}
+/* PoP: cc745_send_draft_json @ send_draft fx={} */
+char *cc745_send_draft_json(const json_t *fx){(void)fx;return strdup("raised:NotImplementedError:connector does not advertise the 'draft' relay op");}

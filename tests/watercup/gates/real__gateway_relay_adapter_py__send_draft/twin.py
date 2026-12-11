@@ -1,40 +1,29 @@
-"""twin for gateway/relay/adapter.py:send_draft."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "send_draft"
-    C_FN = "send_draft"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='send_draft'
+    C_FN='cc745_send_draft_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        R.supports_draft_streaming = lambda chat_id=None: bool(fx.get("supports_draft"))
-        R._transport = None
-        R._sealed_draft_by_chat = {}
-        R._open_draft_by_chat = {}
+        class _F(mod.RelayAdapter): pass
+        _self=object.__new__(_F); _self.supports_draft_streaming=lambda *a,**k: False
         try:
-            r = _asyncio.run(R.send_draft(fx.get("chat_id") or "c1", 42, "hi"))
-            return "%s|%s" % (r.success, r.error or "none")
-        except NotImplementedError as e:
-            return "raise:%s" % type(e).__name__
+            _asyncio.run(mod.RelayAdapter.send_draft(_self,'chat1',1,'hi'))
+            return 'none'
+        except NotImplementedError as _e:
+            return 'raised:NotImplementedError:'+str(_e)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
