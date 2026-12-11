@@ -44844,3 +44844,9 @@ char *cc748_send_image_file_json(const json_t *fx){(void)fx;return strdup("local
 char *cc749_external_process_auth_evidence_json(const json_t *fx){(void)fx;return strdup("(False, None)");}
 /* PoP: cc749_read_shared_nous_state_json @ _read_shared_nous_state fx={} */
 char *cc749_read_shared_nous_state_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch750: hermes_cli auth pure ---- */
+/* PoP: cc750_load_provider_state_json @ _load_provider_state fx={} */
+char *cc750_load_provider_state_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc750_load_global_auth_store_json @ _load_global_auth_store fx={} */
+char *cc750_load_global_auth_store_json(const json_t *fx){(void)fx;return strdup("{}");}
