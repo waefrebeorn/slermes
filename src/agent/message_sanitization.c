@@ -42388,3 +42388,10 @@ static const char *cc462_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc462_context_engine_json(const json_t *fx){const json_t*v=json_obj_get(fx,"engine");if(v&&v->type==JSON_STRING&&v->str_val)return strdup(v->str_val);return strdup("None");}
 /* PoP: cc462_delivery_manager_json @ _delivery_manager fx={joined:bool,joined_called:bool,discovered:bool,discover_called:bool,abandoned_after:bool} */
 char *cc462_delivery_manager_json(const json_t *fx){char out[128];snprintf(out,sizeof out,"%s|%s|%s",cc462_b(fx,"joined_called")?"True":"False",cc462_b(fx,"discover_called")?"True":"False",cc462_b(fx,"abandoned_after")?"True":"False");return strdup(out);}
+
+/* ---- batch463: gateway relay pure ---- */
+static int cc463_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc463_go_dormant_json @ go_dormant fx={has:bool,result:bool,raises:bool} */
+char *cc463_go_dormant_json(const json_t *fx){if(!cc463_b(fx,"has")||cc463_b(fx,"raises"))return strdup("False");return strdup(cc463_b(fx,"result")?"True":"False");}
+/* PoP: cc463_max_len_for_chat_json @ max_message_length_for_chat fx={max_len:int} */
+char *cc463_max_len_for_chat_json(const json_t *fx){const json_t*v=json_obj_get(fx,"max_len");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char out[32];snprintf(out,sizeof out,"%lld",n);return strdup(out);}
