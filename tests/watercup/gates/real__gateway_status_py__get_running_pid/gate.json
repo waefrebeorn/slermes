@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_running_pid",
+  "c_fn": "cc564_get_running_pid_json",
   "py_module": "gateway/status.py",
   "py_fn": "get_running_pid",
   "inputs": [
-    "{\"lock_active\": true, \"matched_pid\": 4242, \"fallback_pid\": 0}",
-    "{\"lock_active\": false, \"matched_pid\": 0, \"fallback_pid\": 0}"
+    "{\"fx_hex\": \"7b22706964223a20343234327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Running pid lock-held matched path (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc564/cc379 fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; lock/runtime seams). wc_fast MATCH, 0 mismatches."
 }

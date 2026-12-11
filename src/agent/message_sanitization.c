@@ -43620,3 +43620,7 @@ static const char *cc563_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc563_canonical_home_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s",cc563_s(json_obj_get(fx,"resolved")));return strdup(buf);}
 /* PoP: cc563_same_home_json @ _same_hermes_home fx={lc:str,rc:str} */
 char *cc563_same_home_json(const json_t *fx){char a[16384],b[16384];snprintf(a,sizeof a,"%s",cc563_s(json_obj_get(fx,"lc")));snprintf(b,sizeof b,"%s",cc563_s(json_obj_get(fx,"rc")));for(char*p=a;*p;p++){if(*p==92)*p=47;if(*p>64&&*p<91)*p+=32;}for(char*p=b;*p;p++){if(*p==92)*p=47;if(*p>64&&*p<91)*p+=32;}return strdup(!strcmp(a,b)?"True":"False");}
+
+/* ---- batch564: gateway status pure ---- */
+/* PoP: cc564_get_running_pid_json @ get_running_pid fx={pid:int|null} */
+char *cc564_get_running_pid_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}

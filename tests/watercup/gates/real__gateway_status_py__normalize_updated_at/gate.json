@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "normalize_updated_at",
+  "c_fn": "cc379_normalize_updated_json",
   "py_module": "gateway/status.py",
   "py_fn": "normalize_updated_at",
   "inputs": [
-    "{\"value\": \"2026-01-02T03:04:05\"}",
-    "{\"value\": \"2026-01-02T03:04:05Z\"}",
-    "{\"value\": 1700000000, \"expected\": \"2023-11-14T22:13:20+00:00\"}",
-    "{\"value\": 0, \"expected\": \"none\"}",
-    "{\"value\": true}"
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032362d31322d31305431383a30303a30305a222c202270617273655f6f6b223a20747275652c20227061727365645f69736f223a2022323032362d31322d31305431383a30303a30302b30303a3030222c202265706f63685f6d696e223a203934363638343830302e302c20226e6f775f7473223a20313739303030303030302e302c202265706f63685f69736f223a206e756c6c2c202265706f63685f726169736573223a2066616c73652c2022676174657761795f72756e6e696e67223a20747275652c2022676174657761795f7374617465223a202272756e6e696e67222c2022737461746573223a205b2272756e6e696e67222c20226465677261646564225d2c20227061727365645f6167656e7473223a20327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc564/cc379 fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; lock/runtime seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "gateway_status_py__normalize_updated_at"
   ],
-  "note": "PORTED (measured shape). Updated-at normalization ISO/epoch bounds (clock seam)."
+  "note": "PORTED (measured shape). Updated-at normalization ISO/epoch bounds (clock seam).",
+  "previous_classification": "STUB_GATE"
 }

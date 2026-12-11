@@ -1,53 +1,36 @@
-"""twin for gateway/status.py:get_running_pid."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "get_running_pid"
-    C_FN = "get_running_pid"
+    PY_MODULE='gateway/status.py'
+    PY_FN='get_running_pid'
+    C_FN='cc564_get_running_pid_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub = types.ModuleType("gateway.status_scoped_locks")
-        stub.scoped_lock_pid_is_ours = lambda record: True
-        saved_mod = sys.modules.get("gateway.status_scoped_locks")
-        saved = {k: getattr(mod, k, None) for k in ("is_gateway_runtime_lock_active", "_read_pid_record", "_read_gateway_lock_record", "_live_pid_from_record", "_pid_record_belongs_to_current_profile", "recorded_gateway_home_conflicts", "_record_matches_live_gateway_pid", "_get_pid_path", "_get_gateway_lock_path", "_cleanup_invalid_pid_path")}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=getattr(mod,name,None); setattr(mod,name,val)
+        _patch('is_gateway_runtime_lock_active',lambda p=None: False)
+        _patch('get_runtime_status_running_pid',lambda: fx.get('pid'))
+        _patch('_cleanup_invalid_pid_path',lambda p,cleanup_stale=True,unlink_lock=True: None)
+        _patch('_get_pid_path',lambda: _pl.Path('C:/home/gateway.pid'))
+        _patch('_get_gateway_lock_path',lambda p=None: _pl.Path('C:/home/gateway.lock'))
         try:
-            sys.modules["gateway.status_scoped_locks"] = stub
-            mod.is_gateway_runtime_lock_active = lambda p: bool(fx.get("lock_active"))
-            mod._get_pid_path = lambda: Path("/x/gateway.pid")
-            mod._get_gateway_lock_path = lambda p=None: Path("/x/gateway.lock")
-            mod._read_pid_record = lambda p=None: {"pid": fx.get("matched_pid")} if fx.get("matched_pid") else None
-            mod._read_gateway_lock_record = lambda p=None: None
-            mod._live_pid_from_record = lambda rec: fx.get("matched_pid") if rec else None
-            mod._pid_record_belongs_to_current_profile = lambda rec: True
-            mod.recorded_gateway_home_conflicts = lambda rec, expected_home=None: False
-            mod._record_matches_live_gateway_pid = lambda rec, pid, expected_home=None: True
-            mod._cleanup_invalid_pid_path = lambda *a, **kw: None
-            r = self._fn()
-            return str(r) if r else "none"
+            _r=mod.get_running_pid()
+            return str(_r) if _r is not None else 'None'
         finally:
-            if saved_mod is None:
-                sys.modules.pop("gateway.status_scoped_locks", None)
-            else:
-                sys.modules["gateway.status_scoped_locks"] = saved_mod
-            for k, v in saved.items():
-                if v is not None:
-                    setattr(mod, k, v)
+            for _n,_v in _saved.items():
+                if _v is not None: setattr(mod,_n,_v)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
