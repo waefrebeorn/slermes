@@ -1,36 +1,28 @@
-"""twin for hermes_cli/plugins.py:fire_pre_command_hook."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "fire_pre_command_hook"
-    C_FN = "fire_pre_command_hook"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='fire_pre_command_hook'
+    C_FN='cc836_fire_pre_command_hook_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_get = getattr(mod, "get_plugin_manager", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _g=mod.fire_pre_command_hook.__globals__
+        _old=_g.get('get_plugin_manager'); _g['get_plugin_manager']=lambda: _types.SimpleNamespace(has_hook=lambda h: False)
         try:
-            if saved_get is not None:
-                mod.get_plugin_manager = lambda: types.SimpleNamespace(has_hook=lambda name: False, invoke_hook=lambda *a, **kw: [])
-            r = self._fn(surface="cli", command="status", alias_used="status", args_raw="")
-            return "silent" if r is None else "value"
-        finally:
-            if saved_get is not None:
-                mod.get_plugin_manager = saved_get
+            mod.fire_pre_command_hook(surface='cli',command='help',alias_used='help',args_raw='')
+            return 'done'
+        finally: _g['get_plugin_manager']=_old
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

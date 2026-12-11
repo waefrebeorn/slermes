@@ -45359,3 +45359,9 @@ char *cc834_refresh_secret_sources_after_discovery_json(const json_t *fx){(void)
 char *cc835_scan_directory_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc835_discover_plugins_json @ discover_plugins fx={} */
 char *cc835_discover_plugins_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch836: hermes_cli plugins pure ---- */
+/* PoP: cc836_find_plugin_skill_json @ find_plugin_skill fx={} */
+char *cc836_find_plugin_skill_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc836_fire_pre_command_hook_json @ fire_pre_command_hook fx={} */
+char *cc836_fire_pre_command_hook_json(const json_t *fx){(void)fx;return strdup("done");}

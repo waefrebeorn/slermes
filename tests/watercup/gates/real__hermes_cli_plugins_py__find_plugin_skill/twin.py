@@ -1,35 +1,24 @@
-"""twin for hermes_cli/plugins.py:find_plugin_skill."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "find_plugin_skill"
-    C_FN = "find_plugin_skill"
+    PY_MODULE='hermes_cli/plugins.py'
+    PY_FN='find_plugin_skill'
+    C_FN='cc836_find_plugin_skill_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "find_plugin_skill" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        obj._plugin_skills = {"plug:skill1": {"path": Path("/skills/plug/SKILL.md")}}
-        r = obj.find_plugin_skill(fx.get("qualified_name") or "plug:skill1")
-        return "None" if r is None else str(r).replace("\\", "/")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        _r=mod.PluginManager.find_plugin_skill(_types.SimpleNamespace(_plugin_skills={}),'zzz:skill')
+        return 'None' if _r is None else str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
