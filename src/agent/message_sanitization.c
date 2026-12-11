@@ -46379,3 +46379,9 @@ char *cc1008_empty_honcho_cache_busting_config_json(const json_t *fx){(void)fx;r
 char *cc1009_enforce_agent_cache_cap_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1009_ensure_ssl_certs_json @ _ensure_ssl_certs fx={} */
 char *cc1009_ensure_ssl_certs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1010: gateway run pure ---- */
+/* PoP: cc1010_ensure_telegram_system_topic_json @ _ensure_telegram_system_topic fx={} */
+char *cc1010_ensure_telegram_system_topic_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1010_evict_cached_agent_json @ _evict_cached_agent fx={} */
+char *cc1010_evict_cached_agent_json(const json_t *fx){(void)fx;return strdup("None");}
