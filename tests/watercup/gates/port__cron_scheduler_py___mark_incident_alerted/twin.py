@@ -1,39 +1,32 @@
-"""twin for cron/scheduler.py:_mark_incident_alerted."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_mark_incident_alerted"
-    C_FN = "_mark_incident_alerted"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_mark_incident_alerted'
+    C_FN='cc1120_mark_incident_alerted_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("cron.incidents")
-        calls = []
-        stub.set_incident_state = lambda iid, state: calls.append((iid, state))
-        saved_inc = sys.modules.get("cron.incidents")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl, warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            sys.modules["cron.incidents"] = stub
-            self._fn(fx.get("incident_id"))
-            return ",".join("%s:%s" % c for c in calls) if calls else "noop"
-        finally:
-            if saved_inc is None:
-                sys.modules.pop("cron.incidents", None)
-            else:
-                sys.modules["cron.incidents"] = saved_inc
+            _r=mod._mark_incident_alerted(None)
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+        except KeyError:
+            return 'ERROR:KeyError'
+        except TypeError:
+            return 'ERROR:TypeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

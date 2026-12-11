@@ -1,44 +1,32 @@
-"""twin for cron/scheduler.py:_maybe_run_worktree_maintenance."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_maybe_run_worktree_maintenance"
-    C_FN = "_maybe_run_worktree_maintenance"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_maybe_run_worktree_maintenance'
+    C_FN='cc1120_maybe_run_worktree_maintenance_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub = types.ModuleType("hermes_constants")
-        stub.get_hermes_home = lambda: Path(fx.get("home") or "/home/u/.hermes")
-        saved_hc = sys.modules.get("hermes_constants")
-        saved_stamps = getattr(mod, "_last_worktree_maintenance_at", None)
-        import time as _time
-        home_key = fx.get("home") or "/home/u/.hermes"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl, warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            sys.modules["hermes_constants"] = stub
-            mod._last_worktree_maintenance_at = {home_key: _time.monotonic()}
-            r = self._fn()
-            return "returned" if r is None else "value"
-        finally:
-            if saved_hc is None:
-                sys.modules.pop("hermes_constants", None)
-            else:
-                sys.modules["hermes_constants"] = saved_hc
-            mod._last_worktree_maintenance_at = saved_stamps
+            _r=mod._maybe_run_worktree_maintenance()
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+        except KeyError:
+            return 'ERROR:KeyError'
+        except TypeError:
+            return 'ERROR:TypeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

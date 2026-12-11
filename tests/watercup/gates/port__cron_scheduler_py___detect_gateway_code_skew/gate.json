@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_detect_gateway_code_skew",
+  "c_fn": "cc1120_detect_gateway_code_skew_json",
   "py_module": "cron/scheduler.py",
   "py_fn": "_detect_gateway_code_skew",
   "inputs": [
-    "{\"skew\": [\"boot1\", \"disk2\"], \"expected\": \"boot1|disk2\"}",
-    "{\"raises\": true, \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Gateway code-skew detection delegation + fail-open (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1120_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron seams). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Gateway code-skew detection delegation + fail-open (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

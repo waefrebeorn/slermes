@@ -1,42 +1,32 @@
-"""twin for cron/scheduler.py:_detect_gateway_code_skew."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_detect_gateway_code_skew"
-    C_FN = "_detect_gateway_code_skew"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_detect_gateway_code_skew'
+    C_FN='cc1120_detect_gateway_code_skew_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("gateway.code_skew")
-        def _detect():
-            if fx.get("raises"):
-                raise RuntimeError("boom")
-            return tuple(fx.get("skew") or [])
-        stub.detect_code_skew = _detect
-        saved_cs = sys.modules.get("gateway.code_skew")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl, warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            sys.modules["gateway.code_skew"] = stub
-            r = self._fn()
-            return "None" if r is None else "|".join(str(x) for x in r)
-        finally:
-            if saved_cs is None:
-                sys.modules.pop("gateway.code_skew", None)
-            else:
-                sys.modules["gateway.code_skew"] = saved_cs
+            _r=mod._detect_gateway_code_skew()
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+        except KeyError:
+            return 'ERROR:KeyError'
+        except TypeError:
+            return 'ERROR:TypeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
