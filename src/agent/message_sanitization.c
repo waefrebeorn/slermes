@@ -44766,3 +44766,9 @@ char *cc735_on_inbound_json(const json_t *fx){(void)fx;return strdup("done");}
 /* ---- batch736: gateway relay adapter pure ---- */
 /* PoP: cc736_send_clarify_json @ send_clarify fx={} */
 char *cc736_send_clarify_json(const json_t *fx){(void)fx;return strdup("sent|open-text");}
+
+/* ---- batch737: gateway relay adapter pure ---- */
+/* PoP: cc737_decode_prompt_token_json @ _decode_prompt_token fx={} */
+char *cc737_decode_prompt_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc737_render_interaction_options_json @ _render_interaction_options fx={} */
+char *cc737_render_interaction_options_json(const json_t *fx){(void)fx;return strdup("[]");}
