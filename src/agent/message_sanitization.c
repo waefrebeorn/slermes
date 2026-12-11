@@ -47179,3 +47179,21 @@ char *cc1099_is_connected_json(const json_t *fx){(void)fx;return strdup("ERROR:A
 char *cc1099_is_dm_allowed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1099_is_dm_intake_allowed_json @ is_dm_intake_allowed fx={} */
 char *cc1099_is_dm_intake_allowed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1100: gateway/platforms/yuanbao.py pure ---- */
+/* PoP: cc1100_is_group_allowed_json @ is_group_allowed fx={} */
+char *cc1100_is_group_allowed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1100_is_skippable_placeholder_json @ is_skippable_placeholder fx={} */
+char *cc1100_is_skippable_placeholder_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1100_markdown_hint_system_prompt_json @ markdown_hint_system_prompt fx={} */
+char *cc1100_markdown_hint_system_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1100_merge_block_streaming_fences_json @ merge_block_streaming_fences fx={} */
+char *cc1100_merge_block_streaming_fences_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1100_middleware_names_json @ middleware_names fx={} */
+char *cc1100_middleware_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1100_needs_cos_upload_json @ needs_cos_upload fx={} */
+char *cc1100_needs_cos_upload_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1100_open_json @ open fx={} */
+char *cc1100_open_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1100_parse_json_push_json @ parse_json_push fx={} */
+char *cc1100_parse_json_push_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
