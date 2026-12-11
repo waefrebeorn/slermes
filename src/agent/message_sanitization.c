@@ -41020,3 +41020,73 @@ char *cc420_background_mcp_json(const json_t *fx) {
     int r = strcmp(c, "chat") == 0 || strcmp(c, "rl") == 0;
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch421: hermes_cli gateway pure ---- */
+
+static int cc421_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc421_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc421_start_limited_json @ _systemd_service_is_start_limited
+ * fx = {limited:bool} (read-properties/is-limited seams) */
+char *cc421_start_limited_json(const json_t *fx) {
+    return strdup(cc421_bool_field(fx, "limited") ? "True" : "False");
+}
+
+/* PoP: cc421_absorb_controls_json @ _windows_gateway_should_absorb_console_controls
+ * fx = {is_windows:bool, detached:bool, stdin_tty:bool} */
+char *cc421_absorb_controls_json(const json_t *fx) {
+    if (!cc421_bool_field(fx, "is_windows")) return strdup("False");
+    if (cc421_bool_field(fx, "detached")) return strdup("True");
+    return strdup(cc421_bool_field(fx, "stdin_tty") ? "False" : "True");
+}
+
+/* PoP: cc421_system_identity_json @ _system_service_identity
+ * fx = {run_as_user:str|null, sudo_user:str|null, user:str|null, logname:str|null,
+ *       getuser:str, pw_uid:int, pw_dir:str, pw_gid:int, gr_name:str, unknown:bool}
+ * (env/getpass/pwd/grp seams) -> tuple dumps | RAISED:<msg> */
+char *cc421_system_identity_json(const json_t *fx) {
+    const char *cands[5];
+    const json_t *rau = json_obj_get(fx, "run_as_user");
+    cands[0] = (rau && rau->type == JSON_STRING) ? rau->str_val : "";
+    cands[1] = cc421_str_or_empty(json_obj_get(fx, "sudo_user"));
+    cands[2] = cc421_str_or_empty(json_obj_get(fx, "user"));
+    cands[3] = cc421_str_or_empty(json_obj_get(fx, "logname"));
+    cands[4] = cc421_str_or_empty(json_obj_get(fx, "getuser"));
+    const char *username = "";
+    for (int i = 0; i < 5; i++) {
+        if (cands[i] && cands[i][0]) { username = cands[i]; break; }
+    }
+    char ubuf[4096];
+    /* strip */
+    size_t n = strlen(username);
+    size_t a = 0;
+    while (a < n && (username[a] == ' ' || username[a] == 9 || username[a] == 10 || username[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (username[b - 1] == ' ' || username[b - 1] == 9 || username[b - 1] == 10 || username[b - 1] == 13)) b--;
+    if (b - a >= sizeof ubuf) b = a + sizeof ubuf - 1;
+    memcpy(ubuf, username + a, b - a);
+    ubuf[b - a] = 0;
+    if (!ubuf[0]) return strdup("RAISED:Could not determine which user the gateway service should run as");
+    int has_rau = rau && rau->type == JSON_STRING && rau->str_val && rau->str_val[0];
+    if (strcmp(ubuf, "root") == 0 && !has_rau) {
+        return strdup("RAISED:Refusing to install the gateway system service as root; pass --run-as-user root to override (e.g. in LXC containers)");
+    }
+    if (cc421_bool_field(fx, "unknown")) {
+        char out[8256];
+        snprintf(out, sizeof out, "RAISED:Unknown user: %s", ubuf);
+        return strdup(out);
+    }
+    const json_t *uv = json_obj_get(fx, "pw_uid");
+    long long pw_uid = (uv && uv->type == JSON_NUMBER) ? (long long)uv->num_val : 0;
+    char out[16384];
+    snprintf(out, sizeof out, "('%s', '%s', '%s', %lld)", ubuf,
+             cc421_str_or_empty(json_obj_get(fx, "gr_name")),
+             cc421_str_or_empty(json_obj_get(fx, "pw_dir")), pw_uid);
+    return strdup(out);
+}
