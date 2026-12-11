@@ -42175,3 +42175,20 @@ char *cc442_supports_systemd_json(const json_t *fx){
  return strdup("True");}
 /* PoP: cc442_get_python_path_json @ get_python_path fx={resolved:str|null,sys_exe:str} */
 char *cc442_get_python_path_json(const json_t *fx){const json_t*v=json_obj_get(fx,"resolved");if(v&&v->type==JSON_STRING&&v->str_val&&v->str_val[0])return strdup(v->str_val);return strdup(cc442_s(json_obj_get(fx,"sys_exe")));}
+
+/* ---- batch443: hermes_cli kanban_db pure ---- */
+static const char *cc443_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+static char *cc443_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("None");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+/* PoP: cc443_known_assignees_json @ known_assignees fx={on_disk:[str],counts:{name:{}}} */
+char *cc443_known_assignees_json(const json_t *fx){
+ const json_t *od=json_obj_get(fx,"on_disk"); const json_t *ct=json_obj_get(fx,"counts");
+ /* union sorted */
+ const char *names[256]; size_t nn=0;
+ if(od&&od->type==JSON_ARRAY) for(size_t i=0;i<od->c.count&&nn<256;i++){const char*s=cc443_s(od->c.items[i]);int dup=0;for(size_t j=0;j<nn;j++)if(!strcmp(names[j],s))dup=1;if(!dup)names[nn++]=s;}
+ if(ct&&ct->type==JSON_OBJECT) for(size_t i=0;i<ct->c.count&&nn<256;i++){const char*s=ct->c.keys[i]?ct->c.keys[i]:"";int dup=0;for(size_t j=0;j<nn;j++)if(!strcmp(names[j],s))dup=1;if(!dup)names[nn++]=s;}
+ for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(names[i],names[j])>0){const char*t=names[i];names[i]=names[j];names[j]=t;}
+ json_t *arr=json_array();
+ for(size_t i=0;i<nn;i++){int on=0;if(od&&od->type==JSON_ARRAY)for(size_t j=0;j<od->c.count;j++)if(!strcmp(cc443_s(od->c.items[j]),names[i]))on=1;json_t *e=json_object();json_set(e,"name",json_string(names[i]));json_set(e,"on_disk",json_bool(on));const json_t *cv=(ct&&ct->type==JSON_OBJECT)?json_obj_get(ct,names[i]):NULL;char *r=cv?cc443_render(cv):strdup("{}");json_t *cp=json_parse(r,NULL);free(r);json_set(e,"counts",cp?cp:json_object());json_append(arr,e);}
+ char *r=cc443_render(arr);json_free(arr);return r;}
+/* PoP: cc443_latest_summary_json @ latest_summary fx={has_row:bool,summary:str|null} */
+char *cc443_latest_summary_json(const json_t *fx){const json_t*v=json_obj_get(fx,"has_row");int has=v&&v->type==JSON_BOOL&&v->bool_val;if(!has)return strdup("None");const json_t*s=json_obj_get(fx,"summary");if(s&&s->type==JSON_STRING&&s->str_val)return strdup(s->str_val);return strdup("None");}
