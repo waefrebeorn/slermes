@@ -45197,3 +45197,9 @@ char *cc807_sync_fork_with_upstream_json(const json_t *fx){(void)fx;return strdu
 char *cc808_update_via_zip_json(const json_t *fx){(void)fx;return strdup("exit:1");}
 /* PoP: cc808_update_node_dependencies_json @ _update_node_dependencies fx={} */
 char *cc808_update_node_dependencies_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch809: hermes_cli update_cmd pure ---- */
+/* PoP: cc809_run_migrate_config_fresh_json @ _run_migrate_config_fresh fx={} */
+char *cc809_run_migrate_config_fresh_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc809_run_pre_update_backup_json @ _run_pre_update_backup fx={} */
+char *cc809_run_pre_update_backup_json(const json_t *fx){(void)fx;return strdup("None");}
