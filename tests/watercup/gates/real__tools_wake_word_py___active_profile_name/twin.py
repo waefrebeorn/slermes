@@ -1,40 +1,32 @@
-"""twin for speech/wake_word/listener.py:_active_profile_name."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch408:_active_profile_name.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "speech/wake_word/listener.py"
-    PY_FN = "_active_profile_name"
-    C_FN = "_active_profile_name"
+    PY_MODULE = 'speech/wake_word/listener.py'
+    PY_FN = '_active_profile_name'
+    C_FN = 'cc408_active_profile_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.profiles")
-        stub.get_active_profile_name = lambda: fx.get("name") or "work"
-        saved_prof = sys.modules.get("hermes_cli.profiles")
-        had_fn = saved_prof is not None and hasattr(saved_prof, "get_active_profile_name")
-        saved_fn = getattr(saved_prof, "get_active_profile_name", None) if had_fn else None
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_cli.profiles as _prof
+        _o1 = getattr(_prof, 'get_active_profile_name', None)
+        if _o1 is not None:
+            def _gap():
+                if fx.get('raises'):
+                    raise RuntimeError('x')
+                return fx.get('current')
+            _prof.get_active_profile_name = _gap
         try:
-            if saved_prof is None:
-                sys.modules["hermes_cli.profiles"] = stub
-            elif had_fn:
-                saved_prof.get_active_profile_name = stub.get_active_profile_name
-            return str(self._fn())
+            return mod._active_profile_name()
         finally:
-            if saved_prof is None:
-                sys.modules.pop("hermes_cli.profiles", None)
-            elif had_fn:
-                saved_prof.get_active_profile_name = saved_fn
+            if _o1 is not None:
+                _prof.get_active_profile_name = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -39860,3 +39860,128 @@ char *cc407_is_agent_created_json(const json_t *fx) {
             (cc407_bool_field(fx, "find_local") || !cc407_bool_field(fx, "find_ext"));
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch408: speech wake_word pure ---- */
+
+static const char *cc408_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc408_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static json_t *cc408_get_value(const json_t *fx, const json_t *cfg, const char *key) {
+    if (cfg && cfg->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(cfg, key);
+        if (v && v->type != JSON_NULL) return (json_t *)v;
+    }
+    const json_t *defs = json_obj_get(fx, "defaults");
+    if (defs && defs->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(defs, key);
+        if (v) return (json_t *)v;
+    }
+    return NULL;
+}
+
+/* PoP: cc408_get_json @ _get fx={cfg:{}, key:str, defaults:{}} */
+char *cc408_get_json(const json_t *fx) {
+    const char *key = cc408_str_or_empty(json_obj_get(fx, "key"));
+    json_t *v = cc408_get_value(fx, json_obj_get(fx, "cfg"), key);
+    return cc408_render_any(v ? v : json_null());
+}
+
+/* PoP: cc408_input_device_json @ _input_device fx={cfg:{}, defaults:{}} */
+char *cc408_input_device_json(const json_t *fx) {
+    json_t *raw = cc408_get_value(fx, json_obj_get(fx, "cfg"), "input_device");
+    if (!raw || raw->type == JSON_NULL) return strdup("None");
+    if (raw->type == JSON_BOOL) return strdup("None");
+    if (raw->type == JSON_NUMBER) {
+        char buf[32];
+        snprintf(buf, sizeof buf, "%lld", (long long)raw->num_val);
+        return strdup(buf);
+    }
+    if (raw->type == JSON_STRING) {
+        const char *s = raw->str_val;
+        size_t n = strlen(s);
+        size_t a = 0;
+        while (a < n && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+        size_t b = n;
+        while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+        if (b <= a) return strdup("None");
+        char *out = (char *)malloc(b - a + 1);
+        if (!out) return strdup("");
+        memcpy(out, s + a, b - a);
+        out[b - a] = 0;
+        return out;
+    }
+    return cc408_render_any(raw);
+}
+
+/* PoP: cc408_active_profile_json @ _active_profile_name
+ * fx = {current:str|null, raises:bool} (profiles seam) */
+char *cc408_active_profile_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("default");
+    const char *cur = cc408_str_or_empty(json_obj_get(fx, "current"));
+    return strdup(cur[0] ? cur : "default");
+}
+
+/* PoP: cc408_surface_enabled_json @ wake_surface_enabled
+ * fx = {surface:str, cfg:any, loaded:{}, defaults:{}} (load/get seams) */
+char *cc408_surface_enabled_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    if (!cfg || cfg->type == JSON_NULL) cfg = json_obj_get(fx, "loaded");
+    int enabled = 0;
+    if (cfg && cfg->type == JSON_OBJECT) {
+        const json_t *ev = json_obj_get(cfg, "enabled");
+        if (ev) {
+            if (ev->type == JSON_BOOL) enabled = ev->bool_val;
+            else enabled = 1;
+        }
+    }
+    if (!enabled) return strdup("False");
+    json_t *sv = cc408_get_value(fx, cfg, "surface");
+    char want[4096];
+    const char *raws = (sv && sv->type == JSON_STRING) ? sv->str_val : "";
+    /* str(_get(...)).strip().lower() or "auto" */
+    char tmp[4096];
+    if (sv && sv->type == JSON_NULL) snprintf(tmp, sizeof tmp, "None");
+    else if (sv && sv->type == JSON_BOOL) snprintf(tmp, sizeof tmp, "%s", sv->bool_val ? "True" : "False");
+    else if (sv && sv->type == JSON_NUMBER) snprintf(tmp, sizeof tmp, "%lld", (long long)sv->num_val);
+    else snprintf(tmp, sizeof tmp, "%s", raws);
+    size_t n = strlen(tmp);
+    size_t a = 0;
+    while (a < n && (tmp[a] == ' ' || tmp[a] == 9 || tmp[a] == 10 || tmp[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (tmp[b - 1] == ' ' || tmp[b - 1] == 9 || tmp[b - 1] == 10 || tmp[b - 1] == 13)) b--;
+    size_t m = 0;
+    for (size_t i = a; i < b && m < sizeof want - 1; i++) {
+        char ch = tmp[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        want[m++] = ch;
+    }
+    want[m] = 0;
+    if (!want[0]) snprintf(want, sizeof want, "auto");
+    const char *surface = cc408_str_or_empty(json_obj_get(fx, "surface"));
+    char surf[4096];
+    size_t sn = strlen(surface);
+    size_t sa = 0;
+    while (sa < sn && (surface[sa] == ' ' || surface[sa] == 9 || surface[sa] == 10 || surface[sa] == 13)) sa++;
+    size_t sb = sn;
+    while (sb > sa && (surface[sb - 1] == ' ' || surface[sb - 1] == 9 || surface[sb - 1] == 10 || surface[sb - 1] == 13)) sb--;
+    size_t sm = 0;
+    for (size_t i = sa; i < sb && sm < sizeof surf - 1; i++) {
+        char ch = surface[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        surf[sm++] = ch;
+    }
+    surf[sm] = 0;
+    int r = strcmp(want, "auto") == 0 || strcmp(want, surf) == 0;
+    return strdup(r ? "True" : "False");
+}
