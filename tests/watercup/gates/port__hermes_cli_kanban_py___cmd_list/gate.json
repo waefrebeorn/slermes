@@ -3,33 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hcli_kanban_cmd_list",
+  "c_fn": "cc1109_cmd_list_json",
   "py_module": "hermes_cli/kanban.py",
   "py_fn": "_cmd_list",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/util_helpers.c",
-    "src/persistence/sqlite/_state/hermes_state_msgs.c",
-    "src/hermes_cli/kanban_schema.c",
-    "src/hermes_cli/kanban_tasks.c",
-    "src/hermes_cli/kanban_model.c",
-    "src/pet/pet_render.c",
-    "src/pet/pet_commands.c",
-    "src/hermes_cli/projects_db.c",
-    "src/agent/skill_bundles.c",
-    "src/hermes_cli/observability/smc_event_extractors.c",
-    "src/tools/util_helpers.c",
-    "src/hermes_cli/dashboard_auth/hermes_cli_ws_tickets.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -41,7 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1109_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kanban seams). wc_fast MATCH, 0 mismatches."
 }

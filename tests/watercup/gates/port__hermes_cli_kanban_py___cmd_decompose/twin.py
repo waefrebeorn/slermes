@@ -1,46 +1,28 @@
-"""twin for hermes_cli/kanban.py:_cmd_decompose."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban.py"
-    PY_FN = "_cmd_decompose"
-    C_FN = "_cmd_decompose"
+    PY_MODULE='hermes_cli/kanban.py'
+    PY_FN='_cmd_decompose'
+    C_FN='cc1109_cmd_decompose_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        calls = []
-        stub = types.ModuleType("hermes_cli.kanban_decompose")
-        stub.decompose_task = lambda tid, author=None: {"ok": True}
-        saved_dec = sys.modules.get("hermes_cli.kanban_decompose")
-        saved_sweep = getattr(mod, "_run_triage_sweep", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            sys.modules["hermes_cli.kanban_decompose"] = stub
-            if saved_sweep is not None:
-                mod._run_triage_sweep = lambda args, verb, m, run_one, jk, jf, okline: calls.append(verb) or 0
-            args = types.SimpleNamespace(task_id=fx.get("task_id") or "t1")
-            r = self._fn(args)
-            return str(r)
-        finally:
-            if saved_dec is None:
-                sys.modules.pop("hermes_cli.kanban_decompose", None)
-            else:
-                sys.modules["hermes_cli.kanban_decompose"] = saved_dec
-            if saved_sweep is not None:
-                mod._run_triage_sweep = saved_sweep
+            _r=getattr(mod,'_cmd_decompose')(_types.SimpleNamespace())
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

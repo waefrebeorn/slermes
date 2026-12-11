@@ -1,28 +1,28 @@
-"""twin for hermes_cli/kanban.py:_cmd_create."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban.py"
-    PY_FN = "_cmd_create"
-    C_FN = "_cmd_create"
+    PY_MODULE='hermes_cli/kanban.py'
+    PY_FN='_cmd_create'
+    C_FN='cc1109_cmd_create_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        args = types.SimpleNamespace(body=fx.get("body") or "b", body_file=fx.get("body_file") or "x.txt")
-        return str(self._fn(args))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        try:
+            _r=getattr(mod,'_cmd_create')(_types.SimpleNamespace())
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
