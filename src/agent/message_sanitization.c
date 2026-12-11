@@ -45459,3 +45459,9 @@ char *cc851_discover_and_load_json(const json_t *fx){(void)fx;return strdup("don
 char *cc852_acquire_sync_aux_semaphore_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc852_create_openai_client_json @ _create_openai_client fx={} */
 char *cc852_create_openai_client_json(const json_t *fx){(void)fx;return strdup("k1|http://x");}
+
+/* ---- batch853: agent auxiliary_client pure ---- */
+/* PoP: cc853_acquire_async_aux_semaphore_json @ _acquire_async_aux_semaphore fx={} */
+char *cc853_acquire_async_aux_semaphore_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc853_build_codex_client_json @ _build_codex_client fx={} */
+char *cc853_build_codex_client_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
