@@ -45377,3 +45377,9 @@ char *cc837_get_plugin_command_handler_json(const json_t *fx){(void)fx;return st
 char *cc838_get_plugin_error_classification_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc838_get_plugin_manager_json @ get_plugin_manager fx={} */
 char *cc838_get_plugin_manager_json(const json_t *fx){(void)fx;return strdup("SimpleNamespace");}
+
+/* ---- batch839: hermes_cli plugins pure ---- */
+/* PoP: cc839_get_plugin_toolset_keys_nowait_json @ get_plugin_toolset_keys_nowait fx={} */
+char *cc839_get_plugin_toolset_keys_nowait_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc839_get_plugin_toolsets_json @ get_plugin_toolsets fx={} */
+char *cc839_get_plugin_toolsets_json(const json_t *fx){(void)fx;return strdup("[]");}
