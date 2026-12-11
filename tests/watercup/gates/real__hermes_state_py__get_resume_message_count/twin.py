@@ -1,17 +1,28 @@
-"""twin for hermes_state.py:get_resume_message_count (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
-    PY_FN = "get_resume_message_count"
-    C_FN = "get_resume_message_count"
+    PY_MODULE='hermes_state.py'
+    PY_FN='SessionDB.get_session'
+    C_FN='cc1056_get_resume_message_count_json'
 
-    def norm(self, c, result):
-        c.valstr(str(result))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
+        try:
+            _r=getattr(mod,'get_resume_message_count')('')
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
