@@ -43197,3 +43197,20 @@ char *cc521_sync_status_json(const json_t *fx){
   const json_t*os=json_obj_get(fx,"org_skills");json_t*a1=json_array();if(os&&os->type==JSON_ARRAY)for(size_t i=0;i<os->c.count;i++)json_append(a1,json_string(cc521_s(os->c.items[i])));json_set(st,"org_skills",a1);
   const json_t*om=json_obj_get(fx,"org_modified");json_t*a2=json_array();if(om&&om->type==JSON_ARRAY)for(size_t i=0;i<om->c.count;i++)json_append(a2,json_string(cc521_s(om->c.items[i])));json_set(st,"org_skills_modified",a2);}}
  char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,st);json_free(st);return o;}
+
+/* ---- batch522: tools skills_sync_client pure ---- */
+static const char *cc522_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc522_build_commit_json @ build_commit fx={tree:str,parents:[str],owner:str,device:str,message:str,ts:str,artifact_type:str} */
+char *cc522_build_commit_json(const json_t *fx){
+ json_t*co=json_object();
+ json_set(co,"type",json_string("commit"));json_set(co,"tree",json_string(cc522_s(json_obj_get(fx,"tree"))));
+ json_t*pa=json_array();const json_t*pv=json_obj_get(fx,"parents");if(pv&&pv->type==JSON_ARRAY)for(size_t i=0;i<pv->c.count;i++)json_append(pa,json_string(cc522_s(pv->c.items[i])));
+ json_set(co,"parents",pa);
+ json_t*au=json_object();json_set(au,"owner",json_string(cc522_s(json_obj_get(fx,"owner"))));json_set(au,"device",json_string(cc522_s(json_obj_get(fx,"device"))));json_set(co,"author",au);
+ json_set(co,"ts",json_string(cc522_s(json_obj_get(fx,"ts"))));json_set(co,"message",json_string(cc522_s(json_obj_get(fx,"message"))));
+ json_set(co,"artifact_type",json_string(cc522_s(json_obj_get(fx,"artifact_type"))));
+ char*canon=(char*)malloc(65536);size_t p=0;canon[0]=0;cc494_render_compact(canon,65536,&p,co);json_free(co);
+ unsigned char dig[32];cc115_sha256_ctx ctx;cc115_sha256_init(&ctx);cc115_sha256_update(&ctx,(const unsigned char*)canon,strlen(canon));cc115_sha256_final(&ctx,dig);
+ char out[16384];snprintf(out,sizeof out,"sha256:");
+ for(int i=0;i<32;i++)snprintf(out+7+i*2,3,"%02x",dig[i]);out[71]=0;
+ strncat(out,"|",sizeof out-strlen(out)-1);strncat(out,canon,sizeof out-strlen(out)-1);free(canon);return strdup(out);}

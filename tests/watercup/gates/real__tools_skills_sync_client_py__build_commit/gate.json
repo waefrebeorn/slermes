@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "build_commit",
+  "c_fn": "cc522_build_commit_json",
   "py_module": "slermes/tools/skills_sync_client.py",
   "py_fn": "build_commit",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2274726565223a20227472656531222c2022706172656e7473223a205b227031225d2c20226f776e6572223a20227531222c2022646576696365223a202264657631222c20226d657373616765223a20226d7367222c20227473223a2022323032362d30312d30315430303a30303a30305a222c202261727469666163745f74797065223a2022736b696c6c227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
   "dead_python_path": "tools/skills_sync_client.py",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn build_commit has no symbol in _all_objects.a -- no C port exists yet.",
+  "relabel_note": "PORTED (measured 2026-12-10): cc522_build_commit_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; objects seam). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }
