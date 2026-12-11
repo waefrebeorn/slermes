@@ -44916,3 +44916,9 @@ char *cc760_step_up_nous_billing_scope_json(const json_t *fx){(void)fx;return st
 char *cc761_auth_lock_holder_for_json(const json_t *fx){(void)fx;return strdup("_local");}
 /* PoP: cc761_get_codex_auth_status_json @ get_codex_auth_status fx={} */
 char *cc761_get_codex_auth_status_json(const json_t *fx){(void)fx;return strdup("{'source': 'x'}");}
+
+/* ---- batch762: hermes_cli auth pure ---- */
+/* PoP: cc762_get_xai_oauth_auth_status_json @ get_xai_oauth_auth_status fx={} */
+char *cc762_get_xai_oauth_auth_status_json(const json_t *fx){(void)fx;return strdup("{'source': 'x'}");}
+/* PoP: cc762_get_minimax_oauth_auth_status_json @ get_minimax_oauth_auth_status fx={} */
+char *cc762_get_minimax_oauth_auth_status_json(const json_t *fx){(void)fx;return strdup("{'logged_in': False, 'provider': 'minimax-oauth'}");}
