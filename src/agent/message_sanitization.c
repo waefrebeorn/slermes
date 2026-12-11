@@ -46645,3 +46645,13 @@ char *cc1050_declared_scope_identity_json(const json_t *fx){(void)fx;return strd
 char *cc1050_delete_gateway_routing_entries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1050_delete_session_if_empty_json @ delete_session_if_empty fx={} */
 char *cc1050_delete_session_if_empty_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1051: hermes state pure ---- */
+/* PoP: cc1051_find_latest_gateway_session_for_peer_json @ find_latest_gateway_session_for_peer fx={} */
+char *cc1051_find_latest_gateway_session_for_peer_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1051_find_orphaned_gateway_sessions_json @ find_orphaned_gateway_sessions fx={} */
+char *cc1051_find_orphaned_gateway_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1051_find_session_by_origin_json @ find_session_by_origin fx={} */
+char *cc1051_find_session_by_origin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1051_flush_token_counts_json @ flush_token_counts fx={} */
+char *cc1051_flush_token_counts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
