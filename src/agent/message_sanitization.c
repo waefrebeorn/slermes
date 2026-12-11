@@ -42211,3 +42211,10 @@ static int cc445_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 static const char *cc445_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc445_has_portable_mcp_json @ PluginManager.has_portable_mcp_servers fx={count:int} */
 char *cc445_has_portable_mcp_json(const json_t *fx){const json_t*v=json_obj_get(fx,"count");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(n?"True":"False");}
+
+/* ---- batch446: hermes_cli auth pure ---- */
+static char *cc446_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("None");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
+/* PoP: cc446_get_active_provider_json @ get_active_provider fx={active:str|null} */
+char *cc446_get_active_provider_json(const json_t *fx){const json_t*v=json_obj_get(fx,"active");if(v&&v->type==JSON_STRING&&v->str_val)return strdup(v->str_val);if(v&&v->type!=JSON_NULL)return cc446_render(v);return strdup("None");}
+/* PoP: cc446_get_provider_state_json @ get_provider_auth_state fx={state:any} */
+char *cc446_get_provider_state_json(const json_t *fx){const json_t*v=json_obj_get(fx,"state");return cc446_render(v?v:json_null());}
