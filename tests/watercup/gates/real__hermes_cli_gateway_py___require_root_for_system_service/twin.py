@@ -1,45 +1,32 @@
-"""twin for hermes_cli/gateway.py:_require_root_for_system_service."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_require_root_for_system_service"
-    C_FN = "_require_root_for_system_service"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_require_root_for_system_service'
+    C_FN='cc455_require_root_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
         import os as _os
-        saved_geteuid = getattr(_os, "geteuid", None)
+        _had=hasattr(_os,'geteuid'); _saved=getattr(_os,'geteuid',None)
+        _os.geteuid=lambda: int(fx.get('euid') or 0)
         try:
-            _os.geteuid = lambda: 0 if fx.get("is_root") else 1000
-            try:
-                self._fn(fx.get("action") or "install")
-                return "ok"
-            except Exception as e:
-                args = getattr(e, "args", ())
-                return "%s|%s|%s" % (type(e).__name__, args[0] if args else "", args[1] if len(args) > 1 else "")
+            mod._require_root_for_system_service(fx.get('action') or ''); return 'None'
+        except Exception as _e: return f"RAISED:{_e}"
         finally:
-            if saved_geteuid is None:
-                try:
-                    del _os.geteuid
-                except AttributeError:
-                    pass
+            if _had: _os.geteuid=_saved
             else:
-                _os.geteuid = saved_geteuid
+                try: del _os.geteuid
+                except Exception: pass
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

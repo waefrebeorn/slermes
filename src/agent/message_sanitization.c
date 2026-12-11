@@ -42303,3 +42303,13 @@ char *cc454_active_work_count_json(const json_t *fx){
  const json_t *td=json_obj_get(fx,"tasks_done");
  if(td&&td->type==JSON_ARRAY)for(size_t i=0;i<td->c.count;i++){const json_t*t=td->c.items[i];if(t&&t->type==JSON_BOOL&&!t->bool_val)total++;}
  char out[32];snprintf(out,sizeof out,"%lld",total);return strdup(out);}
+
+/* ---- batch455: hermes_cli gateway pure ---- */
+static int cc455_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc455_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc455_require_root_json @ _require_root_for_system_service fx={euid:int,action:str} */
+char *cc455_require_root_json(const json_t *fx){const json_t*v=json_obj_get(fx,"euid");long long e=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;if(e==0)return strdup("None");char out[8192];snprintf(out,sizeof out,"RAISED:System gateway %s requires root. Re-run with sudo.",cc455_s(json_obj_get(fx,"action")));return strdup(out);}
+/* PoP: cc455_systemd_operational_json @ _systemd_operational fx={stdout:str|null,raises:bool} */
+char *cc455_systemd_operational_json(const json_t *fx){if(cc455_b(fx,"raises"))return strdup("False");char buf[256];snprintf(buf,sizeof buf,"%s",cc455_s(json_obj_get(fx,"stdout")));char*p=buf;while(*p==' '||*p==9||*p==10||*p==13)p++;char*e=p+strlen(p);while(e>p&&(e[-1]==' '||e[-1]==9||e[-1]==10||e[-1]==13))*--e=0;for(char*q=p;*q;q++)if(*q>='A'&&*q<='Z')*q+=32;int ok=!strcmp(p,"running")||!strcmp(p,"degraded")||!strcmp(p,"starting")||!strcmp(p,"initializing");return strdup(ok?"True":"False");}
+/* PoP: cc455_running_under_supervisor_json @ _running_under_gateway_supervisor fx={result:bool} */
+char *cc455_running_under_supervisor_json(const json_t *fx){return strdup(cc455_b(fx,"result")?"True":"False");}
