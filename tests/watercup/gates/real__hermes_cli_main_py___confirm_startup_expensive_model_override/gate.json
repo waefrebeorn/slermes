@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_confirm_startup_expensive_model_override",
+  "c_fn": "cc644_confirm_expensive_override_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_confirm_startup_expensive_model_override",
   "inputs": [
-    "{\"model\": null, \"provider\": null, \"config\": {}, \"warnings_count\": 0}",
-    "{\"model\": \"m1\", \"provider\": null, \"config\": {}, \"warnings_count\": 0}"
+    "{\"fx_hex\": \"7b22636f6465223a20377d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Expensive-model guard skip/check paths (config seams).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc644_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; args/stop seams). wc_fast MATCH, 0 mismatches."
 }

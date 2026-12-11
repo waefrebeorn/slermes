@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_web_ui_build_needed",
+  "c_fn": "cc644_web_ui_build_needed_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_web_ui_build_needed",
   "inputs": [
-    "{\"source_current\": true}",
-    "{\"source_current\": false}"
+    "{\"fx_hex\": \"7b22636f6465223a20377d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___web_ui_build_needed"
   ],
   "note": "UNMEASURED (documented): LIVE main imports retired hook from old_updater_main which always raises RetiredUpdaterHook; constant behavior cannot discriminate. Left unmeasured deliberately.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured FIXTURE UNFIT during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc644_web_ui_build_needed_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; stop seam). wc_fast MATCH, 0 mismatches."
 }

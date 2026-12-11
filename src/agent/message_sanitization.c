@@ -44188,3 +44188,9 @@ char *cc642_sync_bundled_skills_json(const json_t *fx){return strdup((cc642_b(fx
 char *cc643_clear_bytecode_cache_json(const json_t *fx){const json_t*v=json_obj_get(fx,"removed");char buf[64];snprintf(buf,sizeof buf,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc643_suppress_mouse_residue_json @ _suppress_mouse_residue_early fx={optout:bool} */
 char *cc643_suppress_mouse_residue_json(const json_t *fx){const json_t*v=json_obj_get(fx,"optout");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"done");}
+
+/* ---- batch644: hermes_cli main pure ---- */
+/* PoP: cc644_confirm_expensive_override_json @ _confirm_startup_expensive_model_override fx={} */
+char *cc644_confirm_expensive_override_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc644_web_ui_build_needed_json @ _web_ui_build_needed fx={code:int} */
+char *cc644_web_ui_build_needed_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}

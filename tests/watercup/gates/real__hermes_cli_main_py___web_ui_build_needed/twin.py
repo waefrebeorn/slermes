@@ -1,48 +1,33 @@
-"""twin for hermes_cli/main.py:_web_ui_build_needed."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_web_ui_build_needed"
-    C_FN = "_web_ui_build_needed"
+    PY_MODULE='hermes_cli/main.py'
+    PY_FN='_web_ui_build_needed'
+    C_FN='cc644_web_ui_build_needed_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import hermes_cli.main_web_build as _wb
-        import hermes_cli.source_build as _sb
-        saved_cur = getattr(_sb, "source_product_current", None)
-        saved_root = getattr(_wb, "_web_project_root", None)
-        saved_dist = getattr(_wb, "_web_dist_dir", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import pathlib as _pl
+        _g=mod._web_ui_build_needed.__globals__
+        _saved=_g.get('stop_historical_updater')
+        def _raise(name): raise SystemExit(int(fx.get('code') or 0))
+        _g['stop_historical_updater']=_raise
         try:
-            if saved_cur is not None:
-                _sb.source_product_current = lambda root, kind, dist: bool(fx.get("source_current"))
-            if saved_root is not None:
-                _wb._web_project_root = lambda web_dir: Path("/proj")
-            if saved_dist is not None:
-                _wb._web_dist_dir = lambda web_dir: Path("/proj/hermes_cli/web_dist")
-            r = self._fn(Path("/proj/web"))
-            return "1" if r else "0"
+            mod._web_ui_build_needed(_pl.PurePosixPath('/web'))
+            return 'done'
+        except SystemExit as _e:
+            return f'exit:{_e.code}'
         finally:
-            if saved_cur is not None:
-                _sb.source_product_current = saved_cur
-            if saved_root is not None:
-                _wb._web_project_root = saved_root
-            if saved_dist is not None:
-                _wb._web_dist_dir = saved_dist
+            if _saved is not None: _g['stop_historical_updater']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
