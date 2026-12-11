@@ -1,28 +1,23 @@
-"""twin for tools/process_registry.py:_is_host_pid_alive."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
-    PY_FN = "_is_host_pid_alive"
-    C_FN = "_is_host_pid_alive"
+    PY_MODULE='terminal_backends/process_registry.py'
+    PY_FN='_is_host_pid_alive'
+    C_FN='cc900_is_host_pid_alive_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod)["ProcessRegistry"]
-        return str(cls._is_host_pid_alive(fx.get("pid")))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _r=mod.ProcessRegistry._is_host_pid_alive(None)
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

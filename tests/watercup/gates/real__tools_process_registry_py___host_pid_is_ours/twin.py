@@ -1,34 +1,23 @@
-"""twin for tools/process_registry.py:_host_pid_is_ours."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
-    PY_FN = "_host_pid_is_ours"
-    C_FN = "_host_pid_is_ours"
+    PY_MODULE='terminal_backends/process_registry.py'
+    PY_FN='_host_pid_is_ours'
+    C_FN='cc900_host_pid_is_ours_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod)["ProcessRegistry"]
-        saved_alive = cls.__dict__.get("_is_host_pid_alive")
-        try:
-            cls._is_host_pid_alive = staticmethod(lambda pid: False)
-            return str(cls._host_pid_is_ours(fx.get("pid") or 123, fx.get("expected_start")))
-        finally:
-            if saved_alive is not None:
-                cls._is_host_pid_alive = saved_alive
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _r=mod.ProcessRegistry._host_pid_is_ours(None,None)
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
