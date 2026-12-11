@@ -42503,3 +42503,8 @@ static const char *cc471_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc471_print_version_json(const json_t *fx){return strdup(cc471_b(fx,"check")?"True":"False");}
 /* PoP: cc471_advertise_env_json @ _advertise_agent_env fx={existing_ai:str|null} */
 char *cc471_advertise_env_json(const json_t *fx){const json_t*v=json_obj_get(fx,"existing_ai");const char*ai=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"hermes-agent";char out[8192];snprintf(out,sizeof out,"%s|true",ai);return strdup(out);}
+
+/* ---- batch472: gateway base pure ---- */
+static int cc472_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc472_flush_debounce_now_json @ _flush_text_debounce_now fx={result:bool} */
+char *cc472_flush_debounce_now_json(const json_t *fx){return strdup(cc472_b(fx,"result")?"True":"False");}
