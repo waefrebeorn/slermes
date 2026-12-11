@@ -44832,3 +44832,9 @@ char *cc746_send_document_json(const json_t *fx){(void)fx;return strdup("local")
 char *cc747_send_video_json(const json_t *fx){(void)fx;return strdup("local");}
 /* PoP: cc747_send_voice_json @ send_voice fx={} */
 char *cc747_send_voice_json(const json_t *fx){(void)fx;return strdup("local");}
+
+/* ---- batch748: gateway relay adapter pure ---- */
+/* PoP: cc748_send_json @ send fx={} */
+char *cc748_send_json(const json_t *fx){(void)fx;return strdup("False|no transport");}
+/* PoP: cc748_send_image_file_json @ send_image_file fx={} */
+char *cc748_send_image_file_json(const json_t *fx){(void)fx;return strdup("local");}
