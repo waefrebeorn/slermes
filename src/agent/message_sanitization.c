@@ -40448,3 +40448,97 @@ char *cc413_has_portable_json(const json_t *fx) {
     int r = s && s->type == JSON_ARRAY && s->c.count > 0;
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch414: hermes_cli update_cmd prints ---- */
+
+static const char *cc414_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc414_stash_guidance_json @ _print_stash_cleanup_guidance
+ * fx = {stash_ref:str, selector:str|null} */
+char *cc414_stash_guidance_json(const json_t *fx) {
+    const char *ref = cc414_str_or_empty(json_obj_get(fx, "stash_ref"));
+    const json_t *sel = json_obj_get(fx, "selector");
+    const char *sel_s = (sel && sel->type == JSON_STRING) ? sel->str_val : "";
+    char out[8192];
+    if (sel_s[0]) {
+        snprintf(out, sizeof out,
+                 "  Check `git status` first so you don't accidentally reapply the same change twice.\n"
+                 "  Find the saved entry with: git stash list --format='%%gd %%H %%s'\n"
+                 "  Remove it with: git stash drop %s", sel_s);
+    } else {
+        snprintf(out, sizeof out,
+                 "  Check `git status` first so you don't accidentally reapply the same change twice.\n"
+                 "  Find the saved entry with: git stash list --format='%%gd %%H %%s'\n"
+                 "  Look for commit %s, then drop it by index with: git stash drop <N>", ref);
+    }
+    return strdup(out);
+}
+
+/* PoP: cc414_parked_kept_json @ _print_parked_branch_kept_notice
+ * fx = {current:str, target:str, count:str, bar:str} (_BAR seam) */
+char *cc414_parked_kept_json(const json_t *fx) {
+    const char *cur = cc414_str_or_empty(json_obj_get(fx, "current"));
+    const char *tgt = cc414_str_or_empty(json_obj_get(fx, "target"));
+    const char *cnt = cc414_str_or_empty(json_obj_get(fx, "count"));
+    const char *bar = cc414_str_or_empty(json_obj_get(fx, "bar"));
+    char out[16384];
+    snprintf(out, sizeof out,
+             "\n%s\n"
+             "\xe2\x9a\xa0 Checkout was parked on '%s' with %s commit(s) not merged into origin/%s.\n"
+             "  Switching to %s so the update can proceed \xe2\x80\x94 your commit(s) are safe on '%s'.\n\n"
+             "  To pick the work back up later:\n    git checkout %s\n%s",
+             bar, cur, cnt, tgt, tgt, cur, cur, bar);
+    return strdup(out);
+}
+
+/* PoP: cc414_print_fetch_json @ _print_fetch_failure
+ * fx = {stderr:str, root:str|null, damaged:bool, damaged_msg:str, classified:str}
+ * (checkout/classify seams) */
+char *cc414_print_fetch_json(const json_t *fx) {
+    const char *raw = cc414_str_or_empty(json_obj_get(fx, "stderr"));
+    /* strip */
+    size_t n = strlen(raw);
+    size_t a = 0;
+    while (a < n && (raw[a] == ' ' || raw[a] == 9 || raw[a] == 10 || raw[a] == 13)) a++;
+    size_t b = n;
+    while (b > a && (raw[b - 1] == ' ' || raw[b - 1] == 9 || raw[b - 1] == 10 || raw[b - 1] == 13)) b--;
+    char err[16384];
+    if (b - a >= sizeof err) b = a + sizeof err - 1;
+    memcpy(err, raw + a, b - a);
+    err[b - a] = 0;
+    const char *root = cc414_str_or_empty(json_obj_get(fx, "root"));
+    const json_t *dv = json_obj_get(fx, "damaged");
+    int damaged = root[0] && dv && dv->type == JSON_BOOL && dv->bool_val;
+    const char *head = damaged
+        ? cc414_str_or_empty(json_obj_get(fx, "damaged_msg"))
+        : cc414_str_or_empty(json_obj_get(fx, "classified"));
+    char out[32768];
+    size_t pos = 0;
+    pos += (size_t)snprintf(out + pos, sizeof out - pos, "%s", head);
+    if (err[0]) {
+        /* split lines */
+        char copy[16384];
+        snprintf(copy, sizeof copy, "%s", err);
+        size_t lines = 0;
+        char *save = NULL;
+        char *linebuf[64];
+        size_t nlines = 0;
+        for (char *tok = strtok_r(copy, "\n", &save); tok && nlines < 64; tok = strtok_r(NULL, "\n", &save)) {
+            linebuf[nlines++] = tok;
+        }
+        (void)lines;
+        size_t shown = nlines < 15 ? nlines : 15;
+        for (size_t i = 0; i < shown; i++) {
+            const char *ln = linebuf[i];
+            size_t ln_n = strlen(ln);
+            if (ln_n && ln[ln_n - 1] == 13) ln_n--;
+            pos += (size_t)snprintf(out + pos, sizeof out - pos, "\n  %.*s", (int)ln_n, ln);
+        }
+        if (nlines > 15) {
+            pos += (size_t)snprintf(out + pos, sizeof out - pos, "\n  ... (%zu more lines omitted)", nlines - 15);
+        }
+    }
+    return strdup(out);
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_print_parked_branch_kept_notice",
+  "c_fn": "cc414_parked_kept_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_print_parked_branch_kept_notice",
   "inputs": [
-    "{\"expected\": \"\\u26a0 Checkout was parked on 'dev' with 3 commit(s) not merged into origin\"}"
+    "{\"fx_hex\": \"7b2273746173685f726566223a2022616263313233222c202273656c6563746f72223a202233222c202263757272656e74223a2022666561742f78222c2022746172676574223a20226d61696e222c2022636f756e74223a202232222c2022626172223a20223d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d222c2022737464657272223a2022666174616c3a206e6f74206120676974207265706f7369746f7279222c2022726f6f74223a2022433a2f7265706f222c202264616d61676564223a2066616c73652c202264616d616765645f6d7367223a202244414d41474544222c2022636c6173736966696564223a2022434c4153534946494544227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc414_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; checkout/classify/bar seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Print parked branch kept notice arm, source_exec (probe-adjusted).",
   "twin_source_exec": true
