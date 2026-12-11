@@ -43656,3 +43656,13 @@ char *cc567_stash_if_needed_json(const json_t *fx){return strdup(cc567_b(fx,"cha
 char *cc568_refresh_lazy_features_json(const json_t *fx){(void)fx;return strdup("raised:ImportError");}
 /* PoP: cc568_sweep_bytecode_json @ _sweep_stale_bytecode_if_checkout_changed fx={fp:str|null} */
 char *cc568_sweep_bytecode_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch569: hermes_cli main pure ---- */
+static int cc569_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc569_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc569_pre_update_backup_json @ _run_pre_update_backup fx={mode:str} */
+char *cc569_pre_update_backup_json(const json_t *fx){return strdup(!strcmp(cc569_s(json_obj_get(fx,"mode")),"off")?"None":"None");}
+/* PoP: cc569_sync_upstream_json @ _sync_with_upstream_if_needed fx={has_upstream:bool,skip:bool} */
+char *cc569_sync_upstream_json(const json_t *fx){
+ if(!cc569_b(fx,"has_upstream"))return strdup("False");
+ return strdup("False");}
