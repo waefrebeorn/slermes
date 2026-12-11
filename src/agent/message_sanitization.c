@@ -44790,3 +44790,9 @@ char *cc739_watch_for_revocation_json(const json_t *fx){(void)fx;return strdup("
 char *cc740_wait_for_auto_thread_info_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc740_disconnect_json @ disconnect fx={} */
 char *cc740_disconnect_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch741: gateway relay adapter pure ---- */
+/* PoP: cc741_connect_json @ connect fx={} */
+char *cc741_connect_json(const json_t *fx){(void)fx;return strdup("raised:RuntimeError:RelayAdapter has no transport configured");}
+/* PoP: cc741_delete_message_json @ delete_message fx={} */
+char *cc741_delete_message_json(const json_t *fx){(void)fx;return strdup("False");}

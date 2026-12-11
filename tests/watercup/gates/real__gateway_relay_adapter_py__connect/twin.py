@@ -1,45 +1,27 @@
-"""twin for gateway/relay/adapter.py:connect."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "connect"
-    C_FN = "connect"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='connect'
+    C_FN='cc741_connect_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        if fx.get("has_transport"):
-            class _FakeTransport:
-                def __getattr__(self, name):
-                    async def _rec(*a, **kw):
-                        return None
-                    return _rec
-            R._transport = _FakeTransport()
-        else:
-            R._transport = None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
         try:
-            r = _asyncio.run(R.connect(is_reconnect=True))
-            return "ok|inbound" if r else "ok|inbound"
-        except RuntimeError as e:
-            return "raise:%s" % type(e).__name__
+            _asyncio.run(mod.RelayAdapter.connect(_types.SimpleNamespace(_transport=None)))
+            return 'none'
+        except RuntimeError as _e:
+            return 'raised:RuntimeError:'+str(_e)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

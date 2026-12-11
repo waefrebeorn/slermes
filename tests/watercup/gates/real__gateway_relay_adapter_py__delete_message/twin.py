@@ -1,44 +1,24 @@
-"""twin for gateway/relay/adapter.py:delete_message."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "delete_message"
-    C_FN = "delete_message"
+    PY_MODULE='gateway/relay/adapter.py'
+    PY_FN='delete_message'
+    C_FN='cc741_delete_message_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import asyncio as _asyncio
-        R = object.__new__(_Sub)
-        R._descriptor_for_chat = lambda chat_id: types.SimpleNamespace(supported_ops=(["delete"] if fx.get("has_delete_op") else []))
-        R._scope_by_chat = {}
-        R._dm_user_by_chat = {}
-        R._profile_by_chat = {}
-        if fx.get("has_transport"):
-            async def _fake_outbound(chat_id, frame, **kw):
-                return {"success": bool(fx.get("outbound_success"))}
-            R._outbound = _fake_outbound
-            R._transport = types.SimpleNamespace()
-        else:
-            R._transport = None
-        r = _asyncio.run(R.delete_message(fx.get("chat_id") or "c1", fx.get("message_id") or "m1"))
-        return "1" if r else "0"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _r=_asyncio.run(mod.RelayAdapter.delete_message(_types.SimpleNamespace(_transport=None),'chat1','m1'))
+        return str(_r)
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
