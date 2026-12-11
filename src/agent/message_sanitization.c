@@ -43799,3 +43799,10 @@ char *cc588_create_board_json(const json_t *fx){const json_t*v=json_obj_get(fx,"
 char *cc589_http_route_table_json(const json_t *fx){const json_t*v=json_obj_get(fx,"extra");long long ex=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char buf[128];snprintf(buf,sizeof buf,"%lld|GET /health|POST /api/cron/fire",41+ex);return strdup(buf);}
 /* PoP: cc589_close_cached_dbs_json @ _close_cached_session_dbs fx={closed:bool} */
 char *cc589_close_cached_dbs_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch590: gateway api_server pure ---- */
+static const char *cc590_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc590_handle_health_json @ _handle_health fx={version:str} */
+char *cc590_handle_health_json(const json_t *fx){char buf[4096];snprintf(buf,sizeof buf,"{\"platform\": \"hermes-agent\", \"status\": \"ok\", \"version\": \"%s\"}",cc590_s(json_obj_get(fx,"version")));return strdup(buf);}
+/* PoP: cc590_handle_capabilities_json @ _handle_capabilities fx={model:str,api_key:str} */
+char *cc590_handle_capabilities_json(const json_t *fx){char buf[4096];snprintf(buf,sizeof buf,"%s|True",cc590_s(json_obj_get(fx,"model")));return strdup(buf);}

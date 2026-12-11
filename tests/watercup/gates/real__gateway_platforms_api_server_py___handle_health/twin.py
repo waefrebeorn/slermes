@@ -1,57 +1,38 @@
-"""twin for gateway/platforms/api_server.py:_handle_health."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_health"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_health'
+    C_FN='cc590_handle_health_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        import hermes_cli.version_info as _vi
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._api_key = "K"
-        R._check_auth = lambda req: None
-        seen = {}
-        def _jr(payload, **kw):
-            seen["payload"] = payload
-            return "RESP"
-        _web_stub = types.SimpleNamespace(json_response=_jr)
-        saved_web = mod.web
-        saved_vi = _vi.get_version_info
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio, json as _json
+        _cap={}
+        _fake_web=_types.SimpleNamespace(json_response=lambda payload,status=200: _cap.update(payload=payload) or payload)
+        _g=mod.APIServerAdapter._handle_health.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        _patch('web',_fake_web)
+        _patch('_hermes_version',lambda: fx.get('version'))
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{'__getattr__':lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub)
         try:
-            mod.web = _web_stub
-            _vi.get_version_info = lambda: types.SimpleNamespace(base_version=fx.get("version") or "")
-            _aio.run(R._handle_health(types.SimpleNamespace(headers={})))
-            p = seen["payload"]
-            return "%s|%s|%s" % (p["status"], p["platform"], p["version"])
+            _asyncio.run(_obj._handle_health(object()))
+            return _json.dumps(_cap.get('payload'),sort_keys=True)
         finally:
-            mod.web = saved_web
-            _vi.get_version_info = saved_vi
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

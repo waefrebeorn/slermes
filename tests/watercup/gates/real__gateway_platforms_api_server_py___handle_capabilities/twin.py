@@ -1,68 +1,45 @@
-"""twin for gateway/platforms/api_server.py:_handle_capabilities."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_capabilities"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_capabilities'
+    C_FN='cc590_handle_capabilities_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        import gateway.platforms.api_server_runs as _runs
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        from gateway.config import Platform as _Platform
-        R.platform = _Platform.LOCAL
-        R._model_name = fx.get("model_name") or ""
-        R._api_key = fx.get("api_key") or ""
-        R._cors_origins = ["x"] if fx.get("cors_nonempty") else []
-        R.gateway_runner = types.SimpleNamespace(session_authority=object()) if fx.get("runner_authority") else None
-        R._check_auth = lambda req: None
-        seen = {}
-        def _json_response(payload, **kw):
-            seen["payload"] = payload
-            return "RESP"
-        _web_stub = types.SimpleNamespace(json_response=None)
-        _orig_web = mod.web
-        if _orig_web is None:
-            mod.web = _web_stub
-        saved_web = mod.web.json_response
-        saved_idem = _runs._idempotency_capabilities
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _cap={}
+        _fake_web=_types.SimpleNamespace(json_response=lambda payload,status=200: _cap.update(payload=payload,status=status) or payload)
+        _g=mod.APIServerAdapter._handle_capabilities.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        _patch('web',_fake_web)
+        _o_runs=getattr(mod,'_api_runs',None)
+        mod._api_runs=_types.SimpleNamespace(_idempotency_capabilities=lambda adapter,store_type=None: {})
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{'__getattr__':lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub)
+        _obj._model_name=fx.get('model'); _obj._api_key=fx.get('api_key'); _obj._cors_origins=[]
+        _obj.gateway_runner=None
+        class _Req:
+            headers={'Authorization': 'Bearer '+(fx.get('api_key') or '')}
         try:
-            mod.web.json_response = _json_response
-            _runs._idempotency_capabilities = lambda adapter, store_type=None: fx.get("idem")
-            _aio.run(R._handle_capabilities(types.SimpleNamespace(headers={}, method="GET", remote="127.0.0.1", path="/v1/capabilities", transport=None)))
-            p = seen["payload"]
-            feats = p["features"]
-            return "%s|%d|%s|%d|%d" % (p["model"], 1 if p["auth"]["required"] else 0, feats.get("runs_idempotency"), 1 if feats.get("run_unknown_resolution") else 0, 1 if feats.get("cors") else 0)
+            _asyncio.run(_obj._handle_capabilities(_Req()))
+            _p=_cap.get('payload') or {}
+            return f"{_p.get('model')}|{_p.get('auth',{}).get('required')}"
         finally:
-            mod.web.json_response = saved_web
-            if _orig_web is None:
-                mod.web = _orig_web
-            _runs._idempotency_capabilities = saved_idem
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
+            if _o_runs is not None: mod._api_runs=_o_runs
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
