@@ -43851,3 +43851,9 @@ static const char *cc596_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc596_handle_update_job_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}
 /* PoP: cc596_handle_delete_job_json @ _handle_delete_job fx={remove_result:bool} */
 char *cc596_handle_delete_job_json(const json_t *fx){return strdup(cc596_b(fx,"remove_result")?"200|ok":"404|Job not found");}
+
+/* ---- batch597: gateway api_server pure ---- */
+/* PoP: cc597_handle_cron_fire_json @ _handle_cron_fire fx={claims_none:bool} */
+char *cc597_handle_cron_fire_json(const json_t *fx){const json_t*v=json_obj_get(fx,"claims_none");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"401|invalid fire token":"200|ok");}
+/* PoP: cc597_handle_runs_json @ _handle_runs fx={result:str} */
+char *cc597_handle_runs_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}

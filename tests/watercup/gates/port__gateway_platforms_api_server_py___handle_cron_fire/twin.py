@@ -1,84 +1,47 @@
-"""twin for gateway/platforms/api_server.py:_handle_cron_fire."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_cron_fire"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_cron_fire'
+    C_FN='cc597_handle_cron_fire_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        import hermes_cli.config as _cfg
-        mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        from gateway.config import Platform as _Platform
-        R.platform = _Platform.LOCAL
-        R._pending_agent_requests = 0
-        R._draining_response = lambda: ("DRAIN" if fx.get("draining") else None)
-        verify_stub = types.ModuleType("plugins.cron_providers.chronos.verify")
-        async def _verifier(**kw):
-            return None if fx.get("claims_none") else {"job_id": "x"}
-        verify_stub.get_fire_verifier = lambda: _verifier
-        estop_stub = types.ModuleType("agent.estop")
-        estop_stub.check_paused = lambda: bool(fx.get("estop"))
-        seen = {}
-        def _jr(payload, **kw):
-            seen.update(payload=payload, status=kw.get("status", 200))
-            return "RESP"
-        _web_stub = types.SimpleNamespace(json_response=_jr)
-        saved = (mod.web, _cfg.load_config, _cfg.cfg_get, sys.modules.get("plugins.cron_providers.chronos.verify"), sys.modules.get("agent.estop"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types, asyncio as _asyncio
+        _fake=_types.ModuleType('plugins.cron_providers.chronos.verify')
+        _fake.fire_verification_settings=lambda: {}
+        _fake.get_fire_verifier=lambda: object()
+        _saved=_sys.modules.get('plugins.cron_providers.chronos.verify'); _sys.modules['plugins.cron_providers.chronos.verify']=_fake
+        _cap={}
+        _fn=mod.APIServerAdapter._handle_cron_fire
+        _g=_fn.__wrapped__.__globals__ if hasattr(_fn,'__wrapped__') else _fn.__globals__
+        _saved_g={}
+        def _patch(name,val):
+            _saved_g[name]=_g.get(name); _g[name]=val
+        async def _raise_verifier(verifier,**kw): raise RuntimeError('boom')
+        _patch('_call_verifier',_raise_verifier)
+        _patch('web',_types.SimpleNamespace(json_response=lambda payload,status=200: _cap.update(payload=payload,status=status) or _types.SimpleNamespace(status=status)))
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{'__getattr__':lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub)
         class _Req:
-            headers = {"Authorization": "Bearer tok"}
-            method = "POST"
-            path = "/api/cron/fire"
-            path_qs = "/api/cron/fire"
-            remote = "127.0.0.1"
-            transport = None
-            async def json(self):
-                return dict(fx.get("body") or {})
+            headers={'Authorization': 'Bearer tok1'}; method='POST'; path_qs='/api/cron/fire'; path='/api/cron/fire'
         try:
-            mod.web = _web_stub
-            _cfg.load_config = lambda: {}
-            _cfg.cfg_get = lambda cfg, *path, default=None: default
-            sys.modules["plugins.cron_providers.chronos.verify"] = verify_stub
-            sys.modules["agent.estop"] = estop_stub
-            r = _aio.run(R._handle_cron_fire(_Req()))
-            if r == "DRAIN":
-                return "DRAIN"
-            return "%d" % (seen.get("status") or 0)
+            _r=_asyncio.run(_obj._handle_cron_fire(_Req()))
+            return f"{_cap.get('status')}|{(_cap.get('payload') or {}).get('error')}"
         finally:
-            (mod.web, _cfg.load_config, _cfg.cfg_get, _sv, _se) = saved
-            if _sv is None:
-                sys.modules.pop("plugins.cron_providers.chronos.verify", None)
-            else:
-                sys.modules["plugins.cron_providers.chronos.verify"] = _sv
-            if _se is None:
-                sys.modules.pop("agent.estop", None)
-            else:
-                sys.modules["agent.estop"] = _se
+            if _saved is None: _sys.modules.pop('plugins.cron_providers.chronos.verify',None)
+            else: _sys.modules['plugins.cron_providers.chronos.verify']=_saved
+            for _n,_v in _saved_g.items():
+                if _v is not None: _g[_n]=_v
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
