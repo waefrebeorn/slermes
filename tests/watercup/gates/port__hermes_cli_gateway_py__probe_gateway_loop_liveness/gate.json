@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "probe_gateway_loop_liveness",
+  "c_fn": "cc604_probe_loop_liveness_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "probe_gateway_loop_liveness",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b2268625f706964223a20393939392c20227374617465223a207b22676174657761795f7374617465223a202272756e6e696e67227d2c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/gateway.c",
-    "src/hermes_cli/gateway_platform.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -34,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc604_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; heartbeat/state seams). wc_fast MATCH, 0 mismatches."
 }

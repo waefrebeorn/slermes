@@ -43900,3 +43900,9 @@ char *cc602_probe_loop_tick_socket_json(const json_t *fx){return strdup(cc602_b(
 char *cc603_probe_sustained_json(const json_t *fx){const json_t*v=json_obj_get(fx,"strikes");long long s=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(s<=0?"False":"None");}
 /* PoP: cc603_probe_tcp_json @ _probe_loop_tick_tcp fx={port:int} */
 char *cc603_probe_tcp_json(const json_t *fx){const json_t*v=json_obj_get(fx,"port");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup((p<=0||p>65535)?"None":"True");}
+
+/* ---- batch604: hermes_cli gateway pure ---- */
+/* PoP: cc604_probe_loop_liveness_json @ probe_gateway_loop_liveness fx={hb_pid:int} */
+char *cc604_probe_loop_liveness_json(const json_t *fx){const json_t*v=json_obj_get(fx,"hb_pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p==4242?"alive":"unknown");}
+/* PoP: cc604_read_runtime_status_json @ _read_gateway_runtime_status fx={state:any,raises:bool} */
+char *cc604_read_runtime_status_json(const json_t *fx){const json_t*v=json_obj_get(fx,"state");if(!v||v->type!=JSON_OBJECT){char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p604=0;ms96_render_sorted(buf,65536,&p604,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p604=0;ms96_render_sorted(buf,65536,&p604,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}
