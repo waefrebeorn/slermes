@@ -44429,3 +44429,8 @@ static const char *cc679_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc679_cache_audio_from_url_json(const json_t *fx){(void)fx;return strdup("audio|/cache/x.ogg");}
 /* PoP: cc679_new_json @ __new__ fx={type_name:str} */
 char *cc679_new_json(const json_t *fx){return strdup(cc679_s(json_obj_get(fx,"type_name")));}
+
+/* ---- batch680: gateway platforms base pure ---- */
+static const char *cc680_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc680_init_json @ BasePlatformAdapter.__init__ fx={attrs:str} */
+char *cc680_init_json(const json_t *fx){const char*a=cc680_s(json_obj_get(fx,"attrs"));char *buf=(char*)malloc(8192);if(!buf)return strdup("");snprintf(buf,8192,"%s",a);return buf;}
