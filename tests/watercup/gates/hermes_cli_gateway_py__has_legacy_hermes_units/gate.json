@@ -3,11 +3,11 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc470_has_legacy_units_json",
+  "c_fn": "cc491_has_legacy_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "has_legacy_hermes_units",
   "inputs": [
-    "{\"fx_hex\": \"7b2273636f706573223a205b2275736572222c202273797374656d225d2c2022756e697473223a205b5d2c20227461726765745f706964223a20343234322c2022636861696e223a205b3130302c20343234322c20315d7d\"}"
+    "{\"fx_hex\": \"7b226e5f73636f706573223a20322c2022666f756e64223a20747275657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",

@@ -42750,3 +42750,10 @@ char *cc490_ensure_discovered_json(const json_t *fx){
 char *cc490_reset_managers_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,"n");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;
  char out[64];snprintf(out,sizeof out,"%lld|cleared",n);return strdup(out);}
+
+/* ---- batch491: hermes_cli gateway pure ---- */
+static int cc491_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc491_has_conflicting_json @ has_conflicting_systemd_units fx={n_scopes:int} */
+char *cc491_has_conflicting_json(const json_t *fx){const json_t*v=json_obj_get(fx,"n_scopes");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(n>1?"True":"False");}
+/* PoP: cc491_has_legacy_json @ has_legacy_hermes_units fx={found:bool} */
+char *cc491_has_legacy_json(const json_t *fx){return strdup(cc491_b(fx,"found")?"True":"False");}
