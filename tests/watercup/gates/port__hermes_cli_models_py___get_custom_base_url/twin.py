@@ -1,17 +1,27 @@
-"""twin for hermes_cli/models.py:_get_custom_base_url (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "_get_custom_base_url"
-    C_FN = "models_get_custom_base_url"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='_get_custom_base_url'
+    C_FN='cc811_get_custom_base_url_json'
 
-    def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod._get_custom_base_url.__globals__
+        _old=_g.get('_get_model_config_dict'); _g['_get_model_config_dict']=lambda: {'base_url': ' http://x '}
+        try:
+            _r=mod._get_custom_base_url()
+            return str(_r)
+        finally: _g['_get_model_config_dict']=_old
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

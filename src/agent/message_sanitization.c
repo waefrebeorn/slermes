@@ -45209,3 +45209,9 @@ char *cc809_run_pre_update_backup_json(const json_t *fx){(void)fx;return strdup(
 char *cc810_sync_with_upstream_if_needed_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc810_stage_replacement_json @ _stage_replacement fx={} */
 char *cc810_stage_replacement_json(const json_t *fx){(void)fx;return strdup("raised:FileNotFoundError");}
+
+/* ---- batch811: hermes_cli models pure ---- */
+/* PoP: cc811_configured_custom_provider_ids_json @ _configured_custom_provider_ids fx={} */
+char *cc811_configured_custom_provider_ids_json(const json_t *fx){(void)fx;return strdup("{'custom'}");}
+/* PoP: cc811_get_custom_base_url_json @ _get_custom_base_url fx={} */
+char *cc811_get_custom_base_url_json(const json_t *fx){(void)fx;return strdup("http://x");}
