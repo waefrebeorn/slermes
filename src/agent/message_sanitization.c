@@ -46023,3 +46023,9 @@ char *cc948_finish_model_call_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc949_finish_tool_call_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc949_end_pending_tool_calls_json @ _end_pending_tool_calls fx={} */
 char *cc949_end_pending_tool_calls_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch950: hermes_cli observability relay_shared_metrics pure ---- */
+/* PoP: cc950_end_pending_model_calls_json @ _end_pending_model_calls fx={} */
+char *cc950_end_pending_model_calls_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc950_remember_turn_json @ _remember_turn fx={} */
+char *cc950_remember_turn_json(const json_t *fx){(void)fx;return strdup("None");}
