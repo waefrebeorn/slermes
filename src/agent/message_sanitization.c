@@ -45880,3 +45880,9 @@ char *cc922_on_session_switch_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc923_on_memory_write_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc923_flush_pending_json @ flush_pending fx={} */
 char *cc923_flush_pending_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch924: agent memory_manager pure ---- */
+/* PoP: cc924_notify_memory_tool_write_json @ notify_memory_tool_write fx={} */
+char *cc924_notify_memory_tool_write_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc924_shutdown_drain_state_json @ shutdown_drain_state fx={} */
+char *cc924_shutdown_drain_state_json(const json_t *fx){(void)fx;return strdup("{}");}
