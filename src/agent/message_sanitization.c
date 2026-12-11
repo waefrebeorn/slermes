@@ -43111,3 +43111,20 @@ char *cc516_default_opt_in_json(const json_t *fx){
 char *cc516_org_auto_propose_json(const json_t *fx){return cc516_default_opt_in_json(fx);}
 /* PoP: cc516_user_head_ref_json @ user_head_ref fx={owner:str} */
 char *cc516_user_head_ref_json(const json_t *fx){char out[16384];snprintf(out,sizeof out,"refs/user/%s/HEAD",cc516_s(json_obj_get(fx,"owner")));return strdup(out);}
+
+/* ---- batch517: tools skills_sync_client pure ---- */
+static int cc517_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static char *cc517_render_state(const json_t *v){
+ json_t*copy=NULL;
+ if(v&&v->type==JSON_OBJECT){char*tmp=(char*)malloc(65536);size_t p=0;tmp[0]=0;cc498_render_ind(tmp,65536,&p,v,0);copy=json_parse(tmp,NULL);free(tmp);if(copy&&copy->type==JSON_OBJECT){if(!json_obj_get(copy,"head"))json_set(copy,"head",json_null());if(!json_obj_get(copy,"skills"))json_set(copy,"skills",json_object());}}
+ char*o=(char*)malloc(65536);size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,copy?copy:json_null());if(copy)json_free(copy);return o;}
+/* PoP: cc517_read_sync_state_json @ read_sync_state fx={new_exists:bool,new_data:any,legacy_exists:bool,legacy_data:any,read_raises:bool} */
+char *cc517_read_sync_state_json(const json_t *fx){
+ if(cc517_b(fx,"read_raises"))return strdup("{\"head\": null, \"skills\": {}}");
+ if(cc517_b(fx,"new_exists")){const json_t*v=json_obj_get(fx,"new_data");if(v&&v->type==JSON_OBJECT)return cc517_render_state(v);return strdup("{\"head\": null, \"skills\": {}}");}
+ if(cc517_b(fx,"legacy_exists")){const json_t*v=json_obj_get(fx,"legacy_data");if(v&&v->type==JSON_OBJECT)return cc517_render_state(v);}
+ return strdup("{\"head\": null, \"skills\": {}}");}
+/* PoP: cc517_write_sync_state_json @ write_sync_state fx={data:{},raises:bool} */
+char *cc517_write_sync_state_json(const json_t *fx){
+ if(cc517_b(fx,"raises"))return strdup("False");
+ const json_t*v=json_obj_get(fx,"data");char*o=(char*)malloc(65536);size_t p=0;o[0]=0;cc498_render_ind(o,65536,&p,v,0);return o;}
