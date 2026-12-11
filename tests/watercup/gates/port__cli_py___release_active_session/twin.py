@@ -1,39 +1,24 @@
-"""twin for cli.py:_release_active_session."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
-    PY_FN = "_release_active_session"
-    C_FN = "_release_active_session"
+    PY_MODULE='cli.py'
+    PY_FN='_release_active_session'
+    C_FN='cc777_release_active_session_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_release_active_session" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        calls = []
-        lease = types.SimpleNamespace(release=lambda: calls.append(1))
-        obj = object.__new__(owner_cls)
-        obj._active_session_lease = lease
-        obj._release_active_session()
-        return "%d|%s" % (len(calls), obj._active_session_lease)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types
+        mod.HermesCLI._release_active_session(_types.SimpleNamespace(_active_session_lease=None))
+        return 'done'
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

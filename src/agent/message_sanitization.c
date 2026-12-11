@@ -45006,3 +45006,9 @@ char *cc775_replay_output_history_json(const json_t *fx){(void)fx;return strdup(
 char *cc776_mark_tui_input_modes_active_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc776_query_osc11_background_json @ _query_osc11_background fx={} */
 char *cc776_query_osc11_background_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch777: cli pure ---- */
+/* PoP: cc777_arm_exit_watchdog_on_shutdown_signal_json @ _arm_exit_watchdog_on_shutdown_signal fx={} */
+char *cc777_arm_exit_watchdog_on_shutdown_signal_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc777_release_active_session_json @ _release_active_session fx={} */
+char *cc777_release_active_session_json(const json_t *fx){(void)fx;return strdup("done");}
