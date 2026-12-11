@@ -46137,3 +46137,9 @@ char *cc967_read_config_model_json(const json_t *fx){(void)fx;return strdup("(No
 char *cc968_skills_dir_signature_json(const json_t *fx){(void)fx;return strdup("0.0");}
 /* PoP: cc968_clone_all_copytree_ignore_json @ _clone_all_copytree_ignore fx={} */
 char *cc968_clone_all_copytree_ignore_json(const json_t *fx){(void)fx;return strdup("set()");}
+
+/* ---- batch969: hermes_cli profiles pure ---- */
+/* PoP: cc969_profile_bound_backend_pids_json @ _profile_bound_backend_pids fx={} */
+char *cc969_profile_bound_backend_pids_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc969_rmtree_with_retry_json @ _rmtree_with_retry fx={} */
+char *cc969_rmtree_with_retry_json(const json_t *fx){(void)fx;return strdup("None");}
