@@ -41354,3 +41354,72 @@ char *cc426_worktree_is_dirty_json(const json_t *fx) {
     if (has_tracked) return strdup("True");
     return strdup(any_untracked_nonlink ? "True" : "False");
 }
+
+/* ---- batch427: hermes_cli kanban_db pure ---- */
+
+static int cc427_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc427_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc427_assert_not_delegated_json @ _assert_not_delegated_child_mutation
+ * fx = {fenced:bool} (kanban_path_is_fenced seam) */
+char *cc427_assert_not_delegated_json(const json_t *fx) {
+    if (cc427_bool_field(fx, "fenced")) return strdup("RAISED:delegate_task child contexts cannot mutate Kanban tasks or boards");
+    return strdup("None");
+}
+
+/* PoP: cc427_fire_dispatch_tick_json @ _fire_dispatch_tick_hook
+ * fx = {consumed:bool, skipped_locked:bool, activity:bool, board:str|null,
+ *       board_errors_raises:bool, current_board:str|null, profile:str, dry_run:bool}
+ * (invoke_hook capture seam) -> outcome|board|profile|None */
+char *cc427_fire_dispatch_tick_json(const json_t *fx) {
+    if (!cc427_bool_field(fx, "consumed")) return strdup("SKIPPED");
+    const char *outcome = "ok";
+    if (cc427_bool_field(fx, "skipped_locked")) outcome = "skipped_locked";
+    else if (!cc427_bool_field(fx, "activity")) outcome = "idle";
+    const json_t *bv = json_obj_get(fx, "board");
+    const char *board = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : NULL;
+    if (!board) {
+        if (cc427_bool_field(fx, "board_raises")) board = "None";
+        else {
+            const json_t *cb = json_obj_get(fx, "current_board");
+            board = (cb && cb->type == JSON_STRING && cb->str_val) ? cb->str_val : "None";
+        }
+    }
+    char out[8448];
+    snprintf(out, sizeof out, "%s|%s|%s|%s", outcome, board,
+             cc427_str_or_empty(json_obj_get(fx, "profile")),
+             cc427_bool_field(fx, "dry_run") ? "True" : "False");
+    return strdup(out);
+}
+
+/* PoP: cc427_fire_worker_spawned_json @ _fire_worker_spawned_hook
+ * fx = {consumed:bool, board:str|null, current_board:str, assignee:str,
+ *       run_id:int|null, pid:int|null, workspace:str, task_id:str}
+ * (lifecycle-hook capture seam) -> joined fields | SKIPPED */
+char *cc427_fire_worker_spawned_json(const json_t *fx) {
+    if (!cc427_bool_field(fx, "consumed")) return strdup("SKIPPED");
+    const json_t *bv = json_obj_get(fx, "board");
+    const char *board = (bv && bv->type == JSON_STRING && bv->str_val && bv->str_val[0])
+                            ? bv->str_val
+                            : cc427_str_or_empty(json_obj_get(fx, "current_board"));
+    const json_t *rv = json_obj_get(fx, "run_id");
+    char runbuf[32];
+    if (rv && rv->type == JSON_NUMBER) snprintf(runbuf, sizeof runbuf, "%lld", (long long)rv->num_val);
+    else strcpy(runbuf, "None");
+    const json_t *pv = json_obj_get(fx, "pid");
+    char pidbuf[32];
+    if (pv && pv->type == JSON_NUMBER && pv->num_val != 0) snprintf(pidbuf, sizeof pidbuf, "%lld", (long long)pv->num_val);
+    else strcpy(pidbuf, "None");
+    char out[16384];
+    snprintf(out, sizeof out, "on_kanban_worker_spawned|%s|%s|%s|%s|%s|%s",
+             cc427_str_or_empty(json_obj_get(fx, "task_id")), board,
+             cc427_str_or_empty(json_obj_get(fx, "assignee")), runbuf, pidbuf,
+             cc427_str_or_empty(json_obj_get(fx, "workspace")));
+    return strdup(out);
+}
