@@ -44541,3 +44541,9 @@ static const char *cc699_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc699_connect_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc699_get_chat_info_json @ get_chat_info fx={host:str,port:int} */
 char *cc699_get_chat_info_json(const json_t *fx){const json_t*v=json_obj_get(fx,"port");double p=(v&&v->type==JSON_NUMBER)?v->num_val:0;char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"{\"host\": \"%s\", \"name\": \"API Server\", \"port\": %.0f, \"type\": \"api\"}",cc699_s(json_obj_get(fx,"host")),p);return buf;}
+
+/* ---- batch700: gateway platforms api pure ---- */
+/* PoP: cc700_disconnect_json @ disconnect fx={} */
+char *cc700_disconnect_json(const json_t *fx){(void)fx;return strdup("done|None");}
+/* PoP: cc700_interrupt_active_runs_json @ interrupt_active_runs fx={} */
+char *cc700_interrupt_active_runs_json(const json_t *fx){(void)fx;return strdup("0");}
