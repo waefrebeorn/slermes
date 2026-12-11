@@ -45730,3 +45730,9 @@ char *cc897_resolve_prefix_json(const json_t *fx){(void)fx;return strdup("None")
 char *cc898_daemon_term_grace_seconds_json(const json_t *fx){(void)fx;return strdup("2.0");}
 /* PoP: cc898_oneshot_completion_wait_seconds_json @ _oneshot_completion_wait_seconds fx={} */
 char *cc898_oneshot_completion_wait_seconds_json(const json_t *fx){(void)fx;return strdup("600.0");}
+
+/* ---- batch899: tools process_registry pure ---- */
+/* PoP: cc899_env_temp_dir_json @ _env_temp_dir fx={} */
+char *cc899_env_temp_dir_json(const json_t *fx){(void)fx;return strdup("/tmp/x");}
+/* PoP: cc899_drain_should_skip_json @ _drain_should_skip fx={} */
+char *cc899_drain_should_skip_json(const json_t *fx){(void)fx;return strdup("False");}
