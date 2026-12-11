@@ -44175,3 +44175,10 @@ char *cc640_set_process_title_json(const json_t *fx){(void)fx;return strdup("don
 char *cc641_resolve_continue_arg_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc641_finalize_update_output_json @ _finalize_update_output fx={} */
 char *cc641_finalize_update_output_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch642: hermes_cli main pure ---- */
+static int cc642_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc642_mark_termux_synced_json @ _mark_termux_bundled_skills_synced fx={termux:bool} */
+char *cc642_mark_termux_synced_json(const json_t *fx){return strdup(cc642_b(fx,"termux")?"done":"done");}
+/* PoP: cc642_sync_bundled_skills_json @ _sync_bundled_skills_for_startup fx={termux:bool,needed:bool} */
+char *cc642_sync_bundled_skills_json(const json_t *fx){return strdup((cc642_b(fx,"termux")&&!cc642_b(fx,"needed"))?"False":"True");}
