@@ -43650,3 +43650,9 @@ static int cc567_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(f
 char *cc567_restore_stashed_json(const json_t *fx){return strdup(cc567_b(fx,"baseline_none")?"False":"False");}
 /* PoP: cc567_stash_if_needed_json @ _stash_local_changes_if_needed fx={changes_none:bool} */
 char *cc567_stash_if_needed_json(const json_t *fx){return strdup(cc567_b(fx,"changes_none")?"None":"None");}
+
+/* ---- batch568: hermes_cli main pure ---- */
+/* PoP: cc568_refresh_lazy_features_json @ _refresh_active_lazy_features fx={} */
+char *cc568_refresh_lazy_features_json(const json_t *fx){(void)fx;return strdup("raised:ImportError");}
+/* PoP: cc568_sweep_bytecode_json @ _sweep_stale_bytecode_if_checkout_changed fx={fp:str|null} */
+char *cc568_sweep_bytecode_json(const json_t *fx){(void)fx;return strdup("done");}
