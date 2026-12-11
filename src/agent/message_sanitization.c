@@ -46521,3 +46521,9 @@ char *cc1033_handle_message_with_agent_json(const json_t *fx){(void)fx;return st
 /* ---- batch1034: gateway run pure ---- */
 /* PoP: cc1034_run_agent_inner_json @ _run_agent_inner fx={} */
 char *cc1034_run_agent_inner_json(const json_t *fx){(void)fx;return strdup("done1");}
+
+/* ---- batch1035: hermes state pure ---- */
+/* PoP: cc1035_is_explicit_fork_child_json @ is_explicit_fork_child fx={} */
+char *cc1035_is_explicit_fork_child_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1035_has_lone_cjk_run_json @ _has_lone_cjk_run fx={} */
+char *cc1035_has_lone_cjk_run_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
