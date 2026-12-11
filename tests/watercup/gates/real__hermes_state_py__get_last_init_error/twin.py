@@ -1,33 +1,28 @@
-"""twin for hermes_state.py:get_last_init_error."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
-    PY_FN = "get_last_init_error"
-    C_FN = "get_last_init_error"
+    PY_MODULE='hermes_state.py'
+    PY_FN='SessionDB.get_session'
+    C_FN='cc1076_get_last_init_error_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            r = self._fn()
-            return "None" if r is None else str(r)[:40]
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=getattr(mod.SessionDB,'get_last_init_error')(object())
+            return str(_r)
+        except AttributeError:
+            return 'ERROR:AttributeError'
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

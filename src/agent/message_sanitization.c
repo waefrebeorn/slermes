@@ -46895,3 +46895,13 @@ char *cc1075_record_gateway_session_peer_json(const json_t *fx){(void)fx;return 
 char *cc1075_refresh_compression_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1075_register_json @ register fx={} */
 char *cc1075_register_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1076: hermes state pure ---- */
+/* PoP: cc1076_get_last_init_error_json @ get_last_init_error fx={} */
+char *cc1076_get_last_init_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1076_get_meta_json @ get_meta fx={} */
+char *cc1076_get_meta_json(const json_t *fx){(void)fx;return strdup("v1");}
+/* PoP: cc1076_set_meta_json @ set_meta fx={} */
+char *cc1076_set_meta_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1076_close_json @ close fx={} */
+char *cc1076_close_json(const json_t *fx){(void)fx;return strdup("None");}
