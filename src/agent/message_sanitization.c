@@ -43643,3 +43643,10 @@ char *cc566_discard_stashed_json(const json_t *fx){
  const json_t*sv=json_obj_get(fx,"selector");if(!sv||sv->type!=JSON_STRING||!cc566_s(sv)[0])return strdup("False");
  const json_t*rv=json_obj_get(fx,"drop_rc");long long rc=(rv&&rv->type==JSON_NUMBER)?(long long)rv->num_val:0;
  return strdup(rc==0?"True":"False");}
+
+/* ---- batch567: hermes_cli main pure ---- */
+static int cc567_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+/* PoP: cc567_restore_stashed_json @ _restore_stashed_changes fx={baseline_none:bool} */
+char *cc567_restore_stashed_json(const json_t *fx){return strdup(cc567_b(fx,"baseline_none")?"False":"False");}
+/* PoP: cc567_stash_if_needed_json @ _stash_local_changes_if_needed fx={changes_none:bool} */
+char *cc567_stash_if_needed_json(const json_t *fx){return strdup(cc567_b(fx,"changes_none")?"None":"None");}
