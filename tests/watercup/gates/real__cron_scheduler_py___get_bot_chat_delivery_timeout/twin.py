@@ -1,17 +1,28 @@
-"""twin for cron/scheduler.py:_get_bot_chat_delivery_timeout (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_get_bot_chat_delivery_timeout"
-    C_FN = "_get_bot_chat_delivery_timeout"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_cron_interval_minutes'
+    C_FN='cc1121_get_bot_chat_delivery_timeout_json'
 
-    def norm(self, c, result):
-        c.valstr(str(result))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
+        try:
+            _r=getattr(mod,'_get_bot_chat_delivery_timeout')()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

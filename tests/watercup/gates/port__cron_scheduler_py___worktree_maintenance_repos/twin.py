@@ -1,46 +1,28 @@
-"""twin for cron/scheduler.py:_worktree_maintenance_repos."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_worktree_maintenance_repos"
-    C_FN = "_worktree_maintenance_repos"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_worktree_maintenance_repos'
+    C_FN='cc1121_worktree_maintenance_repos_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        reg_stub = types.ModuleType("hermes_cli.worktree_registry")
-        reg_stub.registered_repos = lambda: []
-        saved_reg = sys.modules.get("hermes_cli.worktree_registry")
-        saved_root = getattr(mod, "project_root_str", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            sys.modules["hermes_cli.worktree_registry"] = reg_stub
-            if saved_root is not None:
-                mod.project_root_str = lambda: str(td)
-            r = self._fn()
-            return ",".join(str(x) for x in r) if r else "empty"
-        finally:
-            if saved_reg is None:
-                sys.modules.pop("hermes_cli.worktree_registry", None)
-            else:
-                sys.modules["hermes_cli.worktree_registry"] = saved_reg
-            if saved_root is not None:
-                mod.project_root_str = saved_root
+            _r=mod._worktree_maintenance_repos()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

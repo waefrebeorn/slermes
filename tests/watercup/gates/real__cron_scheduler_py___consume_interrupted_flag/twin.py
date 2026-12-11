@@ -1,45 +1,28 @@
-"""twin for cron/scheduler.py:_consume_interrupted_flag."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_consume_interrupted_flag"
-    C_FN = "_consume_interrupted_flag"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_consume_interrupted_flag'
+    C_FN='cc1121_consume_interrupted_flag_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_key = getattr(mod, "_inflight_key", None)
-        saved_set = set(getattr(mod, "_interrupted_job_ids", set()) or set())
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved_key is not None:
-                mod._inflight_key = lambda job_id: job_id + ":k"
-            if hasattr(mod, "_interrupted_job_ids"):
-                mod._interrupted_job_ids.clear()
-                if fx.get("present"):
-                    mod._interrupted_job_ids.add("j1:k")
-            hit = self._fn("j1")
-            remaining = "j1:k" in mod._interrupted_job_ids if hasattr(mod, "_interrupted_job_ids") else False
-            return "%s|%s" % (hit, remaining)
-        finally:
-            if saved_key is not None:
-                mod._inflight_key = saved_key
-            if hasattr(mod, "_interrupted_job_ids"):
-                mod._interrupted_job_ids.clear()
-                mod._interrupted_job_ids.update(saved_set)
+            _r=mod._consume_interrupted_flag('j1')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

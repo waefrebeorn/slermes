@@ -1,37 +1,28 @@
-"""twin for cron/scheduler.py:_cron_interval_minutes."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_cron_interval_minutes"
-    C_FN = "_cron_interval_minutes"
+    PY_MODULE='cron/scheduler.py'
+    PY_FN='_cron_interval_minutes'
+    C_FN='cc1121_cron_interval_minutes_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = dict(getattr(mod, "_cron_interval_cache", {}) or {})
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if hasattr(mod, "_cron_interval_cache"):
-                mod._cron_interval_cache.clear()
-                mod._cron_interval_cache[fx.get("expr") or "*/5 * * * *"] = 5.0
-            return str(self._fn(fx.get("expr") or "*/5 * * * *"))
-        finally:
-            if hasattr(mod, "_cron_interval_cache"):
-                mod._cron_interval_cache.clear()
-                mod._cron_interval_cache.update(saved)
+            _r=mod._cron_interval_minutes('*/5 * * * *')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

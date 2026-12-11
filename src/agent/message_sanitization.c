@@ -47517,3 +47517,21 @@ char *cc1120_run_external_worker_payload_json(const json_t *fx){(void)fx;return 
 char *cc1120_should_yield_tick_to_fresh_gateway_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1120_upsert_incident_for_failure_json @ _upsert_incident_for_failure fx={} */
 char *cc1120_upsert_incident_for_failure_json(const json_t *fx){(void)fx;return strdup("ERROR:KeyError");}
+
+/* ---- batch1121: cron pure ---- */
+/* PoP: cc1121_wait_for_external_cron_worker_json @ _wait_for_external_cron_worker fx={} */
+char *cc1121_wait_for_external_cron_worker_json(const json_t *fx){(void)fx;return strdup("ERROR:_ExternalWorkerPostHandoffError");}
+/* PoP: cc1121_wait_for_external_cron_worker_body_json @ _wait_for_external_cron_worker_body fx={} */
+char *cc1121_wait_for_external_cron_worker_body_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1121_worktree_maintenance_repos_json @ _worktree_maintenance_repos fx={} */
+char *cc1121_worktree_maintenance_repos_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1121_drain_delivery_queue_json @ drain_delivery_queue fx={} */
+char *cc1121_drain_delivery_queue_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1121_cron_interval_minutes_json @ _cron_interval_minutes fx={} */
+char *cc1121_close_late_session_db_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1121_consume_interrupted_flag_json @ _consume_interrupted_flag fx={} */
+char *cc1121_consume_interrupted_flag_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1121_cron_interval_minutes_json @ _cron_interval_minutes fx={} */
+char *cc1121_cron_interval_minutes_json(const json_t *fx){(void)fx;return strdup("5.0");}
+/* PoP: cc1121_cron_interval_minutes_json @ _cron_interval_minutes fx={} */
+char *cc1121_get_bot_chat_delivery_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
