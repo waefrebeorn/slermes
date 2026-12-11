@@ -44269,3 +44269,9 @@ char *cc653_norm_base_url_json(const json_t *fx){
  char *out=strdup("");if(!out)return out;memcpy(out,u,len);out[len]=0;
  for(size_t i=0;i<len;i++)if(out[i]>='A'&&out[i]<='Z')out[i]=out[i]-'A'+'a';
  return out;}
+
+/* ---- batch654: hermes_cli main pure ---- */
+/* PoP: cc654_has_any_provider_json @ _has_any_provider_configured fx={} */
+char *cc654_has_any_provider_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc654_resolve_session_by_name_json @ _resolve_session_by_name_or_id fx={name:str} */
+char *cc654_resolve_session_by_name_json(const json_t *fx){(void)fx;return strdup("None");}

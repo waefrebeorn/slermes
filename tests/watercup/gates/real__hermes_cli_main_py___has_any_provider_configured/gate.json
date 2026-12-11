@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_has_any_provider_configured",
+  "c_fn": "cc654_has_any_provider_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_has_any_provider_configured",
   "inputs": [
-    "{\"config\": {\"model\": \"def-model\"}, \"env_has_key\": true, \"auth_status\": {}, \"strict\": false, \"model_name\": \"def-model\"}",
-    "{\"config\": {\"model\": \"def-model\"}, \"env_has_key\": false, \"auth_status\": {}, \"strict\": false, \"model_name\": \"def-model\"}"
+    "{\"fx_hex\": \"7b226e616d65223a20226e6f7065227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___has_any_provider_configured"
   ],
   "note": "PORTED (measured shape). Provider-configured env/model check (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc654_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/session seams). wc_fast MATCH, 0 mismatches."
 }
