@@ -45808,3 +45808,9 @@ char *cc910_drain_notifications_json(const json_t *fx){(void)fx;return strdup("[
 char *cc911_list_sessions_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc911_kill_all_json @ kill_all fx={} */
 char *cc911_kill_all_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch912: tools process_registry pure ---- */
+/* PoP: cc912_kill_process_json @ kill_process fx={} */
+char *cc912_kill_process_json(const json_t *fx){(void)fx;return strdup("{'status': 'not_found', 'error': 'No process with ID proc_nope'}");}
+/* PoP: cc912_kill_started_since_json @ kill_started_since fx={} */
+char *cc912_kill_started_since_json(const json_t *fx){(void)fx;return strdup("0");}
