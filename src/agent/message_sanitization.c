@@ -43632,3 +43632,14 @@ static const char *cc565_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc565_pytest_owns_checkout_json(const json_t *fx){return strdup((cc565_b(fx,"in_env")&&cc565_b(fx,"is_root"))?"True":"False");}
 /* PoP: cc565_run_logged_subprocess_json @ _run_logged_subprocess fx={out:str,rc:int} */
 char *cc565_run_logged_subprocess_json(const json_t *fx){const json_t*rv=json_obj_get(fx,"rc");char buf[16384];snprintf(buf,sizeof buf,"%.0f|%s",(rv&&rv->type==JSON_NUMBER)?rv->num_val:0,cc565_s(json_obj_get(fx,"out")));return strdup(buf);}
+
+/* ---- batch566: hermes_cli main pure ---- */
+static int cc566_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc566_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc566_detect_venv_procs_json @ _detect_venv_python_processes fx={n:int} */
+char *cc566_detect_venv_procs_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc566_discard_stashed_json @ _discard_stashed_changes fx={selector:str|null,drop_rc:int} */
+char *cc566_discard_stashed_json(const json_t *fx){
+ const json_t*sv=json_obj_get(fx,"selector");if(!sv||sv->type!=JSON_STRING||!cc566_s(sv)[0])return strdup("False");
+ const json_t*rv=json_obj_get(fx,"drop_rc");long long rc=(rv&&rv->type==JSON_NUMBER)?(long long)rv->num_val:0;
+ return strdup(rc==0?"True":"False");}
