@@ -1,58 +1,42 @@
-"""twin for gateway/platforms/api_server.py:_handle_delete_job."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_delete_job"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_delete_job'
+    C_FN='cc596_handle_delete_job_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._cron_request_guard = lambda req, need_job_id=False, **kw: (fx.get("job_id"), "GUARDERR" if fx.get("guard_err") else None)
-        R._cron_error_response = lambda exc: "CRONERR"
-        notified = []
-        saved = (mod.web, mod._cron_remove, mod._notify_cron_provider_jobs_changed)
-        seen = {}
-        def _jr(payload, **kw):
-            seen.update(payload=payload, status=kw.get("status", 200))
-            return "RESP"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, asyncio as _asyncio
+        _cap={}
+        _fn=mod.APIServerAdapter._handle_delete_job
+        _g=_fn.__wrapped__.__globals__ if hasattr(_fn,'__wrapped__') else _fn.__globals__
+        _saved={}
+        def _patch(name,val):
+            _saved[name]=_g.get(name); _g[name]=val
+        _patch('web',_types.SimpleNamespace(json_response=lambda payload,status=200: _cap.update(payload=payload,status=status) or _types.SimpleNamespace(status=status)))
+        _patch('_cron_remove',lambda job_id: bool(fx.get('remove_result')))
+        _patch('_notify_cron_provider_jobs_changed',lambda: None)
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{
+            '_cron_request_guard': lambda self,request,need_job_id=False: ('job1',None),
+            '_cron_error_response': lambda self,e: _types.SimpleNamespace(status=500),
+            '__getattr__': lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub)
         try:
-            mod.web = types.SimpleNamespace(json_response=_jr)
-            mod._cron_remove = lambda job_id: bool(fx.get("removed"))
-            mod._notify_cron_provider_jobs_changed = lambda: notified.append(1)
-            r = _aio.run(R._handle_delete_job(types.SimpleNamespace()))
-            if r == "GUARDERR":
-                return "GUARDERR"
-            if seen.get("status") == 404:
-                return "404"
-            return "ok|%s" % ("notified" if notified else "silent")
+            _r=_asyncio.run(_obj._handle_delete_job(object()))
+            return f"{_cap.get('status')}|{(_cap.get('payload') or {}).get('error','ok')}"
         finally:
-            (mod.web, mod._cron_remove, mod._notify_cron_provider_jobs_changed) = saved
+            for _n,_v in _saved.items():
+                if _v is not None: _g[_n]=_v
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

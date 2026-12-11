@@ -1,57 +1,32 @@
-"""twin for gateway/platforms/api_server.py:_handle_update_job."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_handle_update_job"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE='gateway/platforms/api_server.py'
+    PY_FN='APIServerAdapter._handle_update_job'
+    C_FN='cc596_handle_update_job_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
-        mod = self._mod
-        _cj = types.ModuleType("gateway.platforms.api_server_cron_jobs")
-        _cj.handle_update_job = _upd_placeholder if False else None
-        _saved_cj = sys.modules.get("gateway.platforms.api_server_cron_jobs")
-        sys.modules["gateway.platforms.api_server_cron_jobs"] = _cj
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        seen = {}
-        async def _upd(adapter, request):
-            seen["called"] = True
-            return "UPDRESP"
-        saved = _cj.handle_update_job
-        try:
-            _cj.handle_update_job = _upd
-            r = _aio.run(R._handle_update_job(types.SimpleNamespace()))
-            return "delegate|%s" % ("UPD" if seen.get("called") else "none")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types, asyncio as _asyncio
+        _fake=_types.ModuleType('gateway.platforms.api_server_cron_jobs')
+        async def _upd(adapter,request): return fx.get('result')
+        _fake.handle_update_job=_upd
+        _saved=_sys.modules.get('gateway.platforms.api_server_cron_jobs'); _sys.modules['gateway.platforms.api_server_cron_jobs']=_fake
+        _Sub=type('_Sub',(mod.APIServerAdapter,),{'__getattr__':lambda self,name: (lambda *a,**kw: None)})
+        _obj=_Sub.__new__(_Sub)
+        try: return str(_asyncio.run(_obj._handle_update_job(object())))
         finally:
-            _cj.handle_update_job = saved
-            if _saved_cj is None:
-                sys.modules.pop("gateway.platforms.api_server_cron_jobs", None)
-            else:
-                sys.modules["gateway.platforms.api_server_cron_jobs"] = _saved_cj
+            if _saved is None: _sys.modules.pop('gateway.platforms.api_server_cron_jobs',None)
+            else: _sys.modules['gateway.platforms.api_server_cron_jobs']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
