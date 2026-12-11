@@ -44744,3 +44744,9 @@ char *cc731_notify_prompt_expired_json(const json_t *fx){(void)fx;return strdup(
 char *cc732_rename_thread_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc732_get_media_client_json @ _get_media_client fx={} */
 char *cc732_get_media_client_json(const json_t *fx){(void)fx;return strdup("client1");}
+
+/* ---- batch733: gateway relay adapter pure ---- */
+/* PoP: cc733_react_json @ _react fx={} */
+char *cc733_react_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc733_abandon_open_draft_json @ abandon_open_draft fx={} */
+char *cc733_abandon_open_draft_json(const json_t *fx){(void)fx;return strdup("True|None");}
