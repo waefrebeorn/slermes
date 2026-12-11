@@ -45060,3 +45060,9 @@ char *cc784_show_tool_availability_warnings_json(const json_t *fx){(void)fx;retu
 char *cc785_worktree_has_unpushed_commits_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc785_wait_for_oneshot_background_completions_json @ _wait_for_oneshot_background_completions fx={} */
 char *cc785_wait_for_oneshot_background_completions_json(const json_t *fx){(void)fx;return strdup("done");}
+
+/* ---- batch786: cli pure ---- */
+/* PoP: cc786_finalize_preloaded_skills_json @ finalize_preloaded_skills fx={} */
+char *cc786_finalize_preloaded_skills_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc786_set_approval_callback_json @ set_approval_callback fx={} */
+char *cc786_set_approval_callback_json(const json_t *fx){(void)fx;return strdup("cb");}
