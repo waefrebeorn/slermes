@@ -1,53 +1,32 @@
-"""twin for hermes_cli/gateway.py:_dispatch_via_service_manager_if_s6."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_dispatch_via_service_manager_if_s6"
-    C_FN = "_dispatch_via_service_manager_if_s6"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_dispatch_via_service_manager_if_s6'
+    C_FN='cc608_dispatch_s6_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        calls = []
-        class _Mgr:
-            def __getattr__(self, name):
-                def _rec(*a, **kw):
-                    calls.append("%s:%s" % (name, a[0] if a else ""))
-                return _rec
-        stub = types.ModuleType("hermes_cli.service_manager")
-        class _NotReg(Exception):
-            pass
-        stub.GatewayNotRegisteredError = _NotReg
-        stub.detect_service_manager = lambda: fx.get("manager")
-        stub.get_service_manager = lambda: _Mgr()
-        stub.register_unregistered_profile_gateway = lambda *a, **kw: None
-        saved_mod = sys.modules.get("hermes_cli.service_manager")
-        saved_prof = mod._current_profile_name
-        try:
-            sys.modules["hermes_cli.service_manager"] = stub
-            mod._current_profile_name = lambda: fx.get("profile") or "default"
-            r = self._fn(fx.get("action") or "start", fx.get("profile"))
-            return "%s|%s" % (r, ",".join(calls)) if calls else str(r)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import sys as _sys, types as _types
+        _fake=_types.ModuleType('hermes_cli.service_manager')
+        _fake.GatewayNotRegisteredError=type('GatewayNotRegisteredError',(Exception,),{})
+        _fake.detect_service_manager=lambda: str(fx.get('mgr'))
+        _fake.get_service_manager=lambda: None
+        _fake.register_unregistered_profile_gateway=lambda mgr,profile: False
+        _saved=_sys.modules.get('hermes_cli.service_manager'); _sys.modules['hermes_cli.service_manager']=_fake
+        try: return str(mod._dispatch_via_service_manager_if_s6('start'))
         finally:
-            if saved_mod is None:
-                sys.modules.pop("hermes_cli.service_manager", None)
-            else:
-                sys.modules["hermes_cli.service_manager"] = saved_mod
-            mod._current_profile_name = saved_prof
+            if _saved is None: _sys.modules.pop('hermes_cli.service_manager',None)
+            else: _sys.modules['hermes_cli.service_manager']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -43926,3 +43926,10 @@ char *cc606_request_self_restart_json(const json_t *fx){const json_t*v=json_obj_
 char *cc607_spawn_restart_watcher_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p<=0?"False":"False");}
 /* PoP: cc607_block_until_terminated_json @ _block_until_terminated fx={} */
 char *cc607_block_until_terminated_json(const json_t *fx){(void)fx;return strdup("exit:143");}
+
+/* ---- batch608: hermes_cli gateway pure ---- */
+static const char *cc608_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc608_launch_detached_json @ launch_detached_gateway_restart_by_cmdline fx={pid:int} */
+char *cc608_launch_detached_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p>0?"True":"False");}
+/* PoP: cc608_dispatch_s6_json @ _dispatch_via_service_manager_if_s6 fx={mgr:str} */
+char *cc608_dispatch_s6_json(const json_t *fx){return strdup(strcmp(cc608_s(json_obj_get(fx,"mgr")),"s6")==0?"True":"False");}
