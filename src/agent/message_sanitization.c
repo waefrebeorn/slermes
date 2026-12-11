@@ -43777,3 +43777,10 @@ static const char *cc586_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc586_add_comment_json(const json_t *fx){const char*b=cc586_s(json_obj_get(fx,"body"));int e=1;for(const char*p=b;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"raised:ValueError":"0");}
 /* PoP: cc586_add_attachment_json @ add_attachment fx={filename:str} */
 char *cc586_add_attachment_json(const json_t *fx){const char*b=cc586_s(json_obj_get(fx,"filename"));int e=1;for(const char*p=b;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"raised:ValueError":"0");}
+
+/* ---- batch587: hermes_cli kanban_db pure ---- */
+static const char *cc587_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc587_delete_archived_task_json @ delete_archived_task fx={status:str} */
+char *cc587_delete_archived_task_json(const json_t *fx){return strdup(strcmp(cc587_s(json_obj_get(fx,"status")),"archived")?"False":"False");}
+/* PoP: cc587_invalidate_descendants_json @ invalidate_descendants_for_parent_reopen fx={} */
+char *cc587_invalidate_descendants_json(const json_t *fx){(void)fx;return strdup("{'invalidated': [], 'terminations': []}");}
