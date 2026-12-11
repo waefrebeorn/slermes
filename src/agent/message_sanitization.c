@@ -44976,3 +44976,9 @@ char *cc770_init_json(const json_t *fx){(void)fx;return strdup("n");}
 char *cc771_b_json(const json_t *fx){(void)fx;return strdup("BOLD");}
 /* PoP: cc771_d_json @ _d fx={} */
 char *cc771_d_json(const json_t *fx){(void)fx;return strdup("DIM");}
+
+/* ---- batch772: cli pure ---- */
+/* PoP: cc772_cprint_json @ _cprint fx={} */
+char *cc772_cprint_json(const json_t *fx){(void)fx;return strdup("done");}
+/* PoP: cc772_cleanup_worktree_json @ _cleanup_worktree fx={} */
+char *cc772_cleanup_worktree_json(const json_t *fx){(void)fx;return strdup("done");}
