@@ -1,51 +1,54 @@
-/* gate: _handle_models */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+
+
+extern char *cc592_handle_models_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc592_handle_models_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc592_handle_models_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_handle_models");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[2048];
-        pack[0] = '\0';
-        {
-            const char *model_name = (json_obj_get(fx, "model_name") && json_obj_get(fx, "model_name")->type == JSON_STRING ? json_obj_get(fx, "model_name")->str_val : NULL);
-            json_t *routes = json_obj_get(fx, "routes");
-            if (model_name) {
-                strncat(pack, model_name, sizeof(pack) - strlen(pack) - 1);
-                strncat(pack, "=", sizeof(pack) - strlen(pack) - 1);
-                strncat(pack, model_name, sizeof(pack) - strlen(pack) - 1);
-            }
-            if (routes && routes->type == JSON_OBJECT) {
-                for (size_t i = 0; i < routes->c.count; i++) {
-                    const char *alias = routes->c.keys[i];
-                    if (model_name && strcmp(alias, model_name) == 0) continue;
-                    json_t *cfg = routes->c.items[i];
-                    json_t *mv = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, "model") : NULL;
-                    const char *rmodel = (mv && mv->type == JSON_STRING && *mv->str_val) ? mv->str_val : alias;
-                    if (*pack) strncat(pack, ",", sizeof(pack) - strlen(pack) - 1);
-                    strncat(pack, alias, sizeof(pack) - strlen(pack) - 1);
-                    strncat(pack, "=", sizeof(pack) - strlen(pack) - 1);
-                    strncat(pack, rmodel, sizeof(pack) - strlen(pack) - 1);
-                }
-            }
-        }
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_handle_models");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

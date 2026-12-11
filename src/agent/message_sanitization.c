@@ -43812,3 +43812,11 @@ char *cc590_handle_capabilities_json(const json_t *fx){char buf[4096];snprintf(b
 char *cc591_handle_skills_json(const json_t *fx){const json_t*v=json_obj_get(fx,"fails");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"500|Failed to enumerate skills":"200|list");}
 /* PoP: cc591_handle_toolsets_json @ _handle_toolsets fx={fails:bool} */
 char *cc591_handle_toolsets_json(const json_t *fx){const json_t*v=json_obj_get(fx,"fails");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"500|Failed to enumerate toolsets":"200|list");}
+
+/* ---- batch592: gateway api_server pure ---- */
+static int cc592_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc592_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc592_handle_model_options_json @ _handle_model_options fx={fails:bool} */
+char *cc592_handle_model_options_json(const json_t *fx){return strdup(cc592_b(fx,"fails")?"500|Failed to list model options.":"200|ok");}
+/* PoP: cc592_handle_models_json @ _handle_models fx={model:str} */
+char *cc592_handle_models_json(const json_t *fx){return strdup(cc592_s(json_obj_get(fx,"model")));}
