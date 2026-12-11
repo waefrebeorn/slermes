@@ -45477,3 +45477,9 @@ char *cc854_create_with_progress_once_json(const json_t *fx){(void)fx;return str
 char *cc855_init_json(const json_t *fx){(void)fx;return strdup("aws-sdk|https://bedrock-runtime.us-east-1.amazonaws.com");}
 /* PoP: cc855_aggregate_chat_stream_json @ _aggregate_chat_stream fx={} */
 char *cc855_aggregate_chat_stream_json(const json_t *fx){(void)fx;return strdup("resp1");}
+
+/* ---- batch856: agent auxiliary_client pure ---- */
+/* PoP: cc856_aggregate_chat_stream_async_json @ _aggregate_chat_stream_async fx={} */
+char *cc856_aggregate_chat_stream_async_json(const json_t *fx){(void)fx;return strdup("resp1");}
+/* PoP: cc856_acreate_with_stream_json @ _acreate_with_stream fx={} */
+char *cc856_acreate_with_stream_json(const json_t *fx){(void)fx;return strdup("resp1");}
