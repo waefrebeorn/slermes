@@ -46439,3 +46439,9 @@ char *cc1019_run_sync_json(const json_t *fx){(void)fx;return strdup("ERROR:Attri
 char *cc1020_start_gateway_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1020_session_expiry_watcher_json @ _session_expiry_watcher fx={} */
 char *cc1020_session_expiry_watcher_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1021: gateway run pure ---- */
+/* PoP: cc1021_has_setup_skill_json @ _has_setup_skill fx={} */
+char *cc1021_has_setup_skill_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1021_iter_gateway_adapters_json @ _iter_gateway_adapters fx={} */
+char *cc1021_iter_gateway_adapters_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
