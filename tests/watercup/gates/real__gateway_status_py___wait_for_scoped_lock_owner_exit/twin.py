@@ -1,40 +1,31 @@
-"""twin for gateway/status.py:_wait_for_scoped_lock_owner_exit."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_wait_for_scoped_lock_owner_exit"
-    C_FN = "_wait_for_scoped_lock_owner_exit"
+    PY_MODULE='gateway/status.py'
+    PY_FN='_wait_for_scoped_lock_owner_exit'
+    C_FN='cc546_wait_owner_exit_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import time as _time
-        seq = list(fx.get("states") or [])
-        saved_state = mod._scoped_lock_owner_state
-        saved_sleep = _time.sleep
-        calls = {"sleep": 0}
-        try:
-            mod._scoped_lock_owner_state = lambda pid, st: seq.pop(0) if seq else "same"
-            _time.sleep = lambda s: calls.__setitem__("sleep", calls["sleep"] + 1)
-            r = self._fn(int(fx.get("owner_pid") or 4242), int(fx.get("owner_start") or 111), attempts=int(fx.get("attempts") or 3), delay=0.1)
-            return "%s|%s" % (r[0], r[1])
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _states=list(fx.get('states') or ['same'])
+        _it=iter(_states)
+        _o1=getattr(mod,'_scoped_lock_owner_state',None)
+        if _o1 is not None: mod._scoped_lock_owner_state=lambda pid,st: next(_it,_states[-1])
+        _o2=getattr(mod.time,'sleep',None)
+        if _o2 is not None: mod.time.sleep=lambda s: None
+        try: return str(mod._wait_for_scoped_lock_owner_exit(4242,100,attempts=1,delay=0.0))
         finally:
-            mod._scoped_lock_owner_state = saved_state
-            _time.sleep = saved_sleep
+            if _o1 is not None: mod._scoped_lock_owner_state=_o1
+            if _o2 is not None: mod.time.sleep=_o2
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

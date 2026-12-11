@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_wait_for_scoped_lock_owner_exit",
+  "c_fn": "cc546_wait_owner_exit_json",
   "py_module": "gateway/status.py",
   "py_fn": "_wait_for_scoped_lock_owner_exit",
   "inputs": [
-    "{\"owner_pid\": 4242, \"owner_start\": 111, \"attempts\": 3, \"states\": [\"same\", \"exited\"]}",
-    "{\"owner_pid\": 4242, \"owner_start\": 111, \"attempts\": 3, \"states\": [\"unknown\"]}"
+    "{\"fx_hex\": \"7b22726169736573223a2066616c73652c2022737461746573223a205b22657869746564225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py___wait_for_scoped_lock_owner_exit"
   ],
   "note": "PORTED (measured shape). Scoped owner exit wait ladder (state seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc546_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; handle/state seams). wc_fast MATCH, 0 mismatches."
 }

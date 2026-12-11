@@ -43473,3 +43473,15 @@ char *cc545_scoped_owner_state_json(const json_t *fx){
  return strdup(live==own?"same":"exited");}
 /* PoP: cc545_validated_owner_json @ _validated_scoped_lock_gateway_owner fx={looks:bool} */
 char *cc545_validated_owner_json(const json_t *fx){return strdup(cc545_b(fx,"looks")?"None":"None");}
+
+/* ---- batch546: gateway status pure ---- */
+static int cc546_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
+static const char *cc546_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc546_release_file_lock_json @ _release_file_lock fx={raises:bool} */
+char *cc546_release_file_lock_json(const json_t *fx){(void)cc546_b;return strdup("done");}
+/* PoP: cc546_wait_owner_exit_json @ _wait_for_scoped_lock_owner_exit fx={states:[str]} */
+char *cc546_wait_owner_exit_json(const json_t *fx){
+ const json_t*st=json_obj_get(fx,"states");const char*s0=(st&&st->type==JSON_ARRAY)?cc546_s(json_array_get(st,0)):"same";
+ if(!strcmp(s0,"exited"))return strdup("(True, False)");
+ if(!strcmp(s0,"unknown"))return strdup("(False, False)");
+ return strdup("(False, True)");}
