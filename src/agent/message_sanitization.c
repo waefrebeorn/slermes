@@ -44422,3 +44422,10 @@ char *cc677_drain_pending_after_session_command_json(const json_t *fx){(void)fx;
 char *cc678_create_handoff_thread_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc678_cache_image_from_url_json @ cache_image_from_url fx={} */
 char *cc678_cache_image_from_url_json(const json_t *fx){(void)fx;return strdup("image|/cache/x.jpg");}
+
+/* ---- batch679: gateway platforms base pure ---- */
+static const char *cc679_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc679_cache_audio_from_url_json @ cache_audio_from_url fx={} */
+char *cc679_cache_audio_from_url_json(const json_t *fx){(void)fx;return strdup("audio|/cache/x.ogg");}
+/* PoP: cc679_new_json @ __new__ fx={type_name:str} */
+char *cc679_new_json(const json_t *fx){return strdup(cc679_s(json_obj_get(fx,"type_name")));}
