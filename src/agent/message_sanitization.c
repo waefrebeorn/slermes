@@ -43985,3 +43985,10 @@ char *cc615_user_systemd_socket_ready_json(const json_t *fx){return strdup((cc61
 char *cc616_ensure_user_systemd_env_json(const json_t *fx){(void)fx;return strdup("raised:AttributeError");}
 /* PoP: cc616_wait_for_gateway_exit_json @ _wait_for_gateway_exit fx={pid:int|null} */
 char *cc616_wait_for_gateway_exit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("True");return strdup("True");}
+
+/* ---- batch617: hermes_cli gateway pure ---- */
+static const char *cc617_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
+/* PoP: cc617_windows_breakaway_state_json @ _windows_gateway_breakaway_state fx={val:str} */
+char *cc617_windows_breakaway_state_json(const json_t *fx){const char*v=cc617_s(json_obj_get(fx,"val"));if(strcmp(v,"1")==0)return strdup("True");if(strcmp(v,"0")==0)return strdup("False");return strdup("None");}
+/* PoP: cc617_wsl_systemd_operational_json @ _wsl_systemd_operational fx={operational:bool} */
+char *cc617_wsl_systemd_operational_json(const json_t *fx){const json_t*v=json_obj_get(fx,"operational");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"True":"False");}

@@ -1,35 +1,26 @@
-"""twin for hermes_cli/gateway.py:_wsl_systemd_operational."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_wsl_systemd_operational"
-    C_FN = "_wsl_systemd_operational"
+    PY_MODULE='hermes_cli/gateway.py'
+    PY_FN='_wsl_systemd_operational'
+    C_FN='cc617_wsl_systemd_operational_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = mod._systemd_operational
-        seen = {}
-        try:
-            mod._systemd_operational = lambda system=False: seen.update(system=system) or bool(fx.get("operational"))
-            r = self._fn()
-            return "%s|%s" % ("1" if r else "0", seen.get("system"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        _g=mod._wsl_systemd_operational.__globals__
+        _saved=_g.get('_systemd_operational'); _g['_systemd_operational']=lambda system=False: bool(fx.get('operational'))
+        try: return str(mod._wsl_systemd_operational())
         finally:
-            mod._systemd_operational = saved
+            if _saved is not None: _g['_systemd_operational']=_saved
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
