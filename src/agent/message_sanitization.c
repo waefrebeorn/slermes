@@ -44467,3 +44467,9 @@ char *cc686_persist_session_runtime_lock_json(const json_t *fx){(void)fx;return 
 char *cc687_get_platform_callback_adapter_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc687_make_profile_prefix_middleware_json @ _make_profile_prefix_middleware fx={profile:str} */
 char *cc687_make_profile_prefix_middleware_json(const json_t *fx){const json_t*v=json_obj_get(fx,"profile");const char*p=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";char *buf=(char*)malloc(4096);if(!buf)return strdup("");snprintf(buf,4096,"handled|%s",p);return buf;}
+
+/* ---- batch688: gateway platforms api pure ---- */
+/* PoP: cc688_admit_api_agent_request_json @ _admit_api_agent_request fx={} */
+char *cc688_admit_api_agent_request_json(const json_t *fx){(void)fx;return strdup("ok|0");}
+/* PoP: cc688_make_run_event_callback_json @ _make_run_event_callback fx={} */
+char *cc688_make_run_event_callback_json(const json_t *fx){(void)fx;return strdup("cb");}

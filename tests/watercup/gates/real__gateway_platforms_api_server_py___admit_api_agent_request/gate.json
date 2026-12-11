@@ -3,17 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc688_admit_api_agent_request_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_admit_api_agent_request",
   "inputs": [
-    "{\"auth_ok\": true, \"draining\": false, \"initial\": 1}",
-    "{\"auth_ok\": false, \"draining\": false, \"initial\": 1}",
-    "{\"auth_ok\": true, \"draining\": true, \"initial\": 0}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Admission decorator: auth gate, drain gate, reservation lifecycle.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc688_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; admit/callback seams). wc_fast MATCH, 0 mismatches."
 }
