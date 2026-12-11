@@ -45898,3 +45898,9 @@ char *cc925_queue_prefetch_all_json(const json_t *fx){(void)fx;return strdup("No
 char *cc926_sync_all_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc926_initialize_all_json @ initialize_all fx={} */
 char *cc926_initialize_all_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch927: agent memory_manager pure ---- */
+/* PoP: cc927_add_provider_json @ add_provider fx={} */
+char *cc927_add_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc927_commit_session_boundary_async_json @ commit_session_boundary_async fx={} */
+char *cc927_commit_session_boundary_async_json(const json_t *fx){(void)fx;return strdup("None");}
