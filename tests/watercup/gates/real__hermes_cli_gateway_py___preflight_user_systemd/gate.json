@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py___preflight_user_systemd"
   ],
   "note": "PORTED (measured shape). User systemd preflight socket/linger paths.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc612_preflight_systemd_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; socket-ready seam). wc_fast MATCH, 0 mismatches."
 }
