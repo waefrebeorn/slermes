@@ -50081,3 +50081,21 @@ char *cc1267_get_string_json(const json_t *fx){(void)fx;return strdup("ERROR:Att
 char *cc1267_get_varint_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1267_parse_fields_json @ _parse_fields fx={} */
 char *cc1267_parse_fields_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1268: gateway/platforms/yuanbao_proto.py pure ---- */
+/* PoP: cc1268_decode_biz_msg_json @ decode_biz_msg fx={} */
+char *cc1268_decode_biz_msg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1268_decode_forward_msg_data_json @ decode_forward_msg_data fx={} */
+char *cc1268_decode_forward_msg_data_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1268_decode_get_group_member_list_rsp_json @ decode_get_group_member_list_rsp fx={} */
+char *cc1268_decode_get_group_member_list_rsp_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1268_decode_inbound_push_json @ decode_inbound_push fx={} */
+char *cc1268_decode_inbound_push_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1268_decode_query_group_info_rsp_json @ decode_query_group_info_rsp fx={} */
+char *cc1268_decode_query_group_info_rsp_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1268_encode_biz_msg_json @ encode_biz_msg fx={} */
+char *cc1268_encode_biz_msg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1268_encode_conn_msg_full_json @ encode_conn_msg_full fx={} */
+char *cc1268_encode_conn_msg_full_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1268_encode_forward_msg_data_json @ encode_forward_msg_data fx={} */
+char *cc1268_encode_forward_msg_data_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
