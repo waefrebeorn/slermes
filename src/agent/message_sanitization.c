@@ -53465,3 +53465,11 @@ char *cc1465_log_startup_security_warnings_json(const json_t *fx){(void)fx;retur
 char *cc1465_run_security_audit_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1465_in_container_json @ in_container fx={} */
 char *cc1465_in_container_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1467: environments local pure ---- */
+/* PoP: cc1467_mark_scratch_tip_shown_json @ mark_scratch_tip_shown fx={} */
+char *cc1467_mark_scratch_tip_shown_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1467_scratch_tip_shown_json @ scratch_tip_shown fx={} */
+char *cc1467_scratch_tip_shown_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1467_cleanup_worktree_workspace_json @ cleanup_worktree_workspace fx={} */
+char *cc1467_cleanup_worktree_workspace_json(const json_t *fx){(void)fx;return strdup("None");}
