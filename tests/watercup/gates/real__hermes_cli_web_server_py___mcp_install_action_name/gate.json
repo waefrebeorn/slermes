@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _mcp_install_action_name has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "previous_classification": "REAL_GAP"
 }

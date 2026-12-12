@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "DEAD_PATH",
   "note": "PORTED (measured shape). Agent construction kwargs with runtime seams fed (toolsets sorted by LIVE).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move."
 }
