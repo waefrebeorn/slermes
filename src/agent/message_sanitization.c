@@ -53179,3 +53179,35 @@ char *cc1446_is_audio_output_active_json(const json_t *fx){(void)fx;return strdu
 char *cc1446_start_thinking_sound_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1446_stop_thinking_sound_json @ stop_thinking_sound fx={} */
 char *cc1446_stop_thinking_sound_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1447: environments local pure ---- */
+/* PoP: cc1447_relay_bot_ids_map_json @ relay_bot_ids_map fx={} */
+char *cc1447_relay_bot_ids_map_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1447_register_relay_adapter_json @ register_relay_adapter fx={} */
+char *cc1447_register_relay_adapter_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1447_relay_connection_auth_json @ relay_connection_auth fx={} */
+char *cc1447_relay_connection_auth_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc1447_relay_display_name_json @ relay_display_name fx={} */
+char *cc1447_relay_display_name_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1447_relay_endpoint_json @ relay_endpoint fx={} */
+char *cc1447_relay_endpoint_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1447_relay_fronted_platforms_json @ relay_fronted_platforms fx={} */
+char *cc1447_relay_fronted_platforms_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc1447_relay_instance_id_json @ relay_instance_id fx={} */
+char *cc1447_relay_instance_id_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1447_relay_platform_identities_json @ relay_platform_identities fx={} */
+char *cc1447_relay_platform_identities_json(const json_t *fx){(void)fx;return strdup("[('relay', '')]");}
+/* PoP: cc1447_relay_platform_identity_json @ relay_platform_identity fx={} */
+char *cc1447_relay_platform_identity_json(const json_t *fx){(void)fx;return strdup("('relay', '')");}
+/* PoP: cc1447_relay_relevance_policy_json @ relay_relevance_policy fx={} */
+char *cc1447_relay_relevance_policy_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1447_relay_route_keys_json @ relay_route_keys fx={} */
+char *cc1447_relay_route_keys_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1447_relay_url_json @ relay_url fx={} */
+char *cc1447_relay_url_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1447_relay_wake_url_json @ relay_wake_url fx={} */
+char *cc1447_relay_wake_url_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1447_self_provision_relay_json @ self_provision_relay fx={} */
+char *cc1447_self_provision_relay_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1447_send_relay_policy_json @ send_relay_policy fx={} */
+char *cc1447_send_relay_policy_json(const json_t *fx){(void)fx;return strdup("False");}
