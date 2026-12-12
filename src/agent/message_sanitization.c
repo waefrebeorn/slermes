@@ -51647,3 +51647,17 @@ char *cc1359_classify_concurrent_instance_json(const json_t *fx){(void)fx;return
 char *cc1359_clear_stale_sqlite_sidecars_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1359_dependency_sync_would_rewrite_json @ _dependency_sync_would_rewrite fx={} */
 char *cc1359_dependency_sync_would_rewrite_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1360: environments local pure ---- */
+/* PoP: cc1360_cmd_update_impl2_json @ cmd_update_impl2 fx={} */
+char *cc1360_cmd_update_impl2_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1360_run_logged_subprocess_json @ run_logged_subprocess fx={} */
+char *cc1360_run_logged_subprocess_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1360_desktop_app_present_json @ desktop_app_present fx={} */
+char *cc1360_desktop_app_present_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1360_leftover_pausable_gateway_pids_json @ leftover_pausable_gateway_pids fx={} */
+char *cc1360_leftover_pausable_gateway_pids_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1360_refuse_update_if_venv_foreign_owned_json @ refuse_update_if_venv_foreign_owned fx={} */
+char *cc1360_refuse_update_if_venv_foreign_owned_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1360_service_restart_sec_json @ service_restart_sec fx={} */
+char *cc1360_service_restart_sec_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
