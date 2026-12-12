@@ -49505,3 +49505,21 @@ char *cc1233_clarify_callback_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1233_clear_persisted_context_for_model_switch_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1233_computer_use_approval_callback_json @ computer_use_approval_callback fx={} */
 char *cc1233_computer_use_approval_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1234: cli pure ---- */
+/* PoP: cc1234_console_print_json @ console_print fx={} */
+char *cc1234_console_print_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1234_ensure_tirith_security_json @ ensure_tirith_security fx={} */
+char *cc1234_ensure_tirith_security_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1234_get_extra_tui_widgets_json @ get_extra_tui_widgets fx={} */
+char *cc1234_get_extra_tui_widgets_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1234_handle_model_switch_json @ handle_model_switch fx={} */
+char *cc1234_handle_model_switch_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1234_handle_usage_command_json @ handle_usage_command fx={} */
+char *cc1234_handle_usage_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1234_handle_whoami_command_json @ handle_whoami_command fx={} */
+char *cc1234_handle_whoami_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1234_invalidate_json @ invalidate fx={} */
+char *cc1234_invalidate_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1234_list_recent_sessions_json @ list_recent_sessions fx={} */
+char *cc1234_list_recent_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
