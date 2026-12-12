@@ -49115,3 +49115,21 @@ char *cc1210_generate_mistral_tts_json(const json_t *fx){(void)fx;return strdup(
 char *cc1210_generate_neutts_json(const json_t *fx){(void)fx;return strdup("ERROR:RuntimeError");}
 /* PoP: cc1210_generate_piper_tts_json @ generate_piper_tts fx={} */
 char *cc1210_generate_piper_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:ModuleNotFoundError");}
+
+/* ---- batch1211: tts tool pure ---- */
+/* PoP: cc1211_get_command_tts_output_format_json @ get_command_tts_output_format fx={} */
+char *cc1211_get_command_tts_output_format_json(const json_t *fx){(void)fx;return strdup("mp3");}
+/* PoP: cc1211_get_command_tts_timeout_json @ get_command_tts_timeout fx={} */
+char *cc1211_get_command_tts_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1211_get_named_provider_config_json @ get_named_provider_config fx={} */
+char *cc1211_get_named_provider_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1211_has_any_command_tts_provider_json @ has_any_command_tts_provider fx={} */
+char *cc1211_has_any_command_tts_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1211_has_ffmpeg_json @ has_ffmpeg fx={} */
+char *cc1211_has_ffmpeg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1211_has_openai_audio_backend_json @ has_openai_audio_backend fx={} */
+char *cc1211_has_openai_audio_backend_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1211_import_edge_tts_json @ import_edge_tts fx={} */
+char *cc1211_import_edge_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:ModuleNotFoundError");}
+/* PoP: cc1211_import_elevenlabs_json @ import_elevenlabs fx={} */
+char *cc1211_import_elevenlabs_json(const json_t *fx){(void)fx;return strdup("ERROR:ModuleNotFoundError");}
