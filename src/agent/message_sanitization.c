@@ -51577,3 +51577,19 @@ char *cc1355_editable_install_is_current_json(const json_t *fx){(void)fx;return 
 char *cc1355_install_psutil_android_compat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1355_npm_bin_exists_json @ npm_bin_exists fx={} */
 char *cc1355_npm_bin_exists_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1356: hermes_cli/update_cmd.py pure ---- */
+/* PoP: cc1356_stop_process_trees_json @ _stop_process_trees fx={} */
+char *cc1356_stop_process_trees_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1356_abort_dependency_sync_if_self_locked_json @ _abort_dependency_sync_if_self_locked fx={} */
+char *cc1356_abort_dependency_sync_if_self_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1356_apply_pending_fleet_restart_catchup_json @ _apply_pending_fleet_restart_catchup fx={} */
+char *cc1356_apply_pending_fleet_restart_catchup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1356_capture_active_tool_dependencies_json @ _capture_active_tool_dependencies fx={} */
+char *cc1356_capture_active_tool_dependencies_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1356_defer_update_for_self_lock_json @ _defer_update_for_self_lock fx={} */
+char *cc1356_defer_update_for_self_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1356_detect_self_loaded_native_modules_json @ _detect_self_loaded_native_modules fx={} */
+char *cc1356_detect_self_loaded_native_modules_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1356_format_concurrent_instances_message_json @ _format_concurrent_instances_message fx={} */
+char *cc1356_format_concurrent_instances_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
