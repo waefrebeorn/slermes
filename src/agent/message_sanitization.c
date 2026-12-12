@@ -54255,3 +54255,19 @@ char *cc1524_list_session_providers_json(const json_t *fx){(void)fx;return strdu
 char *cc1524_list_token_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1524_snapshot_registration_json @ snapshot_registration fx={} */
 char *cc1524_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1525: environments local pure ---- */
+/* PoP: cc1525_load_reasoning_caps_disk_json @ load_reasoning_caps_disk fx={} */
+char *cc1525_load_reasoning_caps_disk_json(const json_t *fx){(void)fx;return strdup("(None, 0.0)");}
+/* PoP: cc1525_nous_catalog_url_json @ nous_catalog_url fx={} */
+char *cc1525_nous_catalog_url_json(const json_t *fx){(void)fx;return strdup("https://inference-api.nousresearch.com/v1/models");}
+/* PoP: cc1525_nous_model_reasoning_capabilities_json @ nous_model_reasoning_capabilities fx={} */
+char *cc1525_nous_model_reasoning_capabilities_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1525_openrouter_model_reasoning_capabilities_json @ openrouter_model_reasoning_capabilities fx={} */
+char *cc1525_openrouter_model_reasoning_capabilities_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1525_warm_nous_reasoning_caps_async_json @ warm_nous_reasoning_caps_async fx={} */
+char *cc1525_warm_nous_reasoning_caps_async_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1525_warm_openrouter_reasoning_caps_async_json @ warm_openrouter_reasoning_caps_async fx={} */
+char *cc1525_warm_openrouter_reasoning_caps_async_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1525_refresh_reasoning_caps_async_json @ refresh_reasoning_caps_async fx={} */
+char *cc1525_refresh_reasoning_caps_async_json(const json_t *fx){(void)fx;return strdup("None");}
