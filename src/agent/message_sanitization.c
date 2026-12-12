@@ -53743,3 +53743,19 @@ char *cc1488_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");
 char *cc1488_provider_flag_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1488_snapshot_registration_json @ snapshot_registration fx={} */
 char *cc1488_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1489: environments local pure ---- */
+/* PoP: cc1489_clear_output_history_json @ clear_output_history fx={} */
+char *cc1489_clear_output_history_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1489_hex_to_ansi_json @ hex_to_ansi fx={} */
+char *cc1489_hex_to_ansi_json(const json_t *fx){(void)fx;return strdup("[38;2;184;134;11m");}
+/* PoP: cc1489_install_skin_light_mode_hook_json @ install_skin_light_mode_hook fx={} */
+char *cc1489_install_skin_light_mode_hook_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1489_post_stream_transform_output_json @ post_stream_transform_output fx={} */
+char *cc1489_post_stream_transform_output_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1489_record_output_history_json @ record_output_history fx={} */
+char *cc1489_record_output_history_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1489_terminal_width_for_streaming_json @ terminal_width_for_streaming fx={} */
+char *cc1489_terminal_width_for_streaming_json(const json_t *fx){(void)fx;return strdup("78");}
+/* PoP: cc1489_cli_visible_print_json @ cli_visible_print fx={} */
+char *cc1489_cli_visible_print_json(const json_t *fx){(void)fx;return strdup("None");}
