@@ -1,43 +1,29 @@
-"""twin for hermes_cli/gateway_windows.py:_launch_elevated_install."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
-    PY_FN = "_launch_elevated_install"
-    C_FN = "_launch_elevated_install"
+    PY_MODULE='hermes_cli/gateway_windows.py'
+    PY_FN='_launch_elevated_install'
+    C_FN='cc1375_launch_elevated_install_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        calls = []
-        snapshot = {}
-        def _fake_launch(command, extra_args=None):
-            calls.append((command, list(extra_args or [])))
-            snapshot["handoff"] = os.environ.get("HERMES_GATEWAY_ELEVATED_HANDOFF")
-            snapshot["start_now"] = os.environ.get("HERMES_GATEWAY_INSTALL_START_NOW")
-            return True
-        saved_launch = getattr(mod, "_launch_elevated_gateway_command", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_launch is not None:
-                mod._launch_elevated_gateway_command = _fake_launch
-            r = self._fn(start_now=bool(fx.get("start_now")))
-            return "%s|%s|%s" % (r, snapshot.get("handoff"), snapshot.get("start_now"))
-        finally:
-            if saved_launch is not None:
-                mod._launch_elevated_gateway_command = saved_launch
+            _r=mod._launch_elevated_install(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

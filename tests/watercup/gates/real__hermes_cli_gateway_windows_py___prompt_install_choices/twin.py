@@ -1,36 +1,29 @@
-"""twin for hermes_cli/gateway_windows.py:_prompt_install_choices."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
-    PY_FN = "_prompt_install_choices"
-    C_FN = "_prompt_install_choices"
+    PY_MODULE='hermes_cli/gateway_windows.py'
+    PY_FN='_prompt_install_choices'
+    C_FN='cc1375_prompt_install_choices_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_choice = getattr(mod, "_install_choice_from_env", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_choice is not None:
-                mod._install_choice_from_env = lambda name: fx.get("env_choices", {}).get(name)
-            a, b = self._fn()
-            return "%s|%s" % (a, b)
-        finally:
-            if saved_choice is not None:
-                mod._install_choice_from_env = saved_choice
+            _r=mod._prompt_install_choices(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

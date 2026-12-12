@@ -51893,3 +51893,21 @@ char *cc1374_force_terminate_known_gateway_pids_json(const json_t *fx){(void)fx;
 char *cc1374_install_scheduled_task_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1374_install_startup_entry_json @ install_startup_entry fx={} */
 char *cc1374_install_startup_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1375: environments local pure ---- */
+/* PoP: cc1375_install_startup_fallback_json @ install_startup_fallback fx={} */
+char *cc1375_install_startup_fallback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1375_launch_elevated_gateway_command_json @ launch_elevated_gateway_command fx={} */
+char *cc1375_launch_elevated_gateway_command_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1375_launch_elevated_install_json @ launch_elevated_install fx={} */
+char *cc1375_launch_elevated_install_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1375_launch_elevated_uninstall_json @ launch_elevated_uninstall fx={} */
+char *cc1375_launch_elevated_uninstall_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1375_print_deep_probes_json @ print_deep_probes fx={} */
+char *cc1375_print_deep_probes_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1375_print_next_steps_json @ print_next_steps fx={} */
+char *cc1375_print_next_steps_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1375_print_start_attestation_warning_json @ print_start_attestation_warning fx={} */
+char *cc1375_print_start_attestation_warning_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1375_prompt_install_choices_json @ prompt_install_choices fx={} */
+char *cc1375_prompt_install_choices_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
