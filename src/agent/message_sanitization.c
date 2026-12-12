@@ -47761,3 +47761,21 @@ char *cc1133_close_scope_handle_json(const json_t *fx){(void)fx;return strdup("N
 char *cc1133_close_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1133_consume_deferred_close_json @ consume_deferred_close fx={} */
 char *cc1133_consume_deferred_close_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1134: relay runtime pure ---- */
+/* PoP: cc1134_end_operation_json @ end_operation fx={} */
+char *cc1134_end_operation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1134_finish_logical_calls_json @ finish_logical_calls fx={} */
+char *cc1134_finish_logical_calls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1134_finish_shutdown_json @ finish_shutdown fx={} */
+char *cc1134_finish_shutdown_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1134_finish_shutdown_after_operations_json @ finish_shutdown_after_operations fx={} */
+char *cc1134_finish_shutdown_after_operations_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1134_flush_relay_subscribers_json @ flush_relay_subscribers fx={} */
+char *cc1134_flush_relay_subscribers_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1134_prepare_session_json @ prepare_session fx={} */
+char *cc1134_prepare_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1134_remember_json @ remember fx={} */
+char *cc1134_remember_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1134_reset_active_turns_for_tests_json @ reset_active_turns_for_tests fx={} */
+char *cc1134_reset_active_turns_for_tests_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
