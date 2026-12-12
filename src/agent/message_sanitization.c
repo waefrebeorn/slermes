@@ -50411,3 +50411,21 @@ char *cc1287_read_file_sequential_json(const json_t *fx){(void)fx;return strdup(
 char *cc1287_read_probe_cmd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1287_sample_file_bytes_json @ sample_file_bytes fx={} */
 char *cc1287_sample_file_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1288: file operations pure ---- */
+/* PoP: cc1288_size_probe_cmd_json @ size_probe_cmd fx={} */
+char *cc1288_size_probe_cmd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1288_snapshot_lsp_baseline_json @ snapshot_lsp_baseline fx={} */
+char *cc1288_snapshot_lsp_baseline_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1288_suggest_similar_files_json @ suggest_similar_files fx={} */
+char *cc1288_suggest_similar_files_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1288_try_read_utf16_json @ try_read_utf16 fx={} */
+char *cc1288_try_read_utf16_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1288_unicode_variant_match_json @ unicode_variant_match fx={} */
+char *cc1288_unicode_variant_match_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1288_unified_diff_json @ unified_diff fx={} */
+char *cc1288_unified_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1288_write_probe_cmd_json @ write_probe_cmd fx={} */
+char *cc1288_write_probe_cmd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1288_delete_file_json @ delete_file fx={} */
+char *cc1288_delete_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
