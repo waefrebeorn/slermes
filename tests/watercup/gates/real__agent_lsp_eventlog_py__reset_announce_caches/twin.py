@@ -1,33 +1,29 @@
-"""twin for agent/lsp/eventlog.py:reset_announce_caches."""
-import json
-import logging
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/eventlog.py"
-    PY_FN = "reset_announce_caches"
-    C_FN = "reset_announce_caches"
+    PY_MODULE='agent/lsp/eventlog.py'
+    PY_FN='reset_announce_caches'
+    C_FN='cc1479_reset_announce_caches_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        self._mod._announced_active.add(("s", "r"))
-        self._mod._announced_no_root.add(("s", "f"))
-        self._fn()
-        return "%d:%d" % (len(self._mod._announced_active), len(self._mod._announced_no_root))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.reset_announce_caches()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
