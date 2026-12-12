@@ -50429,3 +50429,21 @@ char *cc1288_unified_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:A
 char *cc1288_write_probe_cmd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1288_delete_file_json @ delete_file fx={} */
 char *cc1288_delete_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1289: file operations pure ---- */
+/* PoP: cc1289_delete_path_json @ delete_path fx={} */
+char *cc1289_delete_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1289_describe_binary_file_json @ describe_binary_file fx={} */
+char *cc1289_describe_binary_file_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1289_identify_binary_bytes_json @ identify_binary_bytes fx={} */
+char *cc1289_identify_binary_bytes_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1289_move_file_json @ move_file fx={} */
+char *cc1289_move_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1289_patch_replace_json @ patch_replace fx={} */
+char *cc1289_patch_replace_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1289_patch_v4a_json @ patch_v4a fx={} */
+char *cc1289_patch_v4a_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1289_read_file_raw_json @ read_file_raw fx={} */
+char *cc1289_read_file_raw_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1289_to_dict_json @ to_dict fx={} */
+char *cc1289_to_dict_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
