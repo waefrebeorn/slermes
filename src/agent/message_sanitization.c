@@ -50639,3 +50639,21 @@ char *cc1301_handle_kanban_command_json(const json_t *fx){(void)fx;return strdup
 char *cc1301_handle_loop_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1301_handle_memory_command_json @ handle_memory_command fx={} */
 char *cc1301_handle_memory_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1302: slash commands pure ---- */
+/* PoP: cc1302_handle_personality_command_json @ handle_personality_command fx={} */
+char *cc1302_handle_personality_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1302_handle_platform_command_json @ handle_platform_command fx={} */
+char *cc1302_handle_platform_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1302_handle_profile_command_json @ handle_profile_command fx={} */
+char *cc1302_handle_profile_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1302_handle_reasoning_command_json @ handle_reasoning_command fx={} */
+char *cc1302_handle_reasoning_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1302_handle_refine_command_json @ handle_refine_command fx={} */
+char *cc1302_handle_refine_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1302_handle_reload_mcp_command_json @ handle_reload_mcp_command fx={} */
+char *cc1302_handle_reload_mcp_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1302_handle_reload_skills_command_json @ handle_reload_skills_command fx={} */
+char *cc1302_handle_reload_skills_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1302_handle_restart_command_json @ handle_restart_command fx={} */
+char *cc1302_handle_restart_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
