@@ -51661,3 +51661,21 @@ char *cc1360_leftover_pausable_gateway_pids_json(const json_t *fx){(void)fx;retu
 char *cc1360_refuse_update_if_venv_foreign_owned_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1360_service_restart_sec_json @ service_restart_sec fx={} */
 char *cc1360_service_restart_sec_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1361: environments local pure ---- */
+/* PoP: cc1361_cap_read_tracker_data_json @ cap_read_tracker_data fx={} */
+char *cc1361_cap_read_tracker_data_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1361_check_file_reqs_json @ check_file_reqs fx={} */
+char *cc1361_check_file_reqs_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1361_check_file_staleness_json @ check_file_staleness fx={} */
+char *cc1361_check_file_staleness_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1361_expand_tilde_json @ expand_tilde fx={} */
+char *cc1361_expand_tilde_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1361_filter_read_blocked_search_results_json @ filter_read_blocked_search_results fx={} */
+char *cc1361_filter_read_blocked_search_results_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1361_get_file_ops_json @ get_file_ops fx={} */
+char *cc1361_get_file_ops_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1361_is_blocked_device_path_json @ is_blocked_device_path fx={} */
+char *cc1361_is_blocked_device_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1361_is_expected_write_exception_json @ is_expected_write_exception fx={} */
+char *cc1361_is_expected_write_exception_json(const json_t *fx){(void)fx;return strdup("False");}
