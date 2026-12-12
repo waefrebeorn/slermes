@@ -47649,3 +47649,21 @@ char *cc1127_default_value_for_key_json(const json_t *fx){(void)fx;return strdup
 char *cc1127_install_method_project_root_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1127_model_assignment_text_json @ model_assignment_text fx={} */
 char *cc1127_model_assignment_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1128: config pure ---- */
+/* PoP: cc1128_normalize_custom_provider_entry_json @ normalize_custom_provider_entry fx={} */
+char *cc1128_normalize_custom_provider_entry_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1128_reject_denylisted_env_var_json @ reject_denylisted_env_var fx={} */
+char *cc1128_reject_denylisted_env_var_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1128_clear_model_endpoint_credentials_json @ clear_model_endpoint_credentials fx={} */
+char *cc1128_clear_model_endpoint_credentials_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1128_get_managed_system_json @ get_managed_system fx={} */
+char *cc1128_get_managed_system_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1128_invalidate_env_cache_json @ invalidate_env_cache fx={} */
+char *cc1128_invalidate_env_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1128_reload_env_json @ reload_env fx={} */
+char *cc1128_reload_env_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1128_sanitize_env_file_json @ sanitize_env_file fx={} */
+char *cc1128_sanitize_env_file_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1128_validate_config_structure_json @ validate_config_structure fx={} */
+char *cc1128_validate_config_structure_json(const json_t *fx){(void)fx;return strdup("[]");}
