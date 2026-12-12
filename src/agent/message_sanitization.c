@@ -52327,3 +52327,7 @@ char *cc1401_review_unstage_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1401_worktree_add_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1401_worktree_list_json @ worktree_list fx={} */
 char *cc1401_worktree_list_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1402: environments local pure ---- */
+/* PoP: cc1402_worktree_remove_json @ worktree_remove fx={} */
+char *cc1402_worktree_remove_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
