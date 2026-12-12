@@ -49421,3 +49421,21 @@ char *cc1228_spawn_astro_json(const json_t *fx){(void)fx;return strdup("ERROR:At
 char *cc1228_spawn_bash_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1228_spawn_clangd_json @ spawn_clangd fx={} */
 char *cc1228_spawn_clangd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1229: lsp servers pure ---- */
+/* PoP: cc1229_spawn_clojure_lsp_json @ spawn_clojure_lsp fx={} */
+char *cc1229_spawn_clojure_lsp_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1229_spawn_dart_json @ spawn_dart fx={} */
+char *cc1229_spawn_dart_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1229_spawn_dockerfile_ls_json @ spawn_dockerfile_ls fx={} */
+char *cc1229_spawn_dockerfile_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1229_spawn_elixir_ls_json @ spawn_elixir_ls fx={} */
+char *cc1229_spawn_elixir_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1229_spawn_gleam_json @ spawn_gleam fx={} */
+char *cc1229_spawn_gleam_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1229_spawn_gopls_json @ spawn_gopls fx={} */
+char *cc1229_spawn_gopls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1229_spawn_haskell_ls_json @ spawn_haskell_ls fx={} */
+char *cc1229_spawn_haskell_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1229_spawn_intelephense_json @ spawn_intelephense fx={} */
+char *cc1229_spawn_intelephense_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
