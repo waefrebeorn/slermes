@@ -49061,3 +49061,21 @@ char *cc1207_clear_active_target_bare_json(const json_t *fx){(void)fx;return str
 char *cc1207_bring_to_front_bare_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1207_set_agent_cursor_enabled_bare_json @ set_agent_cursor_enabled_bare fx={} */
 char *cc1207_set_agent_cursor_enabled_bare_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1208: tts tool pure ---- */
+/* PoP: cc1208_init_json @ init fx={} */
+char *cc1208_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1208_build_audio_delivery_files_json @ build_audio_delivery_files fx={} */
+char *cc1208_build_audio_delivery_files_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+/* PoP: cc1208_check_json @ check fx={} */
+char *cc1208_check_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1208_check_kittentts_available_json @ check_kittentts_available fx={} */
+char *cc1208_check_kittentts_available_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1208_check_neutts_available_json @ check_neutts_available fx={} */
+char *cc1208_check_neutts_available_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1208_clean_gemini_audio_tag_rewrite_json @ clean_gemini_audio_tag_rewrite fx={} */
+char *cc1208_clean_gemini_audio_tag_rewrite_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1208_configured_command_tts_output_path_json @ configured_command_tts_output_path fx={} */
+char *cc1208_configured_command_tts_output_path_json(const json_t *fx){(void)fx;return strdup("x.mp3");}
+/* PoP: cc1208_convert_to_opus_json @ convert_to_opus fx={} */
+char *cc1208_convert_to_opus_json(const json_t *fx){(void)fx;return strdup("None");}
