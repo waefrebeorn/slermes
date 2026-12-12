@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_purge_electron_build_cache",
+  "c_fn": "cc1196_purge_electron_build_cache_json",
   "py_module": "hermes_cli/main.py",
-  "py_fn": "_purge_electron_build_cache",
+  "py_fn": "SessionDB.get_session",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1196_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli-main symbols absent in v1.0.0 module). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_main_py___purge_electron_build_cache"

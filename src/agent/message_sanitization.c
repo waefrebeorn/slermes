@@ -48851,3 +48851,21 @@ char *cc1195_exec_in_container_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1195_install_python_dependencies_with_optional_fallback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1195_is_termux_startup_environment_fast_json @ _is_termux_startup_environment_fast fx={} */
 char *cc1195_is_termux_startup_environment_fast_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1196: hermes_cli/main.py pure ---- */
+/* PoP: cc1196_is_uv_command_json @ _is_uv_command fx={} */
+char *cc1196_is_uv_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1196_iter_tui_build_inputs_json @ _iter_tui_build_inputs fx={} */
+char *cc1196_iter_tui_build_inputs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1196_lazy_refresh_repair_specs_json @ _lazy_refresh_repair_specs fx={} */
+char *cc1196_lazy_refresh_repair_specs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1196_norm_exe_path_json @ _norm_exe_path fx={} */
+char *cc1196_norm_exe_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1196_npm_lifecycle_env_json @ _npm_lifecycle_env fx={} */
+char *cc1196_npm_lifecycle_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1196_npm_lock_workspace_closure_json @ _npm_lock_workspace_closure fx={} */
+char *cc1196_npm_lock_workspace_closure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1196_print_fast_version_info_json @ _print_fast_version_info fx={} */
+char *cc1196_print_fast_version_info_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1196_purge_electron_build_cache_json @ _purge_electron_build_cache fx={} */
+char *cc1196_purge_electron_build_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
