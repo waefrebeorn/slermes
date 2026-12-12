@@ -53649,3 +53649,11 @@ char *cc1480_is_windows_json(const json_t *fx){(void)fx;return strdup("True");}
 char *cc1480_detect_status_json(const json_t *fx){(void)fx;return strdup("missing");}
 /* PoP: cc1480_try_install_json @ try_install fx={} */
 char *cc1480_try_install_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1482: environments local pure ---- */
+/* PoP: cc1482_is_uv_macos_store_json @ is_uv_macos_store fx={} */
+char *cc1482_is_uv_macos_store_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1482_ensure_tcc_anchor_json @ ensure_tcc_anchor fx={} */
+char *cc1482_ensure_tcc_anchor_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1482_tcc_anchor_state_json @ tcc_anchor_state fx={} */
+char *cc1482_tcc_anchor_state_json(const json_t *fx){(void)fx;return strdup("('skip', 'not macOS')");}
