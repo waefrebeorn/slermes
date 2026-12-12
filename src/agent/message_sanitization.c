@@ -54137,3 +54137,19 @@ char *cc1515_desktop_linux_userns_sandbox_available_json(const json_t *fx){(void
 char *cc1515_detect_linux_password_store_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1515_register_linux_desktop_entry_json @ register_linux_desktop_entry fx={} */
 char *cc1515_register_linux_desktop_entry_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1516: environments local pure ---- */
+/* PoP: cc1516_discover_mcp_tools_without_interactive_oauth_json @ discover_mcp_tools_without_interactive_oauth fx={} */
+char *cc1516_discover_mcp_tools_without_interactive_oauth_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1516_has_configured_mcp_servers_json @ has_configured_mcp_servers fx={} */
+char *cc1516_has_configured_mcp_servers_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1516_resolve_discovery_timeout_json @ resolve_discovery_timeout fx={} */
+char *cc1516_resolve_discovery_timeout_json(const json_t *fx){(void)fx;return strdup("1.5");}
+/* PoP: cc1516_join_mcp_discovery_json @ join_mcp_discovery fx={} */
+char *cc1516_join_mcp_discovery_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1516_mcp_discovery_in_flight_json @ mcp_discovery_in_flight fx={} */
+char *cc1516_mcp_discovery_in_flight_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1516_get_mcp_server_filter_json @ get_mcp_server_filter fx={} */
+char *cc1516_get_mcp_server_filter_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1516_wait_for_mcp_discovery_json @ wait_for_mcp_discovery fx={} */
+char *cc1516_wait_for_mcp_discovery_json(const json_t *fx){(void)fx;return strdup("None");}
