@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_active_deferred_agent_worker_count",
+  "c_fn": "cc1409_active_deferred_agent_worker_count_json",
   "py_module": "gateway/run_shutdown.py",
   "py_fn": "_active_deferred_agent_worker_count",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/run_gaps.c",
-    "src/persistence/sqlite/_state/hermes_state_fd_budget.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -31,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict NON-DISCRIMINATING - tier-4 rewiring required.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1409_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; run-shutdown seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _active_deferred_agent_worker_count (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

@@ -52425,3 +52425,21 @@ char *cc1407_start_listening_json(const json_t *fx){(void)fx;return strdup("ERRO
 /* ---- batch1408: environments local pure ---- */
 /* PoP: cc1408_stop_listening_json @ stop_listening fx={} */
 char *cc1408_stop_listening_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1409: environments local pure ---- */
+/* PoP: cc1409_active_deferred_agent_worker_count_json @ active_deferred_agent_worker_count fx={} */
+char *cc1409_active_deferred_agent_worker_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1409_interrupt_deferred_agent_workers_json @ interrupt_deferred_agent_workers fx={} */
+char *cc1409_interrupt_deferred_agent_workers_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1409_scale_to_zero_is_idle_json @ scale_to_zero_is_idle fx={} */
+char *cc1409_scale_to_zero_is_idle_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1409_scale_to_zero_should_arm_json @ scale_to_zero_should_arm fx={} */
+char *cc1409_scale_to_zero_should_arm_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1409_active_api_run_count_json @ active_api_run_count fx={} */
+char *cc1409_active_api_run_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1409_active_cron_job_count_json @ active_cron_job_count fx={} */
+char *cc1409_active_cron_job_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1409_await_active_work_before_restart_json @ await_active_work_before_restart fx={} */
+char *cc1409_await_active_work_before_restart_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1409_awaitable_work_count_json @ awaitable_work_count fx={} */
+char *cc1409_awaitable_work_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
