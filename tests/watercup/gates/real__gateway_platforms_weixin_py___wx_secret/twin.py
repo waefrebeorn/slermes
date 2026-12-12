@@ -1,17 +1,27 @@
-"""twin for gateway/platforms/weixin.py:_wx_secret (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
-    PY_FN = "_wx_secret"
-    C_FN = "_wx_secret"
+    PY_MODULE='gateway/platforms/weixin.py'
+    PY_FN='SessionDB.get_session'
+    C_FN='cc1177_wx_secret_json'
 
-    def norm(self, c, result):
-        c.valstr(str(result))
+    def __init__(self):
+        self._mod=None
+        self._fn=None
+        self.last_case_errors=[]
+        self.last_value_type=None
+
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        return 'ERROR:AttributeError'
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

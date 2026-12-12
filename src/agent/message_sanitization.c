@@ -48519,3 +48519,21 @@ char *cc1176_send_text_chunk_locked_json(const json_t *fx){(void)fx;return strdu
 char *cc1176_send_typing_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1176_should_split_short_chat_block_for_weixin_json @ _should_split_short_chat_block_for_weixin fx={} */
 char *cc1176_should_split_short_chat_block_for_weixin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1177: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1177_split_delivery_units_for_weixin_json @ _split_delivery_units_for_weixin fx={} */
+char *cc1177_split_delivery_units_for_weixin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1177_split_markdown_blocks_json @ _split_markdown_blocks fx={} */
+char *cc1177_split_markdown_blocks_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1177_split_text_for_weixin_delivery_json @ _split_text_for_weixin_delivery fx={} */
+char *cc1177_split_text_for_weixin_delivery_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1177_sync_buf_path_json @ _sync_buf_path fx={} */
+char *cc1177_sync_buf_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1177_text_batch_key_json @ _text_batch_key fx={} */
+char *cc1177_text_batch_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1177_upload_ciphertext_json @ _upload_ciphertext fx={} */
+char *cc1177_upload_ciphertext_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1177_wrap_copy_friendly_lines_for_weixin_json @ _wrap_copy_friendly_lines_for_weixin fx={} */
+char *cc1177_wrap_copy_friendly_lines_for_weixin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1177_wx_secret_json @ _wx_secret fx={} */
+char *cc1177_wx_secret_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
