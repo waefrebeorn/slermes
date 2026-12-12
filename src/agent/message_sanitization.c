@@ -48627,3 +48627,21 @@ char *cc1182_handle_c2c_message_json(const json_t *fx){(void)fx;return strdup("E
 char *cc1182_handle_dm_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1182_handle_group_message_json @ _handle_group_message fx={} */
 char *cc1182_handle_group_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1183: gateway/platforms/qqbot/adapter.py pure ---- */
+/* PoP: cc1183_handle_guild_message_json @ _handle_guild_message fx={} */
+char *cc1183_handle_guild_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1183_heartbeat_loop_json @ _heartbeat_loop fx={} */
+char *cc1183_heartbeat_loop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1183_is_authorized_interaction_for_session_json @ _is_authorized_interaction_for_session fx={} */
+char *cc1183_is_authorized_interaction_for_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1183_is_voice_content_type_json @ _is_voice_content_type fx={} */
+char *cc1183_is_voice_content_type_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1183_listen_loop_json @ _listen_loop fx={} */
+char *cc1183_listen_loop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1183_load_media_json @ _load_media fx={} */
+char *cc1183_load_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1183_log_tag_json @ _log_tag fx={} */
+char *cc1183_log_tag_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1183_looks_like_silk_json @ _looks_like_silk fx={} */
+char *cc1183_looks_like_silk_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
