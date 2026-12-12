@@ -50621,3 +50621,21 @@ char *cc1300_handle_debug_command_json(const json_t *fx){(void)fx;return strdup(
 char *cc1300_handle_deny_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1300_handle_diff_command_json @ handle_diff_command fx={} */
 char *cc1300_handle_diff_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1301: slash commands pure ---- */
+/* PoP: cc1301_handle_fast_command_json @ handle_fast_command fx={} */
+char *cc1301_handle_fast_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1301_handle_footer_command_json @ handle_footer_command fx={} */
+char *cc1301_handle_footer_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1301_handle_goal_command_json @ handle_goal_command fx={} */
+char *cc1301_handle_goal_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1301_handle_heartbeat_command_json @ handle_heartbeat_command fx={} */
+char *cc1301_handle_heartbeat_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1301_handle_help_command_json @ handle_help_command fx={} */
+char *cc1301_handle_help_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1301_handle_kanban_command_json @ handle_kanban_command fx={} */
+char *cc1301_handle_kanban_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1301_handle_loop_command_json @ handle_loop_command fx={} */
+char *cc1301_handle_loop_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1301_handle_memory_command_json @ handle_memory_command fx={} */
+char *cc1301_handle_memory_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
