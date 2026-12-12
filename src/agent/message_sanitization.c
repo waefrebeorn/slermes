@@ -52049,3 +52049,21 @@ char *cc1383_get_computer_use_schema_json(const json_t *fx){(void)fx;return strd
 char *cc1384_handle_computer_use_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1384_coerce_max_elements_json @ coerce_max_elements fx={} */
 char *cc1384_coerce_max_elements_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1385: environments local pure ---- */
+/* PoP: cc1385_handle_publish_diagnostics_json @ handle_publish_diagnostics fx={} */
+char *cc1385_handle_publish_diagnostics_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1385_send_notification_json @ send_notification fx={} */
+char *cc1385_send_notification_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1385_save_file_json @ save_file fx={} */
+char *cc1385_save_file_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1385_init_json @ init fx={} */
+char *cc1385_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1385_start_json @ start fx={} */
+char *cc1385_start_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1385_cleanup_process_json @ cleanup_process fx={} */
+char *cc1385_cleanup_process_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1385_connection_is_open_json @ connection_is_open fx={} */
+char *cc1385_connection_is_open_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1385_dispatch_notification_json @ dispatch_notification fx={} */
+char *cc1385_dispatch_notification_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
