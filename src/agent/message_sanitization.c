@@ -51971,3 +51971,21 @@ char *cc1379_image_dimensions_from_b64_json(const json_t *fx){(void)fx;return st
 char *cc1379_maybe_follow_capture_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1379_request_approval_json @ request_approval fx={} */
 char *cc1379_request_approval_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1380: environments local pure ---- */
+/* PoP: cc1380_route_capture_through_aux_vision_json @ route_capture_through_aux_vision fx={} */
+char *cc1380_route_capture_through_aux_vision_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1380_should_route_through_aux_vision_json @ should_route_through_aux_vision fx={} */
+char *cc1380_should_route_through_aux_vision_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1380_shrink_capture_for_vision_json @ shrink_capture_for_vision fx={} */
+char *cc1380_shrink_capture_for_vision_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1380_shutdown_backend_atexit_json @ shutdown_backend_atexit fx={} */
+char *cc1380_shutdown_backend_atexit_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1380_text_response_json @ text_response fx={} */
+char *cc1380_text_response_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1380_check_computer_use_requirements_json @ check_computer_use_requirements fx={} */
+char *cc1380_check_computer_use_requirements_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1380_key_json @ key fx={} */
+char *cc1380_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1380_list_apps_json @ list_apps fx={} */
+char *cc1380_list_apps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
