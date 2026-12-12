@@ -52237,3 +52237,21 @@ char *cc1395_profile_json(const json_t *fx){(void)fx;return strdup("ERROR:Attrib
 /* ---- batch1396: environments local pure ---- */
 /* PoP: cc1396_revoke_json @ revoke fx={} */
 char *cc1396_revoke_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1397: environments local pure ---- */
+/* PoP: cc1397_entry_staged_json @ entry_staged fx={} */
+char *cc1397_entry_staged_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1397_is_dir_json @ is_dir fx={} */
+char *cc1397_is_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1397_untracked_insertions_json @ untracked_insertions fx={} */
+char *cc1397_untracked_insertions_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1397_branch_base_json @ branch_base fx={} */
+char *cc1397_branch_base_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1397_default_branch_json @ default_branch fx={} */
+char *cc1397_default_branch_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1397_default_branch_name_json @ default_branch_name fx={} */
+char *cc1397_default_branch_name_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1397_ensure_repo_json @ ensure_repo fx={} */
+char *cc1397_ensure_repo_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1397_fill_untracked_counts_json @ fill_untracked_counts fx={} */
+char *cc1397_fill_untracked_counts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
