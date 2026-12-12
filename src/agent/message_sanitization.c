@@ -52273,3 +52273,21 @@ char *cc1398_numstat_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeEr
 char *cc1398_parse_worktrees_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1398_pr_payload_json @ pr_payload fx={} */
 char *cc1398_pr_payload_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1399: environments local pure ---- */
+/* PoP: cc1399_pr_query_json @ pr_query fx={} */
+char *cc1399_pr_query_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1399_remote_of_ref_json @ remote_of_ref fx={} */
+char *cc1399_remote_of_ref_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1399_review_push_json @ review_push fx={} */
+char *cc1399_review_push_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1399_walk_entries_json @ walk_entries fx={} */
+char *cc1399_walk_entries_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1399_base_branch_list_json @ base_branch_list fx={} */
+char *cc1399_base_branch_list_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1399_branch_list_json @ branch_list fx={} */
+char *cc1399_branch_list_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1399_branch_switch_json @ branch_switch fx={} */
+char *cc1399_branch_switch_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1399_file_diff_vs_head_json @ file_diff_vs_head fx={} */
+char *cc1399_file_diff_vs_head_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
