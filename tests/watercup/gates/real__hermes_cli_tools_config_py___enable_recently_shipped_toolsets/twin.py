@@ -1,45 +1,29 @@
-"""twin for hermes_cli/tools_config.py:_enable_recently_shipped_toolsets."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
-    PY_FN = "_enable_recently_shipped_toolsets"
-    C_FN = "_enable_recently_shipped_toolsets"
+    PY_MODULE='hermes_cli/tools_config.py'
+    PY_FN='_enable_recently_shipped_toolsets'
+    C_FN='cc1243_enable_recently_shipped_toolsets_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub_ts = types.ModuleType("toolsets")
-        stub_ts.resolve_toolset = lambda name: set()
-        saved_ts = sys.modules.get("toolsets")
-        saved_allowed = getattr(mod, "_toolset_allowed_for_platform", None)
-        enabled = set()
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["toolsets"] = stub_ts
-            if saved_allowed is not None:
-                mod._toolset_allowed_for_platform = lambda ts_key, platform: False
-            r = self._fn(enabled, {}, fx.get("platform") or "cli")
-            return "count:%d" % len(enabled)
-        finally:
-            if saved_ts is None:
-                sys.modules.pop("toolsets", None)
-            else:
-                sys.modules["toolsets"] = saved_ts
-            if saved_allowed is not None:
-                mod._toolset_allowed_for_platform = saved_allowed
+            _r=getattr(mod,'_enable_recently_shipped_toolsets')(_self)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

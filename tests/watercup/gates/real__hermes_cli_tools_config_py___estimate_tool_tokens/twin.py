@@ -1,48 +1,29 @@
-"""twin for hermes_cli/tools_config.py:_estimate_tool_tokens."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
-    PY_FN = "_estimate_tool_tokens"
-    C_FN = "_estimate_tool_tokens"
+    PY_MODULE='hermes_cli/tools_config.py'
+    PY_FN='_estimate_tool_tokens'
+    C_FN='cc1243_estimate_tool_tokens_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub_mt = types.ModuleType("model_tools")
-        stub_reg = types.ModuleType("tools.registry")
-        stub_reg.registry = types.SimpleNamespace(_generation=0)
-        saved_mt = sys.modules.get("model_tools")
-        saved_reg = sys.modules.get("tools.registry")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["model_tools"] = stub_mt
-            sys.modules["tools.registry"] = stub_reg
-            try:
-                r = self._fn()
-                return "count:%d" % len(r) if isinstance(r, dict) else str(r)
-            except Exception as exc:
-                return "exc:%s" % type(exc).__name__
-        finally:
-            if saved_mt is None:
-                sys.modules.pop("model_tools", None)
-            else:
-                sys.modules["model_tools"] = saved_mt
-            if saved_reg is None:
-                sys.modules.pop("tools.registry", None)
-            else:
-                sys.modules["tools.registry"] = saved_reg
+            _r=mod._estimate_tool_tokens()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

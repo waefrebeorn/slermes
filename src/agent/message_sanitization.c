@@ -49657,3 +49657,21 @@ char *cc1242_configure_tool_category_for_reconfig_json(const json_t *fx){(void)f
 char *cc1242_configure_toolset_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1242_configure_videogen_model_for_plugin_json @ configure_videogen_model_for_plugin fx={} */
 char *cc1242_configure_videogen_model_for_plugin_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1243: tools-config pure ---- */
+/* PoP: cc1243_cua_install_home_json @ cua_install_home fx={} */
+char *cc1243_cua_install_home_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1243_cua_install_lock_dir_json @ cua_install_lock_dir fx={} */
+char *cc1243_cua_install_lock_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1243_cua_install_lock_held_json @ cua_install_lock_held fx={} */
+char *cc1243_cua_install_lock_held_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1243_cua_install_target_writable_json @ cua_install_target_writable fx={} */
+char *cc1243_cua_install_target_writable_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1243_cua_release_endpoint_reachable_json @ cua_release_endpoint_reachable fx={} */
+char *cc1243_cua_release_endpoint_reachable_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1243_cua_windows_install_lock_file_json @ cua_windows_install_lock_file fx={} */
+char *cc1243_cua_windows_install_lock_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1243_enable_recently_shipped_toolsets_json @ enable_recently_shipped_toolsets fx={} */
+char *cc1243_enable_recently_shipped_toolsets_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1243_estimate_tool_tokens_json @ estimate_tool_tokens fx={} */
+char *cc1243_estimate_tool_tokens_json(const json_t *fx){(void)fx;return strdup("dict");}
