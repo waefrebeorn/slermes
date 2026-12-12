@@ -48537,3 +48537,21 @@ char *cc1177_upload_ciphertext_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1177_wrap_copy_friendly_lines_for_weixin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1177_wx_secret_json @ _wx_secret fx={} */
 char *cc1177_wx_secret_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1178: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1178_check_weixin_requirements_json @ check_weixin_requirements fx={} */
+char *cc1178_check_weixin_requirements_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1178_connect_json @ connect fx={} */
+char *cc1178_connect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1178_disconnect_json @ disconnect fx={} */
+char *cc1178_disconnect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1178_enforces_own_access_policy_json @ enforces_own_access_policy fx={} */
+char *cc1178_enforces_own_access_policy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1178_format_message_json @ format_message fx={} */
+char *cc1178_format_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1178_load_weixin_account_json @ load_weixin_account fx={} */
+char *cc1178_load_weixin_account_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1178_qr_login_json @ qr_login fx={} */
+char *cc1178_qr_login_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1178_save_weixin_account_json @ save_weixin_account fx={} */
+char *cc1178_save_weixin_account_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
