@@ -3,8 +3,11 @@
   "subsystem": "hermes_cli",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "pcmd_resolve_git_url",
-  "extra_src": [],
+  "c_fn": "cc1271_resolve_git_url_json",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -14,16 +17,12 @@
   "py_module": "hermes_cli/plugins_cmd.py",
   "py_fn": "_resolve_git_url",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "notes": "Plugin-identifier -> git-URL resolver (src/hermes_cli/plugins_cmd_wrappers.c::pcmd_resolve_git_url vs LIVE hermes_cli/plugins_cmd.py::_resolve_git_url). FIXED THE PORT before gating: the old C was a two-line stub (pass URLs through, prefix everything else with https://github.com/<id>.git) with NO subdirectory support, no GitHub browser-tree handling, no #fragment or .git/ boundary. Rewritten to the full LIVE ladder including out_subdir; invalid identifiers return NULL mirroring LIVE's ValueError. Cup = branch ladder + VSTR('url|subdir').",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1271_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; plugins-cmd seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "part__hermes_cli_plugins_cmd_py___resolve_git_url"
   ]

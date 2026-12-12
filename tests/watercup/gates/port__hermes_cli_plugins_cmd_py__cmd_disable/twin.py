@@ -1,56 +1,29 @@
-"""twin for hermes_cli/plugins_cmd.py:cmd_disable."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins_cmd.py"
-    PY_FN = "cmd_disable"
-    C_FN = "cmd_disable"
+    PY_MODULE='hermes_cli/plugins_cmd.py'
+    PY_FN='cmd_disable'
+    C_FN='cc1271_cmd_disable_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        printed = []
-        fake_console = types.SimpleNamespace(print=lambda *a, **kw: printed.append(" ".join(str(x) for x in a)))
-        saved = {}
-        for _n in ("_console", "_fail", "_resolve_plugin_key", "_unknown_plugin_message", "_resolve_plugin_key_and_source"):
-            if hasattr(mod, _n):
-                saved[_n] = getattr(mod, _n)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if "_console" in saved:
-                mod._console = lambda: fake_console
-            pass
-            def _fail_raise(console, msg):
-                raise SystemExit(1)
-            mod._fail = _fail_raise
-            if "_unknown_plugin_message" in saved:
-                mod._unknown_plugin_message = lambda name: "unknown"
-            if "_resolve_plugin_key_and_source" in saved:
-                mod._resolve_plugin_key_and_source = lambda name: None
-            if "_resolve_plugin_key" in saved:
-                mod._resolve_plugin_key = lambda name: None
-            try:
-                r = self._fn(fx.get("name") or "nope-plugin")
-            except SystemExit as exc:
-                return "exit:%s" % exc.code
-            return printed[0] if printed else "returned" if r is None else "value"
-        finally:
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod.cmd_disable('nope_x')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

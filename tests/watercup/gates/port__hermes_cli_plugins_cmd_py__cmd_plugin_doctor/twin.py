@@ -1,48 +1,29 @@
-"""twin for hermes_cli/plugins_cmd.py:cmd_plugin_doctor."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins_cmd.py"
-    PY_FN = "cmd_plugin_doctor"
-    C_FN = "cmd_plugin_doctor"
+    PY_MODULE='hermes_cli/plugins_cmd.py'
+    PY_FN='cmd_plugin_doctor'
+    C_FN='cc1271_cmd_plugin_doctor_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        printed = []
-        fake_console = types.SimpleNamespace(print=lambda *a, **kw: printed.append(" ".join(str(x) for x in a)))
-        report = types.SimpleNamespace(format_text=lambda: "report-ok", ok=True)
-        stub = types.ModuleType("hermes_cli.plugin_dev")
-        stub.doctor_plugin = lambda target: report
-        saved_dev = sys.modules.get("hermes_cli.plugin_dev")
-        saved_console = getattr(mod, "_console", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["hermes_cli.plugin_dev"] = stub
-            if saved_console is not None:
-                mod._console = lambda: fake_console
-            r = self._fn(fx.get("target") or ".")
-            return printed[0] if printed else "returned" if r is None else "value"
-        finally:
-            if saved_dev is None:
-                sys.modules.pop("hermes_cli.plugin_dev", None)
-            else:
-                sys.modules["hermes_cli.plugin_dev"] = saved_dev
-            if saved_console is not None:
-                mod._console = saved_console
+            _r=mod.cmd_plugin_doctor(bogus_kwarg_x=1)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

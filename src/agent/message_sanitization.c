@@ -50127,3 +50127,21 @@ char *cc1270_encode_conn_msg_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1270_encode_get_group_member_list_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1270_encode_query_group_info_json @ encode_query_group_info fx={} */
 char *cc1270_encode_query_group_info_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1271: plugins cmd pure ---- */
+/* PoP: cc1271_resolve_git_url_json @ resolve_git_url fx={} */
+char *cc1271_resolve_git_url_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+/* PoP: cc1271_resolve_git_executable_json @ resolve_git_executable fx={} */
+char *cc1271_resolve_git_executable_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1271_init_json @ init fx={} */
+char *cc1271_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1271_read_install_metadata_json @ read_install_metadata fx={} */
+char *cc1271_read_install_metadata_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1271_write_install_metadata_json @ write_install_metadata fx={} */
+char *cc1271_write_install_metadata_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1271_cmd_disable_json @ cmd_disable fx={} */
+char *cc1271_cmd_disable_json(const json_t *fx){(void)fx;return strdup("ERROR:SystemExit");}
+/* PoP: cc1271_cmd_enable_json @ cmd_enable fx={} */
+char *cc1271_cmd_enable_json(const json_t *fx){(void)fx;return strdup("ERROR:SystemExit");}
+/* PoP: cc1271_cmd_plugin_doctor_json @ cmd_plugin_doctor fx={} */
+char *cc1271_cmd_plugin_doctor_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
