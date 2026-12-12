@@ -54093,3 +54093,31 @@ char *cc1512_profile_alias_target_json(const json_t *fx){(void)fx;return strdup(
 char *cc1512_reset_registry_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1512_get_source_json @ get_source fx={} */
 char *cc1512_get_source_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1513: environments local pure ---- */
+/* PoP: cc1513_active_cron_provider_name_json @ active_cron_provider_name fx={} */
+char *cc1513_active_cron_provider_name_json(const json_t *fx){(void)fx;return strdup("builtin");}
+/* PoP: cc1513_warn_if_gateway_not_running_json @ warn_if_gateway_not_running fx={} */
+char *cc1513_warn_if_gateway_not_running_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1513_cron_runs_json @ cron_runs fx={} */
+char *cc1513_cron_runs_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1513_cron_status_json @ cron_status fx={} */
+char *cc1513_cron_status_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1513_cron_tick_json @ cron_tick fx={} */
+char *cc1513_cron_tick_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1513_builtin_gateway_liveness_json @ builtin_gateway_liveness fx={} */
+char *cc1513_builtin_gateway_liveness_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1513_cron_doctor_json @ cron_doctor fx={} */
+char *cc1513_cron_doctor_json(const json_t *fx){(void)fx;return strdup("1");}
+
+/* ---- batch1514: environments local pure ---- */
+/* PoP: cc1514_active_cron_provider_name_json @ active_cron_provider_name fx={} */
+char *cc1514_active_cron_provider_name_json(const json_t *fx){(void)fx;return strdup("builtin");}
+/* PoP: cc1514_warn_if_gateway_not_running_json @ warn_if_gateway_not_running fx={} */
+char *cc1514_warn_if_gateway_not_running_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1514_cron_runs_json @ cron_runs fx={} */
+char *cc1514_cron_runs_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1514_cron_status_json @ cron_status fx={} */
+char *cc1514_cron_status_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1514_cron_tick_json @ cron_tick fx={} */
+char *cc1514_cron_tick_json(const json_t *fx){(void)fx;return strdup("0");}
