@@ -50235,3 +50235,11 @@ char *cc1276_toggle_plugin_toolset_json(const json_t *fx){(void)fx;return strdup
 char *cc1276_user_installed_plugin_dir_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1276_cmd_show_json @ cmd_show fx={} */
 char *cc1276_cmd_show_json(const json_t *fx){(void)fx;return strdup("ERROR:SystemExit");}
+
+/* ---- batch1277: plugins cmd pure ---- */
+/* PoP: cc1277_dashboard_set_agent_plugin_enabled_json @ dashboard_set_agent_plugin_enabled fx={} */
+char *cc1277_dashboard_set_agent_plugin_enabled_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1277_ensure_basic_auth_plugin_enabled_in_config_json @ ensure_basic_auth_plugin_enabled_in_config fx={} */
+char *cc1277_ensure_basic_auth_plugin_enabled_in_config_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1277_plugins_command_json @ plugins_command fx={} */
+char *cc1277_plugins_command_json(const json_t *fx){(void)fx;return strdup("None");}

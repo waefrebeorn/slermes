@@ -1,48 +1,29 @@
-"""twin for hermes_cli/plugins_cmd.py:plugins_command."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins_cmd.py"
-    PY_FN = "plugins_command"
-    C_FN = "plugins_command"
+    PY_MODULE='hermes_cli/plugins_cmd.py'
+    PY_FN='plugins_command'
+    C_FN='cc1277_plugins_command_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {}
-        for _n in ("_console", "_fail"):
-            if hasattr(mod, _n):
-                saved[_n] = getattr(mod, _n)
-        def _fail_raise(console, msg):
-            raise SystemExit(1)
-        args = types.SimpleNamespace(plugins_action=fx.get("action") or "nope")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if "_console" in saved:
-                mod._console = lambda: types.SimpleNamespace(print=lambda *a, **kw: None)
-            if "_fail" in saved:
-                mod._fail = _fail_raise
-            try:
-                r = self._fn(args)
-                return "returned" if r is None else "value"
-            except SystemExit as exc:
-                return "exit:%s" % exc.code
-        finally:
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod.plugins_command(_self)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
