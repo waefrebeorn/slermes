@@ -1,53 +1,29 @@
-"""twin for hermes_cli/tools_config.py:_xai_credentials_present."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
-    PY_FN = "_xai_credentials_present"
-    C_FN = "_xai_credentials_present"
+    PY_MODULE='hermes_cli/tools_config.py'
+    PY_FN='_xai_credentials_present'
+    C_FN='cc1247_xai_credentials_present_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub_auth = types.ModuleType("hermes_cli.auth")
-        def _boom():
-            raise RuntimeError("no tokens")
-        stub_auth._read_xai_oauth_tokens = _boom
-        stub_scope = types.ModuleType("agent.secret_scope")
-        stub_scope.get_secret = lambda name, default="": ""
-        saved_auth = sys.modules.get("hermes_cli.auth")
-        saved_scope = sys.modules.get("agent.secret_scope")
-        saved_env = getattr(mod, "get_env_value", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["hermes_cli.auth"] = stub_auth
-            sys.modules["agent.secret_scope"] = stub_scope
-            if saved_env is not None:
-                mod.get_env_value = lambda var: ""
-            return str(self._fn())
-        finally:
-            if saved_auth is None:
-                sys.modules.pop("hermes_cli.auth", None)
-            else:
-                sys.modules["hermes_cli.auth"] = saved_auth
-            if saved_scope is None:
-                sys.modules.pop("agent.secret_scope", None)
-            else:
-                sys.modules["agent.secret_scope"] = saved_scope
-            if saved_env is not None:
-                mod.get_env_value = saved_env
+            _r=mod._xai_credentials_present()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

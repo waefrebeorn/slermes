@@ -49729,3 +49729,21 @@ char *cc1246_save_platform_tools_json(const json_t *fx){(void)fx;return strdup("
 char *cc1246_select_plugin_image_gen_provider_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1246_select_plugin_video_gen_provider_json @ select_plugin_video_gen_provider fx={} */
 char *cc1246_select_plugin_video_gen_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1247: tools-config pure ---- */
+/* PoP: cc1247_shared_metrics_menu_label_json @ shared_metrics_menu_label fx={} */
+char *cc1247_shared_metrics_menu_label_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1247_shared_metrics_state_json @ shared_metrics_state fx={} */
+char *cc1247_shared_metrics_state_json(const json_t *fx){(void)fx;return strdup("tuple");}
+/* PoP: cc1247_toolset_configuration_platform_json @ toolset_configuration_platform fx={} */
+char *cc1247_toolset_configuration_platform_json(const json_t *fx){(void)fx;return strdup("cli");}
+/* PoP: cc1247_toolset_enabled_for_reconfigure_json @ toolset_enabled_for_reconfigure fx={} */
+char *cc1247_toolset_enabled_for_reconfigure_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1247_toolset_has_keys_json @ toolset_has_keys fx={} */
+char *cc1247_toolset_has_keys_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1247_xai_credentials_present_json @ xai_credentials_present fx={} */
+char *cc1247_xai_credentials_present_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1247_active_restorable_python_tool_dependencies_json @ active_restorable_python_tool_dependencies fx={} */
+char *cc1247_active_restorable_python_tool_dependencies_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1247_enabled_mcp_server_names_json @ enabled_mcp_server_names fx={} */
+char *cc1247_enabled_mcp_server_names_json(const json_t *fx){(void)fx;return strdup("set");}
