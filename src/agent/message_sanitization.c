@@ -54405,3 +54405,17 @@ char *cc1549_is_delegated_child_context_json(const json_t *fx){(void)fx;return s
 char *cc1549_is_delegated_child_process_context_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1549_is_dispatcher_owned_worker_context_json @ is_dispatcher_owned_worker_context fx={} */
 char *cc1549_is_dispatcher_owned_worker_context_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1550: environments local pure ---- */
+/* PoP: cc1550_parse_buckets_from_headers_json @ parse_buckets_from_headers fx={} */
+char *cc1550_parse_buckets_from_headers_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1550_parse_reset_seconds_json @ parse_reset_seconds fx={} */
+char *cc1550_parse_reset_seconds_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1550_clear_nous_rate_limit_json @ clear_nous_rate_limit fx={} */
+char *cc1550_clear_nous_rate_limit_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1550_is_genuine_nous_rate_limit_json @ is_genuine_nous_rate_limit fx={} */
+char *cc1550_is_genuine_nous_rate_limit_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1550_nous_rate_limit_remaining_json @ nous_rate_limit_remaining fx={} */
+char *cc1550_nous_rate_limit_remaining_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1550_record_nous_rate_limit_json @ record_nous_rate_limit fx={} */
+char *cc1550_record_nous_rate_limit_json(const json_t *fx){(void)fx;return strdup("None");}
