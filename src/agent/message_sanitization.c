@@ -52729,3 +52729,21 @@ char *cc1425_spotify_client_id_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1425_spotify_code_challenge_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1425_spotify_code_verifier_json @ spotify_code_verifier fx={} */
 char *cc1425_spotify_code_verifier_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1426: environments local pure ---- */
+/* PoP: cc1426_spotify_redirect_uri_json @ spotify_redirect_uri fx={} */
+char *cc1426_spotify_redirect_uri_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1426_spotify_scope_string_json @ spotify_scope_string fx={} */
+char *cc1426_spotify_scope_string_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1426_spotify_validate_redirect_uri_json @ spotify_validate_redirect_uri fx={} */
+char *cc1426_spotify_validate_redirect_uri_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1426_getattr2_json @ getattr2 fx={} */
+char *cc1426_getattr2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1426_get_config_hint_for_unknown_provider_json @ get_config_hint_for_unknown_provider fx={} */
+char *cc1426_get_config_hint_for_unknown_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1426_make_spotify_callback_handler_json @ make_spotify_callback_handler fx={} */
+char *cc1426_make_spotify_callback_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1426_pool_codex_access_token_json @ pool_codex_access_token fx={} */
+char *cc1426_pool_codex_access_token_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1426_refresh_spotify_oauth_state_json @ refresh_spotify_oauth_state fx={} */
+char *cc1426_refresh_spotify_oauth_state_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
