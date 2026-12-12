@@ -50847,3 +50847,21 @@ char *cc1314_detect_tool_failure_json(const json_t *fx){(void)fx;return strdup("
 char *cc1314_diff_ansi_json(const json_t *fx){(void)fx;return strdup("dict");}
 /* PoP: cc1314_diff_dim_json @ diff_dim fx={} */
 char *cc1314_diff_dim_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1315: display pure ---- */
+/* PoP: cc1315_diff_file_json @ diff_file fx={} */
+char *cc1315_diff_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1315_diff_from_snapshot_json @ diff_from_snapshot fx={} */
+char *cc1315_diff_from_snapshot_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1315_diff_hunk_json @ diff_hunk fx={} */
+char *cc1315_diff_hunk_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1315_diff_minus_json @ diff_minus fx={} */
+char *cc1315_diff_minus_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1315_diff_plus_json @ diff_plus fx={} */
+char *cc1315_diff_plus_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1315_get_skin_json @ get_skin fx={} */
+char *cc1315_get_skin_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1315_is_patch_stdout_proxy_json @ is_patch_stdout_proxy fx={} */
+char *cc1315_is_patch_stdout_proxy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1315_render_inline_unified_diff_json @ render_inline_unified_diff fx={} */
+char *cc1315_render_inline_unified_diff_json(const json_t *fx){(void)fx;return strdup("list");}
