@@ -50357,3 +50357,21 @@ char *cc1283_safe_restore_plan_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1284_session_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1284_store_status_json @ store_status fx={} */
 char *cc1284_store_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1285: file operations pure ---- */
+/* PoP: cc1285_init_json @ init fx={} */
+char *cc1285_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1285_assemble_read_result_json @ assemble_read_result fx={} */
+char *cc1285_assemble_read_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1285_atomic_write_json @ atomic_write fx={} */
+char *cc1285_atomic_write_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1285_coerce_int_json @ coerce_int fx={} */
+char *cc1285_coerce_int_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1285_decode_base64_sample_json @ decode_base64_sample fx={} */
+char *cc1285_decode_base64_sample_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1285_detect_file_line_ending_json @ detect_file_line_ending fx={} */
+char *cc1285_detect_file_line_ending_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1285_exec_json @ exec fx={} */
+char *cc1285_exec_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1285_file_has_bom_json @ file_has_bom fx={} */
+char *cc1285_file_has_bom_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

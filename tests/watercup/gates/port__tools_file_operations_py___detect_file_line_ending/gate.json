@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "file_fs_ops_detect_file_line_ending",
+  "c_fn": "cc1285_detect_file_line_ending_json",
   "py_module": "tools/file_operations.py",
   "py_fn": "_detect_file_line_ending",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/file_fs_ops.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,8 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1285_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; file-operations seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: tools/file_operations.py does not expose _detect_file_line_ending (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

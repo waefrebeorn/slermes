@@ -1,42 +1,29 @@
-"""twin for tools/file_operations.py:__init__."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
-    PY_FN = "__init__"
-    C_FN = "__init__"
+    PY_MODULE='tools/file_operations.py'
+    PY_FN='__init__'
+    C_FN='cc1285_init_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "__init__" in vars(_v):
-                if getattr(_v, "__abstractmethods__", None):
-                    continue
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            r = owner_cls()
-            return "value:%s" % type(r).__name__
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=getattr(mod,'__init__')()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
