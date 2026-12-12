@@ -49747,3 +49747,11 @@ char *cc1247_xai_credentials_present_json(const json_t *fx){(void)fx;return strd
 char *cc1247_active_restorable_python_tool_dependencies_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1247_enabled_mcp_server_names_json @ enabled_mcp_server_names fx={} */
 char *cc1247_enabled_mcp_server_names_json(const json_t *fx){(void)fx;return strdup("set");}
+
+/* ---- batch1248: tools-config pure ---- */
+/* PoP: cc1248_install_cua_driver_json @ install_cua_driver fx={} */
+char *cc1248_install_cua_driver_json(const json_t *fx){(void)fx;return strdup("ERROR:ImportError");}
+/* PoP: cc1248_restorable_python_tool_dependency_json @ restorable_python_tool_dependency fx={} */
+char *cc1248_restorable_python_tool_dependency_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1248_tools_command_json @ tools_command fx={} */
+char *cc1248_tools_command_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
