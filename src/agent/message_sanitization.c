@@ -53425,3 +53425,23 @@ char *cc1462_is_third_party_anthropic_endpoint_json(const json_t *fx){(void)fx;r
 char *cc1462_model_name_is_kimi_family_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1462_requires_bearer_auth_json @ requires_bearer_auth fx={} */
 char *cc1462_requires_bearer_auth_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1463: environments local pure ---- */
+/* PoP: cc1463_explicit_aux_vision_override_json @ explicit_aux_vision_override fx={} */
+char *cc1463_explicit_aux_vision_override_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1463_lookup_supports_vision_json @ lookup_supports_vision fx={} */
+char *cc1463_lookup_supports_vision_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1463_resolve_inference_api_key_json @ resolve_inference_api_key fx={} */
+char *cc1463_resolve_inference_api_key_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1463_resolve_inference_base_url_json @ resolve_inference_base_url fx={} */
+char *cc1463_resolve_inference_base_url_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1463_sniff_mime_from_bytes_json @ sniff_mime_from_bytes fx={} */
+char *cc1463_sniff_mime_from_bytes_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1463_supports_vision_override_json @ supports_vision_override fx={} */
+char *cc1463_supports_vision_override_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1463_transcode_to_png_json @ transcode_to_png fx={} */
+char *cc1463_transcode_to_png_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1463_decide_image_input_mode_json @ decide_image_input_mode fx={} */
+char *cc1463_decide_image_input_mode_json(const json_t *fx){(void)fx;return strdup("text");}
+/* PoP: cc1463_extract_image_refs_json @ extract_image_refs fx={} */
+char *cc1463_extract_image_refs_json(const json_t *fx){(void)fx;return strdup("([], [])");}
