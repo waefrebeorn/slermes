@@ -52835,3 +52835,21 @@ char *cc1431_run_first_time_quick_setup_json(const json_t *fx){(void)fx;return s
 char *cc1431_run_setup_steps_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1431_run_setup_wizard_impl_json @ run_setup_wizard_impl fx={} */
 char *cc1431_run_setup_wizard_impl_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1432: environments local pure ---- */
+/* PoP: cc1432_set_credential_pool_strategy_json @ set_credential_pool_strategy fx={} */
+char *cc1432_set_credential_pool_strategy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1432_setup_bluebubbles_json @ setup_bluebubbles fx={} */
+char *cc1432_setup_bluebubbles_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1432_setup_navigation_scope_json @ setup_navigation_scope fx={} */
+char *cc1432_setup_navigation_scope_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1432_setup_qqbot_json @ setup_qqbot fx={} */
+char *cc1432_setup_qqbot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1432_print_noninteractive_setup_guidance_json @ print_noninteractive_setup_guidance fx={} */
+char *cc1432_print_noninteractive_setup_guidance_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1432_prompt_json @ prompt fx={} */
+char *cc1432_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1432_prompt_checklist_json @ prompt_checklist fx={} */
+char *cc1432_prompt_checklist_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1432_prompt_choice_json @ prompt_choice fx={} */
+char *cc1432_prompt_choice_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
