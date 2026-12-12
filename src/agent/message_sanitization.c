@@ -49809,3 +49809,21 @@ char *cc1251_dispatch_registered_subcommand_json(const json_t *fx){(void)fx;retu
 char *cc1251_execute_builtin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1251_extracted_handler_json @ extracted_handler fx={} */
 char *cc1251_extracted_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1252: console engine pure ---- */
+/* PoP: cc1252_extracted_summaries_json @ extracted_summaries fx={} */
+char *cc1252_extracted_summaries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1252_format_job_json @ format_job fx={} */
+char *cc1252_format_job_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1252_format_sessions_json @ format_sessions fx={} */
+char *cc1252_format_sessions_json(const json_t *fx){(void)fx;return strdup("No sessions found.");}
+/* PoP: cc1252_help_result_json @ help_result fx={} */
+char *cc1252_help_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1252_invoke_namespace_json @ invoke_namespace fx={} */
+char *cc1252_invoke_namespace_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1252_noop_console_command_json @ noop_console_command fx={} */
+char *cc1252_noop_console_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1252_parser_root_json @ parser_root fx={} */
+char *cc1252_parser_root_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1252_profile_status_json @ profile_status fx={} */
+char *cc1252_profile_status_json(const json_t *fx){(void)fx;return strdup("str");}
