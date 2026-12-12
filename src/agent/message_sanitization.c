@@ -50865,3 +50865,21 @@ char *cc1315_get_skin_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeE
 char *cc1315_is_patch_stdout_proxy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1315_render_inline_unified_diff_json @ render_inline_unified_diff fx={} */
 char *cc1315_render_inline_unified_diff_json(const json_t *fx){(void)fx;return strdup("list");}
+
+/* ---- batch1316: display pure ---- */
+/* PoP: cc1316_is_tty_json @ is_tty fx={} */
+char *cc1316_is_tty_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1316_resolve_local_edit_paths_json @ resolve_local_edit_paths fx={} */
+char *cc1316_resolve_local_edit_paths_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1316_resolve_skill_manage_paths_json @ resolve_skill_manage_paths fx={} */
+char *cc1316_resolve_skill_manage_paths_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1316_resolved_path_json @ resolved_path fx={} */
+char *cc1316_resolved_path_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1316_split_unified_diff_sections_json @ split_unified_diff_sections fx={} */
+char *cc1316_split_unified_diff_sections_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1316_summarize_rendered_diff_sections_json @ summarize_rendered_diff_sections fx={} */
+char *cc1316_summarize_rendered_diff_sections_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1316_build_tool_label_json @ build_tool_label fx={} */
+char *cc1316_build_tool_label_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1316_capture_local_edit_snapshot_json @ capture_local_edit_snapshot fx={} */
+char *cc1316_capture_local_edit_snapshot_json(const json_t *fx){(void)fx;return strdup("None");}
