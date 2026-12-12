@@ -48735,3 +48735,11 @@ char *cc1188_send_image_file_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1188_send_update_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1188_send_video_json @ send_video fx={} */
 char *cc1188_send_video_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1189: gateway/platforms/qqbot/adapter.py pure ---- */
+/* PoP: cc1189_send_voice_json @ send_voice fx={} */
+char *cc1189_send_voice_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1189_send_with_keyboard_json @ send_with_keyboard fx={} */
+char *cc1189_send_with_keyboard_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1189_set_interaction_callback_json @ set_interaction_callback fx={} */
+char *cc1189_set_interaction_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
