@@ -50937,3 +50937,21 @@ char *cc1319_release_permission_mode_dependents_json(const json_t *fx){(void)fx;
 char *cc1319_reset_denials_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1319_check_dangerous_command_json @ check_dangerous_command fx={} */
 char *cc1319_check_dangerous_command_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1320: approval pure ---- */
+/* PoP: cc1320_clear_session_json @ clear_session fx={} */
+char *cc1320_clear_session_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1320_detect_dangerous_command_json @ detect_dangerous_command fx={} */
+char *cc1320_detect_dangerous_command_json(const json_t *fx){(void)fx;return strdup("tuple");}
+/* PoP: cc1320_enable_session_yolo_json @ enable_session_yolo fx={} */
+char *cc1320_enable_session_yolo_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1320_has_blocking_approval_json @ has_blocking_approval fx={} */
+char *cc1320_has_blocking_approval_json(const json_t *fx){(void)fx;return strdup("bool");}
+/* PoP: cc1320_is_approved_json @ is_approved fx={} */
+char *cc1320_is_approved_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1320_load_permanent_allowlist_json @ load_permanent_allowlist fx={} */
+char *cc1320_load_permanent_allowlist_json(const json_t *fx){(void)fx;return strdup("set");}
+/* PoP: cc1320_prompt_dangerous_approval_json @ prompt_dangerous_approval fx={} */
+char *cc1320_prompt_dangerous_approval_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1320_register_gateway_notify_json @ register_gateway_notify fx={} */
+char *cc1320_register_gateway_notify_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
