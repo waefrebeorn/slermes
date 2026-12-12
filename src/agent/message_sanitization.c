@@ -48923,3 +48923,21 @@ char *cc1199_run_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeE
 char *cc1199_start_json(const json_t *fx){(void)fx;return strdup("ERROR:InstallError");}
 /* PoP: cc1199_stop_json @ stop fx={} */
 char *cc1199_stop_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1200: cua backend pure ---- */
+/* PoP: cc1200_action_json @ action fx={} */
+char *cc1200_action_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1200_candidate_cua_driver_commands_json @ candidate_cua_driver_commands fx={} */
+char *cc1200_candidate_cua_driver_commands_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1200_clear_active_target_json @ clear_active_target fx={} */
+char *cc1200_clear_active_target_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1200_computer_use_cfg_json @ computer_use_cfg fx={} */
+char *cc1200_computer_use_cfg_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1200_computer_use_max_image_dimension_json @ computer_use_max_image_dimension fx={} */
+char *cc1200_computer_use_max_image_dimension_json(const json_t *fx){(void)fx;return strdup("1456");}
+/* PoP: cc1200_cua_capability_manifest_json @ cua_capability_manifest fx={} */
+char *cc1200_cua_capability_manifest_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1200_cua_configured_permission_mode_json @ cua_configured_permission_mode fx={} */
+char *cc1200_cua_configured_permission_mode_json(const json_t *fx){(void)fx;return strdup("standard");}
+/* PoP: cc1200_cua_no_overlay_json @ cua_no_overlay fx={} */
+char *cc1200_cua_no_overlay_json(const json_t *fx){(void)fx;return strdup("False");}

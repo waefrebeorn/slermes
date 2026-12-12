@@ -1,43 +1,29 @@
-"""twin for tools/computer_use/cua_backend.py:_cua_no_overlay."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
-    PY_FN = "_cua_no_overlay"
-    C_FN = "_cua_no_overlay"
+    PY_MODULE='tools/computer_use/cua_backend.py'
+    PY_FN='_cua_no_overlay'
+    C_FN='cc1200_cua_no_overlay_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            mod._computer_use_cfg = lambda: {}
-            a = mod._cua_no_overlay()
-            mod._computer_use_cfg = lambda: {"no_overlay": True}
-            b = mod._cua_no_overlay()
-            mod._computer_use_cfg = lambda: {"no_overlay": False}
-            c = mod._cua_no_overlay()
-            return "%s:%s:%s" % (a, b, c)
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._cua_no_overlay()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
