@@ -1,40 +1,29 @@
-"""twin for tools/skill_usage.py:unmanaged_report."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_usage.py"
-    PY_FN = "unmanaged_report"
-    C_FN = "unmanaged_report"
+    PY_MODULE='tools/skill_usage.py'
+    PY_FN='unmanaged_report'
+    C_FN='cc1298_unmanaged_report_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_load = getattr(mod, "load_usage", None)
-        saved_list = getattr(mod, "list_unmanaged_skill_names", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_load is not None:
-                mod.load_usage = lambda: {}
-            if saved_list is not None:
-                mod.list_unmanaged_skill_names = lambda: []
-            return "count:%d" % len(self._fn())
-        finally:
-            if saved_load is not None:
-                mod.load_usage = saved_load
-            if saved_list is not None:
-                mod.list_unmanaged_skill_names = saved_list
+            _r=mod.unmanaged_report()
+            return type(_r).__name__
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

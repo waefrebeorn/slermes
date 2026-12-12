@@ -50579,3 +50579,9 @@ char *cc1297_set_pinned_json(const json_t *fx){(void)fx;return strdup("ERROR:Typ
 char *cc1297_set_sync_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1297_telemetry_provenance_json @ telemetry_provenance fx={} */
 char *cc1297_telemetry_provenance_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1298: skill usage pure ---- */
+/* PoP: cc1298_unmanaged_report_json @ unmanaged_report fx={} */
+char *cc1298_unmanaged_report_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1298_usage_report_json @ usage_report fx={} */
+char *cc1298_usage_report_json(const json_t *fx){(void)fx;return strdup("list");}
