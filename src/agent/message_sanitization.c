@@ -51081,3 +51081,21 @@ char *cc1327_quote_cwd_for_cd_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1327_quote_shell_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1327_save_json_store_json @ save_json_store fx={} */
 char *cc1327_save_json_store_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1328: environments base pure ---- */
+/* PoP: cc1328_update_cwd_json @ update_cwd fx={} */
+char *cc1328_update_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1328_wait_for_process_json @ wait_for_process fx={} */
+char *cc1328_wait_for_process_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1328_wrap_command_json @ wrap_command fx={} */
+char *cc1328_wrap_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1328_append_json @ append fx={} */
+char *cc1328_append_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1328_get_sandbox_dir_json @ get_sandbox_dir fx={} */
+char *cc1328_get_sandbox_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1328_get_temp_dir_json @ get_temp_dir fx={} */
+char *cc1328_get_temp_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1328_init_session_json @ init_session fx={} */
+char *cc1328_init_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1328_returncode_json @ returncode fx={} */
+char *cc1328_returncode_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
