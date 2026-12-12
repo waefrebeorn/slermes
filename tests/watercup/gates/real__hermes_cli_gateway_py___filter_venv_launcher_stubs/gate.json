@@ -26,5 +26,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___filter_venv_launcher_stubs"
   ],
-  "note": "PORTED (measured shape). Venv launcher stub parent dropping (psutil seam)."
+  "note": "PORTED (measured shape). Venv launcher stub parent dropping (psutil seam).",
+  "evidence_level": "unclassified_form"
 }

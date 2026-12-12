@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Scope capture into chat caches (platform/user/scope)."
+  "note": "PORTED (measured shape). Scope capture into chat caches (platform/user/scope).",
+  "evidence_level": "unclassified_form"
 }

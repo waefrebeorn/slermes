@@ -33,5 +33,6 @@
     "agent_moa_loop_py___merge_slot_extra_body"
   ],
   "note": "PORTED (measured shape). Merge slot extra body caller-wins arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

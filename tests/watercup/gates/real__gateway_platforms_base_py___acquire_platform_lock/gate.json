@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Status-lock seams fed; conflict message text unmeasured."
+  "note": "PORTED (measured core). Status-lock seams fed; conflict message text unmeasured.",
+  "evidence_level": "unclassified_form"
 }

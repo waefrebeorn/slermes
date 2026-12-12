@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gpr_default_pairing_dir_json (home/legacy seam). wc_fast MATCH, 3 fixtures.",
   "note": "PORTED (measured shape). Default pairing dir primed arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

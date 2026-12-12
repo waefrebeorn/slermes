@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new kd_triage_aux_status_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_kanban_diagnostics_py__triage_aux_status"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

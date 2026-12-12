@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). scutil output parse, HTTPS preferred; darwin/platform + subprocess seams fed."
+  "note": "PORTED (measured core). scutil output parse, HTTPS preferred; darwin/platform + subprocess seams fed.",
+  "evidence_level": "unclassified_form"
 }

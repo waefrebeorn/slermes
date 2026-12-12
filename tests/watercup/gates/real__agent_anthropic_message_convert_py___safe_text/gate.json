@@ -33,5 +33,6 @@
   "note": "PORTED (measured shape). Safe text blank arm (probe-adjusted).",
   "supersedes": [
     "agent_anthropic_adapter_py___safe_text"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

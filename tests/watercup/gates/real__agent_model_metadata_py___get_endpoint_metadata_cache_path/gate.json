@@ -22,5 +22,6 @@
   ],
   "note": "which file the memo lives in: HERMES_HOME/cache/<name>, one separator at root",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "new port, measured 3/3 against LIVE Python. No C function for this memo existed at all, so the endpoint /models memo had nowhere to live: HERMES_HOME/cache/endpoint_model_metadata.json, built from mm_cache_file."
+  "relabel_note": "new port, measured 3/3 against LIVE Python. No C function for this memo existed at all, so the endpoint /models memo had nowhere to live: HERMES_HOME/cache/endpoint_model_metadata.json, built from mm_cache_file.",
+  "evidence_level": "unclassified_form"
 }

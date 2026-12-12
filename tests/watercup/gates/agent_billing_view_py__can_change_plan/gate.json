@@ -36,5 +36,6 @@
   "notes": "Can a user change the plan: server capability when supplied, else the legacy OWNER/ADMIN role. Input is '<raw>|<role>' (empty raw = None). Hand twin builds a real OrgRoleCapability; the C side returns the value instead of printing it, which is why the generated gate saw a constant.",
   "hand_written": true,
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "evidence_level": "unclassified_form"
 }

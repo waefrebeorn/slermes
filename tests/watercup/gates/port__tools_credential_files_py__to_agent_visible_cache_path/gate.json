@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy of the WRONG function (clear_credential_files void). Rewired to the real port with fixed container_base. Measured arm: local backend, unmounted path unchanged. Docker/modal/home-relative backend arms unmeasured. wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy of the WRONG function (clear_credential_files void). Rewired to the real port with fixed container_base. Measured arm: local backend, unmounted path unchanged. Docker/modal/home-relative backend arms unmeasured. wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

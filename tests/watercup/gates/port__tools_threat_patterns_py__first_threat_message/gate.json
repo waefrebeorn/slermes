@@ -17,5 +17,6 @@
     "{\"findings\": []}",
     "{\"findings\": [\"prompt_injection\"]}",
     "{\"findings\": [\"invisible_unicode_U+200B\"]}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

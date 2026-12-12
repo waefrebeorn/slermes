@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1379_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; computer-use-tool seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "tools_computer_use_tool_py___maybe_follow_capture"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

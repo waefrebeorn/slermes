@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 9/9 cups MATCH LIVE Python. Normalize (strip + ALL trailing slashes), then strip ONE suffix among /api/v1, /api, /v1 and rstrip('/') again -- so .../v1/v1 loses exactly one suffix. Covers the trailing-slash, whitespace and non-matching-suffix cases."
+  "relabel_note": "measured: 9/9 cups MATCH LIVE Python. Normalize (strip + ALL trailing slashes), then strip ONE suffix among /api/v1, /api, /v1 and rstrip('/') again -- so .../v1/v1 loses exactly one suffix. Covers the trailing-slash, whitespace and non-matching-suffix cases.",
+  "evidence_level": "unclassified_form"
 }

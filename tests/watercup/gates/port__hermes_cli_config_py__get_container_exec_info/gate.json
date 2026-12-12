@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured). Was BUILD FAIL (0-arg harness) over a stub port (printed + canned JSON). Implemented per LIVE: HERMES_DEV/in-container/missing -> None, utf-8-sig key=value parse with defaults."
+  "note": "PORTED (measured). Was BUILD FAIL (0-arg harness) over a stub port (printed + canned JSON). Implemented per LIVE: HERMES_DEV/in-container/missing -> None, utf-8-sig key=value parse with defaults.",
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to ec_is_auth. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__agent_error_classifier_py__is_auth"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): bucket_total fixed to len(nodes). wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__agent_learning_graph_render_py__total"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

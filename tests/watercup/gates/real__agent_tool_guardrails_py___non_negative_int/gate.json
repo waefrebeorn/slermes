@@ -29,5 +29,6 @@
   "supersedes": [
     "agent_tool_guardrails_py___non_negative_int",
     "port__tools_skill_usage_py___non_negative_int"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

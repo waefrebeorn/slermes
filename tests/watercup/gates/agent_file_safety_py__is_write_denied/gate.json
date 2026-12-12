@@ -54,5 +54,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
   "supersedes": [
     "real__agent_file_safety_py__is_write_denied"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

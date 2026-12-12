@@ -29,5 +29,6 @@
     "tools_environments_local_py___resolve_hermes_bin_dir"
   ],
   "note": "PORTED (measured shape). Resolve hermes bin dir cached-none arm (state primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

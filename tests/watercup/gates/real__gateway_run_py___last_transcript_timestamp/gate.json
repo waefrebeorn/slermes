@@ -32,5 +32,6 @@
   "supersedes": [
     "run_last_transcript_timestamp"
   ],
-  "note": "PORTED (measured core)."
+  "note": "PORTED (measured core).",
+  "evidence_level": "unclassified_form"
 }

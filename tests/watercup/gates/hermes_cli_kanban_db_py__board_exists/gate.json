@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc260_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; board-dir/fence seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_kanban_db_py__board_exists"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Formatter class + format string (single-shape fn)."
+  "note": "PORTED (measured shape). Formatter class + format string (single-shape fn).",
+  "evidence_level": "unclassified_form"
 }

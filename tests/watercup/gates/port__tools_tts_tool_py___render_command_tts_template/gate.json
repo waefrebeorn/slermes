@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1213_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; tts seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: tools/tts_tool.py does not expose _render_command_tts_template (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: tools/tts_tool.py does not expose _render_command_tts_template (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "evidence_level": "exception_echo"
 }

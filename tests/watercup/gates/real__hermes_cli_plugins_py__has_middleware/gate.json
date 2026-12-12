@@ -29,5 +29,6 @@
     "hermes_cli_plugins_py__has_middleware"
   ],
   "note": "PORTED (measured shape). Has-middleware fallback dict read (seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "note": "PORTED (measured). Resolved-exe + probe-log cup over fake powershell/pwsh echo modes: powershell-ok -> powershell, nope-then-ok -> pwsh, both-fail -> null. Generated harness previously cupped %p of &result (pointer garbage, skill-documented defect class) with placeholder fixtures."
+  "note": "PORTED (measured). Resolved-exe + probe-log cup over fake powershell/pwsh echo modes: powershell-ok -> powershell, nope-then-ok -> pwsh, both-fail -> null. Generated harness previously cupped %p of &result (pointer garbage, skill-documented defect class) with placeholder fixtures.",
+  "evidence_level": "unclassified_form"
 }

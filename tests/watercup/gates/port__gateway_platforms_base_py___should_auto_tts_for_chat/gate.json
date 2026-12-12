@@ -37,5 +37,6 @@
   "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured MATCH on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with gateway_platforms_base_py___should_auto_tts_for_chat; this gate is the keeper",
   "supersedes": [
     "gateway_platforms_base_py___should_auto_tts_for_chat"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

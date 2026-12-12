@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new asm_runtime_credentials_ready_json (resolve seam as fixture). wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "port__hermes_cli_cli_agent_setup_mixin_py___runtime_credentials_ready"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

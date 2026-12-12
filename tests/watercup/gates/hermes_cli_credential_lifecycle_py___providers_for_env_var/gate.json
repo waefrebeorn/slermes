@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): fixture-pure cl_providers_for_env_var_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_credential_lifecycle_py___providers_for_env_var"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Lookup seam-fed both sides."
+  "note": "PORTED (measured core). Lookup seam-fed both sides.",
+  "evidence_level": "unclassified_form"
 }

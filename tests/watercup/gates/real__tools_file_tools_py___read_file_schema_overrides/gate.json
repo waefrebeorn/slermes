@@ -27,5 +27,6 @@
   "note": "Measured 2026-12-07: runner verdict 'tools/file_tools.py has no _read_file_schema_overrides' (twin load PyTargetGone); whole-quarry grep finds no def _read_file_schema_overrides anywhere. No LIVE fn to port.",
   "previous_relabel_note": "Measured 2026-12-07: runner verdict 'tools/file_tools.py has no _read_file_schema_overrides' (twin load PyTargetGone); whole-quarry grep finds no def _read_file_schema_overrides anywhere. No LIVE fn to port.",
   "relabel_note": "PORTED (measured 2026-12-10): cc1365_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; file-tools seams). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "DEAD_PATH"
+  "previous_classification": "DEAD_PATH",
+  "evidence_level": "exception_echo"
 }

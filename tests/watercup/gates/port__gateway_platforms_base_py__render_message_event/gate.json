@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Stream-event to sink mapping."
+  "note": "PORTED (measured core). Stream-event to sink mapping.",
+  "evidence_level": "unclassified_form"
 }

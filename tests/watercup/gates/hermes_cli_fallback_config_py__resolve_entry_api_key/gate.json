@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new fc_resolve_entry_api_key_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_fallback_config_py__resolve_entry_api_key"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -28,5 +28,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___guard_existing_gateway_process_conflict"
   ],
-  "note": "PORTED (measured shape). Existing-process conflict preflight."
+  "note": "PORTED (measured shape). Existing-process conflict preflight.",
+  "evidence_level": "unclassified_form"
 }

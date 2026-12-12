@@ -31,5 +31,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new sc35_endpoint_is_safe_json. wc_fast MATCH, 7 fixtures.",
   "note": "PORTED (measured shape). Endpoint is safe https arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

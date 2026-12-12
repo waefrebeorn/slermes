@@ -30,5 +30,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). stt kind decision via port event-JSON shape."
+  "note": "PORTED (measured). stt kind decision via port event-JSON shape.",
+  "evidence_level": "unclassified_form"
 }

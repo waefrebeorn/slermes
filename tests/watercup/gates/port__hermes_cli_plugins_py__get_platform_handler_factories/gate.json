@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "get_platform_handler_factories",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc829_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; plugins seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc829_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; plugins seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "fixture_constant"
 }

@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). File lock acquire win32 branch (msvcrt seam).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc550_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; handle/probe/open seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc550_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; handle/probe/open seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

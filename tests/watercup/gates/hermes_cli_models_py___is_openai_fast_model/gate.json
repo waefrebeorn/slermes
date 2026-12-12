@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ml_is_openai_fast_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_models_py___is_openai_fast_model"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

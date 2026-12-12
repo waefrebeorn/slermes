@@ -17,5 +17,6 @@
     "{\"name\": \"my-skill\", \"normalized\": \"my-skill\"}",
     "{\"name\": \"Bad Name\", \"exc\": \"invalid skill name\"}",
     "{\"name\": \"a/b\", \"normalized\": \"a/b\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

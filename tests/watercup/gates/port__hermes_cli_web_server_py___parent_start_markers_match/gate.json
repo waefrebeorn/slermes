@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new wsl39_parent_markers_match_json. wc_fast MATCH, 8 fixtures.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -36,5 +36,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new auth53_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured shape). Migrate stale nous portal url (seams primed)."
+  "note": "PORTED (measured shape). Migrate stale nous portal url (seams primed).",
+  "evidence_level": "unclassified_form"
 }

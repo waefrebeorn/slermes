@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Normalized listing with enabled filter; execution lookups empty in sandbox (null fields)."
+  "note": "PORTED (measured core). Normalized listing with enabled filter; execution lookups empty in sandbox (null fields).",
+  "evidence_level": "unclassified_form"
 }

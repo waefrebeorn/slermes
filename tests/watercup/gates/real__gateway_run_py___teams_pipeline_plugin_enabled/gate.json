@@ -27,5 +27,6 @@
   "note": "Disposition: no LIVE def found in hermes-agent (grep across gateway/ and agent/); invented gate. C port exists as PoP but has no LIVE counterpart to measure against.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": null,
-  "relabel_note": "PORTED (measured 2026-12-10): cc1017_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc1017_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "exception_echo"
 }

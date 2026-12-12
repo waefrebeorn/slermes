@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py__query_task_status"
   ],
   "note": "PORTED (measured shape). Task status LIST parse (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

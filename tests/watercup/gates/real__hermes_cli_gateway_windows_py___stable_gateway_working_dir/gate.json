@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___stable_gateway_working_dir"
   ],
   "note": "PORTED (measured shape). Stable working dir anchors at existing home dir.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

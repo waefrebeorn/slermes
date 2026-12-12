@@ -32,5 +32,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
   "supersedes": [
     "real__agent_pet_generate_imagegen_py___rejected_background"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

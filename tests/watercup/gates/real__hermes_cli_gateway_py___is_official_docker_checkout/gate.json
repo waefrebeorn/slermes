@@ -27,5 +27,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___is_official_docker_checkout"
   ],
-  "note": "PORTED (measured shape). Official docker checkout check (root seam; win32 root compare false side)."
+  "note": "PORTED (measured shape). Official docker checkout check (root seam; win32 root compare false side).",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
   "supersedes": [
     "base_safe_url_for_log"
   ],
-  "note": "PORTED (measured core). Scheme/authority/basename log fitting; placeholder for authority-less inputs."
+  "note": "PORTED (measured core). Scheme/authority/basename log fitting; placeholder for authority-less inputs.",
+  "evidence_level": "unclassified_form"
 }

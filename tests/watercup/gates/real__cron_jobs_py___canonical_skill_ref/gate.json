@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Relative/plain refs; trusted-root absolute relativization NOT cupped (env-dependent root)."
+  "note": "PORTED (measured). Relative/plain refs; trusted-root absolute relativization NOT cupped (env-dependent root).",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc811_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; models seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured shape). Configured custom provider ids primed config (seams primed)."
+  "note": "PORTED (measured shape). Configured custom provider ids primed config (seams primed).",
+  "evidence_level": "fixture_constant"
 }

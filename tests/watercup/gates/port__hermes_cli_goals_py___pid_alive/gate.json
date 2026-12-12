@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Pid alive zero-pid False arm.",
-  "relabel_note": "PORTED (measured 2026-12-08): new gl27_pid_alive_json (exists seam). wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new gl27_pid_alive_json (exists seam). wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

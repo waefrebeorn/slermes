@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Exact-id wins, then case-insensitive name; ambiguous raises."
+  "note": "PORTED (measured core). Exact-id wins, then case-insensitive name; ambiguous raises.",
+  "evidence_level": "unclassified_form"
 }

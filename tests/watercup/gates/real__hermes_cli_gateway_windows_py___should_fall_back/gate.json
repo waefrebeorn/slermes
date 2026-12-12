@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___should_fall_back"
   ],
   "note": "PORTED (measured shape). Fallback decision code/pattern judgment.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

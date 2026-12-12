@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new da_extract_bearer. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_middleware_py___extract_bearer"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

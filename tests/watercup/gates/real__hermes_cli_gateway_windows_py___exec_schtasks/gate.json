@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___exec_schtasks"
   ],
   "note": "PORTED (measured shape). Schtasks exec delegation (shutil/subprocess seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

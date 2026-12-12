@@ -29,5 +29,6 @@
     "hermes_cli_auth_py___get_azure_foundry_auth_status"
   ],
   "note": "PORTED (measured shape). Azure foundry auth status empty-store shape (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

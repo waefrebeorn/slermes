@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Auto-focus topic from recent real user turns (synthetic seam fed)."
+  "note": "PORTED (measured shape). Auto-focus topic from recent real user turns (synthetic seam fed).",
+  "evidence_level": "unclassified_form"
 }

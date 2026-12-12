@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Executor runs func under copied context (harness packs fixture result/ctx)."
+  "note": "PORTED (measured shape). Executor runs func under copied context (harness packs fixture result/ctx).",
+  "evidence_level": "unclassified_form"
 }

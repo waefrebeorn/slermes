@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1120_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__tools_tirith_security_py___get_hermes_home"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

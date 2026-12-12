@@ -31,5 +31,6 @@
     "agent_skill_utils_py__parse_frontmatter"
   ],
   "note": "PORTED (measured shape). Parse frontmatter no-fence arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

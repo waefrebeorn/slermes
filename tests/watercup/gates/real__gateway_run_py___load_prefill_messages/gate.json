@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1240_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "REAL_GAP",
-  "previous_py_module": "gateway/run.py"
+  "previous_py_module": "gateway/run.py",
+  "evidence_level": "fixture_constant"
 }

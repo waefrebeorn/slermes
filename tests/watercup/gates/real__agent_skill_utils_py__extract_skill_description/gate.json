@@ -29,5 +29,6 @@
     "agent_skill_utils_py__extract_skill_description"
   ],
   "note": "PORTED (measured shape). Extract skill description trim arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

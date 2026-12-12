@@ -36,5 +36,6 @@
   "py_fn_repaired_from": "matches",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to lsp_server_matches; compound-ext arm added to lsp_file_ext_or_basename. wc_fast MATCH, 12 fixtures. Backslash paths unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to lsp_server_matches; compound-ext arm added to lsp_file_ext_or_basename. wc_fast MATCH, 12 fixtures. Backslash paths unmeasured.",
+  "evidence_level": "unclassified_form"
 }

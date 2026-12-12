@@ -27,5 +27,6 @@
   "supersedes": [
     "gateway_status_py___snapshot_gateway_children"
   ],
-  "note": "PORTED (measured shape). Gateway children snapshot (psutil seam)."
+  "note": "PORTED (measured shape). Gateway children snapshot (psutil seam).",
+  "evidence_level": "unclassified_form"
 }

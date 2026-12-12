@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new ms34_union_portal_free_json. wc_fast MATCH, 2 fixtures.",
   "note": "PORTED (measured shape). Union with portal free recommendations primed payload (seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

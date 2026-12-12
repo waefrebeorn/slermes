@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ws_should_require_auth_json (explicit hosts arm). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_web_server_py__should_require_dashboard_auth"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

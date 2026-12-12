@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). utf16_len_fn binary search."
+  "note": "PORTED (measured core). utf16_len_fn binary search.",
+  "evidence_level": "unclassified_form"
 }

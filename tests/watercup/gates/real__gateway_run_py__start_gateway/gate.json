@@ -29,5 +29,6 @@
     "gateway_run_py__start_gateway"
   ],
   "note": "PORTED (measured shape). Start gateway primed-bootstrap arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

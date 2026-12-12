@@ -42,5 +42,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured). Was BUILD FAIL over an invented first4+**** stub. Implemented recursive structural masking per LIVE: secret-key classification (env-set/suffixes/folded leaf), maskable text (bool/number/string), ${VAR} placeholder exemption, mask_secret semantics (control strip, <12 -> ***, head4...tail4), depth>20 passthrough."
+  "note": "PORTED (measured). Was BUILD FAIL over an invented first4+**** stub. Implemented recursive structural masking per LIVE: secret-key classification (env-set/suffixes/folded leaf), maskable text (bool/number/string), ${VAR} placeholder exemption, mask_secret semantics (control strip, <12 -> ***, head4...tail4), depth>20 passthrough.",
+  "evidence_level": "unclassified_form"
 }

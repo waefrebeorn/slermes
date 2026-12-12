@@ -29,5 +29,6 @@
     "tools_environments_docker_py___normalize_env_dict"
   ],
   "note": "PORTED (measured shape). Normalize env dict empty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

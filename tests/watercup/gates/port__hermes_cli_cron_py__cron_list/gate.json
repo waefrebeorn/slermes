@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED empty-store arm only (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fixes: empty message now carries the profile name (path-derived like get_active_profile_name, incl. env-set home -> \"default\") and drops the hardcoded ANSI. Non-empty listing (banner/rows/badges/warnings/next-run) unmeasured -- port format diverges there. wc_fast MATCH, 1 fixture."
+  "relabel_note": "PORTED empty-store arm only (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fixes: empty message now carries the profile name (path-derived like get_active_profile_name, incl. env-set home -> \"default\") and drops the hardcoded ANSI. Non-empty listing (banner/rows/badges/warnings/next-run) unmeasured -- port format diverges there. wc_fast MATCH, 1 fixture.",
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE_DEFECT."
+  "note": "PORTED (measured). Was GATE_DEFECT.",
+  "evidence_level": "unclassified_form"
 }

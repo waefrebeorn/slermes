@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new uc37_format_time_ago_json. wc_fast MATCH, 7 fixtures.",
-  "measured": "HARNESS FAIL"
+  "measured": "HARNESS FAIL",
+  "evidence_level": "unclassified_form"
 }

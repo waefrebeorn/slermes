@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new ap_validate_remote_url_json. wc_fast MATCH, 8 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new ap_validate_remote_url_json. wc_fast MATCH, 8 fixtures.",
+  "evidence_level": "unclassified_form"
 }

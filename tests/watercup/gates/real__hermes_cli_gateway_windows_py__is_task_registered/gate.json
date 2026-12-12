@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py__is_task_registered"
   ],
   "note": "PORTED (measured shape). Task-registered schtasks query probe (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

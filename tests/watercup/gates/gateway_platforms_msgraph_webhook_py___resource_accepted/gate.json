@@ -31,5 +31,6 @@
   "py_fn_repaired_from": "_resource_accepted",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to msgraph_resource_accepted. wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to msgraph_resource_accepted. wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). 503 drain response gated on runner state.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new as79_*_json fixture ports in src/gateway/platforms/api_server.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): new as79_*_json fixture ports in src/gateway/platforms/api_server.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

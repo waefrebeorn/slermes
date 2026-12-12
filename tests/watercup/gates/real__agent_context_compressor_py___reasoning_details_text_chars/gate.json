@@ -35,5 +35,6 @@
   ],
   "note": "PORTED (measured shape). Reasoning-details text char counting.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): port rewritten key-filtered (thinking/text/summary only). wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): port rewritten key-filtered (thinking/text/summary only). wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

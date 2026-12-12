@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new snd35_retry_after_seconds_json. wc_fast MATCH, 5 fixtures.",
   "note": "PORTED (measured shape). Retry after seconds clamp arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

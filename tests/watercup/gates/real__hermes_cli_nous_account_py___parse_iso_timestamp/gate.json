@@ -38,5 +38,6 @@
     "hermes_cli_nous_account_py___parse_iso_timestamp"
   ],
   "note": "PORTED (measured shape). Parse iso timestamp Z arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

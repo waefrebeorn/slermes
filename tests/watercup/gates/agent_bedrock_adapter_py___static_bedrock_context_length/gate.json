@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "evidence_level": "unclassified_form"
 }

@@ -28,5 +28,6 @@
   "note": "PORTED (measured core). Codepoint budget + suffix (suffix outside budget).",
   "supersedes": [
     "port__agent_display_py___truncate_preview"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

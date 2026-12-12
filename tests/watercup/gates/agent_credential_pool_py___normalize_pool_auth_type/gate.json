@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewritten to capture the printf-port's stdout (was rendering its always-0 return). Port fix: tab-packed fields were not NUL-terminated at separators (provider/auth_type overran into following fields). wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_credential_pool_py___normalize_pool_auth_type"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

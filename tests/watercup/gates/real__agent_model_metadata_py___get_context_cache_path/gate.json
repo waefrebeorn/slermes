@@ -29,5 +29,6 @@
     "-I"
   ],
   "previous_classification": "REAL_GAP",
-  "relabel_note": "new port, measured 10/10 against LIVE Python. The fixture IS the home directory: the harness sets HERMES_HOME before calling, exactly as the product reads it, and both sides publish the path with '/' separators. Two join rules are pinned: trailing separators collapse to exactly one between home and filename, and the filesystem root keeps its own ('/context_length_cache.yaml', never '//context_...'). Before this the function did not exist in C at all (no 'context_length_cache.yaml' anywhere in src/)."
+  "relabel_note": "new port, measured 10/10 against LIVE Python. The fixture IS the home directory: the harness sets HERMES_HOME before calling, exactly as the product reads it, and both sides publish the path with '/' separators. Two join rules are pinned: trailing separators collapse to exactly one between home and filename, and the filesystem root keeps its own ('/context_length_cache.yaml', never '//context_...'). Before this the function did not exist in C at all (no 'context_length_cache.yaml' anywhere in src/).",
+  "evidence_level": "unclassified_form"
 }

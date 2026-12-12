@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Per-image routing + delivered aggregation (link_fallback is not delivery)."
+  "note": "PORTED (measured core). Per-image routing + delivered aggregation (link_fallback is not delivery).",
+  "evidence_level": "unclassified_form"
 }

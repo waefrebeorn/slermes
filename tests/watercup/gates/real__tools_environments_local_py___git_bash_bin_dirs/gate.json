@@ -29,5 +29,6 @@
     "tools_environments_local_py___git_bash_bin_dirs"
   ],
   "note": "PORTED (measured shape). Git bash bin dirs count arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

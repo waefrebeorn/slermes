@@ -32,5 +32,6 @@
   "relabel_note": "port bug: the classifier's no-effect list was missing read_window_below and the three kanban_* tools, so kanban_list was judged side-effecting. Added all four. 6/6 MATCH.",
   "supersedes": [
     "port__agent_tool_result_classification_py__tool_may_have_side_effect"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

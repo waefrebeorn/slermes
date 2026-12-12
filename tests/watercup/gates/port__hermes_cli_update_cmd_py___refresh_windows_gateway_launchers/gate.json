@@ -27,5 +27,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc794_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; update seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "twin_source_exec": true,
-  "note": "PORTED (measured shape). Refresh windows gateway launchers non-windows arm, source_exec + sys.modules stub (probe-adjusted)."
+  "note": "PORTED (measured shape). Refresh windows gateway launchers non-windows arm, source_exec + sys.modules stub (probe-adjusted).",
+  "evidence_level": "fixture_constant"
 }

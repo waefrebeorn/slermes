@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness extern lied about the port signature (1-arg int vs 5-arg void) -- UB = the HARNESS FAIL. Rewired with temp HERMES_HOME stores + deterministic delete seam both sides (url contains \"ok\"). Port fix: debug_pending_path buffer was 1 byte short, truncating \"pending.json\" to \"pending.jso\" so the sweep always saw zero entries. 6 fixtures (delete-ok / delete-fail-recent / fail-long-expired / future / empty / mixed). wc_fast MATCH. Malformed-entry arms unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-08): harness extern lied about the port signature (1-arg int vs 5-arg void) -- UB = the HARNESS FAIL. Rewired with temp HERMES_HOME stores + deterministic delete seam both sides (url contains \"ok\"). Port fix: debug_pending_path buffer was 1 byte short, truncating \"pending.json\" to \"pending.jso\" so the sweep always saw zero entries. 6 fixtures (delete-ok / delete-fail-recent / fail-long-expired / future / empty / mixed). wc_fast MATCH. Malformed-entry arms unmeasured.",
+  "evidence_level": "unclassified_form"
 }

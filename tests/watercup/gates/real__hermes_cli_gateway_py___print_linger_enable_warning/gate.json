@@ -27,5 +27,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___print_linger_enable_warning"
   ],
-  "note": "PORTED (measured shape). Linger warning print block (cli-bits seam)."
+  "note": "PORTED (measured shape). Linger warning print block (cli-bits seam).",
+  "evidence_level": "unclassified_form"
 }

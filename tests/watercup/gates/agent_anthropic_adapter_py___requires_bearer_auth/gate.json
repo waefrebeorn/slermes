@@ -31,5 +31,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "port bug: the C keyed off a provider argument and fell back to the wrong third-party rule, missing Nous portal, azure.com and the Foundry/CommandCode hosts. Rewritten to the reference base_url logic. 5/5 MATCH."
+  "relabel_note": "port bug: the C keyed off a provider argument and fell back to the wrong third-party rule, missing Nous portal, azure.com and the Foundry/CommandCode hosts. Rewritten to the reference base_url logic. 5/5 MATCH.",
+  "evidence_level": "unclassified_form"
 }

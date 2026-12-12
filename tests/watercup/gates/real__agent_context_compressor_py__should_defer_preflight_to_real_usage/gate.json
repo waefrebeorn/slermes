@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Preflight defer-to-real-usage latch paths.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc347_should_defer_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; threshold seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc347_should_defer_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; threshold seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

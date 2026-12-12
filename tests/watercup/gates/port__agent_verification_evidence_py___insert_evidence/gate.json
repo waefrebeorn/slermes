@@ -27,5 +27,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness fabricates a verification_evidence_t from the fixture (mirroring the twin's VerificationEvidence construction) and calls the new exported verify_insert_evidence (verification_evidence.c, wrapper over ve_insert_evidence) in a fresh temp db_dir; twin strengthened (generated twin forced one fixed evidence object, rendering store-specific id) to stub _db_path to a temp sqlite DB and render the evidence projection. 4 cases (test/passed, verify kind, lint targeted failed exit 2, build with default session). Row id/created_at are store-specific and excluded. Sibling record_verify_run re-measures MATCH.",
-  "note": "PORTED (measured shape). Insert evidence pass arm, in-memory sqlite seam (probe-adjusted)."
+  "note": "PORTED (measured shape). Insert evidence pass arm, in-memory sqlite seam (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

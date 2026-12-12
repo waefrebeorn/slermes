@@ -33,5 +33,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE DEFECT. Implemented config_py_suggest_closest_key over libdifflib get_close_matches (sorted candidates, n=1, cutoff=0.6). The pre-existing config_suggest_closest_key stub delegates to validate_config_key (wrong semantics, no callers) -- left untouched, noted in source."
+  "note": "PORTED (measured). Was GATE DEFECT. Implemented config_py_suggest_closest_key over libdifflib get_close_matches (sorted candidates, n=1, cutoff=0.6). The pre-existing config_suggest_closest_key stub delegates to validate_config_key (wrong semantics, no callers) -- left untouched, noted in source.",
+  "evidence_level": "unclassified_form"
 }

@@ -42,5 +42,6 @@
   "supersedes": [
     "cron_jobs_py___current_cron_store"
   ],
-  "note": "PORTED (measured core). Precedence: override > repointed constants > active home."
+  "note": "PORTED (measured core). Precedence: override > repointed constants > active home.",
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
   "relabel_note": "fixtures were degenerate; inputs now span a real echo with an echo flag, a ${VAR} and an _exit= marker (all boundary echoes) vs a non-echo command and plain echo output. 6/6 MATCH.",
   "supersedes": [
     "port__agent_display_py___is_shell_boundary_echo"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

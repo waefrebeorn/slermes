@@ -29,5 +29,6 @@
   "supersedes": [
     "gw_format_truncate_message"
   ],
-  "note": "PORTED (measured). Direct chunk port (len_fn=utf16 flag 0)."
+  "note": "PORTED (measured). Direct chunk port (len_fn=utf16 flag 0).",
+  "evidence_level": "unclassified_form"
 }

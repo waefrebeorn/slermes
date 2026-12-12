@@ -29,5 +29,6 @@
     "tools_terminal_tool_py___stop_cleanup_thread"
   ],
   "note": "PORTED (measured shape). Stop cleanup thread no-thread arm (seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

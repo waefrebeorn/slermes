@@ -16,5 +16,6 @@
   "inputs": [
     "{\"value\": \"sora-2\"}",
     "{\"value\": null}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

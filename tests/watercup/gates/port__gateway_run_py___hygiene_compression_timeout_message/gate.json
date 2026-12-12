@@ -35,5 +35,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Catalog strings from en.yaml gateway.compress."
+  "note": "PORTED (measured core). Catalog strings from en.yaml gateway.compress.",
+  "evidence_level": "unclassified_form"
 }

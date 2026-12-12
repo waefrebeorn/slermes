@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to heal_escalation_threshold (agent_runtime_helpers_gaps.c) through the real config loader (temp SLERMES_HOME per case, twin defaults mirrored); 13 cases (twin-default 7, int, numeric string, float truncation 7.9 -> 7, unparseable string -> default 3, missing agent/key -> 3, true -> 1, false -> 0, whitespace-padded string, underscored string \"1_0\" -> 10, negative unclamped, empty-config twin-default arm). Port fix: the gaps stub returned the constant 3 and never read config; the port now reads agent.sanitizer_heal_escalation_threshold and reproduces Python int() semantics (float trunc, bool 1/0, string whitespace/sign/underscore rules, any failure -> default 3).",
-  "note": "PORTED (measured shape). Heal escalation threshold config arm (seam primed)."
+  "note": "PORTED (measured shape). Heal escalation threshold config arm (seam primed).",
+  "evidence_level": "unclassified_form"
 }

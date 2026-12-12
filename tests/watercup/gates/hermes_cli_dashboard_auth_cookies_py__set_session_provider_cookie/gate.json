@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cookie port dac_set_session_provider_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_cookies_py__set_session_provider_cookie"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

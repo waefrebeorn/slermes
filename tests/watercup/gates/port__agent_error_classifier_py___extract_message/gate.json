@@ -30,5 +30,6 @@
   "classification": "PORTED",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "measured": "MATCH",
-  "measured_note": "9 cases over the whole candidate list: error.message (stripped), flat message, errorMessage, errorArgs.reason, detail as string, detail as object, str(error) fallback, a blank candidate skipped in favour of the next, and error being a non-dict."
+  "measured_note": "9 cases over the whole candidate list: error.message (stripped), flat message, errorMessage, errorArgs.reason, detail as string, detail as object, str(error) fallback, a blank candidate skipped in favour of the next, and error being a non-dict.",
+  "evidence_level": "unclassified_form"
 }

@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Post-normalize env mutation not packed (documented)."
+  "note": "PORTED (measured core). Post-normalize env mutation not packed (documented).",
+  "evidence_level": "unclassified_form"
 }

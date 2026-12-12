@@ -34,5 +34,6 @@
   "previous_classification": "PORTED",
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "measured": "MATCH",
-  "measured_note": "6/6 cases: empty, one surface, x4+x1 ordering, unknown surfaces (missing/\"\"/null all \"unknown\"), age from started_at, and oldest across two entries."
+  "measured_note": "6/6 cases: empty, one surface, x4+x1 ordering, unknown surfaces (missing/\"\"/null all \"unknown\"), age from started_at, and oldest across two entries.",
+  "evidence_level": "unclassified_form"
 }

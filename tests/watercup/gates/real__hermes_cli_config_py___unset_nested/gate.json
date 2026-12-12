@@ -39,5 +39,6 @@
   "supersedes": [
     "config_unset_nested"
   ],
-  "note": "PORTED (measured). Was UNMEASURED (PORT_BLIND, plain-split C walk). Rewritten to _locate_nested semantics with LIVE empty-dict prune climb (lists/non-empty stop it). 12 cups MATCH."
+  "note": "PORTED (measured). Was UNMEASURED (PORT_BLIND, plain-split C walk). Rewritten to _locate_nested semantics with LIVE empty-dict prune climb (lists/non-empty stop it). 12 cups MATCH.",
+  "evidence_level": "unclassified_form"
 }

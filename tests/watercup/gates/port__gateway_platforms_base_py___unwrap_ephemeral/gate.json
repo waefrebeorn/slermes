@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). EphemeralReply via real class; ttl/default seams fed."
+  "note": "PORTED (measured core). EphemeralReply via real class; ttl/default seams fed.",
+  "evidence_level": "unclassified_form"
 }

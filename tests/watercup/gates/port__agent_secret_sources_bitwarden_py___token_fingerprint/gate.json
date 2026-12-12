@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new bw_fingerprint_json (crypto_sha256). wc_fast MATCH, 3 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new bw_fingerprint_json (crypto_sha256). wc_fast MATCH, 3 fixtures.",
+  "evidence_level": "unclassified_form"
 }

@@ -28,5 +28,6 @@
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-10): cc1080_*_json/cc1038_exit_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes-state seams). wc_fast MATCH, 0 mismatches.",
   "previous_py_module": "agent/gemini_native_adapter.py",
-  "previous_relabel_note": "DEAD_PATH (measured 2026-12-08): wc_fast verdict PY TARGET GONE; py_module agent/gemini_native_adapter.py does not exist in the quarry (verified by file check + twin run). Python target absent; C port may exist but there is nothing to measure against."
+  "previous_relabel_note": "DEAD_PATH (measured 2026-12-08): wc_fast verdict PY TARGET GONE; py_module agent/gemini_native_adapter.py does not exist in the quarry (verified by file check + twin run). Python target absent; C port may exist but there is nothing to measure against.",
+  "evidence_level": "fixture_constant"
 }

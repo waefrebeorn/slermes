@@ -34,5 +34,6 @@
     "model_metadata_wire_message_shadow"
   ],
   "note": "PORTED (measured shape). Wire message shadow arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

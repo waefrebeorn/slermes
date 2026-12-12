@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new fo43_has_bom_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "tools_file_operations_py___has_bom"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

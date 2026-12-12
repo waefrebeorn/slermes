@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Port strings fixed to LIVE (was simplified)."
+  "note": "PORTED (measured). Port strings fixed to LIVE (was simplified).",
+  "evidence_level": "unclassified_form"
 }

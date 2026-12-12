@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new mw_safe_copy_json (JSON-shaped payloads). wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_middleware_py___safe_copy"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

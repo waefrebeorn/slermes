@@ -35,5 +35,6 @@
   "supersedes": [
     "agent_verification_evidence_py__verification_status"
   ],
-  "note": "PORTED (measured shape). Verification status unverified arm, in-memory sqlite seam (probe-adjusted)."
+  "note": "PORTED (measured shape). Verification status unverified arm, in-memory sqlite seam (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

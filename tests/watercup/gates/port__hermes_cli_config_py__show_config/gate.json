@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "DEAD_PATH",
-  "note": "PORTED (measured core). Was ERROR (generated harness: strings as cfg). Full section rendering over caller-supplied leaves (paths/env/anthropic/ghost/personality/managed/skill vars); CLI stub delegates with live resolutions."
+  "note": "PORTED (measured core). Was ERROR (generated harness: strings as cfg). Full section rendering over caller-supplied leaves (paths/env/anthropic/ghost/personality/managed/skill vars); CLI stub delegates with live resolutions.",
+  "evidence_level": "unclassified_form"
 }

@@ -31,5 +31,6 @@
   "supersedes": [
     "gateway_platforms_qqbot_adapter_py___guess_ext_from_data",
     "qqbot_guess_ext_from_data"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

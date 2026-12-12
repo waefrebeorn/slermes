@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new hb28_status_line_json (now seam). wc_fast MATCH, 5 fixtures.",
   "note": "PORTED (measured shape). Status line arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

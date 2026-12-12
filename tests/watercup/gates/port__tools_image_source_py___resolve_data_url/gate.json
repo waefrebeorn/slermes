@@ -21,5 +21,6 @@
     "{\"s\": \"data:image/png;base64,@@@\", \"max_ingest\": 100}",
     "{\"s\": \"data:image/png;base64,A\", \"max_ingest\": 100}",
     "{\"s\": \"data:image/png;base64,QQ\", \"max_ingest\": 100}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

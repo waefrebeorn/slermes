@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new us_sanitize_json. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "port__hermes_cli_urllib_security_py___sanitize"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

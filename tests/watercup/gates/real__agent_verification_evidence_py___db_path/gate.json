@@ -27,5 +27,6 @@
   "supersedes": [
     "agent_verification_evidence_py___db_path"
   ],
-  "note": "PORTED (measured shape). Db path name arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Db path name arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

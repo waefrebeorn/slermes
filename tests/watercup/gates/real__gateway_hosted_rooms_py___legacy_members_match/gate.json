@@ -29,5 +29,6 @@
     "gateway_hosted_rooms_py___legacy_members_match"
   ],
   "note": "PORTED (measured shape). Legacy members match empty-lists arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

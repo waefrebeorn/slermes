@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new kbd29_absolute_hermes_path_json (home/cwd seams; ntpath abspath patch). wc_fast MATCH, 5 fixtures.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

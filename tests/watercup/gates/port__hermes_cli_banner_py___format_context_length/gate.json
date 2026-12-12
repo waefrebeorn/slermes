@@ -48,5 +48,6 @@
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "banner_format_context_length"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

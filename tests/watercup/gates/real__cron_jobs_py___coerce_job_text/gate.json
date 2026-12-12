@@ -42,5 +42,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). None->fallback, else str(value) incl. python repr for compounds."
+  "note": "PORTED (measured). None->fallback, else str(value) incl. python repr for compounds.",
+  "evidence_level": "unclassified_form"
 }

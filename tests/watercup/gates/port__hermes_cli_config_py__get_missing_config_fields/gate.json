@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured). Was BUILD FAIL over a stub returning []. Implemented the recursive walk (underscore-skip, pre-order missing entries, moa.presets skip) over current/defaults JSON params; twin patches DEFAULT_CONFIG/load_config."
+  "note": "PORTED (measured). Was BUILD FAIL over a stub returning []. Implemented the recursive walk (underscore-skip, pre-order missing entries, moa.presets skip) over current/defaults JSON params; twin patches DEFAULT_CONFIG/load_config.",
+  "evidence_level": "unclassified_form"
 }

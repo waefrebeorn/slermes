@@ -37,5 +37,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new hcm_effective_mode_json (normalize + room/routed min). wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "port__hermes_cli_approval_mode_py___effective_mode"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

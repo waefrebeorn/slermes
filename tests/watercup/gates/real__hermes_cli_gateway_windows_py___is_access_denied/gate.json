@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___is_access_denied"
   ],
   "note": "PORTED (measured shape). Access-denied detail pattern detection.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

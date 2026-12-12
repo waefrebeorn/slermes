@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): faithful ap_validate_headers_json (token regex, dup-ci, CRLF). wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "port__hermes_cli_agent_plugins_py___validate_headers"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

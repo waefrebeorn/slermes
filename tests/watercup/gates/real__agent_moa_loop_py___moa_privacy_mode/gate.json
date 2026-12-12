@@ -31,5 +31,6 @@
     "agent_moa_loop_py___moa_privacy_mode"
   ],
   "note": "PORTED (measured shape). Moa privacy mode empty-config arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

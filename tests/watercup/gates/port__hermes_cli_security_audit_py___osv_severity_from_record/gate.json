@@ -39,5 +39,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new sau36_osv_severity_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "security_audit_osv_severity"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

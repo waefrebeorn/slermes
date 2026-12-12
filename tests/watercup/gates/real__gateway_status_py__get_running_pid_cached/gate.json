@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Running pid TTL cache by file signature.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc549_*_json fixture ports in src/agent/message_sanitization.c (incl PORTED keeper _read_gateway_lock_record rewired). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc549_*_json fixture ports in src/agent/message_sanitization.c (incl PORTED keeper _read_gateway_lock_record rewired). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

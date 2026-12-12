@@ -29,5 +29,6 @@
     "tools_environments_docker_py__reap_orphan_containers"
   ],
   "note": "PORTED (measured shape). Reap orphan containers arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

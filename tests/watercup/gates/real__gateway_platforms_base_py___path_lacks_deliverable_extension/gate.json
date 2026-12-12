@@ -30,5 +30,6 @@
   "supersedes": [
     "gateway_platforms_base_py___path_lacks_deliverable_extension"
   ],
-  "note": "PORTED (measured core). MEDIA_DELIVERY_EXTS table mirrored."
+  "note": "PORTED (measured core). MEDIA_DELIVERY_EXTS table mirrored.",
+  "evidence_level": "unclassified_form"
 }

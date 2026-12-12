@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new kb_env_int_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_kanban_db_py___resolve_crash_grace_seconds"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape; pid field added to match LIVE heartbeat marker). Epoch/pid normalized."
+  "note": "PORTED (measured shape; pid field added to match LIVE heartbeat marker). Epoch/pid normalized.",
+  "evidence_level": "unclassified_form"
 }

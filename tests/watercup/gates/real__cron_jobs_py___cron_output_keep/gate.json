@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). int-cast config read with default 50."
+  "note": "PORTED (measured core). int-cast config read with default 50.",
+  "evidence_level": "unclassified_form"
 }

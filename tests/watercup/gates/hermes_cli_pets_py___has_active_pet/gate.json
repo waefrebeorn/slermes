@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new pets_has_active_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_pets_py___has_active_pet"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

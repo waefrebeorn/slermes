@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new bc_is_browser_debug_ready_json; HTTP-status arm approximated by TCP reachability (live HTTP server fixture measured True). wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_browser_connect_py__is_browser_debug_ready"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

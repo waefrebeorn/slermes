@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Lock filename under store cron dir."
+  "note": "PORTED (measured shape). Lock filename under store cron dir.",
+  "evidence_level": "unclassified_form"
 }

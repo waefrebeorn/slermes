@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new spc_split_command_line_json (posix=False shlex). wc_fast MATCH, 5 fixtures (hex-wrapped)."
+  "relabel_note": "PORTED (measured 2026-12-08): new spc_split_command_line_json (posix=False shlex). wc_fast MATCH, 5 fixtures (hex-wrapped).",
+  "evidence_level": "unclassified_form"
 }

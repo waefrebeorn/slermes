@@ -29,5 +29,6 @@
     "gateway_status_py__normalize_updated_at"
   ],
   "note": "PORTED (measured shape). Updated-at normalization ISO/epoch bounds (clock seam).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

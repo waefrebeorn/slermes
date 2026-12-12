@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new da_prefix_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_routes_py___prefix"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

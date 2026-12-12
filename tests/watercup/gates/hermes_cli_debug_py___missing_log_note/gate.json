@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new dbg_missing_log_note_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_debug_py___missing_log_note"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

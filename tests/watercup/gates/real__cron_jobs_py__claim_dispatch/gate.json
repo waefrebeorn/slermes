@@ -44,5 +44,6 @@
     "cron_jobs_py__claim_dispatch",
     "jobs_claim_dispatch"
   ],
-  "note": "PORTED (measured core). Wedged-diagnostic file side effect not packed (documented)."
+  "note": "PORTED (measured core). Wedged-diagnostic file side effect not packed (documented).",
+  "evidence_level": "unclassified_form"
 }

@@ -33,5 +33,6 @@
   "previous_relabel_note": "python module gateway/platforms/yuanbao_proto.py does not import, so _decode_msg_content can never be reached; the gate is a dead path, not a port gap",
   "supersedes": [
     "yuanbao_proto_decode_msg_content"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

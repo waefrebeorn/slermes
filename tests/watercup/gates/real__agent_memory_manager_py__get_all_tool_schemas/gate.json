@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): keeper-wired from measured bare gate (same cc*_json fixture port in src/agent/message_sanitization.c). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Get all tool schemas no-providers arm (owner located, seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

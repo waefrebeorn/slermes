@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new kb29_has_sticky_block_json (sqlite twin, hex-wrapped). wc_fast MATCH, 9 fixtures.",
   "note": "PORTED (measured shape). Sticky-block newest-event + gave_up marker logic.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

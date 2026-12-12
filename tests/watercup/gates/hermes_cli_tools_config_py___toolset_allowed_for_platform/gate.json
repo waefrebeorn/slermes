@@ -41,5 +41,6 @@
   "previous_classification": "STUB_GATE",
   "supersedes": [
     "port__hermes_cli_toolset_scope_py__toolset_allowed_for_platform"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

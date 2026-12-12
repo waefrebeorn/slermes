@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Turn-scoped suppression key composition."
+  "note": "PORTED (measured core). Turn-scoped suppression key composition.",
+  "evidence_level": "unclassified_form"
 }

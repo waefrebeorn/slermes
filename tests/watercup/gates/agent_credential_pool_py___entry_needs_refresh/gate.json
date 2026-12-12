@@ -33,5 +33,6 @@
   "py_fn_repaired_from": "_entry_needs_refresh",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cp_entry_needs_refresh flow port with scripted io seams (fixture provider/hook/expiring). wc_fast MATCH, 9 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cp_entry_needs_refresh flow port with scripted io seams (fixture provider/hook/expiring). wc_fast MATCH, 9 fixtures.",
+  "evidence_level": "unclassified_form"
 }

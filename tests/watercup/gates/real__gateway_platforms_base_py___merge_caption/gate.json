@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Exact-caption dedup (not substring)."
+  "note": "PORTED (measured core). Exact-caption dedup (not substring).",
+  "evidence_level": "unclassified_form"
 }

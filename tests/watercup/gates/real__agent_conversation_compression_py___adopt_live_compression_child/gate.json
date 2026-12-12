@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Live-child adoption no-continuation fail-closed (store seams primed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc156_adopt_child_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; lineage/rebind/handoff/matches seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc156_adopt_child_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; lineage/rebind/handoff/matches seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___raise_user_systemd_unavailable"
   ],
-  "note": "PORTED (measured shape). User-systemd unavailable message build (guidance normalized)."
+  "note": "PORTED (measured shape). User-systemd unavailable message build (guidance normalized).",
+  "evidence_level": "unclassified_form"
 }

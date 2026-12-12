@@ -19,5 +19,6 @@
     "{\"state\": {\"access_token\": \"tok1\"}, \"is_guest\": true, \"guest_allowed\": true}",
     "{\"state\": null, \"is_guest\": false, \"guest_allowed\": true}",
     "{\"state\": {\"x\": 1}, \"raises\": true}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

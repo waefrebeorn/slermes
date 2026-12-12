@@ -38,5 +38,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new cut41_capture_after_mode_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "tools_computer_use_tool_py___capture_after_mode"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Systemd restart no-pid flow sequence.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc624_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; preamble-exit seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc624_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; preamble-exit seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

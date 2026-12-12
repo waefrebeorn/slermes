@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Socks-connector seam fed."
+  "note": "PORTED (measured core). Socks-connector seam fed.",
+  "evidence_level": "unclassified_form"
 }

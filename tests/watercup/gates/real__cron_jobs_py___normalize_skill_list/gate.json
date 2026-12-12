@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Legacy skill + skills merge with dedupe/strip."
+  "note": "PORTED (measured). Legacy skill + skills merge with dedupe/strip.",
+  "evidence_level": "unclassified_form"
 }

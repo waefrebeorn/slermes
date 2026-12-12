@@ -36,5 +36,6 @@
   "note": "PORTED (measured shape). Ensure leading user turn empty arm (probe-adjusted).",
   "supersedes": [
     "agent_anthropic_adapter_py___ensure_leading_user_turn"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

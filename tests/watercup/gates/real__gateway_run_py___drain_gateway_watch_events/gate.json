@@ -29,5 +29,6 @@
   "supersedes": [
     "gateway_run_py___drain_gateway_watch_events"
   ],
-  "note": "PORTED (measured core). Visibility seam fed per-event; requeue count packed."
+  "note": "PORTED (measured core). Visibility seam fed per-event; requeue count packed.",
+  "evidence_level": "unclassified_form"
 }

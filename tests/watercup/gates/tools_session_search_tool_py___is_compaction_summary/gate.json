@@ -33,5 +33,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
   "supersedes": [
     "real__tools_session_search_tool_py___is_compaction_summary"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

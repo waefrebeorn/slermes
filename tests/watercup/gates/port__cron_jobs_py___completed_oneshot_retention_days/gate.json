@@ -44,5 +44,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). float-cast config read."
+  "note": "PORTED (measured core). float-cast config read.",
+  "evidence_level": "unclassified_form"
 }

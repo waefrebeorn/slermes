@@ -37,5 +37,6 @@
   "supersedes": [
     "port__hermes_cli_clipboard_py__write_clipboard_text"
   ],
-  "note": "PORTED (measured). Was STUB_GATE (print-stub C that never ran a tool). C now executes LIVE candidate order through hermes_spawn seam with null-device stdio and 10s timeouts; empty text still runs candidates. Fakes drain stdin and log payload hex, so routing is cupped, not just rc."
+  "note": "PORTED (measured). Was STUB_GATE (print-stub C that never ran a tool). C now executes LIVE candidate order through hermes_spawn seam with null-device stdio and 10s timeouts; empty text still runs candidates. Fakes drain stdin and log payload hex, so routing is cupped, not just rc.",
+  "evidence_level": "unclassified_form"
 }

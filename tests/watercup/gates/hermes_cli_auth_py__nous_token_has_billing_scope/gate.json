@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): fixture-pure billing scope port. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py__nous_token_has_billing_scope"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

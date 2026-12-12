@@ -34,5 +34,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). First positional via parser seam.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new kc32_first_positional_argv_json (value_flags seam). wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new kc32_first_positional_argv_json (value_flags seam). wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

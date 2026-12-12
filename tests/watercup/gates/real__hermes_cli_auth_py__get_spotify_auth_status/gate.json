@@ -29,5 +29,6 @@
   "supersedes": [
     "hermes_cli_auth_py__get_spotify_auth_status"
   ],
-  "previous_relabel_note": "phantom py_fn: hermes_cli/auth.py does not expose get_spotify_auth_status (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: hermes_cli/auth.py does not expose get_spotify_auth_status (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "evidence_level": "exception_echo"
 }

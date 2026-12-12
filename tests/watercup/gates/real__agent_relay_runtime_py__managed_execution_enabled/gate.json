@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc123_managed_execution_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; consumers-presence seam via fixture field), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Managed execution consumers probe (owner located).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

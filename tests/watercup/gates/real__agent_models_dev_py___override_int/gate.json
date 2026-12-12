@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc111_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; alias/provider-map seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Override int coerce arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Operator flag coercion (truthy set)."
+  "note": "PORTED (measured shape). Operator flag coercion (truthy set).",
+  "evidence_level": "unclassified_form"
 }

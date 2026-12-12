@@ -31,5 +31,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "original inputs used the wrong host (portal.nousresearch.com); the reference requires exact host inference-api.nousresearch.com (or the env override). Fixed inputs include the real host, a lookalike domain, and a sibling host. 5/5 MATCH."
+  "relabel_note": "original inputs used the wrong host (portal.nousresearch.com); the reference requires exact host inference-api.nousresearch.com (or the env override). Fixed inputs include the real host, a lookalike domain, and a sibling host. 5/5 MATCH.",
+  "evidence_level": "unclassified_form"
 }

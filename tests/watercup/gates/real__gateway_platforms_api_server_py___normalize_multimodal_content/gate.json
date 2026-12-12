@@ -30,5 +30,6 @@
   "supersedes": [
     "gateway_platforms_api_server_normalize_multimodal_content"
   ],
-  "note": "PORTED (measured existing port). aps_normalize_multimodal_content via JSON-string interface."
+  "note": "PORTED (measured existing port). aps_normalize_multimodal_content via JSON-string interface.",
+  "evidence_level": "unclassified_form"
 }

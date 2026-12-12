@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new rp_anthropic_override_ok_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "part__hermes_cli_runtime_provider_py___anthropic_base_url_override_ok"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

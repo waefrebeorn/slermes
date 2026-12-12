@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Runtime-provider resolution seam-fed."
+  "note": "PORTED (measured core). Runtime-provider resolution seam-fed.",
+  "evidence_level": "unclassified_form"
 }

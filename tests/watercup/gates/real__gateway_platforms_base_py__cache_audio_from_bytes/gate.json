@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). sniff_audio_ext fed via fixture container bytes (OggS)."
+  "note": "PORTED (measured shape). sniff_audio_ext fed via fixture container bytes (OggS).",
+  "evidence_level": "unclassified_form"
 }

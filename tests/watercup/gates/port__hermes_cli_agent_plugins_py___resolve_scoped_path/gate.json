@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "measured_note": "MEASURED 2026-11-28: all 13 cups MATCH LIVE Python. The C previously handled only './', ignored ${PLUGIN_ROOT}/${PLUGIN_DATA}, took no data root and did NO containment check, so \"${PLUGIN_DATA}/../secrets\" was returned verbatim instead of raising; the port now normalises lexically and enforces relative_to. Scope: fixtures are non-existent absolute paths under C:/g, where Path.resolve(strict=False) is purely lexical; the kw-only expand_placeholders=False branch is unmodelled (no caller passes it)."
+  "measured_note": "MEASURED 2026-11-28: all 13 cups MATCH LIVE Python. The C previously handled only './', ignored ${PLUGIN_ROOT}/${PLUGIN_DATA}, took no data root and did NO containment check, so \"${PLUGIN_DATA}/../secrets\" was returned verbatim instead of raising; the port now normalises lexically and enforces relative_to. Scope: fixtures are non-existent absolute paths under C:/g, where Path.resolve(strict=False) is purely lexical; the kw-only expand_placeholders=False branch is unmodelled (no caller passes it).",
+  "evidence_level": "unclassified_form"
 }

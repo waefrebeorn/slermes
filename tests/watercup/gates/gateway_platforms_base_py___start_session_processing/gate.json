@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc542_start_processing_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; create_task/track seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___start_session_processing"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

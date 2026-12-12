@@ -29,5 +29,6 @@
     "tools_computer_use_cua_backend_py___manifest_is_mode_independent"
   ],
   "note": "PORTED (measured shape). Manifest mode independent arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

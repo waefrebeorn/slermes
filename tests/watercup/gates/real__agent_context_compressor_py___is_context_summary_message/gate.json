@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Compaction-summary classifier delegate with dict guard.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): paraphrased-handoff arm added (assistant-only). wc_fast MATCH, 8 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): paraphrased-handoff arm added (assistant-only). wc_fast MATCH, 8 fixtures.",
+  "evidence_level": "unclassified_form"
 }

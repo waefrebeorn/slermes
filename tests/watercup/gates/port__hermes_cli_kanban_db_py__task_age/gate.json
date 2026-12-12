@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Task age time-to-complete derivation.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new kb31_task_age_json (now seam). wc_fast MATCH, 3 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new kb31_task_age_json (now seam). wc_fast MATCH, 3 fixtures.",
+  "evidence_level": "unclassified_form"
 }

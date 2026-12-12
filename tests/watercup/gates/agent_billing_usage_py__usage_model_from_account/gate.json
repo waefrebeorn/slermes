@@ -18,5 +18,6 @@
     "{\"logged_in\": true, \"paid\": true, \"access\": {\"subscription_credits_remaining\": 20.0, \"purchased_credits_remaining\": 5.0, \"total_usable_credits\": 25.0}, \"subscription\": {\"plan\": \"nous-pro\", \"current_period_end\": \"2026-01-31\", \"monthly_credits\": 50.0}, \"threshold\": 10.0, \"renews_display\": \"Jan 31, 2026\"}",
     "{\"logged_in\": true, \"paid\": false, \"access\": {\"subscription_credits_remaining\": 0.0, \"purchased_credits_remaining\": 0.0}, \"subscription\": null, \"threshold\": 10.0, \"renews_display\": \"\"}",
     "{\"logged_in\": true, \"paid\": null, \"access\": {\"purchased_credits_remaining\": 3.0}, \"subscription\": null, \"threshold\": 10.0, \"renews_display\": \"\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

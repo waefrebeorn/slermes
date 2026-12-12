@@ -40,5 +40,6 @@
   "relabel_note": "port bug: the C matched \"opus-4-6\" (a 1M-context beta model) instead of the real fast-mode set. Rewritten to the reference normalization (strip vendor/date, x.y -> x-y) against {opus-4-8, opus-5, opus-5-5, fable-5-2, mythos-5-2}. 5/5 MATCH.",
   "supersedes": [
     "port__agent_anthropic_adapter_py___supports_fast_mode"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

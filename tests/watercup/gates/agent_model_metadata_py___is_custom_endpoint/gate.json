@@ -40,5 +40,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
   "supersedes": [
     "real__agent_model_metadata_py___is_custom_endpoint"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

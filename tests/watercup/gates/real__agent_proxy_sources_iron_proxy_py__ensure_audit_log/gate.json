@@ -30,5 +30,6 @@
     "agent_proxy_sources_iron_proxy_py__ensure_audit_log"
   ],
   "note": "PORTED (measured shape). Ensure audit log creates-file arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -21,5 +21,6 @@
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "hermes_cli_gateway_py___platform_status"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

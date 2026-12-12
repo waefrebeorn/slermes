@@ -39,5 +39,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to strip_think_blocks (agent_message_sanitize.c); 16 discriminating cases (closed think/reasoning/mm:think blocks, uppercase tags, tool_call block, unterminated reasoning at line boundary, orphan closer with trailing whitespace, boundary+name-gated <function> kept mid-sentence but stripped at start, twin-default arm, plain text, unterminated tool-call/arg-fragment arms of the final Python pass, inline tool_call mention surviving). Port fixes: STRIP_OPEN[0] was the unmatchable literal \" thinking\" instead of \"<think>\", so closed think blocks never matched pass 1; and the final _UNTERMINATED_TOOL_CALL_PATTERN pass (3 alternatives) was missing entirely -- implemented as Pass 5.",
-  "note": "PORTED (measured shape). Strip think blocks closed-tag arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Strip think blocks closed-tag arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "hermes_cli_kanban_db_py___unique_attachment_path"
   ],
   "note": "PORTED (measured shape). Unique artifact path generation.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

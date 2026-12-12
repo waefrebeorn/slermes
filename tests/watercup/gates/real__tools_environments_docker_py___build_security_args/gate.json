@@ -29,5 +29,6 @@
     "tools_environments_docker_py___build_security_args"
   ],
   "note": "PORTED (measured shape). Build security args non-host arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -18,5 +18,6 @@
     "{\"override\": \"bogus\", \"valid\": [\"agent\"], \"bg_review\": true}",
     "{\"override\": null, \"valid\": [\"agent\"], \"bg_review\": false}",
     "{\"override\": \"agent\", \"valid\": [], \"bg_review\": true}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

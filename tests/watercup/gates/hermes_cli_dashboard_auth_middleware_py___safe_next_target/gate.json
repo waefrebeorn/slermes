@@ -39,5 +39,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new da_safe_next_target_json. wc_fast MATCH, 13 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_middleware_py___safe_next_target"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

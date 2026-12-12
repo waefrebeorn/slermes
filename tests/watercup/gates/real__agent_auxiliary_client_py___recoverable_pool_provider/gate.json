@@ -40,5 +40,6 @@
   "supersedes": [
     "agent_auxiliary_client_py___recoverable_pool_provider"
   ],
-  "note": "PORTED (measured core). Host-table + registry seams fed; LIVE table used in twin."
+  "note": "PORTED (measured core). Host-table + registry seams fed; LIVE table used in twin.",
+  "evidence_level": "unclassified_form"
 }

@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 14/14 cups MATCH LIVE Python. Port replaced a body that returned the BARE host in both branches and never applied a port, so https://h:8443 and https://h:443 shared one cache key. Semantics grounded in CPython 3.13 urllib/parse.py: port must be ASCII digits (spaces/signs raise -> None), 0..65535 else None, an EMPTY port means 'no port' and takes the scheme default, hostname lowercases but a %zone keeps its case, IPv6 brackets are dropped from .hostname."
+  "relabel_note": "measured: 14/14 cups MATCH LIVE Python. Port replaced a body that returned the BARE host in both branches and never applied a port, so https://h:8443 and https://h:443 shared one cache key. Semantics grounded in CPython 3.13 urllib/parse.py: port must be ASCII digits (spaces/signs raise -> None), 0..65535 else None, an EMPTY port means 'no port' and takes the scheme default, hostname lowercases but a %zone keeps its case, IPv6 brackets are dropped from .hostname.",
+  "evidence_level": "unclassified_form"
 }

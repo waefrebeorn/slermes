@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND. C non-env check tightened to LIVE regex ^[a-z][a-z0-9_-]*: (was any-colon+lowercase, wrongly rejecting aB:x)."
+  "note": "PORTED (measured). Was PORT_BLIND. C non-env check tightened to LIVE regex ^[a-z][a-z0-9_-]*: (was any-colon+lowercase, wrongly rejecting aB:x).",
+  "evidence_level": "unclassified_form"
 }

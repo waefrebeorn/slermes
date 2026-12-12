@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). SSLContext identity packed as ctx."
+  "note": "PORTED (measured core). SSLContext identity packed as ctx.",
+  "evidence_level": "unclassified_form"
 }

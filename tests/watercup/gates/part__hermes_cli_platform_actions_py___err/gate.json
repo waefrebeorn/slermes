@@ -25,5 +25,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new pa_err_json. wc_fast MATCH, 2 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new pa_err_json. wc_fast MATCH, 2 fixtures.",
+  "evidence_level": "unclassified_form"
 }

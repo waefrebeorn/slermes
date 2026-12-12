@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc820_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; models seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc820_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; models seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "fixture_constant"
 }

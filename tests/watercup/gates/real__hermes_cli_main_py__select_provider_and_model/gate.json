@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Provider/model header + no-change pick (seams fed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc656_select_provider_and_model_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; picker seam). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc656_select_provider_and_model_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; picker seam). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "fixture_constant"
 }

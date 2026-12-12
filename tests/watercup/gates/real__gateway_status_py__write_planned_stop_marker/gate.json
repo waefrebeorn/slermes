@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Planned-stop marker record write.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc560_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; marker/home seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc560_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; marker/home seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

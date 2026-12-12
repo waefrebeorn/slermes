@@ -16,5 +16,6 @@
   "inputs": [
     "{\"reason\": \"user stop\"}",
     "{\"reason\": null}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

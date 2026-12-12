@@ -16,5 +16,6 @@
   "inputs": [
     "{\"path\": \"C:\\\\\\\\x y\", \"quoted\": \"'/c/x y'\"}",
     "{\"path\": \"/plain\", \"quoted\": \"/plain\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -25,5 +25,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1313_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; display seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__agent_display_py___split_shell_compound"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

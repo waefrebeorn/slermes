@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was ERROR (generated harness). Implemented resolution chain in config.c: env-config-key branch (pre-resolved env_value), platforms display redirect + gateway legacy fallback, _get_nested lookup, secret masking via the measured redact helpers, _format_config_get_value semantics (json/bool/null/YAML-subset emitter/scalars). Omitted with notes: env-setting (.env file) branch arrives pre-resolved as env_value; phantom-key stderr notice rides with the _validate_config_key schema port."
+  "note": "PORTED (measured core). Was ERROR (generated harness). Implemented resolution chain in config.c: env-config-key branch (pre-resolved env_value), platforms display redirect + gateway legacy fallback, _get_nested lookup, secret masking via the measured redact helpers, _format_config_get_value semantics (json/bool/null/YAML-subset emitter/scalars). Omitted with notes: env-setting (.env file) branch arrives pre-resolved as env_value; phantom-key stderr notice rides with the _validate_config_key schema port.",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "hermes_cli_kanban_db_py___persist_scratch_completion_artifacts"
   ],
   "note": "PORTED (measured shape). Scratch artifact persist no-workspace return.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

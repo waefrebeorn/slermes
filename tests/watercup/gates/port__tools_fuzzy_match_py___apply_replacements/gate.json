@@ -17,5 +17,6 @@
     "{\"content\": \"aaa bbb aaa\", \"matches\": [[0, 3], [8, 11]], \"new_string\": \"XYZ\", \"old_string\": null, \"has_plan\": false}",
     "{\"content\": \"  foo bar\", \"matches\": [[2, 5]], \"new_string\": \"baz\", \"old_string\": \"foo\", \"has_plan\": false}",
     "{\"content\": \"x foo y\", \"matches\": [[2, 5]], \"new_string\": \"baz\", \"old_string\": \"foo\", \"has_plan\": true, \"norm_text\": \"foo\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

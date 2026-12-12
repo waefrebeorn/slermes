@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "New port: src/agent/prompt_caching_model.c (pc_flat_model), 12/12 against live Python: aggregator prefixes, nested slashes, empty, whitespace-only, leading and trailing slashes, mixed case. Order recorded in source: strip, then take the last segment, then lower."
+  "relabel_note": "New port: src/agent/prompt_caching_model.c (pc_flat_model), 12/12 against live Python: aggregator prefixes, nested slashes, empty, whitespace-only, leading and trailing slashes, mixed case. Order recorded in source: strip, then take the last segment, then lower.",
+  "evidence_level": "unclassified_form"
 }

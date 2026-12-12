@@ -38,5 +38,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new auth61_get_nous_auth_status_local_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_auth_py__get_nous_auth_status_local"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

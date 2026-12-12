@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ks_nudge_enabled_json port (env+dispatcher seams in fixture). wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_kanban_stop_py__kanban_stop_nudge_enabled"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___build_user_local_paths"
   ],
-  "note": "PORTED (measured shape). User-local bin dirs that exist and are new (paths relative)."
+  "note": "PORTED (measured shape). User-local bin dirs that exist and are new (paths relative).",
+  "evidence_level": "unclassified_form"
 }

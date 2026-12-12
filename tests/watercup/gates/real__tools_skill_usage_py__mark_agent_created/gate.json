@@ -29,5 +29,6 @@
     "tools_skill_usage_py__mark_agent_created"
   ],
   "note": "PORTED (measured shape). Mark agent created set-field delegation (seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -17,5 +17,6 @@
     "{\"line\": \"\\t abc\"}",
     "{\"line\": \"  x\"}",
     "{\"line\": \"no_lead\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -41,5 +41,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). First-field float age, None sentinel."
+  "note": "PORTED (measured core). First-field float age, None sentinel.",
+  "evidence_level": "unclassified_form"
 }

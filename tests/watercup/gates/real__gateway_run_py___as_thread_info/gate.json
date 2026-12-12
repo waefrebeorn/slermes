@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Fixture info via JSON (tuple->array)."
+  "note": "PORTED (measured core). Fixture info via JSON (tuple->array).",
+  "evidence_level": "unclassified_form"
 }

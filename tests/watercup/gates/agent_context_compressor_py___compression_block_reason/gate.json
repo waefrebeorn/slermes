@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "_compression_block_reason",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from the tab-packed ctxc_u_* fragment (no structural-backoff arm, streak-tripped) to the faithful flow port cc_flow_compression_block_reason. Twin sets instance monotonic deadlines from fixture offsets. wc_fast MATCH, 10 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from the tab-packed ctxc_u_* fragment (no structural-backoff arm, streak-tripped) to the faithful flow port cc_flow_compression_block_reason. Twin sets instance monotonic deadlines from fixture offsets. wc_fast MATCH, 10 fixtures.",
+  "evidence_level": "unclassified_form"
 }

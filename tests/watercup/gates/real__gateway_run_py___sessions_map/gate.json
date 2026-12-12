@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Lazy-create + identity-stable map."
+  "note": "PORTED (measured core). Lazy-create + identity-stable map.",
+  "evidence_level": "unclassified_form"
 }

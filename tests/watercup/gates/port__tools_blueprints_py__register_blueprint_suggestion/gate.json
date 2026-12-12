@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): twin PY_MODULE pointed at nonexistent tools/blueprints.py (fn lives in cron/skill_blueprints.py; import-verified). Port fix: was a fabricated JSONL append to <home>/blueprints/ with no dedup -- now writes the real store <home>/cron/suggestions.json with add_suggestion semantics (dedup across pending/dismissed/accepted, MAX_PENDING 5, empty-skill skip, trailing period in description). Projection excludes id/created_at/job_spec. 5 fixtures (register/deliver-suffix/empty/dedup/backlog). wc_fast MATCH."
+  "relabel_note": "PORTED (measured 2026-12-08): twin PY_MODULE pointed at nonexistent tools/blueprints.py (fn lives in cron/skill_blueprints.py; import-verified). Port fix: was a fabricated JSONL append to <home>/blueprints/ with no dedup -- now writes the real store <home>/cron/suggestions.json with add_suggestion semantics (dedup across pending/dismissed/accepted, MAX_PENDING 5, empty-skill skip, trailing period in description). Projection excludes id/created_at/job_spec. 5 fixtures (register/deliver-suffix/empty/dedup/backlog). wc_fast MATCH.",
+  "evidence_level": "unclassified_form"
 }

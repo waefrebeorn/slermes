@@ -39,5 +39,6 @@
   ],
   "note": "PORTED (measured shape). Delegate to session_rules blank-turn test.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): blank port rewritten faithful (strip-semantics, part rules). wc_fast MATCH, 11 fixtures. Paraphrased summary arm unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-08): blank port rewritten faithful (strip-semantics, part rules). wc_fast MATCH, 11 fixtures. Paraphrased summary arm unmeasured.",
+  "evidence_level": "unclassified_form"
 }

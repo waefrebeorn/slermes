@@ -36,5 +36,6 @@
     "gateway_platforms_helpers_py__is_table_row"
   ],
   "previous_classification": "REAL_GAP",
-  "relabel_note": "New port: src/gateway/platforms/helpers_table.c (gw_is_table_row). Python is '| in line.strip()'; measured 10/10 across pipes at edge/middle, empty, whitespace-only, pipe-free text, a lone pipe, a horizontal rule, and a separator row. Note recorded in source: stripping cannot change this predicate's answer, since strip() never removes '|' -- the trim is kept only so the shape mirrors the Python."
+  "relabel_note": "New port: src/gateway/platforms/helpers_table.c (gw_is_table_row). Python is '| in line.strip()'; measured 10/10 across pipes at edge/middle, empty, whitespace-only, pipe-free text, a lone pipe, a horizontal rule, and a separator row. Note recorded in source: stripping cannot change this predicate's answer, since strip() never removes '|' -- the trim is kept only so the shape mirrors the Python.",
+  "evidence_level": "unclassified_form"
 }

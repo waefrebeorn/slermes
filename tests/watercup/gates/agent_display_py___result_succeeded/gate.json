@@ -32,5 +32,6 @@
   "relabel_note": "port bug: the C used substring checks (\"success\": true / any \"error\" word) instead of JSON semantics, so {\"success\": false} and plain text both read as success. Rewritten to the reference JSON logic. 6/6 MATCH.",
   "supersedes": [
     "port__agent_display_py___result_succeeded"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

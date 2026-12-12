@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new dp_dotenv_key_names_file (hex fixtures). wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_dump_py___dotenv_key_names"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

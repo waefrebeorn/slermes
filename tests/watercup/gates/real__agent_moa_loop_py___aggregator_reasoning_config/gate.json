@@ -31,5 +31,6 @@
     "agent_moa_loop_py___aggregator_reasoning_config"
   ],
   "note": "PORTED (measured shape). Aggregator reasoning config slot arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

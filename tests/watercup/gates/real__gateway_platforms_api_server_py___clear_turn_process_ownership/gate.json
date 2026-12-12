@@ -28,5 +28,6 @@
   "supersedes": [
     "gateway_platforms_api_server_py___clear_turn_process_ownership"
   ],
-  "note": "PORTED (measured shape). Epoch pruning only for current claimant; agent fields cleared."
+  "note": "PORTED (measured shape). Epoch pruning only for current claimant; agent fields cleared.",
+  "evidence_level": "unclassified_form"
 }

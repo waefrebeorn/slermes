@@ -29,5 +29,6 @@
     "agent_skill_utils_py__discover_all_skill_config_vars"
   ],
   "note": "PORTED (measured shape). Discover all skill config vars no-dirs arm (seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

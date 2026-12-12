@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_additional_profile_scoped_passthrough_names",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new be42_additional_profile_scoped_passthrough_names_json. wc_fast MATCH, 1 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new be42_additional_profile_scoped_passthrough_names_json. wc_fast MATCH, 1 fixtures.",
+  "evidence_level": "unclassified_form"
 }

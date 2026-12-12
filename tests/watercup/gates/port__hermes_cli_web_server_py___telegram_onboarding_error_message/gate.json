@@ -37,5 +37,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness already wired to the real port (web_telegram_onboarding_error_message); wc_fast MATCH on the 5 generic fixtures. DEAD_PATH label was wrong (target import-verified in hermes_cli/web_server_messaging.py).",
   "previous_classification": "UNMEASURED",
-  "measured": "PY TARGET GONE"
+  "measured": "PY TARGET GONE",
+  "evidence_level": "unclassified_form"
 }

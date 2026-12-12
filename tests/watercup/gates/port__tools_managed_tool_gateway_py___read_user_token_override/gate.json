@@ -19,5 +19,6 @@
     "{\"scoped_raises_unscoped\": true, \"scoped\": \"scopedtok\", \"env\": \"  envtok \"}",
     "{\"scoped_raises_unscoped\": true, \"scoped\": null, \"env\": null}",
     "{\"scoped_raises_unscoped\": false, \"scoped\": \"   \", \"env\": \"envtok\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

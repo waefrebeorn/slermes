@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): keeper wired to measured bare cc991/cc992_*_json ports (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Warn if docker media delivery is risky non-docker arm (owner located, env scrubbed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

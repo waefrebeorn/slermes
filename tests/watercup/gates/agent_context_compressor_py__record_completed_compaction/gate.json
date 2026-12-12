@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "record_completed_compaction",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_record_completed_compaction. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_record_completed_compaction. wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Animation default delegates to send_image.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc668_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; send seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc668_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; send seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "fixture_constant"
 }

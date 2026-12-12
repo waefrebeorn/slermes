@@ -34,5 +34,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new pc36_tab_for_auth_type_json. wc_fast MATCH, 3 fixtures.",
-  "measured": "NON-DISCRIMINATING"
+  "measured": "NON-DISCRIMINATING",
+  "evidence_level": "unclassified_form"
 }

@@ -21,5 +21,6 @@
     "{\"cached\": null, \"driver_rc\": 0, \"driver_out\": \"overlay2\", \"probe_rc\": 0, \"probe_out\": \"cid123\"}",
     "{\"cached\": null, \"driver_rc\": 0, \"driver_out\": \"overlay2\", \"probe_rc\": 1, \"probe_err\": \"docker: Error response... storage driver not supported\"}",
     "{\"cached\": null, \"raises\": true}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
   ],
   "note": "UNMEASURED (documented): LIVE main imports retired hook from old_updater_main which always raises RetiredUpdaterHook; constant behavior cannot discriminate. Left unmeasured deliberately.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc645_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; stop/bypass seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc645_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; stop/bypass seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

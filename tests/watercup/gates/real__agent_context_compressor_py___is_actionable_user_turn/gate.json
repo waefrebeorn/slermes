@@ -32,5 +32,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Delegate to session_rules actionable-turn test.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): display_kind/steer arm added to actionable port. wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): display_kind/steer arm added to actionable port. wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

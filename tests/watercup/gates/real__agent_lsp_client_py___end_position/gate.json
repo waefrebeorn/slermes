@@ -34,5 +34,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): lspc_end_position faithful rewrite (splitlines + UTF-16 units). wc_fast MATCH, 10 fixtures.",
   "note": "PORTED (measured shape). End position multi-line arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

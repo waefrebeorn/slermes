@@ -29,5 +29,6 @@
     "agent_skill_utils_py__get_all_skills_dirs"
   ],
   "note": "PORTED (measured shape). Get all skills dirs no-roots arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Ghosted skill names from markers + tool calls (call-id seam fed)."
+  "note": "PORTED (measured shape). Ghosted skill names from markers + tool calls (call-id seam fed).",
+  "evidence_level": "unclassified_form"
 }

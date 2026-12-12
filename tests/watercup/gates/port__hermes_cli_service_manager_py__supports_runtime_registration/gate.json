@@ -26,5 +26,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): wc_fast MATCH, 0 mismatches, during the UNMEASURED bulk triage."
+  "relabel_note": "PORTED (measured 2026-12-08): wc_fast MATCH, 0 mismatches, during the UNMEASURED bulk triage.",
+  "evidence_level": "unclassified_form"
 }

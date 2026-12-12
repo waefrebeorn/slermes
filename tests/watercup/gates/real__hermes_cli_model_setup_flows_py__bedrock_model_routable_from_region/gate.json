@@ -39,5 +39,6 @@
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_setup_flows_py__bedrock_model_routable_from_region"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "PORTED (measured). Was DEAD_PATH via module-level hasattr miss on methods; C body was declared in cli_gaps2 header with no implementation -- now implemented in clipboard_helpers.c (counter++/filename/save/append-or-decrement) and measured over fake-powershell strat1/allfail with relative home on both sides."
+  "note": "PORTED (measured). Was DEAD_PATH via module-level hasattr miss on methods; C body was declared in cli_gaps2 header with no implementation -- now implemented in clipboard_helpers.c (counter++/filename/save/append-or-decrement) and measured over fake-powershell strat1/allfail with relative home on both sides.",
+  "evidence_level": "unclassified_form"
 }

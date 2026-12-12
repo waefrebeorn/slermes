@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1349_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hosted-rooms seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
-  "previous_py_module": "gateway/hosted_room_execution_policy.py"
+  "previous_py_module": "gateway/hosted_room_execution_policy.py",
+  "evidence_level": "exception_echo"
 }

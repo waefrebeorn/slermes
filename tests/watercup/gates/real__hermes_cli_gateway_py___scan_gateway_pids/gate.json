@@ -26,5 +26,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___scan_gateway_pids"
   ],
-  "note": "PORTED (measured shape). Proc scan matching via ps fallback (stubs fed)."
+  "note": "PORTED (measured shape). Proc scan matching via ps fallback (stubs fed).",
+  "evidence_level": "unclassified_form"
 }

@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Embedded-error branch: twin embeds provider-error dict; classifier output fed as fixture (real classifier not cupped)."
+  "note": "PORTED (measured core). Embedded-error branch: twin embeds provider-error dict; classifier output fed as fixture (real classifier not cupped).",
+  "evidence_level": "unclassified_form"
 }

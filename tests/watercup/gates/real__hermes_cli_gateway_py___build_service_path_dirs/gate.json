@@ -26,5 +26,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___build_service_path_dirs"
   ],
-  "note": "PORTED (measured shape). Service PATH dirs from existing extras (relative pack)."
+  "note": "PORTED (measured shape). Service PATH dirs from existing extras (relative pack).",
+  "evidence_level": "unclassified_form"
 }

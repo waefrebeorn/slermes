@@ -28,5 +28,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___recover_pending_systemd_restart"
   ],
-  "note": "PORTED (measured shape). Pending systemd restart recovery branches (seams fed)."
+  "note": "PORTED (measured shape). Pending systemd restart recovery branches (seams fed).",
+  "evidence_level": "unclassified_form"
 }

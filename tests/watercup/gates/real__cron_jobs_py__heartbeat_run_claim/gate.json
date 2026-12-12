@@ -41,5 +41,6 @@
   "supersedes": [
     "cron_jobs_py__heartbeat_run_claim"
   ],
-  "note": "PORTED (measured core). Compare-and-refresh on run_claim."
+  "note": "PORTED (measured core). Compare-and-refresh on run_claim.",
+  "evidence_level": "unclassified_form"
 }

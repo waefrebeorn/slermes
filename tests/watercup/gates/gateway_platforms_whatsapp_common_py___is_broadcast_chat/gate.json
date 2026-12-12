@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new whatsapp_common_is_broadcast_chat port. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__gateway_platforms_whatsapp_common_py___is_broadcast_chat"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

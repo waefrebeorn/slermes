@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to snapshot_review_usage (background_review_ports.c) with twin strengthened to materialize the agent from the fixture and render snapshot values (the generated twin passed a fixed namespace and rendered only key count); 7 cases (absent agent defaults, full counters + estimated cost passthrough, numeric-string counter, float truncation, unparseable string -> exc:ValueError both sides, numeric model passthrough, string estimated cost passthrough). Port fixes: counters are now sourced from session_<key> fields (was plain keys), coerced via Python int() semantics (float trunc, bool 1/0, strict string parse; unparseable -> NULL mirroring ValueError), identity fields default to null instead of being omitted, and estimated_cost_usd reads session_estimated_cost_usd with null default (was 0).",
-  "note": "PORTED (measured shape). Snapshot review usage arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Snapshot review usage arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

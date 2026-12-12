@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Authorization seams primed on instance."
+  "note": "PORTED (measured core). Authorization seams primed on instance.",
+  "evidence_level": "unclassified_form"
 }

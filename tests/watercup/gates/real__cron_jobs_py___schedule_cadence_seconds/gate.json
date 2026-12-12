@@ -41,5 +41,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Interval exact; cron gaps for regular exprs (base-time invariant)."
+  "note": "PORTED (measured). Interval exact; cron gaps for regular exprs (base-time invariant).",
+  "evidence_level": "unclassified_form"
 }

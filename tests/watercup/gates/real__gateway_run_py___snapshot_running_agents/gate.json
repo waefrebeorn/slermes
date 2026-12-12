@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Sentinel filtered."
+  "note": "PORTED (measured core). Sentinel filtered.",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Loader seam fed."
+  "note": "PORTED (measured core). Loader seam fed.",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___resolve_detached_python"
   ],
   "note": "PORTED (measured shape). Detached python pythonw-to-console normalization in venv layout.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

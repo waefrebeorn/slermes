@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Hook-absent state only (install path not cupped)."
+  "note": "PORTED (measured shape). Hook-absent state only (install path not cupped).",
+  "evidence_level": "unclassified_form"
 }

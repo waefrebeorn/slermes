@@ -29,5 +29,6 @@
     "hermes_cli_auth_py__get_api_key_provider_status"
   ],
   "note": "PORTED (measured shape). Get api-key provider status env arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

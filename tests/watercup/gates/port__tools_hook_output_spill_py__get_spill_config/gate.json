@@ -19,5 +19,6 @@
     "{\"has_section\": true, \"enabled\": false, \"max_chars\": 0, \"preview_head\": -1, \"preview_tail\": \"x\", \"directory\": null}",
     "{\"has_section\": true, \"raises\": true}",
     "{\"has_section\": true, \"enabled\": null, \"max_chars\": \"300\", \"preview_head\": 0, \"preview_tail\": 0, \"directory\": 42}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

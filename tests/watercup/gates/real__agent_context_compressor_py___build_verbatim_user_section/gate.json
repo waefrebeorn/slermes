@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Verbatim user section (synthetic seam fed)."
+  "note": "PORTED (measured shape). Verbatim user section (synthetic seam fed).",
+  "evidence_level": "unclassified_form"
 }

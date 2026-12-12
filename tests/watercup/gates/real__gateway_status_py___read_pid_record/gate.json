@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Pid record bare-int legacy read.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc548_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; marker/record seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc548_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; marker/record seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

@@ -42,5 +42,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Named-zone pins beyond UTC fall back to hermes offset (documented)."
+  "note": "PORTED (measured core). Named-zone pins beyond UTC fall back to hermes offset (documented).",
+  "evidence_level": "unclassified_form"
 }

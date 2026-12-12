@@ -27,5 +27,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc798_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; update seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "twin_source_exec": true,
-  "note": "PORTED (measured shape). Reload updated runtime modules retired hook arm, source_exec (probe-adjusted)."
+  "note": "PORTED (measured shape). Reload updated runtime modules retired hook arm, source_exec (probe-adjusted).",
+  "evidence_level": "fixture_constant"
 }

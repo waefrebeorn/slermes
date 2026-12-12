@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ge_resolve_connector_url_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_gateway_enroll_py___resolve_connector_url"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

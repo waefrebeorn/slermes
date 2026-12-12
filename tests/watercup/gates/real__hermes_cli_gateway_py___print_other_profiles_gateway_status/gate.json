@@ -27,5 +27,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___print_other_profiles_gateway_status"
   ],
-  "note": "PORTED (measured shape). Other-profiles status print (profiles/find seams)."
+  "note": "PORTED (measured shape). Other-profiles status print (profiles/find seams).",
+  "evidence_level": "unclassified_form"
 }

@@ -41,5 +41,6 @@
   "supersedes": [
     "agent_auxiliary_client_py___maybe_wrap_anthropic"
   ],
-  "note": "PORTED (measured core). Wrap decision only (adapter construction not cupped)."
+  "note": "PORTED (measured core). Wrap decision only (adapter construction not cupped).",
+  "evidence_level": "unclassified_form"
 }

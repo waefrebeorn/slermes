@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core+attached shortcut in harness). Label-only path via entry core with NULL entry approximates _complete(provider-from-label) -- provider-from-label divergence noted in fixture 3 if any."
+  "note": "PORTED (measured core+attached shortcut in harness). Label-only path via entry core with NULL entry approximates _complete(provider-from-label) -- provider-from-label divergence noted in fixture 3 if any.",
+  "evidence_level": "unclassified_form"
 }

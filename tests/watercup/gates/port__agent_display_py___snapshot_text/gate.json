@@ -34,5 +34,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "fixture_note": "absolute paths both sides can read: a text file (content), a second text file, a DIRECTORY (IsADirectoryError -> None), a missing path (None). Relative paths cannot work: the gate runs each side in its own sandbox cwd."
+  "fixture_note": "absolute paths both sides can read: a text file (content), a second text file, a DIRECTORY (IsADirectoryError -> None), a missing path (None). Relative paths cannot work: the gate runs each side in its own sandbox cwd.",
+  "evidence_level": "unclassified_form"
 }

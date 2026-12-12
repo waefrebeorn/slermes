@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Digest VALUE not cupped (blake2b LIVE vs sha256 port documented); tag form only."
+  "note": "PORTED (measured shape). Digest VALUE not cupped (blake2b LIVE vs sha256 port documented); tag form only.",
+  "evidence_level": "unclassified_form"
 }

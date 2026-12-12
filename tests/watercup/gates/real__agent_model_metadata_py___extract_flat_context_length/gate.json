@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 12/12 cups MATCH LIVE Python. Top-level only, _CONTEXT_LENGTH_KEYS order, first accepted coercion wins; bool rejected, floats truncated, comma strings stripped, 1024..10,000,000 inclusive, a nested context_length does not leak and max_tokens is not a window key."
+  "relabel_note": "measured: 12/12 cups MATCH LIVE Python. Top-level only, _CONTEXT_LENGTH_KEYS order, first accepted coercion wins; bool rejected, floats truncated, comma strings stripped, 1024..10,000,000 inclusive, a nested context_length does not leak and max_tokens is not a window key.",
+  "evidence_level": "unclassified_form"
 }

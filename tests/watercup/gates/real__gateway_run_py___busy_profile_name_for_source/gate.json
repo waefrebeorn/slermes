@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "note": "PORTED (measured core). Resolver seam fed."
+  "note": "PORTED (measured core). Resolver seam fed.",
+  "evidence_level": "unclassified_form"
 }

@@ -34,5 +34,6 @@
   "py_fn_repaired_from": "should_compress",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from traced copy of fake cc_should_compress (hardcoded 102400) to cc_flow_should_compress_info; renders should|reason. wc_fast MATCH, 10 fixtures. real__ sibling was a traced-inline fake PORTED -> DUPLICATE superseded_by this gate."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from traced copy of fake cc_should_compress (hardcoded 102400) to cc_flow_should_compress_info; renders should|reason. wc_fast MATCH, 10 fixtures. real__ sibling was a traced-inline fake PORTED -> DUPLICATE superseded_by this gate.",
+  "evidence_level": "unclassified_form"
 }

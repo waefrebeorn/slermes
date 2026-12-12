@@ -42,5 +42,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured; port rewritten to LIVE logic incl. command-line check)."
+  "note": "PORTED (measured; port rewritten to LIVE logic incl. command-line check).",
+  "evidence_level": "unclassified_form"
 }

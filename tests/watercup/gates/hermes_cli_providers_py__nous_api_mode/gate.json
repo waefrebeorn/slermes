@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new pv_nous_api_mode_json (wire seam). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_providers_py__nous_api_mode"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

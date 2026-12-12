@@ -29,5 +29,6 @@
     "hermes_cli_kanban_db_py__scoped_current_board"
   ],
   "note": "PORTED (measured shape). Board scope pin/restore context behavior.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

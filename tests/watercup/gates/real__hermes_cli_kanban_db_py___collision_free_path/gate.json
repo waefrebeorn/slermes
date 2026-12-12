@@ -29,5 +29,6 @@
     "hermes_cli_kanban_db_py___collision_free_path"
   ],
   "note": "PORTED (measured shape). Collision-free attachment path suffixing.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

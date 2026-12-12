@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py__windowless_gateway_restart_spec"
   ],
   "note": "PORTED (measured shape). Windowless restart spec empty-argv passthrough.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Runtime override first, then config model section."
+  "note": "PORTED (measured core). Runtime override first, then config model section.",
+  "evidence_level": "unclassified_form"
 }

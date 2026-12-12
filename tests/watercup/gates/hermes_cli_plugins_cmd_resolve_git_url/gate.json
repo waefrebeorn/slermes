@@ -25,5 +25,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1271_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; plugins-cmd seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "part__hermes_cli_plugins_cmd_py___resolve_git_url"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1259_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; skills-hub seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "tools_skills_hub_py___ssrf_safe_http_get"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

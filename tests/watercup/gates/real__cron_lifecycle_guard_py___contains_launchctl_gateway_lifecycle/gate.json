@@ -29,5 +29,6 @@
     "cron_lifecycle_guard_py___contains_launchctl_gateway_lifecycle"
   ],
   "note": "PORTED (measured shape). Contains launchctl gateway lifecycle kickstart arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

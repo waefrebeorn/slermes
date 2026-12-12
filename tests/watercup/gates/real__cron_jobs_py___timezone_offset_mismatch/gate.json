@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Naive either side -> False; else offset compare."
+  "note": "PORTED (measured core). Naive either side -> False; else offset compare.",
+  "evidence_level": "unclassified_form"
 }

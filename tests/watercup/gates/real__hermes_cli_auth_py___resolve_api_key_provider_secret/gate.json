@@ -29,5 +29,6 @@
     "hermes_cli_auth_py___resolve_api_key_provider_secret"
   ],
   "note": "PORTED (measured shape). Resolve api-key provider secret from env (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

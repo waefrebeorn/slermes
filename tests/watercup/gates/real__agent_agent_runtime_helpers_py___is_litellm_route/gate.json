@@ -37,5 +37,6 @@
   "supersedes": [
     "agent_agent_runtime_helpers_py___is_litellm_route"
   ],
-  "note": "PORTED (measured shape). Is litellm route provider-token arm."
+  "note": "PORTED (measured shape). Is litellm route provider-token arm.",
+  "evidence_level": "unclassified_form"
 }

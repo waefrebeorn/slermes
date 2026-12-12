@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Requested/session/cache fields not cupped (port stores 6 fields)."
+  "note": "PORTED (measured shape). Requested/session/cache fields not cupped (port stores 6 fields).",
+  "evidence_level": "unclassified_form"
 }

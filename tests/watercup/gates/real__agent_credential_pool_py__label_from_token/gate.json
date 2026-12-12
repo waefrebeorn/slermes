@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to label_from_token (credential_pool_custom.c) over unsigned JWT fixtures; 8 discriminating cases (stripped email claim, blank email falling through to preferred_username, upn-only, empty claims, numeric email claim ignored, non-JWT token, bad-segment token, empty token/fallback twin-default arm).",
-  "note": "PORTED (measured shape). JWT claim label extraction with fallback."
+  "note": "PORTED (measured shape). JWT claim label extraction with fallback.",
+  "evidence_level": "unclassified_form"
 }

@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to agent_runtime_helpers_prompt_caching_disabled_from_config through the real config loader (temp SLERMES_HOME per case, twin defaults mirrored); 13 cases (twin-default off, valid tiers 5m/1h, off/OFF, empty string -> False, missing cache_ttl -> False, boolean false -> True, numeric ttl -> False, none/no -> True, empty-config twin-default arm, unrelated keys -> False). Port fixes: cache_ttl_means_disabled now lowercases before comparing (Python str(ttl).lower()) instead of a partial case list, and empty string reads False as in Python (was True); raw ttl loader maps JSON false to \"false\" so the disable signal survives the string-typed port. The sibling configured_cache_ttl gate re-measures MATCH after these changes.",
-  "note": "PORTED (measured shape). Prompt caching disabled from config off arm (seam primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Prompt caching disabled from config off arm (seam primed, probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

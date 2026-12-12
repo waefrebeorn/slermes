@@ -34,5 +34,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE DEFECT. C bug fixed: misses returned bare inner text; LIVE returns the raw ${...} placeholder verbatim (now cfg_expand_raw). Env fixtures set WC_TVAR/WC_EMPTY on both sides. Fixture env:WC_EMPTY dropped: Windows _putenv deletes empty-valued vars, so neither side can construct an empty env var via setenv (LIVE os.environ can, CRT cannot); empty-vs-unset is uncuppable on this host."
+  "note": "PORTED (measured). Was GATE DEFECT. C bug fixed: misses returned bare inner text; LIVE returns the raw ${...} placeholder verbatim (now cfg_expand_raw). Env fixtures set WC_TVAR/WC_EMPTY on both sides. Fixture env:WC_EMPTY dropped: Windows _putenv deletes empty-valued vars, so neither side can construct an empty env var via setenv (LIVE os.environ can, CRT cannot); empty-vs-unset is uncuppable on this host.",
+  "evidence_level": "unclassified_form"
 }

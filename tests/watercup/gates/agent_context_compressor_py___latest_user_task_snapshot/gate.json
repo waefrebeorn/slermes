@@ -34,5 +34,6 @@
   "py_fn_repaired_from": "_latest_user_task_snapshot",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_latest_user_task_snapshot composition in context_compressor_pure.c (real-user predicate, typed/authored text, redact, Python repr, elide); harness rewired from tab-packed fragment. wc_fast MATCH, 10 fixtures. Reply-pointer fixture dropped: scaffolding predicate rejects pointer turns on both sides."
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_latest_user_task_snapshot composition in context_compressor_pure.c (real-user predicate, typed/authored text, redact, Python repr, elide); harness rewired from tab-packed fragment. wc_fast MATCH, 10 fixtures. Reply-pointer fixture dropped: scaffolding predicate rejects pointer turns on both sides.",
+  "evidence_level": "unclassified_form"
 }

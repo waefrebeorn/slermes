@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): port gained |<>; char arm. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_console_engine_py___contains_shell_syntax"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

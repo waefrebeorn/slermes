@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). on_time/late/catch_up thresholds."
+  "note": "PORTED (measured core). on_time/late/catch_up thresholds.",
+  "evidence_level": "unclassified_form"
 }

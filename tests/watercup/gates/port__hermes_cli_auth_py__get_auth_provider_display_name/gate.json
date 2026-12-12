@@ -41,5 +41,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new au_display_name_json (registry seam). wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new au_display_name_json (registry seam). wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

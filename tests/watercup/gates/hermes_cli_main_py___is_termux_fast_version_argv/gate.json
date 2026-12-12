@@ -29,5 +29,6 @@
   "previous_relabel_note": "phantom py_fn: hermes_cli/main.py does not expose _is_termux_fast_version_argv (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "supersedes": [
     "part__hermes_cli_main_py___is_termux_fast_version_argv"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

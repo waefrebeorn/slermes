@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 6/6 cups MATCH LIVE Python on the RESULTING cache (key set and insertion order). Python: cache[model_id] = entry, then setdefault(split('/', 1)[1]) -- for \"a/\" that tail is the EMPTY string and setdefault creates it; the C required a non-empty tail, so \"a/\" produced no alias. Also covers setdefault not overwriting an existing bare key."
+  "relabel_note": "measured: 6/6 cups MATCH LIVE Python on the RESULTING cache (key set and insertion order). Python: cache[model_id] = entry, then setdefault(split('/', 1)[1]) -- for \"a/\" that tail is the EMPTY string and setdefault creates it; the C required a non-empty tail, so \"a/\" produced no alias. Also covers setdefault not overwriting an existing bare key.",
+  "evidence_level": "unclassified_form"
 }

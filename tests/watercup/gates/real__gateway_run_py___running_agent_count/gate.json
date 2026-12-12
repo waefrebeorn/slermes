@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Count over _running_agents (sentinel counts as agent)."
+  "note": "PORTED (measured shape). Count over _running_agents (sentinel counts as agent).",
+  "evidence_level": "unclassified_form"
 }

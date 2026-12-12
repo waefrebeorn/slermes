@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new au_is_terminal_refresh_json (flow seam, frozen-dataclass setattr). wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new au_is_terminal_refresh_json (flow seam, frozen-dataclass setattr). wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

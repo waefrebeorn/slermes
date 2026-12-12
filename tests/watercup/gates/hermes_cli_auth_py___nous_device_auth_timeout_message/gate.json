@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new timeout message port (slermes-owned; twin identity-normalizes). wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py___nous_device_auth_timeout_message"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

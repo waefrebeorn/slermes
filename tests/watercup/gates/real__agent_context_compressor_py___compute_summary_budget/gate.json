@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Summary budget clamp [2000, max] at 20% ratio."
+  "note": "PORTED (measured core). Summary budget clamp [2000, max] at 20% ratio.",
+  "evidence_level": "unclassified_form"
 }

@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Pid extraction from record dicts."
+  "note": "PORTED (measured shape). Pid extraction from record dicts.",
+  "evidence_level": "unclassified_form"
 }

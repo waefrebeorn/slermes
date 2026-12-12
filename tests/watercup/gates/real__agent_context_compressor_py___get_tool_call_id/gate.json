@@ -32,5 +32,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Canonical call id with call_id>id precedence + strip.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_get_tool_call_id_by_tc2 stripped port. wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_get_tool_call_id_by_tc2 stripped port. wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

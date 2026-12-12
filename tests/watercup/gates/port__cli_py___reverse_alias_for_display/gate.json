@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc318_reverse_alias_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; load_config/cache seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc318_reverse_alias_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; load_config/cache seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

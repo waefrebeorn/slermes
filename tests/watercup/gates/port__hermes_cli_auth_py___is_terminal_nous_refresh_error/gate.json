@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new au_is_terminal_refresh_json (flow seam). wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). Is terminal nous refresh error arm (owner located, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

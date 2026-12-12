@@ -37,5 +37,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_sanitize_outbound_text",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new wa_sanitize_outbound_json. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new wa_sanitize_outbound_json. wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

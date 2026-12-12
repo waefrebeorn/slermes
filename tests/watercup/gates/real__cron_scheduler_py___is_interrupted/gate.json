@@ -29,5 +29,6 @@
     "cron_scheduler_py___is_interrupted"
   ],
   "note": "PORTED (measured shape). Interrupted-job peek over primed registry (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). drain=0 fixtures (join timing unmeasured); _stop_pool seam fed."
+  "note": "PORTED (measured shape). drain=0 fixtures (join timing unmeasured); _stop_pool seam fed.",
+  "evidence_level": "unclassified_form"
 }

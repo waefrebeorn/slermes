@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___build_gateway_vbs_script"
   ],
   "note": "PORTED (measured shape). Gateway vbs launcher script build (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Stale tool-result image retirement keep-newest count.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc338_retire_images_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; has-images/strip seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc338_retire_images_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; has-images/strip seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

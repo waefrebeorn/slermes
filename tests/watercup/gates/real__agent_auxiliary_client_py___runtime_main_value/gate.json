@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Falsy -> empty string."
+  "note": "PORTED (measured core). Falsy -> empty string.",
+  "evidence_level": "unclassified_form"
 }

@@ -34,5 +34,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Was PORT_BLIND. Stamp existence + size cupped; mtime_ns/ino are per-file identity (C uses seconds mtime -- functional equivalence for merge checks, noted)."
+  "note": "PORTED (measured shape). Was PORT_BLIND. Stamp existence + size cupped; mtime_ns/ino are per-file identity (C uses seconds mtime -- functional equivalence for merge checks, noted).",
+  "evidence_level": "unclassified_form"
 }

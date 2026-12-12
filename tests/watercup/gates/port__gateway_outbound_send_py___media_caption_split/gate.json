@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new gws_media_caption_split_json (+ gate name recovery). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "tools_send_message_tool_py___media_caption_split"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "tools_registry_py___check_fn_cached"
   ],
   "note": "PORTED (measured shape). Check-fn TTL cache hit (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

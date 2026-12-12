@@ -39,5 +39,6 @@
   "supersedes": [
     "cron_jobs_py___fire_job_lock"
   ],
-  "note": "PORTED (measured shape). Fence acquire + uuid5 lockfile observable; timeout fail-closed path not cupped."
+  "note": "PORTED (measured shape). Fence acquire + uuid5 lockfile observable; timeout fail-closed path not cupped.",
+  "evidence_level": "unclassified_form"
 }

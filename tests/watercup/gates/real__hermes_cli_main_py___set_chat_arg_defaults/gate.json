@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Chat arg defaults source stamping.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc441_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; args/stdin seams via fixture fields + twin patches). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc441_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; args/stdin seams via fixture fields + twin patches). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

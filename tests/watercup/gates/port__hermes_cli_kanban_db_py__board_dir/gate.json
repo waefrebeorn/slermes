@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new kb30_board_dir_json (home seam). wc_fast MATCH, 3 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new kb30_board_dir_json (home seam). wc_fast MATCH, 3 fixtures.",
+  "evidence_level": "unclassified_form"
 }

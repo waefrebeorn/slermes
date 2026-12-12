@@ -36,5 +36,6 @@
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "tools_mcp_tool_py___is_session_expired_error"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

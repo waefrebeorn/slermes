@@ -28,5 +28,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___print_gateway_process_mismatch"
   ],
-  "note": "PORTED (measured shape). Process/service mismatch print (stdout captured; hermes->slermes guidance normalized)."
+  "note": "PORTED (measured shape). Process/service mismatch print (stdout captured; hermes->slermes guidance normalized).",
+  "evidence_level": "unclassified_form"
 }

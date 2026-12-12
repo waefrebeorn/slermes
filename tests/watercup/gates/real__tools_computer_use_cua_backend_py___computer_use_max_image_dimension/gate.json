@@ -29,5 +29,6 @@
     "tools_computer_use_cua_backend_py___computer_use_max_image_dimension"
   ],
   "note": "PORTED (measured shape). Max image dimension arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Terminate identity guard + signal selection (win32 SIGTERM fallback).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc561_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; start-time/force-guard seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc561_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; start-time/force-guard seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

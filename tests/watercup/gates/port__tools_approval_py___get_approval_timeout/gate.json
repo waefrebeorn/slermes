@@ -34,5 +34,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new ac40_get_approval_timeout_json. wc_fast MATCH, 6 fixtures.",
   "previous_classification": "STUB_GATE",
-  "previous_py_module": "tools/approval.py"
+  "previous_py_module": "tools/approval.py",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___preserve_hermes_home_path"
   ],
   "note": "PORTED (measured shape). Hermes-home path spelling preservation (home seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

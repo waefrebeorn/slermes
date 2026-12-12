@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Gateway profile list print (profiles/status seams)."
+  "note": "PORTED (measured shape). Gateway profile list print (profiles/status seams).",
+  "evidence_level": "unclassified_form"
 }

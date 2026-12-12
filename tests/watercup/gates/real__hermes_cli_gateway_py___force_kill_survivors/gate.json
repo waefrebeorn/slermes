@@ -23,5 +23,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Survivor SIGKILL loop (kill seam; win32 SIGTERM fallback signal)."
+  "note": "PORTED (measured shape). Survivor SIGKILL loop (kill seam; win32 SIGTERM fallback signal).",
+  "evidence_level": "unclassified_form"
 }

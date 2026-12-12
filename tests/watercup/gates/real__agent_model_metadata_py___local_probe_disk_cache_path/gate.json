@@ -22,5 +22,6 @@
   ],
   "note": "which file the memo lives in: HERMES_HOME/cache/<name>, one separator at root",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 3/3 against LIVE Python. Pins WHICH file the local probe memo lives in (HERMES_HOME/cache/local_endpoint_probes.json) -- invisible to any test that only exercises the reader and writer against each other, since both would agree on the wrong path. Now built from mm_cache_file instead of its own sprintf."
+  "relabel_note": "measured 3/3 against LIVE Python. Pins WHICH file the local probe memo lives in (HERMES_HOME/cache/local_endpoint_probes.json) -- invisible to any test that only exercises the reader and writer against each other, since both would agree on the wrong path. Now built from mm_cache_file instead of its own sprintf.",
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Session patch setters in LIVE order with validation gates."
+  "note": "PORTED (measured shape). Session patch setters in LIVE order with validation gates.",
+  "evidence_level": "unclassified_form"
 }

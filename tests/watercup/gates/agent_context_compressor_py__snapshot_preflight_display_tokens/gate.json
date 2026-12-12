@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "snapshot_preflight_display_tokens",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_snapshot_preflight_display_tokens. wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_snapshot_preflight_display_tokens. wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

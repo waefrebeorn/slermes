@@ -31,5 +31,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
   "supersedes": [
     "real__hermes_cli_session_export_md_py___message_count"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

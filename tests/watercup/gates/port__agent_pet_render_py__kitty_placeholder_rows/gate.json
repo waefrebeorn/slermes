@@ -36,5 +36,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "fixture_note": "kitty_placeholder_rows takes (cols, rows) and returns list[str]; the fixture feeds 'cols,rows' pairs, including the max(1,...) clamps (0,0 and -3) and a row index past the end of the 297-entry diacritic table (300 rows -> the last diacritic repeats)."
+  "fixture_note": "kitty_placeholder_rows takes (cols, rows) and returns list[str]; the fixture feeds 'cols,rows' pairs, including the max(1,...) clamps (0,0 and -3) and a row index past the end of the 297-entry diacritic table (300 rows -> the last diacritic repeats).",
+  "evidence_level": "unclassified_form"
 }

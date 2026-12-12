@@ -32,5 +32,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL) and the twin rendered a constant \"void\". Both now capture the printed line. Port fix: DC_RESET emitted the ANSI reset unconditionally; now gated by doctor_use_color() like the cyan code (Python color() emits nothing when color is off). Sibling check_ok/warn/fail share the macro. wc_fast MATCH, 4 fixtures; color-on arm unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL) and the twin rendered a constant \"void\". Both now capture the printed line. Port fix: DC_RESET emitted the ANSI reset unconditionally; now gated by doctor_use_color() like the cyan code (Python color() emits nothing when color is off). Sibling check_ok/warn/fail share the macro. wc_fast MATCH, 4 fixtures; color-on arm unmeasured.",
+  "evidence_level": "unclassified_form"
 }

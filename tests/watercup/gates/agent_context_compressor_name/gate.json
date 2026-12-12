@@ -37,5 +37,6 @@
   "py_fn_repaired_from": "name",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): cc_name() == 'compressor' verified against live name property. Verdict NON-DISCRIMINATING by construction (constant property; inputs cannot move it)."
+  "relabel_note": "PORTED (measured 2026-12-08): cc_name() == 'compressor' verified against live name property. Verdict NON-DISCRIMINATING by construction (constant property; inputs cannot move it).",
+  "evidence_level": "unclassified_form"
 }

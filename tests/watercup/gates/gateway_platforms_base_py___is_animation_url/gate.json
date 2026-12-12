@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to gw_base__is_animation_url. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__gateway_platforms_base_py___is_animation_url"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

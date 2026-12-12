@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new ws39_has_valid_query_token_json. wc_fast MATCH, 5 fixtures.",
   "note": "PORTED (measured shape). Has valid query token bad arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

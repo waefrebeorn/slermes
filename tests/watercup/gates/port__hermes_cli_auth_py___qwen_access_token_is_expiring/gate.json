@@ -39,5 +39,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new au_qwen_expiring_json (long long ms). wc_fast MATCH, 6 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new au_qwen_expiring_json (long long ms). wc_fast MATCH, 6 fixtures.",
+  "evidence_level": "unclassified_form"
 }

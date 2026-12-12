@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). End-operation idle signal on zero (owner located).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1134_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay-runtime seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc1134_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay-runtime seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "exception_echo"
 }

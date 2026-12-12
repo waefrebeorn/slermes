@@ -30,5 +30,6 @@
   "relabel_note": "fixtures were degenerate; inputs now span known provider ids and an unknown one. 4/4 MATCH.",
   "supersedes": [
     "port__hermes_cli_auth_py__is_known_auth_provider"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

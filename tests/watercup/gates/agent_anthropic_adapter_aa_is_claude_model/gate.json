@@ -34,5 +34,6 @@
   "supersedes": [
     "agent_anthropic_adapter_py___is_claude_model",
     "port__agent_anthropic_adapter_py___is_claude_model"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

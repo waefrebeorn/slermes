@@ -34,5 +34,6 @@
   "py_fn_repaired_from": "resolve_filter_field",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new wf_resolve_field port. wc_fast MATCH, 10 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new wf_resolve_field port. wc_fast MATCH, 10 fixtures.",
+  "evidence_level": "unclassified_form"
 }

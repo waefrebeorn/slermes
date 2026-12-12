@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Audit-context to cron origin mapping (remote->source_ip)."
+  "note": "PORTED (measured shape). Audit-context to cron origin mapping (remote->source_ip).",
+  "evidence_level": "unclassified_form"
 }

@@ -40,5 +40,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "note": "PORTED (measured). Was STUB_GATE over clipboard_gaps3.c strdup(\"\") stub (now delegating to the real dispatcher). clipboard_has_clipboard_image added to clipboard_helpers.c: darwin _macos_has_image, win32 _windows_has_image, linux any(enabled has) with wsl/wayland gating. CLIP_WC_PLATFORM override mirrors twin sys.platform patch."
+  "note": "PORTED (measured). Was STUB_GATE over clipboard_gaps3.c strdup(\"\") stub (now delegating to the real dispatcher). clipboard_has_clipboard_image added to clipboard_helpers.c: darwin _macos_has_image, win32 _windows_has_image, linux any(enabled has) with wsl/wayland gating. CLIP_WC_PLATFORM override mirrors twin sys.platform patch.",
+  "evidence_level": "unclassified_form"
 }

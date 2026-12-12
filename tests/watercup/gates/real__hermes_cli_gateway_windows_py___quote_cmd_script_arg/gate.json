@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___quote_cmd_script_arg"
   ],
   "note": "PORTED (measured shape). Cmd script argument quoting rules.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

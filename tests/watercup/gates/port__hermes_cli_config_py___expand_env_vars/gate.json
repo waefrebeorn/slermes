@@ -32,5 +32,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND. JSON recursion core added; string expander delegates to measured _env_expand_match semantics (was shell-style ${VAR:-def})."
+  "note": "PORTED (measured). Was PORT_BLIND. JSON recursion core added; string expander delegates to measured _env_expand_match semantics (was shell-style ${VAR:-def}).",
+  "evidence_level": "unclassified_form"
 }

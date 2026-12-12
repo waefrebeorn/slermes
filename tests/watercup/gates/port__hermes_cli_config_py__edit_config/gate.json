@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured, decision-only). Was UNMEASURED MISMATCH [0] home: harness home persisted across runs so the seed file already existed (created=0) while the twin mkdtemp always created=1 -- port was correct, harness leaked state. Harness now removes the seed before the call; MATCH verified twice consecutively."
+  "note": "PORTED (measured, decision-only). Was UNMEASURED MISMATCH [0] home: harness home persisted across runs so the seed file already existed (created=0) while the twin mkdtemp always created=1 -- port was correct, harness leaked state. Harness now removes the seed before the call; MATCH verified twice consecutively.",
+  "evidence_level": "unclassified_form"
 }

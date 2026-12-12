@@ -29,5 +29,6 @@
   "previous_relabel_note": "phantom py_fn: gateway/session.py does not expose _ensure_loaded (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "supersedes": [
     "port__gateway_session_py___ensure_loaded"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

@@ -43,5 +43,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new ml34_should_use_ollama_native_json. wc_fast MATCH, 10 fixtures.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Lazy-load forwarding decision."
+  "note": "PORTED (measured core). Lazy-load forwarding decision.",
+  "evidence_level": "unclassified_form"
 }

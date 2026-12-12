@@ -37,5 +37,6 @@
   "note": "PORTED 5/5. Was a print-stub: an int-returning function that PRINTED a banner built from the raw argument (the argument itself was used as the model name), so no cup could ever agree with LIVE's returned string and the text was wrong for every real input. Now bcd_build_codex_gpt5_autoraise_notice(autoraise_json, context_length) returns the banner: model = last path segment of autoraise.model (or gpt-5.4/5.5), lowercased and stripped; cap = round(ctx/1000)K when ctx>0 else 128K for gpt-5.3-codex-spark / 272K otherwise; from/to rounded half-to-even like Python's round(). All five fixtures produce byte-identical text including the U+2139 glyph.",
   "supersedes": [
     "real__agent_agent_init_py___build_codex_gpt5_autoraise_notice"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

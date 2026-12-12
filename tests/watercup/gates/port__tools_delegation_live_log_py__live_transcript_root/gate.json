@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new dll42_live_transcript_root_json. wc_fast MATCH, 2 fixtures.",
   "supersedes": [
     "tools_delegation_live_log_py__live_transcript_root"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new sv_selectable_tiers_json port. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__agent_subscription_view_py__selectable_tiers"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

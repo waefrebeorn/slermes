@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Normalizer seam-fed; exception -> identity."
+  "note": "PORTED (measured core). Normalizer seam-fed; exception -> identity.",
+  "evidence_level": "unclassified_form"
 }

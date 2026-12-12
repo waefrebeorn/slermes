@@ -42,5 +42,6 @@
   "superseded_by": "hermes_cli_update_cmd_py___is_fork",
   "supersedes": [
     "update_cmd_is_fork"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

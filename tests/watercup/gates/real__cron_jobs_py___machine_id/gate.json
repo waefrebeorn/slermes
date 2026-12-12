@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Env wins stripped; else host:pid (pid normalized)."
+  "note": "PORTED (measured core). Env wins stripped; else host:pid (pid normalized).",
+  "evidence_level": "unclassified_form"
 }

@@ -28,5 +28,6 @@
   "py_fn_repaired_from": "has_content_to_compress",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc109_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; t() i18n + tail-cut seams via fixture/twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches (keeper measured directly; duplicate gate also MATCH)."
+  "relabel_note": "PORTED (measured 2026-12-10): cc109_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; t() i18n + tail-cut seams via fixture/twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches (keeper measured directly; duplicate gate also MATCH).",
+  "evidence_level": "unclassified_form"
 }

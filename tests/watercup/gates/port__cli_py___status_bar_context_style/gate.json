@@ -40,5 +40,6 @@
   "relabel_note": "PORTED (measured 2026-12-10, tier-1/2 batch): was mislabeled DEAD_PATH; live definer hermes_cli/cli_status_bar_mixin.py:_status_bar_context_style import-verified in v1.0.0. Harness wired to real port cli_status_bar_context_style (src/cli/cli_helpers2.c). wc_fast MATCH on refixture inputs (0/49/50/81/95) accepted over gate.json generic scalars; inputs_alt.json folded in. 5 fixtures.",
   "previous_classification": "UNMEASURED",
   "measured": "MATCH",
-  "previous_relabel_note": "UNMEASURED (tier-2 batch 2026-12-10): live target verified; wc_fast MATCH - harness fingerprint review required before PORTED."
+  "previous_relabel_note": "UNMEASURED (tier-2 batch 2026-12-10): live target verified; wc_fast MATCH - harness fingerprint review required before PORTED.",
+  "evidence_level": "unclassified_form"
 }

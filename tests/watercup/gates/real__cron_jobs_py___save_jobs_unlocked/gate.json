@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Merge-unexpected + corrupt refusal; replace bypasses both."
+  "note": "PORTED (measured core). Merge-unexpected + corrupt refusal; replace bypasses both.",
+  "evidence_level": "unclassified_form"
 }

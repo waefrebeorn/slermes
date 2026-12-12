@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ws_has_valid_token_json (token seam). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_web_server_py___has_valid_session_token"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

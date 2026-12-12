@@ -38,5 +38,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): cronjobs_parse_duration bare-unit fix + wired. wc_fast MATCH, 12 fixtures.",
   "supersedes": [
     "port__cron_jobs_py__parse_duration"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

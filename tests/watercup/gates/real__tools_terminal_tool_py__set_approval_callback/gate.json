@@ -29,5 +29,6 @@
     "tools_terminal_tool_py__set_approval_callback"
   ],
   "note": "PORTED (measured shape). set_approval_callback register arm (seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

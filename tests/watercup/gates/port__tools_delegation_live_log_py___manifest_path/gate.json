@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new dll41_manifest_path_json (live fn in subagents/live_log). wc_fast MATCH, 2 fixtures.",
   "supersedes": [
     "tools_delegation_live_log_py___manifest_path"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Cmd runs empty-runs arm (seams primed, probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1111_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kanban seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc1111_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kanban seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "exception_echo"
 }

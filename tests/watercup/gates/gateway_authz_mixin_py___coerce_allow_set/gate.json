@@ -37,5 +37,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
   "supersedes": [
     "port__gateway_authz_mixin_py___coerce_allow_set"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

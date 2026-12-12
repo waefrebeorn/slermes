@@ -29,5 +29,6 @@
     "cron_lifecycle_guard_py__contains_launchctl_submit_command"
   ],
   "note": "PORTED (measured shape). Contains launchctl submit command clean arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

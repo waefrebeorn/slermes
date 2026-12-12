@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new dll41_one_line_json (live fn in subagents/live_log). wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "tools_delegation_live_log_py___one_line"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

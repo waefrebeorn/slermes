@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new mcg33_pricing_from_model_info_json. wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new mcg33_pricing_from_model_info_json. wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

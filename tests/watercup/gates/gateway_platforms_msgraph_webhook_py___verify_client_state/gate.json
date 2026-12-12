@@ -31,5 +31,6 @@
   "py_fn_repaired_from": "_verify_client_state",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): verify_client_state empty-expected guard fixed. wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): verify_client_state empty-expected guard fixed. wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

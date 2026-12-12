@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Fenced-code masking; JSON-string masking unmeasured (documented)."
+  "note": "PORTED (measured core). Fenced-code masking; JSON-string masking unmeasured (documented).",
+  "evidence_level": "unclassified_form"
 }

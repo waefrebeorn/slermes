@@ -29,5 +29,6 @@
     "tools_environments_local_py___prepend_hermes_bin_dir"
   ],
   "note": "PORTED (measured shape). Prepend hermes bin dir none arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

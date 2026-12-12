@@ -26,5 +26,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___strip_optional_systemd_directives"
   ],
-  "note": "PORTED (measured shape). Optional systemd directive stripping."
+  "note": "PORTED (measured shape). Optional systemd directive stripping.",
+  "evidence_level": "unclassified_form"
 }

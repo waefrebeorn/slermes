@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py__get_startup_entry_path"
   ],
   "note": "PORTED (measured shape). Startup entry path composition (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -32,5 +32,6 @@
   "supersedes": [
     "update_cmd_resolve_pre_update_backup_mode"
   ],
-  "measured": "NON-DISCRIMINATING"
+  "measured": "NON-DISCRIMINATING",
+  "evidence_level": "unclassified_form"
 }

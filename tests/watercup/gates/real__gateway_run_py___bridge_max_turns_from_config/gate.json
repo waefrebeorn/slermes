@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Env-bridge effects; profile_scoped seam fed."
+  "note": "PORTED (measured core). Env-bridge effects; profile_scoped seam fed.",
+  "evidence_level": "unclassified_form"
 }

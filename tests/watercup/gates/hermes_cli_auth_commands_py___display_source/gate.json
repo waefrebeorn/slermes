@@ -32,5 +32,6 @@
   "relabel_note": "port bug: same int-return/print stub. Rewrote to return the source (or source after \"manual:\"); harness cups it. 6/6 MATCH.",
   "supersedes": [
     "port__hermes_cli_auth_commands_py___display_source"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

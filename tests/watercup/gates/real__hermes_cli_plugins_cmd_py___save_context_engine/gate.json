@@ -29,5 +29,6 @@
     "hermes_cli_plugins_cmd_py___save_context_engine"
   ],
   "note": "PORTED (measured shape). Save context engine arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

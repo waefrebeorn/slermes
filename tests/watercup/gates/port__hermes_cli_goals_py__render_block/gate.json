@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Render block empty-contract arm.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new gl27_contract_render_block_json (GoalContract). wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new gl27_contract_render_block_json (GoalContract). wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

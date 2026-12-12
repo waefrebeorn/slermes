@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy of the WRONG function (clear_credential_files void). Rewired to the real port with fixed container_base; twin+harness materialize a temp HERMES_HOME with cache/images so the mounts arm is discriminating (mounted -> /root/.hermes/cache/images/pic.png). wc_fast MATCH, 3 fixtures. C port lacks Python's symlink-resolved second arm (unmeasured)."
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy of the WRONG function (clear_credential_files void). Rewired to the real port with fixed container_base; twin+harness materialize a temp HERMES_HOME with cache/images so the mounts arm is discriminating (mounted -> /root/.hermes/cache/images/pic.png). wc_fast MATCH, 3 fixtures. C port lacks Python's symlink-resolved second arm (unmeasured).",
+  "evidence_level": "unclassified_form"
 }

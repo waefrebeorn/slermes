@@ -29,5 +29,6 @@
     "tools_environments_local_py___quote_bash_path"
   ],
   "note": "PORTED (measured shape). Quote bash path arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

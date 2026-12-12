@@ -29,5 +29,6 @@
     "gateway_pairing_py___platform_uses_whatsapp_identity"
   ],
   "note": "PORTED (measured shape). Platform uses whatsapp identity arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

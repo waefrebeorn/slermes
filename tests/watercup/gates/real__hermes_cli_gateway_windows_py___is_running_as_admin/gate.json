@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___is_running_as_admin"
   ],
   "note": "PORTED (measured shape). Admin elevation probe delegation (acl seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

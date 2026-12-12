@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Outcome dispatch (error classification not cupped)."
+  "note": "PORTED (measured core). Outcome dispatch (error classification not cupped).",
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Source/vars seams fed; recorded subset packed."
+  "note": "PORTED (measured core). Source/vars seams fed; recorded subset packed.",
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Absorb/caption/merge-text/replace branches over real MessageEvent."
+  "note": "PORTED (measured core). Absorb/caption/merge-text/replace branches over real MessageEvent.",
+  "evidence_level": "unclassified_form"
 }

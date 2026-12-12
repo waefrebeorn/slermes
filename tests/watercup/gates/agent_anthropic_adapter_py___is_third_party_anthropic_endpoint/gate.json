@@ -31,5 +31,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "port bug: the C implemented a different rule (non-Anthropic-owned AND containing \"anthropic\") instead of the reference \"non-empty and anthropic.com not in it\". Rewritten. 5/5 MATCH."
+  "relabel_note": "port bug: the C implemented a different rule (non-Anthropic-owned AND containing \"anthropic\") instead of the reference \"non-empty and anthropic.com not in it\". Rewritten. 5/5 MATCH.",
+  "evidence_level": "unclassified_form"
 }

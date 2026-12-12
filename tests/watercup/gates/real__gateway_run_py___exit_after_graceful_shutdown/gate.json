@@ -29,5 +29,6 @@
     "gateway_run_py___exit_after_graceful_shutdown"
   ],
   "note": "PORTED (measured shape). Exit after graceful shutdown primed-os arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

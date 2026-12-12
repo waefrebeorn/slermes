@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new mc91_*_json fixture ports in src/tools/mcp_tool_errors.c (hex-wrapped fixtures; gate py_module repointed to the defining submodule), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "evidence_level": "unclassified_form"
 }

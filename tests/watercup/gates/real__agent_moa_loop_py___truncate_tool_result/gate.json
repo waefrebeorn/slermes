@@ -33,5 +33,6 @@
     "agent_moa_loop_py___truncate_tool_result"
   ],
   "note": "PORTED (measured shape). Truncate tool result short-text arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

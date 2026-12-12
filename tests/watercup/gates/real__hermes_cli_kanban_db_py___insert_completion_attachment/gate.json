@@ -29,5 +29,6 @@
     "hermes_cli_kanban_db_py___insert_completion_attachment"
   ],
   "note": "PORTED (measured shape). Completion attachment insert over LIVE schema.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

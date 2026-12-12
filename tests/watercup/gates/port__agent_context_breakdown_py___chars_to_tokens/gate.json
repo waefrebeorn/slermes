@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cb_chars_to_tokens_json. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cb_chars_to_tokens_json. wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

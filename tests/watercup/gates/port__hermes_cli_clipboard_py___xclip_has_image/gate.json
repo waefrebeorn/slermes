@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "note": "PORTED via PATH shim (was NON_DISCRIMINATING zero-params). Shares fake_xclip.c/build/xclip.exe with the xclip_save gate; cup = return + shim argv log. png_rc1 pins this fn requiring returncode==0 (its probe checks rc AND stdout, unlike _xclip_save). C defect fixed: old PoP piped through `grep -q` whose capture is always NULL, so it returned false unconditionally (and leaked); now clip_run_capture + rc==0 + strstr."
+  "note": "PORTED via PATH shim (was NON_DISCRIMINATING zero-params). Shares fake_xclip.c/build/xclip.exe with the xclip_save gate; cup = return + shim argv log. png_rc1 pins this fn requiring returncode==0 (its probe checks rc AND stdout, unlike _xclip_save). C defect fixed: old PoP piped through `grep -q` whose capture is always NULL, so it returned false unconditionally (and leaked); now clip_run_capture + rc==0 + strstr.",
+  "evidence_level": "unclassified_form"
 }

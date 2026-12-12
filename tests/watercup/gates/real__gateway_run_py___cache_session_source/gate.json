@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). LRU move-to-end + eviction (dataclass source fed)."
+  "note": "PORTED (measured core). LRU move-to-end + eviction (dataclass source fed).",
+  "evidence_level": "unclassified_form"
 }

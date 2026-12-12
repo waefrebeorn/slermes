@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new resolve_max_json (gateway fallback + coerce). wc_fast MATCH, 10 fixtures.",
   "supersedes": [
     "port__hermes_cli_active_sessions_py__resolve_max_concurrent_sessions"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

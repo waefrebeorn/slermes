@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Install scope prompt mapping + root tip.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc629_prompt_install_scope_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; euid seam). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc629_prompt_install_scope_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; euid seam). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "fixture_constant"
 }

@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Profile-dirs/home seams fed; GENERATED_SUBDIR assumed 'generated' (verify via cup)."
+  "note": "PORTED (measured core). Profile-dirs/home seams fed; GENERATED_SUBDIR assumed 'generated' (verify via cup).",
+  "evidence_level": "unclassified_form"
 }

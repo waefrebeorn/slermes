@@ -32,5 +32,6 @@
   "relabel_note": "fixtures were degenerate; inputs now span the two no-preview verbs (skills_list, session_search) vs ordinary tools. 6/6 MATCH.",
   "supersedes": [
     "port__agent_display_py__verb_drops_preview"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -39,5 +39,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new sr36_coerce_text_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "sessionrecap_coerce_text"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -30,5 +30,6 @@
   "supersedes": [
     "gateway_run_py___send_or_update_status_coro"
   ],
-  "note": "PORTED (measured shape). Async dispatch decision with fake adapter."
+  "note": "PORTED (measured shape). Async dispatch decision with fake adapter.",
+  "evidence_level": "unclassified_form"
 }

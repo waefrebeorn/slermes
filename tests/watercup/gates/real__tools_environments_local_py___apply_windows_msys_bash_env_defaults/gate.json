@@ -29,5 +29,6 @@
     "tools_environments_local_py___apply_windows_msys_bash_env_defaults"
   ],
   "note": "PORTED (measured shape). Apply windows msys bash env defaults arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

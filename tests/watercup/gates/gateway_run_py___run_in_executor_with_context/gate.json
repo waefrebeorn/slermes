@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "_run_in_executor_with_context",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc992_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc992_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "fixture_constant"
 }

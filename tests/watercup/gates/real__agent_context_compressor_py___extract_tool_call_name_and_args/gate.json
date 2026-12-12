@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Tool-call name/args extraction (dict str() rendering)."
+  "note": "PORTED (measured shape). Tool-call name/args extraction (dict str() rendering).",
+  "evidence_level": "unclassified_form"
 }

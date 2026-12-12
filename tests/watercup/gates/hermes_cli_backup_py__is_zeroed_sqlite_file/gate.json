@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new bk_is_zeroed_sqlite_file; py_module corrected to sqlite_support.py. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_backup_py__is_zeroed_sqlite_file"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

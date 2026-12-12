@@ -30,5 +30,6 @@
   "classification": "PORTED",
   "relabel_note": "measured: 5/5 cups MATCH LIVE Python; compared the payload with json.dumps of the live method on a 4-day fixture (815 bytes identical, max_streak 3, active_days 4, busiest_day Mon).",
   "notes": "Covers the two things a naive port gets wrong: Python weekday() is Monday==0 while struct tm wday is Sunday==0, and max(breakdown, key=count) keeps the FIRST maximum, so ties resolve to the earliest day/hour rather than the last. Zero and missing started_at are skipped (`if not ts`).",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "evidence_level": "unclassified_form"
 }

@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "previous_classification": "PORTED",
   "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
-  "measured": "MATCH"
+  "measured": "MATCH",
+  "evidence_level": "unclassified_form"
 }

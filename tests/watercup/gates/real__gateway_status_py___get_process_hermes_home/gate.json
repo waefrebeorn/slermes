@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Process hermes home delegate.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc543_get_process_home_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; home seam). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc543_get_process_home_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; home seam). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

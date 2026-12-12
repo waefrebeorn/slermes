@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "note": "PORTED (measured). clipboard_macos_osascript aligned to LIVE _osascript: stdout verbatim on rc0, empty string on any failure (was: stripped capture or NULL)."
+  "note": "PORTED (measured). clipboard_macos_osascript aligned to LIVE _osascript: stdout verbatim on rc0, empty string on any failure (was: stripped capture or NULL).",
+  "evidence_level": "unclassified_form"
 }

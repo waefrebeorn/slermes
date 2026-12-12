@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new gw70_*_json fixture ports in src/gateway/platforms/base_adapter.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py__coerce_plaintext_gateway_command"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

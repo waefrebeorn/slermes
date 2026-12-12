@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new sig_remux_aac_json (ffmpeg-missing arm only). wc_fast MATCH, 1 fixture.",
   "previous_classification": "STUB_GATE",
   "dead_python_path": "gateway/platforms/signal.py",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "evidence_level": "unclassified_form"
 }

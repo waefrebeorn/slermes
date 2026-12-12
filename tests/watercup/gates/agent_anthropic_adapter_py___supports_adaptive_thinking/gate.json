@@ -40,5 +40,6 @@
   "relabel_note": "original inputs were flat; inputs now span adaptive 4.6/4.7, legacy manual-thinking 3.7/3.5, non-Claude and a real Kimi slug. Port bug: the C dropped the whole Kimi-family branch, so every non-Claude model returned false. wf_kimi_family added (exact k3 + the reference prefix set). 5/5 MATCH.",
   "supersedes": [
     "port__agent_anthropic_adapter_py___supports_adaptive_thinking"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

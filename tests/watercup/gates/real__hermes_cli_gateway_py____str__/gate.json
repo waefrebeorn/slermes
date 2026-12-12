@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Typed root-error __str__ is message-only.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc249_str_json fixture port; wc_fast MATCH. Fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port."
+  "relabel_note": "PORTED (measured 2026-12-10): cc249_str_json fixture port; wc_fast MATCH. Fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port.",
+  "evidence_level": "unclassified_form"
 }

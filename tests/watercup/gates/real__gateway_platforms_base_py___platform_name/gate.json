@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Enum value fed as string to harness."
+  "note": "PORTED (measured core). Enum value fed as string to harness.",
+  "evidence_level": "unclassified_form"
 }

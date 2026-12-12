@@ -24,5 +24,6 @@
     "real__agent_model_metadata_py___codex_oauth_token_fingerprint"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python"
+  "relabel_note": "re-measured: all cups MATCH LIVE Python",
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
   ],
   "note": "prunes >= ttl (300 exactly is stale), drops non-dict and ts-less siblings, writes value THEN ts, atomic; a non-numeric ts aborts the whole put",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 7/7 against LIVE Python. Prunes siblings at >= ttl (exactly 300s is stale), drops non-dict entries, treats a ts-LESS sibling as long expired, writes 'value' then 'ts' in that order, and now writes ATOMICALLY through util_atomic_json_write instead of fopen(path,\"w\") -- a truncated memo reads as {} and silently disables the disk L2. A sibling whose ts is present but NOT a number aborts the entire put in Python (exception inside the try), so the port returns without writing rather than 'repairing' the file; that divergence is pinned by the last fixture."
+  "relabel_note": "measured 7/7 against LIVE Python. Prunes siblings at >= ttl (exactly 300s is stale), drops non-dict entries, treats a ts-LESS sibling as long expired, writes 'value' then 'ts' in that order, and now writes ATOMICALLY through util_atomic_json_write instead of fopen(path,\"w\") -- a truncated memo reads as {} and silently disables the disk L2. A sibling whose ts is present but NOT a number aborts the entire put in Python (exception inside the try), so the port returns without writing rather than 'repairing' the file; that divergence is pinned by the last fixture.",
+  "evidence_level": "unclassified_form"
 }

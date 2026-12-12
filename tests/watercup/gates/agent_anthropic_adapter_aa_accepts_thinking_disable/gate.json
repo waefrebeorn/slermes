@@ -34,5 +34,6 @@
   "supersedes": [
     "agent_anthropic_adapter_py___accepts_thinking_disable",
     "port__agent_anthropic_adapter_py___accepts_thinking_disable"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

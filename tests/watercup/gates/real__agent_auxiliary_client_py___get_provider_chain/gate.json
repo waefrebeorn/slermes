@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Labels packed; fn identities are the call-time patched module attrs (chain built at call time)."
+  "note": "PORTED (measured core). Labels packed; fn identities are the call-time patched module attrs (chain built at call time).",
+  "evidence_level": "unclassified_form"
 }

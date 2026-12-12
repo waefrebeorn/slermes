@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1319_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; approval seams via subprocess plain-import twins, tools/approval.py is a shim to approval/gate.py that breaks load_live). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc1319_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; approval seams via subprocess plain-import twins, tools/approval.py is a shim to approval/gate.py that breaks load_live). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "exception_echo"
 }

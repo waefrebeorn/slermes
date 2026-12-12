@@ -22,5 +22,6 @@
   "supersedes": [
     "port__tools_approval_py___mask_quoted_newlines"
   ],
-  "note": "PORTED 6/6 with REAL multi-line commands: quoted newlines masked to spaces, unquoted newlines preserved, unclosed quote absorbing, and command substitution inside double quotes rescanned with a fresh quote state. Previously every fixture was hello/world/'' -- no newline anywhere, so the function's whole subject matter was untested."
+  "note": "PORTED 6/6 with REAL multi-line commands: quoted newlines masked to spaces, unquoted newlines preserved, unclosed quote absorbing, and command substitution inside double quotes rescanned with a fresh quote state. Previously every fixture was hello/world/'' -- no newline anywhere, so the function's whole subject matter was untested.",
+  "evidence_level": "unclassified_form"
 }

@@ -31,5 +31,6 @@
   "py_fn_repaired_from": "_sanitize_tool_pairs",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): port rewritten to compose classify_tool_call_orphans (variant expansion incl response_item_id and '|' aliases); harness replaced branch-ladder traced copy with direct port call rendering serialized output. wc_fast MATCH, 9 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): port rewritten to compose classify_tool_call_orphans (variant expansion incl response_item_id and '|' aliases); harness replaced branch-ladder traced copy with direct port call rendering serialized output. wc_fast MATCH, 9 fixtures.",
+  "evidence_level": "unclassified_form"
 }

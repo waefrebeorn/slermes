@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new sh_format_extra_meta_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_skills_hub_py___format_extra_metadata_lines"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

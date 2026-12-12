@@ -33,5 +33,6 @@
   "py_fn_repaired_from": "_starts_with_summary_prefix",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness called a nonexistent symbol name; rewired to cc_starts_with_summary_prefix. Python impl lives in session_rules.turns (ContextCompressor staticmethod delegates). Paraphrased-head arm unmeasurable through the port's 1-arg signature. wc_fast MATCH, 9 fixtures (legacy/current/historical prefixes generated from the Python constants)."
+  "relabel_note": "PORTED (measured 2026-12-08): harness called a nonexistent symbol name; rewired to cc_starts_with_summary_prefix. Python impl lives in session_rules.turns (ContextCompressor staticmethod delegates). Paraphrased-head arm unmeasurable through the port's 1-arg signature. wc_fast MATCH, 9 fixtures (legacy/current/historical prefixes generated from the Python constants).",
+  "evidence_level": "unclassified_form"
 }

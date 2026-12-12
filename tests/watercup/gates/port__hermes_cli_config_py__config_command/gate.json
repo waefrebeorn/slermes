@@ -32,5 +32,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured dispatch core). Was NON_DISCRIMINATING. LIVE probe: _CONFIG_SUBCOMMANDS dispatch, ConfigWriteError -> stderr+exit1, unknown -> usage+exit1 (verbatim _CONFIG_USAGE). CLI switch now recognizes all LIVE subcommands (path/env-path wired; get/unset/migrate/check route to their own ports)."
+  "note": "PORTED (measured dispatch core). Was NON_DISCRIMINATING. LIVE probe: _CONFIG_SUBCOMMANDS dispatch, ConfigWriteError -> stderr+exit1, unknown -> usage+exit1 (verbatim _CONFIG_USAGE). CLI switch now recognizes all LIVE subcommands (path/env-path wired; get/unset/migrate/check route to their own ports).",
+  "evidence_level": "unclassified_form"
 }

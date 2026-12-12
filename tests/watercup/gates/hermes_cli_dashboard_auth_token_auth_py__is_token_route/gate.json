@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new dat_is_token_route_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_token_auth_py__is_token_route"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

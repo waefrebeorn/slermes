@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ml_base_url_anthropic_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_models_py___base_url_looks_like_anthropic_messages"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

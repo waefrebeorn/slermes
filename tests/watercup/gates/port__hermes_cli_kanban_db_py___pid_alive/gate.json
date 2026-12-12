@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Degenerate pid aliveness guards.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new kbd30_pid_alive_json (exists seam; linux zombie arm unmeasured). wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new kbd30_pid_alive_json (exists seam; linux zombie arm unmeasured). wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

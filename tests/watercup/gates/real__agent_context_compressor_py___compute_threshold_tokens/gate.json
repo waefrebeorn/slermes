@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Threshold trigger with floor + 85% cap semantics."
+  "note": "PORTED (measured core). Threshold trigger with floor + 85% cap semantics.",
+  "evidence_level": "unclassified_form"
 }

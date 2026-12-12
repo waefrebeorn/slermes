@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Property getter over namespace self (fixture-carried value)."
+  "note": "PORTED (measured shape). Property getter over namespace self (fixture-carried value).",
+  "evidence_level": "unclassified_form"
 }

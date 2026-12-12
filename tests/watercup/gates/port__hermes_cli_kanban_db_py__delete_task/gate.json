@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Hard task deletion over LIVE schema.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc582_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kind/rowcount seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc582_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kind/rowcount seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new ms33_ollama_probe_cache_key_json (own blake2b-8). wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new ms33_ollama_probe_cache_key_json (own blake2b-8). wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new std_default_editor_json (GetSystemDirectory probe). wc_fast MATCH, 1 fixture.",
   "supersedes": [
     "port__hermes_cli_stdio_py___default_windows_editor"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

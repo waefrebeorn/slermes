@@ -42,5 +42,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_validate",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): port was an echo stub (printed + returned input). Implemented TodoStore._validate faithfully: Python str() coercion of id/content/status (explicit null -> \"None\"), strip, empty-content ValueError (NULL -> ERROR:ValueError in harness), status whitelist, _cap_content 4000-char cap with marker, parent rules (falsy/self excluded). Twin renders compact JSON to match the port serializer. 11 fixtures. wc_fast MATCH REFUSED1 (the empty-content raise case is refused by the runner)."
+  "relabel_note": "PORTED (measured 2026-12-08): port was an echo stub (printed + returned input). Implemented TodoStore._validate faithfully: Python str() coercion of id/content/status (explicit null -> \"None\"), strip, empty-content ValueError (NULL -> ERROR:ValueError in harness), status whitelist, _cap_content 4000-char cap with marker, parent rules (falsy/self excluded). Twin renders compact JSON to match the port serializer. 11 fixtures. wc_fast MATCH REFUSED1 (the empty-content raise case is refused by the runner).",
+  "evidence_level": "unclassified_form"
 }

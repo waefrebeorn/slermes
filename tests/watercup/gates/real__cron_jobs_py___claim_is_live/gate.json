@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Age-window liveness; owner-death probed only for pid-shaped claims (absent here)."
+  "note": "PORTED (measured). Age-window liveness; owner-death probed only for pid-shaped claims (absent here).",
+  "evidence_level": "unclassified_form"
 }

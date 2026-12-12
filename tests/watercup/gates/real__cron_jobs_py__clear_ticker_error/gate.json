@@ -39,5 +39,6 @@
   "supersedes": [
     "cron_jobs_py__clear_ticker_error"
   ],
-  "note": "PORTED (measured core). Best-effort unlink."
+  "note": "PORTED (measured core). Best-effort unlink.",
+  "evidence_level": "unclassified_form"
 }

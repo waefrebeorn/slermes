@@ -41,5 +41,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "note": "PORTED (measured). C port rewritten from an invented platform-string contract to LIVE's: data bytes in, [argv,use_stdin] candidates out -- darwin pbcopy, win32 powershell base64 script, linux wsl-gated powershell.exe / wayland-gated wl-copy / xclip / xsel. Old port omitted the -Command script on win32, included powershell.exe unconditionally on linux (noop wsl ternary), and ignored WAYLAND_DISPLAY ((void)wayland)."
+  "note": "PORTED (measured). C port rewritten from an invented platform-string contract to LIVE's: data bytes in, [argv,use_stdin] candidates out -- darwin pbcopy, win32 powershell base64 script, linux wsl-gated powershell.exe / wayland-gated wl-copy / xclip / xsel. Old port omitted the -Command script on win32, included powershell.exe unconditionally on linux (noop wsl ternary), and ignored WAYLAND_DISPLAY ((void)wayland).",
+  "evidence_level": "unclassified_form"
 }

@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Named-profile parents=False fail-closed."
+  "note": "PORTED (measured core). Named-profile parents=False fail-closed.",
+  "evidence_level": "unclassified_form"
 }

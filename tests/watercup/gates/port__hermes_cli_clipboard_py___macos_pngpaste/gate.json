@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "note": "PORTED (measured). clipboard_macos_pngpaste semantics fixed to LIVE (rc0 + non-empty dest, NULL otherwise; was unconditional strdup). Gate drives fake pngpaste ok/fail."
+  "note": "PORTED (measured). clipboard_macos_pngpaste semantics fixed to LIVE (rc0 + non-empty dest, NULL otherwise; was unconditional strdup). Gate drives fake pngpaste ok/fail.",
+  "evidence_level": "unclassified_form"
 }

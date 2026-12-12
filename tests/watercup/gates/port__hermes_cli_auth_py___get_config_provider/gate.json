@@ -44,5 +44,6 @@
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new au_get_config_provider_json (read_raw_config seam). wc_fast MATCH, 6 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new au_get_config_provider_json (read_raw_config seam). wc_fast MATCH, 6 fixtures.",
+  "evidence_level": "unclassified_form"
 }

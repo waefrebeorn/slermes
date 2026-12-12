@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new pc_coerce_keep_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_partial_compress_py___coerce_keep"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

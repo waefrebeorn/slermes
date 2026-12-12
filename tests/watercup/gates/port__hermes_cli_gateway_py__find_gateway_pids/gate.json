@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Gateway pid union across owned/service/scan sources."
+  "note": "PORTED (measured shape). Gateway pid union across owned/service/scan sources.",
+  "evidence_level": "unclassified_form"
 }

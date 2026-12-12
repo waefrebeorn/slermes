@@ -29,5 +29,6 @@
     "tools_environments_local_py___read_terminal_shell_init_config"
   ],
   "note": "PORTED (measured shape). Read terminal shell init config empty arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -39,5 +39,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new pst40_sanitize_title_json. wc_fast MATCH, 8 fixtures.",
   "previous_classification": "STUB_GATE",
-  "previous_py_module": "hermes_state.py"
+  "previous_py_module": "hermes_state.py",
+  "evidence_level": "unclassified_form"
 }

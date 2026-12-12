@@ -29,5 +29,6 @@
     "tools_file_tools_py___file_ops_uses_host_paths"
   ],
   "note": "PORTED (measured shape). File ops uses host paths no-env arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

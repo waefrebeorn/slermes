@@ -36,5 +36,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Synthetic compression user-turn recognition.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): port completed (full nudge exact-set, background/dropped-tools prefixes, both-end strip, summary-message arm). wc_fast MATCH, 12 fixtures. Paraphrased-handoff summary arm unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-08): port completed (full nudge exact-set, background/dropped-tools prefixes, both-end strip, summary-message arm). wc_fast MATCH, 12 fixtures. Paraphrased-handoff summary arm unmeasured.",
+  "evidence_level": "unclassified_form"
 }

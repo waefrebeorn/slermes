@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___collect_gateway_stop_pids"
   ],
   "note": "PORTED (measured shape). Stop-pid collection primary-first dedupe (seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

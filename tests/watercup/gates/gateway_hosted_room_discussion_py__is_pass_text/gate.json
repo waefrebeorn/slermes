@@ -38,5 +38,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): is_pass_text rewritten faithful fullmatch. wc_fast MATCH, 12 fixtures.",
   "supersedes": [
     "port__gateway_hosted_room_discussion_py__is_pass_text"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

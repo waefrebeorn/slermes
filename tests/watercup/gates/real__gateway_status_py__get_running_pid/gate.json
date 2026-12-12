@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Running pid lock-held matched path (seams fed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc564/cc379 fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; lock/runtime seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc564/cc379 fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; lock/runtime seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

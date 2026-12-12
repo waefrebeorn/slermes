@@ -17,5 +17,6 @@
     "{\"content\": \"line one\\n  line two here\\nthird\", \"matches\": [[0, 4], [12, 16]], \"cap\": 5}",
     "{\"content\": \"a\\nb\\nc\", \"matches\": [[0, 1], [2, 3], [4, 5]], \"cap\": 2}",
     "{\"content\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"matches\": [[10, 12]], \"cap\": 5}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

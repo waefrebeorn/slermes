@@ -30,5 +30,6 @@
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "supersedes": [
     "gateway_platforms_yuanbao_py____repr__"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

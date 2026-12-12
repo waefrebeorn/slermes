@@ -29,5 +29,6 @@
   "supersedes": [
     "gateway_status_gateway_command_subcommand"
   ],
-  "note": "PORTED (measured shape). Gateway subcommand tokenization (inline-source seam)."
+  "note": "PORTED (measured shape). Gateway subcommand tokenization (inline-source seam).",
+  "evidence_level": "unclassified_form"
 }

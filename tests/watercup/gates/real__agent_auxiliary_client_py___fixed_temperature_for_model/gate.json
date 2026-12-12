@@ -41,5 +41,6 @@
   "supersedes": [
     "agent_auxiliary_client_py___fixed_temperature_for_model"
   ],
-  "note": "PORTED (measured; port extended with openai-default + gemini-deprecated omit paths). Rejected-routes state not cupped."
+  "note": "PORTED (measured; port extended with openai-default + gemini-deprecated omit paths). Rejected-routes state not cupped.",
+  "evidence_level": "unclassified_form"
 }

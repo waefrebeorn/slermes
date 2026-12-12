@@ -40,5 +40,6 @@
   "supersedes": [
     "cron_jobs_py___job_running_in_this_process"
   ],
-  "note": "PORTED (measured core). Running-set membership (scheduler seam)."
+  "note": "PORTED (measured core). Running-set membership (scheduler seam).",
+  "evidence_level": "unclassified_form"
 }

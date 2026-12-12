@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Real-clock ages cupped by kind; exact seconds via _epoch_file_age core gate."
+  "note": "PORTED (measured shape). Real-clock ages cupped by kind; exact seconds via _epoch_file_age core gate.",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "tools_skill_usage_py__restore_skill"
   ],
   "note": "PORTED (measured shape). Restore skill hub refusal arm (seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

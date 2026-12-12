@@ -20,5 +20,6 @@
     "{\"name\": \"plugin_t\", \"in_bridge\": false, \"defer_set\": [\"plugin_t\"], \"in_core\": true, \"toolset\": \"core\", \"direct_surface\": []}",
     "{\"name\": \"gui_t\", \"in_bridge\": false, \"defer_set\": null, \"in_core\": false, \"toolset\": \"gui\", \"direct_surface\": [\"gui\"]}",
     "{\"name\": \"orphan\", \"in_bridge\": false, \"defer_set\": null, \"in_core\": false, \"toolset\": null, \"direct_surface\": []}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

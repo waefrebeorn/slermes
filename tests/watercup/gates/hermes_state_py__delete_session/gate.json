@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1041_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes-state seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_state_py__delete_session"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

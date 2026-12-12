@@ -26,5 +26,6 @@
   ],
   "note": "keeps only dict-valued entries; non-dict top level, bad JSON and missing file all give EMPTY; BOM tolerated",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 7/7 against LIVE Python. The old body read the file LINE BY LINE as strings; the reference parses JSON and keeps only entries whose value is an OBJECT, so a partial or hand-edited file degrades to fewer models rather than garbage rows. Non-dict top level, unparseable text and a missing file all give {}, and a UTF-8 BOM is tolerated (utf-8-sig)."
+  "relabel_note": "measured 7/7 against LIVE Python. The old body read the file LINE BY LINE as strings; the reference parses JSON and keeps only entries whose value is an OBJECT, so a partial or hand-edited file degrades to fewer models rather than garbage rows. Non-dict top level, unparseable text and a missing file all give {}, and a UTF-8 BOM is tolerated (utf-8-sig).",
+  "evidence_level": "unclassified_form"
 }

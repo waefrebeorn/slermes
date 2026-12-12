@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND (generated harness: C constant). Port existed (cp_split); fixtures pin escape/trailing/empty segment semantics."
+  "note": "PORTED (measured). Was PORT_BLIND (generated harness: C constant). Port existed (cp_split); fixtures pin escape/trailing/empty segment semantics.",
+  "evidence_level": "unclassified_form"
 }

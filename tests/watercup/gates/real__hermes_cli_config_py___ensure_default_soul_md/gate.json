@@ -32,5 +32,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND over an invented-text/heuristic port. Rewritten per LIVE: exact DEFAULT_SOUL_MD, 4-variant legacy comparison on normalized text, broken-symlink mkstemp+replace seed, secure-file after. Symlink fixtures (dangling/worklink) dropped: MinGW CRT symlink() falls back to text files without privilege while python creates real links -- platform transport artifact, not behavior. The broken-link replace-seed path is implemented per LIVE but uncupped here."
+  "note": "PORTED (measured). Was PORT_BLIND over an invented-text/heuristic port. Rewritten per LIVE: exact DEFAULT_SOUL_MD, 4-variant legacy comparison on normalized text, broken-symlink mkstemp+replace seed, secure-file after. Symlink fixtures (dangling/worklink) dropped: MinGW CRT symlink() falls back to text files without privilege while python creates real links -- platform transport artifact, not behavior. The broken-link replace-seed path is implemented per LIVE but uncupped here.",
+  "evidence_level": "unclassified_form"
 }

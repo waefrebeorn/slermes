@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Invalid pid path cleanup gating (cache clear seam).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc543_cleanup_invalid_pid_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; cache/unlink seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc543_cleanup_invalid_pid_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; cache/unlink seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

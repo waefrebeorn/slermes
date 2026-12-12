@@ -31,5 +31,6 @@
   "supersedes": [
     "port__hermes_cli_observability_shared_metrics_sender_py___isoformat"
   ],
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "agent_proxy_sources_iron_proxy_py__write_mappings"
   ],
   "note": "PORTED (measured shape). Write mappings primed-write arm (seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

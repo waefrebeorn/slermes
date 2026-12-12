@@ -31,5 +31,6 @@
   ],
   "previous_classification": "DEAD_PATH",
   "relabel_note": "PORTED (measured 2026-12-10): cc1328_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; environments-base seams). wc_fast MATCH, 0 mismatches.",
-  "previous_relabel_note": "DEAD_PATH (2026-12-08): _update_cwd is a phantom \u2014 hasattr(tools.environments.base, '_update_cwd') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): _update_cwd is a phantom \u2014 hasattr(tools.environments.base, '_update_cwd') is False (verified by import during the UNMEASURED bulk triage).",
+  "evidence_level": "exception_echo"
 }

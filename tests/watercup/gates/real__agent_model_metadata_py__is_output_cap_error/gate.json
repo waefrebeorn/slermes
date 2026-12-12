@@ -36,5 +36,6 @@
   "classification": "PORTED",
   "measured": "MATCH",
   "measured_note": "13 cases: OpenAI parenthesised split with room left (True) and at the boundary (False), the same split with the prompt filling the window, DashScope range, Scaleway \"limited to\", Azure \"supports at most\", Anthropic ceiling, OpenRouter \"maximum allowed number\", generic \"must be less than or equal to\", and an input-overflow message that must stay False.",
-  "note": "fixtures replaced: the old set was 'hello','world','','test123' -- every one of them False for both sides, so the gate could not distinguish a correct port from 'return 0'. These cover the split-budget short-circuit, an unparseable split that falls through, an Azure 'supports at most' message, a plain input overflow, an input overflow phrase that vetoes an otherwise-positive match, Anthropic's ceiling, SGLang's two-figure form both ways, and two messages that must NOT be classified as output-cap."
+  "note": "fixtures replaced: the old set was 'hello','world','','test123' -- every one of them False for both sides, so the gate could not distinguish a correct port from 'return 0'. These cover the split-budget short-circuit, an unparseable split that falls through, an Azure 'supports at most' message, a plain input overflow, an input overflow phrase that vetoes an otherwise-positive match, Anthropic's ceiling, SGLang's two-figure form both ways, and two messages that must NOT be classified as output-cap.",
+  "evidence_level": "unclassified_form"
 }

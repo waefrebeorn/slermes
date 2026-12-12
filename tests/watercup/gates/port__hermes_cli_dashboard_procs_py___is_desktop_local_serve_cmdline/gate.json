@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new dp26_is_desktop_serve_json (value_flags seam). wc_fast MATCH, 8 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new dp26_is_desktop_serve_json (value_flags seam). wc_fast MATCH, 8 fixtures.",
+  "evidence_level": "unclassified_form"
 }

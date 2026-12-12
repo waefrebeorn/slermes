@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Overflow predicate fed; hidden/looks_like via real fns on fixtures (flags mirror their fixture outcomes)."
+  "note": "PORTED (measured core). Overflow predicate fed; hidden/looks_like via real fns on fixtures (flags mirror their fixture outcomes).",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "agent_skill_utils_py__resolve_skill_config_values"
   ],
   "note": "PORTED (measured shape). Resolve skill config values default arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

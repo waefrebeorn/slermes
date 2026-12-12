@@ -44,5 +44,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Object-shaped responses represented as dicts."
+  "note": "PORTED (measured core). Object-shaped responses represented as dicts.",
+  "evidence_level": "unclassified_form"
 }

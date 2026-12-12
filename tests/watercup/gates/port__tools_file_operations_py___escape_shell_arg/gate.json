@@ -36,5 +36,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_escape_shell_arg",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new fo43_escape_shell_arg_json. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new fo43_escape_shell_arg_json. wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

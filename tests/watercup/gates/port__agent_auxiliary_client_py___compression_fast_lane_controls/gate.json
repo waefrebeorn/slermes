@@ -42,5 +42,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core)."
+  "note": "PORTED (measured core).",
+  "evidence_level": "unclassified_form"
 }

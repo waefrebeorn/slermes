@@ -16,5 +16,6 @@
   "inputs": [
     "{\"installed\": true}",
     "{\"installed\": false}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

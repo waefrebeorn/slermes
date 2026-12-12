@@ -32,5 +32,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape)."
+  "note": "PORTED (measured shape).",
+  "evidence_level": "unclassified_form"
 }

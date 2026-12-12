@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new snd35_utc_now_json. wc_fast MATCH, 2 fixtures.",
   "note": "PORTED (measured shape). Utc now arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

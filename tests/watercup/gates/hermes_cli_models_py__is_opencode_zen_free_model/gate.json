@@ -29,5 +29,6 @@
   "previous_relabel_note": "phantom py_fn: hermes_cli/models.py does not expose is_opencode_zen_free_model (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "supersedes": [
     "port__hermes_cli_models_py__is_opencode_zen_free_model"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

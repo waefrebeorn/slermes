@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new azd_resolve_credential_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_azure_detect_py___resolve_credential"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

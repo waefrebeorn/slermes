@@ -39,5 +39,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ru_parse_retry_after_json (future-date arm unmeasured). wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "retry_utils_ladder"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

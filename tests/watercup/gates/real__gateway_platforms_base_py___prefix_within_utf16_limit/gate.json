@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Surrogate-pair-safe prefix."
+  "note": "PORTED (measured core). Surrogate-pair-safe prefix.",
+  "evidence_level": "unclassified_form"
 }

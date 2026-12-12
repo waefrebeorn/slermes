@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___resolve_task_user"
   ],
   "note": "PORTED (measured shape). Task user domain resolution (env primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

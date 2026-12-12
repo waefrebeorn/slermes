@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Consolidated wins over pruned; dedupe + legacy realign."
+  "note": "PORTED (measured core). Consolidated wins over pruned; dedupe + legacy realign.",
+  "evidence_level": "unclassified_form"
 }

@@ -39,5 +39,6 @@
   "supersedes": [
     "config_preserve_env_ref_templates"
   ],
-  "note": "PORTED (measured). Was PORT_BLIND. Port existed; fixtures pin template restore (equal/expanded/loaded), dict recursion, named-list matching, duplicate-name positional fallback."
+  "note": "PORTED (measured). Was PORT_BLIND. Port existed; fixtures pin template restore (equal/expanded/loaded), dict recursion, named-list matching, duplicate-name positional fallback.",
+  "evidence_level": "unclassified_form"
 }

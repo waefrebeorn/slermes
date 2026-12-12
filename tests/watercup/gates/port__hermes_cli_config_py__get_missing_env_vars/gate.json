@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND over a stub returning []. Core walks required/optional tables with env presence, LIVE entry shape (name, **info, is_required)."
+  "note": "PORTED (measured). Was PORT_BLIND over a stub returning []. Core walks required/optional tables with env presence, LIVE entry shape (name, **info, is_required).",
+  "evidence_level": "unclassified_form"
 }

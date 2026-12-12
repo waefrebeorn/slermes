@@ -32,5 +32,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "5/5 MATCH LIVE Python after fixing clamp_dim to max(MIN, min(n, max)); fixture (1024,-7) had returned the cap (-7) where Python returns the floor (1)."
+  "relabel_note": "5/5 MATCH LIVE Python after fixing clamp_dim to max(MIN, min(n, max)); fixture (1024,-7) had returned the cap (-7) where Python returns the floor (1).",
+  "evidence_level": "unclassified_form"
 }

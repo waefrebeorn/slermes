@@ -19,5 +19,6 @@
     "{\"url\": \"http://[::1]:9000/a\"}",
     "{\"url\": \"\"}",
     "{\"url\": \"sub.EXAMPLE.com.\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

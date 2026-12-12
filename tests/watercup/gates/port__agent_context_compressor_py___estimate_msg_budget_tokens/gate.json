@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): port rewritten faithful (api_content sidecar, str(tool_call) envelopes, opaque-stripped replay keys via analytic dumps length, codex replay tokens, stale-thinking arms). wc_fast MATCH, 9 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): port rewritten faithful (api_content sidecar, str(tool_call) envelopes, opaque-stripped replay keys via analytic dumps length, codex replay tokens, stale-thinking arms). wc_fast MATCH, 9 fixtures.",
+  "evidence_level": "unclassified_form"
 }

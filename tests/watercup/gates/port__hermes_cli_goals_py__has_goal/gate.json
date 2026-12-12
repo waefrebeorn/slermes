@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gl27_has_goal_json. wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). Has goal no-state arm (owner located).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

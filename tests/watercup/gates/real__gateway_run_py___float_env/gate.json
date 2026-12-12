@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Port fixed: underscore digits + strict trailing-junk rejection."
+  "note": "PORTED (measured). Port fixed: underscore digits + strict trailing-junk rejection.",
+  "evidence_level": "unclassified_form"
 }

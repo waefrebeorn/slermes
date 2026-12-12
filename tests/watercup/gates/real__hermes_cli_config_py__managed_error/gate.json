@@ -29,5 +29,6 @@
     "hermes_cli_config_py__managed_error"
   ],
   "note": "PORTED (measured shape). Managed error stderr arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

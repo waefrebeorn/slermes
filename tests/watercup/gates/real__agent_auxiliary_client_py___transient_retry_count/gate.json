@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Clamped [0,6], default 2."
+  "note": "PORTED (measured core). Clamped [0,6], default 2.",
+  "evidence_level": "unclassified_form"
 }

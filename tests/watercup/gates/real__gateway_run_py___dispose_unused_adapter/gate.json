@@ -32,5 +32,6 @@
   "supersedes": [
     "gateway_run_py___dispose_unused_adapter"
   ],
-  "note": "PORTED (measured shape). Disconnect lifecycle seams fed."
+  "note": "PORTED (measured shape). Disconnect lifecycle seams fed.",
+  "evidence_level": "unclassified_form"
 }

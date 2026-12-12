@@ -40,5 +40,6 @@
   "supersedes": [
     "cron_jobs_py__record_ticker_error"
   ],
-  "note": "PORTED (measured core). Epoch line normalized; message strip + trailing newline."
+  "note": "PORTED (measured core). Epoch line normalized; message strip + trailing newline.",
+  "evidence_level": "unclassified_form"
 }

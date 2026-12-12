@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Reservation vs live-read selection."
+  "note": "PORTED (measured core). Reservation vs live-read selection.",
+  "evidence_level": "unclassified_form"
 }

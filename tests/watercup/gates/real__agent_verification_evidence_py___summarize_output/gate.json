@@ -34,5 +34,6 @@
   "supersedes": [
     "agent_verification_evidence_py___summarize_output"
   ],
-  "note": "PORTED (measured shape). Summarize output short arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Summarize output short arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

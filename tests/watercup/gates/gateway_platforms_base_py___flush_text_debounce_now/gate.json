@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc472_flush_debounce_now_json fixture port in src/agent/message_sanitization.c. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___flush_text_debounce_now"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

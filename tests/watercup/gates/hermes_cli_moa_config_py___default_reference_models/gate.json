@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new moc_default_reference_models_json. wc_fast MATCH, 1 fixture.",
   "supersedes": [
     "port__hermes_cli_moa_config_py___default_reference_models"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 8/8 cups MATCH LIVE Python. The port was already faithful (strip -> lower -> last '/' segment); the gate was the sentinel. Fixtures cover whitespace, mixed case, multiple slashes, a trailing slash (rsplit yields \"\") and the empty id."
+  "relabel_note": "measured: 8/8 cups MATCH LIVE Python. The port was already faithful (strip -> lower -> last '/' segment); the gate was the sentinel. Fixtures cover whitespace, mixed case, multiple slashes, a trailing slash (rsplit yields \"\") and the empty id.",
+  "evidence_level": "unclassified_form"
 }

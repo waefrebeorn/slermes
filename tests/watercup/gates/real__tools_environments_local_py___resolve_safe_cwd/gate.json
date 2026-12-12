@@ -29,5 +29,6 @@
     "tools_environments_local_py___resolve_safe_cwd"
   ],
   "note": "PORTED (measured shape). Resolve safe cwd missing-dir arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

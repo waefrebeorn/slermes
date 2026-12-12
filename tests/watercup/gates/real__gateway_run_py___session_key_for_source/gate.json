@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Store/identity/active-profile + build seams fed."
+  "note": "PORTED (measured core). Store/identity/active-profile + build seams fed.",
+  "evidence_level": "unclassified_form"
 }

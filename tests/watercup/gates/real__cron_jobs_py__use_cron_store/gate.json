@@ -39,5 +39,6 @@
   "supersedes": [
     "cron_jobs_py__use_cron_store"
   ],
-  "note": "PORTED (measured core). Context override resolves to home/cron."
+  "note": "PORTED (measured core). Context override resolves to home/cron.",
+  "evidence_level": "unclassified_form"
 }

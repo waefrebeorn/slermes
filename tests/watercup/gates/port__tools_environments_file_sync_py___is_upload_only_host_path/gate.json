@@ -35,5 +35,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_is_upload_only_host_path",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new fs42_is_upload_only_host_path_json. wc_fast MATCH, 3 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new fs42_is_upload_only_host_path_json. wc_fast MATCH, 3 fixtures.",
+  "evidence_level": "unclassified_form"
 }

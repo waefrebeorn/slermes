@@ -29,5 +29,6 @@
     "gateway_run_py___replace_target_belongs_to_other_profile"
   ],
   "note": "PORTED (measured shape). Replace target belongs to other profile missing-pid arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

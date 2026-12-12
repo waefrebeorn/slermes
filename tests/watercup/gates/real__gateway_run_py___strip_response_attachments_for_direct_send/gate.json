@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). extract_media/extract_images seams passthrough (tag-free fixtures documented)."
+  "note": "PORTED (measured core). extract_media/extract_images seams passthrough (tag-free fixtures documented).",
+  "evidence_level": "unclassified_form"
 }

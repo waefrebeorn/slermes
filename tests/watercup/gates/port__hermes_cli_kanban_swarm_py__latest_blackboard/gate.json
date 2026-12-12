@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new ksw31_latest_blackboard_json (comments seam, hex-wrapped). wc_fast MATCH, 2 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new ksw31_latest_blackboard_json (comments seam, hex-wrapped). wc_fast MATCH, 2 fixtures.",
+  "evidence_level": "unclassified_form"
 }

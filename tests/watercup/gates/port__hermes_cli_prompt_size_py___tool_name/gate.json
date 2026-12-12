@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new ps36_tool_name_json. wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new ps36_tool_name_json. wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

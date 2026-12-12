@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Route validation: allowed keys, model required, junk dropped."
+  "note": "PORTED (measured shape). Route validation: allowed keys, model required, junk dropped.",
+  "evidence_level": "unclassified_form"
 }

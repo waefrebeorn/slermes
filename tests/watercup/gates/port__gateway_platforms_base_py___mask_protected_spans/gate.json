@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Blockquote masking unmeasured; inline-MEDIA exception via fed validate."
+  "note": "PORTED (measured core). Blockquote masking unmeasured; inline-MEDIA exception via fed validate.",
+  "evidence_level": "unclassified_form"
 }

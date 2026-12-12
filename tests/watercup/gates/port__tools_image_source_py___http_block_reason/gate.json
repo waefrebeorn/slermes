@@ -18,5 +18,6 @@
     "{\"url\": \"http://x/y.png\", \"safe\": true, \"blocked\": {\"message\": \"nope: robots\"}}",
     "{\"url\": \"http://x/y.png\", \"safe\": true, \"blocked\": {}}",
     "{\"url\": \"http://x/y.png\", \"safe\": true, \"blocked\": null}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

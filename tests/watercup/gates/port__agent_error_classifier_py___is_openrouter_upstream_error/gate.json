@@ -38,5 +38,6 @@
   "measured_note": "8 cases: provider name, metadata.provider_name, metadata.raw, stripped+case-folded message and provider, near-miss message, error not a dict, uppercase message with empty metadata.",
   "supersedes": [
     "agent_error_classifier_py___is_openrouter_upstream_error"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

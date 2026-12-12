@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND. Port existed; fixtures pin id/prompt coercion, name fallback chain, derived state."
+  "note": "PORTED (measured). Was PORT_BLIND. Port existed; fixtures pin id/prompt coercion, name fallback chain, derived state.",
+  "evidence_level": "unclassified_form"
 }

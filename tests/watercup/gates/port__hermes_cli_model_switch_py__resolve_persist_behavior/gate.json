@@ -49,5 +49,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new msw33_resolve_persist_behavior_json; stale inputs_alt.json removed. wc_fast MATCH, 11 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new msw33_resolve_persist_behavior_json; stale inputs_alt.json removed. wc_fast MATCH, 11 fixtures.",
+  "evidence_level": "unclassified_form"
 }

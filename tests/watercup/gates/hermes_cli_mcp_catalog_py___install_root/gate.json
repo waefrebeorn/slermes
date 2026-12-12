@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new mc_install_root_json. wc_fast MATCH, 1 fixture.",
   "supersedes": [
     "port__hermes_cli_mcp_catalog_py___install_root"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

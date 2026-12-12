@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___install_choice_from_env"
   ],
   "note": "PORTED (measured shape). Install choice env parsing.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

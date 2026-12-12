@@ -39,5 +39,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new crt_format_toml_value_json (backslash/quote/tab fixtures avoided: wc_fast argv quoting mangles them, manually verified). wc_fast MATCH, 13 fixtures.",
   "supersedes": [
     "port__hermes_cli_codex_runtime_plugin_migration_py___format_toml_value"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

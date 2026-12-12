@@ -34,5 +34,6 @@
   "supersedes": [
     "agent_onboarding_py__mark_seen"
   ],
-  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all"
+  "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all",
+  "evidence_level": "unclassified_form"
 }

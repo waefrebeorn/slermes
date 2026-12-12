@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___launch_elevated_install"
   ],
   "note": "PORTED (measured shape). Elevated install env overrides + delegation (seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

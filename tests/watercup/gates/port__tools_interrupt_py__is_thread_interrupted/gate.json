@@ -17,5 +17,6 @@
     "{\"thread_id\": 42, \"interrupted\": [42, 7]}",
     "{\"thread_id\": 42, \"interrupted\": [7]}",
     "{\"thread_id\": null, \"interrupted\": [42]}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

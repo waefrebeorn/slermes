@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured; port host table aligned to LIVE incl. xai row)."
+  "note": "PORTED (measured; port host table aligned to LIVE incl. xai row).",
+  "evidence_level": "unclassified_form"
 }

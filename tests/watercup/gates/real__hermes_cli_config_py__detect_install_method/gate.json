@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND. Chain implemented earlier for recommended_update_command; gate cups stamp precedence, docker-home guard, managed fallback (lower+dash), .git dir/gitfile. /nix/store branch not constructible in sandbox (noted)."
+  "note": "PORTED (measured). Was PORT_BLIND. Chain implemented earlier for recommended_update_command; gate cups stamp precedence, docker-home guard, managed fallback (lower+dash), .git dir/gitfile. /nix/store branch not constructible in sandbox (noted).",
+  "evidence_level": "unclassified_form"
 }

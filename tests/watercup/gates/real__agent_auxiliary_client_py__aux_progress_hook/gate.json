@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Restore via aux__aux_progress_hook_restore (unconditional clear); legacy aux__aux_progress_hook(NULL) restore remains a passthrough divergence for other callers."
+  "note": "PORTED (measured). Restore via aux__aux_progress_hook_restore (unconditional clear); legacy aux__aux_progress_hook(NULL) restore remains a passthrough divergence for other callers.",
+  "evidence_level": "unclassified_form"
 }

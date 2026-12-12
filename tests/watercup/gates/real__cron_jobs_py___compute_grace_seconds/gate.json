@@ -42,5 +42,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Override floored at 120s; else half cadence clamped [120,7200]."
+  "note": "PORTED (measured core). Override floored at 120s; else half cadence clamped [120,7200].",
+  "evidence_level": "unclassified_form"
 }

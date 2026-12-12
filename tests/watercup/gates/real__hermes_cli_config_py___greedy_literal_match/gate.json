@@ -33,5 +33,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed; fixtures pin longest-match, plain-key, none, non-dict/empty cases."
+  "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed; fixtures pin longest-match, plain-key, none, non-dict/empty cases.",
+  "evidence_level": "unclassified_form"
 }

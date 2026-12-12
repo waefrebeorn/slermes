@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Compaction projection with projector seam fed."
+  "note": "PORTED (measured shape). Compaction projection with projector seam fed.",
+  "evidence_level": "unclassified_form"
 }

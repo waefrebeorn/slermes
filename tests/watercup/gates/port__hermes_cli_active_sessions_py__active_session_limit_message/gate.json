@@ -35,5 +35,6 @@
   "measured_note": "5/5 cases: no holders, one holder, x2 ordering, age detail, and unknown-surface holders. The old port printed pre-refactor wording with no holder detail at all.",
   "supersedes": [
     "hermes_cli_active_sessions_py__active_session_limit_message"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "tools_environments_docker_py___resolve_host_user_spec"
   ],
   "note": "PORTED (measured shape). Resolve host user spec arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

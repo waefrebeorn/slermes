@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new sv_is_upgrade_json port. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__agent_subscription_view_py__is_upgrade"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc369_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; strip/policy seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "measured": "FIXTURE UNFIT",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "evidence_level": "unclassified_form"
 }

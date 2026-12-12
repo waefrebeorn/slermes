@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to format_steer_marker (prompt_builder.c) rendering the twin lines/hello projection; 5 discriminating cases (hello, embedded-newline text, empty->hello arm, absent key, hello-newline-hello). Port fix: NULL argument returned the full Nous subscription prompt body (copy-paste from build_nous_subscription_prompt); now wraps empty text. Known unmeasured divergence: C marker wording is the older delivered-mid-turn text, the twin projection (line count + hello presence) is insensitive to it.",
-  "note": "PORTED (measured shape). Format steer marker wrap arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Format steer marker wrap arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

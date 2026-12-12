@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): cl2_accent_hex returns default-skin #FFBF00. wc_fast MATCH, 1 fixture (default skin env).",
   "supersedes": [
     "port__cli_py___accent_hex"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Delegate to wire stale-thinking checker."
+  "note": "PORTED (measured shape). Delegate to wire stale-thinking checker.",
+  "evidence_level": "unclassified_form"
 }

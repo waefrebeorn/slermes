@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Scoped holder takeover ladder (seams fed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc563_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; resolve/normcase/owner seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc563_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; resolve/normcase/owner seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

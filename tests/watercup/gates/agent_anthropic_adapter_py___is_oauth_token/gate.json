@@ -33,5 +33,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "port bug: the C only accepted sk-ant-/eyJ and excluded just sk-ant-api, so sk-ant-usr/svc/admin were misclassified as OAuth and cc- tokens were missed. Rewritten to the reference order (exclude the four Console families, then accept sk-ant-/eyJ/cc-). 7/7 MATCH."
+  "relabel_note": "port bug: the C only accepted sk-ant-/eyJ and excluded just sk-ant-api, so sk-ant-usr/svc/admin were misclassified as OAuth and cc- tokens were missed. Rewritten to the reference order (exclude the four Console families, then accept sk-ant-/eyJ/cc-). 7/7 MATCH.",
+  "evidence_level": "unclassified_form"
 }

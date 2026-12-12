@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "measured: 4/4 cups MATCH LIVE Python. Covers duration ladder (42s, 90s, 36m, 1.5h, 2.1d), '{:,}' token grouping (1,234,367), '%b %d' date labels and first-maximum ties.",
   "notes": "Empty sessions raise ValueError in Python (max of empty sequence) and cannot be gated; the port answers [] and every fixture keeps >=1 session.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "evidence_level": "unclassified_form"
 }

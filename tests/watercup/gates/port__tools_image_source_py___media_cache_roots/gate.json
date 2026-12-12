@@ -17,5 +17,6 @@
     "{\"home\": \"C:/home/u\", \"subdirs\": [\"cache/images\", \"media/cache\"]}",
     "{\"home\": \"C:/home/u\", \"subdirs\": []}",
     "{\"home\": \"D:/h\", \"subdirs\": [\"a\"]}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to bcd_chrome_debug_data_dir. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "port__hermes_cli_browser_connect_py__chrome_debug_data_dir"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

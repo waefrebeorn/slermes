@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Compression floor 300s."
+  "note": "PORTED (measured core). Compression floor 300s.",
+  "evidence_level": "unclassified_form"
 }

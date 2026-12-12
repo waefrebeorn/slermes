@@ -29,5 +29,6 @@
     "hermes_cli_auth_py__get_xai_oauth_auth_status"
   ],
   "note": "PORTED (measured shape). XAI oauth auth status empty-store shape (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Last-session workspace-scoped MRU (db seam).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc474_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; store/session seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc474_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; store/session seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

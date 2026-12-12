@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cp_entry_id_for_api_key port; twin uses real pool method (access_token backing). wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_credential_pool_py__entry_id_for_api_key"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

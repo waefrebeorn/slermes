@@ -24,5 +24,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_utc_now (exported wrapper over the static ve_utc_now in verification_evidence.c); twin strengthened from startswith('20') (always True) to a format projection year|T-separator|dot-count|+00:00-suffix of the real output (clock values cannot match across calls; the ISO-8601-with-microseconds shape is the contract). Single input per wc_fast's nc<2 rule: a no-arg function cannot vary with input, so two identical cups would read NON-DISCRIMINATING. Sibling _strip_command_prefix re-measures MATCH.",
-  "note": "PORTED (measured shape). Utc now century-prefix arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Utc now century-prefix arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

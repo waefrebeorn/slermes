@@ -16,5 +16,6 @@
   "inputs": [
     "{\"output\": \"Error: No such container: abc\", \"patterns\": [\"No such container\"]}",
     "{\"output\": \"running fine\", \"patterns\": [\"No such container\"]}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

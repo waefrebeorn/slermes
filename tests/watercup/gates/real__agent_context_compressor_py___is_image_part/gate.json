@@ -31,5 +31,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Image-part type membership over the turns set.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from template fake to cc_is_image_part. wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from template fake to cc_is_image_part. wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

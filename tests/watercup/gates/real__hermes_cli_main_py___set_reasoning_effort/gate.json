@@ -29,5 +29,6 @@
   "supersedes": [
     "hermes_cli_main_py___set_reasoning_effort",
     "port__hermes_cli_setup_py___set_reasoning_effort"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

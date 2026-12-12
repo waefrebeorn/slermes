@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___write_task_script"
   ],
   "note": "PORTED (measured shape). Task script write delegation (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

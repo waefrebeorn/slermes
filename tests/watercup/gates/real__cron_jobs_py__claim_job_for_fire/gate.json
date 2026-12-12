@@ -43,5 +43,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Completed/redelivered ledger checks seam-fed (empty ledger both sides)."
+  "note": "PORTED (measured core). Completed/redelivered ledger checks seam-fed (empty ledger both sides).",
+  "evidence_level": "unclassified_form"
 }

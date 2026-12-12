@@ -35,5 +35,6 @@
   "out_of_domain_reason": "Python derive_palette(None) raises AttributeError in hex_to_rgb; the C port returns the palette of its literal fallback colour. A dict-of-strings cup cannot express raises.",
   "out_of_domain_raises": "AttributeError",
   "notes": "Fixtures are real hex colours so the palette maths is exercised, not just the fallback.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "evidence_level": "unclassified_form"
 }

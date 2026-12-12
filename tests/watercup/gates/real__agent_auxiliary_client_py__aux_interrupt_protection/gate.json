@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Contextmanager sequence (same ports as _aux_interrupt_protected gate)."
+  "note": "PORTED (measured). Contextmanager sequence (same ports as _aux_interrupt_protected gate).",
+  "evidence_level": "unclassified_form"
 }

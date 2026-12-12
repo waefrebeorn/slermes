@@ -31,5 +31,6 @@
     "chat_completion_helpers_estimate_chunk_bytes"
   ],
   "note": "PORTED (measured shape). Estimate chunk bytes framing floor.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

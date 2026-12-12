@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Validation seam fed; extension across spaces via LIVE fn.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc396_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; time/stat/normalize/validate/render seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc396_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; time/stat/normalize/validate/render seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

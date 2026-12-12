@@ -40,5 +40,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new kb30c_relative_age_json (now seam). wc_fast MATCH, 8 fixtures.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "evidence_level": "unclassified_form"
 }

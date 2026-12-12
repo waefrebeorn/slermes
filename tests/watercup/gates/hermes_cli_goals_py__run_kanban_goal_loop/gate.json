@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1439_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/goals.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_goals_py__run_kanban_goal_loop"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

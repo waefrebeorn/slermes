@@ -32,5 +32,6 @@
   "relabel_note": "measured 10/10 against LIVE Python. function.name wins ONLY when function is a dict carrying a STRING name; a numeric name, a non-dict function, an empty dict or a null name all fall back to the top-level name, and a non-dict tool yields '' -- never a hash of the whole object, which would change the cache key on every parameter edit. provider_metadata.c now delegates its static copy to this one implementation.",
   "supersedes": [
     "agent_model_metadata_py___tool_name_for_cache"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

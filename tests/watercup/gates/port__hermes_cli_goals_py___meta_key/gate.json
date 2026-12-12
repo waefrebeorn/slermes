@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gl26_meta_key_json. wc_fast MATCH, 2 fixtures.",
   "note": "PORTED (measured shape). Meta key format arm.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

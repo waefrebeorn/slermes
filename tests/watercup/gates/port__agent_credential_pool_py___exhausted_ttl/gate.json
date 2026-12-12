@@ -46,5 +46,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "fixture_note": "substantive: every branch of _exhausted_ttl is reachable -- 401, 402, 429, 5xx, unknown, sole-credential cap, billing and billing_unverified exemptions"
+  "fixture_note": "substantive: every branch of _exhausted_ttl is reachable -- 401, 402, 429, 5xx, unknown, sole-credential cap, billing and billing_unverified exemptions",
+  "evidence_level": "unclassified_form"
 }

@@ -35,5 +35,6 @@
     "hermes_cli_nous_account_py___select_nous_pool_entry"
   ],
   "note": "PORTED (measured shape). Select nous pool entry latest-expiry arm, load_pool seam patched (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

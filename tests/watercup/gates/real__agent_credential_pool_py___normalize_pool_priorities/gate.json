@@ -32,5 +32,6 @@
     "agent_credential_pool_py___normalize_pool_priorities"
   ],
   "note": "PORTED (measured shape). Anthropic pool priority normalization order.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -31,5 +31,6 @@
     "conversation_loop_restore_user_after_reference_handoff"
   ],
   "note": "PORTED (measured shape). Restore user after reference handoff append arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

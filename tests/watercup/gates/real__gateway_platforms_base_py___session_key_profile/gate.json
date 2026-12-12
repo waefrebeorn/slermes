@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Identity/store-resolver seams fed; tail resolver-arg shape unmeasured."
+  "note": "PORTED (measured core). Identity/store-resolver seams fed; tail resolver-arg shape unmeasured.",
+  "evidence_level": "unclassified_form"
 }

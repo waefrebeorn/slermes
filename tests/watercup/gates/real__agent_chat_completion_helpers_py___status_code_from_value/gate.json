@@ -34,5 +34,6 @@
     "cch_status_code_from_value"
   ],
   "note": "PORTED (measured shape). Status code from value HTTP text arm.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

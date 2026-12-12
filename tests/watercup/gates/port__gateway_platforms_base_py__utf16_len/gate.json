@@ -25,5 +25,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "note": "PORTED (measured core). UTF-16 code-unit count (astral chars cost 2)."
+  "note": "PORTED (measured core). UTF-16 code-unit count (astral chars cost 2).",
+  "evidence_level": "unclassified_form"
 }

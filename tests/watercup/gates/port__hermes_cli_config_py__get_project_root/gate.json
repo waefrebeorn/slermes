@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured). Was BUILD FAIL (0-arg harness) over an invented HERMES_PREFIX//usr/local stub. Signature now takes the package dir (LIVE __file__ anchor; no in-tree callers of the old form): parent walk <=2 levels for hermes_agent/compat, else the parent. 4 dir-tree cups MATCH."
+  "note": "PORTED (measured). Was BUILD FAIL (0-arg harness) over an invented HERMES_PREFIX//usr/local stub. Signature now takes the package dir (LIVE __file__ anchor; no in-tree callers of the old form): parent walk <=2 levels for hermes_agent/compat, else the parent. 4 dir-tree cups MATCH.",
+  "evidence_level": "unclassified_form"
 }

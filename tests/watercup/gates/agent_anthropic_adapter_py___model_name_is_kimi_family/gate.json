@@ -31,5 +31,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "port bug: the C only matched the \"kimi\" prefix, dropping moonshot-, k1./k2./k3. slugs and the exact k3. Now the full reference prefix table. 5/5 MATCH."
+  "relabel_note": "port bug: the C only matched the \"kimi\" prefix, dropping moonshot-, k1./k2./k3. slugs and the exact k3. Now the full reference prefix table. 5/5 MATCH.",
+  "evidence_level": "unclassified_form"
 }

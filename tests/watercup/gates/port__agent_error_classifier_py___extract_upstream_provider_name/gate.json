@@ -30,5 +30,6 @@
   "classification": "PORTED",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "measured": "MATCH",
-  "measured_note": "8 cases: name, padded name stripped, blank name, non-string name, metadata not a dict, provider_name outside metadata, provider_name nested one level deeper (the strstr version answered with it), empty body."
+  "measured_note": "8 cases: name, padded name stripped, blank name, non-string name, metadata not a dict, provider_name outside metadata, provider_name nested one level deeper (the strstr version answered with it), empty body.",
+  "evidence_level": "unclassified_form"
 }

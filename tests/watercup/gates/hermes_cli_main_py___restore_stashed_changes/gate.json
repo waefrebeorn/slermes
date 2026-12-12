@@ -25,5 +25,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc567_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; baseline/scan seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc567_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; baseline/scan seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

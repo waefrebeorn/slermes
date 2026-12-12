@@ -18,5 +18,6 @@
     "{\"fx_hex\": \"7b226576656e74223a207b2273657373696f6e5f6964223a206e756c6c7d7d\"}"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc125_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; awaitable/loop/thread seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc125_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; awaitable/loop/thread seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

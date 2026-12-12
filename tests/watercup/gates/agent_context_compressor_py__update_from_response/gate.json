@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "update_from_response",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_update_from_response_state port (usage defaults, real-prompt verdict latch, flag clears); harness rewired from substring stub. wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_update_from_response_state port (usage defaults, real-prompt verdict latch, flag clears); harness rewired from substring stub. wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

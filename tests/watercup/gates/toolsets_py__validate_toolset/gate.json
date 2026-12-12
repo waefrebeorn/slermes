@@ -20,5 +20,6 @@
     "{\"name\": \"hermes-foo\", \"hermes_found\": true}",
     "{\"name\": \"hermes-foo\", \"hermes_found\": false}",
     "{\"name\": \"nope\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

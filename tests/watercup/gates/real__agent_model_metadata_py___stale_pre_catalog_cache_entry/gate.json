@@ -39,5 +39,6 @@
   ],
   "note": "longest-key-first resolution + pre-catalog stale key + <= max shorter catch-all (or 256K fallback)",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 20/20 against LIVE Python. The algorithm in C was already faithful (longest-key-first resolution, pre-catalog stale key membership, <= max shorter catch-all with the 256K fallback), but it was running on a STALE TABLE: GAPS_DCL was missing claude-haiku-5, gpt-5.6 and grok-4.7 and carried older windows for glm-5.3/glm-5.3-flash (1048576 vs 1310720) and grok-4.20 (1000000 vs 2000000). The three missing keys were all PRE-CATALOG STALE keys -- exactly the models whose leftover entries must be refused -- so the guard silently answered 0 for them. Tables regenerated from the live dict."
+  "relabel_note": "measured 20/20 against LIVE Python. The algorithm in C was already faithful (longest-key-first resolution, pre-catalog stale key membership, <= max shorter catch-all with the 256K fallback), but it was running on a STALE TABLE: GAPS_DCL was missing claude-haiku-5, gpt-5.6 and grok-4.7 and carried older windows for glm-5.3/glm-5.3-flash (1048576 vs 1310720) and grok-4.20 (1000000 vs 2000000). The three missing keys were all PRE-CATALOG STALE keys -- exactly the models whose leftover entries must be refused -- so the guard silently answered 0 for them. Tables regenerated from the live dict.",
+  "evidence_level": "unclassified_form"
 }

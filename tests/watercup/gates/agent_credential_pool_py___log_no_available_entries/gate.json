@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cpl_log_no_available_json throttle port. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__agent_credential_pool_py___log_no_available_entries"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

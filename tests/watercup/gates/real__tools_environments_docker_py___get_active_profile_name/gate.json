@@ -29,5 +29,6 @@
     "tools_environments_docker_py___get_active_profile_name"
   ],
   "note": "PORTED (measured shape). Get active profile name arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

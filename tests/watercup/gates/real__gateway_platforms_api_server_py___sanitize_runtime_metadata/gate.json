@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Runtime metadata sanitization with clean-runtime-id seams."
+  "note": "PORTED (measured shape). Runtime metadata sanitization with clean-runtime-id seams.",
+  "evidence_level": "unclassified_form"
 }

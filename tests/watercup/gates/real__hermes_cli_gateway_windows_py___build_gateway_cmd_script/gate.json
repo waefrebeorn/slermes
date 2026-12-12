@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___build_gateway_cmd_script"
   ],
   "note": "PORTED (measured shape). Gateway cmd script cd line assembly (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

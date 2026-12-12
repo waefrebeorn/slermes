@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cu_idle_days_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_curator_py___idle_days"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

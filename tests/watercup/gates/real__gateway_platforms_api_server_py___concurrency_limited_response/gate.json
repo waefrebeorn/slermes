@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). 429 cap with own-reservation excluded."
+  "note": "PORTED (measured shape). 429 cap with own-reservation excluded.",
+  "evidence_level": "unclassified_form"
 }

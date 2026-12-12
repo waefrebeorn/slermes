@@ -38,5 +38,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): Port fix: full Python truthiness (0/[]/{} were true). wc_fast MATCH, 11 fixtures.",
   "supersedes": [
     "port__agent_context_compressor_py___has_compressed_summary_metadata"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Sync-close forced-flag: only decisions packed."
+  "note": "PORTED (measured core). Sync-close forced-flag: only decisions packed.",
+  "evidence_level": "unclassified_form"
 }

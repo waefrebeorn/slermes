@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "Harness/twin now agree on a stated separator policy: the twin compares Path results with as_posix(), because str(Path) uses the HOST separator and live Python on Windows answered '\\home\\wubu\\...\\icon.png' while the C (a POSIX join, in a Linux-only module producing a .desktop path) answered '/home/wubu/.../icon.png'.\n\nThe C also dropped a redundant separator the way pathlib does: '/x/' + apps is '/x/apps' and '/' + apps is '/apps', where the old '%s/apps/...' produced '//apps' for the root and doubled the slash for a trailing one. Fixtures now include both of those shapes, which the original five did not exercise at all."
+  "relabel_note": "Harness/twin now agree on a stated separator policy: the twin compares Path results with as_posix(), because str(Path) uses the HOST separator and live Python on Windows answered '\\home\\wubu\\...\\icon.png' while the C (a POSIX join, in a Linux-only module producing a .desktop path) answered '/home/wubu/.../icon.png'.\n\nThe C also dropped a redundant separator the way pathlib does: '/x/' + apps is '/x/apps' and '/' + apps is '/apps', where the old '%s/apps/...' produced '//apps' for the root and doubled the slash for a trailing one. Fixtures now include both of those shapes, which the original five did not exercise at all.",
+  "evidence_level": "unclassified_form"
 }

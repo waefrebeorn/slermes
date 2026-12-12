@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). MoA unwrap + direct-alias + scoped-key seams fed; preserve-provider registry lookups approximated by builtin/named flags (fixtures chosen so LIVE registries agree)."
+  "note": "PORTED (measured core). MoA unwrap + direct-alias + scoped-key seams fed; preserve-provider registry lookups approximated by builtin/named flags (fixtures chosen so LIVE registries agree).",
+  "evidence_level": "unclassified_form"
 }

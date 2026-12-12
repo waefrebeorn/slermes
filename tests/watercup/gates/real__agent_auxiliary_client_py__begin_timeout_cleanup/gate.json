@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Decision state machine (call/begin ops)."
+  "note": "PORTED (measured core). Decision state machine (call/begin ops).",
+  "evidence_level": "unclassified_form"
 }

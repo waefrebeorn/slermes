@@ -31,5 +31,6 @@
     "agent_skill_utils_py__is_excluded_skill_path"
   ],
   "note": "PORTED (measured shape). Is excluded skill path excluded-dir arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

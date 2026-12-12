@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to provider_label (provider_meta.c); twin falsy-provider -> openai arm mirrored. 8 discriminating cases (anthropic label, GLM alias label, auto, null->openai arm, padded unknown fallback, unknown passthrough, empty->openai arm, absent key). Port fix: fallback now returns the trimmed original (case preserved) instead of the raw untrimmed input, and empty original resolves via openrouter like Python.",
-  "note": "PORTED (measured shape). Provider label known-provider arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Provider label known-provider arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

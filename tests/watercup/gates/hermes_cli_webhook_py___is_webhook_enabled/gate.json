@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new wh_is_enabled_json (config seam). wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_webhook_py___is_webhook_enabled"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
   "supersedes": [
     "gateway_run_wrap_current_message_with_observed_context"
   ],
-  "note": "PORTED (measured core)."
+  "note": "PORTED (measured core).",
+  "evidence_level": "unclassified_form"
 }

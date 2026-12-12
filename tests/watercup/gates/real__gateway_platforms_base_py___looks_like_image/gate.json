@@ -30,5 +30,6 @@
   "supersedes": [
     "base_looks_like_image"
   ],
-  "note": "PORTED (measured core). Magic-byte sniff kinds fed incl. ftyp brand gate."
+  "note": "PORTED (measured core). Magic-byte sniff kinds fed incl. ftyp brand gate.",
+  "evidence_level": "unclassified_form"
 }

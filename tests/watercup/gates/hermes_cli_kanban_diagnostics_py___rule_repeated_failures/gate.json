@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new kd_rule_repeated_failures_json (slermes-owned cli hints). wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_kanban_diagnostics_py___rule_repeated_failures"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

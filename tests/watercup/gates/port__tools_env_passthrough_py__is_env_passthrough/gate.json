@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new ep42_is_env_passthrough_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "tools_env_passthrough_py__is_env_passthrough"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

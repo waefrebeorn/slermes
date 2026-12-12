@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new kbc30_resolve_busy_timeout_json (env seam). wc_fast MATCH, 6 fixtures.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

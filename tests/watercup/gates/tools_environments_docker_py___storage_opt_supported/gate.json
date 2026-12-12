@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "_storage_opt_supported",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1438_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; docker seams via driver). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc1438_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; docker seams via driver). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "exception_echo"
 }

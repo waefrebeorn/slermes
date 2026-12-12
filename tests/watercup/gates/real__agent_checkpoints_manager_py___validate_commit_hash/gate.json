@@ -29,5 +29,6 @@
     "tools_checkpoint_manager_py___validate_commit_hash"
   ],
   "note": "PORTED (measured shape). Validate commit hash empty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

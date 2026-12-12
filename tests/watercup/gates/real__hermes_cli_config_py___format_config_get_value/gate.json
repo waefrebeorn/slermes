@@ -46,5 +46,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND over a string-only toy. Extracted the measured formatter from get_config_value core into a shared JSON fn (yaml emitter with LIVE dump indent)."
+  "note": "PORTED (measured). Was PORT_BLIND over a string-only toy. Extracted the measured formatter from get_config_value core into a shared JSON fn (yaml emitter with LIVE dump indent).",
+  "evidence_level": "unclassified_form"
 }

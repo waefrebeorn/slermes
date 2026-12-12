@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Naive read as system-local then converted."
+  "note": "PORTED (measured core). Naive read as system-local then converted.",
+  "evidence_level": "unclassified_form"
 }

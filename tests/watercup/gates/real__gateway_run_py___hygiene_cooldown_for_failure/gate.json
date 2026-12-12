@@ -30,5 +30,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Persistence/state seams fed via fake gateway."
+  "note": "PORTED (measured core). Persistence/state seams fed via fake gateway.",
+  "evidence_level": "unclassified_form"
 }

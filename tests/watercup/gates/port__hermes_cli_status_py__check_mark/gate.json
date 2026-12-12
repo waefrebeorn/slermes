@@ -28,5 +28,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "relabel_note": "harness calls hermes_cli_status_check_mark() (was gap_sentinel)"
+  "relabel_note": "harness calls hermes_cli_status_check_mark() (was gap_sentinel)",
+  "evidence_level": "unclassified_form"
 }

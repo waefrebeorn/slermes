@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new wsf39_path_text_json. wc_fast MATCH, 4 fixtures.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "evidence_level": "unclassified_form"
 }

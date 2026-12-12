@@ -32,5 +32,6 @@
   "py_fn_repaired_from": "looks_like_request_id",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): looks_like_request_id strip semantics fixed. wc_fast MATCH, 8 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): looks_like_request_id strip semantics fixed. wc_fast MATCH, 8 fixtures.",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "tools_environments_docker_py___extra_args_set_shm_size"
   ],
   "note": "PORTED (measured shape). Extra args set shm size arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

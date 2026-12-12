@@ -36,5 +36,6 @@
   "previous_classification": "UNMEASURED",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness calls the real port (shk_record_approval/shk_revoke with persisted-state readback ladder); wc_fast MATCH. Was DUPLICATE with a missing keeper; Python target import-verified to exist.",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "evidence_level": "unclassified_form"
 }

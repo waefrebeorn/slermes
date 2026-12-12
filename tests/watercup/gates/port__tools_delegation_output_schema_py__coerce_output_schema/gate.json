@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new dt42_coerce_output_schema_json (live fn in subagents/output_schema). wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new dt42_coerce_output_schema_json (live fn in subagents/output_schema). wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

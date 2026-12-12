@@ -29,5 +29,6 @@
     "agent_bedrock_adapter_py___model_supports_prompt_cache"
   ],
   "note": "PORTED (measured shape). Model supports prompt cache claude arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

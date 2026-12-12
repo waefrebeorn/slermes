@@ -33,5 +33,6 @@
     "gateway_relay_ws_transport_py___render_relay_context"
   ],
   "note": "PORTED (measured shape). Render relay context non-list arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

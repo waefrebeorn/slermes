@@ -39,5 +39,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new vs_status_detail_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "verification_stop_status_detail"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "agent_chat_completion_helpers_py___reset_stale_streak"
   ],
   "note": "PORTED (measured shape). Reset stale streak arm.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

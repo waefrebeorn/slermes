@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new ap40_is_cron_approval_context_json (live fn in approval_context). wc_fast MATCH, 6 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new ap40_is_cron_approval_context_json (live fn in approval_context). wc_fast MATCH, 6 fixtures.",
+  "evidence_level": "unclassified_form"
 }

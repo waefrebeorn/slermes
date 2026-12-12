@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Wildcard/exact origin CORS headers (sorted pack)."
+  "note": "PORTED (measured core). Wildcard/exact origin CORS headers (sorted pack).",
+  "evidence_level": "unclassified_form"
 }

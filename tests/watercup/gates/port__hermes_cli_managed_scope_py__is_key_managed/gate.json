@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new ms32_is_key_managed_json (config seam). wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new ms32_is_key_managed_json (config seam). wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc706_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; registry seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "tools_registry_py__get_entry"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

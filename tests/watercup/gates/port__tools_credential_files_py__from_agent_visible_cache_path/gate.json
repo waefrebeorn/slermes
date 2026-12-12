@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new cf41_from_agent_visible_cache_path_json. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "tools_credential_files_py__from_agent_visible_cache_path"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

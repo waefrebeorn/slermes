@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new auth52_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (env-override gates: MATCH REFUSED1 - all cups identical incl. the ERROR:UnscopedSecretError raise-spec case, verified via wc_run -v)."
+  "relabel_note": "PORTED (measured 2026-12-10): new auth52_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (env-override gates: MATCH REFUSED1 - all cups identical incl. the ERROR:UnscopedSecretError raise-spec case, verified via wc_run -v).",
+  "evidence_level": "unclassified_form"
 }

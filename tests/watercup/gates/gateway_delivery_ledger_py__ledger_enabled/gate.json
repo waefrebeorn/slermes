@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new dl_ledger_enabled_json port. wc_fast MATCH, 8 fixtures. load_config arm unmeasured.",
   "supersedes": [
     "port__gateway_delivery_ledger_py__ledger_enabled"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Summary content classification standalone/merged/None.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): cc_classify_summary_content_p paraphrased arm. wc_fast MATCH, 8 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): cc_classify_summary_content_p paraphrased arm. wc_fast MATCH, 8 fixtures.",
+  "evidence_level": "unclassified_form"
 }

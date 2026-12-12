@@ -29,5 +29,6 @@
   "py_fn_repaired_from": "has_cost_data",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to models_dev_has_cost_data. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to models_dev_has_cost_data. wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

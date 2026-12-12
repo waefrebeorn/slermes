@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Assistant tail anchoring with backward alignment.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new cc106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; finder/alignment seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): new cc106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; finder/alignment seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

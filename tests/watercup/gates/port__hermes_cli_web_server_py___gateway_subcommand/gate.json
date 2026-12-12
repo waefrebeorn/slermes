@@ -36,5 +36,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new wsg39_gateway_subcommand_json. wc_fast MATCH, 5 fixtures.",
   "previous_classification": "STUB_GATE",
-  "previous_py_module": "hermes_cli/web_server.py"
+  "previous_py_module": "hermes_cli/web_server.py",
+  "evidence_level": "unclassified_form"
 }

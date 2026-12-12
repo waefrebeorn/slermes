@@ -31,5 +31,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "port bug: the wrapper used strstr(\"minimax\") so https://minimax.com returned true; the reference is startswith on the two Anthropic-compatible prefixes. Fixed to a prefix check. 5/5 MATCH."
+  "relabel_note": "port bug: the wrapper used strstr(\"minimax\") so https://minimax.com returned true; the reference is startswith on the two Anthropic-compatible prefixes. Fixed to a prefix check. 5/5 MATCH.",
+  "evidence_level": "unclassified_form"
 }

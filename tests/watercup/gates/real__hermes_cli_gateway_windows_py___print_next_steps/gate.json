@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___print_next_steps"
   ],
   "note": "PORTED (measured shape). Next-steps print guidance (home seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

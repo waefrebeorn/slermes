@@ -29,5 +29,6 @@
     "hermes_cli_tools_config_py___module_installed"
   ],
   "note": "PORTED (measured shape). Module installed arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

@@ -21,5 +21,6 @@
     "{\"provider\": \"mycmd\", \"prov_cfg\": {}, \"provider_table\": {}, \"builtin\": [\"openai\"], \"named_kind\": \"command\", \"named_max\": 800, \"fallback\": 1500, \"default_command\": 900}",
     "{\"provider\": \"mycmd\", \"prov_cfg\": {}, \"provider_table\": {}, \"builtin\": [\"openai\"], \"named_kind\": \"command\", \"named_max\": \"x\", \"fallback\": 1500, \"default_command\": 900}",
     "{\"provider\": \"other\", \"prov_cfg\": {\"max_text_length\": -5}, \"provider_table\": {}, \"builtin\": [], \"named_kind\": \"other\", \"fallback\": 1500, \"default_command\": 900}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

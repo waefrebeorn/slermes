@@ -24,5 +24,6 @@
     "hermes_cli_gateway_py___truthy_env"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python"
+  "relabel_note": "re-measured: all cups MATCH LIVE Python",
+  "evidence_level": "unclassified_form"
 }

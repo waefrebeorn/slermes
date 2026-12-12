@@ -32,5 +32,6 @@
   "supersedes": [
     "agent_verification_evidence_py__mark_workspace_edited"
   ],
-  "note": "PORTED (measured shape). Mark workspace edited arm, in-memory sqlite seam (probe-adjusted)."
+  "note": "PORTED (measured shape). Mark workspace edited arm, in-memory sqlite seam (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

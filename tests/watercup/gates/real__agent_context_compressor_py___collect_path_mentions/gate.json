@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Path-mention regex harvest with dedupe+limit."
+  "note": "PORTED (measured shape). Path-mention regex harvest with dedupe+limit.",
+  "evidence_level": "unclassified_form"
 }

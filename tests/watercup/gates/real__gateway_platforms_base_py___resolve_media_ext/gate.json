@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Direct port gw_resolve_media_ext (base_ext2.c)."
+  "note": "PORTED (measured). Direct port gw_resolve_media_ext (base_ext2.c).",
+  "evidence_level": "unclassified_form"
 }

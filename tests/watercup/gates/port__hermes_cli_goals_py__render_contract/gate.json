@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gl27_render_contract_json. wc_fast MATCH, 3 fixtures.",
   "note": "PORTED (measured shape). Render contract no-state arm (owner located, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

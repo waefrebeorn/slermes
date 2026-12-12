@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). SHA-256 seed digest namespaces non-default profiles."
+  "note": "PORTED (measured core). SHA-256 seed digest namespaces non-default profiles.",
+  "evidence_level": "unclassified_form"
 }

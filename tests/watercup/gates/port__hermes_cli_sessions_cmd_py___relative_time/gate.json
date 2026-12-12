@@ -39,5 +39,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new scmd36_relative_time_json; live fn is hermes_cli/timefmt.relative_time. wc_fast MATCH, 9 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new scmd36_relative_time_json; live fn is hermes_cli/timefmt.relative_time. wc_fast MATCH, 9 fixtures.",
+  "evidence_level": "unclassified_form"
 }

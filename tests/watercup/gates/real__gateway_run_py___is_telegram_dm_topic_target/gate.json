@@ -30,5 +30,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Adapter-info seam fed by kind."
+  "note": "PORTED (measured core). Adapter-info seam fed by kind.",
+  "evidence_level": "unclassified_form"
 }

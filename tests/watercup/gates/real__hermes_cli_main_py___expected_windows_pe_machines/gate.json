@@ -29,5 +29,6 @@
     "hermes_cli_main_py___expected_windows_pe_machines"
   ],
   "note": "UNMEASURED (documented): LIVE main imports retired hook from old_updater_main which always raises RetiredUpdaterHook; constant behavior cannot discriminate. Left unmeasured deliberately.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Client identity packed as tag."
+  "note": "PORTED (measured shape). Client identity packed as tag.",
+  "evidence_level": "unclassified_form"
 }

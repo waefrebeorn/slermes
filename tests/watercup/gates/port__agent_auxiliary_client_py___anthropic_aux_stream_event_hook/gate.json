@@ -44,5 +44,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Event outcome decision (notify side effects fed)."
+  "note": "PORTED (measured core). Event outcome decision (notify side effects fed).",
+  "evidence_level": "unclassified_form"
 }

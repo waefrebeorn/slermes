@@ -44,5 +44,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). plan_retry/plan_hold paths kept off via fixtures (clear-state only); redaction = truncate-only seam for benign text."
+  "note": "PORTED (measured core). plan_retry/plan_hold paths kept off via fixtures (clear-state only); redaction = truncate-only seam for benign text.",
+  "evidence_level": "unclassified_form"
 }

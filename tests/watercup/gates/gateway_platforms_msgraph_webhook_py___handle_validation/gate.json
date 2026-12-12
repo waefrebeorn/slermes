@@ -29,5 +29,6 @@
   "py_fn_repaired_from": "_handle_validation",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new msgraph_handle_validation_decide; twin fakes aiohttp Response (absent in venv). wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new msgraph_handle_validation_decide; twin fakes aiohttp Response (absent in venv). wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

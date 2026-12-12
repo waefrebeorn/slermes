@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gl27_from_json_json (hex-wrapped; invalid-JSON arm unmeasured). wc_fast MATCH, 3 fixtures.",
   "note": "PORTED (measured shape). From json parsed-state arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

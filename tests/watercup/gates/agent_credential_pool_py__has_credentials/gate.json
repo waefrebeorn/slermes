@@ -27,5 +27,6 @@
   "py_fn_repaired_from": "has_credentials",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cpl_has_credentials_json port. wc_fast MATCH, 3 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cpl_has_credentials_json port. wc_fast MATCH, 3 fixtures.",
+  "evidence_level": "unclassified_form"
 }

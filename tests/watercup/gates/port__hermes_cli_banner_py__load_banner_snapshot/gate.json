@@ -40,5 +40,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): port was a stub always returning null; now faithful (utf-8-sig read, dict/shape/fingerprint/enabled_toolsets validation; port signature has no enabled_toolsets param so it mirrors Python default None->[]). Fixtures materialize temp homes; match/badshape compute each side's own fingerprint over identical home files. wc_fast MATCH, 5 fixtures (absent/invalid/wrongfp/match/badshape). Non-default enabled_toolsets arm unmeasurable through port signature."
+  "relabel_note": "PORTED (measured 2026-12-08): port was a stub always returning null; now faithful (utf-8-sig read, dict/shape/fingerprint/enabled_toolsets validation; port signature has no enabled_toolsets param so it mirrors Python default None->[]). Fixtures materialize temp homes; match/badshape compute each side's own fingerprint over identical home files. wc_fast MATCH, 5 fixtures (absent/invalid/wrongfp/match/badshape). Non-default enabled_toolsets arm unmeasurable through port signature.",
+  "evidence_level": "unclassified_form"
 }

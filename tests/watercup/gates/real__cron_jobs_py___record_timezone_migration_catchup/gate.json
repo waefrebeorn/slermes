@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Counter + bounded recent + JSONL."
+  "note": "PORTED (measured core). Counter + bounded recent + JSONL.",
+  "evidence_level": "unclassified_form"
 }

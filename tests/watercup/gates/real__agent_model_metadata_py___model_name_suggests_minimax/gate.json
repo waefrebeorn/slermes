@@ -35,5 +35,6 @@
   "classification": "PORTED",
   "note": "sentinel had junk inputs; now real model ids, including the prefix-vs-containment edge (xminimax)",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 11/11 against LIVE Python. Sentinel replaced with real model ids. The rule is PREFIX or NAMESPACE, not containment: 'minimaxi' and 'MINIMAX-TEXT-01' are hits while 'xminimax' is not, and 'vendor/minimaxai/...' is a hit through the namespace form."
+  "relabel_note": "measured 11/11 against LIVE Python. Sentinel replaced with real model ids. The rule is PREFIX or NAMESPACE, not containment: 'minimaxi' and 'MINIMAX-TEXT-01' are hits while 'xminimax' is not, and 'vendor/minimaxai/...' is a hit through the namespace form.",
+  "evidence_level": "unclassified_form"
 }

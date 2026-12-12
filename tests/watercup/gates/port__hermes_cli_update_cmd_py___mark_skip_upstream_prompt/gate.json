@@ -27,5 +27,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc268_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes-home seam via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Mark skip upstream prompt marker arm, home seam patched (probe-adjusted).",
-  "twin_source_exec": true
+  "twin_source_exec": true,
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_get_ephemeral_system_ttl_default",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new bp_ttl_default_json (config seam). wc_fast MATCH REFUSED1, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new bp_ttl_default_json (config seam). wc_fast MATCH REFUSED1, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

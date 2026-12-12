@@ -34,5 +34,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE DEFECT. config_pure port rewritten: old version always attached agent (grew agent:{} on sparse saves), moved it to the end, and silently coerced non-dict agent to {}."
+  "note": "PORTED (measured). Was GATE DEFECT. config_pure port rewritten: old version always attached agent (grew agent:{} on sparse saves), moved it to the end, and silently coerced non-dict agent to {}.",
+  "evidence_level": "unclassified_form"
 }

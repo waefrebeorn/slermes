@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was PORT_BLIND over a no-op stub. Decision core mirrors LIVE target selection (scope dict, routed/launch-only environ exclusion, None deletes)."
+  "note": "PORTED (measured core). Was PORT_BLIND over a no-op stub. Decision core mirrors LIVE target selection (scope dict, routed/launch-only environ exclusion, None deletes).",
+  "evidence_level": "unclassified_form"
 }

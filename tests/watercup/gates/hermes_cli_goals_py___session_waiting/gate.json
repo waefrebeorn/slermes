@@ -32,5 +32,6 @@
   "supersedes": [
     "port__hermes_cli_goals_py___session_waiting"
   ],
-  "note": "PORTED (measured shape). Session waiting primed registry arm (seam primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Session waiting primed registry arm (seam primed, probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

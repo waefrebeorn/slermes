@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). DEFAULT_CONFIG checkpoint defaults (False/20/500/10)."
+  "note": "PORTED (measured core). DEFAULT_CONFIG checkpoint defaults (False/20/500/10).",
+  "evidence_level": "unclassified_form"
 }

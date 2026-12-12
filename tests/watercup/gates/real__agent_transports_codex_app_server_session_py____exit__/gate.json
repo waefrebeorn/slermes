@@ -27,5 +27,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): keeper wired to measured cc1038_exit_json port (hex-wrapped fixtures; hermes-state seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "previous_py_module": "agent/transports/codex_app_server_session.py",
-  "previous_relabel_note": "phantom py_fn: agent/transports/codex_app_server_session.py does not expose __exit__ (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: agent/transports/codex_app_server_session.py does not expose __exit__ (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "evidence_level": "fixture_constant"
 }

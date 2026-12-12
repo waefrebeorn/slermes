@@ -29,5 +29,6 @@
   "supersedes": [
     "port__tools_kanban_tools_py___goal_mode_handoff_rejection"
   ],
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

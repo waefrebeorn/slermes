@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Scoped/configured/env-trust/macos precedence + NO_PROXY bypass gate."
+  "note": "PORTED (measured core). Scoped/configured/env-trust/macos precedence + NO_PROXY bypass gate.",
+  "evidence_level": "unclassified_form"
 }

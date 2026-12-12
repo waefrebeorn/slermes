@@ -23,5 +23,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Gateway exit await loop (exists/sleep seams)."
+  "note": "PORTED (measured shape). Gateway exit await loop (exists/sleep seams).",
+  "evidence_level": "unclassified_form"
 }

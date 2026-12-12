@@ -30,5 +30,6 @@
     "message_sanitization_reapply_reasoning_echo"
   ],
   "note": "PORTED (measured shape). Reapply reasoning echo strip arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

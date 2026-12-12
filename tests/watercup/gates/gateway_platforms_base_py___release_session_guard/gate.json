@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc538_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; guard/lock seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___release_session_guard"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

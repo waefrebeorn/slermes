@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE DEFECT. C bug fixed: shared-section branch recursed into merge_partial_save (flipping key order at depth>=2); LIVE recurses via _deep_merge(raw, override)."
+  "note": "PORTED (measured). Was GATE DEFECT. C bug fixed: shared-section branch recursed into merge_partial_save (flipping key order at depth>=2); LIVE recurses via _deep_merge(raw, override).",
+  "evidence_level": "unclassified_form"
 }

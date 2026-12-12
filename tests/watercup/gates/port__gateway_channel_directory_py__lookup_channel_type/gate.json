@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cd_lookup_channel_type_json (directory seam). wc_fast MATCH, 3 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cd_lookup_channel_type_json (directory seam). wc_fast MATCH, 3 fixtures.",
+  "evidence_level": "unclassified_form"
 }

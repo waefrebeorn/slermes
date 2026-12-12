@@ -37,5 +37,6 @@
     "hermes_cli_clipboard_py___convert_to_png"
   ],
   "previous_classification": "PORTED",
-  "note": "PORTED (measured). In-place semantics aligned to LIVE: rename to .bmp, convert tmp png:dest, restore on failure, return _nonempty(dest) -- the old two-arg C leg returned rc==0 only, diverging on convert-failure. Pillow leg has no C equivalent; every fixture makes Pillow raise so both sides take the convert leg. On Windows both resolvers find System32 NTFS convert before PATH (leg fails, dest restored)."
+  "note": "PORTED (measured). In-place semantics aligned to LIVE: rename to .bmp, convert tmp png:dest, restore on failure, return _nonempty(dest) -- the old two-arg C leg returned rc==0 only, diverging on convert-failure. Pillow leg has no C equivalent; every fixture makes Pillow raise so both sides take the convert leg. On Windows both resolvers find System32 NTFS convert before PATH (leg fails, dest restored).",
+  "evidence_level": "unclassified_form"
 }

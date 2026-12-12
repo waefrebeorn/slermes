@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Predicate/regex seams fed (noisy markers via compiled sentinels); redact passthrough on plain fixtures."
+  "note": "PORTED (measured core). Predicate/regex seams fed (noisy markers via compiled sentinels); redact passthrough on plain fixtures.",
+  "evidence_level": "unclassified_form"
 }

@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): ssh port fixed to exact strip/lower equality. wc_fast MATCH REFUSED1, 10 fixtures.",
   "supersedes": [
     "port__hermes_cli_config_py___is_ssh_remote_tilde_cwd"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

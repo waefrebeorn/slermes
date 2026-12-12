@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new pv_host_mandated_mode_json. wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "port__hermes_cli_providers_py__host_mandated_api_mode"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

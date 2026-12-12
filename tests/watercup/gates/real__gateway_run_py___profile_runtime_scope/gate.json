@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). bind_state/scope seams fed; token reset packed."
+  "note": "PORTED (measured core). bind_state/scope seams fed; token reset packed.",
+  "evidence_level": "unclassified_form"
 }

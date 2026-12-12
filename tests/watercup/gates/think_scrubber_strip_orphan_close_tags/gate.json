@@ -20,5 +20,6 @@
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/think_scrubber.c"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

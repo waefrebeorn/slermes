@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "port bug: pdb_slugify returned \"\" for empty/None but the Python _slugify returns the \"project\" default (and the production projects_db_slugify was already correct). Fixed the empty/None -> \"project\" fallback. The harness also passed the literal \"NULL\" string instead of NULL (missing the null conversion other harnesses have), so the C was tested on the wrong input -- added the \"NULL\"->NULL conversion. 5/5 MATCH."
+  "relabel_note": "port bug: pdb_slugify returned \"\" for empty/None but the Python _slugify returns the \"project\" default (and the production projects_db_slugify was already correct). Fixed the empty/None -> \"project\" fallback. The harness also passed the literal \"NULL\" string instead of NULL (missing the null conversion other harnesses have), so the C was tested on the wrong input -- added the \"NULL\"->NULL conversion. 5/5 MATCH.",
+  "evidence_level": "unclassified_form"
 }

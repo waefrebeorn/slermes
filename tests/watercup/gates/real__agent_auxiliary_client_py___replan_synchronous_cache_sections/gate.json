@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc382_replan_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; plan/ttl/one-shot seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Cache-section replan destination/TTL delegation (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

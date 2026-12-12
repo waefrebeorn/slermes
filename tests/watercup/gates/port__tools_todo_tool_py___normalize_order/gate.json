@@ -18,5 +18,6 @@
     "{\"items\": [{\"status\": \"in_progress\"}, {\"status\": \"pending\"}]}",
     "{\"items\": [{\"status\": \"pending\", \"parent\": \"p1\"}, {\"status\": \"in_progress\"}]}",
     "{\"items\": [{\"status\": \"pending\"}, {\"status\": \"done\"}]}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

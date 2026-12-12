@@ -36,5 +36,6 @@
   "supersedes": [
     "curator_classify_removed_skills"
   ],
-  "note": "PORTED (measured shape). Classify removed skills empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Classify removed skills empty arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

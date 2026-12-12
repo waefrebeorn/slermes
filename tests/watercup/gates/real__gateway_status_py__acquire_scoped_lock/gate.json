@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Scoped lock acquire + unusable-dir raise (seams fed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc553_acquire_scoped_lock_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; scope-lock seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc553_acquire_scoped_lock_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; scope-lock seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

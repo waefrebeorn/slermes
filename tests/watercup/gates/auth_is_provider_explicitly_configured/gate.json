@@ -31,5 +31,6 @@
   "supersedes": [
     "hermes_cli_auth_py__is_provider_explicitly_configured",
     "port__hermes_cli_auth_py__is_provider_explicitly_configured"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "tools_skill_usage_py__archive_skill"
   ],
   "note": "PORTED (measured shape). Archive skill external read-only arm (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

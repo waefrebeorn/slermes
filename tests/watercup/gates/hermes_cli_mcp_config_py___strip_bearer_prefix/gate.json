@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new mcfg_strip_bearer_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_mcp_config_py___strip_bearer_prefix"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

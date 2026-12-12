@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired from traced copy to cc_flow_fallback_to_main_for_compression (NULL io seams). wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__agent_context_compressor_py___fallback_to_main_for_compression"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Validate + write cache file."
+  "note": "PORTED (measured shape). Validate + write cache file.",
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Marker-filtered md + all html imgs; extracted-only removal."
+  "note": "PORTED (measured core). Marker-filtered md + all html imgs; extracted-only removal.",
+  "evidence_level": "unclassified_form"
 }

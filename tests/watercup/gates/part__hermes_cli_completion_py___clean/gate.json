@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new comp_clean_json. wc_fast MATCH, 5 fixtures (hex-wrapped)."
+  "relabel_note": "PORTED (measured 2026-12-08): new comp_clean_json. wc_fast MATCH, 5 fixtures (hex-wrapped).",
+  "evidence_level": "unclassified_form"
 }

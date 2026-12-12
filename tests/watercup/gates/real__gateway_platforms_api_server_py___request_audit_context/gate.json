@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Audit context fields with per-field log cleaning."
+  "note": "PORTED (measured shape). Audit context fields with per-field log cleaning.",
+  "evidence_level": "unclassified_form"
 }

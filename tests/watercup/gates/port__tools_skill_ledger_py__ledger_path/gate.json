@@ -16,5 +16,6 @@
   "inputs": [
     "{\"skills_dir\": \"C:/home/u/skills\"}",
     "{\"skills_dir\": \"D:/s\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

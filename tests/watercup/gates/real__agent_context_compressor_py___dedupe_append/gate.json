@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Stripped dedupe append with limit."
+  "note": "PORTED (measured shape). Stripped dedupe append with limit.",
+  "evidence_level": "unclassified_form"
 }

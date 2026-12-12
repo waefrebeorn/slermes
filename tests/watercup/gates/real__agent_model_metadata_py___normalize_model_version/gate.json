@@ -32,5 +32,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 8/8 cups MATCH LIVE Python. Python is model.replace('.', '-') -- EVERY dot, no strip, no case folding; the fixtures include '...' (three dashes) and 'a.b_c/D.e' so a \"smart\" separator-only implementation would fail."
+  "relabel_note": "measured: 8/8 cups MATCH LIVE Python. Python is model.replace('.', '-') -- EVERY dot, no strip, no case folding; the fixtures include '...' (three dashes) and 'a.b_c/D.e' so a \"smart\" separator-only implementation would fail.",
+  "evidence_level": "unclassified_form"
 }

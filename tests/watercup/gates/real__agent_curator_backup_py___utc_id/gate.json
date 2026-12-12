@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to cub_utc_id (curator_backup_ports.c) with twin strengthened to parse the fixture ISO string (the generated twin passed one fixed datetime for every input); 6 cases (absent -> fixed-dt default, +00:00 suffix stripped, naive datetime, fractional seconds dropped, +02:00 offset colon dashed, Z suffix normalized through isoformat). Port fix: cub_utc_id previously only dashed colons -- it now mirrors Python (drop fraction via microsecond=0 semantics, strip trailing +00:00, dash colons, append Z). Sibling memory-metadata gate re-measures MATCH.",
-  "note": "PORTED (measured shape). Utc id arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Utc id arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

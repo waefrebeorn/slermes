@@ -32,5 +32,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Rate-limit reset-window grammar excluded (no reset patterns in fixtures); catalog strings from en.yaml."
+  "note": "PORTED (measured core). Rate-limit reset-window grammar excluded (no reset patterns in fixtures); catalog strings from en.yaml.",
+  "evidence_level": "unclassified_form"
 }

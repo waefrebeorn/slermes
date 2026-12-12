@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Todo-snapshot salvage shrink (notice header seam)."
+  "note": "PORTED (measured shape). Todo-snapshot salvage shrink (notice header seam).",
+  "evidence_level": "unclassified_form"
 }

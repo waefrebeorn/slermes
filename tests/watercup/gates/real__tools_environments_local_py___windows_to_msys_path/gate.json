@@ -29,5 +29,6 @@
     "tools_environments_local_py___windows_to_msys_path"
   ],
   "note": "PORTED (measured shape). Windows to msys path arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

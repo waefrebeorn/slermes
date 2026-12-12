@@ -16,5 +16,6 @@
   "inputs": [
     "{\"items\": [{\"status\": \"pending\"}]}",
     "{\"items\": []}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -30,5 +30,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND (only unset TOKEN in env). Both slots cleared in the .env file per _write_anthropic_slots(\"\",\"\")."
+  "note": "PORTED (measured). Was PORT_BLIND (only unset TOKEN in env). Both slots cleared in the .env file per _write_anthropic_slots(\"\",\"\").",
+  "evidence_level": "unclassified_form"
 }

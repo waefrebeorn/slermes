@@ -30,5 +30,6 @@
     "{\"source\": \"device_code\", \"provider\": \"openai\", \"expires_at\": 5, \"last_status\": \"ok\"}",
     "{\"api_key\": \"sk-1\"}",
     "{\"source\": \"env\", \"provider\": \"nous\", \"password\": \"pw\", \"user_token\": \"ut\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

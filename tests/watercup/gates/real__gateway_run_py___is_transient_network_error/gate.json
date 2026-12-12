@@ -32,5 +32,6 @@
   "supersedes": [
     "gateway_run_py___is_transient_network_error"
   ],
-  "note": "PORTED (measured core). Class-name chain walk (depth<12)."
+  "note": "PORTED (measured core). Class-name chain walk (depth<12).",
+  "evidence_level": "unclassified_form"
 }

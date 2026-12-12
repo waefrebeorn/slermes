@@ -28,5 +28,6 @@
     "hermes_cli_main_py___finalize_update_output"
   ],
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc641_finalize_update_output_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; state seam). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc641_finalize_update_output_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; state seam). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "fixture_constant"
 }

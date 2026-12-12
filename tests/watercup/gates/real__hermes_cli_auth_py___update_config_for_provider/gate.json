@@ -29,5 +29,6 @@
     "hermes_cli_auth_py___update_config_for_provider"
   ],
   "note": "PORTED (measured shape). Update config for provider (seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

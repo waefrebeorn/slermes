@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Tick-hook decision (hook installed state fed)."
+  "note": "PORTED (measured core). Tick-hook decision (hook installed state fed).",
+  "evidence_level": "unclassified_form"
 }

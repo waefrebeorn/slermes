@@ -35,5 +35,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new mcs34_provider_group_for_slug_json. wc_fast MATCH, 3 fixtures.",
   "previous_classification": "STUB_GATE",
-  "measured": "PY TARGET GONE"
+  "measured": "PY TARGET GONE",
+  "evidence_level": "unclassified_form"
 }

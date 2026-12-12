@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new obd_is_seen_json port. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_onboarding_py__is_seen"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

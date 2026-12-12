@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Project-root insertion indicator pack (path strings differ by construction)."
+  "note": "PORTED (measured core). Project-root insertion indicator pack (path strings differ by construction).",
+  "evidence_level": "unclassified_form"
 }

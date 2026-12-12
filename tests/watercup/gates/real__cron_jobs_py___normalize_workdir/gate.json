@@ -36,5 +36,6 @@
   "supersedes": [
     "cron_jobs_normalize_workdir"
   ],
-  "note": "PORTED (measured). Was PORT_BLIND. Absolute-check fixed for Windows drive paths (was '/'-only, rejecting every C:\\\\ path)."
+  "note": "PORTED (measured). Was PORT_BLIND. Absolute-check fixed for Windows drive paths (was '/'-only, rejecting every C:\\\\ path).",
+  "evidence_level": "unclassified_form"
 }

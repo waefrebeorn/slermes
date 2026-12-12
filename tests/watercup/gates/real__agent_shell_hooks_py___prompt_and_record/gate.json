@@ -31,5 +31,6 @@
     "agent_shell_hooks_py___prompt_and_record"
   ],
   "note": "PORTED (measured shape). Prompt and record non-tty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

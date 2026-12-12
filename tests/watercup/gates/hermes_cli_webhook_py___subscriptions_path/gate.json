@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new wh_subscriptions_path_json (home seam). wc_fast MATCH, 1 fixture.",
   "supersedes": [
     "port__hermes_cli_webhook_py___subscriptions_path"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

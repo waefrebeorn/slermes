@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to normalize_provider (provider_meta.c); 8 discriminating cases (null, empty, GLM alias, Google alias, internal-space passthrough, auto, custom passthrough, absent-key GLM default arm). Port fixes: empty string now maps to openrouter like Python (provider or openrouter), and trim/lower no longer truncates at internal whitespace (full Python strip set).",
-  "note": "PORTED (measured shape). Normalize provider alias arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Normalize provider alias arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

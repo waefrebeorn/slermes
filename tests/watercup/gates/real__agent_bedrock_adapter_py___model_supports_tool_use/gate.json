@@ -30,5 +30,6 @@
     "agent_bedrock_adapter_py___model_supports_tool_use"
   ],
   "note": "PORTED (measured shape). Model supports tool use denylisted arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

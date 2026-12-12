@@ -29,5 +29,6 @@
     "hermes_cli_auth_py__get_minimax_oauth_auth_status"
   ],
   "note": "PORTED (measured shape). Minimax oauth auth status shape (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

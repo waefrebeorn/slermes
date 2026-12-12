@@ -35,5 +35,6 @@
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
   "relabel_note": "PORTED (measured 2026-12-08): empty-after-filter arm only. Harness was a 0-arg traced copy (BUILDFAIL) and gate.json extra_src listed a nonexistent src/hermes_cli/plugin_packs_pure.c (pruned). Port fix: plain+zero-rows printed the matched-filters message; Python loops over zero rows and prints nothing. Non-empty listing (rich table/plain rows with provenance annotations) unmeasured. wc_fast MATCH, 3 fixtures (default/json/plain with no_bundled).",
-  "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_list function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
+  "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_list function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted.",
+  "evidence_level": "unclassified_form"
 }

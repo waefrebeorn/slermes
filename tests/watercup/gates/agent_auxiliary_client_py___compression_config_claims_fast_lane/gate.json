@@ -19,5 +19,6 @@
     "{\"provider\": \"openai\", \"model\": \"AUTO\", \"non_reasoning\": true}",
     "{\"provider\": \"openai\", \"model\": \"gpt-x\", \"non_reasoning\": false}",
     "{\"provider\": \"\", \"model\": \"\", \"non_reasoning\": true}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

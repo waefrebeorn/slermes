@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to background_review_task_config (background_review_ports.c) rendering the twin count:<members> projection with twin falsy resolution mirrored; 8 cases (absent/empty/null -> count:0, dict passthrough counts 1 and 3, string/number/list task_cfg -> count:0). No port change needed. The config-read arm (task_cfg omitted in Python WITHOUT the twin's `or {}`) is not exercised by this twin and remains unmeasured here; it is covered indirectly by the _review_input_token_budget gate's absent-task_cfg cases.",
-  "note": "PORTED (measured shape). Background review task config empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Background review task config empty arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

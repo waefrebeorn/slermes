@@ -26,5 +26,6 @@
   "previous_classification": "DEAD_PATH",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1233_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches.",
-  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies print is absent in cli.py."
+  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies print is absent in cli.py.",
+  "evidence_level": "exception_echo"
 }

@@ -29,5 +29,6 @@
   "supersedes": [
     "gateway_run_py___bounded_adapter_teardown"
   ],
-  "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _bounded_adapter_teardown (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _bounded_adapter_teardown (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "evidence_level": "exception_echo"
 }

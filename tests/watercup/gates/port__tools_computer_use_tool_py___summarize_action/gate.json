@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new cut41_summarize_action_json. wc_fast MATCH, 2 fixtures.",
   "supersedes": [
     "tools_computer_use_tool_py___summarize_action"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

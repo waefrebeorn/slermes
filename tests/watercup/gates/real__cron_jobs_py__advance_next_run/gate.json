@@ -42,5 +42,6 @@
   "supersedes": [
     "cron_jobs_py__advance_next_run"
   ],
-  "note": "PORTED (measured core). Extra-fire queued jobs skipped."
+  "note": "PORTED (measured core). Extra-fire queued jobs skipped.",
+  "evidence_level": "unclassified_form"
 }

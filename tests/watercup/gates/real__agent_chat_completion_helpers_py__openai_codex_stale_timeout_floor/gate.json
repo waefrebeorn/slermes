@@ -32,5 +32,6 @@
     "agent_chat_completion_helpers_py__openai_codex_stale_timeout_floor"
   ],
   "note": "PORTED (measured shape). OpenAI codex stale timeout floor mid tier.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

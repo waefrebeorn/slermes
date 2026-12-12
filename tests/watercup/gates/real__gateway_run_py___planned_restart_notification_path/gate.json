@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Relative home segments (Windows Path separators normalized in twin)."
+  "note": "PORTED (measured core). Relative home segments (Windows Path separators normalized in twin).",
+  "evidence_level": "unclassified_form"
 }

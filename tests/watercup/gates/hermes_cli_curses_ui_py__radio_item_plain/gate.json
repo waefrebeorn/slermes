@@ -31,5 +31,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
   "supersedes": [
     "port__hermes_cli_curses_ui_py__radio_item_plain"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
     "tools_terminal_tool_py___get_sudo_password_callback"
   ],
   "note": "PORTED (measured shape). Get sudo password callback unset arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -34,5 +34,6 @@
   "py_fn_repaired_from": "_validate_summary_user_provenance",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new faithful port cc_validate_summary_user_provenance in context_compressor_pure.c (section-regex snapshot vs sentinel + User-asked scan); harness rewired from tab-packed fragment. wc_fast MATCH, 10 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new faithful port cc_validate_summary_user_provenance in context_compressor_pure.c (section-regex snapshot vs sentinel + User-asked scan); harness rewired from tab-packed fragment. wc_fast MATCH, 10 fixtures.",
+  "evidence_level": "unclassified_form"
 }

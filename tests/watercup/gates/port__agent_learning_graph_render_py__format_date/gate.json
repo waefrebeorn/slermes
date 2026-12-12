@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "harness called the real port; gap_sentinel() replaced (was measuring nothing)"
+  "relabel_note": "harness called the real port; gap_sentinel() replaced (was measuring nothing)",
+  "evidence_level": "unclassified_form"
 }

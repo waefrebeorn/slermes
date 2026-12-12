@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new jr_fade_json (banker rounding). wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "port__hermes_cli_journey_py___fade"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new uc_is_zip_staging_line_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___is_zip_staging_artifact_status_line"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

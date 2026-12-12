@@ -19,5 +19,6 @@
     "{\"has_cfg\": true, \"cfg\": null}",
     "{\"has_cfg\": true, \"cfg\": 0}",
     "{\"has_cfg\": true, \"cfg\": \"yes\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -40,5 +40,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new lp_parse_interval_token_json. wc_fast MATCH, 14 fixtures.",
   "supersedes": [
     "port__hermes_cli_loops_py__parse_interval_token"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

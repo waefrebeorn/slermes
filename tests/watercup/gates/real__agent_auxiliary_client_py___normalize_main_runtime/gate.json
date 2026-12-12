@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Callable api_key preservation not cupped (JSON fixtures)."
+  "note": "PORTED (measured core). Callable api_key preservation not cupped (JSON fixtures).",
+  "evidence_level": "unclassified_form"
 }

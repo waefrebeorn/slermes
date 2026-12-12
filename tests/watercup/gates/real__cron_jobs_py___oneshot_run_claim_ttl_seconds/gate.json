@@ -44,5 +44,6 @@
   "supersedes": [
     "cron_jobs_py___oneshot_run_claim_ttl_seconds"
   ],
-  "note": "PORTED (measured). Env-driven TTL floor/headroom."
+  "note": "PORTED (measured). Env-driven TTL floor/headroom.",
+  "evidence_level": "unclassified_form"
 }

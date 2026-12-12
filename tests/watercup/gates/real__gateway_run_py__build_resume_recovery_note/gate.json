@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Port guidance strings fixed to LIVE; record seam fed."
+  "note": "PORTED (measured). Port guidance strings fixed to LIVE; record seam fed.",
+  "evidence_level": "unclassified_form"
 }

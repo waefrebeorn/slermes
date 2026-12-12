@@ -30,5 +30,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Context summaries in clamped window (seams fed).",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): was template-fake PORTED; harness rewired to cc_find_context_summaries (+ new cc_strip_archive_list application). wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): was template-fake PORTED; harness rewired to cc_find_context_summaries (+ new cc_strip_archive_list application). wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

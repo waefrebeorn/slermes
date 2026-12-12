@@ -29,5 +29,6 @@
     "tools_environments_docker_py___cgroup_limits_available"
   ],
   "note": "PORTED (measured shape). Cgroup limits available cached arm (state primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

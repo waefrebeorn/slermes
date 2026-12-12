@@ -29,5 +29,6 @@
     "hermes_cli_plugins_py___env_enabled"
   ],
   "note": "PORTED (measured shape). Env-enabled flag parsing over primed environment.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

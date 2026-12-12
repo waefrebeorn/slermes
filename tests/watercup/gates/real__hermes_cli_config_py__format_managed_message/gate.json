@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND over invented message text. LIVE text + defaults (action default, 'a package manager' via `or`). System comes from the caller param (cfg_ contract); twin patches get_managed_system."
+  "note": "PORTED (measured). Was PORT_BLIND over invented message text. LIVE text + defaults (action default, 'a package manager' via `or`). System comes from the caller param (cfg_ contract); twin patches get_managed_system.",
+  "evidence_level": "unclassified_form"
 }

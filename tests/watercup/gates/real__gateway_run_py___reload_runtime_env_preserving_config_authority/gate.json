@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Multiplex/load/bridge seams fed."
+  "note": "PORTED (measured core). Multiplex/load/bridge seams fed.",
+  "evidence_level": "unclassified_form"
 }

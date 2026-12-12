@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured existing port). aps_normalize_chat_content over parsed fixture nodes."
+  "note": "PORTED (measured existing port). aps_normalize_chat_content over parsed fixture nodes.",
+  "evidence_level": "unclassified_form"
 }

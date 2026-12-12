@@ -32,5 +32,6 @@
   "supersedes": [
     "tools_skills_hub_py___find_skill_dir"
   ],
-  "previous_py_module": "tools/skills_hub.py"
+  "previous_py_module": "tools/skills_hub.py",
+  "evidence_level": "fixture_constant"
 }

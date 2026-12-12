@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc435_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; snapshot/time/width seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "phantom py_fn: cli.py does not expose _format_idle_since (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: cli.py does not expose _format_idle_since (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "evidence_level": "unclassified_form"
 }

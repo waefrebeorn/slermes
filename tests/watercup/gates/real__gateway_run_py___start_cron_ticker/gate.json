@@ -29,5 +29,6 @@
     "gateway_run_py___start_cron_ticker"
   ],
   "note": "PORTED (measured shape). Start cron ticker arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

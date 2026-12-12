@@ -34,5 +34,6 @@
     "agent_trajectory_py__has_incomplete_scratchpad"
   ],
   "previous_classification": "REAL_GAP",
-  "relabel_note": "Real port wired (src/agent/trajectory.c:62). Fixtures discriminate the three-way condition: open-only (true), open+close (false), close-only (false), neither (false), empty (false), and adjacent tags (false)."
+  "relabel_note": "Real port wired (src/agent/trajectory.c:62). Fixtures discriminate the three-way condition: open-only (true), open+close (false), close-only (false), neither (false), empty (false), and adjacent tags (false).",
+  "evidence_level": "unclassified_form"
 }

@@ -35,5 +35,6 @@
   "supersedes": [
     "kanban_stop_session_called_kanban_terminal",
     "port__agent_kanban_stop_py__session_called_kanban_terminal"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

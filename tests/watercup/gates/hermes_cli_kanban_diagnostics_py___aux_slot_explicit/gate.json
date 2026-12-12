@@ -34,5 +34,6 @@
   "supersedes": [
     "kanban_diagnostics_aux_slot_explicit",
     "port__hermes_cli_kanban_diagnostics_py___aux_slot_explicit"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

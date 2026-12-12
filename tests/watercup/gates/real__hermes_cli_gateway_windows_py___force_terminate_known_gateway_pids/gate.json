@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___force_terminate_known_gateway_pids"
   ],
   "note": "PORTED (measured shape). Force-terminate known pids empty arm (seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Port interrupt-prefix fixed; EOS-sentinel strip not ported (no fixture)."
+  "note": "PORTED (measured). Port interrupt-prefix fixed; EOS-sentinel strip not ported (no fixture).",
+  "evidence_level": "unclassified_form"
 }

@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc760_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; auth seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_auth_py___write_through_xai_oauth_to_global_root"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

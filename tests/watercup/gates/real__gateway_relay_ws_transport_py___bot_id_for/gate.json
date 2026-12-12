@@ -31,5 +31,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new wt81_*_json fixture ports in src/gateway/relay/relay_ws_transport_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Bot id for no-identities arm (owner located, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

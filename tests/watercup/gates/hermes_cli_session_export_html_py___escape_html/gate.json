@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new seh_escape_html_json. wc_fast MATCH, 5 fixtures (hex-wrapped).",
   "supersedes": [
     "port__hermes_cli_session_export_html_py___escape_html"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

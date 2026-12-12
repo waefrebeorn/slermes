@@ -37,5 +37,6 @@
   "supersedes": [
     "agent_auxiliary_client_py___is_codex_spark"
   ],
-  "note": "PORTED (measured)."
+  "note": "PORTED (measured).",
+  "evidence_level": "unclassified_form"
 }

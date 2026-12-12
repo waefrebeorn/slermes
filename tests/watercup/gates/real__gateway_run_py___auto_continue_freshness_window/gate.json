@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). session_lifecycle env logic."
+  "note": "PORTED (measured core). session_lifecycle env logic.",
+  "evidence_level": "unclassified_form"
 }

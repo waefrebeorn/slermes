@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Stored past occurrence kept due for cron/interval; once past grace raises; else recompute + update_job."
+  "note": "PORTED (measured core). Stored past occurrence kept due for cron/interval; once past grace raises; else recompute + update_job.",
+  "evidence_level": "unclassified_form"
 }

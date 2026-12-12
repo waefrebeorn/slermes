@@ -30,5 +30,6 @@
   "supersedes": [
     "gateway_run_py___probe_audio_duration"
   ],
-  "note": "PORTED (measured core). WAV frames/rate -> format_duration composition."
+  "note": "PORTED (measured core). WAV frames/rate -> format_duration composition.",
+  "evidence_level": "unclassified_form"
 }

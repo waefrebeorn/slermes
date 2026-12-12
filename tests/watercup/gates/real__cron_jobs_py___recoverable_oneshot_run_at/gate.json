@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Grace-window eligibility; last_run_at disqualifies."
+  "note": "PORTED (measured core). Grace-window eligibility; last_run_at disqualifies.",
+  "evidence_level": "unclassified_form"
 }

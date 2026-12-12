@@ -35,5 +35,6 @@
   "py_fn_repaired_from": "_memory_tool_result_succeeded",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new mm_memory_result_succeeded_json port. wc_fast MATCH, 11 fixtures (string-result hex-wrapped)."
+  "relabel_note": "PORTED (measured 2026-12-08): new mm_memory_result_succeeded_json port. wc_fast MATCH, 11 fixtures (string-result hex-wrapped).",
+  "evidence_level": "unclassified_form"
 }

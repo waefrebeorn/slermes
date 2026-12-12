@@ -29,5 +29,6 @@
     "agent_skill_utils_py__get_external_skills_dirs"
   ],
   "note": "PORTED (measured shape). Get external skills dirs no-config arm (seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

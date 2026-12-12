@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to background_memory_write_metadata (background_review_ports.c, new port) with twin strengthened to materialize agent attrs/kwargs from the fixture and render k=v pairs (the generated twin fixed the agent and rendered only key count); 7 cases (defaults, explicit session/parent/platform, empty session filtered with kwarg origins + task/tool ids kept, agent-attr origins, kwarg origins, empty platform falling to env/cli, null session/parent filtered). Port semantics: kwarg-or-attr-or-default chains (default only when attr ABSENT), falsy session/parent read \"\", platform env fallback, None/\"\" entries dropped. The pre-existing llm_client.c build_memory_write_metadata (string params, no parent/platform) is a divergent duplicate not measured here.",
-  "note": "PORTED (measured shape). Build memory write metadata arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Build memory write metadata arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

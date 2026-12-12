@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new tmb_api_url_json (env seam). wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_telegram_managed_bot_py___api_url"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

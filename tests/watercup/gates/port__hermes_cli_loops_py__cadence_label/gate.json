@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new lp32_cadence_label_json (compound interval). wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). Cadence label interval arm (owner located, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

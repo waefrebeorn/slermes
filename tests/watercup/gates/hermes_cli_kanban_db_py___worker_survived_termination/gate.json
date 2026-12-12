@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new kd83_*_json fixture ports in src/hermes_cli/kanban_db_dispatch.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_kanban_db_py___worker_survived_termination"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

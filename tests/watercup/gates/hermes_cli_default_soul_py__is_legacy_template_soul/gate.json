@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to hermes_cli_default_soul_is_legacy (hex fixtures). wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_default_soul_py__is_legacy_template_soul"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

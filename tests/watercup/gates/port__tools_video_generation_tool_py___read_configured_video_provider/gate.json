@@ -16,5 +16,6 @@
   "inputs": [
     "{\"value\": \"openai\"}",
     "{\"value\": null}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

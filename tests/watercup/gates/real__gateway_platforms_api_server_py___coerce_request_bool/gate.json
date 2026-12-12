@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Explicit bool-ish scalars only; number coercion."
+  "note": "PORTED (measured core). Explicit bool-ish scalars only; number coercion.",
+  "evidence_level": "unclassified_form"
 }

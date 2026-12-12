@@ -29,5 +29,6 @@
   "previous_relabel_note": "phantom py_fn: hermes_cli/models.py does not expose _is_github_models_base_url (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "supersedes": [
     "port__hermes_cli_models_py___is_github_models_base_url"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

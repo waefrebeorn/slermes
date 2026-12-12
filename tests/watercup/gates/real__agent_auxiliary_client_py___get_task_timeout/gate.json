@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core; auxc_get_task_timeout stub superseded)."
+  "note": "PORTED (measured core; auxc_get_task_timeout stub superseded).",
+  "evidence_level": "unclassified_form"
 }

@@ -42,5 +42,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): battery_cache_clear_raw in same sequence harness. wc_fast MATCH, 13 fixtures.",
   "supersedes": [
     "port__agent_battery_py__clear_cache"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

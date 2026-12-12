@@ -45,5 +45,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Override wins; retry window 60s."
+  "note": "PORTED (measured core). Override wins; retry window 60s.",
+  "evidence_level": "unclassified_form"
 }

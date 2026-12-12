@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Hit path only (miss creates via provider chain)."
+  "note": "PORTED (measured core). Hit path only (miss creates via provider chain).",
+  "evidence_level": "unclassified_form"
 }

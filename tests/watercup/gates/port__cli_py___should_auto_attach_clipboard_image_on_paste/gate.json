@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Harness was a gap_sentinel constant while the real port already existed as w17_clitermina_e2aba1_should_auto_attach_clipboard_image in cli_terminal_input.c; rewired to call it. LIVE: not pasted_text.strip() -- whitespace-only pastes auto-attach."
+  "note": "PORTED (measured). Harness was a gap_sentinel constant while the real port already existed as w17_clitermina_e2aba1_should_auto_attach_clipboard_image in cli_terminal_input.c; rewired to call it. LIVE: not pasted_text.strip() -- whitespace-only pastes auto-attach.",
+  "evidence_level": "unclassified_form"
 }

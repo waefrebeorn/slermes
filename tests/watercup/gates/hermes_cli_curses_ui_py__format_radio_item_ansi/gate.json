@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cu_format_radio_item_ansi_json (color seam as fixture). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_curses_ui_py__format_radio_item_ansi"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

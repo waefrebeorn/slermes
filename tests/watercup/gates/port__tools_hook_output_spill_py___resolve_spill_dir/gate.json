@@ -18,5 +18,6 @@
     "{\"directory_override\": \"C:\\\\tmp\\\\spill\", \"session_id\": \"a/b\\\\c..d\", \"home\": \"C:/home/u\"}",
     "{\"directory_override\": \"\", \"session_id\": null, \"home\": \"C:/home/u\"}",
     "{\"directory_override\": \"~/spill\", \"session_id\": \"s..s\", \"home\": \"C:/home/u\", \"expand_home\": \"C:/home/u/spill\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

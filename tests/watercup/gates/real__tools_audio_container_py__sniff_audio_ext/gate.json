@@ -36,5 +36,6 @@
   ],
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): GAP sentinel claimed no C port exists; pca_sniff_audio_ext does (src/tools/audio_container.c). Fn moved tools/audio_container.py -> speech/audio_container.py (twin+gate repointed). 9 hex fixtures incl. mp4->.m4a audio-context mapping and fallback arm. wc_fast MATCH."
+  "relabel_note": "PORTED (measured 2026-12-08): GAP sentinel claimed no C port exists; pca_sniff_audio_ext does (src/tools/audio_container.c). Fn moved tools/audio_container.py -> speech/audio_container.py (twin+gate repointed). 9 hex fixtures incl. mp4->.m4a audio-context mapping and fallback arm. wc_fast MATCH.",
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Strip + length/control rejection."
+  "note": "PORTED (measured core). Strip + length/control rejection.",
+  "evidence_level": "unclassified_form"
 }

@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Runtime shutdown seam fed."
+  "note": "PORTED (measured core). Runtime shutdown seam fed.",
+  "evidence_level": "unclassified_form"
 }

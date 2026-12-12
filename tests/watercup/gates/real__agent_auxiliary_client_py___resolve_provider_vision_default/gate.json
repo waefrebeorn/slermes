@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Static pins win over profile seam."
+  "note": "PORTED (measured core). Static pins win over profile seam.",
+  "evidence_level": "unclassified_form"
 }

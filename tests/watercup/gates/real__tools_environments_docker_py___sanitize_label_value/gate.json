@@ -29,5 +29,6 @@
     "tools_environments_docker_py___sanitize_label_value"
   ],
   "note": "PORTED (measured shape). Sanitize label value empty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

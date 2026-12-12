@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new mt_save_moa_turn_json port (ts normalized in render). wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__agent_moa_trace_py__save_moa_turn"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

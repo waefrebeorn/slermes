@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new gwcfg_getenv_json (scope seam). wc_fast MATCH, 5 fixtures.",
   "measured": "PORT BLIND",
   "note": "PORTED (measured shape). Getenv env-set arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

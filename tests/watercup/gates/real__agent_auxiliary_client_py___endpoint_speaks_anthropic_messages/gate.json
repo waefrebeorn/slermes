@@ -41,5 +41,6 @@
   "supersedes": [
     "agent_auxiliary_client_py___endpoint_speaks_anthropic_messages"
   ],
-  "note": "PORTED (measured core)."
+  "note": "PORTED (measured core).",
+  "evidence_level": "unclassified_form"
 }

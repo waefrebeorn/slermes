@@ -29,5 +29,6 @@
     "cron_lifecycle_guard_py___named_profile_is_current"
   ],
   "note": "PORTED (measured shape). Named profile is current casefold-match arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

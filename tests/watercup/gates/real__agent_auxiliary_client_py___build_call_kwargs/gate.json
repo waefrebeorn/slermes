@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core, simplified seam set: fixed-temp/forbids/forwards/max-key/custom-inherited/session seams fed; profile projection + reasoning clamp/floor + affinity merge not cupped (fixtures keep them inert)."
+  "note": "PORTED (measured core, simplified seam set: fixed-temp/forbids/forwards/max-key/custom-inherited/session seams fed; profile projection + reasoning clamp/floor + affinity merge not cupped (fixtures keep them inert).",
+  "evidence_level": "unclassified_form"
 }

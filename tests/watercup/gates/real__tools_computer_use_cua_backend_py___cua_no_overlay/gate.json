@@ -29,5 +29,6 @@
     "tools_computer_use_cua_backend_py___cua_no_overlay"
   ],
   "note": "PORTED (measured shape). No overlay arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-10): cc249_running_json fixture port; wc_run.py MATCH (wc_fast FIXTURE UNFIT is its property-resolution artifact; cup 186a4b3465cf9473 agreed). Fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port.",
-  "measured": "NON-DISCRIMINATING"
+  "measured": "NON-DISCRIMINATING",
+  "evidence_level": "unclassified_form"
 }

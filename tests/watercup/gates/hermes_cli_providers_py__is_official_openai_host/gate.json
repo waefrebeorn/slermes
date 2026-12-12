@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new pv_is_official_openai_host_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_providers_py__is_official_openai_host"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

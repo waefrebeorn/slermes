@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new ce25_split_line_json (delegates spc shlex). wc_fast MATCH, 3 fixtures.",
   "note": "PORTED (measured shape). Split line arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

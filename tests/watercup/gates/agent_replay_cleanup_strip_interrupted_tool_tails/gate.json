@@ -32,5 +32,6 @@
   "py_module": "agent/replay_cleanup.py",
   "py_fn": "strip_interrupted_tool_tails",
   "previous_relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python.",
-  "superseded_by": null
+  "superseded_by": null,
+  "evidence_level": "unclassified_form"
 }

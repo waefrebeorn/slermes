@@ -35,5 +35,6 @@
     "agent_moa_loop_py___preset_temperature"
   ],
   "note": "PORTED (measured shape). Preset temperature absent arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

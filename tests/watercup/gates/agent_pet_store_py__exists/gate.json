@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "exists",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new pet_sprite_exists port. wc_fast MATCH, 2 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new pet_sprite_exists port. wc_fast MATCH, 2 fixtures.",
+  "evidence_level": "unclassified_form"
 }

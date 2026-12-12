@@ -29,5 +29,6 @@
   "previous_relabel_note": "phantom py_fn: hermes_cli/update_cmd.py does not expose _install_psutil_android_compat (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___install_psutil_android_compat"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

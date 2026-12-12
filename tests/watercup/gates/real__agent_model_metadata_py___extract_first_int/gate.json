@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 10/10 cups MATCH LIVE Python. Python walks _iter_nested_dicts and takes the first value whose key is in the lowercased keyset AND survives _coerce_reasonable_int. Found by this gate: the C recursion descended into nested OBJECTS only, so {'list': [{'context_length': 65536}]} was invisible -- arrays are now walked per item, matching the generator. Also pinned: bool rejected, 2000.7 truncates, dict ITEM order decides between two candidate keys."
+  "relabel_note": "measured: 10/10 cups MATCH LIVE Python. Python walks _iter_nested_dicts and takes the first value whose key is in the lowercased keyset AND survives _coerce_reasonable_int. Found by this gate: the C recursion descended into nested OBJECTS only, so {'list': [{'context_length': 65536}]} was invisible -- arrays are now walked per item, matching the generator. Also pinned: bool rejected, 2000.7 truncates, dict ITEM order decides between two candidate keys.",
+  "evidence_level": "unclassified_form"
 }

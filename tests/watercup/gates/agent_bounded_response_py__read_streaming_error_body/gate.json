@@ -39,5 +39,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new bounded_error_body_join (cap drain + utf-8 replace decode). wc_fast MATCH, 12 fixtures. Timeout arm unmeasured.",
   "supersedes": [
     "port__agent_bounded_response_py__read_streaming_error_body"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

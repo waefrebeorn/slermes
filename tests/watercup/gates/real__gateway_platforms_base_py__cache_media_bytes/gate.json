@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Kind dispatch + CachedMedia fields (path tokenized)."
+  "note": "PORTED (measured core). Kind dispatch + CachedMedia fields (path tokenized).",
+  "evidence_level": "unclassified_form"
 }

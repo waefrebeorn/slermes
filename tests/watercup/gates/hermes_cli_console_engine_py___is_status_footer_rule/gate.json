@@ -32,5 +32,6 @@
   "relabel_note": "fixtures were degenerate; inputs now span an 8-dash rule, a 7-dash non-rule, indented dashes, a plain word, a dash with an embedded letter (non-rule) and a 5-dash non-rule. 6/6 MATCH. (The py also accepts U+2500 box dashes; the harness mangles non-ASCII argv, so that path is covered by inspection only.)",
   "supersedes": [
     "port__hermes_cli_console_engine_py___is_status_footer_rule"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

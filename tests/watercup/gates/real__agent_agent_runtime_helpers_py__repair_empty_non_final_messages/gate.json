@@ -34,5 +34,6 @@
   "note": "Keeper for agent_agent_runtime_helpers_repair_empty_non_final_messages (duplicate, superseded). Created when the fill_empty_non_final_wire_payload gate exposed the missing keeper. The duplicate's traced harness renders a different projection than its thin twin (pre-existing MISMATCH, not counted).",
   "supersedes": [
     "agent_agent_runtime_helpers_repair_empty_non_final_messages"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

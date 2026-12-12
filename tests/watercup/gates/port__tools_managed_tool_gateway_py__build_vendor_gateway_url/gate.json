@@ -17,5 +17,6 @@
     "{\"vendor\": \"nous\", \"vendor_env\": \" https://gw.example.com/ \", \"domain_env\": null, \"scheme\": \"https\", \"default_domain\": \"nousresearch.com\"}",
     "{\"vendor\": \"xai\", \"vendor_env\": null, \"domain_env\": \"example.org\", \"scheme\": \"https\", \"default_domain\": \"nousresearch.com\"}",
     "{\"vendor\": \"open-ai\", \"vendor_env\": \"\", \"domain_env\": \"\", \"scheme\": \"http\", \"default_domain\": \"gw.internal\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "measured": "GATE DEFECT",
-  "note": "PORTED (measured core). Async wrapper sequence (prepare seam + bind seams fed)."
+  "note": "PORTED (measured core). Async wrapper sequence (prepare seam + bind seams fed).",
+  "evidence_level": "unclassified_form"
 }

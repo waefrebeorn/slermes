@@ -42,5 +42,6 @@
     "session_lost_and_found_classify_row"
   ],
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness passed raw strings to (int,json) params (BUILDFAIL); twin PY_MODULE pointed at nonexistent hermes_cli/session_lost_and_found.py. Port fix: sessions arm hardcoded widths {55,54,52,14}+>=30 with source only at index 1 -- now mirrors Python: any nfield>=14 with _session_source_index (index 1, or index 3 when cells[1:3] are None/int). 9 fixtures cover messages/model_usage/sessions(idx1+idx3)/null arms. wc_fast MATCH. Broader session-id shapes (is_known_session_id beyond the digit pattern) unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-08): harness passed raw strings to (int,json) params (BUILDFAIL); twin PY_MODULE pointed at nonexistent hermes_cli/session_lost_and_found.py. Port fix: sessions arm hardcoded widths {55,54,52,14}+>=30 with source only at index 1 -- now mirrors Python: any nfield>=14 with _session_source_index (index 1, or index 3 when cells[1:3] are None/int). 9 fixtures cover messages/model_usage/sessions(idx1+idx3)/null arms. wc_fast MATCH. Broader session-id shapes (is_known_session_id beyond the digit pattern) unmeasured.",
+  "evidence_level": "unclassified_form"
 }

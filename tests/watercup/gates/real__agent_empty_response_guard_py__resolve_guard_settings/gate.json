@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED 13/13 AFTER FIXING TWO REAL C DEFECTS the gate caught on its first run: (1) the string form of `enabled` was compared byte-for-byte, so \"FALSE\" (and any quoted-with-padding value) silently meant ENABLED, while LIVE does .strip().lower(); (2) `cost_threshold_usd: \"0.75\"` fell back to the default because only JSON_NUMBER was accepted, while LIVE parses Decimal(str(raw)). Also corrected a third divergence found while fixing: a NUMERIC `enabled` was read as truthiness, but Python's `elif not isinstance(enabled, bool)` sends it to the schema default. Cup carries both fields, so a right `enabled` cannot mask a wrong threshold."
+  "note": "PORTED 13/13 AFTER FIXING TWO REAL C DEFECTS the gate caught on its first run: (1) the string form of `enabled` was compared byte-for-byte, so \"FALSE\" (and any quoted-with-padding value) silently meant ENABLED, while LIVE does .strip().lower(); (2) `cost_threshold_usd: \"0.75\"` fell back to the default because only JSON_NUMBER was accepted, while LIVE parses Decimal(str(raw)). Also corrected a third divergence found while fixing: a NUMERIC `enabled` was read as truthiness, but Python's `elif not isinstance(enabled, bool)` sends it to the schema default. Cup carries both fields, so a right `enabled` cannot mask a wrong threshold.",
+  "evidence_level": "unclassified_form"
 }

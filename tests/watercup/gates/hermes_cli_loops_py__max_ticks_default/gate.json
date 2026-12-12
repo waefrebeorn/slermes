@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): fixture-pure lp_config_int_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_loops_py__max_ticks_default"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

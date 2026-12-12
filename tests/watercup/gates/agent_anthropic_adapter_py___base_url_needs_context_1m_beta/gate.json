@@ -31,5 +31,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "fixtures were degenerate; inputs now include an azure.com URL (true) and non-azure negatives. 5/5 MATCH."
+  "relabel_note": "fixtures were degenerate; inputs now include an azure.com URL (true) and non-azure negatives. 5/5 MATCH.",
+  "evidence_level": "unclassified_form"
 }

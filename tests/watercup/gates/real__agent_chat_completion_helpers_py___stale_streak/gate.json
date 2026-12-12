@@ -32,5 +32,6 @@
     "agent_chat_completion_helpers_py___stale_streak"
   ],
   "note": "PORTED (measured shape). Stale streak attr read arm.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

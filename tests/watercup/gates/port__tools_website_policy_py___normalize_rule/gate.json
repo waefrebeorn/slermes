@@ -21,5 +21,6 @@
     "{\"rule\": \"\"}",
     "{\"rule\": 42}",
     "{\"rule\": \"  https://sub.a.b.co:8443/p  \"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

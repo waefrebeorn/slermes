@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Probe-mode thread-local sequence."
+  "note": "PORTED (measured). Probe-mode thread-local sequence.",
+  "evidence_level": "unclassified_form"
 }

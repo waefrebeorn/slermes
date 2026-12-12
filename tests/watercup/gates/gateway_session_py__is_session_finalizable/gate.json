@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1217_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-session seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "phantom py_fn: gateway/session.py does not expose is_session_finalizable (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__gateway_session_py__is_session_finalizable"
+  "superseded_by": "real__gateway_session_py__is_session_finalizable",
+  "evidence_level": "exception_echo"
 }

@@ -30,5 +30,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new mm_get_next_probe_tier port. wc_fast MATCH, 6 fixtures.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted."
+  "previous_relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted.",
+  "evidence_level": "unclassified_form"
 }

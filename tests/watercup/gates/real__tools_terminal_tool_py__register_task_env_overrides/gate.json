@@ -29,5 +29,6 @@
     "tools_terminal_tool_py__register_task_env_overrides"
   ],
   "note": "PORTED (measured shape). Register task env overrides empty arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

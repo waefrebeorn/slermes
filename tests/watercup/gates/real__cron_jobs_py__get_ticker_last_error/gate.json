@@ -43,5 +43,6 @@
   "supersedes": [
     "cron_jobs_py__get_ticker_last_error"
   ],
-  "note": "PORTED (measured core). Lines[1:] joined+stripped; <2 lines -> None."
+  "note": "PORTED (measured core). Lines[1:] joined+stripped; <2 lines -> None.",
+  "evidence_level": "unclassified_form"
 }

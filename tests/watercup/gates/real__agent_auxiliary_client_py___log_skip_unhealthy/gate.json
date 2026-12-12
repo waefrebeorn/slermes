@@ -34,5 +34,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Once-per-60s log gating via logged-at state."
+  "note": "PORTED (measured core). Once-per-60s log gating via logged-at state.",
+  "evidence_level": "unclassified_form"
 }

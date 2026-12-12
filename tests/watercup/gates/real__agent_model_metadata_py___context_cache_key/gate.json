@@ -34,5 +34,6 @@
     "agent_model_metadata_py___context_cache_key"
   ],
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 7/7 cups MATCH LIVE Python. Port replaced a body that PRINTED the key and returned 0 (a CLI transcription, not a function) whose slash loop indexed past the string so it never stripped anything. rstrip('/') only -- no whitespace strip, unlike _normalize_base_url."
+  "relabel_note": "measured: 7/7 cups MATCH LIVE Python. Port replaced a body that PRINTED the key and returned 0 (a CLI transcription, not a function) whose slash loop indexed past the string so it never stripped anything. rstrip('/') only -- no whitespace strip, unlike _normalize_base_url.",
+  "evidence_level": "unclassified_form"
 }

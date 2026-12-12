@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured; corrupt fail-closed + str-id coercion fixed)."
+  "note": "PORTED (measured; corrupt fail-closed + str-id coercion fixed).",
+  "evidence_level": "unclassified_form"
 }

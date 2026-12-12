@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Delegates to normalize_aux_provider."
+  "note": "PORTED (measured core). Delegates to normalize_aux_provider.",
+  "evidence_level": "unclassified_form"
 }

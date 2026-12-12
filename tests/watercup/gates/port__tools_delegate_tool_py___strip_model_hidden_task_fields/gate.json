@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new dt41_strip_model_hidden_task_fields_json (live fn in delegate_task_tool). wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "tools_delegate_tool_py___strip_model_hidden_task_fields"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

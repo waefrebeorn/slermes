@@ -31,5 +31,6 @@
   "supersedes": [
     "port__hermes_cli_browser_connect_py__local_port_in_use"
   ],
-  "note": " PORTED 5/5. The old body echoed a pre-baked \"port\\tresult\" string; it now does a real non-blocking TCP connect to 127.0.0.1 and ::1 with a timeout, True when either accepts."
+  "note": " PORTED 5/5. The old body echoed a pre-baked \"port\\tresult\" string; it now does a real non-blocking TCP connect to 127.0.0.1 and ::1 with a timeout, True when either accepts.",
+  "evidence_level": "unclassified_form"
 }

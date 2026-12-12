@@ -31,5 +31,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_mark_disconnected",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured shape). Fatal-skip vs write decision."
+  "note": "PORTED (measured shape). Fatal-skip vs write decision.",
+  "evidence_level": "unclassified_form"
 }

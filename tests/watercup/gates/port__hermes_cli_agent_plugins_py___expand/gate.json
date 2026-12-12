@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "measured_note": "MEASURED 2026-11-28: all 10 cups MATCH LIVE Python. Real fixtures (value|plugin_root|data_root), real harness (the previous one called ap_expand() with zero arguments and cupped the literal \"void\" -- a permanent BUILD FAIL). STILL UNWIRED: ap_expand has no production caller; whatever loads a manifest must pass BOTH the plugin root and the per-plugin data root."
+  "measured_note": "MEASURED 2026-11-28: all 10 cups MATCH LIVE Python. Real fixtures (value|plugin_root|data_root), real harness (the previous one called ap_expand() with zero arguments and cupped the literal \"void\" -- a permanent BUILD FAIL). STILL UNWIRED: ap_expand has no production caller; whatever loads a manifest must pass BOTH the plugin root and the per-plugin data root.",
+  "evidence_level": "unclassified_form"
 }

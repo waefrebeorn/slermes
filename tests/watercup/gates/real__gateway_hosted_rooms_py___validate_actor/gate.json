@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "measured": "MATCH REFUSED3",
-  "measured_note": "3/6 compare, 3 refusals both sides make (unknown field, bad id, user actor appending turn.started)."
+  "measured_note": "3/6 compare, 3 refusals both sides make (unknown field, bad id, user actor appending turn.started).",
+  "evidence_level": "unclassified_form"
 }

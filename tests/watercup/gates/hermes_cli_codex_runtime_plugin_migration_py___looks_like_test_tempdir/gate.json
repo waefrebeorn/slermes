@@ -32,5 +32,6 @@
   "relabel_note": "port bug: same printf-but-always-return-0 pattern. Fixed the match branch to return 1. 6/6 MATCH.",
   "supersedes": [
     "port__hermes_cli_codex_runtime_plugin_migration_py___looks_like_test_tempdir"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

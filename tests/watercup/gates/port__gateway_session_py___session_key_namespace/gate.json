@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gsess_key_namespace_json. wc_fast MATCH, 5 fixtures.",
   "note": "PORTED (measured shape). Session key namespace named-profile arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

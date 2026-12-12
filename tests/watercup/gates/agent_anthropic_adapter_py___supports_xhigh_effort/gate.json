@@ -40,5 +40,6 @@
   "relabel_note": "same root cause as adaptive: the C never returned true for Kimi-family models. Inherits the fixed wf_kimi_family. 5/5 MATCH.",
   "supersedes": [
     "port__agent_anthropic_adapter_py___supports_xhigh_effort"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). declined_send/ambiguous classification via real result shapes (structured raw_response)."
+  "note": "PORTED (measured core). declined_send/ambiguous classification via real result shapes (structured raw_response).",
+  "evidence_level": "unclassified_form"
 }

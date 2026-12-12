@@ -34,5 +34,6 @@
   "supersedes": [
     "agent_verification_evidence_py__classify_verification_command"
   ],
-  "note": "PORTED (measured shape). Classify verification command empty None arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Classify verification command empty None arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

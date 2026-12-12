@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new nf55_*_json fixture ports in src/hermes_cli/dashboard_auth/native_flow.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (REFUSEDn = PY-raised error cases agreed via ERROR cups).",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_native_flow_py__complete_pending"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

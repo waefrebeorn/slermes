@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "max_message_length_for_chat",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc488_max_len_for_chat_json fixture port in src/agent/message_sanitization.c. wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc488_max_len_for_chat_json fixture port in src/agent/message_sanitization.c. wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

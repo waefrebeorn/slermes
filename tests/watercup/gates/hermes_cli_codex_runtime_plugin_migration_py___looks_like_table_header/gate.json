@@ -32,5 +32,6 @@
   "relabel_note": "port bug: the C computed the answer and printed it but always returned 0, so the harness saw one cup. Fixed the true path to return 1. 6/6 MATCH.",
   "supersedes": [
     "port__hermes_cli_codex_runtime_plugin_migration_py___looks_like_table_header"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

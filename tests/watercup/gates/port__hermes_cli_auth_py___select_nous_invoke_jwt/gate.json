@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new auth63_*_json fixture ports in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured shape). Select nous invoke jwt access-token capture (probe-adjusted)."
+  "note": "PORTED (measured shape). Select nous invoke jwt access-token capture (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

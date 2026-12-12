@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cc_init_compressor_state ctor port. wc_fast MATCH, 9 fixtures. Provider-scoped threshold keys unmeasured (bare-key ranking only).",
   "supersedes": [
     "port__agent_context_compressor_py____init__"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -32,5 +32,6 @@
     "moa_loop_reference_messages"
   ],
   "note": "PORTED (measured shape). Reference messages empty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

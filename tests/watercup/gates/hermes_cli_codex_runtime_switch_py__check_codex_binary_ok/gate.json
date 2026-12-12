@@ -34,5 +34,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
   "supersedes": [
     "port__hermes_cli_codex_runtime_switch_py__check_codex_binary_ok"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

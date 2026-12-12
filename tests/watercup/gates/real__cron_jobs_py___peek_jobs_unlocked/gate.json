@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was NON_DISC. Repair-free shape read (dict jobs list-or-None, bare list passthrough)."
+  "note": "PORTED (measured core). Was NON_DISC. Repair-free shape read (dict jobs list-or-None, bare list passthrough).",
+  "evidence_level": "unclassified_form"
 }

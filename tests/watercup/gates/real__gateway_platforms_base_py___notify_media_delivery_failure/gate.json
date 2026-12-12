@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). emit_warning seam fed; log line unmeasured."
+  "note": "PORTED (measured core). emit_warning seam fed; log line unmeasured.",
+  "evidence_level": "unclassified_form"
 }

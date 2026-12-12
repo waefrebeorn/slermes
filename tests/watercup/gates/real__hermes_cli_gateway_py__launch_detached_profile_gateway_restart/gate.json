@@ -27,5 +27,6 @@
   "supersedes": [
     "hermes_cli_gateway_py__launch_detached_profile_gateway_restart"
   ],
-  "note": "PORTED (measured shape). Detached profile relaunch spawn delegation."
+  "note": "PORTED (measured shape). Detached profile relaunch spawn delegation.",
+  "evidence_level": "unclassified_form"
 }

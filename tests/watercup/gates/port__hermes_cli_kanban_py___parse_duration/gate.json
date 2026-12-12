@@ -42,5 +42,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new kc31_parse_duration_json. wc_fast MATCH, 11 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new kc31_parse_duration_json. wc_fast MATCH, 11 fixtures.",
+  "evidence_level": "unclassified_form"
 }

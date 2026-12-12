@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). envs/getenv/discover seams fed; policy strings derived by twin via real fn."
+  "note": "PORTED (measured core). envs/getenv/discover seams fed; policy strings derived by twin via real fn.",
+  "evidence_level": "unclassified_form"
 }

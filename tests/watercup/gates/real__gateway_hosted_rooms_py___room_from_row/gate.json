@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "measured": "MATCH",
-  "measured_note": "4/4 cups identical after the port landed in src/gateway/hosted_rooms_rows.c. The gate held a GAP sentinel before, so nothing measured this function. The fixtures exercise both conditionals: a row without disbanded_at/next_seq produces neither key, disbanded_at: null produces nothing while next_seq: 8 adds latest_seq 7."
+  "measured_note": "4/4 cups identical after the port landed in src/gateway/hosted_rooms_rows.c. The gate held a GAP sentinel before, so nothing measured this function. The fixtures exercise both conditionals: a row without disbanded_at/next_seq produces neither key, disbanded_at: null produces nothing while next_seq: 8 adds latest_seq 7.",
+  "evidence_level": "unclassified_form"
 }

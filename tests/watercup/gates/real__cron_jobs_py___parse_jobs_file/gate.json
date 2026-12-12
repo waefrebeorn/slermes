@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was GATE_DEFECT. Strict-then-fallback semantics: control chars in strings retry lenient with flag."
+  "note": "PORTED (measured core). Was GATE_DEFECT. Strict-then-fallback semantics: control chars in strings retry lenient with flag.",
+  "evidence_level": "unclassified_form"
 }

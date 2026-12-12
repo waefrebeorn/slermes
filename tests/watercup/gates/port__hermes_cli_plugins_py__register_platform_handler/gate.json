@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc829_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; plugins seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured shape). Platform handler factory registration (context located, registry primed)."
+  "note": "PORTED (measured shape). Platform handler factory registration (context located, registry primed).",
+  "evidence_level": "fixture_constant"
 }

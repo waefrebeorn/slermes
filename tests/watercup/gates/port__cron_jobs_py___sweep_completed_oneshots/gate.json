@@ -47,5 +47,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Retention strict-cutoff prune; removed ids collected."
+  "note": "PORTED (measured core). Retention strict-cutoff prune; removed ids collected.",
+  "evidence_level": "unclassified_form"
 }

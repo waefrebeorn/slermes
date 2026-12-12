@@ -27,5 +27,6 @@
   "py_fn_repaired_from": "_notify_fatal_error",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Handler dispatch (sync/async shielded).",
-  "relabel_note": "PORTED (measured 2026-12-10): cc238_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; publish/handler/logger seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc238_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; publish/handler/logger seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

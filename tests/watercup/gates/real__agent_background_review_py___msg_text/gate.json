@@ -36,5 +36,6 @@
   "note": "PORTED (measured shape). Msg text strip arm (probe-adjusted).",
   "supersedes": [
     "real__agent_side_question_py___msg_text"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -29,5 +29,6 @@
   "supersedes": [
     "agent_auxiliary_client_py___is_anthropic_compat_endpoint"
   ],
-  "note": "PORTED (measured)."
+  "note": "PORTED (measured).",
+  "evidence_level": "unclassified_form"
 }

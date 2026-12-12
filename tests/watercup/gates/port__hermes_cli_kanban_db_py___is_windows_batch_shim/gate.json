@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "inputs now span .cmd/.bat in mixed case vs .ps1/plain. 6/6 MATCH.",
-  "previous_classification": "DEAD_PATH"
+  "previous_classification": "DEAD_PATH",
+  "evidence_level": "unclassified_form"
 }

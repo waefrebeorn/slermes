@@ -38,5 +38,6 @@
   "supersedes": [
     "cron_jobs_py__remove_job"
   ],
-  "note": "PORTED (measured core). Resolve-then-filter over records; side effects (output-dir prune, notepad, fence) are sandbox no-ops."
+  "note": "PORTED (measured core). Resolve-then-filter over records; side effects (output-dir prune, notepad, fence) are sandbox no-ops.",
+  "evidence_level": "unclassified_form"
 }

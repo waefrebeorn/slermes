@@ -29,5 +29,6 @@
     "cron_scheduler_py___is_cron_silence_response"
   ],
   "note": "PORTED (measured shape). Cron silence-response sentinel detection.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

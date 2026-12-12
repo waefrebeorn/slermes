@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). _resolve_path seam identity; ~ expansion unmeasured (no ~ fixtures)."
+  "note": "PORTED (measured core). _resolve_path seam identity; ~ expansion unmeasured (no ~ fixtures).",
+  "evidence_level": "unclassified_form"
 }

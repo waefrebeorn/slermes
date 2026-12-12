@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc659_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; debounce/tts seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___discard_text_debounce"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

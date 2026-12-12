@@ -46,5 +46,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "5/5 MATCH LIVE Python after honouring coerce_epoch's EPOCH_MIN..EPOCH_MAX window: a negative or out-of-range timestamp renders \"N/A\", not a 1969 date."
+  "relabel_note": "5/5 MATCH LIVE Python after honouring coerce_epoch's EPOCH_MIN..EPOCH_MAX window: a negative or out-of-range timestamp renders \"N/A\", not a 1969 date.",
+  "evidence_level": "unclassified_form"
 }

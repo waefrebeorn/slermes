@@ -38,5 +38,6 @@
   "out_of_domain_reason": "Python hex_to_rgb(None) raises AttributeError (NoneType has no strip()); the C port returns its (255,215,0) fallback for a null pointer. A three-int cup cannot express raises.",
   "out_of_domain_raises": "AttributeError",
   "notes": "Fixtures now exercise the parse paths: 6-digit, 3-digit shorthand, double #, trailing whitespace, short string, and a non-hex string.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "evidence_level": "unclassified_form"
 }

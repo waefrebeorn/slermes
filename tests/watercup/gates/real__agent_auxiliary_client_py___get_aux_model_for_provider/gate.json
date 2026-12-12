@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Profile/catalog seams fed; legacy rung via fixture param (not cupped against _API_KEY_PROVIDER_AUX_MODELS_FALLBACK table)."
+  "note": "PORTED (measured core). Profile/catalog seams fed; legacy rung via fixture param (not cupped against _API_KEY_PROVIDER_AUX_MODELS_FALLBACK table).",
+  "evidence_level": "unclassified_form"
 }

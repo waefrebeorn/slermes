@@ -32,5 +32,6 @@
   "supersedes": [
     "hermes_cli_config_py__save_env_value_secure"
   ],
-  "note": "PORTED (measured core). Was PORT_BLIND over setenv-only stub. Core returns LIVE dict via lifecycle seam (twin patches save_provider_env_credential); cfg_ wrapper now delegates through the lifecycle C seam."
+  "note": "PORTED (measured core). Was PORT_BLIND over setenv-only stub. Core returns LIVE dict via lifecycle seam (twin patches save_provider_env_credential); cfg_ wrapper now delegates through the lifecycle C seam.",
+  "evidence_level": "unclassified_form"
 }

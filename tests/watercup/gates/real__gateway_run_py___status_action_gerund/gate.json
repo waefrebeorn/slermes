@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Catalog gerunds from en.yaml."
+  "note": "PORTED (measured shape). Catalog gerunds from en.yaml.",
+  "evidence_level": "unclassified_form"
 }

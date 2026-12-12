@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Inflight task reappend (no carrier path)."
+  "note": "PORTED (measured shape). Inflight task reappend (no carrier path).",
+  "evidence_level": "unclassified_form"
 }

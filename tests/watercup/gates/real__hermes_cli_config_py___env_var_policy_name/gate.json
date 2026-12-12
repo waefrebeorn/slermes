@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND over an identity stub in config_gaps.c. Implemented win32-upper / posix-identity with override param mirroring LIVE is_windows."
+  "note": "PORTED (measured). Was PORT_BLIND over an identity stub in config_gaps.c. Implemented win32-upper / posix-identity with override param mirroring LIVE is_windows.",
+  "evidence_level": "unclassified_form"
 }

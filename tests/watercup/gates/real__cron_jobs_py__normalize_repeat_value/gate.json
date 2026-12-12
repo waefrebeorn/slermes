@@ -45,5 +45,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core; jobs_gaps.c string stub superseded by jobs.c core)."
+  "note": "PORTED (measured core; jobs_gaps.c string stub superseded by jobs.c core).",
+  "evidence_level": "unclassified_form"
 }

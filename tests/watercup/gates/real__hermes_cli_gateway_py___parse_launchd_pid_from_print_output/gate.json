@@ -27,5 +27,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___parse_launchd_pid_from_print_output"
   ],
-  "note": "PORTED (measured shape). Launchd print-output PID parsing."
+  "note": "PORTED (measured shape). Launchd print-output PID parsing.",
+  "evidence_level": "unclassified_form"
 }

@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Prior-value return; clear pops the key."
+  "note": "PORTED (measured core). Prior-value return; clear pops the key.",
+  "evidence_level": "unclassified_form"
 }

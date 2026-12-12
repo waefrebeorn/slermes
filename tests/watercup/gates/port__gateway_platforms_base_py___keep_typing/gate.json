@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_keep_typing",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc539_keep_typing_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; stop-event seam). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc539_keep_typing_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; stop-event seam). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

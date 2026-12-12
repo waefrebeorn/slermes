@@ -31,5 +31,6 @@
   "supersedes": [
     "port__hermes_cli_browser_connect_py__find_free_debug_port"
   ],
-  "note": " PORTED 5/5. The old body echoed a pre-baked \"preferred\\tattempts\\tfound\" string; it now binds both loopbacks for each candidate port and returns the first that binds on both, else preferred + 1."
+  "note": " PORTED 5/5. The old body echoed a pre-baked \"preferred\\tattempts\\tfound\" string; it now binds both loopbacks for each candidate port and returns the first that binds on both, else preferred + 1.",
+  "evidence_level": "unclassified_form"
 }

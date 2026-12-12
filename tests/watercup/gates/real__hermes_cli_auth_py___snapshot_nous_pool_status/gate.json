@@ -36,5 +36,6 @@
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_auth_py___snapshot_nous_pool_status"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

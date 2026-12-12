@@ -38,5 +38,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new da_validate_loopback_json. wc_fast MATCH, 12 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_routes_py___validate_loopback_redirect_uri"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

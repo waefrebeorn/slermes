@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___current_profile_cli_args"
   ],
   "note": "PORTED (measured shape). Current-profile CLI args split (gateway seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

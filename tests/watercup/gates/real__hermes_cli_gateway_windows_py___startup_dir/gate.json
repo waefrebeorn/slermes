@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___startup_dir"
   ],
   "note": "PORTED (measured shape). Startup dir APPDATA resolution (env primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

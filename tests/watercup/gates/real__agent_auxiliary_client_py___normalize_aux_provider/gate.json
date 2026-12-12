@@ -41,5 +41,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Plugin alias table seam-fed via aliases param (empty in fixtures)."
+  "note": "PORTED (measured core). Plugin alias table seam-fed via aliases param (empty in fixtures).",
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Outbound image eviction no-image guard.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc339_evict_outbound_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; payload/retire/latch/strip seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc339_evict_outbound_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; payload/retire/latch/strip seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

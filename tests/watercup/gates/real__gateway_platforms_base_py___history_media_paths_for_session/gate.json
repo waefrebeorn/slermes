@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Trim-to-last-user logic; collector seam identity (real collector unmeasured)."
+  "note": "PORTED (measured core). Trim-to-last-user logic; collector seam identity (real collector unmeasured).",
+  "evidence_level": "unclassified_form"
 }

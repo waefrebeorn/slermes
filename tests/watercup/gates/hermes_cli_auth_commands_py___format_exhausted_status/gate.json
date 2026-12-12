@@ -40,5 +40,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ac_format_exhausted_json (classify/ttl/ISO-reset; sole-credential arm unmeasured). wc_fast MATCH, 14 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_commands_py___format_exhausted_status"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

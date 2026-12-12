@@ -33,5 +33,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND over identity stub. Implemented gateway-strip + OVERRIDEABLE_KEYS redirect with LIVE note texts (shared logic with measured get_config_value core)."
+  "note": "PORTED (measured). Was PORT_BLIND over identity stub. Implemented gateway-strip + OVERRIDEABLE_KEYS redirect with LIVE note texts (shared logic with measured get_config_value core).",
+  "evidence_level": "unclassified_form"
 }

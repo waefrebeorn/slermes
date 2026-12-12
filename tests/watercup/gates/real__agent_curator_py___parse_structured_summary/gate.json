@@ -29,5 +29,6 @@
     "curator_parse_structured_summary"
   ],
   "note": "PORTED (measured shape). Parse structured summary empty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

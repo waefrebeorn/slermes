@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was a GAP sentinel (constant) with no dispatcher port; clipboard_save_clipboard_image now exists in clipboard_helpers.c dispatching darwin pngpaste||osascript (bitmap + Finder file-url legs), win32 windows_save, else linux backends. macos_pngpaste semantics fixed to rc0+nonempty (was unconditional strdup). Platform selection via CLIP_WC_PLATFORM gate hook mirrors twin sys.platform patch."
+  "note": "PORTED (measured). Was a GAP sentinel (constant) with no dispatcher port; clipboard_save_clipboard_image now exists in clipboard_helpers.c dispatching darwin pngpaste||osascript (bitmap + Finder file-url legs), win32 windows_save, else linux backends. macos_pngpaste semantics fixed to rc0+nonempty (was unconditional strdup). Platform selection via CLIP_WC_PLATFORM gate hook mirrors twin sys.platform patch.",
+  "evidence_level": "unclassified_form"
 }

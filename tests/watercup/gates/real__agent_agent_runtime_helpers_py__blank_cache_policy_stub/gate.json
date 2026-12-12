@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to blank_cache_policy_stub (agent_runtime_pure.c) rendering the twin provider|model|_cache_disabled projection; 6 cases (absent -> True twin default, true, false, null -> False, 1 -> True, 0 -> False). No port change needed. The config-default arm (cache_disabled omitted -> prompt_caching_disabled_from_config) is not exercised by this twin (it always passes an explicit bool) and remains unmeasured here; blank_cache_policy_stub_default mirrors it in C.",
-  "note": "PORTED (measured shape). Blank cache policy stub disabled arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Blank cache policy stub disabled arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Audio ext sets from base.py constants."
+  "note": "PORTED (measured core). Audio ext sets from base.py constants.",
+  "evidence_level": "unclassified_form"
 }

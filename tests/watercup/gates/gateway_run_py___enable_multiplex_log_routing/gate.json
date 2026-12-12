@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc990_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_run_py___enable_multiplex_log_routing"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

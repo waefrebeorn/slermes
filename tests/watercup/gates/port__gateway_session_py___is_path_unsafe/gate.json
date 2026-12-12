@@ -32,5 +32,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gsess_is_path_unsafe_json. wc_fast MATCH, 8 fixtures.",
   "note": "PORTED (measured shape). Is path unsafe traversal arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

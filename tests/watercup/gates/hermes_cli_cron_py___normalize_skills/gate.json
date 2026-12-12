@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to w12 normalize_skills. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_cron_py___normalize_skills"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

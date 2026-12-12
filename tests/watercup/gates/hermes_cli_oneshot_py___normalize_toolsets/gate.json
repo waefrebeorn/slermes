@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new os_normalize_toolsets_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_oneshot_py___normalize_toolsets"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

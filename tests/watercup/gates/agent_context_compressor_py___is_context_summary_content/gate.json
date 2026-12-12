@@ -37,5 +37,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): Paraphrased=False arm; cc_classify_summary_content already faithful. wc_fast MATCH, 10 fixtures.",
   "supersedes": [
     "port__agent_context_compressor_py___is_context_summary_content"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new bn_skin_color_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_banner_py___skin_color"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

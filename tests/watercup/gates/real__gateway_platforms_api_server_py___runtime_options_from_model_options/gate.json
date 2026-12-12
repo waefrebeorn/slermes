@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Reasoning/service-tier extraction (enabled/effort/fast seams)."
+  "note": "PORTED (measured shape). Reasoning/service-tier extraction (enabled/effort/fast seams).",
+  "evidence_level": "unclassified_form"
 }

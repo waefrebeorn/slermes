@@ -23,5 +23,6 @@
   ],
   "note": "pure join of HERMES_HOME/cache/name; a root home gives one separator; trailing slash not doubled",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 4/4 against LIVE Python. This is the join every on-disk memo in the module goes through, so a separator bug here moves every cache at once: a home of '/' must yield '/cache/x', never '//cache/x', and a trailing slash must not double. HERMES_HOME is set from the fixture and honoured by get_hermes_home(), keeping the function pure w.r.t. the environment."
+  "relabel_note": "measured 4/4 against LIVE Python. This is the join every on-disk memo in the module goes through, so a separator bug here moves every cache at once: a home of '/' must yield '/cache/x', never '//cache/x', and a trailing slash must not double. HERMES_HOME is set from the fixture and honoured by get_hermes_home(), keeping the function pure w.r.t. the environment.",
+  "evidence_level": "unclassified_form"
 }

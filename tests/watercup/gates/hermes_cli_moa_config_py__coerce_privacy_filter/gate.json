@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new moc_coerce_privacy_json. wc_fast MATCH, 10 fixtures.",
   "supersedes": [
     "port__hermes_cli_moa_config_py__coerce_privacy_filter"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Property getter over namespace self."
+  "note": "PORTED (measured shape). Property getter over namespace self.",
+  "evidence_level": "unclassified_form"
 }

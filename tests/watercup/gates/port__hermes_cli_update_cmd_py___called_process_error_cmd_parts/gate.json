@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new uc74_*_json fixture ports in src/hermes_cli/update_cmd.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Called process error cmd parts list arm (probe-adjusted).",
   "twin_source_exec": true,
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

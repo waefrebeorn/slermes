@@ -29,5 +29,6 @@
   "supersedes": [
     "real__tools_tool_search_py__load_config_readonly"
   ],
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

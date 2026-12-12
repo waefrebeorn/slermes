@@ -29,5 +29,6 @@
   "previous_relabel_note": "phantom py_fn: hermes_cli/auth.py does not expose _profile_has_own_xai_oauth_state (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "supersedes": [
     "port__hermes_cli_auth_py___profile_has_own_xai_oauth_state"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

@@ -37,5 +37,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewritten to the port's seam signature, mirroring _fallback_provider_from_label + _normalize_aux_provider (custom:/codex arms; alias-table and main-provider arms unmeasured) and _fast_lane_config_fields (non_reasoning via reasoning_effort none). wc_fast MATCH, 10 fixtures.",
   "supersedes": [
     "port__agent_auxiliary_client_py__resolve_compression_fast_lane"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

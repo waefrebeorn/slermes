@@ -29,5 +29,6 @@
     "hermes_cli_auth_py__resolve_api_key_provider_credentials"
   ],
   "note": "PORTED (measured shape). Resolve api-key provider credentials env arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

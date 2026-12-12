@@ -35,5 +35,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new cg41_has_pending_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "tools_clarify_gateway_py__has_pending"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1160_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; web-server seams; get_install_id shape seam). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Apply ssh session token arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

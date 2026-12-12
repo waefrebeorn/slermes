@@ -29,5 +29,6 @@
     "tools_environments_local_py___append_missing_sane_path_entries"
   ],
   "note": "PORTED (measured shape). Append missing sane path entries windows-noop arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc294_init_cmd_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; prompt-builder/visible-print/queue seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Init command prompt delegation (owner located, seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

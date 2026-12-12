@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "has_process_service_mismatch",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc249_mismatch_json fixture port; wc_fast MATCH. Fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port."
+  "relabel_note": "PORTED (measured 2026-12-10): cc249_mismatch_json fixture port; wc_fast MATCH. Fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port.",
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). ffmpeg presence/rc/size seams fed; in-place sidecar path."
+  "note": "PORTED (measured core). ffmpeg presence/rc/size seams fed; in-place sidecar path.",
+  "evidence_level": "unclassified_form"
 }

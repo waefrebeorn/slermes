@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Agent-visible path seam fed."
+  "note": "PORTED (measured core). Agent-visible path seam fed.",
+  "evidence_level": "unclassified_form"
 }

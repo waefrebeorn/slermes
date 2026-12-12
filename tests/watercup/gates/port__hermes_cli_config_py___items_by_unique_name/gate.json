@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was NON_DISCRIMINATING (constant differing packs). C bug fixed: empty-string names were rejected; LIVE accepts them as unique keys (isinstance str only)."
+  "note": "PORTED (measured). Was NON_DISCRIMINATING (constant differing packs). C bug fixed: empty-string names were rejected; LIVE accepts them as unique keys (isinstance str only).",
+  "evidence_level": "unclassified_form"
 }

@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Pool-entry + auth.json seams."
+  "note": "PORTED (measured core). Pool-entry + auth.json seams.",
+  "evidence_level": "unclassified_form"
 }

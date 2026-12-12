@@ -31,5 +31,6 @@
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/credential_pool.c"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

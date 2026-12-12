@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Plugin resolver seam fed."
+  "note": "PORTED (measured core). Plugin resolver seam fed.",
+  "evidence_level": "unclassified_form"
 }

@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "7/7 MATCH LIVE Python. Two defects: the harness carried a DUPLICATE switch (the real function was static, so 'cross-TU extern can't reach it'), meaning the gate never tested the port; and the switch mapped SIGHUP on Windows, where CPython's signal module has only SIGTERM and SIGINT from that tuple -- measured _SIGNAL_NAME_BY_NUM = {15:'SIGTERM', 2:'SIGINT'} -- so Python answers 'signal#1'. The port now mirrors the interpreter, not the C library, and is exported so the gate calls it directly."
+  "relabel_note": "7/7 MATCH LIVE Python. Two defects: the harness carried a DUPLICATE switch (the real function was static, so 'cross-TU extern can't reach it'), meaning the gate never tested the port; and the switch mapped SIGHUP on Windows, where CPython's signal module has only SIGTERM and SIGINT from that tuple -- measured _SIGNAL_NAME_BY_NUM = {15:'SIGTERM', 2:'SIGINT'} -- so Python answers 'signal#1'. The port now mirrors the interpreter, not the C library, and is exported so the gate calls it directly.",
+  "evidence_level": "unclassified_form"
 }

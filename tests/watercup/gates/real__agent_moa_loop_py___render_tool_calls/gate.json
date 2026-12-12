@@ -34,5 +34,6 @@
     "real__hermes_cli_session_export_md_py___render_tool_calls"
   ],
   "note": "PORTED (measured shape). Render tool calls empty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

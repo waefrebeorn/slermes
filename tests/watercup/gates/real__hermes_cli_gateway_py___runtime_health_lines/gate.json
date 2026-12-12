@@ -27,5 +27,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___runtime_health_lines"
   ],
-  "note": "PORTED (measured shape). Runtime health lines from persisted state (status seams)."
+  "note": "PORTED (measured shape). Runtime health lines from persisted state (status seams).",
+  "evidence_level": "unclassified_form"
 }

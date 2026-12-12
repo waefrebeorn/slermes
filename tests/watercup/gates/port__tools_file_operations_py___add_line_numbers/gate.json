@@ -35,5 +35,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_add_line_numbers",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new fo43_add_line_numbers_json. wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new fo43_add_line_numbers_json. wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

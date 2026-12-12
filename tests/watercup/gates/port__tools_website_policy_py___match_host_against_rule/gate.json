@@ -20,5 +20,6 @@
     "{\"host\": \"example.com\", \"pattern\": \"example.com\"}",
     "{\"host\": \"badexample.com\", \"pattern\": \"example.com\"}",
     "{\"host\": \"\", \"pattern\": \"example.com\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

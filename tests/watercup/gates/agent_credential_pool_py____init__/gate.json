@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1114_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; credential-pool seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__agent_credential_pool_py____init__"
-  ]
+  ],
+  "evidence_level": "fixture_constant"
 }

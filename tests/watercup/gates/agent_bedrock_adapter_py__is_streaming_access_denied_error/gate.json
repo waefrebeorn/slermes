@@ -32,5 +32,6 @@
   "relabel_note": "port bug: the C matched the action name case-sensitively while the Python lowercases the message first, so every input returned 0 (one cup). Now lowercases before matching. 5/5 MATCH.",
   "supersedes": [
     "port__agent_bedrock_adapter_py__is_streaming_access_denied_error"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

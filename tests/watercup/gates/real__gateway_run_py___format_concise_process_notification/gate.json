@@ -31,5 +31,6 @@
   "supersedes": [
     "gateway_run_format_concise_process_notification"
   ],
-  "note": "PORTED (measured core). Catalog strings from locales/en.yaml."
+  "note": "PORTED (measured core). Catalog strings from locales/en.yaml.",
+  "evidence_level": "unclassified_form"
 }

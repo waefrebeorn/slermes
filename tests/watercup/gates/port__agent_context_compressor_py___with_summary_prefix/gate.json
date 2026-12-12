@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_with_summary_prefix",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from outparam traced copy to cc_with_summary_prefix. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from outparam traced copy to cc_with_summary_prefix. wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

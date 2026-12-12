@@ -35,5 +35,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed (static helper); exposed via public wrapper."
+  "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed (static helper); exposed via public wrapper.",
+  "evidence_level": "unclassified_form"
 }

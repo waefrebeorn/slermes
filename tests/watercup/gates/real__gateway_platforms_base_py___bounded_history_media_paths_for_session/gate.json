@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Admission semaphore seam fed (worker thread runs primed history fn)."
+  "note": "PORTED (measured core). Admission semaphore seam fed (worker thread runs primed history fn).",
+  "evidence_level": "unclassified_form"
 }

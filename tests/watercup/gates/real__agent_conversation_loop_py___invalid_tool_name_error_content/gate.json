@@ -32,5 +32,6 @@
     "agent_conversation_loop_py___invalid_tool_name_error_content"
   ],
   "note": "PORTED (measured shape). Invalid tool name error content blank-name arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

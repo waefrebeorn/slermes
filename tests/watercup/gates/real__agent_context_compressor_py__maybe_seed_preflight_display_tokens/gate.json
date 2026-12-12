@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Preflight display-token seed from zero state.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_maybe_seed_preflight_display_tokens. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_maybe_seed_preflight_display_tokens. wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

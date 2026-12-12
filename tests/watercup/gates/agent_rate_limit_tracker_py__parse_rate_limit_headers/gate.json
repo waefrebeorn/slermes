@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new rt_parse_headers_json port. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__agent_rate_limit_tracker_py__parse_rate_limit_headers"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

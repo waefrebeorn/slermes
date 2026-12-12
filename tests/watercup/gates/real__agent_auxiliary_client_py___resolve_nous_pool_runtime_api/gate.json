@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Pool seam-fed; _nous_api_key usability flags shared."
+  "note": "PORTED (measured core). Pool seam-fed; _nous_api_key usability flags shared.",
+  "evidence_level": "unclassified_form"
 }

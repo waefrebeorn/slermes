@@ -27,5 +27,6 @@
   "py_fn_repaired_from": "auth_revoked",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

@@ -48,5 +48,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Ledger bookings + wedged/missed diagnostic files not packed (documented); completed_occurrence seam = empty ledger both sides."
+  "note": "PORTED (measured core). Ledger bookings + wedged/missed diagnostic files not packed (documented); completed_occurrence seam = empty ledger both sides.",
+  "evidence_level": "unclassified_form"
 }

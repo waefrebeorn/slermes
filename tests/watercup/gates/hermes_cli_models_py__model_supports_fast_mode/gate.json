@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new md93_*_json fixture ports in src/hermes_cli/models.c (hex-wrapped fixtures; catalog/route/config seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_models_py__model_supports_fast_mode"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

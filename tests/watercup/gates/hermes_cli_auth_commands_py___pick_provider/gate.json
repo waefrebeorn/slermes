@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_auth_commands_py___pick_provider"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

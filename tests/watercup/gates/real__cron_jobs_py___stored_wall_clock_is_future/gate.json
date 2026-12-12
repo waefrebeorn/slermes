@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Naive wall-clock comparison."
+  "note": "PORTED (measured core). Naive wall-clock comparison.",
+  "evidence_level": "unclassified_form"
 }

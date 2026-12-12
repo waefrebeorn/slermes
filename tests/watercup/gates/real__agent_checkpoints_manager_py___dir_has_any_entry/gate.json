@@ -29,5 +29,6 @@
   "supersedes": [
     "tools_checkpoint_manager_py___dir_has_any_entry"
   ],
-  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
+  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "evidence_level": "exception_echo"
 }

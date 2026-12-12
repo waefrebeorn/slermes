@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_check_non_ascii_json (stderr warning render). wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_check_non_ascii_json (stderr warning render). wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

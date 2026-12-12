@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Timing-then-progress tick sequence."
+  "note": "PORTED (measured core). Timing-then-progress tick sequence.",
+  "evidence_level": "unclassified_form"
 }

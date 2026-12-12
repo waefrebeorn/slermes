@@ -37,5 +37,6 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_strip_summary_prefix",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): port fixed to include _HANDOFF_MARKER_PREFIX (bare marker); harness rewired from outparam traced copy to cc_strip_summary_prefix. wc_fast MATCH, 9 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): port fixed to include _HANDOFF_MARKER_PREFIX (bare marker); harness rewired from outparam traced copy to cc_strip_summary_prefix. wc_fast MATCH, 9 fixtures.",
+  "evidence_level": "unclassified_form"
 }

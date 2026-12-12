@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Platform format hints descriptor fallback.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc525_format_hints_platform_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; descriptor/hints seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc525_format_hints_platform_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; descriptor/hints seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

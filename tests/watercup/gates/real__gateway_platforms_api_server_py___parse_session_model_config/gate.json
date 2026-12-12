@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Dict passthrough / JSON-string parse / failure empty."
+  "note": "PORTED (measured shape). Dict passthrough / JSON-string parse / failure empty.",
+  "evidence_level": "unclassified_form"
 }

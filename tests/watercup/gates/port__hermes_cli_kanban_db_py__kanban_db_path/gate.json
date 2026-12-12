@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new kb30_kanban_db_path_json (pin/scoped/intent seams). wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new kb30_kanban_db_path_json (pin/scoped/intent seams). wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gl27_is_active_json (state seam). wc_fast MATCH, 3 fixtures.",
   "note": "PORTED (measured shape). Is active no-state arm (owner located).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

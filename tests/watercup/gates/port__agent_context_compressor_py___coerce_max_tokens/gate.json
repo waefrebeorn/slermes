@@ -25,5 +25,6 @@
   ],
   "classification": "PORTED",
   "measured": "BUILD FAIL  'WCUP_VALINT' 120 | #define WCUP_VALINT",
-  "note": "PORTED (measured core). Positive-int coercion else None."
+  "note": "PORTED (measured core). Positive-int coercion else None.",
+  "evidence_level": "unclassified_form"
 }

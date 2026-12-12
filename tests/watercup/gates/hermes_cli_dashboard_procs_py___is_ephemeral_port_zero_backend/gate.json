@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new dp_is_ephemeral_port_zero_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_procs_py___is_ephemeral_port_zero_backend"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

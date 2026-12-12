@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new ck_fmt_age_json (time seam). wc_fast MATCH, 8 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new ck_fmt_age_json (time seam). wc_fast MATCH, 8 fixtures.",
+  "evidence_level": "unclassified_form"
 }

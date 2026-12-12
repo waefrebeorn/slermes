@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Callback platform normalization + charset gate."
+  "note": "PORTED (measured shape). Callback platform normalization + charset gate.",
+  "evidence_level": "unclassified_form"
 }

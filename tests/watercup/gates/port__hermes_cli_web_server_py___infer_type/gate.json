@@ -39,5 +39,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new wscfg39_infer_type_json. wc_fast MATCH, 7 fixtures.",
   "previous_classification": "STUB_GATE",
-  "measured": "PY TARGET GONE"
+  "measured": "PY TARGET GONE",
+  "evidence_level": "unclassified_form"
 }

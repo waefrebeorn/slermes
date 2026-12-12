@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new mt_slot_trace_json port. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "port__agent_moa_trace_py___slot_trace"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

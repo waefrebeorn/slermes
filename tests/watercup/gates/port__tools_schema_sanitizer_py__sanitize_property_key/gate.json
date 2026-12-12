@@ -18,5 +18,6 @@
     "{\"key\": \"bad key$here\"}",
     "{\"key\": \"\"}",
     "{\"key\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

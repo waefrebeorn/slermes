@@ -31,5 +31,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED 9/9. Fourth sentinel converted. Contract shape: LIVE reads a module-level config (`_voice_config()`) while the C entry takes that config as a json_t* -- so the twin PATCHES the module's reader with the fixture and both sides decide from the same dict. Without that patch the 'fixture' would be this machine's real settings and the gate would compare the host with itself. Covers bool true/false, truthy and falsy strings (yes/no/1/0/off), a missing key (default True) and explicit null."
+  "note": "PORTED 9/9. Fourth sentinel converted. Contract shape: LIVE reads a module-level config (`_voice_config()`) while the C entry takes that config as a json_t* -- so the twin PATCHES the module's reader with the fixture and both sides decide from the same dict. Without that patch the 'fixture' would be this machine's real settings and the gate would compare the host with itself. Covers bool true/false, truthy and falsy strings (yes/no/1/0/off), a missing key (default True) and explicit null.",
+  "evidence_level": "unclassified_form"
 }

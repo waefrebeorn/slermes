@@ -17,5 +17,6 @@
     "{\"present\": true, \"age_seconds\": 100.0, \"timeout\": 60.0}",
     "{\"present\": true, \"age_seconds\": 10.0, \"timeout\": 60.0}",
     "{\"present\": false, \"age_seconds\": 999.0, \"timeout\": 60.0}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

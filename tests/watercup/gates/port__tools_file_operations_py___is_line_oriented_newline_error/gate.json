@@ -35,5 +35,6 @@
   "previous_classification": "STUB_GATE",
   "supersedes": [
     "tools_file_operations_py___is_line_oriented_newline_error"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

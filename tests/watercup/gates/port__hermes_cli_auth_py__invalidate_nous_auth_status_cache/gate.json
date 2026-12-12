@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Invalidate nous auth status cache (seam primed).",
-  "relabel_note": "PORTED (measured 2026-12-10): cc430_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cache/store seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc430_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cache/store seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

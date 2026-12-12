@@ -36,5 +36,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new bedrock_is_stale_connection_error fixture port; twin fabricates stale type set (botocore absent in venv) + exec-frame AssertionError. wc_fast MATCH, 9 fixtures. Multi-frame walk beyond first frame unmeasured.",
   "supersedes": [
     "port__agent_bedrock_adapter_py__is_stale_connection_error"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

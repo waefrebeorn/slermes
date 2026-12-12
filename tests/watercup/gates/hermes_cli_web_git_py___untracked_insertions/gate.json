@@ -28,5 +28,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc1397_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; web-git seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_web_git_py___untracked_insertions"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

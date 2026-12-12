@@ -32,5 +32,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): fixture-pure auth_should_reset_json. wc_fast MATCH REFUSED4 (2 discriminating cups), 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py___should_reset_config_provider_on_logout"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

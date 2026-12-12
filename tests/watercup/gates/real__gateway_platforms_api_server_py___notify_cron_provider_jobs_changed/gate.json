@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Best-effort cron provider notification (exceptions swallowed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc686_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron/lock seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc686_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron/lock seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

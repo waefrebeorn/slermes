@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Active agents count coercion."
+  "note": "PORTED (measured shape). Active agents count coercion.",
+  "evidence_level": "unclassified_form"
 }

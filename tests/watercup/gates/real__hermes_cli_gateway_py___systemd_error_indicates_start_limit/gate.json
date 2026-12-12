@@ -27,5 +27,6 @@
   "supersedes": [
     "hermes_cli_gateway_py___systemd_error_indicates_start_limit"
   ],
-  "note": "PORTED (measured shape). Start-limit error marker detection."
+  "note": "PORTED (measured shape). Start-limit error marker detection.",
+  "evidence_level": "unclassified_form"
 }

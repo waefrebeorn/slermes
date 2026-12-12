@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Attachment byte store over LIVE schema (dir seam primed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1312_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kanban-db seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc1312_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kanban-db seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "exception_echo"
 }

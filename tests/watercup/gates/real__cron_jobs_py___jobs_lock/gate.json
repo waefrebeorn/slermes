@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Acquire/file/reacquire observable; 30s timeout degradation not cupped (documented). Nested same-thread reentry diverges (C flock-only vs LIVE RLock) -- not cupped."
+  "note": "PORTED (measured shape). Acquire/file/reacquire observable; 30s timeout degradation not cupped (documented). Nested same-thread reentry diverges (C flock-only vs LIVE RLock) -- not cupped.",
+  "evidence_level": "unclassified_form"
 }

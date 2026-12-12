@@ -28,5 +28,6 @@
   "py_fn_repaired_from": "has_data",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new credits_has_data port. wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new credits_has_data port. wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

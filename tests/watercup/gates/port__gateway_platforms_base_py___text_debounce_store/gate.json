@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Lazy dict store identity/size.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc461_text_debounce_store_json fixture port in src/agent/message_sanitization.c. wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc461_text_debounce_store_json fixture port in src/agent/message_sanitization.c. wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

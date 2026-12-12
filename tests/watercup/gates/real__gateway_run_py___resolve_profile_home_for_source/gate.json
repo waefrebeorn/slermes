@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Delegate seam fed; path normalization in twin only."
+  "note": "PORTED (measured shape). Delegate seam fed; path normalization in twin only.",
+  "evidence_level": "unclassified_form"
 }

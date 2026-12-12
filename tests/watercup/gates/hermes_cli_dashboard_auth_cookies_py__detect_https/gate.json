@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new da_detect_https. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_cookies_py__detect_https"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

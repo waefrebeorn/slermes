@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "_automatic_compression_blocked_locally",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from tab-packed ctxc_u_* fragment to faithful flow port (NULL io seam; deadline/count mutations read back from state). Twin stubs durable-write/record-verdict seams to attribute-only. wc_fast MATCH, 9 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from tab-packed ctxc_u_* fragment to faithful flow port (NULL io seam; deadline/count mutations read back from state). Twin stubs durable-write/record-verdict seams to attribute-only. wc_fast MATCH, 9 fixtures.",
+  "evidence_level": "unclassified_form"
 }

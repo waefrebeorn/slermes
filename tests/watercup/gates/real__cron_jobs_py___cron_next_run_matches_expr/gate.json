@@ -40,5 +40,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Uncheckable inputs report match."
+  "note": "PORTED (measured). Uncheckable inputs report match.",
+  "evidence_level": "unclassified_form"
 }

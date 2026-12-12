@@ -29,5 +29,6 @@
   ],
   "note": "PORTED (measured shape). Elevated launch ShellExecute success arm (seams primed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1375_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-windows seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc1375_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-windows seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "exception_echo"
 }

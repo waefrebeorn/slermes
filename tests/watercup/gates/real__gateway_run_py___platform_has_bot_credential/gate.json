@@ -30,5 +30,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Matrix password branch excluded from fixtures (documented)."
+  "note": "PORTED (measured core). Matrix password branch excluded from fixtures (documented).",
+  "evidence_level": "unclassified_form"
 }

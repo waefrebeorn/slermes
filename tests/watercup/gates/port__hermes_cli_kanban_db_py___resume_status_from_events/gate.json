@@ -31,5 +31,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new kb73_*_json fixture ports in src/hermes_cli/kanban_db.c (hex-wrapped fixtures; twin seeds in-memory sqlite), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Resume status from newest lifecycle payload.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

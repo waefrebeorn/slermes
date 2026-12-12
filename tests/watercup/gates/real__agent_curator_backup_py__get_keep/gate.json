@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to cub_get_keep (curator_backup_ports.c, new pure port) with twin strengthened to stub the fixture config section (the generated twin stubbed four fixed configs for every input); 12 cases (absent -> DEFAULT_KEEP=2, int passthrough, 0/-3 clamped to 1, unparseable string -> default, numeric string, float truncation, bool -> 1, null keep -> default, underscore numeric string, whitespace-padded string, null cfg -> exc:AttributeError). String coercion mirrors Python int() strictly (ws/sign/digits/single underscores). Unmeasured: config-file reading arm (_load_config itself); huge-string overflow beyond the 10^15 saturation.",
-  "note": "PORTED (measured shape). Get keep arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Get keep arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

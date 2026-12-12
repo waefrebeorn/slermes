@@ -29,5 +29,6 @@
     "hermes_cli_plugins_cmd_py___require_installed_plugin"
   ],
   "note": "PORTED (measured shape). Require installed plugin invalid-name arm (seams primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

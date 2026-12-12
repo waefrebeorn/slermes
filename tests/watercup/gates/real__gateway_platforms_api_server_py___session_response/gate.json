@@ -25,5 +25,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Client-safe session projection + presence flags."
+  "note": "PORTED (measured shape). Client-safe session projection + presence flags.",
+  "evidence_level": "unclassified_form"
 }

@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Shared fixture home; harness ensures marker state before core (runner order)."
+  "note": "PORTED (measured core). Shared fixture home; harness ensures marker state before core (runner order).",
+  "evidence_level": "unclassified_form"
 }

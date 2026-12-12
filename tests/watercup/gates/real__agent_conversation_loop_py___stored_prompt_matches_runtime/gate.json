@@ -32,5 +32,6 @@
     "agent_conversation_loop_py___stored_prompt_matches_runtime"
   ],
   "note": "PORTED (measured shape). Stored prompt matches runtime arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

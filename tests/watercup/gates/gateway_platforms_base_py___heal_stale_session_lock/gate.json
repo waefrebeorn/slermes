@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc541_*_json fixture ports in src/agent/message_sanitization.c (incl PORTED keeper _session_task_is_stale rewired). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___heal_stale_session_lock"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

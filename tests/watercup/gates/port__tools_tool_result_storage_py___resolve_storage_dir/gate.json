@@ -19,5 +19,6 @@
     "{\"has_getter\": true, \"temp_dir\": null, \"storage_dir\": \"DEF\"}",
     "{\"has_getter\": false, \"temp_dir\": \"/tmp/x\", \"storage_dir\": \"DEF\"}",
     "{\"has_getter\": true, \"raises\": true, \"temp_dir\": \"/tmp/x\", \"storage_dir\": \"DEF\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

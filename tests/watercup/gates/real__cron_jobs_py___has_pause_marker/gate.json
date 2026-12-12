@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE_DEFECT. paused_at container truthiness fixed (dict/list count)."
+  "note": "PORTED (measured). Was GATE_DEFECT. paused_at container truthiness fixed (dict/list count).",
+  "evidence_level": "unclassified_form"
 }

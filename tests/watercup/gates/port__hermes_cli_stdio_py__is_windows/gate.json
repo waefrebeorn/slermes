@@ -32,5 +32,6 @@
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new sio37_is_windows_json. wc_fast MATCH, 3 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-09): new sio37_is_windows_json. wc_fast MATCH, 3 fixtures.",
+  "evidence_level": "unclassified_form"
 }

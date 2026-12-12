@@ -26,5 +26,6 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Kill gateway processes loop (find/partition/terminate seams)."
+  "note": "PORTED (measured shape). Kill gateway processes loop (find/partition/terminate seams).",
+  "evidence_level": "unclassified_form"
 }

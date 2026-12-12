@@ -31,5 +31,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Tool-result image detection with envelope unwrap.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): _multimodal truthiness fix (was bool-only); harness rewired to cc_tool_content_has_images. wc_fast MATCH, 6 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): _multimodal truthiness fix (was bool-only); harness rewired to cc_tool_content_has_images. wc_fast MATCH, 6 fixtures.",
+  "evidence_level": "unclassified_form"
 }

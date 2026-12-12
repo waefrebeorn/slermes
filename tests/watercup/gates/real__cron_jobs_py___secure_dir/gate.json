@@ -36,5 +36,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND over bare-chmod stub. Now delegates to the measured config secure-dir policy."
+  "note": "PORTED (measured). Was PORT_BLIND over bare-chmod stub. Now delegates to the measured config secure-dir policy.",
+  "evidence_level": "unclassified_form"
 }

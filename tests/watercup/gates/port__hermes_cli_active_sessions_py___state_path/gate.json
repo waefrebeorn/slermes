@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "measured MISMATCH, and the port was genuinely wrong: it joined '<home>/state', while python uses <home>/runtime -- a DIFFERENT directory, so the C registry could never be read by anything expecting the reference file. It also took no argument at all (env-only), so no fixture could drive it. Fixed the directory, added the explicit-home entry point the reference already has, and gated it. Separator policy: the C joins with '/' and the twin renders as_posix(), so the gate measures the join; rewriting caller-supplied backslashes to match str(Path) on Windows is a separate decision, recorded as a gap rather than silently baked in.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "evidence_level": "unclassified_form"
 }

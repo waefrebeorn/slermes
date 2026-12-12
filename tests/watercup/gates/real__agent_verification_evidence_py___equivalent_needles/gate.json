@@ -36,5 +36,6 @@
   "supersedes": [
     "agent_verification_evidence_equivalent_needles"
   ],
-  "note": "PORTED (measured shape). Equivalent needles npm-run arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Equivalent needles npm-run arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

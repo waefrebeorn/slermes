@@ -39,5 +39,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Via update core; queued restore slot preserved."
+  "note": "PORTED (measured core). Via update core; queued restore slot preserved.",
+  "evidence_level": "unclassified_form"
 }

@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ssw_is_current_json fence port. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__agent_stream_single_writer_py__stream_writer_is_current"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

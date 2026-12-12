@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Pool created once + identity-stable; thread behavior unmeasured."
+  "note": "PORTED (measured shape). Pool created once + identity-stable; thread behavior unmeasured.",
+  "evidence_level": "unclassified_form"
 }

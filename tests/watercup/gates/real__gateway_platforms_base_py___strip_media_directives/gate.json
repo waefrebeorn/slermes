@@ -27,5 +27,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Marker removal + known-ext unconditional strip; extensionless gated by validation seam."
+  "note": "PORTED (measured core). Marker removal + known-ext unconditional strip; extensionless gated by validation seam.",
+  "evidence_level": "unclassified_form"
 }

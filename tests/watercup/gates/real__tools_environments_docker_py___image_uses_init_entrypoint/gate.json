@@ -29,5 +29,6 @@
     "tools_environments_docker_py___image_uses_init_entrypoint"
   ],
   "note": "PORTED (measured shape). Image uses init entrypoint arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

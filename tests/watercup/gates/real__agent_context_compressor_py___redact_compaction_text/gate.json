@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Compaction text redaction delegation (seam fed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from template fake to cc_redact_compaction_text; twin unstubbed to live redact_derived_text chain. wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from template fake to cc_redact_compaction_text; twin unstubbed to live redact_derived_text chain. wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

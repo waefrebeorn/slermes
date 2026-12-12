@@ -30,5 +30,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new sr_iter_tool_calls_json. wc_fast MATCH, 4 fixtures (hex-wrapped).",
   "supersedes": [
     "port__hermes_cli_session_recap_py___iter_assistant_tool_calls"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

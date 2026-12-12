@@ -38,5 +38,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Recency tuple encoded as 0:text|1:num parts."
+  "note": "PORTED (measured core). Recency tuple encoded as 0:text|1:num parts.",
+  "evidence_level": "unclassified_form"
 }

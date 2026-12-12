@@ -30,5 +30,6 @@
   "py_fn_repaired_from": "_ensure_last_n_user_messages_in_tail",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_ensure_last_n_user_messages_in_tail (+single delegate). wc_fast MATCH, 6 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_ensure_last_n_user_messages_in_tail (+single delegate). wc_fast MATCH, 6 fixtures.",
+  "evidence_level": "unclassified_form"
 }

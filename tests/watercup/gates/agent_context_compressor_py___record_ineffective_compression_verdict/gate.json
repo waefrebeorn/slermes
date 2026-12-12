@@ -26,5 +26,6 @@
   "py_fn_repaired_from": "_record_ineffective_compression_verdict",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): cc_flow_record_ineffective_compression_verdict (change-only persist). wc_fast MATCH, 4 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): cc_flow_record_ineffective_compression_verdict (change-only persist). wc_fast MATCH, 4 fixtures.",
+  "evidence_level": "unclassified_form"
 }

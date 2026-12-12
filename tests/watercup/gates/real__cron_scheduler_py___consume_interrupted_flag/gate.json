@@ -29,5 +29,6 @@
     "cron_scheduler_py___consume_interrupted_flag"
   ],
   "note": "PORTED (measured shape). Interrupted-flag consume+clear (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

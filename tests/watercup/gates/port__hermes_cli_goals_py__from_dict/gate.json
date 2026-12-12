@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new gl27_contract_from_dict_json (GoalContract). wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). From dict non-dict empty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

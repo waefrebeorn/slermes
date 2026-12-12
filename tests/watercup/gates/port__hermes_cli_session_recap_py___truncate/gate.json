@@ -32,5 +32,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fix: limit<1 was clamped to 1, diverging from Python text[:limit-1] negative-index semantics at limit=0 (returned the 1-char text instead of the ellipsis). Now mirrors the Python slice exactly. wc_fast MATCH, 5 crossed fixtures incl. limit-0 arms."
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fix: limit<1 was clamped to 1, diverging from Python text[:limit-1] negative-index semantics at limit=0 (returned the 1-char text instead of the ellipsis). Now mirrors the Python slice exactly. wc_fast MATCH, 5 crossed fixtures incl. limit-0 arms.",
+  "evidence_level": "unclassified_form"
 }

@@ -18,5 +18,6 @@
     "{\"path\": \"a/b.txt\", \"exts\": [\".png\"]}",
     "{\"path\": \"noext\", \"exts\": [\".png\"]}",
     "{\"path\": \".hidden\", \"exts\": [\".hidden\"]}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

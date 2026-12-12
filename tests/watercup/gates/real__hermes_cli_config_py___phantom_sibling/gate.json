@@ -35,5 +35,6 @@
   "supersedes": [
     "hermes_cli_config_py___phantom_sibling"
   ],
-  "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed (cfg_phantom_sibling via set_nested rewrite); fixtures pin prefix+dot rule and insertion order."
+  "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed (cfg_phantom_sibling via set_nested rewrite); fixtures pin prefix+dot rule and insertion order.",
+  "evidence_level": "unclassified_form"
 }

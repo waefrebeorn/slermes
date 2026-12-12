@@ -22,5 +22,6 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "Managed netloc is INJECTED (it normally comes from the supervisor state file), so the state file is the fixture. Covers the happy path with a path suffix, a different host, empty managed, empty base_url, uppercase scheme, a different port, a non-URL string, and userinfo in the URL -- which is part of netloc on BOTH sides, so the answer must agree rather than be assumed."
+  "note": "Managed netloc is INJECTED (it normally comes from the supervisor state file), so the state file is the fixture. Covers the happy path with a path suffix, a different host, empty managed, empty base_url, uppercase scheme, a different port, a non-URL string, and userinfo in the URL -- which is part of netloc on BOTH sides, so the answer must agree rather than be assumed.",
+  "evidence_level": "unclassified_form"
 }

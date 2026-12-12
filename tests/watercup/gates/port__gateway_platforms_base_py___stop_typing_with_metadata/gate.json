@@ -27,5 +27,6 @@
   "py_fn_repaired_from": "_stop_typing_with_metadata",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Harness pack corrected in twin comparison (see note).",
-  "relabel_note": "PORTED (measured 2026-12-10): cc540_stop_typing_meta_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; accepts seam). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc540_stop_typing_meta_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; accepts seam). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

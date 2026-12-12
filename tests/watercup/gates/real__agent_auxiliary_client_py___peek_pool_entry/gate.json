@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Pool object seam-fed (current/peek entry identity)."
+  "note": "PORTED (measured core). Pool object seam-fed (current/peek entry identity).",
+  "evidence_level": "unclassified_form"
 }

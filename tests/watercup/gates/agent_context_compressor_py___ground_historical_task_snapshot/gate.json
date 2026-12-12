@@ -31,5 +31,6 @@
   "py_fn_repaired_from": "_ground_historical_task_snapshot",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_ground_historical_task_snapshot composing latest-user-task + strip + section-replace/collapse. wc_fast MATCH, 7 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_ground_historical_task_snapshot composing latest-user-task + strip + section-replace/collapse. wc_fast MATCH, 7 fixtures.",
+  "evidence_level": "unclassified_form"
 }

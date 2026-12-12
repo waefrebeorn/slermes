@@ -18,5 +18,6 @@
     "{\"cwd\": \"~\", \"msys\": \"~\"}",
     "{\"cwd\": \"~/my dir\", \"msys\": \"~/my dir\"}",
     "{\"cwd\": \"/plain/path\", \"msys\": \"/plain/path\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

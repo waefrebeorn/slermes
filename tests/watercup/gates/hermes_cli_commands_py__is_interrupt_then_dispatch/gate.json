@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cmd_is_interrupt_then_dispatch_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_commands_py__is_interrupt_then_dispatch"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

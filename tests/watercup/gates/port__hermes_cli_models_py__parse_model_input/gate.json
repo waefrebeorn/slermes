@@ -31,5 +31,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new ms33_parse_model_input_json. wc_fast MATCH, 7 fixtures.",
   "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured shape). Parse model input colon-provider arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Parse model input colon-provider arm (probe-adjusted).",
+  "evidence_level": "unclassified_form"
 }

@@ -30,5 +30,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured, win32 no-op contract). Was BUILD FAIL (harness called 0-arg) + STUB_GATE. LIVE resolver short-circuits (None,None) on win32 and C mirrors via #ifdef _WIN32; the chown syscall path is unmeasurable on a Windows host, so cups pin the observable contract (target existence unchanged)."
+  "note": "PORTED (measured, win32 no-op contract). Was BUILD FAIL (harness called 0-arg) + STUB_GATE. LIVE resolver short-circuits (None,None) on win32 and C mirrors via #ifdef _WIN32; the chown syscall path is unmeasurable on a Windows host, so cups pin the observable contract (target existence unchanged).",
+  "evidence_level": "unclassified_form"
 }

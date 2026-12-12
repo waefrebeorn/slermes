@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND. Core = plain env lookup (LIVE secret-scope branch has no C-core equivalent; documented)."
+  "note": "PORTED (measured). Was PORT_BLIND. Core = plain env lookup (LIVE secret-scope branch has no C-core equivalent; documented).",
+  "evidence_level": "unclassified_form"
 }

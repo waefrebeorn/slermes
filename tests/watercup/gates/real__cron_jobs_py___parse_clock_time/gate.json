@@ -45,5 +45,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Clock text to (hour, minute)."
+  "note": "PORTED (measured). Clock text to (hour, minute).",
+  "evidence_level": "unclassified_form"
 }

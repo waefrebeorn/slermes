@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___prompt_install_choices"
   ],
   "note": "PORTED (measured shape). Install choices env resolution (seam primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

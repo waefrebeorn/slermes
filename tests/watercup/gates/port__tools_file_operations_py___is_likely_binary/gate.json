@@ -19,5 +19,6 @@
     "{\"path\": \"a.txt\", \"sample\": \"bad\\ufffdchar\", \"has_binary_ext\": false}",
     "{\"path\": \"a.txt\", \"sample\": null, \"has_binary_ext\": false}",
     "{\"path\": \"a.txt\", \"sample\": \"\\u0001\\u0001\\u0001\\u0001\\u0001abcdefghij\", \"has_binary_ext\": false}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

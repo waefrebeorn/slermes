@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "harness calls hb_format_interval() (was gap_sentinel)"
+  "relabel_note": "harness calls hb_format_interval() (was gap_sentinel)",
+  "evidence_level": "unclassified_form"
 }

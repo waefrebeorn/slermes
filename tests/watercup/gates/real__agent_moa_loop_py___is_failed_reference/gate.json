@@ -32,5 +32,6 @@
     "agent_moa_loop_py___is_failed_reference"
   ],
   "note": "PORTED (measured shape). Is failed reference failed-sentinel arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

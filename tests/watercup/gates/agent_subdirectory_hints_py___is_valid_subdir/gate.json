@@ -29,5 +29,6 @@
   "py_fn_repaired_from": "_is_valid_subdir",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new shi_is_valid_subdir_json port. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): new shi_is_valid_subdir_json port. wc_fast MATCH, 5 fixtures.",
+  "evidence_level": "unclassified_form"
 }

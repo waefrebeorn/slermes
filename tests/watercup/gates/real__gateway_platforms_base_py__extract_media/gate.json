@@ -29,5 +29,6 @@
   "supersedes": [
     "base_extract_media"
   ],
-  "note": "PORTED (measured core). Masked scan (fenced/inline); JSON-string masking unmeasured."
+  "note": "PORTED (measured core). Masked scan (fenced/inline); JSON-string masking unmeasured.",
+  "evidence_level": "unclassified_form"
 }

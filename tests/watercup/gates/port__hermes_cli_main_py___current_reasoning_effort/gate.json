@@ -31,5 +31,6 @@
   "previous_classification": "STUB_GATE",
   "supersedes": [
     "port__hermes_cli_setup_py___current_reasoning_effort"
-  ]
+  ],
+  "evidence_level": "exception_echo"
 }

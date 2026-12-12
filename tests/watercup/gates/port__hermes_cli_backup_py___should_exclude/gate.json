@@ -50,5 +50,6 @@
     "backup_should_exclude",
     "hermes_cli_backup_py___should_exclude"
   ],
-  "fixture_note": "root-scoped rules are the discrimination: models/ at a home root is a download cache but a skill's models/ is user data; cache/ is excluded except the media subdirs; the bridge log, provider-plugin snapshots, host-managed roots and the state.db emergency/retired-wal prefixes are all excluded, while a plain '.bak' name is not"
+  "fixture_note": "root-scoped rules are the discrimination: models/ at a home root is a download cache but a skill's models/ is user data; cache/ is excluded except the media subdirs; the bridge log, provider-plugin snapshots, host-managed roots and the state.db emergency/retired-wal prefixes are all excluded, while a plain '.bak' name is not",
+  "evidence_level": "unclassified_form"
 }

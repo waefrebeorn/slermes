@@ -29,5 +29,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new cli_looks_like_slash_json. wc_fast MATCH, 5 fixtures.",
   "note": "PORTED (measured shape). Looks like slash command arm.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

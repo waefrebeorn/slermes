@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness referenced undefined _j0 (BUILDFAIL). Rewired with fixture-parsed filtered list; port was already faithful. 5 fixtures cover found/not-found/empty/singleton arms. wc_fast MATCH."
+  "relabel_note": "PORTED (measured 2026-12-08): harness referenced undefined _j0 (BUILDFAIL). Rewired with fixture-parsed filtered list; port was already faithful. 5 fixtures cover found/not-found/empty/singleton arms. wc_fast MATCH.",
+  "evidence_level": "unclassified_form"
 }

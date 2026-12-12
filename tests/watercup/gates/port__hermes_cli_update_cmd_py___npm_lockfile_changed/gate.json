@@ -29,5 +29,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-10): cc425_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; run_git/receipt/fs/stop-hook seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
-  "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
+  "evidence_level": "unclassified_form"
 }

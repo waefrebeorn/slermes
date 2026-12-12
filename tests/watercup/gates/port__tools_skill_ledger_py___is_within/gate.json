@@ -17,5 +17,6 @@
     "{\"rel\": \"x/y\"}",
     "{\"rel\": null}",
     "{\"rel\": \"\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

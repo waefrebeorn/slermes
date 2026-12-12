@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1435_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/managed_uv.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: hermes_cli/managed_uv.py does not expose _refresh_managed_uv_catalog (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: hermes_cli/managed_uv.py does not expose _refresh_managed_uv_catalog (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "evidence_level": "exception_echo"
 }

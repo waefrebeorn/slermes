@@ -29,5 +29,6 @@
     "tools_file_tools_py___record_not_found"
   ],
   "note": "PORTED (measured shape). Record not found roundtrip arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

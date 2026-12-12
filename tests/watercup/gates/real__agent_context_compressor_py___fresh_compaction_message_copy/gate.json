@@ -24,5 +24,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Fresh copy drops _db_persisted marker."
+  "note": "PORTED (measured shape). Fresh copy drops _db_persisted marker.",
+  "evidence_level": "unclassified_form"
 }

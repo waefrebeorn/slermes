@@ -30,5 +30,6 @@
   "relabel_note": "new port, measured 7/7 against LIVE Python with the live probe INJECTED on both sides (mm_set_local_probe_hook in C, replacing the module function in the twin), so neither side touches a socket and both are asked the same question. Policy pinned: a failed probe (None / <=0) or an agreeing probe keeps the disk entry -- a server that is DOWN is not evidence the cached window is wrong; a disagreeing window invalidates all alias shapes in both sections; it is re-persisted only at/above 64_000; and the RETURN value is the live number even when it is below the floor, so agent_init can reject the endpoint.",
   "supersedes": [
     "agent_model_metadata_py___reconcile_local_cached_context_length"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

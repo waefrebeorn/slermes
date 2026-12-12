@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new mcpk_format_row_json. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "port__hermes_cli_mcp_picker_py___format_row"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

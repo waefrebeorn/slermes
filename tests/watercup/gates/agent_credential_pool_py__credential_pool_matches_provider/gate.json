@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cp_pool_matches_provider (non-custom + empty-URL arms). wc_fast MATCH, 7 fixtures. Config-backed custom arms unmeasured.",
   "supersedes": [
     "port__agent_credential_pool_py__credential_pool_matches_provider"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

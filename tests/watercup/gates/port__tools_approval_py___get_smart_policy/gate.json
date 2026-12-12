@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new as40_get_smart_policy_json. wc_fast MATCH, 4 fixtures.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

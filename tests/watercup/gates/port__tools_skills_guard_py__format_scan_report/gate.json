@@ -17,5 +17,6 @@
     "{\"skill_name\": \"demo\", \"source\": \"hub\", \"trust_level\": \"trusted\", \"verdict\": \"safe\", \"findings\": [[\"low\", \"style\", \"SKILL.md\", 3, \"ok-ish\"], [\"critical\", \"exfil\", \"scripts/run.py\", 12, \"curl evil\"]], \"allowed\": true, \"reason\": \"all clear\"}",
     "{\"skill_name\": \"demo2\", \"source\": \"local\", \"trust_level\": \"unknown\", \"verdict\": \"warn\", \"findings\": [], \"allowed\": null, \"reason\": \"needs review\"}",
     "{\"skill_name\": \"bad\", \"source\": \"hub\", \"trust_level\": \"community\", \"verdict\": \"danger\", \"findings\": [[\"high\", \"obfuscation\", \"SKILL.md\", 1, \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"]], \"allowed\": false, \"reason\": \"blocked reason\"}"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

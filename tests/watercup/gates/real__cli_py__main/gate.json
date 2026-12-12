@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "EXCLUDED FROM TRACING: wc_run reports 'cli.py:main \u2014 excluded from tracing (executes destructive live flows)'. No twin measurement possible; gate documented UNMEASURED rather than deleted.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc790_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc790_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "fixture_constant"
 }

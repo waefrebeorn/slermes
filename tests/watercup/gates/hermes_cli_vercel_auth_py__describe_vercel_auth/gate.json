@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new va_describe_json (env seam). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_vercel_auth_py__describe_vercel_auth"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

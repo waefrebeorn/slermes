@@ -32,5 +32,6 @@
   "supersedes": [
     "port__agent_subscription_view_py__format_tier_row",
     "subscription_view_format_tier_row"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

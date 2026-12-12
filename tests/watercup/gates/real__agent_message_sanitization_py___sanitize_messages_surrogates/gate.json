@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new ms96_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; found-flag hint seam for libjson surrogate pre-cleaning, measured by probe), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Sanitize messages surrogates arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

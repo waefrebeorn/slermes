@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). MEDIA tag to data-URL rewrite gated by validation+ext+size (b64 fed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc693_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; body/media seams). wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc693_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; body/media seams). wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

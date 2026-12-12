@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new ms99_close_interrupted_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; append_message seam = plain append), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Close interrupted tool sequence arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

@@ -31,5 +31,6 @@
     "agent_conversation_compression_py__replay_compression_warning"
   ],
   "note": "PORTED (measured shape). Compression warning replay through status callback.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

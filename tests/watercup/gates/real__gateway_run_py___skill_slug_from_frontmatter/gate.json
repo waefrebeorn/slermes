@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Frontmatter name -> slug transform; file IO via temp fixture."
+  "note": "PORTED (measured core). Frontmatter name -> slug transform; file IO via temp fixture.",
+  "evidence_level": "unclassified_form"
 }

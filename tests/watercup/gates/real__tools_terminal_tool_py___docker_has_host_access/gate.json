@@ -29,5 +29,6 @@
     "tools_terminal_tool_py___docker_has_host_access"
   ],
   "note": "PORTED (measured shape). Docker has host access non-docker arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

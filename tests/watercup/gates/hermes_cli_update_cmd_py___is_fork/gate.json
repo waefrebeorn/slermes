@@ -22,5 +22,6 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "Fixture is the origin URL. Measures the trailing-slash and .git normalisation on BOTH sides of the comparison, every entry in the live OFFICIAL_REPO_URLS set (exec'd from source, not copied), a fork URL, the empty string, and a case variant that must answer FORK because the comparison is case-sensitive."
+  "note": "Fixture is the origin URL. Measures the trailing-slash and .git normalisation on BOTH sides of the comparison, every entry in the live OFFICIAL_REPO_URLS set (exec'd from source, not copied), a fork URL, the empty string, and a case variant that must answer FORK because the comparison is case-sensitive.",
+  "evidence_level": "unclassified_form"
 }

@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Synthesized choice shape packed."
+  "note": "PORTED (measured core). Synthesized choice shape packed.",
+  "evidence_level": "unclassified_form"
 }

@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy calling the port with 0 args against a 3-arg decl (BUILDFAIL). Port fix: _normalize_host now strips Python whitespace both ends like (host or '').strip().lower().rstrip('.') (utils/url_safety._normalize_hostname, re-exported by website_policy). wc_fast MATCH, 6 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy calling the port with 0 args against a 3-arg decl (BUILDFAIL). Port fix: _normalize_host now strips Python whitespace both ends like (host or '').strip().lower().rstrip('.') (utils/url_safety._normalize_hostname, re-exported by website_policy). wc_fast MATCH, 6 fixtures.",
+  "evidence_level": "unclassified_form"
 }

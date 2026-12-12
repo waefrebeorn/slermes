@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": " PORTED 5/5. The stub returned \"default\" unconditionally, so the fail-closed pin path and its error text were never observed. It now returns (name,error): an existing pin dir wins, a missing pin dir fails CLOSED with the reference's exact wording, and no pin falls back to last_used_profile. Fixtures build synthetic trees per side. Two gate bugs worth keeping: the normaliser moved the tail to open+6 while writing only 5 bytes, leaving a stale character (\"<SRC>s.\"); and the profile path reaches the message at one/two/four backslashes per separator depending on repr layers, so the whole quoted token is normalised by locating the case directory rather than matching exact escapes."
+  "note": " PORTED 5/5. The stub returned \"default\" unconditionally, so the fail-closed pin path and its error text were never observed. It now returns (name,error): an existing pin dir wins, a missing pin dir fails CLOSED with the reference's exact wording, and no pin falls back to last_used_profile. Fixtures build synthetic trees per side. Two gate bugs worth keeping: the normaliser moved the tail to open+6 while writing only 5 bytes, leaving a stale character (\"<SRC>s.\"); and the profile path reaches the message at one/two/four backslashes per separator depending on repr layers, so the whole quoted token is normalised by locating the case directory rather than matching exact escapes.",
+  "evidence_level": "unclassified_form"
 }

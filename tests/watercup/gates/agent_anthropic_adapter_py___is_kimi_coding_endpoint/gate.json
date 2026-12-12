@@ -31,5 +31,6 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "relabel_note": "fixtures were degenerate (all non-matching); inputs now include the real https://api.kimi.com/coding prefix plus negatives. 5/5 MATCH LIVE Python."
+  "relabel_note": "fixtures were degenerate (all non-matching); inputs now include the real https://api.kimi.com/coding prefix plus negatives. 5/5 MATCH LIVE Python.",
+  "evidence_level": "unclassified_form"
 }

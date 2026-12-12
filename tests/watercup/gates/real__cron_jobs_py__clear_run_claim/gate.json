@@ -42,5 +42,6 @@
   "supersedes": [
     "cron_jobs_py__clear_run_claim"
   ],
-  "note": "PORTED (measured core). Outage marker preservation."
+  "note": "PORTED (measured core). Outage marker preservation.",
+  "evidence_level": "unclassified_form"
 }

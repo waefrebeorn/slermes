@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___install_startup_entry"
   ],
   "note": "PORTED (measured shape). Startup entry install write (seams primed).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

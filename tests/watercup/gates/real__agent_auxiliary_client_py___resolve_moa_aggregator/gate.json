@@ -37,5 +37,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). normalize_moa_config subset (presets/default/legacy-flat)."
+  "note": "PORTED (measured core). normalize_moa_config subset (presets/default/legacy-flat).",
+  "evidence_level": "unclassified_form"
 }

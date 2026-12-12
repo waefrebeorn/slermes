@@ -33,5 +33,6 @@
   "supersedes": [
     "port__hermes_cli_clipboard_py__is_remote_shell_session"
   ],
-  "note": "PORTED (measured). Was STUB_GATE (harness never called the port; C fn printf'd its answer). C port now returns silently like LIVE; gate sets real env per fixture (C reads getenv) and twin passes the equivalent dict. Empty-string env counts as unset both sides."
+  "note": "PORTED (measured). Was STUB_GATE (harness never called the port; C fn printf'd its answer). C port now returns silently like LIVE; gate sets real env per fixture (C reads getenv) and twin passes the equivalent dict. Empty-string env counts as unset both sides.",
+  "evidence_level": "unclassified_form"
 }

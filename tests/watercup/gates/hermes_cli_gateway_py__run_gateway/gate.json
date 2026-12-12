@@ -26,5 +26,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc627_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; exc/handoff seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "measured CRASH: no comparable cup was produced -- neither parity evidence nor a port gap.",
-  "classification": "PORTED"
+  "classification": "PORTED",
+  "evidence_level": "unclassified_form"
 }

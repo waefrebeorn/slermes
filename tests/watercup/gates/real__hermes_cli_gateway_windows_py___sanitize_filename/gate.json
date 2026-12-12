@@ -29,5 +29,6 @@
     "hermes_cli_gateway_windows_py___sanitize_filename"
   ],
   "note": "PORTED (measured shape). Windows filename illegal-char sanitization.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

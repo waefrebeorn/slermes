@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1300_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; slash-commands seams). wc_fast MATCH, 0 mismatches.",
   "note": "UNMEASURED (PY TARGET GONE): no _handle_commands_command def exists in LIVE gateway/slash_commands.py (grep of all _handle_*_command defs shows none). Kept, not deleted; cannot be measured until LIVE gains the target.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

@@ -39,5 +39,6 @@
   "supersedes": [
     "agent_auxiliary_client_py___run_protected_sync_provider_call"
   ],
-  "note": "PORTED (measured). Direct vs protected-daemon paths; port fixed to LIVE fast-path semantics."
+  "note": "PORTED (measured). Direct vs protected-daemon paths; port fixed to LIVE fast-path semantics.",
+  "evidence_level": "unclassified_form"
 }

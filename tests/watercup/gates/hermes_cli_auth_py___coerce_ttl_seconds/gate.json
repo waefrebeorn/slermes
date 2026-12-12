@@ -38,5 +38,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new auth_coerce_ttl_seconds_json (int() semantics). wc_fast MATCH, 12 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py___coerce_ttl_seconds"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

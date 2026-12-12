@@ -29,5 +29,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). resolve_display_setting seam fed; has_override computed by real LEAF fn in twin vs fixture flag in harness (fixtures keep them consistent)."
+  "note": "PORTED (measured core). resolve_display_setting seam fed; has_override computed by real LEAF fn in twin vs fixture flag in harness (fixtures keep them consistent).",
+  "evidence_level": "unclassified_form"
 }

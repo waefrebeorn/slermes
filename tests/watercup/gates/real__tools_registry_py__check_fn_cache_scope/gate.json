@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc714_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; check-cache seams). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Check-fn cache scope unscoped arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

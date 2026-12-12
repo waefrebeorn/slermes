@@ -34,5 +34,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ic_accepts_keyword_params JSON port. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_interrupt_compat_py___accepts_keyword"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

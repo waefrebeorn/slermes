@@ -32,5 +32,6 @@
     "hermes_cli_nous_account_py___error_info"
   ],
   "note": "PORTED (measured shape). Error info retryable arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "unclassified_form"
 }

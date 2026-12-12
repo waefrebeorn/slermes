@@ -23,5 +23,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Managed node dirs appended uniquely."
+  "note": "PORTED (measured shape). Managed node dirs appended uniquely.",
+  "evidence_level": "unclassified_form"
 }

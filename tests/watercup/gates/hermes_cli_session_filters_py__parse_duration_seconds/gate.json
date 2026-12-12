@@ -37,5 +37,6 @@
   "relabel_note": "PORTED (measured 2026-12-08): new sf_parse_duration_json. wc_fast MATCH, 11 fixtures.",
   "supersedes": [
     "port__hermes_cli_session_filters_py__parse_duration_seconds"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }

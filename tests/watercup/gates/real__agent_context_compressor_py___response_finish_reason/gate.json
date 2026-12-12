@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Finish-reason extraction (dict shape).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc166_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; response-shape/strip-handoff seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
+  "relabel_note": "PORTED (measured 2026-12-10): cc166_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; response-shape/strip-handoff seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "evidence_level": "unclassified_form"
 }

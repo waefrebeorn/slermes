@@ -29,5 +29,6 @@
     "hermes_cli_auth_py__resolve_external_process_provider_credentials"
   ],
   "note": "PORTED (measured shape). Resolve external process credentials empty arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

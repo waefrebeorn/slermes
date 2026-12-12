@@ -26,5 +26,6 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). CR/LF scrub + strip + truncate."
+  "note": "PORTED (measured core). CR/LF scrub + strip + truncate.",
+  "evidence_level": "unclassified_form"
 }

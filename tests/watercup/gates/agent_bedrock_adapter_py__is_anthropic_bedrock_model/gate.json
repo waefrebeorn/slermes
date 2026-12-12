@@ -40,5 +40,6 @@
   "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
   "supersedes": [
     "real__agent_bedrock_adapter_py__is_anthropic_bedrock_model"
-  ]
+  ],
+  "evidence_level": "unclassified_form"
 }
