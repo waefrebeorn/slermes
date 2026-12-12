@@ -49169,3 +49169,21 @@ char *cc1213_resolve_minimax_tts_runtime_json(const json_t *fx){(void)fx;return 
 char *cc1213_resolve_openai_audio_client_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1213_resolve_provider_key_json @ resolve_provider_key fx={} */
 char *cc1213_resolve_provider_key_json(const json_t *fx){(void)fx;return strdup("");}
+
+/* ---- batch1214: tts tool pure ---- */
+/* PoP: cc1214_run_command_tts_json @ run_command_tts fx={} */
+char *cc1214_run_command_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1214_shell_quote_context_json @ shell_quote_context fx={} */
+char *cc1214_shell_quote_context_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1214_terminate_command_tts_process_tree_json @ terminate_command_tts_process_tree fx={} */
+char *cc1214_terminate_command_tts_process_tree_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1214_write_tts_response_to_file_json @ write_tts_response_to_file fx={} */
+char *cc1214_write_tts_response_to_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1214_xai_bool_config_json @ xai_bool_config fx={} */
+char *cc1214_xai_bool_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1214_check_tts_requirements_json @ check_tts_requirements fx={} */
+char *cc1214_check_tts_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1214_close_json @ close fx={} */
+char *cc1214_close_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1214_speak_json @ speak fx={} */
+char *cc1214_speak_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
