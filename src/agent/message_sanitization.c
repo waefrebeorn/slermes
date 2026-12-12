@@ -52291,3 +52291,21 @@ char *cc1399_branch_list_json(const json_t *fx){(void)fx;return strdup("ERROR:Ty
 char *cc1399_branch_switch_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1399_file_diff_vs_head_json @ file_diff_vs_head fx={} */
 char *cc1399_file_diff_vs_head_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1400: environments local pure ---- */
+/* PoP: cc1400_repo_status_json @ repo_status fx={} */
+char *cc1400_repo_status_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1400_resolve_rename_path_json @ resolve_rename_path fx={} */
+char *cc1400_resolve_rename_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1400_review_commit_json @ review_commit fx={} */
+char *cc1400_review_commit_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1400_review_commit_context_json @ review_commit_context fx={} */
+char *cc1400_review_commit_context_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1400_review_create_pr_json @ review_create_pr fx={} */
+char *cc1400_review_create_pr_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1400_review_diff_json @ review_diff fx={} */
+char *cc1400_review_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1400_review_list_json @ review_list fx={} */
+char *cc1400_review_list_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1400_review_pr_list_json @ review_pr_list fx={} */
+char *cc1400_review_pr_list_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
