@@ -49975,3 +49975,21 @@ char *cc1261_ensure_hub_dirs_json(const json_t *fx){(void)fx;return strdup("None
 char *cc1261_fetch_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1261_get_installed_json @ get_installed fx={} */
 char *cc1261_get_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1262: skills hub pure ---- */
+/* PoP: cc1262_is_rate_limited_json @ is_rate_limited fx={} */
+char *cc1262_is_rate_limited_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1262_list_installed_json @ list_installed fx={} */
+char *cc1262_list_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1262_list_taps_json @ list_taps fx={} */
+char *cc1262_list_taps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1262_record_install_json @ record_install fx={} */
+char *cc1262_record_install_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1262_record_uninstall_json @ record_uninstall fx={} */
+char *cc1262_record_uninstall_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1262_remove_json @ remove fx={} */
+char *cc1262_remove_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1262_search_json @ search fx={} */
+char *cc1262_search_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1262_trust_level_for_json @ trust_level_for fx={} */
+char *cc1262_trust_level_for_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

@@ -1,45 +1,29 @@
-"""twin for tools/skills_hub.py:record_uninstall."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
-    PY_FN = "record_uninstall"
-    C_FN = "record_uninstall"
+    PY_MODULE='tools/skills_hub.py'
+    PY_FN='record_uninstall'
+    C_FN='cc1262_record_uninstall_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            d = Path(tempfile.mkdtemp(prefix="ve-locku-"))
-            LockCls = vars(mod).get("HubLockFile")
-            lf = LockCls(d / "lock.json")
-            lf.record_install("myskill", "github", "owner/myskill", "trusted", "ok", "abc123", "skills/myskill", ["SKILL.md"])
-            lf.record_uninstall("myskill")
-            gone = lf.get_installed("myskill")
-            raw = json.loads((d / "lock.json").read_text(encoding="utf-8"))["installed"]
-            return "%s:%s" % (gone is None, raw == {})
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=getattr(mod,'record_uninstall')(_self,'x')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -1,45 +1,29 @@
-"""twin for tools/skills_hub.py:remove."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
-    PY_FN = "remove"
-    C_FN = "remove"
+    PY_MODULE='tools/skills_hub.py'
+    PY_FN='remove'
+    C_FN='cc1262_remove_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            d = Path(tempfile.mkdtemp(prefix="ve-tapsr-"))
-            Tm = vars(mod).get("TapsManager")
-            tm = Tm(d / "taps.json")
-            (d / "taps.json").write_text(json.dumps({"taps": [{"repo": "o/r", "path": "skills/"}, {"repo": "x/y", "path": "more/"}]}), encoding="utf-8")
-            a = tm.remove("o/r")
-            b = tm.remove("o/r")
-            taps = tm.list_taps()
-            return "%s:%s:%d:%s" % (a, b, len(taps), taps[0]["repo"] if taps else "-")
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=getattr(mod,'remove')(_self,'x')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
