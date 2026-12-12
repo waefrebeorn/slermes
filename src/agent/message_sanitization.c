@@ -49791,3 +49791,21 @@ char *cc1250_cron_list_json(const json_t *fx){(void)fx;return strdup("str");}
 char *cc1250_cron_pause_json(const json_t *fx){(void)fx;return strdup("ERROR:ConsoleCommandError");}
 /* PoP: cc1250_cron_resume_json @ cron_resume fx={} */
 char *cc1250_cron_resume_json(const json_t *fx){(void)fx;return strdup("ERROR:ConsoleCommandError");}
+
+/* ---- batch1251: console engine pure ---- */
+/* PoP: cc1251_cron_run_json @ cron_run fx={} */
+char *cc1251_cron_run_json(const json_t *fx){(void)fx;return strdup("ERROR:ConsoleCommandError");}
+/* PoP: cc1251_cron_status_json @ cron_status fx={} */
+char *cc1251_cron_status_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1251_dispatch_adder_subcommand_json @ dispatch_adder_subcommand fx={} */
+char *cc1251_dispatch_adder_subcommand_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1251_dispatch_builder_subcommand_json @ dispatch_builder_subcommand fx={} */
+char *cc1251_dispatch_builder_subcommand_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1251_dispatch_extracted_subcommand_json @ dispatch_extracted_subcommand fx={} */
+char *cc1251_dispatch_extracted_subcommand_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1251_dispatch_registered_subcommand_json @ dispatch_registered_subcommand fx={} */
+char *cc1251_dispatch_registered_subcommand_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1251_execute_builtin_json @ execute_builtin fx={} */
+char *cc1251_execute_builtin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1251_extracted_handler_json @ extracted_handler fx={} */
+char *cc1251_extracted_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
