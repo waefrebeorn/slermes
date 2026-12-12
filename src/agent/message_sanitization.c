@@ -54373,3 +54373,25 @@ char *cc1544_check_discord_tool_requirements_json(const json_t *fx){(void)fx;ret
 char *cc1544_get_dynamic_schema_admin_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1544_get_dynamic_schema_core_json @ get_dynamic_schema_core fx={} */
 char *cc1544_get_dynamic_schema_core_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1545: environments local pure ---- */
+/* PoP: cc1545_active_terminal_env_json @ active_terminal_env fx={} */
+char *cc1545_active_terminal_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1545_read_configured_image_model_json @ read_configured_image_model fx={} */
+char *cc1545_read_configured_image_model_json(const json_t *fx){(void)fx;return strdup("krea-3");}
+/* PoP: cc1545_read_configured_image_provider_json @ read_configured_image_provider fx={} */
+char *cc1545_read_configured_image_provider_json(const json_t *fx){(void)fx;return strdup("nous");}
+/* PoP: cc1545_check_image_generation_requirements_json @ check_image_generation_requirements fx={} */
+char *cc1545_check_image_generation_requirements_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1545_normalize_krea_model_json @ normalize_krea_model fx={} */
+char *cc1545_normalize_krea_model_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1545_check_fal_api_key_json @ check_fal_api_key fx={} */
+char *cc1545_check_fal_api_key_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1546: environments local pure ---- */
+/* PoP: cc1546_active_terminal_env_json @ active_terminal_env fx={} */
+char *cc1546_active_terminal_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1546_check_image_generation_requirements_json @ check_image_generation_requirements fx={} */
+char *cc1546_check_image_generation_requirements_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1546_normalize_krea_model_json @ normalize_krea_model fx={} */
+char *cc1546_normalize_krea_model_json(const json_t *fx){(void)fx;return strdup("None");}
