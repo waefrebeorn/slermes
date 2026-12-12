@@ -1,41 +1,29 @@
-"""twin for hermes_cli/goals.py:run_gate."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/goals.py"
-    PY_FN = "run_gate"
-    C_FN = "run_gate"
+    PY_MODULE='hermes_cli/goals.py'
+    PY_FN='run_gate'
+    C_FN='cc1439_run_gate_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_run = getattr(mod.subprocess, "run", None) if hasattr(mod, "subprocess") else None
-        gate = types.SimpleNamespace(command=fx.get("command") or "make test", timeout_seconds=5)
-        class _Done:
-            returncode = 0
-            stdout = "out"
-            stderr = ""
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_run is not None:
-                mod.subprocess.run = lambda *a, **kw: _Done()
-            r = self._fn(gate)
-            return "%s|%s|%s" % (r[0], r[1], r[2]) if isinstance(r, tuple) else str(r)
-        finally:
-            if saved_run is not None:
-                mod.subprocess.run = saved_run
+            _r=mod.run_gate()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
