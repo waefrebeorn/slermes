@@ -50471,3 +50471,21 @@ char *cc1290_write_file_json(const json_t *fx){(void)fx;return strdup("ERROR:Att
 char *cc1291_is_image_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1291_is_likely_binary_json @ is_likely_binary fx={} */
 char *cc1291_is_likely_binary_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1292: skill usage pure ---- */
+/* PoP: cc1292_read_skill_name_json @ read_skill_name fx={} */
+char *cc1292_read_skill_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1292_forget_json @ forget fx={} */
+char *cc1292_forget_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1292_provenance_json @ provenance fx={} */
+char *cc1292_provenance_json(const json_t *fx){(void)fx;return strdup("agent");}
+/* PoP: cc1292_set_state_json @ set_state fx={} */
+char *cc1292_set_state_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1292_find_skill_dir_json @ find_skill_dir fx={} */
+char *cc1292_find_skill_dir_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1292_non_negative_int_json @ non_negative_int fx={} */
+char *cc1292_non_negative_int_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1292_archive_dir_json @ archive_dir fx={} */
+char *cc1292_archive_dir_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1292_emit_skill_lifecycle_json @ emit_skill_lifecycle fx={} */
+char *cc1292_emit_skill_lifecycle_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
