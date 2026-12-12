@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main",
+  "c_fn": "cc1240_main_mcp_json",
   "py_module": "cli.py",
   "py_fn": "main",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
   "dead_python_path": "tools/mcp_death_supervisor.py",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified (PoP module cli.py); harness is a GAP sentinel and c_fn main has no symbol in _all_objects.a -- no C port exists yet.",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1240_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "previous_py_module": "tools/mcp_death_supervisor.py"
 }

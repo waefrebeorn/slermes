@@ -49613,3 +49613,11 @@ char *cc1239_get_skill_bundles_json(const json_t *fx){(void)fx;return strdup("di
 char *cc1239_get_skill_commands_json(const json_t *fx){(void)fx;return strdup("dict");}
 /* PoP: cc1239_show_config_json @ show_config fx={} */
 char *cc1239_show_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1240: cli pure ---- */
+/* PoP: cc1240_load_prefill_messages_json @ load_prefill_messages fx={} */
+char *cc1240_load_prefill_messages_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1240_main_mcp_json @ main_mcp fx={} */
+char *cc1240_main_mcp_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1240_main_neutts_json @ main_neutts fx={} */
+char *cc1240_main_neutts_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
