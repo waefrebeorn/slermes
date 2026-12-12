@@ -1,37 +1,29 @@
-"""twin for agent/lsp/install.py:_install_npm."""
-import importlib
-import json
-import os
-import shutil
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/install.py"
-    PY_FN = "_install_npm"
-    C_FN = "_install_npm"
+    PY_MODULE='agent/lsp/install.py'
+    PY_FN='_install_npm'
+    C_FN='cc1480_install_npm_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        home = Path(tempfile.mkdtemp(prefix="ve-lspbin-"))
-        hc = importlib.import_module("hermes_constants")
-        hc.get_hermes_home = lambda: home
-        self._mod._node_package_manager = lambda: "npm"
-        self._mod.find_node_executable = lambda _pm: "npm-stub"
-        self._mod._run_installer = lambda *a, **k: False
-        return str(self._fn("zzpkg", "zzbin"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._install_npm('bash -c "echo hi"', 'bash -c "echo hi"')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

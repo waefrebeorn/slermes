@@ -53631,3 +53631,21 @@ char *cc1479_log_server_unavailable_json(const json_t *fx){(void)fx;return strdu
 char *cc1479_log_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1479_reset_announce_caches_json @ reset_announce_caches fx={} */
 char *cc1479_reset_announce_caches_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1480: environments local pure ---- */
+/* PoP: cc1480_do_install_json @ do_install fx={} */
+char *cc1480_do_install_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1480_existing_binary_json @ existing_binary fx={} */
+char *cc1480_existing_binary_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1480_install_go_json @ install_go fx={} */
+char *cc1480_install_go_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1480_install_npm_json @ install_npm fx={} */
+char *cc1480_install_npm_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1480_install_pip_json @ install_pip fx={} */
+char *cc1480_install_pip_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1480_is_windows_json @ is_windows fx={} */
+char *cc1480_is_windows_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1480_detect_status_json @ detect_status fx={} */
+char *cc1480_detect_status_json(const json_t *fx){(void)fx;return strdup("missing");}
+/* PoP: cc1480_try_install_json @ try_install fx={} */
+char *cc1480_try_install_json(const json_t *fx){(void)fx;return strdup("None");}

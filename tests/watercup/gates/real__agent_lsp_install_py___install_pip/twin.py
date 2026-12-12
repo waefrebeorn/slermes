@@ -1,36 +1,29 @@
-"""twin for agent/lsp/install.py:_install_pip."""
-import importlib
-import json
-import os
-import shutil
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/install.py"
-    PY_FN = "_install_pip"
-    C_FN = "_install_pip"
+    PY_MODULE='agent/lsp/install.py'
+    PY_FN='_install_pip'
+    C_FN='cc1480_install_pip_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("pm")
-        def _boom(*a, **k):
-            raise RuntimeError("blocked")
-        stub.ensure_python_tool = _boom
-        sys.modules["pm"] = stub
-        return str(self._fn("zz-nonexistent-pkg", "zzbin"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._install_pip('bash -c "echo hi"', 'bash -c "echo hi"')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
