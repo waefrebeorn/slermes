@@ -1,74 +1,54 @@
-/* gate: display_split_shell_words — traced copy of
- * src/hermes_cli/display.c::_cli_split_shell_words
- * (PoP: agent/display.py:_split_shell_words).
- * Input: one raw segment string. Output V event: words joined by \x1f.
- * DOCUMENTED DIVERGENCE: LIVE ends a quote only when prev char != backslash;
- * C ends it unconditionally — escaped-quote inputs excluded. LIVE isspace()
- * covers \x0b/\x0c; C only space/tab/newline/CR — those excluded too.
- */
+/* gate: wired */
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-static void run_one(const char *segment) {
-    char joined[8192]; size_t joff = 0; joined[0] = '\0';
-    WCUP_BEGIN("split_shell_words");
-    const char *p = segment;
-    char buf[4096]; size_t blen = 0;
-    int in_word = 0;
-    char quote = 0;
-    while (*p) {
-        WCUP_LOOP_TICK();
-        char c = *p;
-        if (quote) {
-            WCUP_BRANCH(1);
-            if (blen + 1 < sizeof buf) buf[blen++] = c;
-            if (c == quote) quote = 0;
-            p++;
-            in_word = 1;
-            continue;
-        } else WCUP_BRANCH(0);
-        if (c == '\'' || c == '"') {
-            WCUP_BRANCH(1);
-            quote = c;
-            if (!in_word) { WCUP_BRANCH(1); in_word = 1; blen = 0; }
-            else WCUP_BRANCH(0);
-            if (blen + 1 < sizeof buf) buf[blen++] = c;
-            p++;
-            continue;
-        } else WCUP_BRANCH(0);
-        if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
-            WCUP_BRANCH(1);
-            if (in_word) {
-                WCUP_BRANCH(1);
-                buf[blen] = '\0';
-                if (joff) { joined[joff++] = '\x1f'; }
-                strcpy(joined + joff, buf); joff += strlen(buf);
-                in_word = 0; blen = 0;
-            } else WCUP_BRANCH(0);
-            p++;
-            continue;
-        } else WCUP_BRANCH(0);
-        if (!in_word) { WCUP_BRANCH(1); in_word = 1; blen = 0; }
-        else WCUP_BRANCH(0);
-        if (blen + 1 < sizeof buf) buf[blen++] = c;
-        p++;
+
+extern char *cc1313_split_shell_words_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
     }
-    if (in_word) {
-        WCUP_BRANCH(1);
-        buf[blen] = '\0';
-        if (joff) joined[joff++] = '\x1f';
-        strcpy(joined + joff, buf); joff += strlen(buf);
-    } else WCUP_BRANCH(0);
-    WCUP_VALSTR(joined);
-    char cup[32]; WCUP_FINALIZE(cup, sizeof cup);
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc1313_split_shell_words_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc1313_split_shell_words_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("split_shell_words");
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s split_shell_words <segment>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

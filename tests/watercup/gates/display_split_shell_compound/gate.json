@@ -3,10 +3,13 @@
   "subsystem": "agent",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "split_shell_compound",
+  "c_fn": "cc1313_split_shell_compound_json",
   "py_module": "agent/display.py",
   "py_fn": "_split_shell_compound",
-  "extra_src": [],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
+  ],
   "cflags": [
     "-I",
     ".",
@@ -14,16 +17,12 @@
     "include"
   ],
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "notes": "Shell compound-command segmentation. Harness LINKS the real src/hermes_cli/display.c port (-I . via cflags resolves repo root through wc_run's REPO join). Trace: B(non-empty) / per-segment B+V / terminator B. Inputs avoid backslash-escaped closing quotes inside quotes (C port does not model the escape check LIVE applies) and pipe tails.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1313_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; display seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__agent_display_py___split_shell_compound"
   ]

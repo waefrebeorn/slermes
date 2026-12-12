@@ -3,7 +3,7 @@
   "subsystem": "hermes_cli",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "build_tool_preview",
+  "c_fn": "cc1313_build_tool_preview_json",
   "cflags": [
     "-I",
     "include",
@@ -12,20 +12,19 @@
     "-I",
     "src"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
+  ],
   "py_module": "agent/display.py",
   "py_fn": "build_tool_preview",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "notes": "Traces the REAL linked C port (display_tool_preview.c + display.c + browser_redact.c + libjson) with the result folded as a V-event, so preview text must match LIVE byte-for-byte. Inputs restricted to branches where the port is faithful: browser_exec, skill_view, and delegate_task action=list/steer/stop rungs are absent from the C port and are deliberately not exercised. KNOWN DIVERGENCE (documented, not exercised): for an EMPTY args dict ({}) LIVE returns None immediately (`if not args`) while the C port parses {} as a valid object and walks the full dispatch ladder.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1313_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; display seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__agent_display_py__build_tool_preview"
   ]

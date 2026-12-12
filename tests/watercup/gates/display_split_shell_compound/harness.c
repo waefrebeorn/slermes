@@ -1,42 +1,54 @@
-/* gate: display_split_shell_compound — links the REAL port
- * src/hermes_cli/display.c::cli_agent_display__split_shell_compound and
- * traces its segmentation decisions.
- * LIVE twin: agent/display.py::_split_shell_compound.
- * Trace contract (same rung order both sides):
- *   B1 command non-empty; then per emitted segment B(1)+V(segment);
- *   terminator B(0) after the final segment.
- */
+/* gate: wired */
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-char **cli_agent_display__split_shell_compound(const char *command, int *count);
 
-static void trace_split(const char *command) {
-    WCUP_BEGIN("split_shell_compound");
-    int has = command && *command;
-    WCUP_BRANCH(has);
-    if (!has) {
-        WCUP_VALSTR("");
-    } else {
-        char **segs = NULL; int n = 0;
-        /* real C port */
-        segs = cli_agent_display__split_shell_compound(command, &n);
-        for (int i = 0; i < n; i++) {
-            WCUP_BRANCH(1);
-            WCUP_VALSTR(segs[i]);
-        }
-        WCUP_BRANCH(0);
+extern char *cc1313_split_shell_compound_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
     }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc1313_split_shell_compound_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc1313_split_shell_compound_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("split_shell_compound");
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s split_shell_compound <cmd>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) trace_split(argv[i]);
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

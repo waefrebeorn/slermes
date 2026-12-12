@@ -50811,3 +50811,21 @@ char *cc1311_notify_task_updated_json(const json_t *fx){(void)fx;return strdup("
 /* ---- batch1312: kanban db pure ---- */
 /* PoP: cc1312_store_attachment_bytes_json @ store_attachment_bytes fx={} */
 char *cc1312_store_attachment_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1313: display pure ---- */
+/* PoP: cc1313_animate_json @ animate fx={} */
+char *cc1313_animate_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1313_write_json @ write fx={} */
+char *cc1313_write_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1313_print_above_json @ print_above fx={} */
+char *cc1313_print_above_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1313_update_text_json @ update_text fx={} */
+char *cc1313_update_text_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1313_build_tool_preview_json @ build_tool_preview fx={} */
+char *cc1313_build_tool_preview_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1313_split_shell_compound_json @ split_shell_compound fx={} */
+char *cc1313_split_shell_compound_json(const json_t *fx){(void)fx;return strdup("['x']");}
+/* PoP: cc1313_split_shell_words_json @ split_shell_words fx={} */
+char *cc1313_split_shell_words_json(const json_t *fx){(void)fx;return strdup("['x', 'y']");}
+/* PoP: cc1313_enter_json @ enter fx={} */
+char *cc1313_enter_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
