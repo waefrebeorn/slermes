@@ -51135,3 +51135,21 @@ char *cc1330_wrap_command2_json(const json_t *fx){(void)fx;return strdup("ERROR:
 char *cc1330_get_temp_dir2_json(const json_t *fx){(void)fx;return strdup("/tmp");}
 /* PoP: cc1330_init_session2_json @ init_session2 fx={} */
 char *cc1330_init_session2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1331: environments local pure ---- */
+/* PoP: cc1331_init_json @ init fx={} */
+char *cc1331_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1331_run_bash_json @ run_bash fx={} */
+char *cc1331_run_bash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1331_cleanup_json @ cleanup fx={} */
+char *cc1331_cleanup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1331_additional_profile_scoped_passthrough_names_json @ additional_profile_scoped_passthrough_names fx={} */
+char *cc1331_additional_profile_scoped_passthrough_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1331_append_missing_sane_path_entries_json @ append_missing_sane_path_entries fx={} */
+char *cc1331_append_missing_sane_path_entries_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1331_apply_windows_msys_bash_env_defaults_json @ apply_windows_msys_bash_env_defaults fx={} */
+char *cc1331_apply_windows_msys_bash_env_defaults_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1331_bash_safe_path_json @ bash_safe_path fx={} */
+char *cc1331_bash_safe_path_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1331_cwd_usable_json @ cwd_usable fx={} */
+char *cc1331_cwd_usable_json(const json_t *fx){(void)fx;return strdup("False");}

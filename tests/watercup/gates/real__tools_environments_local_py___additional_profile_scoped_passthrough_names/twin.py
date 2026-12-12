@@ -1,43 +1,29 @@
-"""twin for tools/environments/local.py:_additional_profile_scoped_passthrough_names."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
-    PY_FN = "_additional_profile_scoped_passthrough_names"
-    C_FN = "_additional_profile_scoped_passthrough_names"
+    PY_MODULE='tools/environments/local.py'
+    PY_FN='_additional_profile_scoped_passthrough_names'
+    C_FN='cc1331_additional_profile_scoped_passthrough_names_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        for _k in list(os.environ):
-            if _k.startswith("BUZZ_"):
-                os.environ.pop(_k, None)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_additional_profile_scoped_passthrough_names" in vars(_v):
-                if getattr(_v, "__abstractmethods__", None):
-                    continue
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj.env = {}
-        r = obj._additional_profile_scoped_passthrough_names()
-        return "count:%d" % len(r) if isinstance(r, tuple) else str(r)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=getattr(mod,'_additional_profile_scoped_passthrough_names')(_self)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

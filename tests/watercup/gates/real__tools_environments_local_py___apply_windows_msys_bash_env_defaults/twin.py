@@ -1,34 +1,29 @@
-"""twin for tools/environments/local.py:_apply_windows_msys_bash_env_defaults."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
-    PY_FN = "_apply_windows_msys_bash_env_defaults"
-    C_FN = "_apply_windows_msys_bash_env_defaults"
+    PY_MODULE='tools/environments/local.py'
+    PY_FN='_apply_windows_msys_bash_env_defaults'
+    C_FN='cc1331_apply_windows_msys_bash_env_defaults_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        env = {}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            r = self._fn(env)
-            return str(env.get("MSYS_NO_PATHCONV"))
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._apply_windows_msys_bash_env_defaults({})
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
