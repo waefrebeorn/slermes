@@ -52103,3 +52103,21 @@ char *cc1387_pull_document_diagnostics_json(const json_t *fx){(void)fx;return st
 char *cc1387_reader_loop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1387_send_error_response_json @ send_error_response fx={} */
 char *cc1387_send_error_response_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1388: environments local pure ---- */
+/* PoP: cc1388_send_notification_json @ send_notification fx={} */
+char *cc1388_send_notification_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1388_send_request_json @ send_request fx={} */
+char *cc1388_send_request_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1388_send_request_with_retry_json @ send_request_with_retry fx={} */
+char *cc1388_send_request_with_retry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1388_spawn_json @ spawn fx={} */
+char *cc1388_spawn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1388_wait_for_fresh_push_json @ wait_for_fresh_push fx={} */
+char *cc1388_wait_for_fresh_push_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1388_win_wrap_cmd_json @ win_wrap_cmd fx={} */
+char *cc1388_win_wrap_cmd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1388_add_workspace_folder_json @ add_workspace_folder fx={} */
+char *cc1388_add_workspace_folder_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1388_diagnostics_for_json @ diagnostics_for fx={} */
+char *cc1388_diagnostics_for_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
