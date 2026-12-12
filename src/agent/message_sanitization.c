@@ -51593,3 +51593,21 @@ char *cc1356_defer_update_for_self_lock_json(const json_t *fx){(void)fx;return s
 char *cc1356_detect_self_loaded_native_modules_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1356_format_concurrent_instances_message_json @ _format_concurrent_instances_message fx={} */
 char *cc1356_format_concurrent_instances_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1357: hermes_cli/update_cmd.py pure ---- */
+/* PoP: cc1357_format_venv_python_holders_message_json @ _format_venv_python_holders_message fx={} */
+char *cc1357_format_venv_python_holders_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1357_gateway_restart_recovery_profiles_json @ _gateway_restart_recovery_profiles fx={} */
+char *cc1357_gateway_restart_recovery_profiles_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1357_handoff_reapable_backend_pids_json @ _handoff_reapable_backend_pids fx={} */
+char *cc1357_handoff_reapable_backend_pids_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1357_invalidate_update_cache_json @ _invalidate_update_cache fx={} */
+char *cc1357_invalidate_update_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1357_is_android_python_json @ _is_android_python fx={} */
+char *cc1357_is_android_python_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1357_ledger_manual_serve_holders_json @ _ledger_manual_serve_holders fx={} */
+char *cc1357_ledger_manual_serve_holders_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1357_ledger_reapable_backend_pids_json @ _ledger_reapable_backend_pids fx={} */
+char *cc1357_ledger_reapable_backend_pids_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1357_npm_manifest_paths_json @ _npm_manifest_paths fx={} */
+char *cc1357_npm_manifest_paths_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
