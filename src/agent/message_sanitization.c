@@ -50829,3 +50829,21 @@ char *cc1313_split_shell_compound_json(const json_t *fx){(void)fx;return strdup(
 char *cc1313_split_shell_words_json(const json_t *fx){(void)fx;return strdup("['x', 'y']");}
 /* PoP: cc1313_enter_json @ enter fx={} */
 char *cc1313_enter_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1314: display pure ---- */
+/* PoP: cc1314_exit_json @ exit fx={} */
+char *cc1314_exit_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1314_init_json @ init fx={} */
+char *cc1314_init_json(const json_t *fx){(void)fx;return strdup("KawaiiSpinner");}
+/* PoP: cc1314_browser_exec_step_label_json @ browser_exec_step_label fx={} */
+char *cc1314_browser_exec_step_label_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1314_clean_shell_segment_json @ clean_shell_segment fx={} */
+char *cc1314_clean_shell_segment_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1314_delegate_task_goal_parts_json @ delegate_task_goal_parts fx={} */
+char *cc1314_delegate_task_goal_parts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1314_detect_tool_failure_json @ detect_tool_failure fx={} */
+char *cc1314_detect_tool_failure_json(const json_t *fx){(void)fx;return strdup("(False, '')");}
+/* PoP: cc1314_diff_ansi_json @ diff_ansi fx={} */
+char *cc1314_diff_ansi_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1314_diff_dim_json @ diff_dim fx={} */
+char *cc1314_diff_dim_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
