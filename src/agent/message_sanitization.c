@@ -47701,3 +47701,21 @@ char *cc1130_load_user_config_for_mutation_json(const json_t *fx){(void)fx;retur
 char *cc1130_persist_migration_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1130_raw_config_has_explicit_version_json @ raw_config_has_explicit_version fx={} */
 char *cc1130_raw_config_has_explicit_version_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1131: config pure ---- */
+/* PoP: cc1131_unavailable_cron_model_impact_json @ unavailable_cron_model_impact fx={} */
+char *cc1131_unavailable_cron_model_impact_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1131_valid_cron_impact_job_id_json @ valid_cron_impact_job_id fx={} */
+char *cc1131_valid_cron_impact_job_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1131_cron_model_drift_axes_json @ cron_model_drift_axes fx={} */
+char *cc1131_cron_model_drift_axes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1131_format_docker_update_message_json @ format_docker_update_message fx={} */
+char *cc1131_format_docker_update_message_json(const json_t *fx){(void)fx;return strdup("✗ ``hermes update`` doesn't apply inside the Docker container.\n\nHermes Agent runs as a published image (nousresearch/hermes-agent), not a\ngit checkout — the container has no working tree to pull into.  Update by\npulling a fresh image and restarting your container instead:\n\n  docker pull nousresearch/hermes-agent:latest\n  # then restart whatever started the container, e.g.:\n  docker compose up -d --force-recreate hermes-agent\n  # or, for ad-hoc runs, exit the current container and `docker run` again\n\nVerify the new version after restart:\n  docker run --rm nousresearch/hermes-agent:latest --version\n\nNotes:\n  • If you pinned a specific tag (e.g. ``:v0.14.0``) the ``:latest`` tag\n    won't move your container — pull the newer tag you actually want, or\n    switch to ``:latest`` / ``:main`` for rolling updates.  See available\n    tags at https://hub.docker.com/r/nousresearch/hermes-agent/tags\n  • On a ``-desktop`` tag (the one carrying Bot Screen)?  Keep the suffix:\n    the unsuffixed image has no Xvnc/Xfce and no sudo to add them, so\n    pulling it stops the bots' screens from starting.\n  • Your config and session history live under ``$HERMES_HOME`` (``/opt/data``\n    in the container, typically bind-mounted from the host) and persist\n    across image upgrades — re-pulling doesn't lose any state.\n  • Running a fork?  Build your own image with this repo's ``Dockerfile``\n    and replace the ``docker pull`` step with your build/push pipeline.");}
+/* PoP: cc1131_get_config_path_json @ get_config_path fx={} */
+char *cc1131_get_config_path_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1131_get_managed_update_command_json @ get_managed_update_command fx={} */
+char *cc1131_get_managed_update_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1131_get_missing_skill_config_vars_json @ get_missing_skill_config_vars fx={} */
+char *cc1131_get_missing_skill_config_vars_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1131_load_config_json @ load_config fx={} */
+char *cc1131_load_config_json(const json_t *fx){(void)fx;return strdup("dict");}

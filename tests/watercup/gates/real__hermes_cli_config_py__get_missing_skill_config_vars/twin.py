@@ -1,35 +1,28 @@
-"""twin for hermes_cli/config.py:get_missing_skill_config_vars."""
-import contextlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
-    PY_FN = "get_missing_skill_config_vars"
-    C_FN = "get_missing_skill_config_vars"
+    PY_MODULE='hermes_cli/config.py'
+    PY_FN='get_missing_skill_config_vars'
+    C_FN='cc1131_get_missing_skill_config_vars_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            r = self._fn()
-            return "count:%d" % len(r) if isinstance(r, list) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod.get_missing_skill_config_vars()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
