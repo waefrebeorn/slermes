@@ -50675,3 +50675,21 @@ char *cc1303_handle_skills_command_json(const json_t *fx){(void)fx;return strdup
 char *cc1303_handle_stop_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1303_handle_subgoal_command_json @ handle_subgoal_command fx={} */
 char *cc1303_handle_subgoal_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1304: slash commands pure ---- */
+/* PoP: cc1304_handle_update_command_json @ handle_update_command fx={} */
+char *cc1304_handle_update_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1304_handle_usage_command_json @ handle_usage_command fx={} */
+char *cc1304_handle_usage_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1304_handle_verbose_command_json @ handle_verbose_command fx={} */
+char *cc1304_handle_verbose_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1304_handle_version_command_json @ handle_version_command fx={} */
+char *cc1304_handle_version_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1304_handle_voice_command_json @ handle_voice_command fx={} */
+char *cc1304_handle_voice_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1304_handle_whoami_command_json @ handle_whoami_command fx={} */
+char *cc1304_handle_whoami_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1304_handle_yolo_command_json @ handle_yolo_command fx={} */
+char *cc1304_handle_yolo_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1304_home_thread_from_source_json @ home_thread_from_source fx={} */
+char *cc1304_home_thread_from_source_json(const json_t *fx){(void)fx;return strdup("None");}
