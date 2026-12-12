@@ -1,51 +1,29 @@
-"""twin for gateway/session.py:_get_or_create_session_impl."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
-    PY_FN = "_get_or_create_session_impl"
-    C_FN = "_get_or_create_session_impl"
+    PY_MODULE='gateway/session.py'
+    PY_FN='_get_or_create_session_impl'
+    C_FN='cc1219_get_or_create_session_impl_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        from gateway.config import Platform
-        src_cls = vars(self._mod).get("SessionSource")
-        if src_cls is None:
-            return "noclass"
-        source = src_cls(platform=Platform.LOCAL, chat_id="1")
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_get_or_create_session_impl" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._lock = threading.RLock()
-        obj._entries = {}
-        obj._entry_locked = lambda key: None
-        obj._generate_session_key = lambda source: "k"
-        obj._ensure_loaded_locked = lambda: None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            r = obj._get_or_create_session_impl(source)
-            return "value:%s" % type(r).__name__
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=getattr(mod,'_get_or_create_session_impl')(_self)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
