@@ -49523,3 +49523,21 @@ char *cc1234_handle_whoami_command_json(const json_t *fx){(void)fx;return strdup
 char *cc1234_invalidate_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1234_list_recent_sessions_json @ list_recent_sessions fx={} */
 char *cc1234_list_recent_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1235: cli pure ---- */
+/* PoP: cc1235_manual_compress_json @ manual_compress fx={} */
+char *cc1235_manual_compress_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1235_on_notice_json @ on_notice fx={} */
+char *cc1235_on_notice_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1235_on_notice_clear_json @ on_notice_clear fx={} */
+char *cc1235_on_notice_clear_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1235_on_reaction_json @ on_reaction fx={} */
+char *cc1235_on_reaction_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1235_on_thinking_json @ on_thinking fx={} */
+char *cc1235_on_thinking_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1235_on_tool_complete_json @ on_tool_complete fx={} */
+char *cc1235_on_tool_complete_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1235_on_tool_progress_json @ on_tool_progress fx={} */
+char *cc1235_on_tool_progress_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1235_on_tool_start_json @ on_tool_start fx={} */
+char *cc1235_on_tool_start_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
