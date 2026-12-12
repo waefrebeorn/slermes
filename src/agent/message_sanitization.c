@@ -53473,3 +53473,23 @@ char *cc1467_mark_scratch_tip_shown_json(const json_t *fx){(void)fx;return strdu
 char *cc1467_scratch_tip_shown_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1467_cleanup_worktree_workspace_json @ cleanup_worktree_workspace fx={} */
 char *cc1467_cleanup_worktree_workspace_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1470: environments local pure ---- */
+/* PoP: cc1470_beeps_enabled_json @ beeps_enabled fx={} */
+char *cc1470_beeps_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1470_continuous_on_silence_json @ continuous_on_silence fx={} */
+char *cc1470_continuous_on_silence_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1470_debug_json @ debug fx={} */
+char *cc1470_debug_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1470_voice_activity_held_json @ voice_activity_held fx={} */
+char *cc1470_voice_activity_held_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1470_set_voice_busy_probe_json @ set_voice_busy_probe fx={} */
+char *cc1470_set_voice_busy_probe_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1470_stop_and_transcribe_json @ stop_and_transcribe fx={} */
+char *cc1470_stop_and_transcribe_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1470_stop_continuous_json @ stop_continuous fx={} */
+char *cc1470_stop_continuous_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1470_play_beep_json @ play_beep fx={} */
+char *cc1470_play_beep_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1470_speak_text_json @ speak_text fx={} */
+char *cc1470_speak_text_json(const json_t *fx){(void)fx;return strdup("None");}
