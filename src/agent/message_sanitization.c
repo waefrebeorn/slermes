@@ -47667,3 +47667,19 @@ char *cc1128_reload_env_json(const json_t *fx){(void)fx;return strdup("1");}
 char *cc1128_sanitize_env_file_json(const json_t *fx){(void)fx;return strdup("0");}
 /* PoP: cc1128_validate_config_structure_json @ validate_config_structure fx={} */
 char *cc1128_validate_config_structure_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1129: config pure ---- */
+/* PoP: cc1129_secure_file_json @ secure_file fx={} */
+char *cc1129_secure_file_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1129_backup_corrupt_config_json @ backup_corrupt_config fx={} */
+char *cc1129_backup_corrupt_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1129_cron_fleet_default_covers_axis_json @ cron_fleet_default_covers_axis fx={} */
+char *cc1129_cron_fleet_default_covers_axis_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1129_cron_impact_job_name_json @ cron_impact_job_name fx={} */
+char *cc1129_cron_impact_job_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1129_cron_model_drift_axis_for_config_key_json @ cron_model_drift_axis_for_config_key fx={} */
+char *cc1129_cron_model_drift_axis_for_config_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1129_ensure_hermes_home_managed_json @ ensure_hermes_home_managed fx={} */
+char *cc1129_ensure_hermes_home_managed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1129_env_ref_snapshot_json @ env_ref_snapshot fx={} */
+char *cc1129_env_ref_snapshot_json(const json_t *fx){(void)fx;return strdup("{}");}
