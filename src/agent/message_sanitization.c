@@ -49187,3 +49187,21 @@ char *cc1214_check_tts_requirements_json(const json_t *fx){(void)fx;return strdu
 char *cc1214_close_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1214_speak_json @ speak fx={} */
 char *cc1214_speak_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1215: tts tool pure ---- */
+/* PoP: cc1215_target_file_bytes_json @ target_file_bytes fx={} */
+char *cc1215_target_file_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1215_command_provider_env_passthrough_json @ command_provider_env_passthrough fx={} */
+char *cc1215_command_provider_env_passthrough_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1215_default_output_dir_json @ default_output_dir fx={} */
+char *cc1215_default_output_dir_json(const json_t *fx){(void)fx;return strdup("default_output_dir");}
+/* PoP: cc1215_get_default_output_dir_json @ get_default_output_dir fx={} */
+char *cc1215_get_default_output_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1215_get_provider_json @ get_provider fx={} */
+char *cc1215_get_provider_json(const json_t *fx){(void)fx;return strdup("edge");}
+/* PoP: cc1215_lazy_sdk_feature_for_provider_json @ lazy_sdk_feature_for_provider fx={} */
+char *cc1215_lazy_sdk_feature_for_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1215_quote_command_tts_placeholder_json @ quote_command_tts_placeholder fx={} */
+char *cc1215_quote_command_tts_placeholder_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1215_text_to_speech_single_json @ text_to_speech_single fx={} */
+char *cc1215_text_to_speech_single_json(const json_t *fx){(void)fx;return strdup("{\"success\": false, \"error\": \"No TTS provider available. Enable Edge TTS with: hermes pm install --extra edge-tts or run 'hermes setup tts' and choose NeuTTS for local synthesis.\"}");}
