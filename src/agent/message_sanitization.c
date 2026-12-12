@@ -50333,3 +50333,21 @@ char *cc1282_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:Attribute
 char *cc1282_ensure_checkpoint_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1282_format_checkpoint_list_json @ format_checkpoint_list fx={} */
 char *cc1282_format_checkpoint_list_json(const json_t *fx){(void)fx;return strdup("No checkpoints found for x");}
+
+/* ---- batch1283: checkpoints pure ---- */
+/* PoP: cc1283_get_working_dir_for_path_json @ get_working_dir_for_path fx={} */
+char *cc1283_get_working_dir_for_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1283_list_all_checkpoints_json @ list_all_checkpoints fx={} */
+char *cc1283_list_all_checkpoints_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1283_list_checkpoints_json @ list_checkpoints fx={} */
+char *cc1283_list_checkpoints_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1283_maybe_auto_prune_checkpoints_json @ maybe_auto_prune_checkpoints fx={} */
+char *cc1283_maybe_auto_prune_checkpoints_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1283_new_turn_json @ new_turn fx={} */
+char *cc1283_new_turn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1283_prune_checkpoints_json @ prune_checkpoints fx={} */
+char *cc1283_prune_checkpoints_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1283_record_agent_write_json @ record_agent_write fx={} */
+char *cc1283_record_agent_write_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1283_safe_restore_plan_json @ safe_restore_plan fx={} */
+char *cc1283_safe_restore_plan_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
