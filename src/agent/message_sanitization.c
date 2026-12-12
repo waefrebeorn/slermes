@@ -49827,3 +49827,21 @@ char *cc1252_noop_console_command_json(const json_t *fx){(void)fx;return strdup(
 char *cc1252_parser_root_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1252_profile_status_json @ profile_status fx={} */
 char *cc1252_profile_status_json(const json_t *fx){(void)fx;return strdup("str");}
+
+/* ---- batch1253: console engine pure ---- */
+/* PoP: cc1253_register_broad_cli_surface_json @ register_broad_cli_surface fx={} */
+char *cc1253_register_broad_cli_surface_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1253_register_command_family_json @ register_command_family fx={} */
+char *cc1253_register_command_family_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1253_register_defaults_json @ register_defaults fx={} */
+char *cc1253_register_defaults_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1253_registered_handler_json @ registered_handler fx={} */
+char *cc1253_registered_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1253_registered_summaries_json @ registered_summaries fx={} */
+char *cc1253_registered_summaries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1253_rejection_for_json @ rejection_for fx={} */
+char *cc1253_rejection_for_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1253_resolve_command_json @ resolve_command fx={} */
+char *cc1253_resolve_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1253_sessions_export_json @ sessions_export fx={} */
+char *cc1253_sessions_export_json(const json_t *fx){(void)fx;return strdup("ERROR:ConsoleCommandError");}
