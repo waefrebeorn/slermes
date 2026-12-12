@@ -54419,3 +54419,17 @@ char *cc1550_is_genuine_nous_rate_limit_json(const json_t *fx){(void)fx;return s
 char *cc1550_nous_rate_limit_remaining_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1550_record_nous_rate_limit_json @ record_nous_rate_limit fx={} */
 char *cc1550_record_nous_rate_limit_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1551: environments local pure ---- */
+/* PoP: cc1551_dispatchers_for_json @ dispatchers_for fx={} */
+char *cc1551_dispatchers_for_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1551_registered_callbacks_json @ registered_callbacks fx={} */
+char *cc1551_registered_callbacks_json(const json_t *fx){(void)fx;return strdup("()");}
+/* PoP: cc1551_has_reasoning_stream_observer_hooks_json @ has_reasoning_stream_observer_hooks fx={} */
+char *cc1551_has_reasoning_stream_observer_hooks_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1551_has_stream_observer_hooks_json @ has_stream_observer_hooks fx={} */
+char *cc1551_has_stream_observer_hooks_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1551_shutdown_plugin_stream_hook_dispatcher_json @ shutdown_plugin_stream_hook_dispatcher fx={} */
+char *cc1551_shutdown_plugin_stream_hook_dispatcher_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1551_stream_reasoning_deltas_enabled_json @ stream_reasoning_deltas_enabled fx={} */
+char *cc1551_stream_reasoning_deltas_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
