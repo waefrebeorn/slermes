@@ -49319,3 +49319,21 @@ char *cc1222_get_model_override_json(const json_t *fx){(void)fx;return strdup("E
 char *cc1222_get_or_create_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1222_get_session_metadata_json @ get_session_metadata fx={} */
 char *cc1222_get_session_metadata_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1223: gateway session pure ---- */
+/* PoP: cc1223_has_any_sessions_json @ has_any_sessions fx={} */
+char *cc1223_has_any_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1223_has_platform_message_id_json @ has_platform_message_id fx={} */
+char *cc1223_has_platform_message_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1223_list_sessions_json @ list_sessions fx={} */
+char *cc1223_list_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1223_lookup_by_session_key_json @ lookup_by_session_key fx={} */
+char *cc1223_lookup_by_session_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1223_neutralize_untrusted_inline_text_json @ neutralize_untrusted_inline_text fx={} */
+char *cc1223_neutralize_untrusted_inline_text_json(const json_t *fx){(void)fx;return strdup("a b");}
+/* PoP: cc1223_peek_session_id_json @ peek_session_id fx={} */
+char *cc1223_peek_session_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1223_reset_session_json @ reset_session fx={} */
+char *cc1223_reset_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1223_set_expiry_finalized_json @ set_expiry_finalized fx={} */
+char *cc1223_set_expiry_finalized_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

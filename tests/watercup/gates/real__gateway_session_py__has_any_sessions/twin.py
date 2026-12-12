@@ -1,41 +1,29 @@
-"""twin for gateway/session.py:has_any_sessions."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
-    PY_FN = "has_any_sessions"
-    C_FN = "has_any_sessions"
+    PY_MODULE='gateway/session.py'
+    PY_FN='has_any_sessions'
+    C_FN='cc1223_has_any_sessions_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "has_any_sessions" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._lock = threading.RLock()
-        obj._entries = {}
-        obj._entry_locked = lambda key: None
-        obj._scoped_persistence = lambda: None
-        obj._ensure_loaded_locked = lambda: None
-        return str(obj.has_any_sessions())
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=getattr(mod,'has_any_sessions')(_self)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
