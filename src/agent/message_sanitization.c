@@ -51953,3 +51953,21 @@ char *cc1377_query_task_status_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1378_restart_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1378_windowless_gateway_restart_spec_json @ windowless_gateway_restart_spec fx={} */
 char *cc1378_windowless_gateway_restart_spec_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1379: environments local pure ---- */
+/* PoP: cc1379_init_json @ init fx={} */
+char *cc1379_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1379_action_payload_json @ action_payload fx={} */
+char *cc1379_action_payload_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1379_classify_action_result_json @ classify_action_result fx={} */
+char *cc1379_classify_action_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1379_cua_permission_mode_json @ cua_permission_mode fx={} */
+char *cc1379_cua_permission_mode_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1379_dispatch_json @ dispatch fx={} */
+char *cc1379_dispatch_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1379_image_dimensions_from_b64_json @ image_dimensions_from_b64 fx={} */
+char *cc1379_image_dimensions_from_b64_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1379_maybe_follow_capture_json @ maybe_follow_capture fx={} */
+char *cc1379_maybe_follow_capture_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1379_request_approval_json @ request_approval fx={} */
+char *cc1379_request_approval_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

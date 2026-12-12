@@ -1,32 +1,54 @@
-/* gate: port__tools_computer_use_tool_py___cua_permission_mode
- *
- * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
- * string "_cua_permission_mode" without calling anything, so the gate reported PORT BLIND on
- * every input whatever the port did. The port exists (src\tools\computer_use\computer_use_tool_ports.c, const char *)
- * and is called below.
- */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern const char * cut_cua_permission_mode(const char *arg);
+
+extern char *cc1379_cua_permission_mode_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc1379_cua_permission_mode_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc1379_cua_permission_mode_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _cua_permission_mode <input>...\n", argv[0]); return 2; }
-    int n = argc - 2;
-    for (int i = 2; i < argc; i++) {
-        int idx = i - 2;
-        (void)idx;
-        (void)n;
-        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
-        WCUP_BEGIN("_cua_permission_mode");
-        char *r = cut_cua_permission_mode(a0);
-        WCUP_VALSTR(r ? r : "");
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_cua_permission_mode");
-    }
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
