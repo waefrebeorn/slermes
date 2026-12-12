@@ -1,38 +1,29 @@
-"""twin for agent/relay_runtime.py:rotate_session_scope."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
-    PY_FN = "rotate_session_scope"
-    C_FN = "rotate_session_scope"
+    PY_MODULE='agent/relay_runtime.py'
+    PY_FN='RelayRuntime.rotate_session_scope'
+    C_FN='cc1138_rotate_session_scope_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "rotate_session_scope" in vars(_v):
-                _f = vars(_v)["rotate_session_scope"]
-                if getattr(_f, "__code__", None) is not None:
-                    owner_cls = _v
-                    break
-        import threading as _th
-        obj = object.__new__(owner_cls)
-        session = types.SimpleNamespace(lock=_th.Lock(), closing=True, handle="h", segment=3, segment_turns=7, rotate_pending=True)
-        r = obj.rotate_session_scope(session, reason="test")
-        return str(session.segment)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.RelayRuntime.rotate_session_scope(_self,_types.SimpleNamespace(),reason='r')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

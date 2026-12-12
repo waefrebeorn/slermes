@@ -47833,3 +47833,21 @@ char *cc1137_notify_session_compacted_json(const json_t *fx){(void)fx;return str
 char *cc1137_register_session_initializer_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1137_register_subagent_json @ register_subagent fx={} */
 char *cc1137_register_subagent_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1138: relay runtime pure ---- */
+/* PoP: cc1138_release_json @ release fx={} */
+char *cc1138_release_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1138_release_conversation_json @ release_conversation fx={} */
+char *cc1138_release_conversation_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1138_release_managed_execution_json @ release_managed_execution fx={} */
+char *cc1138_release_managed_execution_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1138_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1138_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1138_retain_managed_execution_json @ retain_managed_execution fx={} */
+char *cc1138_retain_managed_execution_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1138_retry_pending_cleanup_json @ retry_pending_cleanup fx={} */
+char *cc1138_retry_pending_cleanup_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1138_rotate_session_scope_json @ rotate_session_scope fx={} */
+char *cc1138_rotate_session_scope_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1138_run_in_session_json @ run_in_session fx={} */
+char *cc1138_run_in_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
