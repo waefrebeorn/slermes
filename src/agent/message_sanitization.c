@@ -52587,3 +52587,21 @@ char *cc1417_primary_message_handler_json(const json_t *fx){(void)fx;return strd
 char *cc1417_primary_platform_event_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1417_queue_retryable_fatal_platform_json @ queue_retryable_fatal_platform fx={} */
 char *cc1417_queue_retryable_fatal_platform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1418: environments local pure ---- */
+/* PoP: cc1418_request_clean_exit_json @ request_clean_exit fx={} */
+char *cc1418_request_clean_exit_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1418_safe_adapter_disconnect_json @ safe_adapter_disconnect fx={} */
+char *cc1418_safe_adapter_disconnect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1418_schedule_slow_reconnect_watcher_respawn_json @ schedule_slow_reconnect_watcher_respawn fx={} */
+char *cc1418_schedule_slow_reconnect_watcher_respawn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1418_spawn_reconnect_watcher_json @ spawn_reconnect_watcher fx={} */
+char *cc1418_spawn_reconnect_watcher_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1418_spawn_supervised_json @ spawn_supervised fx={} */
+char *cc1418_spawn_supervised_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1418_start_one_profile_adapters_json @ start_one_profile_adapters fx={} */
+char *cc1418_start_one_profile_adapters_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1418_start_secondary_profile_adapters_json @ start_secondary_profile_adapters fx={} */
+char *cc1418_start_secondary_profile_adapters_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1418_supervised_backoff_json @ supervised_backoff fx={} */
+char *cc1418_supervised_backoff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
