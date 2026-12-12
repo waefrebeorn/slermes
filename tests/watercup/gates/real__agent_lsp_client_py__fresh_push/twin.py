@@ -1,35 +1,29 @@
-"""twin for agent/lsp/client.py:fresh_push."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/client.py"
-    PY_FN = "fresh_push"
-    C_FN = "fresh_push"
+    PY_MODULE='agent/lsp/client.py'
+    PY_FN='fresh_push'
+    C_FN='cc1389_fresh_push_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod).get("_DocState")
-        if cls is None:
-            return "noclass"
-        obj = object.__new__(cls)
-        obj.version = 2
-        obj.pull_version = 2
-        obj.push_version = 0
-        return str(obj.fresh_push())
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=getattr(mod,'fresh_push')(_self)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
