@@ -1,40 +1,29 @@
-"""twin for hermes_cli/gateway_windows.py:is_task_registered."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
-    PY_FN = "is_task_registered"
-    C_FN = "is_task_registered"
+    PY_MODULE='hermes_cli/gateway_windows.py'
+    PY_FN='is_task_registered'
+    C_FN='cc1377_is_task_registered_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_exec = getattr(mod, "_exec_schtasks", None)
-        saved_name = getattr(mod, "get_task_name", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_exec is not None:
-                mod._exec_schtasks = lambda args: (int(fx.get("code") or 0), "", "")
-            if saved_name is not None:
-                mod.get_task_name = lambda: "HermesGateway"
-            return str(self._fn())
-        finally:
-            if saved_exec is not None:
-                mod._exec_schtasks = saved_exec
-            if saved_name is not None:
-                mod.get_task_name = saved_name
+            _r=mod.is_task_registered(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

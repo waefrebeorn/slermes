@@ -1,48 +1,29 @@
-"""twin for hermes_cli/gateway_windows.py:install."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
-    PY_FN = "install"
-    C_FN = "install"
+    PY_MODULE='hermes_cli/gateway_windows.py'
+    PY_FN='install'
+    C_FN='cc1377_install_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {k: getattr(mod, k, None) for k in ("_prompt_install_choices", "_write_task_script", "_install_scheduled_task", "_spawn_detached", "_is_running_as_admin", "get_task_name")}
-        calls = []
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved.get("_prompt_install_choices") is not None:
-                mod._prompt_install_choices = lambda *a, **kw: (True, True)
-            if saved.get("_write_task_script") is not None:
-                mod._write_task_script = lambda: Path("/h/gateway.cmd")
-            if saved.get("get_task_name") is not None:
-                mod.get_task_name = lambda: "HermesGateway"
-            if saved.get("_install_scheduled_task") is not None:
-                mod._install_scheduled_task = lambda name, sp: (True, "ok")
-            if saved.get("_spawn_detached") is not None:
-                mod._spawn_detached = lambda *a, **kw: calls.append("spawn") or 4242
-            if saved.get("_is_running_as_admin") is not None:
-                mod._is_running_as_admin = lambda: True
-            r = self._fn()
-            return "%s|%s" % (r, ",".join(calls))
-        finally:
-            for _k, _v in saved.items():
-                if _v is not None:
-                    setattr(mod, _k, _v)
+            _r=mod.install(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

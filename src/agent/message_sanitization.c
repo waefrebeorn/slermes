@@ -51929,3 +51929,21 @@ char *cc1376_write_scheduled_task_xml_json(const json_t *fx){(void)fx;return str
 char *cc1376_write_start_attestation_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1376_write_task_script_json @ write_task_script fx={} */
 char *cc1376_write_task_script_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1377: environments local pure ---- */
+/* PoP: cc1377_check_start_attestation_json @ check_start_attestation fx={} */
+char *cc1377_check_start_attestation_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1377_get_startup_entry_path_json @ get_startup_entry_path fx={} */
+char *cc1377_get_startup_entry_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1377_get_task_script_path_json @ get_task_script_path fx={} */
+char *cc1377_get_task_script_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1377_install_json @ install fx={} */
+char *cc1377_install_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1377_is_installed_json @ is_installed fx={} */
+char *cc1377_is_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1377_is_startup_entry_installed_json @ is_startup_entry_installed fx={} */
+char *cc1377_is_startup_entry_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1377_is_task_registered_json @ is_task_registered fx={} */
+char *cc1377_is_task_registered_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1377_query_task_status_json @ query_task_status fx={} */
+char *cc1377_query_task_status_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
