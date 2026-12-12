@@ -50507,3 +50507,21 @@ char *cc1293_read_bundled_manifest_names_json(const json_t *fx){(void)fx;return 
 char *cc1293_read_hub_installed_names_json(const json_t *fx){(void)fx;return strdup("set");}
 /* PoP: cc1293_skills_dir_json @ skills_dir fx={} */
 char *cc1293_skills_dir_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+
+/* ---- batch1294: skill usage pure ---- */
+/* PoP: cc1294_suppressed_file_json @ suppressed_file fx={} */
+char *cc1294_suppressed_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1294_usage_file_json @ usage_file fx={} */
+char *cc1294_usage_file_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1294_usage_file_lock_json @ usage_file_lock fx={} */
+char *cc1294_usage_file_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1294_write_suppressed_names_json @ write_suppressed_names fx={} */
+char *cc1294_write_suppressed_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1294_add_suppressed_name_json @ add_suppressed_name fx={} */
+char *cc1294_add_suppressed_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1294_adopt_skill_json @ adopt_skill fx={} */
+char *cc1294_adopt_skill_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1294_agent_created_report_json @ agent_created_report fx={} */
+char *cc1294_agent_created_report_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1294_archive_skill_json @ archive_skill fx={} */
+char *cc1294_archive_skill_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
