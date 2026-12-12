@@ -22,10 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
   "supersedes": [
     "tools_mcp_oauth_py___paste_callback_reader"
   ],
-  "note": "PORTED (measured shape). Paste callback reader EOF arm (seam primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Paste callback reader EOF arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

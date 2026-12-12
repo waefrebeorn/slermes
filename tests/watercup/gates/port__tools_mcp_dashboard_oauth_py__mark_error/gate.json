@@ -30,10 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "DEAD_PATH",
   "py_fn_repaired_from": "mark_error",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
   "supersedes": [
     "tools_mcp_dashboard_oauth_py__mark_error"
   ]
