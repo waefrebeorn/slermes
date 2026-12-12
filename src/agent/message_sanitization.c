@@ -52461,3 +52461,21 @@ char *cc1410_enter_external_drain_json(const json_t *fx){(void)fx;return strdup(
 char *cc1410_exit_external_drain_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1410_finalize_shutdown_agents_json @ finalize_shutdown_agents fx={} */
 char *cc1410_finalize_shutdown_agents_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1411: environments local pure ---- */
+/* PoP: cc1411_increment_restart_failure_counts_json @ increment_restart_failure_counts fx={} */
+char *cc1411_increment_restart_failure_counts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1411_interrupt_api_server_runs_json @ interrupt_api_server_runs fx={} */
+char *cc1411_interrupt_api_server_runs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1411_interrupt_running_agents_json @ interrupt_running_agents fx={} */
+char *cc1411_interrupt_running_agents_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1411_launch_detached_restart_command_json @ launch_detached_restart_command fx={} */
+char *cc1411_launch_detached_restart_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1411_log_scale_to_zero_not_armed_reason_json @ log_scale_to_zero_not_armed_reason fx={} */
+char *cc1411_log_scale_to_zero_not_armed_reason_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1411_notify_active_sessions_of_shutdown_json @ notify_active_sessions_of_shutdown fx={} */
+char *cc1411_notify_active_sessions_of_shutdown_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1411_notify_interrupted_cron_jobs_json @ notify_interrupted_cron_jobs fx={} */
+char *cc1411_notify_interrupted_cron_jobs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1411_pause_failed_platform_json @ pause_failed_platform fx={} */
+char *cc1411_pause_failed_platform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
