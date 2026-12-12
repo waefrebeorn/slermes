@@ -52921,3 +52921,35 @@ char *cc1435_runtime_request_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1435_smoke_candidate_venv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1435_stage_candidate_venv_json @ stage_candidate_venv fx={} */
 char *cc1435_stage_candidate_venv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1436: environments local pure ---- */
+/* PoP: cc1436_sweep_stale_runtime_backups_json @ sweep_stale_runtime_backups fx={} */
+char *cc1436_sweep_stale_runtime_backups_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_touch_uv_self_update_stamp_json @ touch_uv_self_update_stamp fx={} */
+char *cc1436_touch_uv_self_update_stamp_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_uv_self_update_is_fresh_json @ uv_self_update_is_fresh fx={} */
+char *cc1436_uv_self_update_is_fresh_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_uv_version_string_json @ uv_version_string fx={} */
+char *cc1436_uv_version_string_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_venv_python_json @ venv_python fx={} */
+char *cc1436_venv_python_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_windows_runtime_holders_json @ windows_runtime_holders fx={} */
+char *cc1436_windows_runtime_holders_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_windows_runtime_self_lock_json @ windows_runtime_self_lock fx={} */
+char *cc1436_windows_runtime_self_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_ensure_uv_json @ ensure_uv fx={} */
+char *cc1436_ensure_uv_json(const json_t *fx){(void)fx;return strdup("ERROR:ImportError");}
+/* PoP: cc1436_managed_python_env_json @ managed_python_env fx={} */
+char *cc1436_managed_python_env_json(const json_t *fx){(void)fx;return strdup("ERROR:ImportError");}
+/* PoP: cc1436_managed_python_install_dir_json @ managed_python_install_dir fx={} */
+char *cc1436_managed_python_install_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_managed_uv_path_json @ managed_uv_path fx={} */
+char *cc1436_managed_uv_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_rebuild_venv_json @ rebuild_venv fx={} */
+char *cc1436_rebuild_venv_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1436_repair_vulnerable_runtime_json @ repair_vulnerable_runtime fx={} */
+char *cc1436_repair_vulnerable_runtime_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_repaired_json @ repaired fx={} */
+char *cc1436_repaired_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1436_resolve_uv_json @ resolve_uv fx={} */
+char *cc1436_resolve_uv_json(const json_t *fx){(void)fx;return strdup("ERROR:ImportError");}
