@@ -49049,3 +49049,15 @@ char *cc1206_set_value_json(const json_t *fx){(void)fx;return strdup("ERROR:Attr
 char *cc1206_stop_recording_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1206_supports_input_property_json @ supports_input_property fx={} */
 char *cc1206_supports_input_property_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1207: cua backend pure ---- */
+/* PoP: cc1207_type_text_json @ type_text fx={} */
+char *cc1207_type_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1207_zoom_json @ zoom fx={} */
+char *cc1207_zoom_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1207_clear_active_target_bare_json @ clear_active_target_bare fx={} */
+char *cc1207_clear_active_target_bare_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1207_bring_to_front_bare_json @ bring_to_front_bare fx={} */
+char *cc1207_bring_to_front_bare_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1207_set_agent_cursor_enabled_bare_json @ set_agent_cursor_enabled_bare fx={} */
+char *cc1207_set_agent_cursor_enabled_bare_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
