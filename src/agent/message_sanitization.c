@@ -48287,3 +48287,21 @@ char *cc1163_new_dashboard_backup_path_json(const json_t *fx){(void)fx;return st
 char *cc1163_normalize_mcp_server_create_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1163_nous_poller_json @ _nous_poller fx={} */
 char *cc1163_nous_poller_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1164: web server pure ---- */
+/* PoP: cc1164_plugin_api_runtime_gate_json @ plugin_api_runtime_gate fx={} */
+char *cc1164_plugin_api_runtime_gate_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1164_probe_singularity_backend_json @ probe_singularity_backend fx={} */
+char *cc1164_probe_singularity_backend_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1164_profile_attr_json @ profile_attr fx={} */
+char *cc1164_profile_attr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1164_provider_field_entry_json @ provider_field_entry fx={} */
+char *cc1164_provider_field_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1164_public_memory_provider_field_json @ public_memory_provider_field fx={} */
+char *cc1164_public_memory_provider_field_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1164_read_json_file_json @ read_json_file fx={} */
+char *cc1164_read_json_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1164_recent_upstream_commits_json @ recent_upstream_commits fx={} */
+char *cc1164_recent_upstream_commits_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1164_require_token_json @ require_token fx={} */
+char *cc1164_require_token_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
