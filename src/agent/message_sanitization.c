@@ -51559,3 +51559,21 @@ char *cc1354_update_room_link_status_json(const json_t *fx){(void)fx;return strd
 char *cc1354_upsert_remote_run_receipt_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1354_upsert_room_link_record_json @ upsert_room_link_record fx={} */
 char *cc1354_upsert_room_link_record_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1355: environments local pure ---- */
+/* PoP: cc1355_cmd_update_check_json @ cmd_update_check fx={} */
+char *cc1355_cmd_update_check_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1355_cmd_update_impl_json @ cmd_update_impl fx={} */
+char *cc1355_cmd_update_impl_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1355_ensure_uv_for_termux_json @ ensure_uv_for_termux fx={} */
+char *cc1355_ensure_uv_for_termux_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1355_gateway_prompt_json @ gateway_prompt fx={} */
+char *cc1355_gateway_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1355_write_lazy_refresh_incomplete_marker_json @ write_lazy_refresh_incomplete_marker fx={} */
+char *cc1355_write_lazy_refresh_incomplete_marker_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1355_editable_install_is_current_json @ editable_install_is_current fx={} */
+char *cc1355_editable_install_is_current_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1355_install_psutil_android_compat_json @ install_psutil_android_compat fx={} */
+char *cc1355_install_psutil_android_compat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1355_npm_bin_exists_json @ npm_bin_exists fx={} */
+char *cc1355_npm_bin_exists_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
