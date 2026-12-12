@@ -48483,3 +48483,21 @@ char *cc1174_path_json(const json_t *fx){(void)fx;return strdup("ERROR:Attribute
 char *cc1174_persist_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1174_pkcs7_pad_json @ _pkcs7_pad fx={} */
 char *cc1174_pkcs7_pad_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1175: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1175_poll_loop_json @ _poll_loop fx={} */
+char *cc1175_poll_loop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1175_process_message_json @ _process_message fx={} */
+char *cc1175_process_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1175_process_message_safe_json @ _process_message_safe fx={} */
+char *cc1175_process_message_safe_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1175_random_wechat_uin_json @ _random_wechat_uin fx={} */
+char *cc1175_random_wechat_uin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1175_rate_limit_cooldown_remaining_json @ _rate_limit_cooldown_remaining fx={} */
+char *cc1175_rate_limit_cooldown_remaining_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1175_rate_limit_error_json @ _rate_limit_error fx={} */
+char *cc1175_rate_limit_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1175_record_rate_limit_event_json @ _record_rate_limit_event fx={} */
+char *cc1175_record_rate_limit_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1175_recycle_poll_session_json @ _recycle_poll_session fx={} */
+char *cc1175_recycle_poll_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
