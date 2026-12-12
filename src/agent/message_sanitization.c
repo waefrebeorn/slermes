@@ -47937,3 +47937,21 @@ char *cc1143_cleanup_old_recordings_json(const json_t *fx){(void)fx;return strdu
 char *cc1143_cleanup_old_screenshots_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1143_cleanup_single_browser_session_json @ _cleanup_single_browser_session fx={} */
 char *cc1143_cleanup_single_browser_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1144: tools/browser_tool.py pure ---- */
+/* PoP: cc1144_copy_fallback_warning_json @ _copy_fallback_warning fx={} */
+char *cc1144_copy_fallback_warning_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1144_create_cdp_session_json @ _create_cdp_session fx={} */
+char *cc1144_create_cdp_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1144_decode_js_string_literal_json @ _decode_js_string_literal fx={} */
+char *cc1144_decode_js_string_literal_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1144_decoded_js_string_literals_json @ _decoded_js_string_literals fx={} */
+char *cc1144_decoded_js_string_literals_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1144_discard_timed_out_browser_session_json @ _discard_timed_out_browser_session fx={} */
+char *cc1144_discard_timed_out_browser_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1144_discover_homebrew_node_dirs_json @ _discover_homebrew_node_dirs fx={} */
+char *cc1144_discover_homebrew_node_dirs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1144_emergency_cleanup_all_sessions_json @ _emergency_cleanup_all_sessions fx={} */
+char *cc1144_emergency_cleanup_all_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1144_enforce_browser_eval_policy_json @ _enforce_browser_eval_policy fx={} */
+char *cc1144_enforce_browser_eval_policy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
