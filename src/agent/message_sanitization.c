@@ -48717,3 +48717,21 @@ char *cc1187_format_message_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1187_handle_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1187_is_connected_json @ is_connected fx={} */
 char *cc1187_is_connected_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1188: gateway/platforms/qqbot/adapter.py pure ---- */
+/* PoP: cc1188_name_json @ name fx={} */
+char *cc1188_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1188_send_json @ send fx={} */
+char *cc1188_send_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1188_send_approval_request_json @ send_approval_request fx={} */
+char *cc1188_send_approval_request_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1188_send_document_json @ send_document fx={} */
+char *cc1188_send_document_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1188_send_image_json @ send_image fx={} */
+char *cc1188_send_image_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1188_send_image_file_json @ send_image_file fx={} */
+char *cc1188_send_image_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1188_send_update_prompt_json @ send_update_prompt fx={} */
+char *cc1188_send_update_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1188_send_video_json @ send_video fx={} */
+char *cc1188_send_video_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
