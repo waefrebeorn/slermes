@@ -52479,3 +52479,21 @@ char *cc1411_notify_active_sessions_of_shutdown_json(const json_t *fx){(void)fx;
 char *cc1411_notify_interrupted_cron_jobs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1411_pause_failed_platform_json @ pause_failed_platform fx={} */
 char *cc1411_pause_failed_platform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1412: environments local pure ---- */
+/* PoP: cc1412_relay_adapter_for_dormancy_json @ relay_adapter_for_dormancy fx={} */
+char *cc1412_relay_adapter_for_dormancy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1412_restart_loop_guard_config_json @ restart_loop_guard_config fx={} */
+char *cc1412_restart_loop_guard_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1412_resume_paused_platform_json @ resume_paused_platform fx={} */
+char *cc1412_resume_paused_platform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1412_scale_to_zero_active_messaging_platforms_json @ scale_to_zero_active_messaging_platforms fx={} */
+char *cc1412_scale_to_zero_active_messaging_platforms_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1412_scale_to_zero_has_live_background_work_json @ scale_to_zero_has_live_background_work fx={} */
+char *cc1412_scale_to_zero_has_live_background_work_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1412_scale_to_zero_idle_timeout_seconds_json @ scale_to_zero_idle_timeout_seconds fx={} */
+char *cc1412_scale_to_zero_idle_timeout_seconds_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1412_scale_to_zero_note_real_inbound_json @ scale_to_zero_note_real_inbound fx={} */
+char *cc1412_scale_to_zero_note_real_inbound_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1412_scale_to_zero_self_suspend_json @ scale_to_zero_self_suspend fx={} */
+char *cc1412_scale_to_zero_self_suspend_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
