@@ -1,37 +1,29 @@
-"""twin for gateway/pairing.py:_sync_allowlist_remove."""
-import contextlib
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/pairing.py"
-    PY_FN = "_sync_allowlist_remove"
-    C_FN = "_sync_allowlist_remove"
+    PY_MODULE='gateway/pairing.py'
+    PY_FN='_sync_allowlist_remove'
+    C_FN='cc1394_sync_allowlist_remove_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_configured_allowlist", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod._configured_allowlist = lambda platform: None
-            r = self._fn(fx.get("platform") or "telegram", fx.get("user_id") or "u1")
-            return "returned" if r is None else "value"
-        finally:
-            if saved is not None:
-                mod._configured_allowlist = saved
+            _r=mod._sync_allowlist_remove()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

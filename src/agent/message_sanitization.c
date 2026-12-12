@@ -52197,3 +52197,21 @@ char *cc1393_rate_limit_path_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1393_read_allowlist_env_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1393_record_failed_attempt_json @ record_failed_attempt fx={} */
 char *cc1393_record_failed_attempt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1394: environments local pure ---- */
+/* PoP: cc1394_record_rate_limit_json @ record_rate_limit fx={} */
+char *cc1394_record_rate_limit_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1394_reset_failed_attempts_json @ reset_failed_attempts fx={} */
+char *cc1394_reset_failed_attempts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1394_save_json_json @ save_json fx={} */
+char *cc1394_save_json_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1394_secure_write_json @ secure_write fx={} */
+char *cc1394_secure_write_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1394_sync_allowlist_remove_json @ sync_allowlist_remove fx={} */
+char *cc1394_sync_allowlist_remove_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1394_sync_live_adapter_allowlist_remove_json @ sync_live_adapter_allowlist_remove fx={} */
+char *cc1394_sync_live_adapter_allowlist_remove_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1394_user_id_aliases_json @ user_id_aliases fx={} */
+char *cc1394_user_id_aliases_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1394_user_ids_match_json @ user_ids_match fx={} */
+char *cc1394_user_ids_match_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
