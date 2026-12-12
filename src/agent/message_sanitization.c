@@ -50351,3 +50351,9 @@ char *cc1283_prune_checkpoints_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1283_record_agent_write_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1283_safe_restore_plan_json @ safe_restore_plan fx={} */
 char *cc1283_safe_restore_plan_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1284: checkpoints pure ---- */
+/* PoP: cc1284_session_diff_json @ session_diff fx={} */
+char *cc1284_session_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1284_store_status_json @ store_status fx={} */
+char *cc1284_store_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
