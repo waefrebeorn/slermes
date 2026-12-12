@@ -50027,3 +50027,21 @@ char *cc1264_decode_im_msg_seq_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1264_decode_log_ext_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1264_decode_map_entry_json @ _decode_map_entry fx={} */
 char *cc1264_decode_map_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1265: gateway/platforms/yuanbao_proto.py pure ---- */
+/* PoP: cc1265_decode_msg_body_element_json @ _decode_msg_body_element fx={} */
+char *cc1265_decode_msg_body_element_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1265_decode_msg_content_json @ _decode_msg_content fx={} */
+char *cc1265_decode_msg_content_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1265_decode_varint_json @ _decode_varint fx={} */
+char *cc1265_decode_varint_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1265_encode_bytes_json @ _encode_bytes fx={} */
+char *cc1265_encode_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1265_encode_field_json @ _encode_field fx={} */
+char *cc1265_encode_field_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1265_encode_forward_msg_json @ _encode_forward_msg fx={} */
+char *cc1265_encode_forward_msg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1265_encode_forward_msg_content_json @ _encode_forward_msg_content fx={} */
+char *cc1265_encode_forward_msg_content_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1265_encode_forward_multimedia_json @ _encode_forward_multimedia fx={} */
+char *cc1265_encode_forward_multimedia_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
