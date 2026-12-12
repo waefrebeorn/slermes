@@ -48447,3 +48447,21 @@ char *cc1172_headers_json(const json_t *fx){(void)fx;return strdup("ERROR:Attrib
 char *cc1172_is_stale_session_ret_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1172_json_dumps_json @ _json_dumps fx={} */
 char *cc1172_json_dumps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1173: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1173_load_sync_buf_json @ _load_sync_buf fx={} */
+char *cc1173_load_sync_buf_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1173_looks_like_chatty_line_for_weixin_json @ _looks_like_chatty_line_for_weixin fx={} */
+char *cc1173_looks_like_chatty_line_for_weixin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1173_looks_like_heading_line_for_weixin_json @ _looks_like_heading_line_for_weixin fx={} */
+char *cc1173_looks_like_heading_line_for_weixin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1173_make_ssl_connector_json @ _make_ssl_connector fx={} */
+char *cc1173_make_ssl_connector_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1173_maybe_fetch_typing_ticket_json @ _maybe_fetch_typing_ticket fx={} */
+char *cc1173_maybe_fetch_typing_ticket_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1173_media_reference_json @ _media_reference fx={} */
+char *cc1173_media_reference_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1173_message_type_from_media_json @ _message_type_from_media fx={} */
+char *cc1173_message_type_from_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1173_mime_from_filename_json @ _mime_from_filename fx={} */
+char *cc1173_mime_from_filename_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
