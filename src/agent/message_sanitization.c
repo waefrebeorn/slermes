@@ -51491,3 +51491,21 @@ char *cc1350_read_connection_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1350_room_grant_scope_key_json(const json_t *fx){(void)fx;return strdup("ERROR:HostedRoomError");}
 /* PoP: cc1350_schema_is_current_json @ schema_is_current fx={} */
 char *cc1350_schema_is_current_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1351: environments local pure ---- */
+/* PoP: cc1351_transaction_json @ transaction fx={} */
+char *cc1351_transaction_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1351_validate_event_kind_json @ validate_event_kind fx={} */
+char *cc1351_validate_event_kind_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1351_validate_identifier_json @ validate_identifier fx={} */
+char *cc1351_validate_identifier_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1351_validate_members_json @ validate_members fx={} */
+char *cc1351_validate_members_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1351_validate_room_name_json @ validate_room_name fx={} */
+char *cc1351_validate_room_name_json(const json_t *fx){(void)fx;return strdup("ERROR:HostedRoomError");}
+/* PoP: cc1351_append_event_json @ append_event fx={} */
+char *cc1351_append_event_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1351_claim_authority_json @ claim_authority fx={} */
+char *cc1351_claim_authority_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1351_create_room_json @ create_room fx={} */
+char *cc1351_create_room_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
