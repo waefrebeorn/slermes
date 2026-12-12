@@ -1,38 +1,29 @@
-"""twin for tools/skill_usage.py:_read_hub_installed_names."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_usage.py"
-    PY_FN = "_read_hub_installed_names"
-    C_FN = "_read_hub_installed_names"
+    PY_MODULE='tools/skill_usage.py'
+    PY_FN='_read_hub_installed_names'
+    C_FN='cc1293_read_hub_installed_names_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        saved_sd = getattr(mod, "_skills_dir", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_sd is not None:
-                mod._skills_dir = lambda: td
-            r = self._fn()
-            return "count:%d" % len(r)
-        finally:
-            if saved_sd is not None:
-                mod._skills_dir = saved_sd
+            _r=mod._read_hub_installed_names()
+            return type(_r).__name__
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

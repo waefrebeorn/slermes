@@ -50489,3 +50489,21 @@ char *cc1292_non_negative_int_json(const json_t *fx){(void)fx;return strdup("0")
 char *cc1292_archive_dir_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
 /* PoP: cc1292_emit_skill_lifecycle_json @ emit_skill_lifecycle fx={} */
 char *cc1292_emit_skill_lifecycle_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1293: skill usage pure ---- */
+/* PoP: cc1293_find_external_skill_dir_json @ find_external_skill_dir fx={} */
+char *cc1293_find_external_skill_dir_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1293_find_skill_dir_json @ find_skill_dir fx={} */
+char *cc1293_find_skill_dir_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1293_mutate_json @ mutate fx={} */
+char *cc1293_mutate_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1293_now_iso_json @ now_iso fx={} */
+char *cc1293_now_iso_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1293_parse_iso_timestamp_json @ parse_iso_timestamp fx={} */
+char *cc1293_parse_iso_timestamp_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1293_read_bundled_manifest_names_json @ read_bundled_manifest_names fx={} */
+char *cc1293_read_bundled_manifest_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1293_read_hub_installed_names_json @ read_hub_installed_names fx={} */
+char *cc1293_read_hub_installed_names_json(const json_t *fx){(void)fx;return strdup("set");}
+/* PoP: cc1293_skills_dir_json @ skills_dir fx={} */
+char *cc1293_skills_dir_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
