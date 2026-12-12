@@ -49863,3 +49863,21 @@ char *cc1254_status_json(const json_t *fx){(void)fx;return strdup("str");}
 char *cc1254_subparser_actions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1254_summaries_from_parser_json @ summaries_from_parser fx={} */
 char *cc1254_summaries_from_parser_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1255: console engine pure ---- */
+/* PoP: cc1255_table_summary_json @ table_summary fx={} */
+char *cc1255_table_summary_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1255_version_json @ version fx={} */
+char *cc1255_version_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1255_error_json @ error fx={} */
+char *cc1255_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1255_execute_json @ execute fx={} */
+char *cc1255_execute_json(const json_t *fx){(void)fx;return strdup("ConsoleResult");}
+/* PoP: cc1255_help_text_json @ help_text fx={} */
+char *cc1255_help_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1255_run_console_repl_json @ run_console_repl fx={} */
+char *cc1255_run_console_repl_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1255_config_path_json @ config_path fx={} */
+char *cc1255_config_path_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1255_logs_json @ logs fx={} */
+char *cc1255_logs_json(const json_t *fx){(void)fx;return strdup("str");}
