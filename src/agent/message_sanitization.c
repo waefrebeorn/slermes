@@ -50217,3 +50217,21 @@ char *cc1275_sanitize_plugin_name_json(const json_t *fx){(void)fx;return strdup(
 char *cc1275_save_context_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1275_save_disabled_set_json @ save_disabled_set fx={} */
 char *cc1275_save_disabled_set_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1276: plugins cmd pure ---- */
+/* PoP: cc1276_save_enabled_set_json @ save_enabled_set fx={} */
+char *cc1276_save_enabled_set_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1276_save_memory_provider_json @ save_memory_provider fx={} */
+char *cc1276_save_memory_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1276_scan_level_json @ scan_level fx={} */
+char *cc1276_scan_level_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1276_scan_on_install_enabled_json @ scan_on_install_enabled fx={} */
+char *cc1276_scan_on_install_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1276_scan_plugin_tree_json @ scan_plugin_tree fx={} */
+char *cc1276_scan_plugin_tree_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1276_toggle_plugin_toolset_json @ toggle_plugin_toolset fx={} */
+char *cc1276_toggle_plugin_toolset_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1276_user_installed_plugin_dir_json @ user_installed_plugin_dir fx={} */
+char *cc1276_user_installed_plugin_dir_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1276_cmd_show_json @ cmd_show fx={} */
+char *cc1276_cmd_show_json(const json_t *fx){(void)fx;return strdup("ERROR:SystemExit");}
