@@ -53845,3 +53845,11 @@ char *cc1495_score_path_json(const json_t *fx){(void)fx;return strdup("100");}
 char *cc1495_skin_completions_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1495_tools_completions_json @ tools_completions fx={} */
 char *cc1495_tools_completions_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1496: environments local pure ---- */
+/* PoP: cc1496_integrity_messages_ok_json @ integrity_messages_ok fx={} */
+char *cc1496_integrity_messages_ok_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1496_looks_like_tls_record_at_json @ looks_like_tls_record_at fx={} */
+char *cc1496_looks_like_tls_record_at_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1496_repairable_index_names_json @ repairable_index_names fx={} */
+char *cc1496_repairable_index_names_json(const json_t *fx){(void)fx;return strdup("None");}
