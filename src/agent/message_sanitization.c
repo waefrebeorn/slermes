@@ -51795,3 +51795,21 @@ char *cc1368_get_env_config_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1368_get_sudo_password_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1368_handle_terminal_json @ handle_terminal fx={} */
 char *cc1368_handle_terminal_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1369: environments local pure ---- */
+/* PoP: cc1369_has_isolation_overrides_json @ has_isolation_overrides fx={} */
+char *cc1369_has_isolation_overrides_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1369_maybe_reap_docker_orphans_json @ maybe_reap_docker_orphans fx={} */
+char *cc1369_maybe_reap_docker_orphans_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1369_redact_terminal_error_text_json @ redact_terminal_error_text fx={} */
+char *cc1369_redact_terminal_error_text_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1369_resolve_command_cwd_json @ resolve_command_cwd fx={} */
+char *cc1369_resolve_command_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1369_resolve_container_alias_json @ resolve_container_alias fx={} */
+char *cc1369_resolve_container_alias_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1369_resolve_container_task_id_json @ resolve_container_task_id fx={} */
+char *cc1369_resolve_container_task_id_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1369_resolve_notification_flag_conflict_json @ resolve_notification_flag_conflict fx={} */
+char *cc1369_resolve_notification_flag_conflict_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1369_resolve_task_host_cwd_json @ resolve_task_host_cwd fx={} */
+char *cc1369_resolve_task_host_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

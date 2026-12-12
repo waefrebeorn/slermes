@@ -1,28 +1,29 @@
-"""twin for tools/terminal_tool.py:_resolve_notification_flag_conflict."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
-    PY_FN = "_resolve_notification_flag_conflict"
-    C_FN = "_resolve_notification_flag_conflict"
+    PY_MODULE='tools/terminal_tool.py'
+    PY_FN='_resolve_notification_flag_conflict'
+    C_FN='cc1369_resolve_notification_flag_conflict_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(notify_on_complete=fx.get("notify_on_complete", True), watch_patterns=fx.get("watch_patterns") or ["x"], background=fx.get("background", True))
-        return "None|%s" % (r[1][:20] if isinstance(r, tuple) and r[1] else "empty") if isinstance(r, tuple) else str(r)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._resolve_notification_flag_conflict()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

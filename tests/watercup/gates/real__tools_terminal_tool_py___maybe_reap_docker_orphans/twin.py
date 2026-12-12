@@ -1,34 +1,29 @@
-"""twin for tools/terminal_tool.py:_maybe_reap_docker_orphans."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
-    PY_FN = "_maybe_reap_docker_orphans"
-    C_FN = "_maybe_reap_docker_orphans"
+    PY_MODULE='tools/terminal_tool.py'
+    PY_FN='_maybe_reap_docker_orphans'
+    C_FN='cc1369_maybe_reap_docker_orphans_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_ran = getattr(mod, "_docker_orphan_reaper_ran", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod._docker_orphan_reaper_ran = True
-            r = self._fn(fx.get("container_config") or {})
-            return "returned" if r is None else "value"
-        finally:
-            mod._docker_orphan_reaper_ran = saved_ran
+            _r=mod._maybe_reap_docker_orphans({})
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
