@@ -52233,3 +52233,7 @@ char *cc1395_list_pending_json(const json_t *fx){(void)fx;return strdup("ERROR:A
 char *cc1395_looks_like_request_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1395_profile_json @ profile fx={} */
 char *cc1395_profile_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1396: environments local pure ---- */
+/* PoP: cc1396_revoke_json @ revoke fx={} */
+char *cc1396_revoke_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
