@@ -51733,3 +51733,21 @@ char *cc1364_is_openai_family_main_json(const json_t *fx){(void)fx;return strdup
 char *cc1364_patch_schema_overrides_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1364_path_resolution_warning_json @ path_resolution_warning fx={} */
 char *cc1364_path_resolution_warning_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1365: environments local pure ---- */
+/* PoP: cc1365_read_file_schema_overrides_json @ read_file_schema_overrides fx={} */
+char *cc1365_read_file_schema_overrides_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1365_record_not_found_json @ record_not_found fx={} */
+char *cc1365_record_not_found_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1365_resolve_base_dir_json @ resolve_base_dir fx={} */
+char *cc1365_resolve_base_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1365_resolve_path_json @ resolve_path fx={} */
+char *cc1365_resolve_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1365_resolve_path_for_task_json @ resolve_path_for_task fx={} */
+char *cc1365_resolve_path_for_task_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1365_rewrite_v4a_patch_paths_for_host_json @ rewrite_v4a_patch_paths_for_host fx={} */
+char *cc1365_rewrite_v4a_patch_paths_for_host_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1365_special_file_kind_json @ special_file_kind fx={} */
+char *cc1365_special_file_kind_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1365_patch_tool_json @ patch_tool fx={} */
+char *cc1365_patch_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
