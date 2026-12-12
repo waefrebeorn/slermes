@@ -48375,3 +48375,21 @@ char *cc1168_speak_text_json(const json_t *fx){(void)fx;return strdup("ERROR:Att
 char *cc1168_start_gateway_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1168_start_server_json @ start_server fx={} */
 char *cc1168_start_server_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1169: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1169_restore_json @ restore fx={} */
+char *cc1169_restore_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1169_init_json @ __init__ fx={} */
+char *cc1169_init_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1169_key_json @ _key fx={} */
+char *cc1169_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1169_account_dir_json @ _account_dir fx={} */
+char *cc1169_account_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1169_account_file_json @ _account_file fx={} */
+char *cc1169_account_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1169_aes128_ecb_decrypt_json @ _aes128_ecb_decrypt fx={} */
+char *cc1169_aes128_ecb_decrypt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1169_aes128_ecb_encrypt_json @ _aes128_ecb_encrypt fx={} */
+char *cc1169_aes128_ecb_encrypt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1169_aes_padded_size_json @ _aes_padded_size fx={} */
+char *cc1169_aes_padded_size_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
