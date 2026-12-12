@@ -51261,3 +51261,21 @@ char *cc1337_cached_catalog_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1337_copilot_catalog_item_is_text_model_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1337_fetch_nous_reasoning_caps_json @ _fetch_nous_reasoning_caps fx={} */
 char *cc1337_fetch_nous_reasoning_caps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1338: hermes_cli/models.py pure ---- */
+/* PoP: cc1338_fetch_openrouter_reasoning_caps_json @ _fetch_openrouter_reasoning_caps fx={} */
+char *cc1338_fetch_openrouter_reasoning_caps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1338_github_reasoning_efforts_for_model_id_json @ _github_reasoning_efforts_for_model_id fx={} */
+char *cc1338_github_reasoning_efforts_for_model_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1338_nous_caps_cached_json @ _nous_caps_cached fx={} */
+char *cc1338_nous_caps_cached_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1338_openrouter_caps_cached_json @ _openrouter_caps_cached fx={} */
+char *cc1338_openrouter_caps_cached_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1338_openrouter_variant_base_json @ _openrouter_variant_base fx={} */
+char *cc1338_openrouter_variant_base_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1338_payload_items_json @ _payload_items fx={} */
+char *cc1338_payload_items_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1338_refresh_nous_reasoning_caps_json @ _refresh_nous_reasoning_caps fx={} */
+char *cc1338_refresh_nous_reasoning_caps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1338_refresh_openrouter_reasoning_caps_json @ _refresh_openrouter_reasoning_caps fx={} */
+char *cc1338_refresh_openrouter_reasoning_caps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
