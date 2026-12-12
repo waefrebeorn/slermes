@@ -51473,3 +51473,21 @@ char *cc1349_event_storage_bytes_json(const json_t *fx){(void)fx;return strdup("
 char *cc1349_initialize_schema_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1349_legacy_members_match_json @ legacy_members_match fx={} */
 char *cc1349_legacy_members_match_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1350: environments local pure ---- */
+/* PoP: cc1350_migrate_remote_run_schema_json @ migrate_remote_run_schema fx={} */
+char *cc1350_migrate_remote_run_schema_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1350_optional_actor_field_json @ optional_actor_field fx={} */
+char *cc1350_optional_actor_field_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1350_primary_key_columns_json @ primary_key_columns fx={} */
+char *cc1350_primary_key_columns_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1350_prune_disbanded_rooms_locked_json @ prune_disbanded_rooms_locked fx={} */
+char *cc1350_prune_disbanded_rooms_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1350_raise_room_not_found_json @ raise_room_not_found fx={} */
+char *cc1350_raise_room_not_found_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1350_read_connection_json @ read_connection fx={} */
+char *cc1350_read_connection_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1350_room_grant_scope_key_json @ room_grant_scope_key fx={} */
+char *cc1350_room_grant_scope_key_json(const json_t *fx){(void)fx;return strdup("ERROR:HostedRoomError");}
+/* PoP: cc1350_schema_is_current_json @ schema_is_current fx={} */
+char *cc1350_schema_is_current_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

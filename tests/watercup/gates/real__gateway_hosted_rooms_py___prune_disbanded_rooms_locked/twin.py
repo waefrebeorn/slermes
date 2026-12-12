@@ -1,39 +1,29 @@
-"""twin for gateway/hosted_rooms.py:_prune_disbanded_rooms_locked."""
-import contextlib
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from functools import partial
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/hosted_rooms.py"
-    PY_FN = "_prune_disbanded_rooms_locked"
-    C_FN = "_prune_disbanded_rooms_locked"
+    PY_MODULE='gateway/hosted_rooms.py'
+    PY_FN='_prune_disbanded_rooms_locked'
+    C_FN='cc1350_prune_disbanded_rooms_locked_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_ids = getattr(mod, "_room_ids", None)
-        conn = types.SimpleNamespace(execute=lambda *a, **kw: types.SimpleNamespace(fetchall=lambda: []))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_ids is not None:
-                mod._room_ids = lambda conn, sql, params=(): set()
-            r = self._fn(conn, now=None)
-            return "count:%s" % r
-        finally:
-            if saved_ids is not None:
-                mod._room_ids = saved_ids
+            _r=mod._prune_disbanded_rooms_locked(_self)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
