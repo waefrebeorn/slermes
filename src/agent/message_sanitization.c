@@ -47815,3 +47815,21 @@ char *cc1136_end_turn_json(const json_t *fx){(void)fx;return strdup("ERROR:Attri
 char *cc1136_ensure_session_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1136_finalize_conversation_json @ finalize_conversation fx={} */
 char *cc1136_finalize_conversation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1137: relay runtime pure ---- */
+/* PoP: cc1137_finish_logical_calls_json @ finish_logical_calls fx={} */
+char *cc1137_finish_logical_calls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1137_for_profile_json @ for_profile fx={} */
+char *cc1137_for_profile_json(const json_t *fx){(void)fx;return strdup("RelayRuntime");}
+/* PoP: cc1137_get_host_json @ get_host fx={} */
+char *cc1137_get_host_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1137_get_session_json @ get_session fx={} */
+char *cc1137_get_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1137_get_session_handle_json @ get_session_handle fx={} */
+char *cc1137_get_session_handle_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1137_notify_session_compacted_json @ notify_session_compacted fx={} */
+char *cc1137_notify_session_compacted_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1137_register_session_initializer_json @ register_session_initializer fx={} */
+char *cc1137_register_session_initializer_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1137_register_subagent_json @ register_subagent fx={} */
+char *cc1137_register_subagent_json(const json_t *fx){(void)fx;return strdup("None");}

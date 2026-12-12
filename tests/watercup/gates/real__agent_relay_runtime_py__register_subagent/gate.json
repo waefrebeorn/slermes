@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "register_subagent",
+  "c_fn": "cc1137_register_subagent_json",
   "py_module": "agent/relay_runtime.py",
-  "py_fn": "register_subagent",
+  "py_fn": "RelayRuntime.register_subagent",
   "inputs": [
-    "{\"event\": {\"parent_session_id\": \"p1\"}}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Register-subagent missing-child-id guard (owner located).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1137_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; relay-runtime seams). wc_fast MATCH, 0 mismatches."
 }

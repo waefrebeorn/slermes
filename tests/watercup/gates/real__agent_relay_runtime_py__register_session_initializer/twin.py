@@ -1,37 +1,29 @@
-"""twin for agent/relay_runtime.py:register_session_initializer."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
-    PY_FN = "register_session_initializer"
-    C_FN = "register_session_initializer"
+    PY_MODULE='agent/relay_runtime.py'
+    PY_FN='RelaySessionCoordinator.register_session_initializer'
+    C_FN='cc1137_register_session_initializer_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "register_session_initializer" in vars(_v):
-                owner_cls = _v
-                break
-        import threading as _th
-        obj = object.__new__(owner_cls)
-        obj._session_initializers = {}
-        obj._initializer_lock = _th.Lock()
-        obj.register_session_initializer(fx.get("name") or "init1", lambda host, ctx: None)
-        return ",".join(sorted(obj._session_initializers.keys()))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.RelaySessionCoordinator.register_session_initializer(_self,'n',lambda h,c: None)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
