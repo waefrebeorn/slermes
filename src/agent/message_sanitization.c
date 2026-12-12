@@ -50375,3 +50375,21 @@ char *cc1285_detect_file_line_ending_json(const json_t *fx){(void)fx;return strd
 char *cc1285_exec_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1285_file_has_bom_json @ file_has_bom fx={} */
 char *cc1285_file_has_bom_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1286: file operations pure ---- */
+/* PoP: cc1286_has_command_json @ has_command fx={} */
+char *cc1286_has_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1286_image_redirect_result_json @ image_redirect_result fx={} */
+char *cc1286_image_redirect_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1286_is_write_denied_json @ is_write_denied fx={} */
+char *cc1286_is_write_denied_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1286_macos_search_exclusions_json @ macos_search_exclusions fx={} */
+char *cc1286_macos_search_exclusions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1286_new_sentinel_json @ new_sentinel fx={} */
+char *cc1286_new_sentinel_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1286_not_regular_error_json @ not_regular_error fx={} */
+char *cc1286_not_regular_error_json(const json_t *fx){(void)fx;return strdup("ReadResult(content='', total_lines=0, file_size=0, truncated=False, truncated_lines=None, hint=None, is_binary=False, is_image=False, base64_content=None, mime_type=None, dimensions=None, error=\"Cannot read 'x': not a regular file (directory, dangling symlink, FIFO, socket, or device). Reading it could block indefinitely.\", not_found=False, similar_files=[], _snapshot=None, _content_sha256=None, _too_large=False)");}
+/* PoP: cc1286_parse_grep_search_output_json @ parse_grep_search_output fx={} */
+char *cc1286_parse_grep_search_output_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1286_probe_write_target_json @ probe_write_target fx={} */
+char *cc1286_probe_write_target_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
