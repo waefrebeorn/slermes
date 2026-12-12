@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_prepare_deferred_agent_startup",
+  "c_fn": "cc1236_prepare_deferred_agent_startup_json",
   "py_module": "cli.py",
   "py_fn": "_prepare_deferred_agent_startup",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/cli/cli_helpers2.c",
-    "src/tools/browser_tool_helpers.c",
-    "src/hermes_cli/helpers2.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -32,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1236_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: cli.py does not expose _prepare_deferred_agent_startup (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

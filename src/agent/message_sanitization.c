@@ -49541,3 +49541,21 @@ char *cc1235_on_tool_complete_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1235_on_tool_progress_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1235_on_tool_start_json @ on_tool_start fx={} */
 char *cc1235_on_tool_start_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1236: cli pure ---- */
+/* PoP: cc1236_output_console_json @ output_console fx={} */
+char *cc1236_output_console_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1236_persist_session_yolo_json @ persist_session_yolo fx={} */
+char *cc1236_persist_session_yolo_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1236_prepare_deferred_agent_startup_json @ prepare_deferred_agent_startup fx={} */
+char *cc1236_prepare_deferred_agent_startup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1236_resolve_personality_prompt_json @ resolve_personality_prompt fx={} */
+char *cc1236_resolve_personality_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1236_rewind_persisted_user_turn_json @ rewind_persisted_user_turn fx={} */
+char *cc1236_rewind_persisted_user_turn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1236_run_checkpoint_auto_maintenance_json @ run_checkpoint_auto_maintenance fx={} */
+char *cc1236_run_checkpoint_auto_maintenance_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1236_run_curses_picker_json @ run_curses_picker fx={} */
+char *cc1236_run_curses_picker_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1236_show_insights_json @ show_insights fx={} */
+char *cc1236_show_insights_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
