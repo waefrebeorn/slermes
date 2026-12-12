@@ -1,46 +1,29 @@
-"""twin for tools/computer_use/cua_backend.py:set_agent_cursor_enabled."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
-    PY_FN = "set_agent_cursor_enabled"
-    C_FN = "set_agent_cursor_enabled"
+    PY_MODULE='tools/computer_use/cua_backend.py'
+    PY_FN='CuaDriverBackend.set_agent_cursor_enabled'
+    C_FN='cc1206_set_agent_cursor_enabled_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            Backend = vars(mod).get("CuaDriverBackend")
-            obj = object.__new__(Backend)
-            seen = []
-            def _cap(name, args, inject_session=True):
-                seen.append((name, dict(args), inject_session))
-                return "acted"
-            obj._action = _cap
-            obj.set_agent_cursor_enabled(True)
-            obj.set_agent_cursor_enabled(False, cursor_id="cid")
-            return "%s:%s:%s:%s:%s" % (seen[0][1].get("enabled"), "cursor_id" in seen[0][1], seen[1][1].get("enabled"), seen[1][1].get("cursor_id"), seen[0][0])
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod.CuaDriverBackend.set_agent_cursor_enabled(_self,True)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

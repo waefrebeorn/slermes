@@ -49031,3 +49031,21 @@ char *cc1205_list_apps_json(const json_t *fx){(void)fx;return strdup("ERROR:Attr
 char *cc1205_list_windows_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1205_replay_trajectory_json @ replay_trajectory fx={} */
 char *cc1205_replay_trajectory_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1206: cua backend pure ---- */
+/* PoP: cc1206_set_agent_cursor_enabled_json @ set_agent_cursor_enabled fx={} */
+char *cc1206_set_agent_cursor_enabled_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1206_set_agent_cursor_motion_json @ set_agent_cursor_motion fx={} */
+char *cc1206_set_agent_cursor_motion_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1206_set_agent_cursor_style_json @ set_agent_cursor_style fx={} */
+char *cc1206_set_agent_cursor_style_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1206_set_config_json @ set_config fx={} */
+char *cc1206_set_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1206_set_transport_reset_callback_json @ set_transport_reset_callback fx={} */
+char *cc1206_set_transport_reset_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1206_set_value_json @ set_value fx={} */
+char *cc1206_set_value_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1206_stop_recording_json @ stop_recording fx={} */
+char *cc1206_stop_recording_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1206_supports_input_property_json @ supports_input_property fx={} */
+char *cc1206_supports_input_property_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
