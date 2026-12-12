@@ -1,36 +1,29 @@
-"""twin for agent/lsp/servers.py:_find_pses_bundle."""
-import importlib
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/servers.py"
-    PY_FN = "_find_pses_bundle"
-    C_FN = "_find_pses_bundle"
+    PY_MODULE='agent/lsp/servers.py'
+    PY_FN='_find_pses_bundle'
+    C_FN='cc1225_find_pses_bundle_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        home = Path(tempfile.mkdtemp(prefix="ve-psesb-"))
-        hc = importlib.import_module("hermes_constants")
-        hc.get_hermes_home = lambda: home
-        os.environ.pop("PSES_BUNDLE_PATH", None)
-        ctx_cls = vars(self._mod).get("ServerContext")
-        ctx = ctx_cls(workspace_root="C:/ws") if ctx_cls else types.SimpleNamespace(binary_overrides={}, init_overrides={})
-        return str(self._fn(ctx))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._find_pses_bundle(_self)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

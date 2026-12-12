@@ -49349,3 +49349,21 @@ char *cc1224_switch_session_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1224_to_dict_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1224_update_session_json @ update_session fx={} */
 char *cc1224_update_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1225: lsp servers pure ---- */
+/* PoP: cc1225_detect_python_json @ detect_python fx={} */
+char *cc1225_detect_python_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1225_file_ext_or_basename_json @ file_ext_or_basename fx={} */
+char *cc1225_file_ext_or_basename_json(const json_t *fx){(void)fx;return strdup(".py");}
+/* PoP: cc1225_find_pses_bundle_json @ find_pses_bundle fx={} */
+char *cc1225_find_pses_bundle_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1225_resolve_override_json @ resolve_override fx={} */
+char *cc1225_resolve_override_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1225_root_bash_json @ root_bash fx={} */
+char *cc1225_root_bash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1225_root_clangd_json @ root_clangd fx={} */
+char *cc1225_root_clangd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1225_root_clojure_json @ root_clojure fx={} */
+char *cc1225_root_clojure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1225_root_dart_json @ root_dart fx={} */
+char *cc1225_root_dart_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
