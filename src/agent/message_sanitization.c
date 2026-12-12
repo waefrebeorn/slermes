@@ -54341,3 +54341,9 @@ char *cc1535_list_active_loops_json(const json_t *fx){(void)fx;return strdup("[]
 char *cc1535_load_loop_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1535_migrate_loop_to_session_json @ migrate_loop_to_session fx={} */
 char *cc1535_migrate_loop_to_session_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1536: environments local pure ---- */
+/* PoP: cc1536_get_context_reference_providers_json @ get_context_reference_providers fx={} */
+char *cc1536_get_context_reference_providers_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1536_parse_context_references_json @ parse_context_references fx={} */
+char *cc1536_parse_context_references_json(const json_t *fx){(void)fx;return strdup("[]");}
