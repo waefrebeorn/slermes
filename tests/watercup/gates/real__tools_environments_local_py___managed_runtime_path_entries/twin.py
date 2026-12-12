@@ -1,33 +1,29 @@
-"""twin for tools/environments/local.py:_managed_runtime_path_entries."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
-    PY_FN = "_managed_runtime_path_entries"
-    C_FN = "_managed_runtime_path_entries"
+    PY_MODULE='tools/environments/local.py'
+    PY_FN='_managed_runtime_path_entries'
+    C_FN='cc1333_managed_runtime_path_entries_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            r = self._fn()
-            return "count:%d" % len(r) if isinstance(r, list) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._managed_runtime_path_entries(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

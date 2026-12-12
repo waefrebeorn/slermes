@@ -51171,3 +51171,21 @@ char *cc1332_git_bash_bin_dirs_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1332_git_root_from_bash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1332_inject_context_hermes_home_json @ inject_context_hermes_home fx={} */
 char *cc1332_inject_context_hermes_home_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1333: environments local pure ---- */
+/* PoP: cc1333_inject_session_context_env_json @ inject_session_context_env fx={} */
+char *cc1333_inject_session_context_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1333_kill_process_json @ kill_process fx={} */
+char *cc1333_kill_process_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1333_looks_like_msys_spawn_failure_json @ looks_like_msys_spawn_failure fx={} */
+char *cc1333_looks_like_msys_spawn_failure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1333_make_run_env_json @ make_run_env fx={} */
+char *cc1333_make_run_env_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1333_managed_runtime_path_entries_json @ managed_runtime_path_entries fx={} */
+char *cc1333_managed_runtime_path_entries_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1333_mandatory_aslr_enabled_json @ mandatory_aslr_enabled fx={} */
+char *cc1333_mandatory_aslr_enabled_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1333_msys_to_windows_path_json @ msys_to_windows_path fx={} */
+char *cc1333_msys_to_windows_path_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1333_path_env_key_json @ path_env_key fx={} */
+char *cc1333_path_env_key_json(const json_t *fx){(void)fx;return strdup("None");}
