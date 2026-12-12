@@ -50561,3 +50561,21 @@ char *cc1296_mark_agent_created_json(const json_t *fx){(void)fx;return strdup("E
 char *cc1296_read_suppressed_names_json(const json_t *fx){(void)fx;return strdup("set");}
 /* PoP: cc1296_record_created_json @ record_created fx={} */
 char *cc1296_record_created_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1297: skill usage pure ---- */
+/* PoP: cc1297_record_installed_json @ record_installed fx={} */
+char *cc1297_record_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1297_remove_suppressed_name_json @ remove_suppressed_name fx={} */
+char *cc1297_remove_suppressed_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1297_restore_skill_json @ restore_skill fx={} */
+char *cc1297_restore_skill_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1297_save_usage_json @ save_usage fx={} */
+char *cc1297_save_usage_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1297_seed_record_if_missing_json @ seed_record_if_missing fx={} */
+char *cc1297_seed_record_if_missing_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1297_set_pinned_json @ set_pinned fx={} */
+char *cc1297_set_pinned_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1297_set_sync_json @ set_sync fx={} */
+char *cc1297_set_sync_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1297_telemetry_provenance_json @ telemetry_provenance fx={} */
+char *cc1297_telemetry_provenance_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

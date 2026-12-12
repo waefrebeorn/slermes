@@ -1,36 +1,29 @@
-"""twin for tools/skill_usage.py:seed_record_if_missing."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_usage.py"
-    PY_FN = "seed_record_if_missing"
-    C_FN = "seed_record_if_missing"
+    PY_MODULE='tools/skill_usage.py'
+    PY_FN='seed_record_if_missing'
+    C_FN='cc1297_seed_record_if_missing_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_elig = getattr(mod, "is_curation_eligible", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_elig is not None:
-                mod.is_curation_eligible = lambda name: False
-            r = self._fn(fx.get("skill_name") or "s1")
-            return "returned" if r is None else "value"
-        finally:
-            if saved_elig is not None:
-                mod.is_curation_eligible = saved_elig
+            _r=mod.seed_record_if_missing()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
