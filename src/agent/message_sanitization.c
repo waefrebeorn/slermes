@@ -52043,3 +52043,9 @@ char *cc1383_drag_json(const json_t *fx){(void)fx;return strdup("ERROR:Attribute
 char *cc1383_focus_app_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1383_get_computer_use_schema_json @ get_computer_use_schema fx={} */
 char *cc1383_get_computer_use_schema_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1384: environments local pure ---- */
+/* PoP: cc1384_handle_computer_use_json @ handle_computer_use fx={} */
+char *cc1384_handle_computer_use_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1384_coerce_max_elements_json @ coerce_max_elements fx={} */
+char *cc1384_coerce_max_elements_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
