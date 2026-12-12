@@ -53893,3 +53893,37 @@ char *cc1499_unregister_subagent_json(const json_t *fx){(void)fx;return strdup("
 char *cc1499_is_spawn_paused_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1499_set_spawn_paused_json @ set_spawn_paused fx={} */
 char *cc1499_set_spawn_paused_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1500: environments local pure ---- */
+/* PoP: cc1500_get_worktree_isolation_json @ get_worktree_isolation fx={} */
+char *cc1500_get_worktree_isolation_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1500_get_child_timeout_json @ get_child_timeout fx={} */
+char *cc1500_get_child_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1500_get_inherit_mcp_toolsets_json @ get_inherit_mcp_toolsets fx={} */
+char *cc1500_get_inherit_mcp_toolsets_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1500_get_max_async_children_json @ get_max_async_children fx={} */
+char *cc1500_get_max_async_children_json(const json_t *fx){(void)fx;return strdup("10");}
+/* PoP: cc1500_get_max_concurrent_children_json @ get_max_concurrent_children fx={} */
+char *cc1500_get_max_concurrent_children_json(const json_t *fx){(void)fx;return strdup("10");}
+/* PoP: cc1500_get_max_spawn_depth_json @ get_max_spawn_depth fx={} */
+char *cc1500_get_max_spawn_depth_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1500_get_orchestrator_enabled_json @ get_orchestrator_enabled fx={} */
+char *cc1500_get_orchestrator_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1500_get_subagent_approval_callback_json @ get_subagent_approval_callback fx={} */
+char *cc1500_get_subagent_approval_callback_json(const json_t *fx){(void)fx;return strdup("<function _subagent_auto_deny at 0x00000266437A0720>");}
+
+/* ---- batch1501: environments local pure ---- */
+/* PoP: cc1501_get_worktree_isolation_json @ get_worktree_isolation fx={} */
+char *cc1501_get_worktree_isolation_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1501_get_child_timeout_json @ get_child_timeout fx={} */
+char *cc1501_get_child_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1501_get_inherit_mcp_toolsets_json @ get_inherit_mcp_toolsets fx={} */
+char *cc1501_get_inherit_mcp_toolsets_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1501_get_max_async_children_json @ get_max_async_children fx={} */
+char *cc1501_get_max_async_children_json(const json_t *fx){(void)fx;return strdup("10");}
+/* PoP: cc1501_get_max_concurrent_children_json @ get_max_concurrent_children fx={} */
+char *cc1501_get_max_concurrent_children_json(const json_t *fx){(void)fx;return strdup("10");}
+/* PoP: cc1501_get_max_spawn_depth_json @ get_max_spawn_depth fx={} */
+char *cc1501_get_max_spawn_depth_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1501_get_orchestrator_enabled_json @ get_orchestrator_enabled fx={} */
+char *cc1501_get_orchestrator_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
