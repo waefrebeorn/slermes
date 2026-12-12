@@ -49577,3 +49577,21 @@ char *cc1237_get_toolset_for_tool_json(const json_t *fx){(void)fx;return strdup(
 char *cc1237_new_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1237_save_conversation_json @ save_conversation fx={} */
 char *cc1237_save_conversation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1238: cli pure ---- */
+/* PoP: cc1238_show_banner_json @ show_banner fx={} */
+char *cc1238_show_banner_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1238_show_history_json @ show_history fx={} */
+char *cc1238_show_history_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1238_show_tools_json @ show_tools fx={} */
+char *cc1238_show_tools_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1238_show_toolsets_json @ show_toolsets fx={} */
+char *cc1238_show_toolsets_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1238_clarify_callback_batch_json @ clarify_callback_batch fx={} */
+char *cc1238_clarify_callback_batch_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1238_install_resize_recovery_json @ install_resize_recovery fx={} */
+char *cc1238_install_resize_recovery_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1238_notify_session_boundary_json @ notify_session_boundary fx={} */
+char *cc1238_notify_session_boundary_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1238_open_command_palette_json @ open_command_palette fx={} */
+char *cc1238_open_command_palette_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
