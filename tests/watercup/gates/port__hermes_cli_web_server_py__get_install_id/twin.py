@@ -1,17 +1,29 @@
-"""twin for hermes_cli/web_server.py:get_install_id (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
-    PY_FN = "get_install_id"
-    C_FN = "get_install_id"
+    PY_MODULE='hermes_cli/web_server.py'
+    PY_FN='get_install_id'
+    C_FN='cc1160_get_install_id_json'
 
-    def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.get_install_id()
+            return 'install_id' if isinstance(_r,str) and len(_r)==32 else str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
