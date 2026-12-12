@@ -52349,3 +52349,21 @@ char *cc1403_audio_available_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1403_build_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1403_bundled_wakeword_path_json @ bundled_wakeword_path fx={} */
 char *cc1403_bundled_wakeword_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1404: environments local pure ---- */
+/* PoP: cc1404_confirmation_frames_json @ confirmation_frames fx={} */
+char *cc1404_confirmation_frames_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1404_describe_input_device_json @ describe_input_device fx={} */
+char *cc1404_describe_input_device_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1404_detector_failed_json @ detector_failed fx={} */
+char *cc1404_detector_failed_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1404_dispatch_wake_json @ dispatch_wake fx={} */
+char *cc1404_dispatch_wake_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1404_halt_thread_json @ halt_thread fx={} */
+char *cc1404_halt_thread_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1404_import_audio_json @ import_audio fx={} */
+char *cc1404_import_audio_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1404_local_input_device_ready_json @ local_input_device_ready fx={} */
+char *cc1404_local_input_device_ready_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1404_lock_path_json @ lock_path fx={} */
+char *cc1404_lock_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

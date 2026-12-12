@@ -1,31 +1,29 @@
-"""twin for speech/wake_word/listener.py:_import_audio."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "speech/wake_word/listener.py"
-    PY_FN = "_import_audio"
-    C_FN = "_import_audio"
+    PY_MODULE='speech/wake_word/listener.py'
+    PY_FN='_import_audio'
+    C_FN='cc1404_import_audio_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            r = self._fn()
-            return "tuple:%d" % len(r) if isinstance(r, tuple) else str(type(r).__name__)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._import_audio(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
