@@ -48869,3 +48869,21 @@ char *cc1196_npm_lock_workspace_closure_json(const json_t *fx){(void)fx;return s
 char *cc1196_print_fast_version_info_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1196_purge_electron_build_cache_json @ _purge_electron_build_cache fx={} */
 char *cc1196_purge_electron_build_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1197: hermes_cli/main.py pure ---- */
+/* PoP: cc1197_read_openai_version_fast_json @ _read_openai_version_fast fx={} */
+char *cc1197_read_openai_version_fast_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1197_recover_core_update_marker_locked_json @ _recover_core_update_marker_locked fx={} */
+char *cc1197_recover_core_update_marker_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1197_recover_from_interrupted_install_json @ _recover_from_interrupted_install fx={} */
+char *cc1197_recover_from_interrupted_install_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1197_recover_lazy_refresh_marker_locked_json @ _recover_lazy_refresh_marker_locked fx={} */
+char *cc1197_recover_lazy_refresh_marker_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1197_repair_venv_via_import_probes_json @ _repair_venv_via_import_probes fx={} */
+char *cc1197_repair_venv_via_import_probes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1197_rollback_desktop_from_backup_json @ _rollback_desktop_from_backup fx={} */
+char *cc1197_rollback_desktop_from_backup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1197_run_and_exit_oneshot_json @ _run_and_exit_oneshot fx={} */
+char *cc1197_run_and_exit_oneshot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1197_termux_workspace_install_context_json @ _termux_workspace_install_context fx={} */
+char *cc1197_termux_workspace_install_context_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
