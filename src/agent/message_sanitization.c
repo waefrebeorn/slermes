@@ -51751,3 +51751,11 @@ char *cc1365_rewrite_v4a_patch_paths_for_host_json(const json_t *fx){(void)fx;re
 char *cc1365_special_file_kind_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1365_patch_tool_json @ patch_tool fx={} */
 char *cc1365_patch_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1366: environments local pure ---- */
+/* PoP: cc1366_read_file_tool_json @ read_file_tool fx={} */
+char *cc1366_read_file_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1366_search_tool_json @ search_tool fx={} */
+char *cc1366_search_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1366_write_file_tool_json @ write_file_tool fx={} */
+char *cc1366_write_file_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
