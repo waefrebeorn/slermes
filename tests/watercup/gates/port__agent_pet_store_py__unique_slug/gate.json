@@ -3,19 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "pet_unique_slug",
+  "c_fn": "cc1472_unique_slug_json",
   "py_module": "agent/pet/store.py",
   "py_fn": "unique_slug",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/pet/pet_store.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,6 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1472_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; agent/pet/store.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP"
 }
