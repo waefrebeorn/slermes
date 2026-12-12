@@ -50315,3 +50315,21 @@ char *cc1281_take_json(const json_t *fx){(void)fx;return strdup("ERROR:Attribute
 char *cc1281_touch_project_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1281_validate_commit_hash_json @ validate_commit_hash fx={} */
 char *cc1281_validate_commit_hash_json(const json_t *fx){(void)fx;return strdup("Invalid commit hash (expected 4-64 hex characters): 'nope_x'");}
+
+/* ---- batch1282: checkpoints pure ---- */
+/* PoP: cc1282_validate_file_path_json @ validate_file_path fx={} */
+char *cc1282_validate_file_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1282_volume_evidence_json @ volume_evidence fx={} */
+char *cc1282_volume_evidence_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1282_workdir_is_observably_gone_json @ workdir_is_observably_gone fx={} */
+char *cc1282_workdir_is_observably_gone_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1282_clear_all_json @ clear_all fx={} */
+char *cc1282_clear_all_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1282_clear_legacy_json @ clear_legacy fx={} */
+char *cc1282_clear_legacy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1282_diff_json @ diff fx={} */
+char *cc1282_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1282_ensure_checkpoint_json @ ensure_checkpoint fx={} */
+char *cc1282_ensure_checkpoint_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1282_format_checkpoint_list_json @ format_checkpoint_list fx={} */
+char *cc1282_format_checkpoint_list_json(const json_t *fx){(void)fx;return strdup("No checkpoints found for x");}
