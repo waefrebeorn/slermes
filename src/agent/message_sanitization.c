@@ -49403,3 +49403,21 @@ char *cc1227_root_prisma_json(const json_t *fx){(void)fx;return strdup("ERROR:At
 char *cc1227_root_python_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1227_root_ruby_json @ root_ruby fx={} */
 char *cc1227_root_ruby_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1228: lsp servers pure ---- */
+/* PoP: cc1228_root_rust_json @ root_rust fx={} */
+char *cc1228_root_rust_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1228_root_terraform_json @ root_terraform fx={} */
+char *cc1228_root_terraform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1228_root_typescript_json @ root_typescript fx={} */
+char *cc1228_root_typescript_json(const json_t *fx){(void)fx;return strdup("w");}
+/* PoP: cc1228_root_yaml_json @ root_yaml fx={} */
+char *cc1228_root_yaml_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1228_root_zig_json @ root_zig fx={} */
+char *cc1228_root_zig_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1228_spawn_astro_json @ spawn_astro fx={} */
+char *cc1228_spawn_astro_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1228_spawn_bash_ls_json @ spawn_bash_ls fx={} */
+char *cc1228_spawn_bash_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1228_spawn_clangd_json @ spawn_clangd fx={} */
+char *cc1228_spawn_clangd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

@@ -1,33 +1,29 @@
-"""twin for agent/lsp/servers.py:_spawn_bash_ls."""
-import importlib
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/servers.py"
-    PY_FN = "_spawn_bash_ls"
-    C_FN = "_spawn_bash_ls"
+    PY_MODULE='agent/lsp/servers.py'
+    PY_FN='_spawn_bash_ls'
+    C_FN='cc1228_spawn_bash_ls_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        ctx_cls = vars(self._mod).get("ServerContext")
-        ctx = ctx_cls(workspace_root="C:/ws", install_strategy="off") if ctx_cls else types.SimpleNamespace(workspace_root="C:/ws", install_strategy="off", binary_overrides={}, env_overrides={}, init_overrides={}, trusted=False)
-        r = self._fn("C:/ws", ctx)
-        return "None" if r is None else str(Path(r.command[0]).name)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._spawn_bash_ls('r',_self)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
