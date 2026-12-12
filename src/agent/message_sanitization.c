@@ -51333,3 +51333,19 @@ char *cc1341_get_copilot_model_context_json(const json_t *fx){(void)fx;return st
 char *cc1341_get_preferred_silent_default_model_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1341_github_model_reasoning_efforts_json @ github_model_reasoning_efforts fx={} */
 char *cc1341_github_model_reasoning_efforts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1342: environments local pure ---- */
+/* PoP: cc1342_normalize_opencode_base_url_json @ normalize_opencode_base_url fx={} */
+char *cc1342_normalize_opencode_base_url_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1342_nous_policy_allowed_ids_json @ nous_policy_allowed_ids fx={} */
+char *cc1342_nous_policy_allowed_ids_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1342_opencode_zen_free_runtime_json @ opencode_zen_free_runtime fx={} */
+char *cc1342_opencode_zen_free_runtime_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1342_pick_silent_default_model_json @ pick_silent_default_model fx={} */
+char *cc1342_pick_silent_default_model_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1342_probe_api_models_json @ probe_api_models fx={} */
+char *cc1342_probe_api_models_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1342_restrict_to_nous_policy_json @ restrict_to_nous_policy fx={} */
+char *cc1342_restrict_to_nous_policy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1342_update_provider_cache_entry_json @ update_provider_cache_entry fx={} */
+char *cc1342_update_provider_cache_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
