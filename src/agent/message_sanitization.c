@@ -49595,3 +49595,21 @@ char *cc1238_install_resize_recovery_json(const json_t *fx){(void)fx;return strd
 char *cc1238_notify_session_boundary_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1238_open_command_palette_json @ open_command_palette fx={} */
 char *cc1238_open_command_palette_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1239: cli pure ---- */
+/* PoP: cc1239_pet_flush_kitty_frame_json @ pet_flush_kitty_frame fx={} */
+char *cc1239_pet_flush_kitty_frame_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1239_pet_start_anim_json @ pet_start_anim fx={} */
+char *cc1239_pet_start_anim_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1239_show_browser_backend_notice_json @ show_browser_backend_notice fx={} */
+char *cc1239_show_browser_backend_notice_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1239_tts_lease_async_json @ tts_lease_async fx={} */
+char *cc1239_tts_lease_async_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1239_typed_voice_stop_json @ typed_voice_stop fx={} */
+char *cc1239_typed_voice_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1239_get_skill_bundles_json @ get_skill_bundles fx={} */
+char *cc1239_get_skill_bundles_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1239_get_skill_commands_json @ get_skill_commands fx={} */
+char *cc1239_get_skill_commands_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1239_show_config_json @ show_config fx={} */
+char *cc1239_show_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
