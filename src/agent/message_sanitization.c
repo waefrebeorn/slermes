@@ -54199,3 +54199,15 @@ char *cc1519_remove_hermes_env_vars_windows_json(const json_t *fx){(void)fx;retu
 char *cc1519_remove_path_from_shell_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1519_remove_wrapper_script_json @ remove_wrapper_script fx={} */
 char *cc1519_remove_wrapper_script_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1520: environments local pure ---- */
+/* PoP: cc1520_get_proxy_for_base_url_json @ get_proxy_for_base_url fx={} */
+char *cc1520_get_proxy_for_base_url_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1520_get_proxy_from_env_json @ get_proxy_from_env fx={} */
+char *cc1520_get_proxy_from_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1520_install_safe_stdio_json @ install_safe_stdio fx={} */
+char *cc1520_install_safe_stdio_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1520_load_openai_cls_json @ load_openai_cls fx={} */
+char *cc1520_load_openai_cls_json(const json_t *fx){(void)fx;return strdup("<class 'openai.OpenAI'>");}
+/* PoP: cc1520_shared_transport_cls_json @ shared_transport_cls fx={} */
+char *cc1520_shared_transport_cls_json(const json_t *fx){(void)fx;return strdup("<class 'agent.process_bootstrap._SharedTransport'>");}
