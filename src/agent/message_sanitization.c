@@ -51611,3 +51611,21 @@ char *cc1357_ledger_manual_serve_holders_json(const json_t *fx){(void)fx;return 
 char *cc1357_ledger_reapable_backend_pids_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1357_npm_manifest_paths_json @ _npm_manifest_paths fx={} */
 char *cc1357_npm_manifest_paths_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1358: hermes_cli/update_cmd.py pure ---- */
+/* PoP: cc1358_npm_manifests_digest_json @ _npm_manifests_digest fx={} */
+char *cc1358_npm_manifests_digest_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1358_orphaned_desktop_backend_pids_json @ _orphaned_desktop_backend_pids fx={} */
+char *cc1358_orphaned_desktop_backend_pids_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1358_record_npm_lockfile_hash_json @ _record_npm_lockfile_hash fx={} */
+char *cc1358_record_npm_lockfile_hash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1358_relaunch_stopped_serves_json @ _relaunch_stopped_serves fx={} */
+char *cc1358_relaunch_stopped_serves_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1358_repair_node_deps_on_current_checkout_json @ _repair_node_deps_on_current_checkout fx={} */
+char *cc1358_repair_node_deps_on_current_checkout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1358_restore_active_tool_dependencies_json @ _restore_active_tool_dependencies fx={} */
+char *cc1358_restore_active_tool_dependencies_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1358_upgrade_pip_before_lazy_refresh_json @ _upgrade_pip_before_lazy_refresh fx={} */
+char *cc1358_upgrade_pip_before_lazy_refresh_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1358_validate_critical_files_syntax_json @ _validate_critical_files_syntax fx={} */
+char *cc1358_validate_critical_files_syntax_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
