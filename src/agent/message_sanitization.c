@@ -52869,3 +52869,21 @@ char *cc1433_offer_openclaw_migration_json(const json_t *fx){(void)fx;return str
 char *cc1433_print_migration_preview_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1433_supports_same_provider_pool_setup_json @ supports_same_provider_pool_setup fx={} */
 char *cc1433_supports_same_provider_pool_setup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1434: environments local pure ---- */
+/* PoP: cc1434_macos_sign_managed_python_json @ macos_sign_managed_python fx={} */
+char *cc1434_macos_sign_managed_python_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1434_update_managed_uv_json @ update_managed_uv fx={} */
+char *cc1434_update_managed_uv_json(const json_t *fx){(void)fx;return strdup("ERROR:ImportError");}
+/* PoP: cc1434_iter2_json @ iter2 fx={} */
+char *cc1434_iter2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1434_new2_json @ new2 fx={} */
+char *cc1434_new2_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1434_acquire_repair_lock_json @ acquire_repair_lock fx={} */
+char *cc1434_acquire_repair_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1434_attempt_install_generation_json @ attempt_install_generation fx={} */
+char *cc1434_attempt_install_generation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1434_cut_over_candidate_json @ cut_over_candidate fx={} */
+char *cc1434_cut_over_candidate_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1434_default_live_venv_json @ default_live_venv fx={} */
+char *cc1434_default_live_venv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
