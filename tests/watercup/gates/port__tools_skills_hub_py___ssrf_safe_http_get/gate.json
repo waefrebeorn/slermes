@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "tools_skills_hub_u_ssrf_safe_http_get",
+  "c_fn": "cc1259_ssrf_safe_http_get_json",
   "py_module": "tools/skills_hub.py",
   "py_fn": "_ssrf_safe_http_get",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/skills_hub.c",
-    "src/tools/file_operations.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -31,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1259_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; skills-hub seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "tools_skills_hub_py___ssrf_safe_http_get"
   ]

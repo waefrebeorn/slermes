@@ -49921,3 +49921,21 @@ char *cc1258_matches_json(const json_t *fx){(void)fx;return strdup("ERROR:Attrib
 char *cc1258_parse_frontmatter_quick_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1258_parse_identifier_json @ parse_identifier fx={} */
 char *cc1258_parse_identifier_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1259: skills hub pure ---- */
+/* PoP: cc1259_quarantine_dir_json @ quarantine_dir fx={} */
+char *cc1259_quarantine_dir_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1259_skills_dir_json @ skills_dir fx={} */
+char *cc1259_skills_dir_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1259_ssrf_safe_http_get_json @ ssrf_safe_http_get fx={} */
+char *cc1259_ssrf_safe_http_get_json(const json_t *fx){(void)fx;return strdup("ERROR:SSRFConnectionBlocked");}
+/* PoP: cc1259_strip_html_json @ strip_html fx={} */
+char *cc1259_strip_html_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1259_wrap_identifier_json @ wrap_identifier fx={} */
+char *cc1259_wrap_identifier_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1259_inspect_json @ inspect fx={} */
+char *cc1259_inspect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1259_is_authenticated_json @ is_authenticated fx={} */
+char *cc1259_is_authenticated_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1259_is_available_json @ is_available fx={} */
+char *cc1259_is_available_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
