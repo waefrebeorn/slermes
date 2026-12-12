@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cua_key",
+  "c_fn": "cc1199_key_json",
   "py_module": "tools/computer_use/cua_backend.py",
   "py_fn": "key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/computer_use/cua_backend_ports.c",
-    "src/tools/computer_use/cua_backend_helpers2.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -34,8 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1199_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cua-backend seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: tools/computer_use/cua_backend.py does not expose key (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

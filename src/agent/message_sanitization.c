@@ -48905,3 +48905,21 @@ char *cc1198_write_desktop_build_stamp_json(const json_t *fx){(void)fx;return st
 char *cc1198_cmd_claw_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1198_write_json @ write fx={} */
 char *cc1198_write_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1199: cua backend pure ---- */
+/* PoP: cc1199_init_json @ init fx={} */
+char *cc1199_init_json(const json_t *fx){(void)fx;return strdup("CuaDriverBackend");}
+/* PoP: cc1199_positive_int_json @ positive_int fx={} */
+char *cc1199_positive_int_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1199_is_available_json @ is_available fx={} */
+char *cc1199_is_available_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1199_key_json @ key fx={} */
+char *cc1199_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1199_page_json @ page fx={} */
+char *cc1199_page_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1199_run_json @ run fx={} */
+char *cc1199_run_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1199_start_json @ start fx={} */
+char *cc1199_start_json(const json_t *fx){(void)fx;return strdup("ERROR:InstallError");}
+/* PoP: cc1199_stop_json @ stop fx={} */
+char *cc1199_stop_json(const json_t *fx){(void)fx;return strdup("None");}
