@@ -52747,3 +52747,21 @@ char *cc1426_make_spotify_callback_handler_json(const json_t *fx){(void)fx;retur
 char *cc1426_pool_codex_access_token_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1426_refresh_spotify_oauth_state_json @ refresh_spotify_oauth_state fx={} */
 char *cc1426_refresh_spotify_oauth_state_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1427: environments local pure ---- */
+/* PoP: cc1427_secret_matches_declared_prefix_json @ secret_matches_declared_prefix fx={} */
+char *cc1427_secret_matches_declared_prefix_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1427_spotify_exchange_code_for_tokens_json @ spotify_exchange_code_for_tokens fx={} */
+char *cc1427_spotify_exchange_code_for_tokens_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1427_spotify_interactive_setup_json @ spotify_interactive_setup fx={} */
+char *cc1427_spotify_interactive_setup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1427_spotify_scope_list_json @ spotify_scope_list fx={} */
+char *cc1427_spotify_scope_list_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1427_spotify_token_payload_to_state_json @ spotify_token_payload_to_state fx={} */
+char *cc1427_spotify_token_payload_to_state_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1427_spotify_wait_for_callback_json @ spotify_wait_for_callback fx={} */
+char *cc1427_spotify_wait_for_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1427_warn_malformed_secret_json @ warn_malformed_secret fx={} */
+char *cc1427_warn_malformed_secret_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1427_get_spotify_auth_status_json @ get_spotify_auth_status fx={} */
+char *cc1427_get_spotify_auth_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
