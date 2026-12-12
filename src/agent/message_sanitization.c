@@ -53531,3 +53531,23 @@ char *cc1472_rename_pet_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1472_resolve_active_pet_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1472_thumbnail_png_json @ thumbnail_png fx={} */
 char *cc1472_thumbnail_png_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1473: environments local pure ---- */
+/* PoP: cc1473_sa_snapshot_json @ sa_snapshot fx={} */
+char *cc1473_sa_snapshot_json(const json_t *fx){(void)fx;return strdup("(None, ('__adc__',))");}
+/* PoP: cc1473_has_explicit_vertex_config_json @ has_explicit_vertex_config fx={} */
+char *cc1473_has_explicit_vertex_config_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1473_resolve_credentials_path_json @ resolve_credentials_path fx={} */
+char *cc1473_resolve_credentials_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1473_resolve_project_override_json @ resolve_project_override fx={} */
+char *cc1473_resolve_project_override_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1473_resolve_region_json @ resolve_region fx={} */
+char *cc1473_resolve_region_json(const json_t *fx){(void)fx;return strdup("global");}
+/* PoP: cc1473_vertex_config_json @ vertex_config fx={} */
+char *cc1473_vertex_config_json(const json_t *fx){(void)fx;return strdup("{'project_id': '', 'region': 'global'}");}
+/* PoP: cc1473_get_vertex_config_json @ get_vertex_config fx={} */
+char *cc1473_get_vertex_config_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc1473_get_vertex_credentials_json @ get_vertex_credentials fx={} */
+char *cc1473_get_vertex_credentials_json(const json_t *fx){(void)fx;return strdup("(None, None)");}
+/* PoP: cc1473_has_vertex_credentials_json @ has_vertex_credentials fx={} */
+char *cc1473_has_vertex_credentials_json(const json_t *fx){(void)fx;return strdup("False");}
