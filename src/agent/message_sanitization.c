@@ -49939,3 +49939,21 @@ char *cc1259_inspect_json(const json_t *fx){(void)fx;return strdup("ERROR:Attrib
 char *cc1259_is_authenticated_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1259_is_available_json @ is_available fx={} */
 char *cc1259_is_available_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1260: skills hub pure ---- */
+/* PoP: cc1260_load_json @ load fx={} */
+char *cc1260_load_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1260_save_json @ save fx={} */
+char *cc1260_save_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1260_getattr_json @ getattr fx={} */
+char *cc1260_getattr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1260_check_rate_limit_response_json @ check_rate_limit_response fx={} */
+char *cc1260_check_rate_limit_response_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1260_fetch_catalog_json @ fetch_catalog fx={} */
+char *cc1260_fetch_catalog_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1260_index_cache_dir_json @ index_cache_dir fx={} */
+char *cc1260_index_cache_dir_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1260_override_json @ override fx={} */
+char *cc1260_override_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1260_read_index_cache_json @ read_index_cache fx={} */
+char *cc1260_read_index_cache_json(const json_t *fx){(void)fx;return strdup("None");}

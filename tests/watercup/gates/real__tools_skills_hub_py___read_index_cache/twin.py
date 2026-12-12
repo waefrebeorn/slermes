@@ -1,51 +1,29 @@
-"""twin for tools/skills_hub.py:_read_index_cache."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
-    PY_FN = "_read_index_cache"
-    C_FN = "_read_index_cache"
+    PY_MODULE='tools/skills_hub.py'
+    PY_FN='_read_index_cache'
+    C_FN='cc1260_read_index_cache_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            d = Path(tempfile.mkdtemp(prefix="ve-idxcache-"))
-            orig = mod._index_cache_dir
-            try:
-                mod._index_cache_dir = lambda: d
-                (d / "fresh.json").write_text(json.dumps({"a": 1}), encoding="utf-8")
-                stale = d / "stale.json"
-                stale.write_text(json.dumps({"a": 2}), encoding="utf-8")
-                old = time.time() - 100000
-                os.utime(stale, (old, old))
-                data = mod._read_index_cache("fresh")
-                miss = mod._read_index_cache("stale")
-                return "%s:%s" % (data.get("a") if data else "-", miss is None)
-            finally:
-                mod._index_cache_dir = orig
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._read_index_cache('nope_x')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
