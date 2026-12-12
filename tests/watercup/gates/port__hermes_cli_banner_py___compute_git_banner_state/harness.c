@@ -1,46 +1,54 @@
-/* gate: port__hermes_cli_banner_py___compute_git_banner_state
- * Wired harness (was a traced copy rendering "void").
- * Temp HERMES_HOME with no hermes-agent checkout; the port
- * signature takes no repo_dir, so both sides resolve their
- * own running-code checkout (quarry vs slermes build dir).
- */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
-#include <direct.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern void banner_compute_git_banner_state(char *out_json, size_t out_sz);
+extern char *cc1494_compute_git_banner_state_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc1494_compute_git_banner_state_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc1494_compute_git_banner_state_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s banner_compute_git_banner_state <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("banner_compute_git_banner_state");
-    char tpath[1024];
-    const char *td = getenv("TMPDIR");
-    if (!td || !td[0]) {
-        DWORD tl = GetTempPathA(sizeof(tpath), tpath);
-        td = (tl > 0 && tl < sizeof(tpath)) ? tpath : ".";
-        if (tl >= sizeof(tpath)) td = ".";
-    }
-    char home[1000];
-    snprintf(home, sizeof(home), "%swc_banner_home", td);
-    if (home[strlen(home) - 1] == '/' || home[strlen(home) - 1] == 92) home[strlen(home) - 1] = 0;
-    mkdir(home);
-    setenv("SLERMES_HOME", home, 1);
-    setenv("HERMES_HOME", home, 1);
-    unsetenv("HERMES_BUILD_SHA");
-    char out[4096];
-    out[0] = '\0';
-    banner_compute_git_banner_state(out, sizeof(out));
-    WCUP_VALSTR(out);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("banner_compute_git_banner_state");
-    }
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

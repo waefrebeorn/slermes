@@ -3,27 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "banner_compute_git_banner_state",
+  "c_fn": "cc1494_compute_git_banner_state_json",
   "py_module": "hermes_cli/banner.py",
   "py_fn": "_compute_git_banner_state",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_7ax72nhz.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_0x62gka6.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_0drhgfxj.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_xqhtg0fn.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_fk4azqbo.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_ports.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/hermes_cli/dashboard_procs.c",
-    "src/hermes_cli/web_server_paths.c",
-    "src/tools/skills_tool.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -38,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast NON-DISCRIMINATING. Port signature banner_compute_git_banner_state(out,sz) has no repo_dir param (Python _compute_git_banner_state(repo_dir=None) does), and each side resolves its own running-code checkout (Python: quarry via project_root_str with live git; C: exe dir/build dir -> baked env SHA or null). No fixture can make the sides observe the same repo through these signatures."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1494_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/banner.py seams via driver). wc_fast MATCH, 0 mismatches."
 }

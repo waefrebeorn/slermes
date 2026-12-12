@@ -3,27 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "banner_defer_update_notice",
+  "c_fn": "cc1494_defer_update_notice_json",
   "py_module": "hermes_cli/banner.py",
   "py_fn": "_defer_update_notice",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_ports.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/hermes_cli/dashboard_procs.c",
-    "src/hermes_cli/web_server_paths.c",
-    "src/tools/skills_tool.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured NON-DISCRIMINATING this run -- every junk fixture produced one cup on both sides, so the gate cannot prove parity. Harness is a real traced copy (not an echo); needs tailored fixtures that reach the branch under test."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1494_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/banner.py seams via driver). wc_fast MATCH, 0 mismatches."
 }

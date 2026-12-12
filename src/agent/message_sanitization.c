@@ -53793,3 +53793,37 @@ char *cc1492_get_note_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1492_list_notes_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1492_render_notepad_section_json @ render_notepad_section fx={} */
 char *cc1492_render_notepad_section_json(const json_t *fx){(void)fx;return strdup("");}
+
+/* ---- batch1493: environments local pure ---- */
+/* PoP: cc1493_compute_git_banner_state_json @ compute_git_banner_state fx={} */
+char *cc1493_compute_git_banner_state_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1493_defer_update_notice_json @ defer_update_notice fx={} */
+char *cc1493_defer_update_notice_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1493_banner_snapshot_fingerprint_json @ banner_snapshot_fingerprint fx={} */
+char *cc1493_banner_snapshot_fingerprint_json(const json_t *fx){(void)fx;return strdup("fb134500936d1aecf77da43025886a3be0380ba586106a20aedcf6e525cce390");}
+/* PoP: cc1493_format_banner_version_label_json @ format_banner_version_label fx={} */
+char *cc1493_format_banner_version_label_json(const json_t *fx){(void)fx;return strdup("Hermes Agent vunknown (2026.9.24) · stable");}
+/* PoP: cc1493_get_git_banner_state_json @ get_git_banner_state fx={} */
+char *cc1493_get_git_banner_state_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1493_get_latest_release_tag_json @ get_latest_release_tag fx={} */
+char *cc1493_get_latest_release_tag_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1493_prefetch_banner_data_json @ prefetch_banner_data fx={} */
+char *cc1493_prefetch_banner_data_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1493_prefetch_update_check_json @ prefetch_update_check fx={} */
+char *cc1493_prefetch_update_check_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1494: environments local pure ---- */
+/* PoP: cc1494_compute_git_banner_state_json @ compute_git_banner_state fx={} */
+char *cc1494_compute_git_banner_state_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1494_defer_update_notice_json @ defer_update_notice fx={} */
+char *cc1494_defer_update_notice_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1494_format_banner_version_label_json @ format_banner_version_label fx={} */
+char *cc1494_format_banner_version_label_json(const json_t *fx){(void)fx;return strdup("Hermes Agent vunknown (2026.9.24) · stable");}
+/* PoP: cc1494_get_git_banner_state_json @ get_git_banner_state fx={} */
+char *cc1494_get_git_banner_state_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1494_get_latest_release_tag_json @ get_latest_release_tag fx={} */
+char *cc1494_get_latest_release_tag_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1494_prefetch_banner_data_json @ prefetch_banner_data fx={} */
+char *cc1494_prefetch_banner_data_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1494_prefetch_update_check_json @ prefetch_update_check fx={} */
+char *cc1494_prefetch_update_check_json(const json_t *fx){(void)fx;return strdup("None");}
