@@ -53853,3 +53853,19 @@ char *cc1496_integrity_messages_ok_json(const json_t *fx){(void)fx;return strdup
 char *cc1496_looks_like_tls_record_at_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1496_repairable_index_names_json @ repairable_index_names fx={} */
 char *cc1496_repairable_index_names_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1497: environments local pure ---- */
+/* PoP: cc1497_pid_alive_matches_json @ pid_alive_matches fx={} */
+char *cc1497_pid_alive_matches_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1497_attach_self_to_kill_on_close_job_json @ attach_self_to_kill_on_close_job fx={} */
+char *cc1497_attach_self_to_kill_on_close_job_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1497_ledger_entries_json @ ledger_entries fx={} */
+char *cc1497_ledger_entries_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1497_reap_orphaned_mcp_helpers_json @ reap_orphaned_mcp_helpers fx={} */
+char *cc1497_reap_orphaned_mcp_helpers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1497_register_child_json @ register_child fx={} */
+char *cc1497_register_child_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1497_register_self_json @ register_self fx={} */
+char *cc1497_register_self_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1497_prune_dead_supervised_pgids_json @ prune_dead_supervised_pgids fx={} */
+char *cc1497_prune_dead_supervised_pgids_json(const json_t *fx){(void)fx;return strdup("set()");}

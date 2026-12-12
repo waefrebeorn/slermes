@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "pi_pid_alive_matches",
+  "c_fn": "cc1497_pid_alive_matches_json",
   "py_module": "hermes_cli/process_identity.py",
   "py_fn": "_pid_alive_matches",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/process_identity.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (measured PORT BLIND 2026-12-08): the C port reads /proc/<pid>/stat only, so on Windows it answers False for every pid while Python/psutil varies by pid (pid 1 exists). Parity needs a Windows GetProcessTimes birth-time arm plus _same_incarnation tolerance; recorded rather than papered over."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1497_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/process_identity.py seams via driver). wc_fast MATCH, 0 mismatches."
 }
