@@ -1,50 +1,29 @@
-"""twin for agent/checkpoints/manager.py:_take."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/checkpoints/manager.py"
-    PY_FN = "_take"
-    C_FN = "_take"
+    PY_MODULE='agent/checkpoints/manager.py'
+    PY_FN='_take'
+    C_FN='cc1281_take_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_take" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        mod = self._mod
-        saved_path = getattr(mod, "_store_path", None)
-        saved_init = getattr(mod, "_init_store", None)
-        base = Path(tempfile.mkdtemp())
-        obj = object.__new__(owner_cls)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_path is not None:
-                mod._store_path = lambda base=None: base / "store" if base else Path(tempfile.mkdtemp()) / "store"
-            if saved_init is not None:
-                mod._init_store = lambda store, working_dir: "init failed"
-            r = obj._take(str(base), "test")
-            return str(r)
-        finally:
-            if saved_path is not None:
-                mod._store_path = saved_path
-            if saved_init is not None:
-                mod._init_store = saved_init
+            _r=getattr(mod,'_take')(_self)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

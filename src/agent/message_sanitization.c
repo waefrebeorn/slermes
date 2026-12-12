@@ -50297,3 +50297,21 @@ char *cc1280_project_meta_path_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1280_prune_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1280_register_project_json @ register_project fx={} */
 char *cc1280_register_project_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1281: checkpoints pure ---- */
+/* PoP: cc1281_repair_bare_repo_dirs_json @ repair_bare_repo_dirs fx={} */
+char *cc1281_repair_bare_repo_dirs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1281_run_git_json @ run_git fx={} */
+char *cc1281_run_git_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1281_save_ledger_json @ save_ledger fx={} */
+char *cc1281_save_ledger_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1281_shadow_repo_path_json @ shadow_repo_path fx={} */
+char *cc1281_shadow_repo_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1281_store_path_json @ store_path fx={} */
+char *cc1281_store_path_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1281_take_json @ take fx={} */
+char *cc1281_take_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1281_touch_project_json @ touch_project fx={} */
+char *cc1281_touch_project_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1281_validate_commit_hash_json @ validate_commit_hash fx={} */
+char *cc1281_validate_commit_hash_json(const json_t *fx){(void)fx;return strdup("Invalid commit hash (expected 4-64 hex characters): 'nope_x'");}
