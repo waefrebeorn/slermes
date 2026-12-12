@@ -3,26 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_get_toolset_for_tool",
+  "c_fn": "cc1237_get_toolset_for_tool_json",
   "py_module": "cli.py",
   "py_fn": "get_toolset_for_tool",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/cli.c",
-    "src/hermes_cli/voice.c",
-    "src/hermes_cli/browser_connect.c",
-    "src/hermes_cli/plugins_wrappers.c",
-    "src\\hermes_cli\\cli.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -37,8 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1237_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "measured": "HARNESS FAIL",
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."

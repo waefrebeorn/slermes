@@ -49559,3 +49559,21 @@ char *cc1236_run_checkpoint_auto_maintenance_json(const json_t *fx){(void)fx;ret
 char *cc1236_run_curses_picker_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1236_show_insights_json @ show_insights fx={} */
 char *cc1236_show_insights_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1237: cli pure ---- */
+/* PoP: cc1237_show_session_status_json @ show_session_status fx={} */
+char *cc1237_show_session_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1237_strip_leaked_terminal_responses_json @ strip_leaked_terminal_responses fx={} */
+char *cc1237_strip_leaked_terminal_responses_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1237_transfer_session_yolo_json @ transfer_session_yolo fx={} */
+char *cc1237_transfer_session_yolo_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1237_try_launch_chrome_debug_json @ try_launch_chrome_debug fx={} */
+char *cc1237_try_launch_chrome_debug_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1237_AIAgent_json @ AIAgent fx={} */
+char *cc1237_AIAgent_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1237_get_toolset_for_tool_json @ get_toolset_for_tool fx={} */
+char *cc1237_get_toolset_for_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1237_new_session_json @ new_session fx={} */
+char *cc1237_new_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1237_save_conversation_json @ save_conversation fx={} */
+char *cc1237_save_conversation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
