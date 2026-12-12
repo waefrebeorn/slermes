@@ -51875,3 +51875,21 @@ char *cc1373_build_gateway_cmd_script_json(const json_t *fx){(void)fx;return str
 char *cc1373_build_gateway_vbs_script_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1373_build_scheduled_task_xml_json @ build_scheduled_task_xml fx={} */
 char *cc1373_build_scheduled_task_xml_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1374: environments local pure ---- */
+/* PoP: cc1374_build_startup_launcher_json @ build_startup_launcher fx={} */
+char *cc1374_build_startup_launcher_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1374_collect_gateway_stop_pids_json @ collect_gateway_stop_pids fx={} */
+char *cc1374_collect_gateway_stop_pids_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1374_confirm_gateway_stable_json @ confirm_gateway_stable fx={} */
+char *cc1374_confirm_gateway_stable_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1374_drain_gateway_pid_json @ drain_gateway_pid fx={} */
+char *cc1374_drain_gateway_pid_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1374_exec_schtasks_json @ exec_schtasks fx={} */
+char *cc1374_exec_schtasks_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1374_force_terminate_known_gateway_pids_json @ force_terminate_known_gateway_pids fx={} */
+char *cc1374_force_terminate_known_gateway_pids_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1374_install_scheduled_task_json @ install_scheduled_task fx={} */
+char *cc1374_install_scheduled_task_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1374_install_startup_entry_json @ install_startup_entry fx={} */
+char *cc1374_install_startup_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

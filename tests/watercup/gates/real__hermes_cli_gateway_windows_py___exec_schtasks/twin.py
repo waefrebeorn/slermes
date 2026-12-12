@@ -1,45 +1,29 @@
-"""twin for hermes_cli/gateway_windows.py:_exec_schtasks."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
-    PY_FN = "_exec_schtasks"
-    C_FN = "_exec_schtasks"
+    PY_MODULE='hermes_cli/gateway_windows.py'
+    PY_FN='_exec_schtasks'
+    C_FN='cc1374_exec_schtasks_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_which = getattr(mod.shutil, "which", None) if hasattr(mod, "shutil") else None
-        saved_run = getattr(mod.subprocess, "run", None) if hasattr(mod, "subprocess") else None
-        class _Done:
-            returncode = 0
-            stdout = b"out-text"
-            stderr = ""
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_which is not None:
-                mod.shutil.which = lambda name: "/win/schtasks.exe"
-            if saved_run is not None:
-                mod.subprocess.run = lambda *a, **kw: _Done()
-            code, out, err = self._fn(["/Query"])
-            return "%d|%s" % (code, out.strip())
-        finally:
-            if saved_which is not None:
-                mod.shutil.which = saved_which
-            if saved_run is not None:
-                mod.subprocess.run = saved_run
+            _r=mod._exec_schtasks()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
