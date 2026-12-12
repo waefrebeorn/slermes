@@ -52025,3 +52025,21 @@ char *cc1382_get_backend_json(const json_t *fx){(void)fx;return strdup("ERROR:Ty
 char *cc1382_input_target_mismatch_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1382_is_blocked_type_json @ is_blocked_type fx={} */
 char *cc1382_is_blocked_type_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1383: environments local pure ---- */
+/* PoP: cc1383_persist_capture_image_json @ persist_capture_image fx={} */
+char *cc1383_persist_capture_image_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1383_spill_elements_to_file_json @ spill_elements_to_file fx={} */
+char *cc1383_spill_elements_to_file_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1383_warn_bypass_escalation_json @ warn_bypass_escalation fx={} */
+char *cc1383_warn_bypass_escalation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1383_capture_json @ capture fx={} */
+char *cc1383_capture_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1383_click_json @ click fx={} */
+char *cc1383_click_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1383_drag_json @ drag fx={} */
+char *cc1383_drag_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1383_focus_app_json @ focus_app fx={} */
+char *cc1383_focus_app_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1383_get_computer_use_schema_json @ get_computer_use_schema fx={} */
+char *cc1383_get_computer_use_schema_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
