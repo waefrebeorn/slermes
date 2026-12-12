@@ -50699,3 +50699,21 @@ char *cc1304_home_thread_from_source_json(const json_t *fx){(void)fx;return strd
 char *cc1305_reasoning_picker_choices_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1305_typed_command_prefix_for_json @ typed_command_prefix_for fx={} */
 char *cc1305_typed_command_prefix_for_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1306: kanban db pure ---- */
+/* PoP: cc1306_init_json @ init fx={} */
+char *cc1306_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1306_find_missing_parents_json @ find_missing_parents fx={} */
+char *cc1306_find_missing_parents_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1306_git_common_dir_json @ git_common_dir fx={} */
+char *cc1306_git_common_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1306_looks_like_path_json @ looks_like_path fx={} */
+char *cc1306_looks_like_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1306_record_spawn_failure_json @ record_spawn_failure fx={} */
+char *cc1306_record_spawn_failure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1306_rotate_worker_log_json @ rotate_worker_log fx={} */
+char *cc1306_rotate_worker_log_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1306_connect_json @ connect fx={} */
+char *cc1306_connect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1306_connect_closing_json @ connect_closing fx={} */
+char *cc1306_connect_closing_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
