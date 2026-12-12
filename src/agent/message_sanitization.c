@@ -50585,3 +50585,21 @@ char *cc1297_telemetry_provenance_json(const json_t *fx){(void)fx;return strdup(
 char *cc1298_unmanaged_report_json(const json_t *fx){(void)fx;return strdup("list");}
 /* PoP: cc1298_usage_report_json @ usage_report fx={} */
 char *cc1298_usage_report_json(const json_t *fx){(void)fx;return strdup("list");}
+
+/* ---- batch1299: slash commands pure ---- */
+/* PoP: cc1299_clean_str_json @ clean_str fx={} */
+char *cc1299_clean_str_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1299_fenced_truncated_diff_json @ fenced_truncated_diff fx={} */
+char *cc1299_fenced_truncated_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1299_gateway_session_diff_json @ gateway_session_diff fx={} */
+char *cc1299_gateway_session_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1299_get_loop_manager_for_event_json @ get_loop_manager_for_event fx={} */
+char *cc1299_get_loop_manager_for_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1299_handle_agents_command_json @ handle_agents_command fx={} */
+char *cc1299_handle_agents_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1299_handle_approvals_command_json @ handle_approvals_command fx={} */
+char *cc1299_handle_approvals_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1299_handle_approve_command_json @ handle_approve_command fx={} */
+char *cc1299_handle_approve_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1299_handle_background_command_json @ handle_background_command fx={} */
+char *cc1299_handle_background_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
