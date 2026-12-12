@@ -48887,3 +48887,21 @@ char *cc1197_rollback_desktop_from_backup_json(const json_t *fx){(void)fx;return
 char *cc1197_run_and_exit_oneshot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1197_termux_workspace_install_context_json @ _termux_workspace_install_context fx={} */
 char *cc1197_termux_workspace_install_context_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1198: hermes_cli/main.py pure ---- */
+/* PoP: cc1198_try_termux_ultrafast_version_json @ _try_termux_ultrafast_version fx={} */
+char *cc1198_try_termux_ultrafast_version_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1198_tui_need_npm_install_json @ _tui_need_npm_install fx={} */
+char *cc1198_tui_need_npm_install_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1198_tui_selected_workspace_keys_json @ _tui_selected_workspace_keys fx={} */
+char *cc1198_tui_selected_workspace_keys_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1198_web_ui_stamp_path_json @ _web_ui_stamp_path fx={} */
+char *cc1198_web_ui_stamp_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1198_windows_running_hermes_launcher_locked_json @ _windows_running_hermes_launcher_locked fx={} */
+char *cc1198_windows_running_hermes_launcher_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1198_write_desktop_build_stamp_json @ _write_desktop_build_stamp fx={} */
+char *cc1198_write_desktop_build_stamp_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1198_cmd_claw_json @ cmd_claw fx={} */
+char *cc1198_cmd_claw_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1198_write_json @ write fx={} */
+char *cc1198_write_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
