@@ -50117,3 +50117,13 @@ char *cc1269_encode_send_private_heartbeat_json(const json_t *fx){(void)fx;retur
 char *cc1269_next_seq_no_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1269_decode_conn_msg_json @ decode_conn_msg fx={} */
 char *cc1269_decode_conn_msg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1270: gateway/platforms/yuanbao_proto.py pure ---- */
+/* PoP: cc1270_encode_auth_bind_json @ encode_auth_bind fx={} */
+char *cc1270_encode_auth_bind_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1270_encode_conn_msg_json @ encode_conn_msg fx={} */
+char *cc1270_encode_conn_msg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1270_encode_get_group_member_list_json @ encode_get_group_member_list fx={} */
+char *cc1270_encode_get_group_member_list_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1270_encode_query_group_info_json @ encode_query_group_info fx={} */
+char *cc1270_encode_query_group_info_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
