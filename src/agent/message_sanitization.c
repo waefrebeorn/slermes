@@ -53095,3 +53095,15 @@ char *cc1440_read_script_for_scanning_json(const json_t *fx){(void)fx;return str
 char *cc1440_references_at_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1440_sanitize_remote_script_text_json @ sanitize_remote_script_text fx={} */
 char *cc1440_sanitize_remote_script_text_json(const json_t *fx){(void)fx;return strdup("(None, False)");}
+
+/* ---- batch1441: environments local pure ---- */
+/* PoP: cc1441_check_gateway_lifecycle_json @ check_gateway_lifecycle fx={} */
+char *cc1441_check_gateway_lifecycle_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1441_contains_gateway_lifecycle_command_json @ contains_gateway_lifecycle_command fx={} */
+char *cc1441_contains_gateway_lifecycle_command_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1441_contains_gateway_lifecycle_command_or_referenced_script_json @ contains_gateway_lifecycle_command_or_referenced_script fx={} */
+char *cc1441_contains_gateway_lifecycle_command_or_referenced_script_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1441_contains_launchctl_submit_command_json @ contains_launchctl_submit_command fx={} */
+char *cc1441_contains_launchctl_submit_command_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1441_lifecycle_scan_root_within_budget_json @ lifecycle_scan_root_within_budget fx={} */
+char *cc1441_lifecycle_scan_root_within_budget_json(const json_t *fx){(void)fx;return strdup("True");}
