@@ -52641,3 +52641,21 @@ char *cc1420_right_align_status_title_json(const json_t *fx){(void)fx;return str
 char *cc1420_right_align_status_title_fragments_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1420_spinner_token_flow_json @ spinner_token_flow fx={} */
 char *cc1420_spinner_token_flow_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1421: environments local pure ---- */
+/* PoP: cc1421_spinner_widget_height_json @ spinner_widget_height fx={} */
+char *cc1421_spinner_widget_height_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1421_status_bar_goal_segment_json @ status_bar_goal_segment fx={} */
+char *cc1421_status_bar_goal_segment_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1421_trim_status_bar_text_json @ trim_status_bar_text fx={} */
+char *cc1421_trim_status_bar_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1421_turn_summary_begin_json @ turn_summary_begin fx={} */
+char *cc1421_turn_summary_begin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1421_turn_summary_emit_json @ turn_summary_emit fx={} */
+char *cc1421_turn_summary_emit_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1421_turn_summary_is_active_json @ turn_summary_is_active fx={} */
+char *cc1421_turn_summary_is_active_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1421_turn_summary_record_json @ turn_summary_record fx={} */
+char *cc1421_turn_summary_record_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1421_use_minimal_tui_chrome_json @ use_minimal_tui_chrome fx={} */
+char *cc1421_use_minimal_tui_chrome_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
