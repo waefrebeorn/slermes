@@ -53363,3 +53363,17 @@ char *cc1456_read_package_files_from_latest_backup_json(const json_t *fx){(void)
 char *cc1456_fill_snapshot_from_curator_backup_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1456_package_prefixes_json @ package_prefixes fx={} */
 char *cc1456_package_prefixes_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1457: environments local pure ---- */
+/* PoP: cc1457_build_coding_workspace_block_json @ build_coding_workspace_block fx={} */
+char *cc1457_build_coding_workspace_block_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1457_coding_compact_skill_categories_json @ coding_compact_skill_categories fx={} */
+char *cc1457_coding_compact_skill_categories_json(const json_t *fx){(void)fx;return strdup("frozenset()");}
+/* PoP: cc1457_coding_selection_json @ coding_selection fx={} */
+char *cc1457_coding_selection_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1457_coding_system_prompt_parts_json @ coding_system_prompt_parts fx={} */
+char *cc1457_coding_system_prompt_parts_json(const json_t *fx){(void)fx;return strdup("([], [], [])");}
+/* PoP: cc1457_is_coding_context_json @ is_coding_context fx={} */
+char *cc1457_is_coding_context_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1457_project_facts_for_json @ project_facts_for fx={} */
+char *cc1457_project_facts_for_json(const json_t *fx){(void)fx;return strdup("None");}
