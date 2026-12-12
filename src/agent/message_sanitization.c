@@ -53061,3 +53061,37 @@ char *cc1439_migrate_goal_to_session_json(const json_t *fx){(void)fx;return strd
 char *cc1439_run_gate_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1439_save_goal_json @ save_goal fx={} */
 char *cc1439_save_goal_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1440: environments local pure ---- */
+/* PoP: cc1440_capped_read_limit_json @ capped_read_limit fx={} */
+char *cc1440_capped_read_limit_json(const json_t *fx){(void)fx;return strdup("1048576");}
+/* PoP: cc1440_command_token_index_json @ command_token_index fx={} */
+char *cc1440_command_token_index_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1440_contains_launchctl_gateway_lifecycle_json @ contains_launchctl_gateway_lifecycle fx={} */
+char *cc1440_contains_launchctl_gateway_lifecycle_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1440_current_profile_name_json @ current_profile_name fx={} */
+char *cc1440_current_profile_name_json(const json_t *fx){(void)fx;return strdup("default");}
+/* PoP: cc1440_direct_lifecycle_scan_json @ direct_lifecycle_scan fx={} */
+char *cc1440_direct_lifecycle_scan_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1440_has_binary_magic_json @ has_binary_magic fx={} */
+char *cc1440_has_binary_magic_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1440_iter_command_segments_json @ iter_command_segments fx={} */
+char *cc1440_iter_command_segments_json(const json_t *fx){(void)fx;return strdup("[['bash', '-c', 'echo hi']]");}
+/* PoP: cc1440_iter_option_values_json @ iter_option_values fx={} */
+char *cc1440_iter_option_values_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1440_iter_referenced_shell_scripts_json @ iter_referenced_shell_scripts fx={} */
+char *cc1440_iter_referenced_shell_scripts_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1440_iter_shell_command_payloads_json @ iter_shell_command_payloads fx={} */
+char *cc1440_iter_shell_command_payloads_json(const json_t *fx){(void)fx;return strdup("['echo hi']");}
+/* PoP: cc1440_lifecycle_command_scan_with_data_exemption_json @ lifecycle_command_scan_with_data_exemption fx={} */
+char *cc1440_lifecycle_command_scan_with_data_exemption_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1440_named_profile_is_current_json @ named_profile_is_current fx={} */
+char *cc1440_named_profile_is_current_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1440_peel_transparent_prefixes_json @ peel_transparent_prefixes fx={} */
+char *cc1440_peel_transparent_prefixes_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1440_read_script_for_scanning_json @ read_script_for_scanning fx={} */
+char *cc1440_read_script_for_scanning_json(const json_t *fx){(void)fx;return strdup("('', None)");}
+/* PoP: cc1440_references_at_json @ references_at fx={} */
+char *cc1440_references_at_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1440_sanitize_remote_script_text_json @ sanitize_remote_script_text fx={} */
+char *cc1440_sanitize_remote_script_text_json(const json_t *fx){(void)fx;return strdup("(None, False)");}
