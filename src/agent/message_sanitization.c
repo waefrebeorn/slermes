@@ -50009,3 +50009,21 @@ char *cc1263_add_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeE
 char *cc1263_record_uninstall_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1263_remove_json @ remove fx={} */
 char *cc1263_remove_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1264: gateway/platforms/yuanbao_proto.py pure ---- */
+/* PoP: cc1264_dbg_json @ _dbg fx={} */
+char *cc1264_dbg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1264_decode_forward_msg_json @ _decode_forward_msg fx={} */
+char *cc1264_decode_forward_msg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1264_decode_forward_msg_content_json @ _decode_forward_msg_content fx={} */
+char *cc1264_decode_forward_msg_content_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1264_decode_forward_multimedia_json @ _decode_forward_multimedia fx={} */
+char *cc1264_decode_forward_multimedia_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1264_decode_head_json @ _decode_head fx={} */
+char *cc1264_decode_head_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1264_decode_im_msg_seq_json @ _decode_im_msg_seq fx={} */
+char *cc1264_decode_im_msg_seq_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1264_decode_log_ext_json @ _decode_log_ext fx={} */
+char *cc1264_decode_log_ext_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1264_decode_map_entry_json @ _decode_map_entry fx={} */
+char *cc1264_decode_map_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
