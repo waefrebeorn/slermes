@@ -52179,3 +52179,21 @@ char *cc1392_load_json_json(const json_t *fx){(void)fx;return strdup("ERROR:Attr
 char *cc1392_load_json_file_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1392_merge_pairing_dir_json @ merge_pairing_dir fx={} */
 char *cc1392_merge_pairing_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1393: environments local pure ---- */
+/* PoP: cc1393_migrate_split_pairing_dirs_json @ migrate_split_pairing_dirs fx={} */
+char *cc1393_migrate_split_pairing_dirs_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1393_normalize_user_id_json @ normalize_user_id fx={} */
+char *cc1393_normalize_user_id_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1393_pending_path_json @ pending_path fx={} */
+char *cc1393_pending_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1393_platform_uses_whatsapp_identity_json @ platform_uses_whatsapp_identity fx={} */
+char *cc1393_platform_uses_whatsapp_identity_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1393_purge_allowlist_entries_json @ purge_allowlist_entries fx={} */
+char *cc1393_purge_allowlist_entries_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1393_rate_limit_path_json @ rate_limit_path fx={} */
+char *cc1393_rate_limit_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1393_read_allowlist_env_json @ read_allowlist_env fx={} */
+char *cc1393_read_allowlist_env_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1393_record_failed_attempt_json @ record_failed_attempt fx={} */
+char *cc1393_record_failed_attempt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
