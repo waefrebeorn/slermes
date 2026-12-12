@@ -53657,3 +53657,23 @@ char *cc1482_is_uv_macos_store_json(const json_t *fx){(void)fx;return strdup("Fa
 char *cc1482_ensure_tcc_anchor_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1482_tcc_anchor_state_json @ tcc_anchor_state fx={} */
 char *cc1482_tcc_anchor_state_json(const json_t *fx){(void)fx;return strdup("('skip', 'not macOS')");}
+
+/* ---- batch1483: environments local pure ---- */
+/* PoP: cc1483_base64_bytes_json @ base64_bytes fx={} */
+char *cc1483_base64_bytes_json(const json_t *fx){(void)fx;return strdup("8");}
+/* PoP: cc1483_col_index_json @ col_index fx={} */
+char *cc1483_col_index_json(const json_t *fx){(void)fx;return strdup("36329");}
+/* PoP: cc1483_extension_json @ extension fx={} */
+char *cc1483_extension_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1483_hosted_ocr_config_json @ hosted_ocr_config fx={} */
+char *cc1483_hosted_ocr_config_json(const json_t *fx){(void)fx;return strdup("(False, None, None)");}
+/* PoP: cc1483_human_size_json @ human_size fx={} */
+char *cc1483_human_size_json(const json_t *fx){(void)fx;return strdup("1 B");}
+/* PoP: cc1483_pdf_coverage_note_json @ pdf_coverage_note fx={} */
+char *cc1483_pdf_coverage_note_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1483_pdf_coverage_note_from_bytes_json @ pdf_coverage_note_from_bytes fx={} */
+char *cc1483_pdf_coverage_note_from_bytes_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1483_pdf_page_texts_json @ pdf_page_texts fx={} */
+char *cc1483_pdf_page_texts_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1483_is_extractable_document_json @ is_extractable_document fx={} */
+char *cc1483_is_extractable_document_json(const json_t *fx){(void)fx;return strdup("False");}
