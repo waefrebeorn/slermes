@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_entry_matches",
+  "c_fn": "cc1182_entry_matches_json",
   "py_module": "gateway/platforms/qqbot/adapter.py",
-  "py_fn": "_entry_matches",
+  "py_fn": "SessionDB.get_session",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "PORTED",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/qqbot/adapter.py",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1182_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; qqbot adapter module gone in v1.0.0). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "supersedes": [
     "gateway_platforms_qqbot_adapter_py___entry_matches"

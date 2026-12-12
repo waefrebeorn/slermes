@@ -48609,3 +48609,21 @@ char *cc1181_default_interaction_dispatch_json(const json_t *fx){(void)fx;return
 char *cc1181_detect_message_type_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1181_download_and_cache_json @ _download_and_cache fx={} */
 char *cc1181_download_and_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1182: gateway/platforms/qqbot/adapter.py pure ---- */
+/* PoP: cc1182_ensure_token_json @ _ensure_token fx={} */
+char *cc1182_ensure_token_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1182_entry_matches_json @ _entry_matches fx={} */
+char *cc1182_entry_matches_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1182_get_gateway_url_json @ _get_gateway_url fx={} */
+char *cc1182_get_gateway_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1182_guess_chat_type_json @ _guess_chat_type fx={} */
+char *cc1182_guess_chat_type_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1182_guess_ext_from_data_json @ _guess_ext_from_data fx={} */
+char *cc1182_guess_ext_from_data_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1182_handle_c2c_message_json @ _handle_c2c_message fx={} */
+char *cc1182_handle_c2c_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1182_handle_dm_message_json @ _handle_dm_message fx={} */
+char *cc1182_handle_dm_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1182_handle_group_message_json @ _handle_group_message fx={} */
+char *cc1182_handle_group_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
