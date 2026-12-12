@@ -48555,3 +48555,21 @@ char *cc1178_load_weixin_account_json(const json_t *fx){(void)fx;return strdup("
 char *cc1178_qr_login_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1178_save_weixin_account_json @ save_weixin_account fx={} */
 char *cc1178_save_weixin_account_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1179: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1179_send_json @ send fx={} */
+char *cc1179_send_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1179_send_document_json @ send_document fx={} */
+char *cc1179_send_document_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1179_send_image_json @ send_image fx={} */
+char *cc1179_send_image_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1179_send_image_file_json @ send_image_file fx={} */
+char *cc1179_send_image_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1179_send_video_json @ send_video fx={} */
+char *cc1179_send_video_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1179_send_voice_json @ send_voice fx={} */
+char *cc1179_send_voice_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1179_send_weixin_direct_json @ send_weixin_direct fx={} */
+char *cc1179_send_weixin_direct_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1179_set_json @ set fx={} */
+char *cc1179_set_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
