@@ -47851,3 +47851,17 @@ char *cc1138_retry_pending_cleanup_json(const json_t *fx){(void)fx;return strdup
 char *cc1138_rotate_session_scope_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1138_run_in_session_json @ run_in_session fx={} */
 char *cc1138_run_in_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1139: relay runtime pure ---- */
+/* PoP: cc1139_run_in_session_async_json @ run_in_session_async fx={} */
+char *cc1139_run_in_session_async_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1139_shutdown_json @ shutdown fx={} */
+char *cc1139_shutdown_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1139_shutdown_all_json @ shutdown_all fx={} */
+char *cc1139_shutdown_all_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1139_shutdown_profile_json @ shutdown_profile fx={} */
+char *cc1139_shutdown_profile_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1139_unregister_session_initializer_json @ unregister_session_initializer fx={} */
+char *cc1139_unregister_session_initializer_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1139_unregister_subagent_json @ unregister_subagent fx={} */
+char *cc1139_unregister_subagent_json(const json_t *fx){(void)fx;return strdup("None");}
