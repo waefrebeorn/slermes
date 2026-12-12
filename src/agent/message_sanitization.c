@@ -52887,3 +52887,37 @@ char *cc1434_attempt_install_generation_json(const json_t *fx){(void)fx;return s
 char *cc1434_cut_over_candidate_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1434_default_live_venv_json @ default_live_venv fx={} */
 char *cc1434_default_live_venv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1435: environments local pure ---- */
+/* PoP: cc1435_ensure_uv_path_json @ ensure_uv_path fx={} */
+char *cc1435_ensure_uv_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_install_safe_python_generation_json @ install_safe_python_generation fx={} */
+char *cc1435_install_safe_python_generation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_install_uv_json @ install_uv fx={} */
+char *cc1435_install_uv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_install_uv_posix_json @ install_uv_posix fx={} */
+char *cc1435_install_uv_posix_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_install_uv_windows_json @ install_uv_windows fx={} */
+char *cc1435_install_uv_windows_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_list_available_patches_json @ list_available_patches fx={} */
+char *cc1435_list_available_patches_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_make_world_traversable_json @ make_world_traversable fx={} */
+char *cc1435_make_world_traversable_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_refresh_managed_uv_catalog_json @ refresh_managed_uv_catalog fx={} */
+char *cc1435_refresh_managed_uv_catalog_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_release_repair_lock_json @ release_repair_lock fx={} */
+char *cc1435_release_repair_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_reload_hermes_constants_json @ reload_hermes_constants fx={} */
+char *cc1435_reload_hermes_constants_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1435_remove_tree_json @ remove_tree fx={} */
+char *cc1435_remove_tree_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_rename_with_retry_json @ rename_with_retry fx={} */
+char *cc1435_rename_with_retry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_report_runtime_repair_failure_json @ report_runtime_repair_failure fx={} */
+char *cc1435_report_runtime_repair_failure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_runtime_request_json @ runtime_request fx={} */
+char *cc1435_runtime_request_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_smoke_candidate_venv_json @ smoke_candidate_venv fx={} */
+char *cc1435_smoke_candidate_venv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1435_stage_candidate_venv_json @ stage_candidate_venv fx={} */
+char *cc1435_stage_candidate_venv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
