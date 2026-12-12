@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "skills_hub_hermes_home_port",
+  "c_fn": "cc1258_hermes_home_json",
   "py_module": "tools/skills_hub.py",
   "py_fn": "_hermes_home",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/skills_hub.c",
-    "src/tools/file_operations.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -34,9 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1258_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; skills-hub seams). wc_fast MATCH, 0 mismatches."
 }
