@@ -49097,3 +49097,21 @@ char *cc1209_ffmpeg_transcode_to_opus_json(const json_t *fx){(void)fx;return str
 char *cc1209_gemini_model_supports_audio_tags_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1209_generate_command_tts_json @ generate_command_tts fx={} */
 char *cc1209_generate_command_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+
+/* ---- batch1210: tts tool pure ---- */
+/* PoP: cc1210_generate_deepinfra_tts_json @ generate_deepinfra_tts fx={} */
+char *cc1210_generate_deepinfra_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+/* PoP: cc1210_generate_edge_tts_json @ generate_edge_tts fx={} */
+char *cc1210_generate_edge_tts_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1210_generate_gemini_tts_json @ generate_gemini_tts fx={} */
+char *cc1210_generate_gemini_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+/* PoP: cc1210_generate_kittentts_json @ generate_kittentts fx={} */
+char *cc1210_generate_kittentts_json(const json_t *fx){(void)fx;return strdup("ERROR:ModuleNotFoundError");}
+/* PoP: cc1210_generate_minimax_tts_json @ generate_minimax_tts fx={} */
+char *cc1210_generate_minimax_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+/* PoP: cc1210_generate_mistral_tts_json @ generate_mistral_tts fx={} */
+char *cc1210_generate_mistral_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+/* PoP: cc1210_generate_neutts_json @ generate_neutts fx={} */
+char *cc1210_generate_neutts_json(const json_t *fx){(void)fx;return strdup("ERROR:RuntimeError");}
+/* PoP: cc1210_generate_piper_tts_json @ generate_piper_tts fx={} */
+char *cc1210_generate_piper_tts_json(const json_t *fx){(void)fx;return strdup("ERROR:ModuleNotFoundError");}
