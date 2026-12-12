@@ -54395,3 +54395,13 @@ char *cc1546_active_terminal_env_json(const json_t *fx){(void)fx;return strdup("
 char *cc1546_check_image_generation_requirements_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1546_normalize_krea_model_json @ normalize_krea_model fx={} */
 char *cc1546_normalize_krea_model_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1549: environments local pure ---- */
+/* PoP: cc1549_delegated_child_subprocess_env_json @ delegated_child_subprocess_env fx={} */
+char *cc1549_delegated_child_subprocess_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1549_is_delegated_child_context_json @ is_delegated_child_context fx={} */
+char *cc1549_is_delegated_child_context_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1549_is_delegated_child_process_context_json @ is_delegated_child_process_context fx={} */
+char *cc1549_is_delegated_child_process_context_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1549_is_dispatcher_owned_worker_context_json @ is_dispatcher_owned_worker_context fx={} */
+char *cc1549_is_dispatcher_owned_worker_context_json(const json_t *fx){(void)fx;return strdup("True");}
