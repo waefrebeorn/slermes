@@ -50693,3 +50693,9 @@ char *cc1304_handle_whoami_command_json(const json_t *fx){(void)fx;return strdup
 char *cc1304_handle_yolo_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1304_home_thread_from_source_json @ home_thread_from_source fx={} */
 char *cc1304_home_thread_from_source_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1305: slash commands pure ---- */
+/* PoP: cc1305_reasoning_picker_choices_json @ reasoning_picker_choices fx={} */
+char *cc1305_reasoning_picker_choices_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1305_typed_command_prefix_for_json @ typed_command_prefix_for fx={} */
+char *cc1305_typed_command_prefix_for_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
