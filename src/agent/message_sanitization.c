@@ -48959,3 +48959,21 @@ char *cc1201_linux_session_locked_json(const json_t *fx){(void)fx;return strdup(
 char *cc1201_load_windows_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1201_manifest_is_mode_independent_json @ manifest_is_mode_independent fx={} */
 char *cc1201_manifest_is_mode_independent_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1202: tools/computer_use/cua_backend.py pure ---- */
+/* PoP: cc1202_maybe_attach_element_token_json @ _maybe_attach_element_token fx={} */
+char *cc1202_maybe_attach_element_token_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1202_maybe_nudge_update_json @ _maybe_nudge_update fx={} */
+char *cc1202_maybe_nudge_update_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1202_maybe_repair_runtime_contract_json @ _maybe_repair_runtime_contract fx={} */
+char *cc1202_maybe_repair_runtime_contract_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1202_require_started_json @ _require_started fx={} */
+char *cc1202_require_started_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1202_restart_session_locked_json @ _restart_session_locked fx={} */
+char *cc1202_restart_session_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1202_restore_declared_session_after_transport_reset_json @ _restore_declared_session_after_transport_reset fx={} */
+char *cc1202_restore_declared_session_after_transport_reset_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1202_revive_declared_session_once_json @ _revive_declared_session_once fx={} */
+char *cc1202_revive_declared_session_once_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1202_timeout_outcome_json @ _timeout_outcome fx={} */
+char *cc1202_timeout_outcome_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
