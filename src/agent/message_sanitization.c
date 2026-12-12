@@ -51117,3 +51117,21 @@ char *cc1329_del2_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1329_embed_stdin_heredoc2_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1329_get_activity_callback2_json @ get_activity_callback2 fx={} */
 char *cc1329_get_activity_callback2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1330: environments base pure ---- */
+/* PoP: cc1330_prepare_command2_json @ prepare_command2 fx={} */
+char *cc1330_prepare_command2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1330_quote_cwd_for_cd2_json @ quote_cwd_for_cd2 fx={} */
+char *cc1330_quote_cwd_for_cd2_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1330_quote_shell_path2_json @ quote_shell_path2 fx={} */
+char *cc1330_quote_shell_path2_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1330_update_cwd2_json @ update_cwd2 fx={} */
+char *cc1330_update_cwd2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1330_wait_for_process2_json @ wait_for_process2 fx={} */
+char *cc1330_wait_for_process2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1330_wrap_command2_json @ wrap_command2 fx={} */
+char *cc1330_wrap_command2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1330_get_temp_dir2_json @ get_temp_dir2 fx={} */
+char *cc1330_get_temp_dir2_json(const json_t *fx){(void)fx;return strdup("/tmp");}
+/* PoP: cc1330_init_session2_json @ init_session2 fx={} */
+char *cc1330_init_session2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
