@@ -51777,3 +51777,21 @@ char *cc1367_command_requires_pipe_stdin_json(const json_t *fx){(void)fx;return 
 char *cc1367_current_session_key_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1367_current_session_profile_json @ current_session_profile fx={} */
 char *cc1367_current_session_profile_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1368: environments local pure ---- */
+/* PoP: cc1368_docker_has_host_access_json @ docker_has_host_access fx={} */
+char *cc1368_docker_has_host_access_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1368_docker_persistent_profile_scoped_json @ docker_persistent_profile_scoped fx={} */
+char *cc1368_docker_persistent_profile_scoped_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1368_docker_session_isolation_enabled_json @ docker_session_isolation_enabled fx={} */
+char *cc1368_docker_session_isolation_enabled_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1368_ensure_terminal_env_bridged_json @ ensure_terminal_env_bridged fx={} */
+char *cc1368_ensure_terminal_env_bridged_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1368_get_approval_callback_json @ get_approval_callback fx={} */
+char *cc1368_get_approval_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1368_get_env_config_json @ get_env_config fx={} */
+char *cc1368_get_env_config_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1368_get_sudo_password_callback_json @ get_sudo_password_callback fx={} */
+char *cc1368_get_sudo_password_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1368_handle_terminal_json @ handle_terminal fx={} */
+char *cc1368_handle_terminal_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

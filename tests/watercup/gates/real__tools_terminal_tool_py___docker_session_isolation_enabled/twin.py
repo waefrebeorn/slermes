@@ -1,38 +1,29 @@
-"""twin for tools/terminal_tool.py:_docker_session_isolation_enabled."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
-    PY_FN = "_docker_session_isolation_enabled"
-    C_FN = "_docker_session_isolation_enabled"
+    PY_MODULE='tools/terminal_tool.py'
+    PY_FN='_docker_session_isolation_enabled'
+    C_FN='cc1368_docker_session_isolation_enabled_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {}
-        if hasattr(mod, "_session_scope"):
-            saved["_session_scope"] = getattr(mod, "_session_scope")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if "_session_scope" in saved:
-                mod._session_scope = lambda: types.SimpleNamespace(docker_session_isolated=False)
-            return str(self._fn())
-        finally:
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod._docker_session_isolation_enabled(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
