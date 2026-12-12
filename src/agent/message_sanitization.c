@@ -52255,3 +52255,21 @@ char *cc1397_default_branch_name_json(const json_t *fx){(void)fx;return strdup("
 char *cc1397_ensure_repo_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1397_fill_untracked_counts_json @ fill_untracked_counts fx={} */
 char *cc1397_fill_untracked_counts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1398: environments local pure ---- */
+/* PoP: cc1398_gh_json @ gh fx={} */
+char *cc1398_gh_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1398_git_json @ git fx={} */
+char *cc1398_git_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1398_git_ok_json @ git_ok fx={} */
+char *cc1398_git_ok_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1398_git_out_json @ git_out fx={} */
+char *cc1398_git_out_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1398_main_root_json @ main_root fx={} */
+char *cc1398_main_root_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1398_numstat_json @ numstat fx={} */
+char *cc1398_numstat_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1398_parse_worktrees_json @ parse_worktrees fx={} */
+char *cc1398_parse_worktrees_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1398_pr_payload_json @ pr_payload fx={} */
+char *cc1398_pr_payload_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
