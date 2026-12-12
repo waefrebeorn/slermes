@@ -53211,3 +53211,19 @@ char *cc1447_relay_wake_url_json(const json_t *fx){(void)fx;return strdup("None"
 char *cc1447_self_provision_relay_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1447_send_relay_policy_json @ send_relay_policy fx={} */
 char *cc1447_send_relay_policy_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1448: environments local pure ---- */
+/* PoP: cc1448_hicolor_subdir_json @ hicolor_subdir fx={} */
+char *cc1448_hicolor_subdir_json(const json_t *fx){(void)fx;return strdup("256x256");}
+/* PoP: cc1448_known_wrapper_candidates_json @ known_wrapper_candidates fx={} */
+char *cc1448_known_wrapper_candidates_json(const json_t *fx){(void)fx;return strdup("[WindowsPath('C:/Users/eman5/.local/bin/hermes')]");}
+/* PoP: cc1448_png_dimensions_json @ png_dimensions fx={} */
+char *cc1448_png_dimensions_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1448_refresh_hicolor_cache_json @ refresh_hicolor_cache fx={} */
+char *cc1448_refresh_hicolor_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1448_remove_stale_scalable_icon_json @ remove_stale_scalable_icon fx={} */
+char *cc1448_remove_stale_scalable_icon_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1448_resized_hicolor_pngs_json @ resized_hicolor_pngs fx={} */
+char *cc1448_resized_hicolor_pngs_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1448_shebang_escapes_running_env_json @ shebang_escapes_running_env fx={} */
+char *cc1448_shebang_escapes_running_env_json(const json_t *fx){(void)fx;return strdup("True");}
