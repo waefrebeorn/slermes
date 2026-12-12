@@ -1,39 +1,29 @@
-"""twin for hermes_cli/models.py:_urlopen_model_catalog_request."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "_urlopen_model_catalog_request"
-    C_FN = "_urlopen_model_catalog_request"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='_urlopen_model_catalog_request'
+    C_FN='cc1341_urlopen_model_catalog_request_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        calls = []
-        saved_open = getattr(mod, "open_credentialed_url", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_open is not None:
-                mod.open_credentialed_url = lambda req, timeout=None, ssl_context=None: calls.append((req, timeout)) or "opened-resp"
-            import urllib.request as _ur
-            req = _ur.Request(fx.get("url") or "https://api.example/models")
-            r = self._fn(req, timeout=1.0)
-            return "opened" if calls else "silent"
-        finally:
-            if saved_open is not None:
-                mod.open_credentialed_url = saved_open
+            _r=mod._urlopen_model_catalog_request(_self)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

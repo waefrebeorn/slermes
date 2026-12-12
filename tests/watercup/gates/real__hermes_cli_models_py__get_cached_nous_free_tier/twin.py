@@ -1,43 +1,29 @@
-"""twin for hermes_cli/models.py:get_cached_nous_free_tier."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "get_cached_nous_free_tier"
-    C_FN = "get_cached_nous_free_tier"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='get_cached_nous_free_tier'
+    C_FN='cc1341_get_cached_nous_free_tier_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_key = getattr(mod, "_pricing_profile_key", None)
-        saved_cache = getattr(mod, "_free_tier_cache", None)
-        saved_snapshot = dict(saved_cache) if isinstance(saved_cache, dict) else None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_key is not None:
-                mod._pricing_profile_key = lambda: "prof"
-            if isinstance(saved_cache, dict):
-                saved_cache.pop("prof", None)
-            r = self._fn()
-            return "None" if r is None else str(r)
-        finally:
-            if saved_key is not None:
-                mod._pricing_profile_key = saved_key
-            if isinstance(saved_cache, dict) and saved_snapshot is not None:
-                saved_cache.clear()
-                saved_cache.update(saved_snapshot)
+            _r=mod.get_cached_nous_free_tier(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

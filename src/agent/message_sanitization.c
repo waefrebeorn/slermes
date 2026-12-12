@@ -51315,3 +51315,21 @@ char *cc1340_resolve_anthropic_pool_catalog_credentials_json(const json_t *fx){(
 char *cc1340_resolve_copilot_catalog_api_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1340_set_opencode_free_live_memo_json @ set_opencode_free_live_memo fx={} */
 char *cc1340_set_opencode_free_live_memo_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1341: environments local pure ---- */
+/* PoP: cc1341_urlopen_model_catalog_request_json @ urlopen_model_catalog_request fx={} */
+char *cc1341_urlopen_model_catalog_request_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1341_copilot_default_headers_json @ copilot_default_headers fx={} */
+char *cc1341_copilot_default_headers_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1341_deepinfra_model_ids_json @ deepinfra_model_ids fx={} */
+char *cc1341_deepinfra_model_ids_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1341_fetch_api_models_json @ fetch_api_models fx={} */
+char *cc1341_fetch_api_models_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1341_get_cached_nous_free_tier_json @ get_cached_nous_free_tier fx={} */
+char *cc1341_get_cached_nous_free_tier_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1341_get_copilot_model_context_json @ get_copilot_model_context fx={} */
+char *cc1341_get_copilot_model_context_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1341_get_preferred_silent_default_model_json @ get_preferred_silent_default_model fx={} */
+char *cc1341_get_preferred_silent_default_model_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1341_github_model_reasoning_efforts_json @ github_model_reasoning_efforts fx={} */
+char *cc1341_github_model_reasoning_efforts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

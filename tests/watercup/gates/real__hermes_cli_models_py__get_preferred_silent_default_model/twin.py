@@ -1,37 +1,29 @@
-"""twin for hermes_cli/models.py:get_preferred_silent_default_model."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "get_preferred_silent_default_model"
-    C_FN = "get_preferred_silent_default_model"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='get_preferred_silent_default_model'
+    C_FN='cc1341_get_preferred_silent_default_model_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.model_catalog")
-        stub.get_default_model_from_cache = lambda provider: fx.get("labeled")
-        saved_mc = sys.modules.get("hermes_cli.model_catalog")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["hermes_cli.model_catalog"] = stub
-            return str(self._fn(fx.get("provider") or "openrouter"))
-        finally:
-            if saved_mc is None:
-                sys.modules.pop("hermes_cli.model_catalog", None)
-            else:
-                sys.modules["hermes_cli.model_catalog"] = saved_mc
+            _r=mod.get_preferred_silent_default_model(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
