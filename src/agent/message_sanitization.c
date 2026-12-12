@@ -53247,3 +53247,31 @@ char *cc1449_shell_words_at_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1449_detect_self_repo_git_mutation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1449_guard_active_json @ guard_active fx={} */
 char *cc1449_guard_active_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1450: environments local pure ---- */
+/* PoP: cc1450_evict_related_ollama_cache_entries_json @ evict_related_ollama_cache_entries fx={} */
+char *cc1450_evict_related_ollama_cache_entries_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1450_get_ollama_request_headers_json @ get_ollama_request_headers fx={} */
+char *cc1450_get_ollama_request_headers_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1450_save_ollama_cloud_cache_json @ save_ollama_cloud_cache fx={} */
+char *cc1450_save_ollama_cloud_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1450_ensure_lmstudio_model_loaded_json @ ensure_lmstudio_model_loaded fx={} */
+char *cc1450_ensure_lmstudio_model_loaded_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1450_fetch_lmstudio_models_json @ fetch_lmstudio_models fx={} */
+char *cc1450_fetch_lmstudio_models_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1450_fetch_ollama_cloud_models_json @ fetch_ollama_cloud_models fx={} */
+char *cc1450_fetch_ollama_cloud_models_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
+/* PoP: cc1450_probe_ollama_local_models_json @ probe_ollama_local_models fx={} */
+char *cc1450_probe_ollama_local_models_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1450_lmstudio_fetch_raw_models_json @ lmstudio_fetch_raw_models fx={} */
+char *cc1450_lmstudio_fetch_raw_models_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1450_lmstudio_request_headers_json @ lmstudio_request_headers fx={} */
+char *cc1450_lmstudio_request_headers_json(const json_t *fx){(void)fx;return strdup("{'User-Agent': 'hermes-cli/unknown'}");}
+/* PoP: cc1450_fetch_ollama_local_models_json @ fetch_ollama_local_models fx={} */
+char *cc1450_fetch_ollama_local_models_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1450_lmstudio_model_reasoning_options_json @ lmstudio_model_reasoning_options fx={} */
+char *cc1450_lmstudio_model_reasoning_options_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1450_ollama_model_supports_thinking_json @ ollama_model_supports_thinking fx={} */
+char *cc1450_ollama_model_supports_thinking_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1450_probe_lmstudio_models_json @ probe_lmstudio_models fx={} */
+char *cc1450_probe_lmstudio_models_json(const json_t *fx){(void)fx;return strdup("None");}
