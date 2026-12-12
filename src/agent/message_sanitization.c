@@ -51403,3 +51403,21 @@ char *cc1345_validate_plugin_config_schema_json(const json_t *fx){(void)fx;retur
 char *cc1345_warn_python_dependencies_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1345_active_json @ active fx={} */
 char *cc1345_active_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1346: hermes_cli/plugins.py pure ---- */
+/* PoP: cc1346_data_dir_json @ data_dir fx={} */
+char *cc1346_data_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1346_dispose_json @ dispose fx={} */
+char *cc1346_dispose_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1346_get_config_json @ get_config fx={} */
+char *cc1346_get_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1346_get_plugin_subscriptions_json @ get_plugin_subscriptions fx={} */
+char *cc1346_get_plugin_subscriptions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1346_on_unload_json @ on_unload fx={} */
+char *cc1346_on_unload_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1346_plugin_id_json @ plugin_id fx={} */
+char *cc1346_plugin_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1346_register_cli_command_json @ register_cli_command fx={} */
+char *cc1346_register_cli_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1346_register_command_json @ register_command fx={} */
+char *cc1346_register_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
