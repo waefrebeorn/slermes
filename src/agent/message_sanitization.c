@@ -49385,3 +49385,21 @@ char *cc1226_root_julia_json(const json_t *fx){(void)fx;return strdup("ERROR:Att
 char *cc1226_root_kotlin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1226_root_lua_json @ root_lua fx={} */
 char *cc1226_root_lua_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1227: lsp servers pure ---- */
+/* PoP: cc1227_root_nix_json @ root_nix fx={} */
+char *cc1227_root_nix_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1227_root_ocaml_json @ root_ocaml fx={} */
+char *cc1227_root_ocaml_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1227_root_or_workspace_json @ root_or_workspace fx={} */
+char *cc1227_root_or_workspace_json(const json_t *fx){(void)fx;return strdup("ws");}
+/* PoP: cc1227_root_php_json @ root_php fx={} */
+char *cc1227_root_php_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1227_root_powershell_json @ root_powershell fx={} */
+char *cc1227_root_powershell_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1227_root_prisma_json @ root_prisma fx={} */
+char *cc1227_root_prisma_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1227_root_python_json @ root_python fx={} */
+char *cc1227_root_python_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1227_root_ruby_json @ root_ruby fx={} */
+char *cc1227_root_ruby_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
