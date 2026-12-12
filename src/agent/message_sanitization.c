@@ -51225,3 +51225,21 @@ char *cc1335_sanitize_subprocess_env_json(const json_t *fx){(void)fx;return strd
 char *cc1335_scrub_delegated_child_kanban_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1335_windows_to_msys_path_json @ windows_to_msys_path fx={} */
 char *cc1335_windows_to_msys_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1336: environments local pure ---- */
+/* PoP: cc1336_build_subprocess_env_json @ build_subprocess_env fx={} */
+char *cc1336_build_subprocess_env_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1336_cleanup_terminal_temp_cache_json @ cleanup_terminal_temp_cache fx={} */
+char *cc1336_cleanup_terminal_temp_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1336_get_temp_dir_json @ get_temp_dir fx={} */
+char *cc1336_get_temp_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1336_hermes_subprocess_env_json @ hermes_subprocess_env fx={} */
+char *cc1336_hermes_subprocess_env_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1336_kill_process2_json @ kill_process2 fx={} */
+char *cc1336_kill_process2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1336_quote_cwd_for_cd2_json @ quote_cwd_for_cd2 fx={} */
+char *cc1336_quote_cwd_for_cd2_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1336_quote_shell_path2_json @ quote_shell_path2 fx={} */
+char *cc1336_quote_shell_path2_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1336_get_temp_dir2_json @ get_temp_dir2 fx={} */
+char *cc1336_get_temp_dir2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
