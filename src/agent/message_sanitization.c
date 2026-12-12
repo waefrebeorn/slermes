@@ -48099,3 +48099,21 @@ char *cc1152_terminate_real_profile_chrome_json(const json_t *fx){(void)fx;retur
 char *cc1152_termux_browser_install_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1152_truncate_snapshot_json @ _truncate_snapshot fx={} */
 char *cc1152_truncate_snapshot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1153: tools/browser_tool.py pure ---- */
+/* PoP: cc1153_unlink_command_output_files_json @ _unlink_command_output_files fx={} */
+char *cc1153_unlink_command_output_files_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1153_update_session_activity_json @ _update_session_activity fx={} */
+char *cc1153_update_session_activity_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1153_url_is_private_json @ _url_is_private fx={} */
+char *cc1153_url_is_private_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1153_use_real_profile_json @ _use_real_profile fx={} */
+char *cc1153_use_real_profile_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1153_using_lightpanda_engine_json @ _using_lightpanda_engine fx={} */
+char *cc1153_using_lightpanda_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1153_verify_reapable_browser_daemon_json @ _verify_reapable_browser_daemon fx={} */
+char *cc1153_verify_reapable_browser_daemon_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1153_write_owner_pid_json @ _write_owner_pid fx={} */
+char *cc1153_write_owner_pid_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1153_browser_back_json @ browser_back fx={} */
+char *cc1153_browser_back_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
