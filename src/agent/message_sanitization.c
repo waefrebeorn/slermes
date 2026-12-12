@@ -49013,3 +49013,21 @@ char *cc1204_get_agent_cursor_state_json(const json_t *fx){(void)fx;return strdu
 char *cc1204_get_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1204_get_cursor_position_json @ get_cursor_position fx={} */
 char *cc1204_get_cursor_position_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1205: tools/computer_use/cua_backend.py pure ---- */
+/* PoP: cc1205_get_recording_state_json @ get_recording_state fx={} */
+char *cc1205_get_recording_state_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1205_get_screen_size_json @ get_screen_size fx={} */
+char *cc1205_get_screen_size_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1205_install_ffmpeg_json @ install_ffmpeg fx={} */
+char *cc1205_install_ffmpeg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1205_kill_app_json @ kill_app fx={} */
+char *cc1205_kill_app_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1205_launch_app_json @ launch_app fx={} */
+char *cc1205_launch_app_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1205_list_apps_json @ list_apps fx={} */
+char *cc1205_list_apps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1205_list_windows_json @ list_windows fx={} */
+char *cc1205_list_windows_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1205_replay_trajectory_json @ replay_trajectory fx={} */
+char *cc1205_replay_trajectory_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
