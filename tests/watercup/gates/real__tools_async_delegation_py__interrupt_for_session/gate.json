@@ -29,5 +29,6 @@
     "tools_async_delegation_py__interrupt_for_session"
   ],
   "note": "PORTED (measured shape). Interrupt for session empty arm (state primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

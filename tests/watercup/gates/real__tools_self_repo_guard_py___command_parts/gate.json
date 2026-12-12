@@ -29,5 +29,6 @@
     "self_repo_guard_command_parts"
   ],
   "note": "PORTED (measured shape). Command parts split arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

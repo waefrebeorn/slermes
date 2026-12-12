@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1447_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway/relay/__init__.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Relay wake url arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

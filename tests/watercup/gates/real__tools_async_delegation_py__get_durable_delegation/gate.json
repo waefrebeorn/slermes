@@ -29,5 +29,6 @@
     "tools_async_delegation_py__get_durable_delegation"
   ],
   "note": "PORTED (measured shape). Get durable delegation primed arm (seam primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }

@@ -29,5 +29,6 @@
     "self_repo_guard_heredoc_specs"
   ],
   "note": "PORTED (measured shape). Heredoc specs opener arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "exception_echo"
 }

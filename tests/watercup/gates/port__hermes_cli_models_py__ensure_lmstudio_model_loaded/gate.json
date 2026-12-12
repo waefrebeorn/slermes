@@ -26,5 +26,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): cc1450_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/models_local.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "evidence_level": "fixture_constant"
 }

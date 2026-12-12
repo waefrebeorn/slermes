@@ -29,5 +29,6 @@
     "tools_async_delegation_py__list_async_delegations"
   ],
   "note": "PORTED (measured shape). List async delegations empty arm (state primed, probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "STUB_GATE",
+  "evidence_level": "fixture_constant"
 }
