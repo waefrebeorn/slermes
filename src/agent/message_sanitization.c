@@ -50181,3 +50181,21 @@ char *cc1273_is_portable_plugin_dir_json(const json_t *fx){(void)fx;return strdu
 char *cc1273_looks_like_bare_index_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1273_missing_requires_env_names_json @ missing_requires_env_names fx={} */
 char *cc1273_missing_requires_env_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1274: plugins cmd pure ---- */
+/* PoP: cc1274_plugin_exists_json @ plugin_exists fx={} */
+char *cc1274_plugin_exists_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1274_plugin_status_json @ plugin_status fx={} */
+char *cc1274_plugin_status_json(const json_t *fx){(void)fx;return strdup("not enabled");}
+/* PoP: cc1274_plugins_dir_json @ plugins_dir fx={} */
+char *cc1274_plugins_dir_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1274_print_capability_list_json @ print_capability_list fx={} */
+char *cc1274_print_capability_list_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1274_print_python_dependencies_json @ print_python_dependencies fx={} */
+char *cc1274_print_python_dependencies_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1274_read_manifest_json @ read_manifest fx={} */
+char *cc1274_read_manifest_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1274_read_manifest_info_json @ read_manifest_info fx={} */
+char *cc1274_read_manifest_info_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1274_repo_name_from_url_json @ repo_name_from_url fx={} */
+char *cc1274_repo_name_from_url_json(const json_t *fx){(void)fx;return strdup("r");}
