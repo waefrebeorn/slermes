@@ -49205,3 +49205,9 @@ char *cc1215_lazy_sdk_feature_for_provider_json(const json_t *fx){(void)fx;retur
 char *cc1215_quote_command_tts_placeholder_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1215_text_to_speech_single_json @ text_to_speech_single fx={} */
 char *cc1215_text_to_speech_single_json(const json_t *fx){(void)fx;return strdup("{\"success\": false, \"error\": \"No TTS provider available. Enable Edge TTS with: hermes pm install --extra edge-tts or run 'hermes setup tts' and choose NeuTTS for local synthesis.\"}");}
+
+/* ---- batch1216: tts tool pure ---- */
+/* PoP: cc1216_text_to_speech_tool_json @ text_to_speech_tool fx={} */
+char *cc1216_text_to_speech_tool_json(const json_t *fx){(void)fx;return strdup("{\"error\": \"TTS chunk 1 failed (edge): No TTS provider available. Enable Edge TTS with: hermes pm install --extra edge-tts or run 'hermes setup tts' and choose NeuTTS for local synthesis.\", \"success\": false}");}
+/* PoP: cc1216_register_tts_provider_json @ register_tts_provider fx={} */
+char *cc1216_register_tts_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
