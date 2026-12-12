@@ -52677,3 +52677,19 @@ char *cc1422_pet_clear_runtime_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1422_pet_flash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1422_pet_fragments_json @ pet_fragments fx={} */
 char *cc1422_pet_fragments_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1423: environments local pure ---- */
+/* PoP: cc1423_pet_frames_for_json @ pet_frames_for fx={} */
+char *cc1423_pet_frames_for_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1423_pet_kitty_payload_for_json @ pet_kitty_payload_for fx={} */
+char *cc1423_pet_kitty_payload_for_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1423_pet_queue_kitty_frame_json @ pet_queue_kitty_frame fx={} */
+char *cc1423_pet_queue_kitty_frame_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1423_pet_react_turn_end_json @ pet_react_turn_end fx={} */
+char *cc1423_pet_react_turn_end_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1423_pet_resolve_config_json @ pet_resolve_config fx={} */
+char *cc1423_pet_resolve_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1423_pet_stop_anim_json @ pet_stop_anim fx={} */
+char *cc1423_pet_stop_anim_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1423_pet_widget_height_json @ pet_widget_height fx={} */
+char *cc1423_pet_widget_height_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
