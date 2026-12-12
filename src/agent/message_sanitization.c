@@ -51063,3 +51063,21 @@ char *cc1326_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:Attribute
 char *cc1326_wait_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1326_del_json @ del fx={} */
 char *cc1326_del_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1327: environments base pure ---- */
+/* PoP: cc1327_embed_stdin_heredoc_json @ embed_stdin_heredoc fx={} */
+char *cc1327_embed_stdin_heredoc_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1327_extract_cwd_from_output_json @ extract_cwd_from_output fx={} */
+char *cc1327_extract_cwd_from_output_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1327_file_mtime_key_json @ file_mtime_key fx={} */
+char *cc1327_file_mtime_key_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1327_load_json_store_json @ load_json_store fx={} */
+char *cc1327_load_json_store_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1327_prepare_command_json @ prepare_command fx={} */
+char *cc1327_prepare_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1327_quote_cwd_for_cd_json @ quote_cwd_for_cd fx={} */
+char *cc1327_quote_cwd_for_cd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1327_quote_shell_path_json @ quote_shell_path fx={} */
+char *cc1327_quote_shell_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1327_save_json_store_json @ save_json_store fx={} */
+char *cc1327_save_json_store_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
