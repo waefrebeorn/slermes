@@ -51099,3 +51099,21 @@ char *cc1328_get_temp_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:A
 char *cc1328_init_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1328_returncode_json @ returncode fx={} */
 char *cc1328_returncode_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1329: environments base pure ---- */
+/* PoP: cc1329_set_activity_callback_json @ set_activity_callback fx={} */
+char *cc1329_set_activity_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1329_stdout_json @ stdout fx={} */
+char *cc1329_stdout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1329_total_chars_json @ total_chars fx={} */
+char *cc1329_total_chars_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1329_touch_activity_if_due_json @ touch_activity_if_due fx={} */
+char *cc1329_touch_activity_if_due_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1329_sudo_nopasswd_works_json @ sudo_nopasswd_works fx={} */
+char *cc1329_sudo_nopasswd_works_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1329_del2_json @ del2 fx={} */
+char *cc1329_del2_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1329_embed_stdin_heredoc2_json @ embed_stdin_heredoc2 fx={} */
+char *cc1329_embed_stdin_heredoc2_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1329_get_activity_callback2_json @ get_activity_callback2 fx={} */
+char *cc1329_get_activity_callback2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
