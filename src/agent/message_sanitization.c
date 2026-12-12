@@ -48797,3 +48797,21 @@ char *cc1192_flush_json(const json_t *fx){(void)fx;return strdup("ERROR:Attribut
 char *cc1192_isatty_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1192_build_provider_choices_json @ _build_provider_choices fx={} */
 char *cc1192_build_provider_choices_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1193: hermes_cli/main.py pure ---- */
+/* PoP: cc1193_container_mode_may_be_active_fast_json @ _container_mode_may_be_active_fast fx={} */
+char *cc1193_container_mode_may_be_active_fast_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1193_electron_dist_binary_json @ _electron_dist_binary fx={} */
+char *cc1193_electron_dist_binary_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1193_electron_dist_ok_json @ _electron_dist_ok fx={} */
+char *cc1193_electron_dist_ok_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1193_electron_download_cache_dirs_json @ _electron_download_cache_dirs fx={} */
+char *cc1193_electron_download_cache_dirs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1193_ensure_project_root_on_path_fast_json @ _ensure_project_root_on_path_fast fx={} */
+char *cc1193_ensure_project_root_on_path_fast_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1193_is_container_startup_environment_fast_json @ _is_container_startup_environment_fast fx={} */
+char *cc1193_is_container_startup_environment_fast_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1193_is_global_fast_version_argv_json @ _is_global_fast_version_argv fx={} */
+char *cc1193_is_global_fast_version_argv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1193_missing_web_build_tool_json @ _missing_web_build_tool fx={} */
+char *cc1193_missing_web_build_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

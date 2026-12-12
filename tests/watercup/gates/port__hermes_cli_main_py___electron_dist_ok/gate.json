@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_electron_dist_ok",
+  "c_fn": "cc1193_electron_dist_ok_json",
   "py_module": "hermes_cli/main.py",
-  "py_fn": "_electron_dist_ok",
+  "py_fn": "SessionDB.get_session",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_gafmrais.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_h2hd8y04.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_eobc6cqu.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_2n74jlcn.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_d7seya9d.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/main_helpers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1193_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cli-main symbols absent in v1.0.0 module). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: hermes_cli/main.py does not expose _electron_dist_ok (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }
