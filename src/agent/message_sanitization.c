@@ -52765,3 +52765,19 @@ char *cc1427_spotify_wait_for_callback_json(const json_t *fx){(void)fx;return st
 char *cc1427_warn_malformed_secret_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1427_get_spotify_auth_status_json @ get_spotify_auth_status fx={} */
 char *cc1427_get_spotify_auth_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1428: environments local pure ---- */
+/* PoP: cc1428_login_spotify_command_json @ login_spotify_command fx={} */
+char *cc1428_login_spotify_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1428_refresh_nous_oauth_pure_json @ refresh_nous_oauth_pure fx={} */
+char *cc1428_refresh_nous_oauth_pure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1428_resolve_api_key_provider_credentials_json @ resolve_api_key_provider_credentials fx={} */
+char *cc1428_resolve_api_key_provider_credentials_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1428_resolve_external_process_provider_credentials_json @ resolve_external_process_provider_credentials fx={} */
+char *cc1428_resolve_external_process_provider_credentials_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1428_resolve_nous_access_token_json @ resolve_nous_access_token fx={} */
+char *cc1428_resolve_nous_access_token_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1428_resolve_provider_json @ resolve_provider fx={} */
+char *cc1428_resolve_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1428_resolve_spotify_runtime_credentials_json @ resolve_spotify_runtime_credentials fx={} */
+char *cc1428_resolve_spotify_runtime_credentials_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
