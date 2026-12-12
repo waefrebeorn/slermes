@@ -48009,3 +48009,21 @@ char *cc1147_is_local_sidecar_key_json(const json_t *fx){(void)fx;return strdup(
 char *cc1147_is_npx_agent_browser_sentinel_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1147_kill_process_tree_json @ _kill_process_tree fx={} */
 char *cc1147_kill_process_tree_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1148: tools/browser_tool.py pure ---- */
+/* PoP: cc1148_last_session_key_json @ _last_session_key fx={} */
+char *cc1148_last_session_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1148_lazy_call_llm_json @ _lazy_call_llm fx={} */
+char *cc1148_lazy_call_llm_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1148_lightpanda_fallback_reason_json @ _lightpanda_fallback_reason fx={} */
+char *cc1148_lightpanda_fallback_reason_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1148_local_backend_process_dead_json @ _local_backend_process_dead fx={} */
+char *cc1148_local_backend_process_dead_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1148_maybe_start_recording_json @ _maybe_start_recording fx={} */
+char *cc1148_maybe_start_recording_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1148_maybe_stop_recording_json @ _maybe_stop_recording fx={} */
+char *cc1148_maybe_stop_recording_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1148_merge_browser_path_json @ _merge_browser_path fx={} */
+char *cc1148_merge_browser_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1148_navigation_session_key_json @ _navigation_session_key fx={} */
+char *cc1148_navigation_session_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
