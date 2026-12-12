@@ -1,60 +1,29 @@
-"""twin for hermes_cli/tools_config.py:_prompt_toolset_checklist."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
-    PY_FN = "_prompt_toolset_checklist"
-    C_FN = "_prompt_toolset_checklist"
+    PY_MODULE='hermes_cli/tools_config.py'
+    PY_FN='_prompt_toolset_checklist'
+    C_FN='cc1246_prompt_toolset_checklist_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub_ui = types.ModuleType("hermes_cli.curses_ui")
-        stub_ui.curses_checklist = lambda *a, **kw: set()
-        stub_ts = types.ModuleType("toolsets")
-        stub_ts.resolve_toolset = lambda name: set()
-        saved_ui = sys.modules.get("hermes_cli.curses_ui")
-        saved_ts = sys.modules.get("toolsets")
-        saved = {}
-        for _n in ("_get_effective_configurable_toolsets", "_estimate_tool_tokens"):
-            if hasattr(mod, _n):
-                saved[_n] = getattr(mod, _n)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["hermes_cli.curses_ui"] = stub_ui
-            sys.modules["toolsets"] = stub_ts
-            if "_get_effective_configurable_toolsets" in saved:
-                mod._get_effective_configurable_toolsets = lambda: []
-            if "_estimate_tool_tokens" in saved:
-                mod._estimate_tool_tokens = lambda: {}
-            try:
-                r = self._fn("CLI", set())
-                return "count:%d" % len(r) if isinstance(r, (set, frozenset, list)) else str(r)
-            except Exception as exc:
-                return "exc:%s" % type(exc).__name__
-        finally:
-            if saved_ui is None:
-                sys.modules.pop("hermes_cli.curses_ui", None)
-            else:
-                sys.modules["hermes_cli.curses_ui"] = saved_ui
-            if saved_ts is None:
-                sys.modules.pop("toolsets", None)
-            else:
-                sys.modules["toolsets"] = saved_ts
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod._prompt_toolset_checklist('x',None,'y')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

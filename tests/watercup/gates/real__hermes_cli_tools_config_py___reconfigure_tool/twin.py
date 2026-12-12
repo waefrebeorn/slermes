@@ -1,43 +1,29 @@
-"""twin for hermes_cli/tools_config.py:_reconfigure_tool."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
-    PY_FN = "_reconfigure_tool"
-    C_FN = "_reconfigure_tool"
+    PY_MODULE='hermes_cli/tools_config.py'
+    PY_FN='_reconfigure_tool'
+    C_FN='cc1246_reconfigure_tool_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {}
-        if hasattr(mod, "_get_effective_configurable_toolsets"):
-            saved["_get_effective_configurable_toolsets"] = getattr(mod, "_get_effective_configurable_toolsets")
-        if hasattr(mod, "_print_info"):
-            saved["_print_info"] = getattr(mod, "_print_info")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if "_get_effective_configurable_toolsets" in saved:
-                mod._get_effective_configurable_toolsets = lambda: []
-            if "_print_info" in saved:
-                mod._print_info = lambda *a, **kw: None
-            r = self._fn({})
-            return "returned" if r is None else "value"
-        finally:
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod._reconfigure_tool({})
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

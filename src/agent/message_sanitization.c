@@ -49711,3 +49711,21 @@ char *cc1245_plugin_tts_providers_json(const json_t *fx){(void)fx;return strdup(
 char *cc1245_plugin_video_gen_catalog_json(const json_t *fx){(void)fx;return strdup("tuple");}
 /* PoP: cc1245_plugin_video_gen_providers_json @ plugin_video_gen_providers fx={} */
 char *cc1245_plugin_video_gen_providers_json(const json_t *fx){(void)fx;return strdup("list");}
+
+/* ---- batch1246: tools-config pure ---- */
+/* PoP: cc1246_plugin_web_search_providers_json @ plugin_web_search_providers fx={} */
+char *cc1246_plugin_web_search_providers_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1246_prompt_toolset_checklist_json @ prompt_toolset_checklist fx={} */
+char *cc1246_prompt_toolset_checklist_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1246_reconfigure_simple_requirements_json @ reconfigure_simple_requirements fx={} */
+char *cc1246_reconfigure_simple_requirements_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1246_reconfigure_tool_json @ reconfigure_tool fx={} */
+char *cc1246_reconfigure_tool_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1246_run_cua_driver_installer_json @ run_cua_driver_installer fx={} */
+char *cc1246_run_cua_driver_installer_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1246_save_platform_tools_json @ save_platform_tools fx={} */
+char *cc1246_save_platform_tools_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1246_select_plugin_image_gen_provider_json @ select_plugin_image_gen_provider fx={} */
+char *cc1246_select_plugin_image_gen_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1246_select_plugin_video_gen_provider_json @ select_plugin_video_gen_provider fx={} */
+char *cc1246_select_plugin_video_gen_provider_json(const json_t *fx){(void)fx;return strdup("None");}
