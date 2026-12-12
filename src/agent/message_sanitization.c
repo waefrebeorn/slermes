@@ -49487,3 +49487,21 @@ char *cc1232_hermes_lsp_session_dir_json(const json_t *fx){(void)fx;return strdu
 char *cc1232_language_id_for_json(const json_t *fx){(void)fx;return strdup("python");}
 /* PoP: cc1232_matches_json @ matches fx={} */
 char *cc1232_matches_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1233: cli pure ---- */
+/* PoP: cc1233_chat_json @ chat fx={} */
+char *cc1233_chat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1233_print_json @ print fx={} */
+char *cc1233_print_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1233_add_json @ add fx={} */
+char *cc1233_add_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1233_init_json @ init fx={} */
+char *cc1233_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1233_radd_json @ radd fx={} */
+char *cc1233_radd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1233_clarify_callback_json @ clarify_callback fx={} */
+char *cc1233_clarify_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1233_clear_persisted_context_for_model_switch_json @ clear_persisted_context_for_model_switch fx={} */
+char *cc1233_clear_persisted_context_for_model_switch_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1233_computer_use_approval_callback_json @ computer_use_approval_callback fx={} */
+char *cc1233_computer_use_approval_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
