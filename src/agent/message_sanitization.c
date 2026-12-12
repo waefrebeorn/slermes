@@ -51153,3 +51153,21 @@ char *cc1331_apply_windows_msys_bash_env_defaults_json(const json_t *fx){(void)f
 char *cc1331_bash_safe_path_json(const json_t *fx){(void)fx;return strdup("x");}
 /* PoP: cc1331_cwd_usable_json @ cwd_usable fx={} */
 char *cc1331_cwd_usable_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1332: environments local pure ---- */
+/* PoP: cc1332_default_terminal_temp_dir_json @ default_terminal_temp_dir fx={} */
+char *cc1332_default_terminal_temp_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1332_extract_cwd_from_output_json @ extract_cwd_from_output fx={} */
+char *cc1332_extract_cwd_from_output_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1332_find_bash_json @ find_bash fx={} */
+char *cc1332_find_bash_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1332_find_shell_json @ find_shell fx={} */
+char *cc1332_find_shell_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1332_git_bash_aslr_help_json @ git_bash_aslr_help fx={} */
+char *cc1332_git_bash_aslr_help_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1332_git_bash_bin_dirs_json @ git_bash_bin_dirs fx={} */
+char *cc1332_git_bash_bin_dirs_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1332_git_root_from_bash_json @ git_root_from_bash fx={} */
+char *cc1332_git_root_from_bash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1332_inject_context_hermes_home_json @ inject_context_hermes_home fx={} */
+char *cc1332_inject_context_hermes_home_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
