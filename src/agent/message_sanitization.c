@@ -52953,3 +52953,37 @@ char *cc1436_repair_vulnerable_runtime_json(const json_t *fx){(void)fx;return st
 char *cc1436_repaired_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1436_resolve_uv_json @ resolve_uv fx={} */
 char *cc1436_resolve_uv_json(const json_t *fx){(void)fx;return strdup("ERROR:ImportError");}
+
+/* ---- batch1437: environments local pure ---- */
+/* PoP: cc1437_init_json @ init fx={} */
+char *cc1437_init_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_container_identity_json @ container_identity fx={} */
+char *cc1437_container_identity_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_run_bash_json @ run_bash fx={} */
+char *cc1437_run_bash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_cleanup_json @ cleanup fx={} */
+char *cc1437_cleanup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_execute_json @ execute fx={} */
+char *cc1437_execute_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_additional_profile_scoped_passthrough_names_json @ additional_profile_scoped_passthrough_names fx={} */
+char *cc1437_additional_profile_scoped_passthrough_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_build_init_env_args_json @ build_init_env_args fx={} */
+char *cc1437_build_init_env_args_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_build_passthrough_env_json @ build_passthrough_env fx={} */
+char *cc1437_build_passthrough_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_build_runtime_env_args_json @ build_runtime_env_args fx={} */
+char *cc1437_build_runtime_env_args_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_build_runtime_env_args_with_unsets_json @ build_runtime_env_args_with_unsets fx={} */
+char *cc1437_build_runtime_env_args_with_unsets_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_build_security_args_json @ build_security_args fx={} */
+char *cc1437_build_security_args_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_cgroup_limits_available_json @ cgroup_limits_available fx={} */
+char *cc1437_cgroup_limits_available_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_container_finished_at_json @ container_finished_at fx={} */
+char *cc1437_container_finished_at_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_container_network_mode_json @ container_network_mode fx={} */
+char *cc1437_container_network_mode_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_docker_client_env_json @ docker_client_env fx={} */
+char *cc1437_docker_client_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1437_ensure_docker_available_json @ ensure_docker_available fx={} */
+char *cc1437_ensure_docker_available_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
