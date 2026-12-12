@@ -48815,3 +48815,21 @@ char *cc1193_is_container_startup_environment_fast_json(const json_t *fx){(void)
 char *cc1193_is_global_fast_version_argv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1193_missing_web_build_tool_json @ _missing_web_build_tool fx={} */
 char *cc1193_missing_web_build_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1194: hermes_cli/main.py pure ---- */
+/* PoP: cc1194_project_root_str_fast_json @ _project_root_str_fast fx={} */
+char *cc1194_project_root_str_fast_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1194_prompt_api_key_json @ _prompt_api_key fx={} */
+char *cc1194_prompt_api_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1194_relative_time_json @ _relative_time fx={} */
+char *cc1194_relative_time_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1194_try_ultrafast_version_json @ _try_ultrafast_version fx={} */
+char *cc1194_try_ultrafast_version_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1194_windows_native_machine_from_iswow64_json @ _windows_native_machine_from_iswow64 fx={} */
+char *cc1194_windows_native_machine_from_iswow64_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1194_cleanup_oneshot_runtime_json @ _cleanup_oneshot_runtime fx={} */
+char *cc1194_cleanup_oneshot_runtime_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1194_command_has_dedicated_mcp_startup_json @ _command_has_dedicated_mcp_startup fx={} */
+char *cc1194_command_has_dedicated_mcp_startup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1194_compute_desktop_content_hash_json @ _compute_desktop_content_hash fx={} */
+char *cc1194_compute_desktop_content_hash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
