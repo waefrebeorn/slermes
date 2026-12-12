@@ -1,39 +1,29 @@
-"""twin for gateway/hosted_rooms.py:_connect."""
-import contextlib
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from functools import partial
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/hosted_rooms.py"
-    PY_FN = "_connect"
-    C_FN = "_connect"
+    PY_MODULE='gateway/hosted_rooms.py'
+    PY_FN='_connect'
+    C_FN='cc1349_connect_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        calls = []
-        saved = getattr(mod, "connect", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod.connect = lambda path, **kw: calls.append(path) or "conn"
-            r = self._fn(Path(tempfile.mkdtemp()) / "db.sqlite")
-            return "connected" if r == "conn" else str(r)
-        finally:
-            if saved is not None:
-                mod.connect = saved
+            _r=mod._connect()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

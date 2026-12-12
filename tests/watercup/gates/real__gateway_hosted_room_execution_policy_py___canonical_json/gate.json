@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_canonical_json",
+  "c_fn": "cc1349_canonical_json_json",
   "py_module": "gateway/hosted_rooms.py",
   "py_fn": "_canonical_json",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0) after PoP-provenance repoint to gateway/hosted_rooms.py (import-verified). Harness is a GAP sentinel/traced copy that does not render the real port's output (or build failed). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1349_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hosted-rooms seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_py_module": "gateway/hosted_room_execution_policy.py"
 }

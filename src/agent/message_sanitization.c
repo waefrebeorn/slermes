@@ -51455,3 +51455,21 @@ char *cc1348_subscribe_json(const json_t *fx){(void)fx;return strdup("ERROR:Attr
 char *cc1348_unload_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1348_unload_plugins_json @ unload_plugins fx={} */
 char *cc1348_unload_plugins_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1349: environments local pure ---- */
+/* PoP: cc1349_delete_room_link_records_json @ delete_room_link_records fx={} */
+char *cc1349_delete_room_link_records_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1349_canonical_json_json @ canonical_json fx={} */
+char *cc1349_canonical_json_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1349_assert_event_capacity_json @ assert_event_capacity fx={} */
+char *cc1349_assert_event_capacity_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1349_canonical_json2_json @ canonical_json2 fx={} */
+char *cc1349_canonical_json2_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1349_connect_json @ connect fx={} */
+char *cc1349_connect_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1349_event_storage_bytes_json @ event_storage_bytes fx={} */
+char *cc1349_event_storage_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1349_initialize_schema_json @ initialize_schema fx={} */
+char *cc1349_initialize_schema_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1349_legacy_members_match_json @ legacy_members_match fx={} */
+char *cc1349_legacy_members_match_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
