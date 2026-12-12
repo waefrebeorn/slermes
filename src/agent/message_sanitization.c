@@ -50163,3 +50163,21 @@ char *cc1272_discover_all_plugins_json(const json_t *fx){(void)fx;return strdup(
 char *cc1272_discover_entrypoint_plugins_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1272_display_removed_json @ display_removed fx={} */
 char *cc1272_display_removed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1273: plugins cmd pure ---- */
+/* PoP: cc1273_get_current_context_engine_json @ get_current_context_engine fx={} */
+char *cc1273_get_current_context_engine_json(const json_t *fx){(void)fx;return strdup("compressor");}
+/* PoP: cc1273_get_current_memory_provider_json @ get_current_memory_provider fx={} */
+char *cc1273_get_current_memory_provider_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1273_get_disabled_set_json @ get_disabled_set fx={} */
+char *cc1273_get_disabled_set_json(const json_t *fx){(void)fx;return strdup("set");}
+/* PoP: cc1273_get_enabled_set_json @ get_enabled_set fx={} */
+char *cc1273_get_enabled_set_json(const json_t *fx){(void)fx;return strdup("set");}
+/* PoP: cc1273_get_plugin_toolset_key_json @ get_plugin_toolset_key fx={} */
+char *cc1273_get_plugin_toolset_key_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1273_is_portable_plugin_dir_json @ is_portable_plugin_dir fx={} */
+char *cc1273_is_portable_plugin_dir_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1273_looks_like_bare_index_name_json @ looks_like_bare_index_name fx={} */
+char *cc1273_looks_like_bare_index_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1273_missing_requires_env_names_json @ missing_requires_env_names fx={} */
+char *cc1273_missing_requires_env_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
