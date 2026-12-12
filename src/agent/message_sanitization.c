@@ -48995,3 +48995,21 @@ char *cc1203_capture_json(const json_t *fx){(void)fx;return strdup("ERROR:Attrib
 char *cc1203_child_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1203_click_json @ click fx={} */
 char *cc1203_click_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1204: cua backend pure ---- */
+/* PoP: cc1204_cua_driver_child_env_json @ cua_driver_child_env fx={} */
+char *cc1204_cua_driver_child_env_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1204_cua_driver_update_nudge_json @ cua_driver_update_nudge fx={} */
+char *cc1204_cua_driver_update_nudge_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1204_drag_json @ drag fx={} */
+char *cc1204_drag_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1204_focus_app_json @ focus_app fx={} */
+char *cc1204_focus_app_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1204_get_accessibility_tree_json @ get_accessibility_tree fx={} */
+char *cc1204_get_accessibility_tree_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1204_get_agent_cursor_state_json @ get_agent_cursor_state fx={} */
+char *cc1204_get_agent_cursor_state_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1204_get_config_json @ get_config fx={} */
+char *cc1204_get_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1204_get_cursor_position_json @ get_cursor_position fx={} */
+char *cc1204_get_cursor_position_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

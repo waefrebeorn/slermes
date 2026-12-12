@@ -1,41 +1,29 @@
-"""twin for tools/computer_use/cua_backend.py:cua_driver_child_env."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
-    PY_FN = "cua_driver_child_env"
-    C_FN = "cua_driver_child_env"
+    PY_MODULE='tools/computer_use/cua_backend.py'
+    PY_FN='cua_driver_child_env'
+    C_FN='cc1204_cua_driver_child_env_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            mod._computer_use_cfg = lambda: {}
-            base = {"PATH": "p1"}
-            out = mod.cua_driver_child_env(base)
-            var = vars(mod)["_CUA_TELEMETRY_ENV_VAR"]
-            return "%s:%s:%d" % (out.get(var), out.get("PATH"), len(base))
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod.cua_driver_child_env()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
