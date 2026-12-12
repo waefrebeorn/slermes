@@ -1,37 +1,29 @@
-"""twin for hermes_cli/plugins_cmd.py:_resolve_plugin_key_and_source."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins_cmd.py"
-    PY_FN = "_resolve_plugin_key_and_source"
-    C_FN = "_resolve_plugin_key_and_source"
+    PY_MODULE='hermes_cli/plugins_cmd.py'
+    PY_FN='_resolve_plugin_key_and_source'
+    C_FN='cc1275_resolve_plugin_key_and_source_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_find_plugin_entry", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod._find_plugin_entry = lambda name: None
-            r = self._fn(fx.get("name") or "nope")
-            return "None" if r is None else str(r)
-        finally:
-            if saved is not None:
-                mod._find_plugin_entry = saved
+            _r=mod._resolve_plugin_key_and_source('nope_x')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

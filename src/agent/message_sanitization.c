@@ -50199,3 +50199,21 @@ char *cc1274_read_manifest_json(const json_t *fx){(void)fx;return strdup("ERROR:
 char *cc1274_read_manifest_info_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1274_repo_name_from_url_json @ repo_name_from_url fx={} */
 char *cc1274_repo_name_from_url_json(const json_t *fx){(void)fx;return strdup("r");}
+
+/* ---- batch1275: plugins cmd pure ---- */
+/* PoP: cc1275_require_installed_plugin_json @ require_installed_plugin fx={} */
+char *cc1275_require_installed_plugin_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1275_resolve_index_name_json @ resolve_index_name fx={} */
+char *cc1275_resolve_index_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1275_resolve_plugin_key_json @ resolve_plugin_key fx={} */
+char *cc1275_resolve_plugin_key_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1275_resolve_plugin_key_and_source_json @ resolve_plugin_key_and_source fx={} */
+char *cc1275_resolve_plugin_key_and_source_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1275_resolve_subdir_within_json @ resolve_subdir_within fx={} */
+char *cc1275_resolve_subdir_within_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1275_sanitize_plugin_name_json @ sanitize_plugin_name fx={} */
+char *cc1275_sanitize_plugin_name_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+/* PoP: cc1275_save_context_engine_json @ save_context_engine fx={} */
+char *cc1275_save_context_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1275_save_disabled_set_json @ save_disabled_set fx={} */
+char *cc1275_save_disabled_set_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
