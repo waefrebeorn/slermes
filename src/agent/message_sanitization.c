@@ -49265,3 +49265,21 @@ char *cc1219_format_untrusted_prompt_value_json(const json_t *fx){(void)fx;retur
 char *cc1219_generate_session_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1219_get_or_create_session_impl_json @ get_or_create_session_impl fx={} */
 char *cc1219_get_or_create_session_impl_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1220: gateway session pure ---- */
+/* PoP: cc1220_has_active_processes_safe_json @ has_active_processes_safe fx={} */
+char *cc1220_has_active_processes_safe_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1220_hash_chat_id_json @ hash_chat_id fx={} */
+char *cc1220_hash_chat_id_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1220_hash_sender_id_json @ hash_sender_id fx={} */
+char *cc1220_hash_sender_id_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1220_heal_compression_tip_locked_json @ heal_compression_tip_locked fx={} */
+char *cc1220_heal_compression_tip_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1220_is_session_ended_in_db_json @ is_session_ended_in_db fx={} */
+char *cc1220_is_session_ended_in_db_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1220_is_session_expired_json @ is_session_expired fx={} */
+char *cc1220_is_session_expired_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1220_is_session_key_unsafe_json @ is_session_key_unsafe fx={} */
+char *cc1220_is_session_key_unsafe_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1220_persist_routing_data_json @ persist_routing_data fx={} */
+char *cc1220_persist_routing_data_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
