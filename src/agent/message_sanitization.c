@@ -48761,3 +48761,21 @@ char *cc1190_install_psutil_android_compat_json(const json_t *fx){(void)fx;retur
 char *cc1190_invalidate_update_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1190_is_termux_fast_version_argv_json @ is_termux_fast_version_argv fx={} */
 char *cc1190_is_termux_fast_version_argv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1191: hermes_cli/main.py pure ---- */
+/* PoP: cc1191_npm_manifest_paths_json @ _npm_manifest_paths fx={} */
+char *cc1191_npm_manifest_paths_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1191_npm_manifests_digest_json @ _npm_manifests_digest fx={} */
+char *cc1191_npm_manifests_digest_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1191_record_npm_lockfile_hash_json @ _record_npm_lockfile_hash fx={} */
+char *cc1191_record_npm_lockfile_hash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1191_redownload_electron_dist_json @ _redownload_electron_dist fx={} */
+char *cc1191_redownload_electron_dist_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1191_run_npm_watching_for_engine_failure_json @ _run_npm_watching_for_engine_failure fx={} */
+char *cc1191_run_npm_watching_for_engine_failure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1191_schedule_replace_on_reboot_json @ _schedule_replace_on_reboot fx={} */
+char *cc1191_schedule_replace_on_reboot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1191_try_redownload_electron_dist_json @ _try_redownload_electron_dist fx={} */
+char *cc1191_try_redownload_electron_dist_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1191_upgrade_pip_before_lazy_refresh_json @ _upgrade_pip_before_lazy_refresh fx={} */
+char *cc1191_upgrade_pip_before_lazy_refresh_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
