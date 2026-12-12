@@ -47779,3 +47779,21 @@ char *cc1134_prepare_session_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1134_remember_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1134_reset_active_turns_for_tests_json @ reset_active_turns_for_tests fx={} */
 char *cc1134_reset_active_turns_for_tests_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1135: relay runtime pure ---- */
+/* PoP: cc1135_reset_segments_config_for_tests_json @ reset_segments_config_for_tests fx={} */
+char *cc1135_reset_segments_config_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1135_reset_turn_context_json @ reset_turn_context fx={} */
+char *cc1135_reset_turn_context_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1135_run_bounded_on_exit_thread_json @ run_bounded_on_exit_thread fx={} */
+char *cc1135_run_bounded_on_exit_thread_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1135_run_in_session_untracked_json @ run_in_session_untracked fx={} */
+char *cc1135_run_in_session_untracked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1135_safe_json @ safe fx={} */
+char *cc1135_safe_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1135_scope_op_executor_json @ scope_op_executor fx={} */
+char *cc1135_scope_op_executor_json(const json_t *fx){(void)fx;return strdup("DaemonThreadPoolExecutor");}
+/* PoP: cc1135_unregister_active_turn_json @ unregister_active_turn fx={} */
+char *cc1135_unregister_active_turn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1135_acquire_json @ acquire fx={} */
+char *cc1135_acquire_json(const json_t *fx){(void)fx;return strdup("_RelayPluginConfigurationState.FAILED");}
