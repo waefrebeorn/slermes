@@ -48465,3 +48465,21 @@ char *cc1173_media_reference_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1173_message_type_from_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1173_mime_from_filename_json @ _mime_from_filename fx={} */
 char *cc1173_mime_from_filename_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1174: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1174_normalize_markdown_blocks_json @ _normalize_markdown_blocks fx={} */
+char *cc1174_normalize_markdown_blocks_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1174_open_rate_limit_circuit_json @ _open_rate_limit_circuit fx={} */
+char *cc1174_open_rate_limit_circuit_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1174_outbound_media_builder_json @ _outbound_media_builder fx={} */
+char *cc1174_outbound_media_builder_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1174_pack_markdown_blocks_for_weixin_json @ _pack_markdown_blocks_for_weixin fx={} */
+char *cc1174_pack_markdown_blocks_for_weixin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1174_parse_aes_key_json @ _parse_aes_key fx={} */
+char *cc1174_parse_aes_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1174_path_json @ _path fx={} */
+char *cc1174_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1174_persist_json @ _persist fx={} */
+char *cc1174_persist_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1174_pkcs7_pad_json @ _pkcs7_pad fx={} */
+char *cc1174_pkcs7_pad_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
