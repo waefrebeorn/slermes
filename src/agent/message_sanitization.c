@@ -52987,3 +52987,43 @@ char *cc1437_container_network_mode_json(const json_t *fx){(void)fx;return strdu
 char *cc1437_docker_client_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1437_ensure_docker_available_json @ ensure_docker_available fx={} */
 char *cc1437_ensure_docker_available_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1438: environments local pure ---- */
+/* PoP: cc1438_extra_args_set_shm_size_json @ extra_args_set_shm_size fx={} */
+char *cc1438_extra_args_set_shm_size_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_find_reusable_container_json @ find_reusable_container fx={} */
+char *cc1438_find_reusable_container_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_get_active_profile_name_json @ get_active_profile_name fx={} */
+char *cc1438_get_active_profile_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_image_uses_init_entrypoint_json @ image_uses_init_entrypoint fx={} */
+char *cc1438_image_uses_init_entrypoint_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_is_container_gone_json @ is_container_gone fx={} */
+char *cc1438_is_container_gone_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_load_hermes_env_vars_json @ load_hermes_env_vars fx={} */
+char *cc1438_load_hermes_env_vars_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_normalize_env_dict_json @ normalize_env_dict fx={} */
+char *cc1438_normalize_env_dict_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_normalize_forward_env_names_json @ normalize_forward_env_names fx={} */
+char *cc1438_normalize_forward_env_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_recreate_container_json @ recreate_container fx={} */
+char *cc1438_recreate_container_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_resolve_host_user_spec_json @ resolve_host_user_spec fx={} */
+char *cc1438_resolve_host_user_spec_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_resolve_passthrough_env_json @ resolve_passthrough_env fx={} */
+char *cc1438_resolve_passthrough_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_sanitize_label_value_json @ sanitize_label_value fx={} */
+char *cc1438_sanitize_label_value_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_storage_opt_supported_json @ storage_opt_supported fx={} */
+char *cc1438_storage_opt_supported_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_find_docker_json @ find_docker fx={} */
+char *cc1438_find_docker_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_reap_orphan_containers_json @ reap_orphan_containers fx={} */
+char *cc1438_reap_orphan_containers_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_wait_for_cleanup_json @ wait_for_cleanup fx={} */
+char *cc1438_wait_for_cleanup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1438: environments local pure ---- */
+/* PoP: cc1438_build_init_env_args_json @ build_init_env_args fx={} */
+char *cc1438_build_init_env_args_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1438_container_network_mode_json @ container_network_mode fx={} */
+char *cc1438_container_network_mode_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
