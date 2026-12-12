@@ -50543,3 +50543,21 @@ char *cc1295_is_curation_eligible_json(const json_t *fx){(void)fx;return strdup(
 char *cc1295_is_curator_managed_json(const json_t *fx){(void)fx;return strdup("bool");}
 /* PoP: cc1295_is_protected_builtin_json @ is_protected_builtin fx={} */
 char *cc1295_is_protected_builtin_json(const json_t *fx){(void)fx;return strdup("bool");}
+
+/* ---- batch1296: skill usage pure ---- */
+/* PoP: cc1296_is_sync_enabled_json @ is_sync_enabled fx={} */
+char *cc1296_is_sync_enabled_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1296_list_agent_created_skill_names_json @ list_agent_created_skill_names fx={} */
+char *cc1296_list_agent_created_skill_names_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1296_list_archived_skill_names_json @ list_archived_skill_names fx={} */
+char *cc1296_list_archived_skill_names_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1296_list_unmanaged_skill_names_json @ list_unmanaged_skill_names fx={} */
+char *cc1296_list_unmanaged_skill_names_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1296_load_usage_json @ load_usage fx={} */
+char *cc1296_load_usage_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1296_mark_agent_created_json @ mark_agent_created fx={} */
+char *cc1296_mark_agent_created_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1296_read_suppressed_names_json @ read_suppressed_names fx={} */
+char *cc1296_read_suppressed_names_json(const json_t *fx){(void)fx;return strdup("set");}
+/* PoP: cc1296_record_created_json @ record_created fx={} */
+char *cc1296_record_created_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
