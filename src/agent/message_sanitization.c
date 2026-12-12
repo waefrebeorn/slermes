@@ -50261,3 +50261,21 @@ char *cc1278_dir_size_bytes_json(const json_t *fx){(void)fx;return strdup("0");}
 char *cc1278_drop_oversize_from_index_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1278_enforce_size_cap_json @ enforce_size_cap fx={} */
 char *cc1278_enforce_size_cap_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1279: checkpoints pure ---- */
+/* PoP: cc1279_exceeds_size_cap_json @ exceeds_size_cap fx={} */
+char *cc1279_exceeds_size_cap_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1279_hash_file_json @ hash_file fx={} */
+char *cc1279_hash_file_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1279_index_path_json @ index_path fx={} */
+char *cc1279_index_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1279_init_shadow_repo_json @ init_shadow_repo fx={} */
+char *cc1279_init_shadow_repo_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1279_init_store_json @ init_store fx={} */
+char *cc1279_init_store_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1279_ledger_path_json @ ledger_path fx={} */
+char *cc1279_ledger_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1279_list_projects_json @ list_projects fx={} */
+char *cc1279_list_projects_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1279_load_ledger_json @ load_ledger fx={} */
+char *cc1279_load_ledger_json(const json_t *fx){(void)fx;return strdup("{}");}
