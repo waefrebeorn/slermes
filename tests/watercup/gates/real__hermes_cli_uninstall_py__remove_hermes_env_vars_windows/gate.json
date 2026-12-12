@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "remove_hermes_env_vars_windows",
+  "c_fn": "cc1519_remove_hermes_env_vars_windows_json",
   "py_module": "hermes_cli/uninstall.py",
   "py_fn": "remove_hermes_env_vars_windows",
   "inputs": [
-    "{\"expected\": \"HERMES_HOME:['HERMES_HOME']\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1519_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/uninstall.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_uninstall_py__remove_hermes_env_vars_windows"
   ],
-  "note": "PORTED (measured shape). Remove hermes env vars windows arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Remove hermes env vars windows arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

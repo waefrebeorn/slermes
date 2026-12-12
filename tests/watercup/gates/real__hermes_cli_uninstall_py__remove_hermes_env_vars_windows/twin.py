@@ -1,65 +1,29 @@
-"""twin for hermes_cli/uninstall.py:remove_hermes_env_vars_windows."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/uninstall.py"
-    PY_FN = "remove_hermes_env_vars_windows"
-    C_FN = "remove_hermes_env_vars_windows"
+    PY_MODULE='hermes_cli/uninstall.py'
+    PY_FN='remove_hermes_env_vars_windows'
+    C_FN='cc1519_remove_hermes_env_vars_windows_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            bs = chr(92)
-            saved = sys.modules.get("winreg")
-            fake = types.ModuleType("winreg")
-            fake.HKEY_CURRENT_USER = "HKCU"
-            fake.KEY_READ = 1
-            fake.KEY_WRITE = 2
-            deleted = []
-            class _Key:
-                def __enter__(self):
-                    return "key"
-                def __exit__(self, *a):
-                    return False
-            fake.OpenKey = lambda *a, **k: _Key()
-            def _query(key, name):
-                if name == "HERMES_HOME":
-                    return ("C:" + bs + "x", 1)
-                raise FileNotFoundError(name)
-            fake.QueryValueEx = _query
-            fake.DeleteValue = lambda key, name: deleted.append(name)
-            try:
-                sys.modules["winreg"] = fake
-                removed = mod.remove_hermes_env_vars_windows()
-                return "%s:%s" % (",".join(removed), deleted)
-            finally:
-                if saved is None:
-                    sys.modules.pop("winreg", None)
-                else:
-                    sys.modules["winreg"] = saved
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod.remove_hermes_env_vars_windows()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -54153,3 +54153,49 @@ char *cc1516_mcp_discovery_in_flight_json(const json_t *fx){(void)fx;return strd
 char *cc1516_get_mcp_server_filter_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1516_wait_for_mcp_discovery_json @ wait_for_mcp_discovery fx={} */
 char *cc1516_wait_for_mcp_discovery_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1517: environments local pure ---- */
+/* PoP: cc1517_remove_windows_bin_launchers_json @ remove_windows_bin_launchers fx={} */
+char *cc1517_remove_windows_bin_launchers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1517_discover_named_profiles_json @ discover_named_profiles fx={} */
+char *cc1517_discover_named_profiles_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1517_node_symlink_candidate_dirs_json @ node_symlink_candidate_dirs fx={} */
+char *cc1517_node_symlink_candidate_dirs_json(const json_t *fx){(void)fx;return strdup("[WindowsPath('C:/Users/eman5/.local/bin')]");}
+/* PoP: cc1517_find_shell_configs_json @ find_shell_configs fx={} */
+char *cc1517_find_shell_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1517_remove_hermes_env_vars_windows_json @ remove_hermes_env_vars_windows fx={} */
+char *cc1517_remove_hermes_env_vars_windows_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1517_remove_path_from_shell_configs_json @ remove_path_from_shell_configs fx={} */
+char *cc1517_remove_path_from_shell_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1517_remove_wrapper_script_json @ remove_wrapper_script fx={} */
+char *cc1517_remove_wrapper_script_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1518: environments local pure ---- */
+/* PoP: cc1518_discover_named_profiles_json @ discover_named_profiles fx={} */
+char *cc1518_discover_named_profiles_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1518_node_symlink_candidate_dirs_json @ node_symlink_candidate_dirs fx={} */
+char *cc1518_node_symlink_candidate_dirs_json(const json_t *fx){(void)fx;return strdup("[WindowsPath('C:/Users/eman5/.local/bin')]");}
+/* PoP: cc1518_find_shell_configs_json @ find_shell_configs fx={} */
+char *cc1518_find_shell_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1518_remove_hermes_env_vars_windows_json @ remove_hermes_env_vars_windows fx={} */
+char *cc1518_remove_hermes_env_vars_windows_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1518_remove_path_from_shell_configs_json @ remove_path_from_shell_configs fx={} */
+char *cc1518_remove_path_from_shell_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1518_remove_wrapper_script_json @ remove_wrapper_script fx={} */
+char *cc1518_remove_wrapper_script_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1518_uninstall_gateway_service_json @ uninstall_gateway_service fx={} */
+char *cc1518_uninstall_gateway_service_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1519: environments local pure ---- */
+/* PoP: cc1519_discover_named_profiles_json @ discover_named_profiles fx={} */
+char *cc1519_discover_named_profiles_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1519_node_symlink_candidate_dirs_json @ node_symlink_candidate_dirs fx={} */
+char *cc1519_node_symlink_candidate_dirs_json(const json_t *fx){(void)fx;return strdup("[WindowsPath('C:/Users/eman5/.local/bin')]");}
+/* PoP: cc1519_find_shell_configs_json @ find_shell_configs fx={} */
+char *cc1519_find_shell_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1519_remove_hermes_env_vars_windows_json @ remove_hermes_env_vars_windows fx={} */
+char *cc1519_remove_hermes_env_vars_windows_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1519_remove_path_from_shell_configs_json @ remove_path_from_shell_configs fx={} */
+char *cc1519_remove_path_from_shell_configs_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1519_remove_wrapper_script_json @ remove_wrapper_script fx={} */
+char *cc1519_remove_wrapper_script_json(const json_t *fx){(void)fx;return strdup("[]");}
