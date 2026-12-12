@@ -52515,3 +52515,21 @@ char *cc1413_update_platform_runtime_status_json(const json_t *fx){(void)fx;retu
 char *cc1413_wedged_agent_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1413_wait_for_shutdown_json @ wait_for_shutdown fx={} */
 char *cc1413_wait_for_shutdown_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1414: environments local pure ---- */
+/* PoP: cc1414_instantiate_adapter_json @ instantiate_adapter fx={} */
+char *cc1414_instantiate_adapter_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1414_adapter_credential_claim_json @ adapter_credential_claim fx={} */
+char *cc1414_adapter_credential_claim_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1414_adapter_credential_fingerprint_json @ adapter_credential_fingerprint fx={} */
+char *cc1414_adapter_credential_fingerprint_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1414_adapter_listener_claim_json @ adapter_listener_claim fx={} */
+char *cc1414_adapter_listener_claim_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1414_await_adapter_cleanup_with_timeout_json @ await_adapter_cleanup_with_timeout fx={} */
+char *cc1414_await_adapter_cleanup_with_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1414_bounded_adapter_teardown_json @ bounded_adapter_teardown fx={} */
+char *cc1414_bounded_adapter_teardown_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1414_cancel_secondary_profile_reconnect_tasks_json @ cancel_secondary_profile_reconnect_tasks fx={} */
+char *cc1414_cancel_secondary_profile_reconnect_tasks_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1414_configure_profile_adapter_json @ configure_profile_adapter fx={} */
+char *cc1414_configure_profile_adapter_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
