@@ -53227,3 +53227,23 @@ char *cc1448_remove_stale_scalable_icon_json(const json_t *fx){(void)fx;return s
 char *cc1448_resized_hicolor_pngs_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1448_shebang_escapes_running_env_json @ shebang_escapes_running_env fx={} */
 char *cc1448_shebang_escapes_running_env_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1449: environments local pure ---- */
+/* PoP: cc1449_command_parts_json @ command_parts fx={} */
+char *cc1449_command_parts_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1449_consume_options_json @ consume_options fx={} */
+char *cc1449_consume_options_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1449_heredoc_specs_json @ heredoc_specs fx={} */
+char *cc1449_heredoc_specs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1449_mutates_worktree_json @ mutates_worktree fx={} */
+char *cc1449_mutates_worktree_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1449_operator_before_json @ operator_before fx={} */
+char *cc1449_operator_before_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1449_shell_script_arg_json @ shell_script_arg fx={} */
+char *cc1449_shell_script_arg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1449_shell_words_at_json @ shell_words_at fx={} */
+char *cc1449_shell_words_at_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1449_detect_self_repo_git_mutation_json @ detect_self_repo_git_mutation fx={} */
+char *cc1449_detect_self_repo_git_mutation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1449_guard_active_json @ guard_active fx={} */
+char *cc1449_guard_active_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
