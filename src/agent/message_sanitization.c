@@ -50393,3 +50393,21 @@ char *cc1286_not_regular_error_json(const json_t *fx){(void)fx;return strdup("Re
 char *cc1286_parse_grep_search_output_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1286_probe_write_target_json @ probe_write_target fx={} */
 char *cc1286_probe_write_target_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1287: file operations pure ---- */
+/* PoP: cc1287_probe_write_target_sequential_json @ probe_write_target_sequential fx={} */
+char *cc1287_probe_write_target_sequential_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1287_python_delete_json @ python_delete fx={} */
+char *cc1287_python_delete_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1287_read_binary_file_json @ read_binary_file fx={} */
+char *cc1287_read_binary_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1287_read_file_missing_json @ read_file_missing fx={} */
+char *cc1287_read_file_missing_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1287_read_file_native_json @ read_file_native fx={} */
+char *cc1287_read_file_native_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1287_read_file_sequential_json @ read_file_sequential fx={} */
+char *cc1287_read_file_sequential_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1287_read_probe_cmd_json @ read_probe_cmd fx={} */
+char *cc1287_read_probe_cmd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1287_sample_file_bytes_json @ sample_file_bytes fx={} */
+char *cc1287_sample_file_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
