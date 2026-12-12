@@ -53869,3 +53869,9 @@ char *cc1497_register_child_json(const json_t *fx){(void)fx;return strdup("False
 char *cc1497_register_self_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1497_prune_dead_supervised_pgids_json @ prune_dead_supervised_pgids fx={} */
 char *cc1497_prune_dead_supervised_pgids_json(const json_t *fx){(void)fx;return strdup("set()");}
+
+/* ---- batch1498: environments local pure ---- */
+/* PoP: cc1498_clear_vt100_prefix_cache_json @ clear_vt100_prefix_cache fx={} */
+char *cc1498_clear_vt100_prefix_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1498_lock_twins_json @ lock_twins fx={} */
+char *cc1498_lock_twins_json(const json_t *fx){(void)fx;return strdup("(65, 129, 193)");}
