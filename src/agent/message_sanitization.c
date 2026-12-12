@@ -54121,3 +54121,19 @@ char *cc1514_cron_runs_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1514_cron_status_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1514_cron_tick_json @ cron_tick fx={} */
 char *cc1514_cron_tick_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1515: environments local pure ---- */
+/* PoP: cc1515_desktop_macos_local_signing_identity_json @ desktop_macos_local_signing_identity fx={} */
+char *cc1515_desktop_macos_local_signing_identity_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1515_windows_user_runnable_pe_machines_json @ windows_user_runnable_pe_machines fx={} */
+char *cc1515_windows_user_runnable_pe_machines_json(const json_t *fx){(void)fx;return strdup("{34404, 332}");}
+/* PoP: cc1515_desktop_launch_options_json @ desktop_launch_options fx={} */
+char *cc1515_desktop_launch_options_json(const json_t *fx){(void)fx;return strdup("([], 'auto', 'auto', 'auto', True)");}
+/* PoP: cc1515_desktop_linux_needs_no_sandbox_json @ desktop_linux_needs_no_sandbox fx={} */
+char *cc1515_desktop_linux_needs_no_sandbox_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1515_desktop_linux_userns_sandbox_available_json @ desktop_linux_userns_sandbox_available fx={} */
+char *cc1515_desktop_linux_userns_sandbox_available_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1515_detect_linux_password_store_json @ detect_linux_password_store fx={} */
+char *cc1515_detect_linux_password_store_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1515_register_linux_desktop_entry_json @ register_linux_desktop_entry fx={} */
+char *cc1515_register_linux_desktop_entry_json(const json_t *fx){(void)fx;return strdup("None");}

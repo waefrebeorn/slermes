@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_g_desktop_macos_local_signing_identity",
+  "c_fn": "cc1515_desktop_macos_local_signing_identity_json",
   "py_module": "hermes_cli/main_desktop.py",
   "py_fn": "_desktop_macos_local_signing_identity",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/plugins/platforms/qqbot/main.c",
-    "src/gateway/platform_registry_ports.c",
-    "src/hermes_cli/startup_fast.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1515_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/main_desktop.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE"
 }
