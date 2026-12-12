@@ -51947,3 +51947,9 @@ char *cc1377_is_startup_entry_installed_json(const json_t *fx){(void)fx;return s
 char *cc1377_is_task_registered_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1377_query_task_status_json @ query_task_status fx={} */
 char *cc1377_query_task_status_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1378: environments local pure ---- */
+/* PoP: cc1378_restart_json @ restart fx={} */
+char *cc1378_restart_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1378_windowless_gateway_restart_spec_json @ windowless_gateway_restart_spec fx={} */
+char *cc1378_windowless_gateway_restart_spec_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
