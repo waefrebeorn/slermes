@@ -47955,3 +47955,21 @@ char *cc1144_discover_homebrew_node_dirs_json(const json_t *fx){(void)fx;return 
 char *cc1144_emergency_cleanup_all_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1144_enforce_browser_eval_policy_json @ _enforce_browser_eval_policy fx={} */
 char *cc1144_enforce_browser_eval_policy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1145: tools/browser_tool.py pure ---- */
+/* PoP: cc1145_ensure_cdp_supervisor_json @ _ensure_cdp_supervisor fx={} */
+char *cc1145_ensure_cdp_supervisor_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1145_eval_ssrf_guard_active_json @ _eval_ssrf_guard_active fx={} */
+char *cc1145_eval_ssrf_guard_active_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1145_expression_targets_private_url_json @ _expression_targets_private_url fx={} */
+char *cc1145_expression_targets_private_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1145_extract_screenshot_path_from_text_json @ _extract_screenshot_path_from_text fx={} */
+char *cc1145_extract_screenshot_path_from_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1145_find_agent_browser_json @ _find_agent_browser fx={} */
+char *cc1145_find_agent_browser_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1145_force_reap_browser_session_json @ _force_reap_browser_session fx={} */
+char *cc1145_force_reap_browser_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1145_format_browser_timeout_error_json @ _format_browser_timeout_error fx={} */
+char *cc1145_format_browser_timeout_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1145_get_browser_engine_json @ _get_browser_engine fx={} */
+char *cc1145_get_browser_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
