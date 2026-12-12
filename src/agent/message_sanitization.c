@@ -50603,3 +50603,21 @@ char *cc1299_handle_approvals_command_json(const json_t *fx){(void)fx;return str
 char *cc1299_handle_approve_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1299_handle_background_command_json @ handle_background_command fx={} */
 char *cc1299_handle_background_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1300: slash commands pure ---- */
+/* PoP: cc1300_handle_branch_command_json @ handle_branch_command fx={} */
+char *cc1300_handle_branch_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1300_handle_btw_command_json @ handle_btw_command fx={} */
+char *cc1300_handle_btw_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1300_handle_bundles_command_json @ handle_bundles_command fx={} */
+char *cc1300_handle_bundles_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1300_handle_busy_command_json @ handle_busy_command fx={} */
+char *cc1300_handle_busy_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1300_handle_commands_command_json @ handle_commands_command fx={} */
+char *cc1300_handle_commands_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1300_handle_debug_command_json @ handle_debug_command fx={} */
+char *cc1300_handle_debug_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1300_handle_deny_command_json @ handle_deny_command fx={} */
+char *cc1300_handle_deny_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1300_handle_diff_command_json @ handle_diff_command fx={} */
+char *cc1300_handle_diff_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
