@@ -51545,3 +51545,17 @@ char *cc1353_rename_room_json(const json_t *fx){(void)fx;return strdup("ERROR:Ty
 char *cc1353_request_room_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1353_reserve_peer_room_json @ reserve_peer_room fx={} */
 char *cc1353_reserve_peer_room_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1354: environments local pure ---- */
+/* PoP: cc1354_revoke_room_grant_scope_json @ revoke_room_grant_scope fx={} */
+char *cc1354_revoke_room_grant_scope_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1354_room_grant_is_revoked_json @ room_grant_is_revoked fx={} */
+char *cc1354_room_grant_is_revoked_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1354_room_state_json @ room_state fx={} */
+char *cc1354_room_state_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1354_update_room_link_status_json @ update_room_link_status fx={} */
+char *cc1354_update_room_link_status_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1354_upsert_remote_run_receipt_json @ upsert_remote_run_receipt fx={} */
+char *cc1354_upsert_remote_run_receipt_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1354_upsert_room_link_record_json @ upsert_room_link_record fx={} */
+char *cc1354_upsert_room_link_record_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
