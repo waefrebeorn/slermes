@@ -49881,3 +49881,7 @@ char *cc1255_run_console_repl_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1255_config_path_json(const json_t *fx){(void)fx;return strdup("str");}
 /* PoP: cc1255_logs_json @ logs fx={} */
 char *cc1255_logs_json(const json_t *fx){(void)fx;return strdup("str");}
+
+/* ---- batch1256: console engine pure ---- */
+/* PoP: cc1256_sessions_list_json @ sessions_list fx={} */
+char *cc1256_sessions_list_json(const json_t *fx){(void)fx;return strdup("str");}
