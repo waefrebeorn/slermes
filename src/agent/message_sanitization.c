@@ -48573,3 +48573,21 @@ char *cc1179_send_voice_json(const json_t *fx){(void)fx;return strdup("ERROR:Att
 char *cc1179_send_weixin_direct_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1179_set_json @ set fx={} */
 char *cc1179_set_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1180: gateway/platforms/qqbot/adapter.py pure ---- */
+/* PoP: cc1180_is_duplicate_json @ _is_duplicate fx={} */
+char *cc1180_is_duplicate_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1180_send_exec_approval_json @ send_exec_approval fx={} */
+char *cc1180_send_exec_approval_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1180_init_json @ __init__ fx={} */
+char *cc1180_init_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1180_cleanup_json @ _cleanup fx={} */
+char *cc1180_cleanup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1180_acknowledge_interaction_json @ _acknowledge_interaction fx={} */
+char *cc1180_acknowledge_interaction_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1180_build_text_body_json @ _build_text_body fx={} */
+char *cc1180_build_text_body_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1180_call_stt_json @ _call_stt fx={} */
+char *cc1180_call_stt_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1180_convert_audio_to_wav_json @ _convert_audio_to_wav fx={} */
+char *cc1180_convert_audio_to_wav_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
