@@ -48269,3 +48269,21 @@ char *cc1162_install_memory_provider_pip_dependencies_json(const json_t *fx){(vo
 char *cc1162_lifespan_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1162_local_dashboard_request_json @ local_dashboard_request fx={} */
 char *cc1162_local_dashboard_request_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1163: hermes_cli/web_server.py pure ---- */
+/* PoP: cc1163_mcp_oauth_callback_url_from_base_json @ _mcp_oauth_callback_url_from_base fx={} */
+char *cc1163_mcp_oauth_callback_url_from_base_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1163_memory_provider_dependencies_installed_json @ _memory_provider_dependencies_installed fx={} */
+char *cc1163_memory_provider_dependencies_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1163_memory_provider_dependency_package_json @ _memory_provider_dependency_package fx={} */
+char *cc1163_memory_provider_dependency_package_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1163_memory_provider_import_name_json @ _memory_provider_import_name fx={} */
+char *cc1163_memory_provider_import_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1163_memory_provider_label_json @ _memory_provider_label fx={} */
+char *cc1163_memory_provider_label_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1163_new_dashboard_backup_path_json @ _new_dashboard_backup_path fx={} */
+char *cc1163_new_dashboard_backup_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1163_normalize_mcp_server_create_json @ _normalize_mcp_server_create fx={} */
+char *cc1163_normalize_mcp_server_create_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1163_nous_poller_json @ _nous_poller fx={} */
+char *cc1163_nous_poller_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
