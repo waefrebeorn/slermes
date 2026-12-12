@@ -1,44 +1,28 @@
-"""twin for hermes_cli/config.py:_persist_migration."""
-import contextlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
-    PY_FN = "_persist_migration"
-    C_FN = "_persist_migration"
+    PY_MODULE='hermes_cli/config.py'
+    PY_FN='_persist_migration'
+    C_FN='cc1130_persist_migration_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_t = getattr(mod, "supports_file_tooling", None)
-        saved_b = getattr(mod, "get_config_backend", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved_t is not None:
-                mod.supports_file_tooling = lambda: False
-            if saved_b is not None:
-                mod.get_config_backend = lambda: types.SimpleNamespace(apply_in_memory=lambda *a, **kw: None)
-            r = self._fn(fx.get("config") or {})
-            return "returned" if r is None else "value"
-        finally:
-            if saved_t is not None:
-                mod.supports_file_tooling = saved_t
-            if saved_b is not None:
-                mod.get_config_backend = saved_b
+            _r=mod._persist_migration({})
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

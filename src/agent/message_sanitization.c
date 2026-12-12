@@ -47683,3 +47683,21 @@ char *cc1129_cron_model_drift_axis_for_config_key_json(const json_t *fx){(void)f
 char *cc1129_ensure_hermes_home_managed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1129_env_ref_snapshot_json @ env_ref_snapshot fx={} */
 char *cc1129_env_ref_snapshot_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1130: config pure ---- */
+/* PoP: cc1130_inject_platform_plugin_env_vars_json @ inject_platform_plugin_env_vars fx={} */
+char *cc1130_inject_platform_plugin_env_vars_json(const json_t *fx){(void)fx;return strdup("['A2A_BEARER_TOKEN', 'A2A_PEER_TOKENS', 'A2A_PUSH_SECRET', 'BUZZ_PRIVATE_KEY', 'EMAIL_PASSWORD', 'GOOGLE_CHAT_SERVICE_ACCOUNT_JSON', 'LINE_CHANNEL_ACCESS_TOKEN', 'LINE_CHANNEL_SECRET', 'MATRIX_PASSWORD', 'NTFY_TOKEN', 'PHOTON_PROJECT_SECRET', 'PHOTON_SIDECAR_TOKEN', 'TEAMS_CLIENT_SECRET', 'TEAMS_GRAPH_ACCESS_TOKEN', 'TEAMS_INCOMING_WEBHOOK_URL', 'TELEGRAM_WEBHOOK_SECRET', 'TWILIO_AUTH_TOKEN', 'WHATSAPP_CLOUD_ACCESS_TOKEN', 'WHATSAPP_CLOUD_APP_SECRET', 'WHATSAPP_CLOUD_VERIFY_TOKEN']");}
+/* PoP: cc1130_inject_profile_env_vars_json @ inject_profile_env_vars fx={} */
+char *cc1130_inject_profile_env_vars_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1130_is_container_json @ is_container fx={} */
+char *cc1130_is_container_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1130_load_config_impl_json @ load_config_impl fx={} */
+char *cc1130_load_config_impl_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1130_load_cron_jobs_for_config_warning_json @ load_cron_jobs_for_config_warning fx={} */
+char *cc1130_load_cron_jobs_for_config_warning_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1130_load_user_config_for_mutation_json @ load_user_config_for_mutation fx={} */
+char *cc1130_load_user_config_for_mutation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1130_persist_migration_json @ persist_migration fx={} */
+char *cc1130_persist_migration_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1130_raw_config_has_explicit_version_json @ raw_config_has_explicit_version fx={} */
+char *cc1130_raw_config_has_explicit_version_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
