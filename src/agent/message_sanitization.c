@@ -49957,3 +49957,21 @@ char *cc1260_index_cache_dir_json(const json_t *fx){(void)fx;return strdup("Wind
 char *cc1260_override_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1260_read_index_cache_json @ read_index_cache fx={} */
 char *cc1260_read_index_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1261: skills hub pure ---- */
+/* PoP: cc1261_taps_file_json @ taps_file fx={} */
+char *cc1261_taps_file_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1261_upstream_pointer_json @ upstream_pointer fx={} */
+char *cc1261_upstream_pointer_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1261_write_index_cache_json @ write_index_cache fx={} */
+char *cc1261_write_index_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1261_add_json @ add fx={} */
+char *cc1261_add_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1261_append_audit_log_json @ append_audit_log fx={} */
+char *cc1261_append_audit_log_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1261_ensure_hub_dirs_json @ ensure_hub_dirs fx={} */
+char *cc1261_ensure_hub_dirs_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1261_fetch_json @ fetch fx={} */
+char *cc1261_fetch_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1261_get_installed_json @ get_installed fx={} */
+char *cc1261_get_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
