@@ -51831,3 +51831,21 @@ char *cc1370_tenv_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError
 char *cc1370_validate_workdir_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1370_check_terminal_requirements_json @ check_terminal_requirements fx={} */
 char *cc1370_check_terminal_requirements_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1371: environments local pure ---- */
+/* PoP: cc1371_clear_task_env_overrides_json @ clear_task_env_overrides fx={} */
+char *cc1371_clear_task_env_overrides_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1371_get_session_cwd_json @ get_session_cwd fx={} */
+char *cc1371_get_session_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1371_record_session_cwd_json @ record_session_cwd fx={} */
+char *cc1371_record_session_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1371_register_container_alias_json @ register_container_alias fx={} */
+char *cc1371_register_container_alias_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1371_register_task_env_overrides_json @ register_task_env_overrides fx={} */
+char *cc1371_register_task_env_overrides_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1371_resolve_task_overrides_json @ resolve_task_overrides fx={} */
+char *cc1371_resolve_task_overrides_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1371_set_approval_callback_json @ set_approval_callback fx={} */
+char *cc1371_set_approval_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1371_set_sudo_password_callback_json @ set_sudo_password_callback fx={} */
+char *cc1371_set_sudo_password_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

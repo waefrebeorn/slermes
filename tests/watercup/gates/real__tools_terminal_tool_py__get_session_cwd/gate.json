@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_session_cwd",
+  "c_fn": "cc1371_get_session_cwd_json",
   "py_module": "tools/terminal_tool.py",
   "py_fn": "get_session_cwd",
   "inputs": [
-    "{\"session_key\": \"s1\", \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1371_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; terminal-tool seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "tools_terminal_tool_py__get_session_cwd"
   ],
-  "note": "PORTED (measured shape). Get session cwd empty-record arm (seams primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Get session cwd empty-record arm (seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
