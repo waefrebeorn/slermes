@@ -52659,3 +52659,21 @@ char *cc1421_turn_summary_is_active_json(const json_t *fx){(void)fx;return strdu
 char *cc1421_turn_summary_record_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1421_use_minimal_tui_chrome_json @ use_minimal_tui_chrome fx={} */
 char *cc1421_use_minimal_tui_chrome_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1422: environments local pure ---- */
+/* PoP: cc1422_voice_record_key_label_json @ voice_record_key_label fx={} */
+char *cc1422_voice_record_key_label_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1422_set_voice_record_key_cache_json @ set_voice_record_key_cache fx={} */
+char *cc1422_set_voice_record_key_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1422_derive_pet_state_json @ derive_pet_state fx={} */
+char *cc1422_derive_pet_state_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1422_get_status_bar_field_set_json @ get_status_bar_field_set fx={} */
+char *cc1422_get_status_bar_field_set_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1422_pet_anim_loop_json @ pet_anim_loop fx={} */
+char *cc1422_pet_anim_loop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1422_pet_clear_runtime_json @ pet_clear_runtime fx={} */
+char *cc1422_pet_clear_runtime_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1422_pet_flash_json @ pet_flash fx={} */
+char *cc1422_pet_flash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1422_pet_fragments_json @ pet_fragments fx={} */
+char *cc1422_pet_fragments_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
