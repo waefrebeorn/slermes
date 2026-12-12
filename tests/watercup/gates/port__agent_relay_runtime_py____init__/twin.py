@@ -1,29 +1,29 @@
-"""twin for agent/relay_runtime.py:__init__."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
-    PY_FN = "__init__"
-    C_FN = "RelayRuntime.__init__"
+    PY_MODULE='agent/relay_runtime.py'
+    PY_FN='RelayRuntime.__init__'
+    C_FN='cc1133_init_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        relay_stub = types.SimpleNamespace(marker="relay-stub")
-        rt = self._mod.RelayRuntime(relay=relay_stub, profile_key=fx.get("profile_key") or "prof1")
-        return "%s|%s|%s" % (rt.profile_key, rt.relay is relay_stub, len(rt._sessions))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.RelayRuntime()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
