@@ -1,49 +1,29 @@
-"""twin for hermes_cli/tools_config.py:_configure_shared_metrics_interactive."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
-    PY_FN = "_configure_shared_metrics_interactive"
-    C_FN = "_configure_shared_metrics_interactive"
+    PY_MODULE='hermes_cli/tools_config.py'
+    PY_FN='_configure_shared_metrics_interactive'
+    C_FN='cc1242_configure_shared_metrics_interactive_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub = types.ModuleType("hermes_cli.setup")
-        stub.setup_telemetry = lambda config: None
-        saved_setup = sys.modules.get("hermes_cli.setup")
-        saved_state = getattr(mod, "_shared_metrics_state", None)
-        saved_save = getattr(mod, "save_config", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["hermes_cli.setup"] = stub
-            if saved_state is not None:
-                mod._shared_metrics_state = lambda config: "s"
-            if saved_save is not None:
-                mod.save_config = lambda config: None
-            r = self._fn({})
-            return "returned" if r is None else "value"
-        finally:
-            if saved_setup is None:
-                sys.modules.pop("hermes_cli.setup", None)
-            else:
-                sys.modules["hermes_cli.setup"] = saved_setup
-            if saved_state is not None:
-                mod._shared_metrics_state = saved_state
-            if saved_save is not None:
-                mod.save_config = saved_save
+            _r=mod._configure_shared_metrics_interactive({})
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

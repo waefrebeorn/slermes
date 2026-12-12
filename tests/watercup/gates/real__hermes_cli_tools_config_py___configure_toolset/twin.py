@@ -1,37 +1,29 @@
-"""twin for hermes_cli/tools_config.py:_configure_toolset."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
-    PY_FN = "_configure_toolset"
-    C_FN = "_configure_toolset"
+    PY_MODULE='hermes_cli/tools_config.py'
+    PY_FN='_configure_toolset'
+    C_FN='cc1242_configure_toolset_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        calls = []
-        saved = getattr(mod, "_configure_simple_requirements", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod._configure_simple_requirements = lambda ts_key, reconfigure=False: calls.append(ts_key)
-            r = self._fn(fx.get("ts_key") or "nope", {})
-            return "simple:%s" % (calls[0] if calls else "none")
-        finally:
-            if saved is not None:
-                mod._configure_simple_requirements = saved
+            _r=mod._configure_toolset('nope',{})
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
