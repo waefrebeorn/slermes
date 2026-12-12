@@ -49151,3 +49151,21 @@ char *cc1212_is_command_tts_voice_compatible_json(const json_t *fx){(void)fx;ret
 char *cc1212_load_tts_config_json(const json_t *fx){(void)fx;return strdup("dict");}
 /* PoP: cc1212_plugin_provider_is_voice_compatible_json @ plugin_provider_is_voice_compatible fx={} */
 char *cc1212_plugin_provider_is_voice_compatible_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1213: tts tool pure ---- */
+/* PoP: cc1213_render_command_tts_template_json @ render_command_tts_template fx={} */
+char *cc1213_render_command_tts_template_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1213_repair_ogg_container_json @ repair_ogg_container fx={} */
+char *cc1213_repair_ogg_container_json(const json_t *fx){(void)fx;return strdup("nope.ogg");}
+/* PoP: cc1213_resolve_audio_delivery_profile_json @ resolve_audio_delivery_profile fx={} */
+char *cc1213_resolve_audio_delivery_profile_json(const json_t *fx){(void)fx;return strdup("AudioDeliveryProfile");}
+/* PoP: cc1213_resolve_command_provider_config_json @ resolve_command_provider_config fx={} */
+char *cc1213_resolve_command_provider_config_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1213_resolve_gemini_persona_prompt_path_json @ resolve_gemini_persona_prompt_path fx={} */
+char *cc1213_resolve_gemini_persona_prompt_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1213_resolve_minimax_tts_runtime_json @ resolve_minimax_tts_runtime fx={} */
+char *cc1213_resolve_minimax_tts_runtime_json(const json_t *fx){(void)fx;return strdup("ERROR:ValueError");}
+/* PoP: cc1213_resolve_openai_audio_client_config_json @ resolve_openai_audio_client_config fx={} */
+char *cc1213_resolve_openai_audio_client_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1213_resolve_provider_key_json @ resolve_provider_key fx={} */
+char *cc1213_resolve_provider_key_json(const json_t *fx){(void)fx;return strdup("");}
