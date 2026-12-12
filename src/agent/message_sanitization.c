@@ -52331,3 +52331,21 @@ char *cc1401_worktree_list_json(const json_t *fx){(void)fx;return strdup("ERROR:
 /* ---- batch1402: environments local pure ---- */
 /* PoP: cc1402_worktree_remove_json @ worktree_remove fx={} */
 char *cc1402_worktree_remove_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1403: environments local pure ---- */
+/* PoP: cc1403_init_json @ init fx={} */
+char *cc1403_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1403_resume_json @ resume fx={} */
+char *cc1403_resume_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1403_start_json @ start fx={} */
+char *cc1403_start_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1403_stop_json @ stop fx={} */
+char *cc1403_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1403_acquire_machine_lock_json @ acquire_machine_lock fx={} */
+char *cc1403_acquire_machine_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1403_audio_available_json @ audio_available fx={} */
+char *cc1403_audio_available_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1403_build_engine_json @ build_engine fx={} */
+char *cc1403_build_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1403_bundled_wakeword_path_json @ bundled_wakeword_path fx={} */
+char *cc1403_bundled_wakeword_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
