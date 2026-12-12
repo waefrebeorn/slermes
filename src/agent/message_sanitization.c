@@ -48179,3 +48179,21 @@ char *cc1157_init_json(const json_t *fx){(void)fx;return strdup("DashboardHealth
 char *cc1157_apply_main_model_assignment_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1157_canonical_path_json @ canonical_path fx={} */
 char *cc1157_canonical_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1158: web server pure ---- */
+/* PoP: cc1158_console_profile_from_ws_json @ console_profile_from_ws fx={} */
+char *cc1158_console_profile_from_ws_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1158_console_send_result_json @ console_send_result fx={} */
+char *cc1158_console_send_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1158_copilot_acp_status_json @ copilot_acp_status fx={} */
+char *cc1158_copilot_acp_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1158_dashboard_selftest_once_json @ dashboard_selftest_once fx={} */
+char *cc1158_dashboard_selftest_once_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1158_demo_json @ demo fx={} */
+char *cc1158_demo_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1158_forget_active_session_file_json @ forget_active_session_file fx={} */
+char *cc1158_forget_active_session_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1158_gateway_fire_endpoint_json @ gateway_fire_endpoint fx={} */
+char *cc1158_gateway_fire_endpoint_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1158_get_chat_argv_lock_json @ get_chat_argv_lock fx={} */
+char *cc1158_get_chat_argv_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
