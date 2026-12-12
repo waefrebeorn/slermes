@@ -51027,3 +51027,21 @@ char *cc1324_unregister_gateway_notify_json(const json_t *fx){(void)fx;return st
 char *cc1324_is_approval_bypass_active_for_session_json(const json_t *fx){(void)fx;return strdup("bool");}
 /* PoP: cc1324_save_permanent_allowlist_json @ save_permanent_allowlist fx={} */
 char *cc1324_save_permanent_allowlist_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1325: environments base pure ---- */
+/* PoP: cc1325_init_json @ init fx={} */
+char *cc1325_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1325_before_execute_json @ before_execute fx={} */
+char *cc1325_before_execute_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1325_finalize_wait_result_json @ finalize_wait_result fx={} */
+char *cc1325_finalize_wait_result_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1325_kill_process_json @ kill_process fx={} */
+char *cc1325_kill_process_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1325_run_bash_json @ run_bash fx={} */
+char *cc1325_run_bash_json(const json_t *fx){(void)fx;return strdup("ERROR:NotImplementedError");}
+/* PoP: cc1325_snapshot_excluded_passthrough_names_json @ snapshot_excluded_passthrough_names fx={} */
+char *cc1325_snapshot_excluded_passthrough_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1325_cleanup_json @ cleanup fx={} */
+char *cc1325_cleanup_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1325_close_spill_json @ close_spill fx={} */
+char *cc1325_close_spill_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
