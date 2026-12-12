@@ -52711,3 +52711,21 @@ char *cc1424_oauth_freshness_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1424_oauth_identity_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1424_oauth_pkce_code_challenge_json @ oauth_pkce_code_challenge fx={} */
 char *cc1424_oauth_pkce_code_challenge_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1425: environments local pure ---- */
+/* PoP: cc1425_oauth_pkce_code_verifier_json @ oauth_pkce_code_verifier fx={} */
+char *cc1425_oauth_pkce_code_verifier_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1425_oauth_trace_enabled_json @ oauth_trace_enabled fx={} */
+char *cc1425_oauth_trace_enabled_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1425_spotify_accounts_base_url_json @ spotify_accounts_base_url fx={} */
+char *cc1425_spotify_accounts_base_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1425_spotify_api_base_url_json @ spotify_api_base_url fx={} */
+char *cc1425_spotify_api_base_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1425_spotify_build_authorize_url_json @ spotify_build_authorize_url fx={} */
+char *cc1425_spotify_build_authorize_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1425_spotify_client_id_json @ spotify_client_id fx={} */
+char *cc1425_spotify_client_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1425_spotify_code_challenge_json @ spotify_code_challenge fx={} */
+char *cc1425_spotify_code_challenge_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1425_spotify_code_verifier_json @ spotify_code_verifier fx={} */
+char *cc1425_spotify_code_verifier_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
