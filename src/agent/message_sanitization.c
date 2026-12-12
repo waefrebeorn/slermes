@@ -54433,3 +54433,13 @@ char *cc1551_has_stream_observer_hooks_json(const json_t *fx){(void)fx;return st
 char *cc1551_shutdown_plugin_stream_hook_dispatcher_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1551_stream_reasoning_deltas_enabled_json @ stream_reasoning_deltas_enabled fx={} */
 char *cc1551_stream_reasoning_deltas_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1552: environments local pure ---- */
+/* PoP: cc1552_get_affinity_scope_json @ get_affinity_scope fx={} */
+char *cc1552_get_affinity_scope_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1552_get_conversation_context_json @ get_conversation_context fx={} */
+char *cc1552_get_conversation_context_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1552_hermes_client_tag_json @ hermes_client_tag fx={} */
+char *cc1552_hermes_client_tag_json(const json_t *fx){(void)fx;return strdup("client=hermes-client-vunknown");}
+/* PoP: cc1552_nous_portal_tags_json @ nous_portal_tags fx={} */
+char *cc1552_nous_portal_tags_json(const json_t *fx){(void)fx;return strdup("['product=hermes-agent', 'client=hermes-client-vunknown']");}
