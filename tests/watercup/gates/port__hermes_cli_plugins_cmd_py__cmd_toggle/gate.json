@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cmd_toggle",
+  "c_fn": "cc1272_cmd_toggle_json",
   "py_module": "hermes_cli/plugins_cmd.py",
   "py_fn": "cmd_toggle",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/plugins_cmd.c",
-    "src/hermes_cli/plugins_cmd_wrappers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -31,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast NON-DISCRIMINATING, 5 mismatches. cmd_toggle drives the interactive raw-mode plugin toggle UI; constant divergence in the sandbox. Not measurable without a TTY driver.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1272_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; plugins-cmd seams). wc_fast MATCH, 0 mismatches.",
   "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_toggle function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
 }

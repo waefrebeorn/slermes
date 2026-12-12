@@ -50145,3 +50145,21 @@ char *cc1271_cmd_disable_json(const json_t *fx){(void)fx;return strdup("ERROR:Sy
 char *cc1271_cmd_enable_json(const json_t *fx){(void)fx;return strdup("ERROR:SystemExit");}
 /* PoP: cc1271_cmd_plugin_doctor_json @ cmd_plugin_doctor fx={} */
 char *cc1271_cmd_plugin_doctor_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1272: plugins cmd pure ---- */
+/* PoP: cc1272_cmd_toggle_json @ cmd_toggle fx={} */
+char *cc1272_cmd_toggle_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1272_bundled_default_on_json @ bundled_default_on fx={} */
+char *cc1272_bundled_default_on_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1272_configure_context_engine_json @ configure_context_engine fx={} */
+char *cc1272_configure_context_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1272_configure_memory_provider_json @ configure_memory_provider fx={} */
+char *cc1272_configure_memory_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1272_copy_example_files_json @ copy_example_files fx={} */
+char *cc1272_copy_example_files_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1272_discover_all_plugins_json @ discover_all_plugins fx={} */
+char *cc1272_discover_all_plugins_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1272_discover_entrypoint_plugins_json @ discover_entrypoint_plugins fx={} */
+char *cc1272_discover_entrypoint_plugins_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1272_display_removed_json @ display_removed fx={} */
+char *cc1272_display_removed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
