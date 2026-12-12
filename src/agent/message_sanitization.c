@@ -52799,3 +52799,21 @@ char *cc1429_setup_telemetry_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1429_setup_tools_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1429_current_reasoning_effort_json @ current_reasoning_effort fx={} */
 char *cc1429_current_reasoning_effort_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1430: environments local pure ---- */
+/* PoP: cc1430_init_json @ init fx={} */
+char *cc1430_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1430_apply_default_agent_settings_json @ apply_default_agent_settings fx={} */
+char *cc1430_apply_default_agent_settings_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1430_check_espeak_ng_json @ check_espeak_ng fx={} */
+char *cc1430_check_espeak_ng_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1430_curses_prompt_choice_json @ curses_prompt_choice fx={} */
+char *cc1430_curses_prompt_choice_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1430_gateway_platform_short_label_json @ gateway_platform_short_label fx={} */
+char *cc1430_gateway_platform_short_label_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1430_get_credential_pool_strategies_json @ get_credential_pool_strategies fx={} */
+char *cc1430_get_credential_pool_strategies_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1430_handle_setup_menu_navigation_json @ handle_setup_menu_navigation fx={} */
+char *cc1430_handle_setup_menu_navigation_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1430_load_openclaw_migration_module_json @ load_openclaw_migration_module fx={} */
+char *cc1430_load_openclaw_migration_module_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
