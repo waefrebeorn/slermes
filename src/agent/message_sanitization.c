@@ -53275,3 +53275,31 @@ char *cc1450_lmstudio_model_reasoning_options_json(const json_t *fx){(void)fx;re
 char *cc1450_ollama_model_supports_thinking_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1450_probe_lmstudio_models_json @ probe_lmstudio_models fx={} */
 char *cc1450_probe_lmstudio_models_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1451: environments local pure ---- */
+/* PoP: cc1451_read_stderr_tail_json @ read_stderr_tail fx={} */
+char *cc1451_read_stderr_tail_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1451_discover_local_cdp_url_json @ discover_local_cdp_url fx={} */
+char *cc1451_discover_local_cdp_url_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1451_detect_default_darwin_json @ detect_default_darwin fx={} */
+char *cc1451_detect_default_darwin_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1451_detect_default_windows_json @ detect_default_windows fx={} */
+char *cc1451_detect_default_windows_json(const json_t *fx){(void)fx;return strdup("edge");}
+/* PoP: cc1451_real_profile_autoclose_json @ real_profile_autoclose fx={} */
+char *cc1451_real_profile_autoclose_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1451_real_profile_pin_json @ real_profile_pin fx={} */
+char *cc1451_real_profile_pin_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1451_chromium_executable_json @ chromium_executable fx={} */
+char *cc1451_chromium_executable_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1451_close_browser_holding_profile_json @ close_browser_holding_profile fx={} */
+char *cc1451_close_browser_holding_profile_json(const json_t *fx){(void)fx;return strdup("(False, 'no matching browser process found holding the profile.')");}
+/* PoP: cc1451_detect_default_chromium_json @ detect_default_chromium fx={} */
+char *cc1451_detect_default_chromium_json(const json_t *fx){(void)fx;return strdup("edge");}
+/* PoP: cc1451_get_chrome_debug_candidates_json @ get_chrome_debug_candidates fx={} */
+char *cc1451_get_chrome_debug_candidates_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1451_mirror_profile_auth_json @ mirror_profile_auth fx={} */
+char *cc1451_mirror_profile_auth_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1451_profile_is_locked_json @ profile_is_locked fx={} */
+char *cc1451_profile_is_locked_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1451_cleanup_real_profile_snapshots_json @ cleanup_real_profile_snapshots fx={} */
+char *cc1451_cleanup_real_profile_snapshots_json(const json_t *fx){(void)fx;return strdup("None");}

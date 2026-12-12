@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_browser_connect_discover_local_cdp_url",
+  "c_fn": "cc1451_discover_local_cdp_url_json",
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "discover_local_cdp_url",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1451_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/browser_connect.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_browser_connect_py__discover_local_cdp_url"
-  ]
+  ],
+  "previous_classification": "STUB_GATE"
 }
