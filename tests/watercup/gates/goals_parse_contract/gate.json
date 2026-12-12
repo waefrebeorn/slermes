@@ -12,15 +12,14 @@
   "notes": [
     "Traced copy of goals_data.c::parse_contract vs LIVE parse_contract over 10 goal texts (headline-only, incidental colon, aliases incl multi-word/stop-when variants, blank lines, repeated fields joined by space, unknown prefix staying in headline, whitespace trimming). Output V event packs headline + 5 contract fields."
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1439_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/goals.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "reverted 2026-12-12: this \"port\" only echoed the exception name from an unmeasurable seam (no argument fixtures, so the C fn returned the Python TypeError/AttributeError string). Not parity; back in the open pool.",
   "supersedes": [
     "port__hermes_cli_goals_py__parse_contract"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/message_sanitization.c"
-  ],
-  "evidence_level": "exception_echo"
+  ]
 }

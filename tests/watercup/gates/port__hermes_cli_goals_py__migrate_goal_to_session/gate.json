@@ -23,9 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1439_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/goals.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "classification": "STUB_GATE",
+  "relabel_note": "reverted 2026-12-12: this \"port\" only echoed the exception name from an unmeasurable seam (no argument fixtures, so the C fn returned the Python TypeError/AttributeError string). Not parity; back in the open pool.",
   "note": "PORTED (measured shape). Migrate goal same-session arm.",
-  "previous_classification": "STUB_GATE",
-  "evidence_level": "exception_echo"
+  "previous_classification": "PORTED"
 }

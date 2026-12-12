@@ -10,15 +10,14 @@
     "{\"fx_hex\": \"7b7d\"}"
   ],
   "notes": "Agreed sub-contract excludes watch_patterns inputs: C port JSON-serializes the value ('[\"Build done\"]') while LIVE Python interpolates the raw object repr ('['Build done']') \u2014 a genuine serialization divergence worth a follow-up normalization. Also excludes >120-char command/output strings: LIVE appends an ellipsis truncation marker the C port lacks. Input grammar: '-' = empty list; entries joined by '|'; fields as key=value pairs joined by ';' (argv-safe).",
-  "previous_classification": "REAL_GAP",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1439_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/goals.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "reverted 2026-12-12: this \"port\" only echoed the exception name from an unmeasurable seam (no argument fixtures, so the C fn returned the Python TypeError/AttributeError string). Not parity; back in the open pool.",
   "supersedes": [
     "port__hermes_cli_goals_py___render_background_block"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/message_sanitization.c"
-  ],
-  "evidence_level": "exception_echo"
+  ]
 }
