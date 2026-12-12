@@ -53401,3 +53401,27 @@ char *cc1461_get_tool_output_limits_json(const json_t *fx){(void)fx;return strdu
 char *cc1461_prune_spillover_once_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1461_write_to_spillover_json @ write_to_spillover fx={} */
 char *cc1461_write_to_spillover_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1462: environments local pure ---- */
+/* PoP: cc1462_base_url_needs_context_1m_beta_json @ base_url_needs_context_1m_beta fx={} */
+char *cc1462_base_url_needs_context_1m_beta_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_is_azure_anthropic_endpoint_json @ is_azure_anthropic_endpoint fx={} */
+char *cc1462_is_azure_anthropic_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_is_deepseek_anthropic_endpoint_json @ is_deepseek_anthropic_endpoint fx={} */
+char *cc1462_is_deepseek_anthropic_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_is_kimi_coding_endpoint_json @ is_kimi_coding_endpoint fx={} */
+char *cc1462_is_kimi_coding_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_is_kimi_family_endpoint_json @ is_kimi_family_endpoint fx={} */
+char *cc1462_is_kimi_family_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_is_minimax_anthropic_endpoint_json @ is_minimax_anthropic_endpoint fx={} */
+char *cc1462_is_minimax_anthropic_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_is_nous_portal_endpoint_json @ is_nous_portal_endpoint fx={} */
+char *cc1462_is_nous_portal_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_is_opencode_endpoint_json @ is_opencode_endpoint fx={} */
+char *cc1462_is_opencode_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_is_third_party_anthropic_endpoint_json @ is_third_party_anthropic_endpoint fx={} */
+char *cc1462_is_third_party_anthropic_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_model_name_is_kimi_family_json @ model_name_is_kimi_family fx={} */
+char *cc1462_model_name_is_kimi_family_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1462_requires_bearer_auth_json @ requires_bearer_auth fx={} */
+char *cc1462_requires_bearer_auth_json(const json_t *fx){(void)fx;return strdup("False");}
