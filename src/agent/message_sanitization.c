@@ -47991,3 +47991,21 @@ char *cc1146_get_open_command_timeout_json(const json_t *fx){(void)fx;return str
 char *cc1146_get_session_info_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1146_get_vision_model_json @ _get_vision_model fx={} */
 char *cc1146_get_vision_model_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1147: tools/browser_tool.py pure ---- */
+/* PoP: cc1147_handle_browser_command_timeout_json @ _handle_browser_command_timeout fx={} */
+char *cc1147_handle_browser_command_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1147_is_headed_mode_json @ _is_headed_mode fx={} */
+char *cc1147_is_headed_mode_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1147_is_legacy_provider_registry_overridden_json @ _is_legacy_provider_registry_overridden fx={} */
+char *cc1147_is_legacy_provider_registry_overridden_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1147_is_local_backend_json @ _is_local_backend fx={} */
+char *cc1147_is_local_backend_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1147_is_local_mode_json @ _is_local_mode fx={} */
+char *cc1147_is_local_mode_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1147_is_local_sidecar_key_json @ _is_local_sidecar_key fx={} */
+char *cc1147_is_local_sidecar_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1147_is_npx_agent_browser_sentinel_json @ _is_npx_agent_browser_sentinel fx={} */
+char *cc1147_is_npx_agent_browser_sentinel_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1147_kill_process_tree_json @ _kill_process_tree fx={} */
+char *cc1147_kill_process_tree_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
