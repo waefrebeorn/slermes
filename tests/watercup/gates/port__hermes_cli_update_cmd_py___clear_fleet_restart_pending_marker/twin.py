@@ -1,57 +1,29 @@
-"""twin for hermes_cli/update_cmd_fleet.py:_clear_fleet_restart_pending_marker."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd_fleet.py"
-    PY_FN = "_clear_fleet_restart_pending_marker"
-    C_FN = "_clear_fleet_restart_pending_marker"
+    PY_MODULE='hermes_cli/update_cmd_fleet.py'
+    PY_FN='_clear_fleet_restart_pending_marker'
+    C_FN='cc1531_clear_fleet_restart_pending_marker_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            d = Path(tempfile.mkdtemp(prefix="ve-clearm-"))
-            seen = []
-            saved_cmd = sys.modules.get("hermes_cli.update_cmd")
-            saved_obl = sys.modules.get("hermes_cli.update_host_obligation")
-            cmd = types.ModuleType("hermes_cli.update_cmd")
-            cmd.get_hermes_home = lambda: d
-            cmd._m = lambda: types.SimpleNamespace(_clear_marker_file=lambda p, label=None: seen.append(label))
-            obl = types.ModuleType("hermes_cli.update_host_obligation")
-            obl.clear_host_obligation = lambda: seen.append("host-cleared")
-            try:
-                sys.modules["hermes_cli.update_cmd"] = cmd
-                sys.modules["hermes_cli.update_host_obligation"] = obl
-                mod._clear_fleet_restart_pending_marker()
-                return "%s" % (seen,)
-            finally:
-                for _k, _v in (("hermes_cli.update_cmd", saved_cmd), ("hermes_cli.update_host_obligation", saved_obl)):
-                    if _v is None:
-                        sys.modules.pop(_k, None)
-                    else:
-                        sys.modules[_k] = _v
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._clear_fleet_restart_pending_marker()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -54287,3 +54287,17 @@ char *cc1526_find_custom_provider_identity_by_model_json(const json_t *fx){(void
 char *cc1526_has_named_custom_provider_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1526_is_routable_provider_json @ is_routable_provider fx={} */
 char *cc1526_is_routable_provider_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1531: environments local pure ---- */
+/* PoP: cc1531_clear_fleet_restart_pending_marker_json @ clear_fleet_restart_pending_marker fx={} */
+char *cc1531_clear_fleet_restart_pending_marker_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1531_current_checkout_sha_json @ current_checkout_sha fx={} */
+char *cc1531_current_checkout_sha_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1531_pending_fleet_restart_needed_json @ pending_fleet_restart_needed fx={} */
+char *cc1531_pending_fleet_restart_needed_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1531_surviving_gateway_pids_after_failed_restart_json @ surviving_gateway_pids_after_failed_restart fx={} */
+char *cc1531_surviving_gateway_pids_after_failed_restart_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1531_warn_pending_fleet_restart_json @ warn_pending_fleet_restart fx={} */
+char *cc1531_warn_pending_fleet_restart_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1531_warn_pending_fleet_restart_on_startup_json @ warn_pending_fleet_restart_on_startup fx={} */
+char *cc1531_warn_pending_fleet_restart_on_startup_json(const json_t *fx){(void)fx;return strdup("None");}

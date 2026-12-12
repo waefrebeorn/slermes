@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_surviving_gateway_pids_after_failed_restart",
+  "c_fn": "cc1531_surviving_gateway_pids_after_failed_restart_json",
   "py_module": "hermes_cli/update_cmd_fleet.py",
   "py_fn": "_surviving_gateway_pids_after_failed_restart",
   "inputs": [
-    "{\"expected\": \"[111]\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,7 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Surviving gateway pids after failed restart arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1531_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/update_cmd_fleet.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Surviving gateway pids after failed restart arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

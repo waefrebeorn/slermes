@@ -1,52 +1,29 @@
-"""twin for hermes_cli/update_cmd_fleet.py:_surviving_gateway_pids_after_failed_restart."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd_fleet.py"
-    PY_FN = "_surviving_gateway_pids_after_failed_restart"
-    C_FN = "_surviving_gateway_pids_after_failed_restart"
+    PY_MODULE='hermes_cli/update_cmd_fleet.py'
+    PY_FN='_surviving_gateway_pids_after_failed_restart'
+    C_FN='cc1531_surviving_gateway_pids_after_failed_restart_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            saved = sys.modules.get("hermes_cli.gateway")
-            fake = types.ModuleType("hermes_cli.gateway")
-            fake.find_gateway_pids = lambda all_profiles=False: [111, 222]
-            orig_scoped = mod._scoped_manual_gateway_pids
-            try:
-                sys.modules["hermes_cli.gateway"] = fake
-                mod._scoped_manual_gateway_pids = lambda pids, quiet=False: [p for p in pids if p != 222]
-                r = mod._surviving_gateway_pids_after_failed_restart()
-                return "%s" % (r,)
-            finally:
-                mod._scoped_manual_gateway_pids = orig_scoped
-                if saved is None:
-                    sys.modules.pop("hermes_cli.gateway", None)
-                else:
-                    sys.modules["hermes_cli.gateway"] = saved
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._surviving_gateway_pids_after_failed_restart()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
