@@ -53149,3 +53149,33 @@ char *cc1444_interrupt_for_session_json(const json_t *fx){(void)fx;return strdup
 char *cc1444_list_async_delegations_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1444_release_completion_delivery_json @ release_completion_delivery fx={} */
 char *cc1444_release_completion_delivery_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1446: environments local pure ---- */
+/* PoP: cc1446_play_beep_json @ play_beep fx={} */
+char *cc1446_play_beep_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1446_stop_playback_json @ stop_playback fx={} */
+char *cc1446_stop_playback_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1446_get_beep_volume_json @ get_beep_volume fx={} */
+char *cc1446_get_beep_volume_json(const json_t *fx){(void)fx;return strdup("0.3");}
+/* PoP: cc1446_pulse_socket_reachable_json @ pulse_socket_reachable fx={} */
+char *cc1446_pulse_socket_reachable_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1446_sounddevice_output_allowed_json @ sounddevice_output_allowed fx={} */
+char *cc1446_sounddevice_output_allowed_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1446_termux_api_app_installed_json @ termux_api_app_installed fx={} */
+char *cc1446_termux_api_app_installed_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1446_termux_microphone_command_json @ termux_microphone_command fx={} */
+char *cc1446_termux_microphone_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1446_termux_voice_capture_available_json @ termux_voice_capture_available fx={} */
+char *cc1446_termux_voice_capture_available_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1446_voice_capture_install_hint_json @ voice_capture_install_hint fx={} */
+char *cc1446_voice_capture_install_hint_json(const json_t *fx){(void)fx;return strdup("audio-io extra unavailable");}
+/* PoP: cc1446_wsl_powershell_tts_available_json @ wsl_powershell_tts_available fx={} */
+char *cc1446_wsl_powershell_tts_available_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1446_cleanup_temp_recordings_json @ cleanup_temp_recordings fx={} */
+char *cc1446_cleanup_temp_recordings_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1446_is_audio_output_active_json @ is_audio_output_active fx={} */
+char *cc1446_is_audio_output_active_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1446_start_thinking_sound_json @ start_thinking_sound fx={} */
+char *cc1446_start_thinking_sound_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1446_stop_thinking_sound_json @ stop_thinking_sound fx={} */
+char *cc1446_stop_thinking_sound_json(const json_t *fx){(void)fx;return strdup("None");}

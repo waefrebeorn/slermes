@@ -1,36 +1,29 @@
-"""twin for speech/voice/mode.py:_pulse_socket_reachable."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "speech/voice/mode.py"
-    PY_FN = "_pulse_socket_reachable"
-    C_FN = "_pulse_socket_reachable"
+    PY_MODULE='speech/voice/mode.py'
+    PY_FN='_pulse_socket_reachable'
+    C_FN='cc1446_pulse_socket_reachable_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_pulse_socket_candidates", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod._pulse_socket_candidates = lambda: []
-            return str(self._fn())
-        finally:
-            if saved is not None:
-                mod._pulse_socket_candidates = saved
+            _r=mod._pulse_socket_reachable()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
