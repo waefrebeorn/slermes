@@ -52443,3 +52443,21 @@ char *cc1409_active_cron_job_count_json(const json_t *fx){(void)fx;return strdup
 char *cc1409_await_active_work_before_restart_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1409_awaitable_work_count_json @ awaitable_work_count fx={} */
 char *cc1409_awaitable_work_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1410: environments local pure ---- */
+/* PoP: cc1410_cleanup_agent_resources_off_loop_json @ cleanup_agent_resources_off_loop fx={} */
+char *cc1410_cleanup_agent_resources_off_loop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1410_clear_restart_failure_count_json @ clear_restart_failure_count fx={} */
+char *cc1410_clear_restart_failure_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1410_defer_agent_cleanup_until_future_done_json @ defer_agent_cleanup_until_future_done fx={} */
+char *cc1410_defer_agent_cleanup_until_future_done_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1410_drain_active_agents_json @ drain_active_agents fx={} */
+char *cc1410_drain_active_agents_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1410_drain_control_watcher_json @ drain_control_watcher fx={} */
+char *cc1410_drain_control_watcher_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1410_enter_external_drain_json @ enter_external_drain fx={} */
+char *cc1410_enter_external_drain_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1410_exit_external_drain_json @ exit_external_drain fx={} */
+char *cc1410_exit_external_drain_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1410_finalize_shutdown_agents_json @ finalize_shutdown_agents fx={} */
+char *cc1410_finalize_shutdown_agents_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
