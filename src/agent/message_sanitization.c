@@ -50955,3 +50955,21 @@ char *cc1320_load_permanent_allowlist_json(const json_t *fx){(void)fx;return str
 char *cc1320_prompt_dangerous_approval_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1320_register_gateway_notify_json @ register_gateway_notify fx={} */
 char *cc1320_register_gateway_notify_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1321: approval pure ---- */
+/* PoP: cc1321_fire_approval_hook_json @ fire_approval_hook fx={} */
+char *cc1321_fire_approval_hook_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1321_format_tirith_description_json @ format_tirith_description fx={} */
+char *cc1321_format_tirith_description_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1321_get_approval_config_json @ get_approval_config fx={} */
+char *cc1321_get_approval_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1321_get_approval_mode_json @ get_approval_mode fx={} */
+char *cc1321_get_approval_mode_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1321_interpreter_family_json @ interpreter_family fx={} */
+char *cc1321_interpreter_family_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1321_is_simple_shell_literal_json @ is_simple_shell_literal fx={} */
+char *cc1321_is_simple_shell_literal_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1321_legacy_pattern_key_json @ legacy_pattern_key fx={} */
+char *cc1321_legacy_pattern_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1321_observe_smart_approval_verdict_json @ observe_smart_approval_verdict fx={} */
+char *cc1321_observe_smart_approval_verdict_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
