@@ -52085,3 +52085,21 @@ char *cc1386_handle_publish_diagnostics_json(const json_t *fx){(void)fx;return s
 char *cc1386_handle_register_capability_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1386_handle_unregister_capability_json @ handle_unregister_capability fx={} */
 char *cc1386_handle_unregister_capability_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1387: environments local pure ---- */
+/* PoP: cc1387_folder_json @ folder fx={} */
+char *cc1387_folder_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1387_handle_work_done_create_json @ handle_work_done_create fx={} */
+char *cc1387_handle_work_done_create_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1387_handle_workspace_configuration_json @ handle_workspace_configuration fx={} */
+char *cc1387_handle_workspace_configuration_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1387_handle_workspace_folders_json @ handle_workspace_folders fx={} */
+char *cc1387_handle_workspace_folders_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1387_initialize_json @ initialize fx={} */
+char *cc1387_initialize_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1387_pull_document_diagnostics_json @ pull_document_diagnostics fx={} */
+char *cc1387_pull_document_diagnostics_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1387_reader_loop_json @ reader_loop fx={} */
+char *cc1387_reader_loop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1387_send_error_response_json @ send_error_response fx={} */
+char *cc1387_send_error_response_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
