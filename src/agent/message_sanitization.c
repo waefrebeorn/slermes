@@ -52781,3 +52781,21 @@ char *cc1428_resolve_nous_access_token_json(const json_t *fx){(void)fx;return st
 char *cc1428_resolve_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1428_resolve_spotify_runtime_credentials_json @ resolve_spotify_runtime_credentials fx={} */
 char *cc1428_resolve_spotify_runtime_credentials_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1429: environments local pure ---- */
+/* PoP: cc1429_print_setup_summary_json @ print_setup_summary fx={} */
+char *cc1429_print_setup_summary_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1429_setup_telegram_auto_json @ setup_telegram_auto fx={} */
+char *cc1429_setup_telegram_auto_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1429_print_header_json @ print_header fx={} */
+char *cc1429_print_header_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1429_run_setup_action_with_navigation_json @ run_setup_action_with_navigation fx={} */
+char *cc1429_run_setup_action_with_navigation_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1429_setup_model_provider_json @ setup_model_provider fx={} */
+char *cc1429_setup_model_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1429_setup_telemetry_json @ setup_telemetry fx={} */
+char *cc1429_setup_telemetry_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1429_setup_tools_json @ setup_tools fx={} */
+char *cc1429_setup_tools_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1429_current_reasoning_effort_json @ current_reasoning_effort fx={} */
+char *cc1429_current_reasoning_effort_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

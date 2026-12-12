@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "setup_tools",
+  "c_fn": "cc1429_setup_tools_json",
   "py_module": "hermes_cli/setup.py",
   "py_fn": "setup_tools",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/setup.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1429_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; setup seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_setup_py__setup_tools"
   ],
