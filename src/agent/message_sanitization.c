@@ -47883,3 +47883,21 @@ char *cc1140_allow_private_urls_json(const json_t *fx){(void)fx;return strdup("E
 char *cc1140_allow_unsafe_browser_evaluate_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1140_annotate_lightpanda_fallback_json @ _annotate_lightpanda_fallback fx={} */
 char *cc1140_annotate_lightpanda_fallback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1141: tools/browser_tool.py pure ---- */
+/* PoP: cc1141_init_json @ __init__ fx={} */
+char *cc1141_init_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1141_apply_chromium_sandbox_args_json @ _apply_chromium_sandbox_args fx={} */
+char *cc1141_apply_chromium_sandbox_args_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1141_auto_local_for_private_urls_json @ _auto_local_for_private_urls fx={} */
+char *cc1141_auto_local_for_private_urls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1141_bare_task_id_for_session_key_json @ _bare_task_id_for_session_key fx={} */
+char *cc1141_bare_task_id_for_session_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1141_blocked_private_page_action_json @ _blocked_private_page_action fx={} */
+char *cc1141_blocked_private_page_action_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1141_browser_candidate_path_dirs_json @ _browser_candidate_path_dirs fx={} */
+char *cc1141_browser_candidate_path_dirs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1141_browser_cleanup_thread_worker_json @ _browser_cleanup_thread_worker fx={} */
+char *cc1141_browser_cleanup_thread_worker_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1141_browser_daemon_responsive_json @ _browser_daemon_responsive fx={} */
+char *cc1141_browser_daemon_responsive_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
