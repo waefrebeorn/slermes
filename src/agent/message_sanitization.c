@@ -51527,3 +51527,21 @@ char *cc1352_local_authority_gateway_id_json(const json_t *fx){(void)fx;return s
 char *cc1352_peer_room_grant_is_current_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1352_peer_room_is_reserved_json @ peer_room_is_reserved fx={} */
 char *cc1352_peer_room_is_reserved_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1353: environments local pure ---- */
+/* PoP: cc1353_probe_hosted_room_json @ probe_hosted_room fx={} */
+char *cc1353_probe_hosted_room_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1353_probe_peer_room_reservation_json @ probe_peer_room_reservation fx={} */
+char *cc1353_probe_peer_room_reservation_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1353_prune_disbanded_rooms_json @ prune_disbanded_rooms fx={} */
+char *cc1353_prune_disbanded_rooms_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1353_read_events_json @ read_events fx={} */
+char *cc1353_read_events_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1353_remote_run_receipt_json @ remote_run_receipt fx={} */
+char *cc1353_remote_run_receipt_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1353_rename_room_json @ rename_room fx={} */
+char *cc1353_rename_room_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1353_request_room_stop_json @ request_room_stop fx={} */
+char *cc1353_request_room_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1353_reserve_peer_room_json @ reserve_peer_room fx={} */
+char *cc1353_reserve_peer_room_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

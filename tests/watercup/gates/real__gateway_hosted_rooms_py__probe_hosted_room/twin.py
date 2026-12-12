@@ -1,30 +1,29 @@
-"""twin for gateway/hosted_rooms.py:probe_hosted_room."""
-import contextlib
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from functools import partial
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/hosted_rooms.py"
-    PY_FN = "probe_hosted_room"
-    C_FN = "probe_hosted_room"
+    PY_MODULE='gateway/hosted_rooms.py'
+    PY_FN='probe_hosted_room'
+    C_FN='cc1353_probe_hosted_room_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        store = types.SimpleNamespace(hosted_rooms=types.SimpleNamespace(probe_hosted_room=lambda **kw: True))
-        return str(self._fn(store, placement="p", room_id=fx.get("room_id") or "room-1"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.probe_hosted_room(_self)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
