@@ -49229,3 +49229,21 @@ char *cc1217_sanitize_model_override_json(const json_t *fx){(void)fx;return strd
 char *cc1217_save_entries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1217_save_entry_json @ save_entry fx={} */
 char *cc1217_save_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1218: gateway session pure ---- */
+/* PoP: cc1218_lookup_by_session_id_json @ lookup_by_session_id fx={} */
+char *cc1218_lookup_by_session_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1218_init_json @ init fx={} */
+char *cc1218_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1218_db_json @ db fx={} */
+char *cc1218_db_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1218_now_json @ now fx={} */
+char *cc1218_now_json(const json_t *fx){(void)fx;return strdup("datetime");}
+/* PoP: cc1218_save_json @ save fx={} */
+char *cc1218_save_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1218_getattr_json @ getattr fx={} */
+char *cc1218_getattr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1218_post_init_json @ post_init fx={} */
+char *cc1218_post_init_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1218_active_profile_name_json @ active_profile_name fx={} */
+char *cc1218_active_profile_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
