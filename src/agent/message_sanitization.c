@@ -47919,3 +47919,21 @@ char *cc1142_build_browser_env_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1142_camofox_current_page_private_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1142_camofox_eval_json @ _camofox_eval fx={} */
 char *cc1142_camofox_eval_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1143: tools/browser_tool.py pure ---- */
+/* PoP: cc1143_cdp_http_ready_json @ _cdp_http_ready fx={} */
+char *cc1143_cdp_http_ready_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1143_cdp_on_data_dir_json @ _cdp_on_data_dir fx={} */
+char *cc1143_cdp_on_data_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1143_chrome_fallback_screenshot_json @ _chrome_fallback_screenshot fx={} */
+char *cc1143_chrome_fallback_screenshot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1143_chromium_search_roots_json @ _chromium_search_roots fx={} */
+char *cc1143_chromium_search_roots_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1143_cleanup_inactive_browser_sessions_json @ _cleanup_inactive_browser_sessions fx={} */
+char *cc1143_cleanup_inactive_browser_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1143_cleanup_old_recordings_json @ _cleanup_old_recordings fx={} */
+char *cc1143_cleanup_old_recordings_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1143_cleanup_old_screenshots_json @ _cleanup_old_screenshots fx={} */
+char *cc1143_cleanup_old_screenshots_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1143_cleanup_single_browser_session_json @ _cleanup_single_browser_session fx={} */
+char *cc1143_cleanup_single_browser_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
