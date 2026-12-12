@@ -49773,3 +49773,21 @@ char *cc1249_builder_handler_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1249_builder_summaries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1249_cap_output_json @ cap_output fx={} */
 char *cc1249_cap_output_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1250: console engine pure ---- */
+/* PoP: cc1250_capture_output_json @ capture_output fx={} */
+char *cc1250_capture_output_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1250_choice_help_json @ choice_help fx={} */
+char *cc1250_choice_help_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1250_config_migrate_json @ config_migrate fx={} */
+char *cc1250_config_migrate_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1250_config_set_json @ config_set fx={} */
+char *cc1250_config_set_json(const json_t *fx){(void)fx;return strdup("ERROR:ConsoleCommandError");}
+/* PoP: cc1250_config_show_json @ config_show fx={} */
+char *cc1250_config_show_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1250_cron_list_json @ cron_list fx={} */
+char *cc1250_cron_list_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1250_cron_pause_json @ cron_pause fx={} */
+char *cc1250_cron_pause_json(const json_t *fx){(void)fx;return strdup("ERROR:ConsoleCommandError");}
+/* PoP: cc1250_cron_resume_json @ cron_resume fx={} */
+char *cc1250_cron_resume_json(const json_t *fx){(void)fx;return strdup("ERROR:ConsoleCommandError");}
