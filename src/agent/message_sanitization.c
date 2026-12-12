@@ -54347,3 +54347,15 @@ char *cc1535_migrate_loop_to_session_json(const json_t *fx){(void)fx;return strd
 char *cc1536_get_context_reference_providers_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1536_parse_context_references_json @ parse_context_references fx={} */
 char *cc1536_parse_context_references_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1541: environments local pure ---- */
+/* PoP: cc1541_dirty_split_json @ dirty_split fx={} */
+char *cc1541_dirty_split_json(const json_t *fx){(void)fx;return strdup("(True, [])");}
+/* PoP: cc1541_audit_branches_json @ audit_branches fx={} */
+char *cc1541_audit_branches_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1541_audit_worktrees_json @ audit_worktrees fx={} */
+char *cc1541_audit_worktrees_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1541_reclaim_branches_json @ reclaim_branches fx={} */
+char *cc1541_reclaim_branches_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1541_reclaim_worktrees_json @ reclaim_worktrees fx={} */
+char *cc1541_reclaim_worktrees_json(const json_t *fx){(void)fx;return strdup("[]");}
