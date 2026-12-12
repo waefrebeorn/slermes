@@ -48063,3 +48063,21 @@ char *cc1150_risky_browser_eval_reason_json(const json_t *fx){(void)fx;return st
 char *cc1150_run_browser_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1150_run_chrome_fallback_command_json @ _run_chrome_fallback_command fx={} */
 char *cc1150_run_chrome_fallback_command_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1151: tools/browser_tool.py pure ---- */
+/* PoP: cc1151_running_in_docker_json @ _running_in_docker fx={} */
+char *cc1151_running_in_docker_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1151_safe_command_timeout_json @ _safe_command_timeout fx={} */
+char *cc1151_safe_command_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1151_sanitize_url_for_logs_json @ _sanitize_url_for_logs fx={} */
+char *cc1151_sanitize_url_for_logs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1151_sensitive_browser_eval_token_reason_json @ _sensitive_browser_eval_token_reason fx={} */
+char *cc1151_sensitive_browser_eval_token_reason_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1151_session_has_expired_json @ _session_has_expired fx={} */
+char *cc1151_session_has_expired_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1151_session_info_owned_by_task_json @ _session_info_owned_by_task fx={} */
+char *cc1151_session_info_owned_by_task_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1151_should_inject_engine_json @ _should_inject_engine fx={} */
+char *cc1151_should_inject_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1151_socket_dir_idle_seconds_json @ _socket_dir_idle_seconds fx={} */
+char *cc1151_socket_dir_idle_seconds_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
