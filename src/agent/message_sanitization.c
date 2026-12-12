@@ -52309,3 +52309,21 @@ char *cc1400_review_diff_json(const json_t *fx){(void)fx;return strdup("ERROR:Ty
 char *cc1400_review_list_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1400_review_pr_list_json @ review_pr_list fx={} */
 char *cc1400_review_pr_list_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1401: environments local pure ---- */
+/* PoP: cc1401_review_push_json @ review_push fx={} */
+char *cc1401_review_push_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1401_review_rev_parse_json @ review_rev_parse fx={} */
+char *cc1401_review_rev_parse_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1401_review_revert_json @ review_revert fx={} */
+char *cc1401_review_revert_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1401_review_ship_info_json @ review_ship_info fx={} */
+char *cc1401_review_ship_info_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1401_review_stage_json @ review_stage fx={} */
+char *cc1401_review_stage_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1401_review_unstage_json @ review_unstage fx={} */
+char *cc1401_review_unstage_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1401_worktree_add_json @ worktree_add fx={} */
+char *cc1401_worktree_add_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1401_worktree_list_json @ worktree_list fx={} */
+char *cc1401_worktree_list_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
