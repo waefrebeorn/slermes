@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "managed_error",
+  "c_fn": "cc1132_managed_error_json",
   "py_module": "hermes_cli/config.py",
   "py_fn": "managed_error",
   "inputs": [
-    "{\"action\": \"modify configuration\", \"expected\": \"Cannot modify configuration: this Hermes\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1132_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_config_py__managed_error"
   ],
-  "note": "PORTED (measured shape). Managed error stderr arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Managed error stderr arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

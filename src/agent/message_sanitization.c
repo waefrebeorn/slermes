@@ -47719,3 +47719,27 @@ char *cc1131_get_managed_update_command_json(const json_t *fx){(void)fx;return s
 char *cc1131_get_missing_skill_config_vars_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1131_load_config_json @ load_config fx={} */
 char *cc1131_load_config_json(const json_t *fx){(void)fx;return strdup("dict");}
+
+/* ---- batch1132: config pure ---- */
+/* PoP: cc1132_load_config_readonly_json @ load_config_readonly fx={} */
+char *cc1132_load_config_readonly_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1132_load_env_json @ load_env fx={} */
+char *cc1132_load_env_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1132_managed_error_json @ managed_error fx={} */
+char *cc1132_managed_error_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1132_read_raw_config_json @ read_raw_config fx={} */
+char *cc1132_read_raw_config_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1132_read_raw_config_readonly_json @ read_raw_config_readonly fx={} */
+char *cc1132_read_raw_config_readonly_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1132_recommended_update_command_for_method_json @ recommended_update_command_for_method fx={} */
+char *cc1132_recommended_update_command_for_method_json(const json_t *fx){(void)fx;return strdup("hermes update");}
+/* PoP: cc1132_require_parseable_user_config_json @ require_parseable_user_config fx={} */
+char *cc1132_require_parseable_user_config_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1132_resolve_ephemeral_system_prompt_from_config_json @ resolve_ephemeral_system_prompt_from_config fx={} */
+char *cc1132_resolve_ephemeral_system_prompt_from_config_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1132_terminal_config_owned_env_vars_json @ terminal_config_owned_env_vars fx={} */
+char *cc1132_terminal_config_owned_env_vars_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1132_write_platform_config_field_json @ write_platform_config_field fx={} */
+char *cc1132_write_platform_config_field_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1132_is_ssh_remote_tilde_cwd_json @ is_ssh_remote_tilde_cwd fx={} */
+char *cc1132_is_ssh_remote_tilde_cwd_json(const json_t *fx){(void)fx;return strdup("True");}

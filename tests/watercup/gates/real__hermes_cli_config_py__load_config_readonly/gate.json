@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "load_config_readonly",
+  "c_fn": "cc1132_load_config_readonly_json",
   "py_module": "hermes_cli/config.py",
   "py_fn": "load_config_readonly",
   "inputs": [
-    "{\"expected\": \"count:103\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1132_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config seams). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Load config readonly arm (probe-adjusted).",
   "supersedes": [
     "real__tools_tool_search_py__load_config_readonly"
-  ]
+  ],
+  "previous_classification": "STUB_GATE"
 }

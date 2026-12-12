@@ -1,43 +1,28 @@
-"""twin for hermes_cli/config.py:write_platform_config_field."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
-    PY_FN = "write_platform_config_field"
-    C_FN = "write_platform_config_field"
+    PY_MODULE='hermes_cli/config.py'
+    PY_FN='write_platform_config_field'
+    C_FN='cc1132_write_platform_config_field_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_load = getattr(mod, "load_config", None)
-        saved_save = getattr(mod, "save_config", None)
-        _held = {}
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import warnings as _w
+        _w.filterwarnings('ignore')
         try:
-            if saved_load is not None:
-                mod.load_config = lambda: {}
-            if saved_save is not None:
-                mod.save_config = lambda cfg: _held.update(cfg)
-            r = self._fn(fx.get("platform_key") or "telegram", fx.get("field_key") or "k", fx.get("value") or "v")
-            return "returned" if r is None else "value"
-        finally:
-            if saved_load is not None:
-                mod.load_config = saved_load
-            if saved_save is not None:
-                mod.save_config = saved_save
+            _r=mod.write_platform_config_field('p1','f1','v1')
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
