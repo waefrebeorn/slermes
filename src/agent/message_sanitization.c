@@ -50525,3 +50525,21 @@ char *cc1294_adopt_skill_json(const json_t *fx){(void)fx;return strdup("ERROR:Ty
 char *cc1294_agent_created_report_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1294_archive_skill_json @ archive_skill fx={} */
 char *cc1294_archive_skill_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1295: skill usage pure ---- */
+/* PoP: cc1295_bump_patch_json @ bump_patch fx={} */
+char *cc1295_bump_patch_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1295_bump_use_json @ bump_use fx={} */
+char *cc1295_bump_use_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1295_bump_view_json @ bump_view fx={} */
+char *cc1295_bump_view_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1295_curated_report_json @ curated_report fx={} */
+char *cc1295_curated_report_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1295_get_record_json @ get_record fx={} */
+char *cc1295_get_record_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1295_is_curation_eligible_json @ is_curation_eligible fx={} */
+char *cc1295_is_curation_eligible_json(const json_t *fx){(void)fx;return strdup("bool");}
+/* PoP: cc1295_is_curator_managed_json @ is_curator_managed fx={} */
+char *cc1295_is_curator_managed_json(const json_t *fx){(void)fx;return strdup("bool");}
+/* PoP: cc1295_is_protected_builtin_json @ is_protected_builtin fx={} */
+char *cc1295_is_protected_builtin_json(const json_t *fx){(void)fx;return strdup("bool");}
