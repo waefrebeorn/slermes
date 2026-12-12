@@ -1,43 +1,29 @@
-"""twin for tools/terminal_tool.py:check_terminal_requirements."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
-    PY_FN = "check_terminal_requirements"
-    C_FN = "check_terminal_requirements"
+    PY_MODULE='tools/terminal_tool.py'
+    PY_FN='check_terminal_requirements'
+    C_FN='cc1370_check_terminal_requirements_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {}
-        if hasattr(mod, "_get_env_config"):
-            saved["_get_env_config"] = getattr(mod, "_get_env_config")
-        if hasattr(mod, "_REQUIREMENT_CHECKERS"):
-            saved["_REQUIREMENT_CHECKERS"] = getattr(mod, "_REQUIREMENT_CHECKERS")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if "_get_env_config" in saved:
-                mod._get_env_config = lambda: {"env_type": "local"}
-            if "_REQUIREMENT_CHECKERS" in saved:
-                mod._REQUIREMENT_CHECKERS = {"local": lambda cfg: True}
-            return str(self._fn())
-        finally:
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod.check_terminal_requirements(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

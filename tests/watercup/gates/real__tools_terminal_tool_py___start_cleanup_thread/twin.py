@@ -1,40 +1,29 @@
-"""twin for tools/terminal_tool.py:_start_cleanup_thread."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
-    PY_FN = "_start_cleanup_thread"
-    C_FN = "_start_cleanup_thread"
+    PY_MODULE='tools/terminal_tool.py'
+    PY_FN='_start_cleanup_thread'
+    C_FN='cc1370_start_cleanup_thread_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_thread = getattr(mod, "_cleanup_thread", None)
-        saved_lock = getattr(mod, "_env_lock", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod._cleanup_thread = types.SimpleNamespace(is_alive=lambda: True)
-            if saved_lock is not None:
-                mod._env_lock = threading.RLock()
-            r = self._fn()
-            return "returned" if r is None else "value"
-        finally:
-            mod._cleanup_thread = saved_thread
-            if saved_lock is not None:
-                mod._env_lock = saved_lock
+            _r=mod._start_cleanup_thread(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

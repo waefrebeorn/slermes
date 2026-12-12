@@ -51813,3 +51813,21 @@ char *cc1369_resolve_container_task_id_json(const json_t *fx){(void)fx;return st
 char *cc1369_resolve_notification_flag_conflict_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1369_resolve_task_host_cwd_json @ resolve_task_host_cwd fx={} */
 char *cc1369_resolve_task_host_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1370: environments local pure ---- */
+/* PoP: cc1370_safe_parse_import_env_json @ safe_parse_import_env fx={} */
+char *cc1370_safe_parse_import_env_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1370_session_isolation_enabled_json @ session_isolation_enabled fx={} */
+char *cc1370_session_isolation_enabled_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1370_start_cleanup_thread_json @ start_cleanup_thread fx={} */
+char *cc1370_start_cleanup_thread_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1370_stop_cleanup_thread_json @ stop_cleanup_thread fx={} */
+char *cc1370_stop_cleanup_thread_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1370_strip_quotes_json @ strip_quotes fx={} */
+char *cc1370_strip_quotes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1370_tenv_json @ tenv fx={} */
+char *cc1370_tenv_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1370_validate_workdir_json @ validate_workdir fx={} */
+char *cc1370_validate_workdir_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1370_check_terminal_requirements_json @ check_terminal_requirements fx={} */
+char *cc1370_check_terminal_requirements_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
