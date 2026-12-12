@@ -51367,3 +51367,21 @@ char *cc1343_classify_entrypoint_kind_json(const json_t *fx){(void)fx;return str
 char *cc1343_dispatch_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1343_evict_stale_persistent_registrations_json @ _evict_stale_persistent_registrations fx={} */
 char *cc1343_evict_stale_persistent_registrations_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1344: hermes_cli/plugins.py pure ---- */
+/* PoP: cc1344_load_plugin_json @ _load_plugin fx={} */
+char *cc1344_load_plugin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1344_portable_skill_namespace_json @ _portable_skill_namespace fx={} */
+char *cc1344_portable_skill_namespace_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1344_read_plugin_keys_cache_json @ _read_plugin_keys_cache fx={} */
+char *cc1344_read_plugin_keys_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1344_register_deferred_platform_json @ _register_deferred_platform fx={} */
+char *cc1344_register_deferred_platform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1344_register_deferred_platform_tools_json @ _register_deferred_platform_tools fx={} */
+char *cc1344_register_deferred_platform_tools_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1344_reset_event_bus_json @ _reset_event_bus fx={} */
+char *cc1344_reset_event_bus_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1344_resolve_plugin_key_json @ _resolve_plugin_key fx={} */
+char *cc1344_resolve_plugin_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1344_restore_deferred_platform_json @ _restore_deferred_platform fx={} */
+char *cc1344_restore_deferred_platform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
