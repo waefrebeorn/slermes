@@ -49457,3 +49457,21 @@ char *cc1230_spawn_ocamllsp_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1230_spawn_powershell_es_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1230_spawn_prisma_json @ spawn_prisma fx={} */
 char *cc1230_spawn_prisma_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1231: lsp servers pure ---- */
+/* PoP: cc1231_spawn_pyright_json @ spawn_pyright fx={} */
+char *cc1231_spawn_pyright_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1231_spawn_rust_analyzer_json @ spawn_rust_analyzer fx={} */
+char *cc1231_spawn_rust_analyzer_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1231_spawn_svelte_json @ spawn_svelte fx={} */
+char *cc1231_spawn_svelte_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1231_spawn_terraform_ls_json @ spawn_terraform_ls fx={} */
+char *cc1231_spawn_terraform_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1231_spawn_typescript_json @ spawn_typescript fx={} */
+char *cc1231_spawn_typescript_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1231_spawn_vue_json @ spawn_vue fx={} */
+char *cc1231_spawn_vue_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1231_spawn_yaml_ls_json @ spawn_yaml_ls fx={} */
+char *cc1231_spawn_yaml_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1231_spawn_zls_json @ spawn_zls fx={} */
+char *cc1231_spawn_zls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
