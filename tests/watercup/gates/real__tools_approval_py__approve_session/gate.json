@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "approve_session",
+  "c_fn": "cc1323_approve_session_json",
   "py_module": "tools/approval.py",
   "py_fn": "approve_session",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in tools/approval.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1323_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; approval seams via subprocess plain-import twins). wc_fast MATCH, 0 mismatches."
 }

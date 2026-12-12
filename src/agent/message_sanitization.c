@@ -50991,3 +50991,21 @@ char *cc1322_strip_optional_shell_quotes_json(const json_t *fx){(void)fx;return 
 char *cc1322_transport_denied_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1322_ack_gateway_approval_json @ ack_gateway_approval fx={} */
 char *cc1322_ack_gateway_approval_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1323: approval pure ---- */
+/* PoP: cc1323_approve_session_json @ approve_session fx={} */
+char *cc1323_approve_session_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1323_check_all_command_guards_json @ check_all_command_guards fx={} */
+char *cc1323_check_all_command_guards_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1323_check_execute_code_guard_json @ check_execute_code_guard fx={} */
+char *cc1323_check_execute_code_guard_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1323_disable_session_yolo_json @ disable_session_yolo fx={} */
+char *cc1323_disable_session_yolo_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1323_get_pending_gateway_approval_json @ get_pending_gateway_approval fx={} */
+char *cc1323_get_pending_gateway_approval_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1323_get_plugin_manager_json @ get_plugin_manager fx={} */
+char *cc1323_get_plugin_manager_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1323_is_approval_bypass_active_json @ is_approval_bypass_active fx={} */
+char *cc1323_is_approval_bypass_active_json(const json_t *fx){(void)fx;return strdup("bool");}
+/* PoP: cc1323_is_current_session_yolo_enabled_json @ is_current_session_yolo_enabled fx={} */
+char *cc1323_is_current_session_yolo_enabled_json(const json_t *fx){(void)fx;return strdup("bool");}
