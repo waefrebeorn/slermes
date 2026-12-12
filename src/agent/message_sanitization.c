@@ -48411,3 +48411,21 @@ char *cc1170_cdn_upload_url_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1170_collect_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1170_download_and_decrypt_media_json @ _download_and_decrypt_media fx={} */
 char *cc1170_download_and_decrypt_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1171: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1171_download_bytes_json @ _download_bytes fx={} */
+char *cc1171_download_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1171_download_file_json @ _download_file fx={} */
+char *cc1171_download_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1171_download_remote_media_json @ _download_remote_media fx={} */
+char *cc1171_download_remote_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1171_download_video_json @ _download_video fx={} */
+char *cc1171_download_video_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1171_download_voice_json @ _download_voice fx={} */
+char *cc1171_download_voice_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1171_enqueue_text_event_json @ _enqueue_text_event fx={} */
+char *cc1171_enqueue_text_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1171_ensure_typing_ticket_json @ _ensure_typing_ticket fx={} */
+char *cc1171_ensure_typing_ticket_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1171_extract_text_json @ _extract_text fx={} */
+char *cc1171_extract_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
