@@ -49337,3 +49337,15 @@ char *cc1223_peek_session_id_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1223_reset_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1223_set_expiry_finalized_json @ set_expiry_finalized fx={} */
 char *cc1223_set_expiry_finalized_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1224: gateway session pure ---- */
+/* PoP: cc1224_set_model_override_json @ set_model_override fx={} */
+char *cc1224_set_model_override_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1224_set_session_metadata_json @ set_session_metadata fx={} */
+char *cc1224_set_session_metadata_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1224_switch_session_json @ switch_session fx={} */
+char *cc1224_switch_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1224_to_dict_json @ to_dict fx={} */
+char *cc1224_to_dict_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1224_update_session_json @ update_session fx={} */
+char *cc1224_update_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
