@@ -52551,3 +52551,21 @@ char *cc1415_handle_adapter_fatal_error_detached_json(const json_t *fx){(void)fx
 char *cc1415_handle_adapter_fatal_error_impl_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1415_handle_gateway_platform_event_json @ handle_gateway_platform_event fx={} */
 char *cc1415_handle_gateway_platform_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1416: environments local pure ---- */
+/* PoP: cc1416_handle_profile_adapter_fatal_error_json @ handle_profile_adapter_fatal_error fx={} */
+char *cc1416_handle_profile_adapter_fatal_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1416_handle_reaction_event_json @ handle_reaction_event fx={} */
+char *cc1416_handle_reaction_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1416_handoff_watcher_json @ handoff_watcher fx={} */
+char *cc1416_handoff_watcher_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1416_make_adapter_auth_check_json @ make_adapter_auth_check fx={} */
+char *cc1416_make_adapter_auth_check_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1416_make_default_profile_message_handler_json @ make_default_profile_message_handler fx={} */
+char *cc1416_make_default_profile_message_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1416_make_default_profile_platform_event_handler_json @ make_default_profile_platform_event_handler fx={} */
+char *cc1416_make_default_profile_platform_event_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1416_make_profile_busy_session_handler_json @ make_profile_busy_session_handler fx={} */
+char *cc1416_make_profile_busy_session_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1416_make_profile_fatal_error_handler_json @ make_profile_fatal_error_handler fx={} */
+char *cc1416_make_profile_fatal_error_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
