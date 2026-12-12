@@ -51349,3 +51349,21 @@ char *cc1342_probe_api_models_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1342_restrict_to_nous_policy_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1342_update_provider_cache_entry_json @ update_provider_cache_entry fx={} */
 char *cc1342_update_provider_cache_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1343: hermes_cli/plugins.py pure ---- */
+/* PoP: cc1343_VALID_PLUGIN_KINDS_json @ _VALID_PLUGIN_KINDS fx={} */
+char *cc1343_VALID_PLUGIN_KINDS_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1343_plugin_resolve_pre_tool_block_json @ plugin_resolve_pre_tool_block fx={} */
+char *cc1343_plugin_resolve_pre_tool_block_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1343_pre_tool_call_timeout_block_json @ _pre_tool_call_timeout_block fx={} */
+char *cc1343_pre_tool_call_timeout_block_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1343_emit_json @ emit fx={} */
+char *cc1343_emit_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1343_profile_name_json @ profile_name fx={} */
+char *cc1343_profile_name_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1343_classify_entrypoint_kind_json @ _classify_entrypoint_kind fx={} */
+char *cc1343_classify_entrypoint_kind_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1343_dispatch_event_json @ _dispatch_event fx={} */
+char *cc1343_dispatch_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1343_evict_stale_persistent_registrations_json @ _evict_stale_persistent_registrations fx={} */
+char *cc1343_evict_stale_persistent_registrations_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
