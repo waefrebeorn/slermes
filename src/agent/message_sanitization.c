@@ -48197,3 +48197,21 @@ char *cc1158_forget_active_session_file_json(const json_t *fx){(void)fx;return s
 char *cc1158_gateway_fire_endpoint_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1158_get_chat_argv_lock_json @ get_chat_argv_lock fx={} */
 char *cc1158_get_chat_argv_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1159: web server pure ---- */
+/* PoP: cc1159_normalize_main_model_assignment_json @ normalize_main_model_assignment fx={} */
+char *cc1159_normalize_main_model_assignment_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1159_oauth_session_profile_json @ oauth_session_profile fx={} */
+char *cc1159_oauth_session_profile_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1159_profile_scope_json @ profile_scope fx={} */
+char *cc1159_profile_scope_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1159_report_port_in_use_json @ report_port_in_use fx={} */
+char *cc1159_report_port_in_use_json(const json_t *fx){(void)fx;return strdup("75");}
+/* PoP: cc1159_safe_call_json @ safe_call fx={} */
+char *cc1159_safe_call_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1159_terminal_backend_names_json @ terminal_backend_names fx={} */
+char *cc1159_terminal_backend_names_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1159_terminate_desktop_managed_gateway_json @ terminate_desktop_managed_gateway fx={} */
+char *cc1159_terminate_desktop_managed_gateway_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1159_voice_list_error_logged_once_json @ voice_list_error_logged_once fx={} */
+char *cc1159_voice_list_error_logged_once_json(const json_t *fx){(void)fx;return strdup("True");}

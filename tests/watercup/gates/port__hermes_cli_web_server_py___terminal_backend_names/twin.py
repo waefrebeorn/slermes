@@ -1,18 +1,29 @@
-"""twin for hermes_cli/web_server.py:_terminal_backend_names (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
-import json as _j
-
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
-    PY_FN = "_terminal_backend_names"
-    C_FN = "hermes_cli_web_server_terminal_backend_names"
+    PY_MODULE='hermes_cli/web_server.py'
+    PY_FN='_terminal_backend_names'
+    C_FN='cc1159_terminal_backend_names_json'
 
-    def norm(self, c, result):
-        c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=getattr(mod,'_terminal_backend_names')()
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

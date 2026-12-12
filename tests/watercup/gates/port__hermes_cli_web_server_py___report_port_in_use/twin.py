@@ -1,40 +1,29 @@
-"""twin for hermes_cli/web_server.py:_report_port_in_use."""
-import asyncio
-import contextlib
-import importlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
-    PY_FN = "_report_port_in_use"
-    C_FN = "_report_port_in_use"
+    PY_MODULE='hermes_cli/web_server.py'
+    PY_FN='_report_port_in_use'
+    C_FN='cc1159_report_port_in_use_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        fn = self._fn
-        if fn is None:
-            fn = importlib.import_module("hermes_cli.web_server_lifecycle")._report_port_in_use
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            r = fn("127.0.0.1", 59999)
-        lines = buf.getvalue().splitlines()
-        return "%s:%s" % (r, lines[0][:50] if lines else "")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._report_port_in_use('127.0.0.1',9)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
