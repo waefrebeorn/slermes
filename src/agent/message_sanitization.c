@@ -52421,3 +52421,7 @@ char *cc1407_running_json(const json_t *fx){(void)fx;return strdup("ERROR:Attrib
 char *cc1407_silent_audio_hint_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1407_start_listening_json @ start_listening fx={} */
 char *cc1407_start_listening_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1408: environments local pure ---- */
+/* PoP: cc1408_stop_listening_json @ stop_listening fx={} */
+char *cc1408_stop_listening_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
