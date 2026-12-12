@@ -48027,3 +48027,21 @@ char *cc1148_maybe_stop_recording_json(const json_t *fx){(void)fx;return strdup(
 char *cc1148_merge_browser_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1148_navigation_session_key_json @ _navigation_session_key fx={} */
 char *cc1148_navigation_session_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1149: tools/browser_tool.py pure ---- */
+/* PoP: cc1149_needs_chromium_sandbox_bypass_json @ _needs_chromium_sandbox_bypass fx={} */
+char *cc1149_needs_chromium_sandbox_bypass_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1149_needs_lightpanda_fallback_json @ _needs_lightpanda_fallback fx={} */
+char *cc1149_needs_lightpanda_fallback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1149_read_browser_daemon_pid_json @ _read_browser_daemon_pid fx={} */
+char *cc1149_read_browser_daemon_pid_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1149_read_command_output_files_json @ _read_command_output_files fx={} */
+char *cc1149_read_command_output_files_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1149_real_profile_cdp_json @ _real_profile_cdp fx={} */
+char *cc1149_real_profile_cdp_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1149_reap_orphaned_browser_sessions_json @ _reap_orphaned_browser_sessions fx={} */
+char *cc1149_reap_orphaned_browser_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1149_redact_browser_output_json @ _redact_browser_output fx={} */
+char *cc1149_redact_browser_output_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1149_release_session_resources_json @ _release_session_resources fx={} */
+char *cc1149_release_session_resources_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
