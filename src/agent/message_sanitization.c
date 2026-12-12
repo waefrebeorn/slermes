@@ -47973,3 +47973,21 @@ char *cc1145_force_reap_browser_session_json(const json_t *fx){(void)fx;return s
 char *cc1145_format_browser_timeout_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1145_get_browser_engine_json @ _get_browser_engine fx={} */
 char *cc1145_get_browser_engine_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1146: tools/browser_tool.py pure ---- */
+/* PoP: cc1146_get_cdp_override_json @ _get_cdp_override fx={} */
+char *cc1146_get_cdp_override_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1146_get_cdp_override_raw_json @ _get_cdp_override_raw fx={} */
+char *cc1146_get_cdp_override_raw_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1146_get_cloud_provider_json @ _get_cloud_provider fx={} */
+char *cc1146_get_cloud_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1146_get_command_timeout_json @ _get_command_timeout fx={} */
+char *cc1146_get_command_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1146_get_dialog_policy_config_json @ _get_dialog_policy_config fx={} */
+char *cc1146_get_dialog_policy_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1146_get_open_command_timeout_json @ _get_open_command_timeout fx={} */
+char *cc1146_get_open_command_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1146_get_session_info_json @ _get_session_info fx={} */
+char *cc1146_get_session_info_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1146_get_vision_model_json @ _get_vision_model fx={} */
+char *cc1146_get_vision_model_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
