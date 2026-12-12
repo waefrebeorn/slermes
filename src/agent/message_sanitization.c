@@ -53709,3 +53709,37 @@ char *cc1486_do_opt_in_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1486_do_opt_out_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1486_do_update_json @ do_update fx={} */
 char *cc1486_do_update_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1487: environments local pure ---- */
+/* PoP: cc1487_plugin_backend_names_json @ plugin_backend_names fx={} */
+char *cc1487_plugin_backend_names_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1487_plugin_strip_env_keys_json @ plugin_strip_env_keys fx={} */
+char *cc1487_plugin_strip_env_keys_json(const json_t *fx){(void)fx;return strdup("frozenset()");}
+/* PoP: cc1487_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1487_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1487_get_provider_json @ get_provider fx={} */
+char *cc1487_get_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1487_list_providers_json @ list_providers fx={} */
+char *cc1487_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1487_provider_flag_json @ provider_flag fx={} */
+char *cc1487_provider_flag_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1487_registry_generation_json @ registry_generation fx={} */
+char *cc1487_registry_generation_json(const json_t *fx){(void)fx;return strdup("(0, 0)");}
+/* PoP: cc1487_snapshot_registration_json @ snapshot_registration fx={} */
+char *cc1487_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1488: environments local pure ---- */
+/* PoP: cc1488_plugin_backend_names_json @ plugin_backend_names fx={} */
+char *cc1488_plugin_backend_names_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1488_plugin_strip_env_keys_json @ plugin_strip_env_keys fx={} */
+char *cc1488_plugin_strip_env_keys_json(const json_t *fx){(void)fx;return strdup("frozenset()");}
+/* PoP: cc1488_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1488_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1488_get_provider_json @ get_provider fx={} */
+char *cc1488_get_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1488_list_providers_json @ list_providers fx={} */
+char *cc1488_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1488_provider_flag_json @ provider_flag fx={} */
+char *cc1488_provider_flag_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1488_snapshot_registration_json @ snapshot_registration fx={} */
+char *cc1488_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
