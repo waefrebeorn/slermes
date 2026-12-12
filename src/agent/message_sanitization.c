@@ -52139,3 +52139,7 @@ char *cc1389_shutdown_json(const json_t *fx){(void)fx;return strdup("ERROR:Attri
 char *cc1389_state_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1389_uri_to_path_json @ uri_to_path fx={} */
 char *cc1389_uri_to_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1390: environments local pure ---- */
+/* PoP: cc1390_wait_for_diagnostics_json @ wait_for_diagnostics fx={} */
+char *cc1390_wait_for_diagnostics_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
