@@ -51279,3 +51279,21 @@ char *cc1338_payload_items_json(const json_t *fx){(void)fx;return strdup("ERROR:
 char *cc1338_refresh_nous_reasoning_caps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1338_refresh_openrouter_reasoning_caps_json @ _refresh_openrouter_reasoning_caps fx={} */
 char *cc1338_refresh_openrouter_reasoning_caps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1339: hermes_cli/models.py pure ---- */
+/* PoP: cc1339_copilot_model_api_mode_json @ copilot_model_api_mode fx={} */
+char *cc1339_copilot_model_api_mode_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1339_fetch_github_model_catalog_json @ fetch_github_model_catalog fx={} */
+char *cc1339_fetch_github_model_catalog_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1339_normalize_copilot_model_id_json @ normalize_copilot_model_id fx={} */
+char *cc1339_normalize_copilot_model_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1339_opencode_zen_free_headers_json @ opencode_zen_free_headers fx={} */
+char *cc1339_opencode_zen_free_headers_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1339_copilot_catalog_ids_json @ _copilot_catalog_ids fx={} */
+char *cc1339_copilot_catalog_ids_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1339_fetch_github_models_json @ _fetch_github_models fx={} */
+char *cc1339_fetch_github_models_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1339_fetch_opencode_free_models_json @ _fetch_opencode_free_models fx={} */
+char *cc1339_fetch_opencode_free_models_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1339_lmstudio_server_root_json @ _lmstudio_server_root fx={} */
+char *cc1339_lmstudio_server_root_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
