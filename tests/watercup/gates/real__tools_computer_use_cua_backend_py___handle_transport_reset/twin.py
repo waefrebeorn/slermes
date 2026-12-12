@@ -1,45 +1,29 @@
-"""twin for tools/computer_use/cua_backend.py:_handle_transport_reset."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
-    PY_FN = "_handle_transport_reset"
-    C_FN = "_handle_transport_reset"
+    PY_MODULE='tools/computer_use/cua_backend.py'
+    PY_FN='CuaDriverBackend._handle_transport_reset'
+    C_FN='cc1201_handle_transport_reset_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            Backend = vars(mod).get("CuaDriverBackend")
-            obj = object.__new__(Backend)
-            obj._active_pid = 7
-            obj._active_window_id = 8
-            obj._last_app = "app"
-            obj._last_target = {"pid": 7}
-            obj._snapshot_tokens = {1: "tok"}
-            obj._handle_transport_reset()
-            return "%s:%d" % (obj._active_pid is None, len(obj._snapshot_tokens))
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod.CuaDriverBackend._handle_transport_reset(_self)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

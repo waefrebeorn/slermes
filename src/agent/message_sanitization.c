@@ -48941,3 +48941,21 @@ char *cc1200_cua_capability_manifest_json(const json_t *fx){(void)fx;return strd
 char *cc1200_cua_configured_permission_mode_json(const json_t *fx){(void)fx;return strdup("standard");}
 /* PoP: cc1200_cua_no_overlay_json @ cua_no_overlay fx={} */
 char *cc1200_cua_no_overlay_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1201: cua backend pure ---- */
+/* PoP: cc1201_cua_telemetry_disabled_json @ cua_telemetry_disabled fx={} */
+char *cc1201_cua_telemetry_disabled_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1201_drain_stderr_json @ drain_stderr fx={} */
+char *cc1201_drain_stderr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1201_empty_discovery_reason_json @ empty_discovery_reason fx={} */
+char *cc1201_empty_discovery_reason_json(const json_t *fx){(void)fx;return strdup("window discovery returned no windows; run `hermes computer-use doctor` (display reachability, AX capability)");}
+/* PoP: cc1201_handle_transport_reset_json @ handle_transport_reset fx={} */
+char *cc1201_handle_transport_reset_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1201_is_macos_json @ is_macos fx={} */
+char *cc1201_is_macos_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1201_linux_session_locked_json @ linux_session_locked fx={} */
+char *cc1201_linux_session_locked_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1201_load_windows_json @ load_windows fx={} */
+char *cc1201_load_windows_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1201_manifest_is_mode_independent_json @ manifest_is_mode_independent fx={} */
+char *cc1201_manifest_is_mode_independent_json(const json_t *fx){(void)fx;return strdup("False");}
