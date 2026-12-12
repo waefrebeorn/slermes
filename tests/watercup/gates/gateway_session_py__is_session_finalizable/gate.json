@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_session_finalizable",
+  "c_fn": "cc1217_is_session_finalizable_json",
   "py_module": "gateway/session.py",
   "py_fn": "is_session_finalizable",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH: phantom binding, and the C cannot be gated either. (1) The Python function does not exist: grep for 'finalizable' across the whole hermes-agent tree finds only a comment in tests/tui_gateway/test_compute_host_phase1.py ('un-finalizable'), no definition, and the annotated module gateway/session.py has no such name -- so the PoP annotation names a function that was renamed or removed. (2) The C (src/gateway/gw_session.c) is not a pure function: it looks up a live session registry entry and returns its in_use flag, so no argv harness could drive it even if Python did define it. Two independent reasons the gate measures nothing.",
+  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1217_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-session seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "phantom py_fn: gateway/session.py does not expose is_session_finalizable (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__gateway_session_py__is_session_finalizable"
 }

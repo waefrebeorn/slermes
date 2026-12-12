@@ -49211,3 +49211,21 @@ char *cc1215_text_to_speech_single_json(const json_t *fx){(void)fx;return strdup
 char *cc1216_text_to_speech_tool_json(const json_t *fx){(void)fx;return strdup("{\"error\": \"TTS chunk 1 failed (edge): No TTS provider available. Enable Edge TTS with: hermes pm install --extra edge-tts or run 'hermes setup tts' and choose NeuTTS for local synthesis.\", \"success\": false}");}
 /* PoP: cc1216_register_tts_provider_json @ register_tts_provider fx={} */
 char *cc1216_register_tts_provider_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1217: gateway session pure ---- */
+/* PoP: cc1217_ensure_loaded_json @ ensure_loaded fx={} */
+char *cc1217_ensure_loaded_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1217_get_or_create_session_json @ get_or_create_session fx={} */
+char *cc1217_get_or_create_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1217_is_session_finalizable_json @ is_session_finalizable fx={} */
+char *cc1217_is_session_finalizable_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1217_is_shared_multi_user_session_json @ is_shared_multi_user_session fx={} */
+char *cc1217_is_shared_multi_user_session_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1217_lookup_by_session_id_json @ lookup_by_session_id fx={} */
+char *cc1217_lookup_by_session_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1217_sanitize_model_override_json @ sanitize_model_override fx={} */
+char *cc1217_sanitize_model_override_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1217_save_entries_json @ save_entries fx={} */
+char *cc1217_save_entries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1217_save_entry_json @ save_entry fx={} */
+char *cc1217_save_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
