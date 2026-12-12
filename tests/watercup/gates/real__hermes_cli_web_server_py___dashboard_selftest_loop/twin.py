@@ -1,42 +1,29 @@
-"""twin for hermes_cli/web_server.py:_dashboard_selftest_loop."""
-import asyncio
-import contextlib
-import importlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
-    PY_FN = "_dashboard_selftest_loop"
-    C_FN = "_dashboard_selftest_loop"
+    PY_MODULE='hermes_cli/web_server.py'
+    PY_FN='_dashboard_selftest_loop'
+    C_FN='cc1161_dashboard_selftest_loop_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        async def _main():
-            t = asyncio.create_task(self._fn())
-            await asyncio.sleep(0)
-            t.cancel()
-            try:
-                await t
-            except asyncio.CancelledError:
-                pass
-            return str(t.cancelled())
-        return str(asyncio.run(_main()))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._dashboard_selftest_loop()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

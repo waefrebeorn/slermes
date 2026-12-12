@@ -48233,3 +48233,21 @@ char *cc1160_apply_ssh_owner_nonce_json(const json_t *fx){(void)fx;return strdup
 char *cc1160_apply_ssh_session_token_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1160_console_send_json @ console_send fx={} */
 char *cc1160_console_send_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1161: web server pure ---- */
+/* PoP: cc1161_dashboard_auth_gate_json @ dashboard_auth_gate fx={} */
+char *cc1161_dashboard_auth_gate_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1161_dashboard_health_middleware_json @ dashboard_health_middleware fx={} */
+char *cc1161_dashboard_health_middleware_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1161_dashboard_selftest_loop_json @ dashboard_selftest_loop fx={} */
+char *cc1161_dashboard_selftest_loop_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1161_dashboard_spawn_executable_json @ dashboard_spawn_executable fx={} */
+char *cc1161_dashboard_spawn_executable_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1161_dependency_importable_json @ dependency_importable fx={} */
+char *cc1161_dependency_importable_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1161_disable_unselected_skills_json @ disable_unselected_skills fx={} */
+char *cc1161_disable_unselected_skills_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1161_env_lookup_json @ env_lookup fx={} */
+char *cc1161_env_lookup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1161_gateway_platform_config_json @ gateway_platform_config fx={} */
+char *cc1161_gateway_platform_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

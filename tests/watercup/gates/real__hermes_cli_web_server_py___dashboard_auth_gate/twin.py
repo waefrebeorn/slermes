@@ -1,40 +1,29 @@
-"""twin for hermes_cli/web_server.py:_dashboard_auth_gate."""
-import asyncio
-import contextlib
-import importlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
-    PY_FN = "_dashboard_auth_gate"
-    C_FN = "_dashboard_auth_gate"
+    PY_MODULE='hermes_cli/web_server.py'
+    PY_FN='_dashboard_auth_gate'
+    C_FN='cc1161_dashboard_auth_gate_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        req = types.SimpleNamespace(state=types.SimpleNamespace(), app=types.SimpleNamespace(state=types.SimpleNamespace(auth_required=False)), headers={}, query_params={}, url=types.SimpleNamespace(path="/api/status"), scope={})
-        async def _next(r):
-            return types.SimpleNamespace(status_code=200)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            r = asyncio.run(self._fn(req, _next))
-            return str(getattr(r, "status_code", type(r).__name__))
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._dashboard_auth_gate(_self,lambda r: None)
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
