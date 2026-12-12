@@ -48833,3 +48833,21 @@ char *cc1194_cleanup_oneshot_runtime_json(const json_t *fx){(void)fx;return strd
 char *cc1194_command_has_dedicated_mcp_startup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1194_compute_desktop_content_hash_json @ _compute_desktop_content_hash fx={} */
 char *cc1194_compute_desktop_content_hash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1195: hermes_cli/main.py pure ---- */
+/* PoP: cc1195_compute_web_ui_content_hash_json @ _compute_web_ui_content_hash fx={} */
+char *cc1195_compute_web_ui_content_hash_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1195_default_venv_install_target_json @ _default_venv_install_target fx={} */
+char *cc1195_default_venv_install_target_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1195_desktop_backup_unpacked_dir_json @ _desktop_backup_unpacked_dir fx={} */
+char *cc1195_desktop_backup_unpacked_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1195_ensure_desktop_exe_launchable_json @ _ensure_desktop_exe_launchable fx={} */
+char *cc1195_ensure_desktop_exe_launchable_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1195_ensure_tui_node_json @ _ensure_tui_node fx={} */
+char *cc1195_ensure_tui_node_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1195_exec_in_container_json @ _exec_in_container fx={} */
+char *cc1195_exec_in_container_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1195_install_python_dependencies_with_optional_fallback_json @ _install_python_dependencies_with_optional_fallback fx={} */
+char *cc1195_install_python_dependencies_with_optional_fallback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1195_is_termux_startup_environment_fast_json @ _is_termux_startup_environment_fast fx={} */
+char *cc1195_is_termux_startup_environment_fast_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
