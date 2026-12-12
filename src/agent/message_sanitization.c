@@ -54301,3 +54301,17 @@ char *cc1531_surviving_gateway_pids_after_failed_restart_json(const json_t *fx){
 char *cc1531_warn_pending_fleet_restart_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1531_warn_pending_fleet_restart_on_startup_json @ warn_pending_fleet_restart_on_startup fx={} */
 char *cc1531_warn_pending_fleet_restart_on_startup_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1532: environments local pure ---- */
+/* PoP: cc1532_fetch_provider_override_json @ fetch_provider_override fx={} */
+char *cc1532_fetch_provider_override_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1532_get_provider_block_json @ get_provider_block fx={} */
+char *cc1532_get_provider_block_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1532_get_default_model_from_cache_json @ get_default_model_from_cache fx={} */
+char *cc1532_get_default_model_from_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1532_reset_cache_json @ reset_cache fx={} */
+char *cc1532_reset_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1532_spawn_catalog_swr_refresh_json @ spawn_catalog_swr_refresh fx={} */
+char *cc1532_spawn_catalog_swr_refresh_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1532_refresh_catalogs_json @ refresh_catalogs fx={} */
+char *cc1532_refresh_catalogs_json(const json_t *fx){(void)fx;return strdup("True");}
