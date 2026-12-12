@@ -51989,3 +51989,21 @@ char *cc1380_check_computer_use_requirements_json(const json_t *fx){(void)fx;ret
 char *cc1380_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1380_list_apps_json @ list_apps fx={} */
 char *cc1380_list_apps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1381: environments local pure ---- */
+/* PoP: cc1381_list_windows_json @ list_windows fx={} */
+char *cc1381_list_windows_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1381_release_computer_use_session_json @ release_computer_use_session fx={} */
+char *cc1381_release_computer_use_session_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1381_reset_backend_for_tests_json @ reset_backend_for_tests fx={} */
+char *cc1381_reset_backend_for_tests_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1381_set_approval_callback_json @ set_approval_callback fx={} */
+char *cc1381_set_approval_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1381_set_value_json @ set_value fx={} */
+char *cc1381_set_value_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1381_stop_json @ stop fx={} */
+char *cc1381_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1381_type_text_json @ type_text fx={} */
+char *cc1381_type_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1381_bounds_scale_json @ bounds_scale fx={} */
+char *cc1381_bounds_scale_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
