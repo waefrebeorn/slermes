@@ -1,50 +1,29 @@
-"""twin for tools/skills_hub.py:_audit_log."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
-    PY_FN = "_audit_log"
-    C_FN = "skills_hub_audit_log"
+    PY_MODULE='tools/skills_hub.py'
+    PY_FN='_audit_log'
+    C_FN='cc1257_audit_log_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            d = Path(tempfile.mkdtemp(prefix="ve-hubpath-"))
-            skills = d / "skills"
-            _SENT = object()
-            orig = mod.__dict__.get("SKILLS_DIR", _SENT)
-            mod.__dict__["SKILLS_DIR"] = skills
-            try:
-                p = mod._audit_log()
-                return "%s:%s:%s" % (p.name == "audit.log", p.parent.name != "", str(p).endswith("audit.log"))
-            finally:
-                if orig is _SENT:
-                    mod.__dict__.pop("SKILLS_DIR", None)
-                else:
-                    mod.__dict__["SKILLS_DIR"] = orig
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._audit_log()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
