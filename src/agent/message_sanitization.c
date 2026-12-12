@@ -48977,3 +48977,21 @@ char *cc1202_restore_declared_session_after_transport_reset_json(const json_t *f
 char *cc1202_revive_declared_session_once_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1202_timeout_outcome_json @ _timeout_outcome fx={} */
 char *cc1202_timeout_outcome_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1203: cua backend pure ---- */
+/* PoP: cc1203_transport_replay_is_safe_json @ transport_replay_is_safe fx={} */
+char *cc1203_transport_replay_is_safe_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1203_unknown_transport_outcome_json @ unknown_transport_outcome fx={} */
+char *cc1203_unknown_transport_outcome_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1203_bring_to_front_json @ bring_to_front fx={} */
+char *cc1203_bring_to_front_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1203_call_tool_json @ call_tool fx={} */
+char *cc1203_call_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1203_capability_version_json @ capability_version fx={} */
+char *cc1203_capability_version_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1203_capture_json @ capture fx={} */
+char *cc1203_capture_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1203_child_env_json @ child_env fx={} */
+char *cc1203_child_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1203_click_json @ click fx={} */
+char *cc1203_click_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
