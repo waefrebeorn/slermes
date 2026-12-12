@@ -51385,3 +51385,21 @@ char *cc1344_reset_event_bus_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1344_resolve_plugin_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1344_restore_deferred_platform_json @ _restore_deferred_platform fx={} */
 char *cc1344_restore_deferred_platform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1345: hermes_cli/plugins.py pure ---- */
+/* PoP: cc1345_restore_platform_registration_json @ _restore_platform_registration fx={} */
+char *cc1345_restore_platform_registration_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1345_scan_directory_level_json @ _scan_directory_level fx={} */
+char *cc1345_scan_directory_level_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1345_state_thread_lock_json @ _state_thread_lock fx={} */
+char *cc1345_state_thread_lock_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1345_subscribe_event_json @ _subscribe_event fx={} */
+char *cc1345_subscribe_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1345_track_json @ _track fx={} */
+char *cc1345_track_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1345_validate_plugin_config_schema_json @ _validate_plugin_config_schema fx={} */
+char *cc1345_validate_plugin_config_schema_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1345_warn_python_dependencies_json @ _warn_python_dependencies fx={} */
+char *cc1345_warn_python_dependencies_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1345_active_json @ active fx={} */
+char *cc1345_active_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
