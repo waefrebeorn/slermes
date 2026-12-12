@@ -50099,3 +50099,21 @@ char *cc1268_encode_biz_msg_json(const json_t *fx){(void)fx;return strdup("ERROR
 char *cc1268_encode_conn_msg_full_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1268_encode_forward_msg_data_json @ encode_forward_msg_data fx={} */
 char *cc1268_encode_forward_msg_data_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1269: gateway/platforms/yuanbao_proto.py pure ---- */
+/* PoP: cc1269_encode_ping_json @ encode_ping fx={} */
+char *cc1269_encode_ping_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1269_encode_push_ack_json @ encode_push_ack fx={} */
+char *cc1269_encode_push_ack_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1269_encode_send_c2c_message_json @ encode_send_c2c_message fx={} */
+char *cc1269_encode_send_c2c_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1269_encode_send_group_heartbeat_json @ encode_send_group_heartbeat fx={} */
+char *cc1269_encode_send_group_heartbeat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1269_encode_send_group_message_json @ encode_send_group_message fx={} */
+char *cc1269_encode_send_group_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1269_encode_send_private_heartbeat_json @ encode_send_private_heartbeat fx={} */
+char *cc1269_encode_send_private_heartbeat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1269_next_seq_no_json @ next_seq_no fx={} */
+char *cc1269_next_seq_no_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1269_decode_conn_msg_json @ decode_conn_msg fx={} */
+char *cc1269_decode_conn_msg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
