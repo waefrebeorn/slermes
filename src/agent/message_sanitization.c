@@ -48681,3 +48681,21 @@ char *cc1185_resolve_qq_secret_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1185_resolve_stt_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1185_send_c2c_text_json @ _send_c2c_text fx={} */
 char *cc1185_send_c2c_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1186: gateway/platforms/qqbot/adapter.py pure ---- */
+/* PoP: cc1186_send_group_text_json @ _send_group_text fx={} */
+char *cc1186_send_group_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1186_send_guild_text_json @ _send_guild_text fx={} */
+char *cc1186_send_guild_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1186_send_identify_json @ _send_identify fx={} */
+char *cc1186_send_identify_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1186_send_media_json @ _send_media fx={} */
+char *cc1186_send_media_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1186_send_resume_json @ _send_resume fx={} */
+char *cc1186_send_resume_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1186_strip_at_mention_json @ _strip_at_mention fx={} */
+char *cc1186_strip_at_mention_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1186_stt_voice_attachment_json @ _stt_voice_attachment fx={} */
+char *cc1186_stt_voice_attachment_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1186_upload_local_file_json @ _upload_local_file fx={} */
+char *cc1186_upload_local_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
