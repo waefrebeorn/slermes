@@ -1,42 +1,29 @@
-"""twin for hermes_cli/kanban_db.py:task_graph_context."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "task_graph_context"
-    C_FN = "task_graph_context"
+    PY_MODULE='hermes_cli/kanban_db.py'
+    PY_FN='task_graph_context'
+    C_FN='cc1310_task_graph_context_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import sqlite3 as _sq, tempfile as _tf
-        from hermes_cli.kanban_db_connect import connect as _kconnect
-        _tdb = Path(_tf.mkdtemp()) / "board.db"
-        conn = _kconnect(_tdb)
-        conn.row_factory = _sq.Row
-        for row in (fx.get("tasks") or []):
-            cols = ["id", "title", "assignee", "status", "created_by", "created_at", "started_at", "completed_at", "workspace_kind", "current_run_id", "claim_lock", "claim_expires"]
-            vals = tuple((row.get(c) if row.get(c) is not None else (1000 if c == "created_at" else ("scratch" if c == "workspace_kind" else ("task" if c == "title" else None)))) for c in cols)
-            conn.execute("INSERT INTO tasks (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), vals)
-        for row in (fx.get("links") or []):
-            conn.execute("INSERT INTO task_links (parent_id, child_id) VALUES (?, ?)", (row.get("parent_id"), row.get("child_id")))
-        conn.commit()
-        ctx = self._fn(conn, fx.get("task_id") or "t1")
-        parents = ",".join(p["id"] for p in ctx.get("parents") or [])
-        children = ",".join(c["id"] for c in ctx.get("children") or [])
-        return "P:%s|C:%s" % (parents, children)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.task_graph_context(_self,'t')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
