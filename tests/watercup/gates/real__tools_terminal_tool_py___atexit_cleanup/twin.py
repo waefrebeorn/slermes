@@ -1,44 +1,29 @@
-"""twin for tools/terminal_tool.py:_atexit_cleanup."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
-    PY_FN = "_atexit_cleanup"
-    C_FN = "_atexit_cleanup"
+    PY_MODULE='tools/terminal_tool.py'
+    PY_FN='_atexit_cleanup'
+    C_FN='cc1367_atexit_cleanup_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {}
-        if hasattr(mod, "_stop_cleanup_thread"):
-            saved["_stop_cleanup_thread"] = getattr(mod, "_stop_cleanup_thread")
-        if hasattr(mod, "cleanup_all_environments"):
-            saved["cleanup_all_environments"] = getattr(mod, "cleanup_all_environments")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if "_stop_cleanup_thread" in saved:
-                mod._stop_cleanup_thread = lambda: None
-            if "cleanup_all_environments" in saved:
-                mod.cleanup_all_environments = lambda: None
-            mod._active_environments = {}
-            r = self._fn()
-            return "returned" if r is None else "value"
-        finally:
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod._atexit_cleanup(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

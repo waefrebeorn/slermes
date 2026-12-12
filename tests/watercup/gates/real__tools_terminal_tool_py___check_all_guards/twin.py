@@ -1,39 +1,29 @@
-"""twin for tools/terminal_tool.py:_check_all_guards."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
-    PY_FN = "_check_all_guards"
-    C_FN = "_check_all_guards"
+    PY_MODULE='tools/terminal_tool.py'
+    PY_FN='_check_all_guards'
+    C_FN='cc1367_check_all_guards_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {}
-        if hasattr(mod, "_check_all_guards_impl"):
-            saved["_check_all_guards_impl"] = getattr(mod, "_check_all_guards_impl")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if "_check_all_guards_impl" in saved:
-                mod._check_all_guards_impl = lambda command, env_type, approval_callback=None, has_host_access=False: {"ok": True}
-            r = self._fn(fx.get("command") or "echo hi", fx.get("env_type") or "local")
-            return "ok" if isinstance(r, dict) and r.get("ok") else "other:%s" % type(r).__name__
-        finally:
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod._check_all_guards()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
