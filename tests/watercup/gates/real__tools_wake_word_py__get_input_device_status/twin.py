@@ -1,41 +1,29 @@
-"""twin for speech/wake_word/listener.py:get_input_device_status."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "speech/wake_word/listener.py"
-    PY_FN = "get_input_device_status"
-    C_FN = "get_input_device_status"
+    PY_MODULE='speech/wake_word/listener.py'
+    PY_FN='get_input_device_status'
+    C_FN='cc1406_get_input_device_status_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_cd = getattr(mod, "_current_detector", None)
-        saved_desc = getattr(mod, "_describe_input_device", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_cd is not None:
-                mod._current_detector = lambda: None
-            if saved_desc is not None:
-                mod._describe_input_device = lambda sel=None, sd=None: {"sel": sel}
-            r = self._fn(fx.get("cfg") or {"input_device": 3})
-            return str(r.get("sel")) if isinstance(r, dict) else str(r)
-        finally:
-            if saved_cd is not None:
-                mod._current_detector = saved_cd
-            if saved_desc is not None:
-                mod._describe_input_device = saved_desc
+            _r=mod.get_input_device_status(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

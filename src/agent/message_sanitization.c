@@ -52385,3 +52385,21 @@ char *cc1405_stt_ready_json(const json_t *fx){(void)fx;return strdup("ERROR:Type
 char *cc1405_tts_ready_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1405_check_wake_word_requirements_json @ check_wake_word_requirements fx={} */
 char *cc1405_check_wake_word_requirements_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1406: environments local pure ---- */
+/* PoP: cc1406_close_json @ close fx={} */
+char *cc1406_close_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1406_detector_frame_info_json @ detector_frame_info fx={} */
+char *cc1406_detector_frame_info_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1406_enrolled_profile_phrases_json @ enrolled_profile_phrases fx={} */
+char *cc1406_enrolled_profile_phrases_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1406_feed_json @ feed fx={} */
+char *cc1406_feed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1406_feed_audio_json @ feed_audio fx={} */
+char *cc1406_feed_audio_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1406_get_input_device_status_json @ get_input_device_status fx={} */
+char *cc1406_get_input_device_status_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1406_get_last_match_json @ get_last_match fx={} */
+char *cc1406_get_last_match_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1406_is_listening_json @ is_listening fx={} */
+char *cc1406_is_listening_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

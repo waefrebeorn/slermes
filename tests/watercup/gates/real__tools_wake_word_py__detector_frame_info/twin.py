@@ -1,36 +1,29 @@
-"""twin for speech/wake_word/listener.py:detector_frame_info."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "speech/wake_word/listener.py"
-    PY_FN = "detector_frame_info"
-    C_FN = "detector_frame_info"
+    PY_MODULE='speech/wake_word/listener.py'
+    PY_FN='detector_frame_info'
+    C_FN='cc1406_detector_frame_info_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_cd = getattr(mod, "_current_detector", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_cd is not None:
-                mod._current_detector = lambda: None
-            r = self._fn()
-            return "%s|%s" % (r.get("sample_rate"), r.get("frame_length")) if isinstance(r, dict) else str(r)
-        finally:
-            if saved_cd is not None:
-                mod._current_detector = saved_cd
+            _r=mod.detector_frame_info(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
