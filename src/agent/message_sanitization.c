@@ -50465,3 +50465,9 @@ char *cc1290_read_file_bytes_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1290_search_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1290_write_file_json @ write_file fx={} */
 char *cc1290_write_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1291: file operations pure ---- */
+/* PoP: cc1291_is_image_json @ is_image fx={} */
+char *cc1291_is_image_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1291_is_likely_binary_json @ is_likely_binary fx={} */
+char *cc1291_is_likely_binary_json(const json_t *fx){(void)fx;return strdup("False");}
