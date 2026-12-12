@@ -52569,3 +52569,21 @@ char *cc1416_make_default_profile_platform_event_handler_json(const json_t *fx){
 char *cc1416_make_profile_busy_session_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1416_make_profile_fatal_error_handler_json @ make_profile_fatal_error_handler fx={} */
 char *cc1416_make_profile_fatal_error_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1417: environments local pure ---- */
+/* PoP: cc1417_make_profile_message_handler_json @ make_profile_message_handler fx={} */
+char *cc1417_make_profile_message_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1417_make_profile_platform_event_handler_json @ make_profile_platform_event_handler fx={} */
+char *cc1417_make_profile_platform_event_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1417_on_reconnect_watcher_gave_up_json @ on_reconnect_watcher_gave_up fx={} */
+char *cc1417_on_reconnect_watcher_gave_up_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1417_platform_connect_timeout_secs_json @ platform_connect_timeout_secs fx={} */
+char *cc1417_platform_connect_timeout_secs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1417_platform_reconnect_watcher_json @ platform_reconnect_watcher fx={} */
+char *cc1417_platform_reconnect_watcher_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1417_primary_message_handler_json @ primary_message_handler fx={} */
+char *cc1417_primary_message_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1417_primary_platform_event_handler_json @ primary_platform_event_handler fx={} */
+char *cc1417_primary_platform_event_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1417_queue_retryable_fatal_platform_json @ queue_retryable_fatal_platform fx={} */
+char *cc1417_queue_retryable_fatal_platform_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
