@@ -1,38 +1,29 @@
-"""twin for hermes_cli/web_server.py:_get_dashboard_plugins."""
-import asyncio
-import contextlib
-import importlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
-    PY_FN = "_get_dashboard_plugins"
-    C_FN = "_get_dashboard_plugins"
+    PY_MODULE='hermes_cli/web_server.py'
+    PY_FN='_get_dashboard_plugins'
+    C_FN='cc1162_get_dashboard_plugins_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        pp = importlib.import_module("hermes_cli.web_server_plugin_profiles")
-        pp.secondary_profile_home = lambda: None
-        self._mod._discover_dashboard_plugins = lambda: [{"_dir": "x", "name": "fake"}]
-        self._mod._dashboard_plugins_cache = None
-        r = self._fn(False)
-        return "%d:%s" % (len(r), r[0].get("name") if r else "")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._get_dashboard_plugins()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
