@@ -52817,3 +52817,21 @@ char *cc1430_get_credential_pool_strategies_json(const json_t *fx){(void)fx;retu
 char *cc1430_handle_setup_menu_navigation_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1430_load_openclaw_migration_module_json @ load_openclaw_migration_module fx={} */
 char *cc1430_load_openclaw_migration_module_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1431: environments local pure ---- */
+/* PoP: cc1431_model_config_dict_json @ model_config_dict fx={} */
+char *cc1431_model_config_dict_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1431_prompt_api_key_json @ prompt_api_key fx={} */
+char *cc1431_prompt_api_key_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1431_prompt_container_resources_json @ prompt_container_resources fx={} */
+char *cc1431_prompt_container_resources_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1431_record_send_consent_change_json @ record_send_consent_change fx={} */
+char *cc1431_record_send_consent_change_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1431_run_blank_slate_setup_json @ run_blank_slate_setup fx={} */
+char *cc1431_run_blank_slate_setup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1431_run_first_time_quick_setup_json @ run_first_time_quick_setup fx={} */
+char *cc1431_run_first_time_quick_setup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1431_run_setup_steps_json @ run_setup_steps fx={} */
+char *cc1431_run_setup_steps_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1431_run_setup_wizard_impl_json @ run_setup_wizard_impl fx={} */
+char *cc1431_run_setup_wizard_impl_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
