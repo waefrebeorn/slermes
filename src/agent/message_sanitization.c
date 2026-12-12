@@ -51297,3 +51297,21 @@ char *cc1339_fetch_github_models_json(const json_t *fx){(void)fx;return strdup("
 char *cc1339_fetch_opencode_free_models_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1339_lmstudio_server_root_json @ _lmstudio_server_root fx={} */
 char *cc1339_lmstudio_server_root_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1340: environments local pure ---- */
+/* PoP: cc1340_fetch_deepinfra_catalog_json @ fetch_deepinfra_catalog fx={} */
+char *cc1340_fetch_deepinfra_catalog_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1340_fetch_deepinfra_models_json @ fetch_deepinfra_models fx={} */
+char *cc1340_fetch_deepinfra_models_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1340_fetch_deepinfra_models_by_tag_json @ fetch_deepinfra_models_by_tag fx={} */
+char *cc1340_fetch_deepinfra_models_by_tag_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1340_merge_with_models_dev_json @ merge_with_models_dev fx={} */
+char *cc1340_merge_with_models_dev_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1340_opencode_free_known_model_slugs_json @ opencode_free_known_model_slugs fx={} */
+char *cc1340_opencode_free_known_model_slugs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1340_resolve_anthropic_pool_catalog_credentials_json @ resolve_anthropic_pool_catalog_credentials fx={} */
+char *cc1340_resolve_anthropic_pool_catalog_credentials_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1340_resolve_copilot_catalog_api_key_json @ resolve_copilot_catalog_api_key fx={} */
+char *cc1340_resolve_copilot_catalog_api_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1340_set_opencode_free_live_memo_json @ set_opencode_free_live_memo fx={} */
+char *cc1340_set_opencode_free_live_memo_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

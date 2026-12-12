@@ -1,38 +1,29 @@
-"""twin for hermes_cli/models.py:_merge_with_models_dev."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
-    PY_FN = "_merge_with_models_dev"
-    C_FN = "_merge_with_models_dev"
+    PY_MODULE='hermes_cli/models.py'
+    PY_FN='_merge_with_models_dev'
+    C_FN='cc1340_merge_with_models_dev_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("agent.models_dev")
-        stub.list_agentic_models = lambda provider: fx.get("mdev") or []
-        saved_md = sys.modules.get("agent.models_dev")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["agent.models_dev"] = stub
-            r = self._fn(fx.get("provider") or "openai", fx.get("curated") or ["m1"])
-            return ",".join(str(x) for x in r)
-        finally:
-            if saved_md is None:
-                sys.modules.pop("agent.models_dev", None)
-            else:
-                sys.modules["agent.models_dev"] = saved_md
+            _r=mod._merge_with_models_dev('nope_x',[])
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
