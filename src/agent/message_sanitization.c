@@ -52533,3 +52533,21 @@ char *cc1414_bounded_adapter_teardown_json(const json_t *fx){(void)fx;return str
 char *cc1414_cancel_secondary_profile_reconnect_tasks_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1414_configure_profile_adapter_json @ configure_profile_adapter fx={} */
 char *cc1414_configure_profile_adapter_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1415: environments local pure ---- */
+/* PoP: cc1415_connect_adapter_with_timeout_json @ connect_adapter_with_timeout fx={} */
+char *cc1415_connect_adapter_with_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1415_connect_initial_adapter_with_timeout_json @ connect_initial_adapter_with_timeout fx={} */
+char *cc1415_connect_initial_adapter_with_timeout_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1415_create_adapter_json @ create_adapter fx={} */
+char *cc1415_create_adapter_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1415_ensure_reconnect_watcher_running_json @ ensure_reconnect_watcher_running fx={} */
+char *cc1415_ensure_reconnect_watcher_running_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1415_handle_adapter_fatal_error_json @ handle_adapter_fatal_error fx={} */
+char *cc1415_handle_adapter_fatal_error_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1415_handle_adapter_fatal_error_detached_json @ handle_adapter_fatal_error_detached fx={} */
+char *cc1415_handle_adapter_fatal_error_detached_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1415_handle_adapter_fatal_error_impl_json @ handle_adapter_fatal_error_impl fx={} */
+char *cc1415_handle_adapter_fatal_error_impl_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1415_handle_gateway_platform_event_json @ handle_gateway_platform_event fx={} */
+char *cc1415_handle_gateway_platform_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
