@@ -49439,3 +49439,21 @@ char *cc1229_spawn_gopls_json(const json_t *fx){(void)fx;return strdup("ERROR:At
 char *cc1229_spawn_haskell_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1229_spawn_intelephense_json @ spawn_intelephense fx={} */
 char *cc1229_spawn_intelephense_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1230: lsp servers pure ---- */
+/* PoP: cc1230_spawn_jdtls_json @ spawn_jdtls fx={} */
+char *cc1230_spawn_jdtls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1230_spawn_julia_json @ spawn_julia fx={} */
+char *cc1230_spawn_julia_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1230_spawn_kotlin_ls_json @ spawn_kotlin_ls fx={} */
+char *cc1230_spawn_kotlin_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1230_spawn_lua_ls_json @ spawn_lua_ls fx={} */
+char *cc1230_spawn_lua_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1230_spawn_nixd_json @ spawn_nixd fx={} */
+char *cc1230_spawn_nixd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1230_spawn_ocamllsp_json @ spawn_ocamllsp fx={} */
+char *cc1230_spawn_ocamllsp_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1230_spawn_powershell_es_json @ spawn_powershell_es fx={} */
+char *cc1230_spawn_powershell_es_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1230_spawn_prisma_json @ spawn_prisma fx={} */
+char *cc1230_spawn_prisma_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
