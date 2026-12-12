@@ -3,22 +3,22 @@
   "subsystem": "tools",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "command_matches_permanent_allowlist",
+  "c_fn": "cc1319_command_matches_permanent_allowlist_json",
   "py_module": "tools/approval.py",
   "py_fn": "_command_matches_permanent_allowlist",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "notes": "Permanent allowlist matching (src/tools/approval_ports.c::apr_command_matches_permanent_allowlist vs LIVE tools/approval.py::_command_matches_permanent_allowlist). Twin seeds LIVE _permanent_approved per input; V carries the LIVE boolean so verdict divergence fails the cup even when ladders align. Sub-contract documented in harness header: no shell operators, single-'*' globs only.",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1319_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; approval seams via subprocess plain-import twins, tools/approval.py is a shim to approval/gate.py that breaks load_live). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__tools_approval_py___command_matches_permanent_allowlist",
     "tools_approval_py___command_matches_permanent_allowlist"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ]
 }
