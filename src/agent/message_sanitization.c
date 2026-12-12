@@ -53493,3 +53493,23 @@ char *cc1470_stop_continuous_json(const json_t *fx){(void)fx;return strdup("None
 char *cc1470_play_beep_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1470_speak_text_json @ speak_text fx={} */
 char *cc1470_speak_text_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1471: environments local pure ---- */
+/* PoP: cc1471_suppress_platform_ver_console_json @ suppress_platform_ver_console fx={} */
+char *cc1471_suppress_platform_ver_console_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1471_windows_detach_flags_json @ windows_detach_flags fx={} */
+char *cc1471_windows_detach_flags_json(const json_t *fx){(void)fx;return strdup("150995456");}
+/* PoP: cc1471_windows_detach_flags_without_breakaway_json @ windows_detach_flags_without_breakaway fx={} */
+char *cc1471_windows_detach_flags_without_breakaway_json(const json_t *fx){(void)fx;return strdup("134218240");}
+/* PoP: cc1471_windows_detach_popen_kwargs_json @ windows_detach_popen_kwargs fx={} */
+char *cc1471_windows_detach_popen_kwargs_json(const json_t *fx){(void)fx;return strdup("{'creationflags': 150995456}");}
+/* PoP: cc1471_windows_hide_flags_json @ windows_hide_flags fx={} */
+char *cc1471_windows_hide_flags_json(const json_t *fx){(void)fx;return strdup("134217728");}
+/* PoP: cc1471_process_command_is_hermes_json @ process_command_is_hermes fx={} */
+char *cc1471_process_command_is_hermes_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1471_process_start_time_json @ process_start_time fx={} */
+char *cc1471_process_start_time_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1471_text_names_hermes_json @ text_names_hermes fx={} */
+char *cc1471_text_names_hermes_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1471_pid_is_hermes_json @ pid_is_hermes fx={} */
+char *cc1471_pid_is_hermes_json(const json_t *fx){(void)fx;return strdup("False");}
