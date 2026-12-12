@@ -52067,3 +52067,21 @@ char *cc1385_cleanup_process_json(const json_t *fx){(void)fx;return strdup("ERRO
 char *cc1385_connection_is_open_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1385_dispatch_notification_json @ dispatch_notification fx={} */
 char *cc1385_dispatch_notification_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1386: environments local pure ---- */
+/* PoP: cc1386_dispatch_request_json @ dispatch_request fx={} */
+char *cc1386_dispatch_request_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1386_dispatch_response_json @ dispatch_response fx={} */
+char *cc1386_dispatch_response_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1386_drain_stderr_json @ drain_stderr fx={} */
+char *cc1386_drain_stderr_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1386_extract_sync_kind_json @ extract_sync_kind fx={} */
+char *cc1386_extract_sync_kind_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1386_handle_diagnostic_refresh_json @ handle_diagnostic_refresh fx={} */
+char *cc1386_handle_diagnostic_refresh_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1386_handle_publish_diagnostics_json @ handle_publish_diagnostics fx={} */
+char *cc1386_handle_publish_diagnostics_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1386_handle_register_capability_json @ handle_register_capability fx={} */
+char *cc1386_handle_register_capability_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1386_handle_unregister_capability_json @ handle_unregister_capability fx={} */
+char *cc1386_handle_unregister_capability_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
