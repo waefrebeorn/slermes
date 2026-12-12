@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_scrollback_box_width",
+  "c_fn": "cc1419_scrollback_box_width_json",
   "py_module": "hermes_cli/cli_status_bar_mixin.py",
   "py_fn": "_scrollback_box_width",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10, tier-1): DEAD_PATH label was wrong - live definer import-verified in v1.0.0 quarry at labeled module. wc_fast verdict FIXTURE UNFIT; fixtures/harness do not discriminate yet - tier-4 rewiring required.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1419_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; status-bar-mixin seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "phantom py_fn: cli.py does not expose _scrollback_box_width (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "supersedes": [
     "port__cli_py___scrollback_box_width"

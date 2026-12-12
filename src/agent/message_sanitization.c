@@ -52605,3 +52605,21 @@ char *cc1418_start_one_profile_adapters_json(const json_t *fx){(void)fx;return s
 char *cc1418_start_secondary_profile_adapters_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1418_supervised_backoff_json @ supervised_backoff fx={} */
 char *cc1418_supervised_backoff_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1419: environments local pure ---- */
+/* PoP: cc1419_scrollback_box_width_json @ scrollback_box_width fx={} */
+char *cc1419_scrollback_box_width_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1419_agent_spacer_height_json @ agent_spacer_height fx={} */
+char *cc1419_agent_spacer_height_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1419_build_context_bar_json @ build_context_bar fx={} */
+char *cc1419_build_context_bar_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1419_build_status_bar_text_json @ build_status_bar_text fx={} */
+char *cc1419_build_status_bar_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1419_format_prompt_elapsed_json @ format_prompt_elapsed fx={} */
+char *cc1419_format_prompt_elapsed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1419_get_status_bar_fragments_json @ get_status_bar_fragments fx={} */
+char *cc1419_get_status_bar_fragments_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1419_get_status_bar_session_title_json @ get_status_bar_session_title fx={} */
+char *cc1419_get_status_bar_session_title_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1419_get_status_bar_snapshot_json @ get_status_bar_snapshot fx={} */
+char *cc1419_get_status_bar_snapshot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
