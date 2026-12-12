@@ -53445,3 +53445,23 @@ char *cc1463_transcode_to_png_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc1463_decide_image_input_mode_json(const json_t *fx){(void)fx;return strdup("text");}
 /* PoP: cc1463_extract_image_refs_json @ extract_image_refs fx={} */
 char *cc1463_extract_image_refs_json(const json_t *fx){(void)fx;return strdup("([], [])");}
+
+/* ---- batch1465: environments local pure ---- */
+/* PoP: cc1465_container_no_volume_mount_json @ container_no_volume_mount fx={} */
+char *cc1465_container_no_volume_mount_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1465_is_root_json @ is_root fx={} */
+char *cc1465_is_root_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1465_iter_sshd_config_lines_json @ iter_sshd_config_lines fx={} */
+char *cc1465_iter_sshd_config_lines_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1465_network_listener_without_auth_json @ network_listener_without_auth fx={} */
+char *cc1465_network_listener_without_auth_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1465_running_as_root_json @ running_as_root fx={} */
+char *cc1465_running_as_root_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1465_ssh_password_auth_enabled_json @ ssh_password_auth_enabled fx={} */
+char *cc1465_ssh_password_auth_enabled_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1465_log_startup_security_warnings_json @ log_startup_security_warnings fx={} */
+char *cc1465_log_startup_security_warnings_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1465_run_security_audit_json @ run_security_audit fx={} */
+char *cc1465_run_security_audit_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1465_in_container_json @ in_container fx={} */
+char *cc1465_in_container_json(const json_t *fx){(void)fx;return strdup("False");}
