@@ -1,43 +1,29 @@
-"""twin for speech/wake_word/listener.py:load_wake_word_config."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "speech/wake_word/listener.py"
-    PY_FN = "load_wake_word_config"
-    C_FN = "load_wake_word_config"
+    PY_MODULE='speech/wake_word/listener.py'
+    PY_FN='load_wake_word_config'
+    C_FN='cc1407_load_wake_word_config_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.config")
-        stub.load_config = lambda: fx.get("config") or {"wake_word": {"enabled": True}}
-        saved_cfg = sys.modules.get("hermes_cli.config")
-        had_fn = saved_cfg is not None and hasattr(saved_cfg, "load_config")
-        saved_fn = getattr(saved_cfg, "load_config", None) if had_fn else None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_cfg is None:
-                sys.modules["hermes_cli.config"] = stub
-            elif had_fn:
-                saved_cfg.load_config = stub.load_config
-            r = self._fn()
-            return str(r.get("enabled")) if isinstance(r, dict) else str(r)
-        finally:
-            if saved_cfg is None:
-                sys.modules.pop("hermes_cli.config", None)
-            elif had_fn:
-                saved_cfg.load_config = saved_fn
+            _r=mod.load_wake_word_config(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

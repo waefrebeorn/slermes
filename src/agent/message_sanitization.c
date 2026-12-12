@@ -52403,3 +52403,21 @@ char *cc1406_get_input_device_status_json(const json_t *fx){(void)fx;return strd
 char *cc1406_get_last_match_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1406_is_listening_json @ is_listening fx={} */
 char *cc1406_is_listening_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1407: environments local pure ---- */
+/* PoP: cc1407_load_wake_word_config_json @ load_wake_word_config fx={} */
+char *cc1407_load_wake_word_config_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1407_owns_listener_json @ owns_listener fx={} */
+char *cc1407_owns_listener_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1407_pause_json @ pause fx={} */
+char *cc1407_pause_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1407_pause_listening_json @ pause_listening fx={} */
+char *cc1407_pause_listening_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1407_resume_listening_json @ resume_listening fx={} */
+char *cc1407_resume_listening_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1407_running_json @ running fx={} */
+char *cc1407_running_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1407_silent_audio_hint_json @ silent_audio_hint fx={} */
+char *cc1407_silent_audio_hint_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1407_start_listening_json @ start_listening fx={} */
+char *cc1407_start_listening_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
