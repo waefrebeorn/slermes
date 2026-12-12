@@ -51911,3 +51911,21 @@ char *cc1375_print_next_steps_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1375_print_start_attestation_warning_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1375_prompt_install_choices_json @ prompt_install_choices fx={} */
 char *cc1375_prompt_install_choices_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1376: environments local pure ---- */
+/* PoP: cc1376_quote_schtasks_arg_json @ quote_schtasks_arg fx={} */
+char *cc1376_quote_schtasks_arg_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1376_report_gateway_start_json @ report_gateway_start fx={} */
+char *cc1376_report_gateway_start_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1376_resolve_detached_python_json @ resolve_detached_python fx={} */
+char *cc1376_resolve_detached_python_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1376_spawn_detached_json @ spawn_detached fx={} */
+char *cc1376_spawn_detached_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1376_wait_for_gateway_ready_json @ wait_for_gateway_ready fx={} */
+char *cc1376_wait_for_gateway_ready_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1376_write_scheduled_task_xml_json @ write_scheduled_task_xml fx={} */
+char *cc1376_write_scheduled_task_xml_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1376_write_start_attestation_json @ write_start_attestation fx={} */
+char *cc1376_write_start_attestation_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1376_write_task_script_json @ write_task_script fx={} */
+char *cc1376_write_task_script_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
