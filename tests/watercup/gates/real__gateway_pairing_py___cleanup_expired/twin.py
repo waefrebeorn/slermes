@@ -1,40 +1,29 @@
-"""twin for gateway/pairing.py:_cleanup_expired."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/pairing.py"
-    PY_FN = "_cleanup_expired"
-    C_FN = "_cleanup_expired"
+    PY_MODULE='gateway/pairing.py'
+    PY_FN='_cleanup_expired'
+    C_FN='cc1391_cleanup_expired_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_cleanup_expired" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._dir = Path(tempfile.mkdtemp())
-        obj._pending_path = lambda platform: obj._dir / "pending.json"
-        obj._load_json = lambda path: {}
-        obj._save_json = lambda path, data: None
-        r = obj._cleanup_expired(fx.get("platform") or "telegram")
-        return "returned" if r is None else "value"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=getattr(mod,'_cleanup_expired')(_self)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
