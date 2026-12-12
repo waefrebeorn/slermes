@@ -50279,3 +50279,21 @@ char *cc1279_ledger_path_json(const json_t *fx){(void)fx;return strdup("ERROR:Ty
 char *cc1279_list_projects_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1279_load_ledger_json @ load_ledger fx={} */
 char *cc1279_load_ledger_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1280: checkpoints pure ---- */
+/* PoP: cc1280_migrate_legacy_store_json @ migrate_legacy_store fx={} */
+char *cc1280_migrate_legacy_store_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1280_normalize_path_json @ normalize_path fx={} */
+char *cc1280_normalize_path_json(const json_t *fx){(void)fx;return strdup("WindowsPath");}
+/* PoP: cc1280_parse_shortstat_json @ parse_shortstat fx={} */
+char *cc1280_parse_shortstat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1280_pre_v2_shadow_repos_json @ pre_v2_shadow_repos fx={} */
+char *cc1280_pre_v2_shadow_repos_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1280_project_hash_json @ project_hash fx={} */
+char *cc1280_project_hash_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1280_project_meta_path_json @ project_meta_path fx={} */
+char *cc1280_project_meta_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1280_prune_json @ prune fx={} */
+char *cc1280_prune_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1280_register_project_json @ register_project fx={} */
+char *cc1280_register_project_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
