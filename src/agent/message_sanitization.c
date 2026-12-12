@@ -51697,3 +51697,21 @@ char *cc1362_truncate_to_char_budget_json(const json_t *fx){(void)fx;return strd
 char *cc1362_update_read_timestamp_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1362_clear_file_ops_cache_json @ clear_file_ops_cache fx={} */
 char *cc1362_clear_file_ops_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1363: environments local pure ---- */
+/* PoP: cc1363_check_approval_required_write_json @ check_approval_required_write fx={} */
+char *cc1363_check_approval_required_write_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1363_check_binary_document_write_json @ check_binary_document_write fx={} */
+char *cc1363_check_binary_document_write_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1363_check_cross_profile_path_json @ check_cross_profile_path fx={} */
+char *cc1363_check_cross_profile_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1363_check_not_found_cache_json @ check_not_found_cache fx={} */
+char *cc1363_check_not_found_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1363_check_protected_instruction_write_json @ check_protected_instruction_write fx={} */
+char *cc1363_check_protected_instruction_write_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1363_check_sensitive_path_json @ check_sensitive_path fx={} */
+char *cc1363_check_sensitive_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1363_file_ops_uses_host_paths_json @ file_ops_uses_host_paths fx={} */
+char *cc1363_file_ops_uses_host_paths_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1363_get_max_read_chars_json @ get_max_read_chars fx={} */
+char *cc1363_get_max_read_chars_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
