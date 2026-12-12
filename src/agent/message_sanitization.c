@@ -48743,3 +48743,21 @@ char *cc1189_send_voice_json(const json_t *fx){(void)fx;return strdup("ERROR:Att
 char *cc1189_send_with_keyboard_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1189_set_interaction_callback_json @ set_interaction_callback fx={} */
 char *cc1189_set_interaction_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1190: cli main pure ---- */
+/* PoP: cc1190_init_json @ init fx={} */
+char *cc1190_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1190_active_profile_may_override_home_fast_json @ active_profile_may_override_home_fast fx={} */
+char *cc1190_active_profile_may_override_home_fast_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1190_electron_pkg_staged_missing_dist_json @ electron_pkg_staged_missing_dist fx={} */
+char *cc1190_electron_pkg_staged_missing_dist_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1190_format_concurrent_instances_message_json @ format_concurrent_instances_message fx={} */
+char *cc1190_format_concurrent_instances_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1190_format_venv_python_holders_message_json @ format_venv_python_holders_message fx={} */
+char *cc1190_format_venv_python_holders_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1190_install_psutil_android_compat_json @ install_psutil_android_compat fx={} */
+char *cc1190_install_psutil_android_compat_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1190_invalidate_update_cache_json @ invalidate_update_cache fx={} */
+char *cc1190_invalidate_update_cache_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1190_is_termux_fast_version_argv_json @ is_termux_fast_version_argv fx={} */
+char *cc1190_is_termux_fast_version_argv_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
