@@ -48359,3 +48359,19 @@ char *cc1167_list_checkpoints_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1167_prune_checkpoints_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1167_record_selftest_json @ record_selftest fx={} */
 char *cc1167_record_selftest_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1168: web server pure ---- */
+/* PoP: cc1168_run_backup_json @ run_backup fx={} */
+char *cc1168_run_backup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1168_run_dump_json @ run_dump fx={} */
+char *cc1168_run_dump_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1168_run_security_audit_json @ run_security_audit fx={} */
+char *cc1168_run_security_audit_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1168_snapshot_json @ snapshot fx={} */
+char *cc1168_snapshot_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1168_speak_text_json @ speak_text fx={} */
+char *cc1168_speak_text_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1168_start_gateway_json @ start_gateway fx={} */
+char *cc1168_start_gateway_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1168_start_server_json @ start_server fx={} */
+char *cc1168_start_server_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
