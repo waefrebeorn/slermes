@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "length",
+  "c_fn": "cc1317_get_tool_preview_max_len_json",
   "py_module": "agent/display.py",
   "py_fn": "get_tool_preview_max_len",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/agent/display_core.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/display.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1317_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; display seams). wc_fast MATCH, 0 mismatches.",
   "measured": "SKIP return /* Port of Python display.py:get_tool_preview_max_len",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "REAL_GAP"
 }

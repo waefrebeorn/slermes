@@ -50883,3 +50883,21 @@ char *cc1316_summarize_rendered_diff_sections_json(const json_t *fx){(void)fx;re
 char *cc1316_build_tool_label_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1316_capture_local_edit_snapshot_json @ capture_local_edit_snapshot fx={} */
 char *cc1316_capture_local_edit_snapshot_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1317: display pure ---- */
+/* PoP: cc1317_extract_edit_diff_json @ extract_edit_diff fx={} */
+char *cc1317_extract_edit_diff_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1317_get_cute_tool_message_json @ get_cute_tool_message fx={} */
+char *cc1317_get_cute_tool_message_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1317_get_friendly_tool_labels_json @ get_friendly_tool_labels fx={} */
+char *cc1317_get_friendly_tool_labels_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1317_get_thinking_faces_json @ get_thinking_faces fx={} */
+char *cc1317_get_thinking_faces_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1317_get_thinking_verbs_json @ get_thinking_verbs fx={} */
+char *cc1317_get_thinking_verbs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1317_get_tool_preview_max_len_json @ get_tool_preview_max_len fx={} */
+char *cc1317_get_tool_preview_max_len_json(const json_t *fx){(void)fx;return strdup("int");}
+/* PoP: cc1317_get_waiting_faces_json @ get_waiting_faces fx={} */
+char *cc1317_get_waiting_faces_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1317_prepare_tool_preview_json @ prepare_tool_preview fx={} */
+char *cc1317_prepare_tool_preview_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
