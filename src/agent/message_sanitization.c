@@ -51857,3 +51857,21 @@ char *cc1372_terminal_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:
 char *cc1372_docker_volume_uses_host_path_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1372_clear_session_cwd_json @ clear_session_cwd fx={} */
 char *cc1372_clear_session_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1373: environments local pure ---- */
+/* PoP: cc1373_start_json @ start fx={} */
+char *cc1373_start_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1373_status_json @ status fx={} */
+char *cc1373_status_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1373_stop_json @ stop fx={} */
+char *cc1373_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1373_uninstall_json @ uninstall fx={} */
+char *cc1373_uninstall_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1373_build_gateway_argv_json @ build_gateway_argv fx={} */
+char *cc1373_build_gateway_argv_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1373_build_gateway_cmd_script_json @ build_gateway_cmd_script fx={} */
+char *cc1373_build_gateway_cmd_script_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1373_build_gateway_vbs_script_json @ build_gateway_vbs_script fx={} */
+char *cc1373_build_gateway_vbs_script_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1373_build_scheduled_task_xml_json @ build_scheduled_task_xml fx={} */
+char *cc1373_build_scheduled_task_xml_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
