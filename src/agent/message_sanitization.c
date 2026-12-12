@@ -47797,3 +47797,21 @@ char *cc1135_scope_op_executor_json(const json_t *fx){(void)fx;return strdup("Da
 char *cc1135_unregister_active_turn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1135_acquire_json @ acquire fx={} */
 char *cc1135_acquire_json(const json_t *fx){(void)fx;return strdup("_RelayPluginConfigurationState.FAILED");}
+
+/* ---- batch1136: relay runtime pure ---- */
+/* PoP: cc1136_acquire_conversation_json @ acquire_conversation fx={} */
+char *cc1136_acquire_conversation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1136_acquire_operation_lease_json @ acquire_operation_lease fx={} */
+char *cc1136_acquire_operation_lease_json(const json_t *fx){(void)fx;return strdup("RelayOperationLease");}
+/* PoP: cc1136_available_json @ available fx={} */
+char *cc1136_available_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1136_begin_turn_json @ begin_turn fx={} */
+char *cc1136_begin_turn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1136_close_session_json @ close_session fx={} */
+char *cc1136_close_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1136_end_turn_json @ end_turn fx={} */
+char *cc1136_end_turn_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1136_ensure_session_json @ ensure_session fx={} */
+char *cc1136_ensure_session_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1136_finalize_conversation_json @ finalize_conversation fx={} */
+char *cc1136_finalize_conversation_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

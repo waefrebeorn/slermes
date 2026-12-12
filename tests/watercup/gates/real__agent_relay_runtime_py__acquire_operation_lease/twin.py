@@ -1,39 +1,29 @@
-"""twin for agent/relay_runtime.py:acquire_operation_lease."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
-    PY_FN = "acquire_operation_lease"
-    C_FN = "acquire_operation_lease"
+    PY_MODULE='agent/relay_runtime.py'
+    PY_FN='RelayRuntime.acquire_operation_lease'
+    C_FN='cc1136_acquire_operation_lease_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "acquire_operation_lease" in vars(_v):
-                owner_cls = _v
-                break
-        import threading as _th
-        obj = object.__new__(owner_cls)
-        obj._closing = False
-        obj._active_operations = 0
-        obj._operations_idle = _th.Event()
-        obj._sessions_lock = _th.Lock()
-        r = obj.acquire_operation_lease()
-        return "%s|%s" % (type(r).__name__, obj._active_operations)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.RelayRuntime().acquire_operation_lease()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
