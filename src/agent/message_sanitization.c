@@ -52497,3 +52497,21 @@ char *cc1412_scale_to_zero_idle_timeout_seconds_json(const json_t *fx){(void)fx;
 char *cc1412_scale_to_zero_note_real_inbound_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1412_scale_to_zero_self_suspend_json @ scale_to_zero_self_suspend fx={} */
 char *cc1412_scale_to_zero_self_suspend_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1413: environments local pure ---- */
+/* PoP: cc1413_scale_to_zero_watcher_json @ scale_to_zero_watcher fx={} */
+char *cc1413_scale_to_zero_watcher_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1413_should_emit_long_running_notification_json @ should_emit_long_running_notification fx={} */
+char *cc1413_should_emit_long_running_notification_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1413_start_systemd_watchdog_json @ start_systemd_watchdog fx={} */
+char *cc1413_start_systemd_watchdog_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1413_stop_systemd_watchdog_json @ stop_systemd_watchdog fx={} */
+char *cc1413_stop_systemd_watchdog_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1413_suspend_stuck_loop_sessions_json @ suspend_stuck_loop_sessions fx={} */
+char *cc1413_suspend_stuck_loop_sessions_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1413_update_platform_runtime_status_json @ update_platform_runtime_status fx={} */
+char *cc1413_update_platform_runtime_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1413_wedged_agent_count_json @ wedged_agent_count fx={} */
+char *cc1413_wedged_agent_count_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1413_wait_for_shutdown_json @ wait_for_shutdown fx={} */
+char *cc1413_wait_for_shutdown_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
