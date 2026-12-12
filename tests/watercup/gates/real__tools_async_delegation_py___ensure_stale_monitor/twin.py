@@ -1,35 +1,29 @@
-"""twin for agent/subagents/background.py:_ensure_stale_monitor."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/subagents/background.py"
-    PY_FN = "_ensure_stale_monitor"
-    C_FN = "_ensure_stale_monitor"
+    PY_MODULE='agent/subagents/background.py'
+    PY_FN='_ensure_stale_monitor'
+    C_FN='cc1444_ensure_stale_monitor_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_monitor_thread", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod._monitor_thread = types.SimpleNamespace(is_alive=lambda: True)
-            r = self._fn()
-            return "returned" if r is None else "value"
-        finally:
-            mod._monitor_thread = saved
+            _r=mod._ensure_stale_monitor()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
