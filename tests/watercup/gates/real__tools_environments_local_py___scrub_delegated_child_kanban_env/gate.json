@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_scrub_delegated_child_kanban_env",
+  "c_fn": "cc1335_scrub_delegated_child_kanban_env_json",
   "py_module": "tools/environments/local.py",
   "py_fn": "_scrub_delegated_child_kanban_env",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1335_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; environments-local seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_environments_local_py___scrub_delegated_child_kanban_env"

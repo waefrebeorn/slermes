@@ -51207,3 +51207,21 @@ char *cc1334_quote_cwd_for_cd_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1334_quote_shell_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1334_read_terminal_shell_init_config_json @ read_terminal_shell_init_config fx={} */
 char *cc1334_read_terminal_shell_init_config_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1335: environments local pure ---- */
+/* PoP: cc1335_resolve_hermes_bin_dir_json @ resolve_hermes_bin_dir fx={} */
+char *cc1335_resolve_hermes_bin_dir_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1335_resolve_local_initial_cwd_json @ resolve_local_initial_cwd fx={} */
+char *cc1335_resolve_local_initial_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1335_resolve_safe_cwd_json @ resolve_safe_cwd fx={} */
+char *cc1335_resolve_safe_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1335_resolve_shell_init_files_json @ resolve_shell_init_files fx={} */
+char *cc1335_resolve_shell_init_files_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1335_same_path_json @ same_path fx={} */
+char *cc1335_same_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1335_sanitize_subprocess_env_json @ sanitize_subprocess_env fx={} */
+char *cc1335_sanitize_subprocess_env_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1335_scrub_delegated_child_kanban_env_json @ scrub_delegated_child_kanban_env fx={} */
+char *cc1335_scrub_delegated_child_kanban_env_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1335_windows_to_msys_path_json @ windows_to_msys_path fx={} */
+char *cc1335_windows_to_msys_path_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

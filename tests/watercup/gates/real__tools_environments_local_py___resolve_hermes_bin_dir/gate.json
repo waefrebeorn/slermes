@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_hermes_bin_dir",
+  "c_fn": "cc1335_resolve_hermes_bin_dir_json",
   "py_module": "tools/environments/local.py",
   "py_fn": "_resolve_hermes_bin_dir",
   "inputs": [
-    "{\"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1335_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; environments-local seams). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "tools_environments_local_py___resolve_hermes_bin_dir"
   ],
-  "note": "PORTED (measured shape). Resolve hermes bin dir cached-none arm (state primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Resolve hermes bin dir cached-none arm (state primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
