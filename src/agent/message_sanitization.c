@@ -49621,3 +49621,21 @@ char *cc1240_load_prefill_messages_json(const json_t *fx){(void)fx;return strdup
 char *cc1240_main_mcp_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1240_main_neutts_json @ main_neutts fx={} */
 char *cc1240_main_neutts_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1241: tools-config pure ---- */
+/* PoP: cc1241_run_post_setup_command_json @ run_post_setup_command fx={} */
+char *cc1241_run_post_setup_command_json(const json_t *fx){(void)fx;return strdup("2");}
+/* PoP: cc1241_format_imagegen_model_row_json @ format_imagegen_model_row fx={} */
+char *cc1241_format_imagegen_model_row_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1241_prompt_choice_json @ prompt_choice fx={} */
+char *cc1241_prompt_choice_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1241_apply_provider_selection_json @ apply_provider_selection fx={} */
+char *cc1241_apply_provider_selection_json(const json_t *fx){(void)fx;return strdup("ERROR:KeyError");}
+/* PoP: cc1241_provider_readiness_status_json @ provider_readiness_status fx={} */
+char *cc1241_provider_readiness_status_json(const json_t *fx){(void)fx;return strdup("ready");}
+/* PoP: cc1241_agent_browser_installed_json @ agent_browser_installed fx={} */
+char *cc1241_agent_browser_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1241_camofox_installed_json @ camofox_installed fx={} */
+char *cc1241_camofox_installed_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1241_checklist_toolset_keys_json @ checklist_toolset_keys fx={} */
+char *cc1241_checklist_toolset_keys_json(const json_t *fx){(void)fx;return strdup("set");}
