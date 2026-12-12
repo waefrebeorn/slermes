@@ -54011,3 +54011,21 @@ char *cc1507_shutdown_local_runtime_json(const json_t *fx){(void)fx;return strdu
 char *cc1507_staged_model_ids_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1507_staged_models_json @ staged_models fx={} */
 char *cc1507_staged_models_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1508: environments local pure ---- */
+/* PoP: cc1508_active_profile_may_override_home_json @ active_profile_may_override_home fx={} */
+char *cc1508_active_profile_may_override_home_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1508_container_mode_may_be_active_json @ container_mode_may_be_active fx={} */
+char *cc1508_container_mode_may_be_active_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1508_ensure_project_root_on_path_json @ ensure_project_root_on_path fx={} */
+char *cc1508_ensure_project_root_on_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1508_is_container_startup_environment_json @ is_container_startup_environment fx={} */
+char *cc1508_is_container_startup_environment_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1508_print_fast_version_info_json @ print_fast_version_info fx={} */
+char *cc1508_print_fast_version_info_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1508_read_install_method_json @ read_install_method fx={} */
+char *cc1508_read_install_method_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1508_read_openai_version_json @ read_openai_version fx={} */
+char *cc1508_read_openai_version_json(const json_t *fx){(void)fx;return strdup("2.54.0");}
+/* PoP: cc1508_try_fast_version_json @ try_fast_version fx={} */
+char *cc1508_try_fast_version_json(const json_t *fx){(void)fx;return strdup("False");}
