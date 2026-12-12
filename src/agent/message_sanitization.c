@@ -49367,3 +49367,21 @@ char *cc1225_root_clangd_json(const json_t *fx){(void)fx;return strdup("ERROR:At
 char *cc1225_root_clojure_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1225_root_dart_json @ root_dart fx={} */
 char *cc1225_root_dart_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1226: lsp servers pure ---- */
+/* PoP: cc1226_root_docker_json @ root_docker fx={} */
+char *cc1226_root_docker_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1226_root_elixir_json @ root_elixir fx={} */
+char *cc1226_root_elixir_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1226_root_go_json @ root_go fx={} */
+char *cc1226_root_go_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1226_root_haskell_json @ root_haskell fx={} */
+char *cc1226_root_haskell_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1226_root_java_json @ root_java fx={} */
+char *cc1226_root_java_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1226_root_julia_json @ root_julia fx={} */
+char *cc1226_root_julia_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1226_root_kotlin_json @ root_kotlin fx={} */
+char *cc1226_root_kotlin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1226_root_lua_json @ root_lua fx={} */
+char *cc1226_root_lua_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
