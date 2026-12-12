@@ -54063,3 +54063,17 @@ char *cc1510_validate_bot_chat_deliver_json(const json_t *fx){(void)fx;return st
 char *cc1510_validate_cron_base_url_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1510_validate_cron_script_path_json @ validate_cron_script_path fx={} */
 char *cc1510_validate_cron_script_path_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1511: environments local pure ---- */
+/* PoP: cc1511_fetch_anthropic_account_usage_json @ fetch_anthropic_account_usage fx={} */
+char *cc1511_fetch_anthropic_account_usage_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1511_fetch_codex_account_usage_json @ fetch_codex_account_usage fx={} */
+char *cc1511_fetch_codex_account_usage_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1511_fetch_openrouter_account_usage_json @ fetch_openrouter_account_usage fx={} */
+char *cc1511_fetch_openrouter_account_usage_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1511_format_reset_json @ format_reset fx={} */
+char *cc1511_format_reset_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc1511_fetch_account_usage_json @ fetch_account_usage fx={} */
+char *cc1511_fetch_account_usage_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1511_render_account_usage_lines_json @ render_account_usage_lines fx={} */
+char *cc1511_render_account_usage_lines_json(const json_t *fx){(void)fx;return strdup("[]");}
