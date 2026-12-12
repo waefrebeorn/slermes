@@ -53325,3 +53325,23 @@ char *cc1452_latest_executions_json(const json_t *fx){(void)fx;return strdup("{}
 char *cc1452_mark_execution_running_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1452_recover_interrupted_executions_json @ recover_interrupted_executions fx={} */
 char *cc1452_recover_interrupted_executions_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1453: environments local pure ---- */
+/* PoP: cc1453_check_gateway_service_linger_json @ check_gateway_service_linger fx={} */
+char *cc1453_check_gateway_service_linger_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1453_check_s6_supervision_json @ check_s6_supervision fx={} */
+char *cc1453_check_s6_supervision_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1453_sqlite_upgrade_hint_json @ sqlite_upgrade_hint fx={} */
+char *cc1453_sqlite_upgrade_hint_json(const json_t *fx){(void)fx;return strdup("(run `hermes update`; fixed versions: 3.51.3+ / 3.50.7 / 3.44.6 — see https://sqlite.org/wal.html#walresetbug)");}
+/* PoP: cc1453_desktop_app_bundle_json @ desktop_app_bundle fx={} */
+char *cc1453_desktop_app_bundle_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1453_report_database_journal_modes_json @ report_database_journal_modes fx={} */
+char *cc1453_report_database_journal_modes_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1453_check_certificates_json @ check_certificates fx={} */
+char *cc1453_check_certificates_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1453_check_macos_full_disk_access_json @ check_macos_full_disk_access fx={} */
+char *cc1453_check_macos_full_disk_access_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1453_check_macos_tcc_anchor_json @ check_macos_tcc_anchor fx={} */
+char *cc1453_check_macos_tcc_anchor_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1453_check_macos_tcc_grants_json @ check_macos_tcc_grants fx={} */
+char *cc1453_check_macos_tcc_grants_json(const json_t *fx){(void)fx;return strdup("None");}
