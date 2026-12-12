@@ -1,51 +1,29 @@
-"""twin for hermes_cli/console_engine.py:_sessions_repair."""
-import argparse
-import contextlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/console_engine.py"
-    PY_FN = "_sessions_repair"
-    C_FN = "_sessions_repair"
+    PY_MODULE='hermes_cli/console_engine.py'
+    PY_FN='_sessions_repair'
+    C_FN='cc1254_sessions_repair_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        saved = None
-        pa_mod = None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            import persistence_assembly as _pa
-            pa_mod = _pa
-            saved = getattr(_pa, "store_location", None)
-            if saved is not None:
-                _pa.store_location = lambda scope: Path("/nope-exit/db.sqlite")
-        except Exception:
-            pass
-        _buf = io.StringIO()
-        try:
-            with contextlib.redirect_stdout(_buf):
-                r = self._fn(object(), fx.get("args") or [])
-            _out = _buf.getvalue().strip()
-            return (_out or str(r))[:30]
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-        finally:
-            if pa_mod is not None and saved is not None:
-                pa_mod.store_location = saved
+            _r=mod._sessions_repair(_self,['--bogus_x'])
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

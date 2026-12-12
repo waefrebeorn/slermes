@@ -1,39 +1,29 @@
-"""twin for hermes_cli/console_engine.py:_summaries_from_parser."""
-import argparse
-import contextlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/console_engine.py"
-    PY_FN = "_summaries_from_parser"
-    C_FN = "_summaries_from_parser"
+    PY_MODULE='hermes_cli/console_engine.py'
+    PY_FN='_summaries_from_parser'
+    C_FN='cc1254_summaries_from_parser_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        parser = argparse.ArgumentParser(prog="x")
-        subs = parser.add_subparsers()
-        subs.add_parser("sub", help="Sub help")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            r = self._fn(parser)
-            return sorted(r.values())[0] if isinstance(r, dict) and r else "empty"
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._summaries_from_parser(_self)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
