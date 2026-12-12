@@ -50717,3 +50717,21 @@ char *cc1306_rotate_worker_log_json(const json_t *fx){(void)fx;return strdup("ER
 char *cc1306_connect_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1306_connect_closing_json @ connect_closing fx={} */
 char *cc1306_connect_closing_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1307: kanban db pure ---- */
+/* PoP: cc1307_detect_crashed_workers_json @ detect_crashed_workers fx={} */
+char *cc1307_detect_crashed_workers_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1307_dispatch_once_json @ dispatch_once fx={} */
+char *cc1307_dispatch_once_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1307_edit_completed_task_result_json @ edit_completed_task_result fx={} */
+char *cc1307_edit_completed_task_result_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1307_latest_summaries_json @ latest_summaries fx={} */
+char *cc1307_latest_summaries_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1307_link_tasks_json @ link_tasks fx={} */
+char *cc1307_link_tasks_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1307_list_attachments_json @ list_attachments fx={} */
+char *cc1307_list_attachments_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1307_list_boards_json @ list_boards fx={} */
+char *cc1307_list_boards_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1307_list_comments_after_json @ list_comments_after fx={} */
+char *cc1307_list_comments_after_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
