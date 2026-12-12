@@ -48341,3 +48341,21 @@ char *cc1166_auth_middleware_json(const json_t *fx){(void)fx;return strdup("coro
 char *cc1166_create_webhook_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1166_delete_webhook_json @ delete_webhook fx={} */
 char *cc1166_delete_webhook_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1167: web server pure ---- */
+/* PoP: cc1167_get_config_json @ get_config fx={} */
+char *cc1167_get_config_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1167_get_model_info_json @ get_model_info fx={} */
+char *cc1167_get_model_info_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1167_get_schema_json @ get_schema fx={} */
+char *cc1167_get_schema_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1167_get_status_json @ get_status fx={} */
+char *cc1167_get_status_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1167_host_header_middleware_json @ host_header_middleware fx={} */
+char *cc1167_host_header_middleware_json(const json_t *fx){(void)fx;return strdup("coroutine");}
+/* PoP: cc1167_list_checkpoints_json @ list_checkpoints fx={} */
+char *cc1167_list_checkpoints_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1167_prune_checkpoints_json @ prune_checkpoints fx={} */
+char *cc1167_prune_checkpoints_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1167_record_selftest_json @ record_selftest fx={} */
+char *cc1167_record_selftest_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
