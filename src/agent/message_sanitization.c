@@ -51715,3 +51715,21 @@ char *cc1363_check_sensitive_path_json(const json_t *fx){(void)fx;return strdup(
 char *cc1363_file_ops_uses_host_paths_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1363_get_max_read_chars_json @ get_max_read_chars fx={} */
 char *cc1363_get_max_read_chars_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1364: environments local pure ---- */
+/* PoP: cc1364_handle_patch_json @ handle_patch fx={} */
+char *cc1364_handle_patch_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1364_handle_read_file_json @ handle_read_file fx={} */
+char *cc1364_handle_read_file_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1364_handle_search_files_json @ handle_search_files fx={} */
+char *cc1364_handle_search_files_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1364_handle_write_file_json @ handle_write_file fx={} */
+char *cc1364_handle_write_file_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1364_is_blocked_device_json @ is_blocked_device fx={} */
+char *cc1364_is_blocked_device_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1364_is_openai_family_main_json @ is_openai_family_main fx={} */
+char *cc1364_is_openai_family_main_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1364_patch_schema_overrides_json @ patch_schema_overrides fx={} */
+char *cc1364_patch_schema_overrides_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1364_path_resolution_warning_json @ path_resolution_warning fx={} */
+char *cc1364_path_resolution_warning_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}

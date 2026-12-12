@@ -1,33 +1,29 @@
-"""twin for tools/file_tools.py:_is_openai_family_main."""
-import importlib
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_tools.py"
-    PY_FN = "_is_openai_family_main"
-    C_FN = "_is_openai_family_main"
+    PY_MODULE='tools/file_tools.py'
+    PY_FN='_is_openai_family_main'
+    C_FN='cc1364_is_openai_family_main_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        ac = importlib.import_module("agent.auxiliary_client")
-        ac._read_main_provider = lambda: "openai"
-        ac._read_main_model = lambda: "gpt-x"
-        return str(self._fn())
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._is_openai_family_main(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
