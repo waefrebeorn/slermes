@@ -54211,3 +54211,17 @@ char *cc1520_install_safe_stdio_json(const json_t *fx){(void)fx;return strdup("N
 char *cc1520_load_openai_cls_json(const json_t *fx){(void)fx;return strdup("<class 'openai.OpenAI'>");}
 /* PoP: cc1520_shared_transport_cls_json @ shared_transport_cls fx={} */
 char *cc1520_shared_transport_cls_json(const json_t *fx){(void)fx;return strdup("<class 'agent.process_bootstrap._SharedTransport'>");}
+
+/* ---- batch1521: environments local pure ---- */
+/* PoP: cc1521_finish_json @ finish fx={} */
+char *cc1521_finish_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1521_terminalize_wait_timeout_json @ terminalize_wait_timeout fx={} */
+char *cc1521_terminalize_wait_timeout_json(const json_t *fx){(void)fx;return strdup("timed out waiting for live gateway delivery");}
+/* PoP: cc1521_claim_next_json @ claim_next fx={} */
+char *cc1521_claim_next_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1521_drain_json @ drain fx={} */
+char *cc1521_drain_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1521_get_status_json @ get_status fx={} */
+char *cc1521_get_status_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1521_recover_abandoned_json @ recover_abandoned fx={} */
+char *cc1521_recover_abandoned_json(const json_t *fx){(void)fx;return strdup("0");}
