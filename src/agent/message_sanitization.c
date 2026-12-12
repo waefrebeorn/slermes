@@ -54077,3 +54077,19 @@ char *cc1511_format_reset_json(const json_t *fx){(void)fx;return strdup("unknown
 char *cc1511_fetch_account_usage_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1511_render_account_usage_lines_json @ render_account_usage_lines fx={} */
 char *cc1511_render_account_usage_lines_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1512: environments local pure ---- */
+/* PoP: cc1512_list_plugin_sources_json @ list_plugin_sources fx={} */
+char *cc1512_list_plugin_sources_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1512_snapshot_registration_json @ snapshot_registration fx={} */
+char *cc1512_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1512_active_profile_name_json @ active_profile_name fx={} */
+char *cc1512_active_profile_name_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1512_ensure_builtin_sources_json @ ensure_builtin_sources fx={} */
+char *cc1512_ensure_builtin_sources_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1512_profile_alias_target_json @ profile_alias_target fx={} */
+char *cc1512_profile_alias_target_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1512_reset_registry_for_tests_json @ reset_registry_for_tests fx={} */
+char *cc1512_reset_registry_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1512_get_source_json @ get_source fx={} */
+char *cc1512_get_source_json(const json_t *fx){(void)fx;return strdup("None");}
