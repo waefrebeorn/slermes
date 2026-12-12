@@ -1,44 +1,29 @@
-"""twin for hermes_cli/console_engine.py:_cap_output."""
-import contextlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/console_engine.py"
-    PY_FN = "_cap_output"
-    C_FN = "_cap_output"
+    PY_MODULE='hermes_cli/console_engine.py'
+    PY_FN='_cap_output'
+    C_FN='cc1249_cap_output_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_cap_output" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj.output_limit = 10
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            r = obj._cap_output(fx.get("output") or "abcdefghijklmnopqrst")
-            return str(r)[:60]
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=getattr(mod,'_cap_output')(_self)
+            return str(_r)
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

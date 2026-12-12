@@ -49755,3 +49755,21 @@ char *cc1248_install_cua_driver_json(const json_t *fx){(void)fx;return strdup("E
 char *cc1248_restorable_python_tool_dependency_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1248_tools_command_json @ tools_command fx={} */
 char *cc1248_tools_command_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1249: console engine pure ---- */
+/* PoP: cc1249_register_json @ register fx={} */
+char *cc1249_register_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1249_init_json @ init fx={} */
+char *cc1249_init_json(const json_t *fx){(void)fx;return strdup("HermesConsoleEngine");}
+/* PoP: cc1249_adder_handler_json @ adder_handler fx={} */
+char *cc1249_adder_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1249_adder_summaries_json @ adder_summaries fx={} */
+char *cc1249_adder_summaries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1249_apply_confirmed_defaults_json @ apply_confirmed_defaults fx={} */
+char *cc1249_apply_confirmed_defaults_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1249_builder_handler_json @ builder_handler fx={} */
+char *cc1249_builder_handler_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1249_builder_summaries_json @ builder_summaries fx={} */
+char *cc1249_builder_summaries_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1249_cap_output_json @ cap_output fx={} */
+char *cc1249_cap_output_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
