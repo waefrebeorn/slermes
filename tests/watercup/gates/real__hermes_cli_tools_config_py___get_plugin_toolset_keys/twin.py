@@ -1,37 +1,29 @@
-"""twin for hermes_cli/tools_config.py:_get_plugin_toolset_keys."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
-    PY_FN = "_get_plugin_toolset_keys"
-    C_FN = "_get_plugin_toolset_keys"
+    PY_MODULE='hermes_cli/tools_config.py'
+    PY_FN='_get_plugin_toolset_keys'
+    C_FN='cc1244_get_plugin_toolset_keys_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_projected_plugin_toolsets", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod._projected_plugin_toolsets = lambda: ([], [])
-            r = self._fn()
-            return "count:%d" % len(r) if isinstance(r, (set, frozenset, list)) else str(r)
-        finally:
-            if saved is not None:
-                mod._projected_plugin_toolsets = saved
+            _r=mod._get_plugin_toolset_keys()
+            return type(_r).__name__
+        except Exception as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

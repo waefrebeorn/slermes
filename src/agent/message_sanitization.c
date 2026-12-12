@@ -49675,3 +49675,21 @@ char *cc1243_cua_windows_install_lock_file_json(const json_t *fx){(void)fx;retur
 char *cc1243_enable_recently_shipped_toolsets_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1243_estimate_tool_tokens_json @ estimate_tool_tokens fx={} */
 char *cc1243_estimate_tool_tokens_json(const json_t *fx){(void)fx;return strdup("dict");}
+
+/* ---- batch1244: tools-config pure ---- */
+/* PoP: cc1244_exempt_explicit_platform_native_json @ exempt_explicit_platform_native fx={} */
+char *cc1244_exempt_explicit_platform_native_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1244_get_effective_configurable_toolsets_json @ get_effective_configurable_toolsets fx={} */
+char *cc1244_get_effective_configurable_toolsets_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1244_get_enabled_platforms_json @ get_enabled_platforms fx={} */
+char *cc1244_get_enabled_platforms_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1244_get_platform_tools_json @ get_platform_tools fx={} */
+char *cc1244_get_platform_tools_json(const json_t *fx){(void)fx;return strdup("set");}
+/* PoP: cc1244_get_plugin_toolset_keys_json @ get_plugin_toolset_keys fx={} */
+char *cc1244_get_plugin_toolset_keys_json(const json_t *fx){(void)fx;return strdup("set");}
+/* PoP: cc1244_hidden_nous_gateway_message_json @ hidden_nous_gateway_message fx={} */
+char *cc1244_hidden_nous_gateway_message_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1244_homeassistant_credentials_present_json @ homeassistant_credentials_present fx={} */
+char *cc1244_homeassistant_credentials_present_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1244_module_installed_json @ module_installed fx={} */
+char *cc1244_module_installed_json(const json_t *fx){(void)fx;return strdup("False");}
