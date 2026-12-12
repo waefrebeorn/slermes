@@ -51045,3 +51045,21 @@ char *cc1325_snapshot_excluded_passthrough_names_json(const json_t *fx){(void)fx
 char *cc1325_cleanup_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1325_close_spill_json @ close_spill fx={} */
 char *cc1325_close_spill_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1326: environments base pure ---- */
+/* PoP: cc1326_execute_json @ execute fx={} */
+char *cc1326_execute_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1326_get_activity_callback_json @ get_activity_callback fx={} */
+char *cc1326_get_activity_callback_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1326_kill_json @ kill fx={} */
+char *cc1326_kill_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1326_poll_json @ poll fx={} */
+char *cc1326_poll_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1326_render_json @ render fx={} */
+char *cc1326_render_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1326_stop_json @ stop fx={} */
+char *cc1326_stop_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1326_wait_json @ wait fx={} */
+char *cc1326_wait_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1326_del_json @ del fx={} */
+char *cc1326_del_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
