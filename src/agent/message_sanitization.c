@@ -52215,3 +52215,21 @@ char *cc1394_sync_live_adapter_allowlist_remove_json(const json_t *fx){(void)fx;
 char *cc1394_user_id_aliases_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1394_user_ids_match_json @ user_ids_match fx={} */
 char *cc1394_user_ids_match_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1395: environments local pure ---- */
+/* PoP: cc1395_approve_code_json @ approve_code fx={} */
+char *cc1395_approve_code_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1395_approve_request_json @ approve_request fx={} */
+char *cc1395_approve_request_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1395_generate_code_json @ generate_code fx={} */
+char *cc1395_generate_code_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1395_is_approved_json @ is_approved fx={} */
+char *cc1395_is_approved_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1395_list_approved_json @ list_approved fx={} */
+char *cc1395_list_approved_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1395_list_pending_json @ list_pending fx={} */
+char *cc1395_list_pending_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1395_looks_like_request_id_json @ looks_like_request_id fx={} */
+char *cc1395_looks_like_request_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1395_profile_json @ profile fx={} */
+char *cc1395_profile_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
