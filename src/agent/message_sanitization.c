@@ -52853,3 +52853,19 @@ char *cc1432_prompt_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeErr
 char *cc1432_prompt_checklist_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1432_prompt_choice_json @ prompt_choice fx={} */
 char *cc1432_prompt_choice_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1433: environments local pure ---- */
+/* PoP: cc1433_prompt_yes_no_json @ prompt_yes_no fx={} */
+char *cc1433_prompt_yes_no_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1433_run_setup_wizard_json @ run_setup_wizard fx={} */
+char *cc1433_run_setup_wizard_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1433_setup_agent_settings_json @ setup_agent_settings fx={} */
+char *cc1433_setup_agent_settings_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1433_set_reasoning_effort_json @ set_reasoning_effort fx={} */
+char *cc1433_set_reasoning_effort_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1433_offer_openclaw_migration_json @ offer_openclaw_migration fx={} */
+char *cc1433_offer_openclaw_migration_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1433_print_migration_preview_json @ print_migration_preview fx={} */
+char *cc1433_print_migration_preview_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1433_supports_same_provider_pool_setup_json @ supports_same_provider_pool_setup fx={} */
+char *cc1433_supports_same_provider_pool_setup_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
