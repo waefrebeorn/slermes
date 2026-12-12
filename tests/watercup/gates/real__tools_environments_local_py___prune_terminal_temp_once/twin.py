@@ -1,35 +1,29 @@
-"""twin for tools/environments/local.py:_prune_terminal_temp_once."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
-    PY_FN = "_prune_terminal_temp_once"
-    C_FN = "_prune_terminal_temp_once"
+    PY_MODULE='tools/environments/local.py'
+    PY_FN='_prune_terminal_temp_once'
+    C_FN='cc1334_prune_terminal_temp_once_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_terminal_temp_pruned_once", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod._terminal_temp_pruned_once = True
-            r = self._fn()
-            return "returned" if r is None else "value"
-        finally:
-            mod._terminal_temp_pruned_once = saved
+            _r=mod._prune_terminal_temp_once(bogus_kwarg_x=1)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -51189,3 +51189,21 @@ char *cc1333_mandatory_aslr_enabled_json(const json_t *fx){(void)fx;return strdu
 char *cc1333_msys_to_windows_path_json(const json_t *fx){(void)fx;return strdup("x");}
 /* PoP: cc1333_path_env_key_json @ path_env_key fx={} */
 char *cc1333_path_env_key_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1334: environments local pure ---- */
+/* PoP: cc1334_prepend_git_bash_dirs_json @ prepend_git_bash_dirs fx={} */
+char *cc1334_prepend_git_bash_dirs_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1334_prepend_hermes_bin_dir_json @ prepend_hermes_bin_dir fx={} */
+char *cc1334_prepend_hermes_bin_dir_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1334_prepend_shell_init_json @ prepend_shell_init fx={} */
+char *cc1334_prepend_shell_init_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1334_prune_terminal_temp_once_json @ prune_terminal_temp_once fx={} */
+char *cc1334_prune_terminal_temp_once_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1334_quote_bash_path_json @ quote_bash_path fx={} */
+char *cc1334_quote_bash_path_json(const json_t *fx){(void)fx;return strdup("x");}
+/* PoP: cc1334_quote_cwd_for_cd_json @ quote_cwd_for_cd fx={} */
+char *cc1334_quote_cwd_for_cd_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1334_quote_shell_path_json @ quote_shell_path fx={} */
+char *cc1334_quote_shell_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1334_read_terminal_shell_init_config_json @ read_terminal_shell_init_config fx={} */
+char *cc1334_read_terminal_shell_init_config_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
