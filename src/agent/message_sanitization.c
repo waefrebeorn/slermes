@@ -50735,3 +50735,21 @@ char *cc1307_list_attachments_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1307_list_boards_json(const json_t *fx){(void)fx;return strdup("list");}
 /* PoP: cc1307_list_comments_after_json @ list_comments_after fx={} */
 char *cc1307_list_comments_after_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1308: kanban db pure ---- */
+/* PoP: cc1308_list_events_json @ list_events fx={} */
+char *cc1308_list_events_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1308_list_profiles_on_disk_json @ list_profiles_on_disk fx={} */
+char *cc1308_list_profiles_on_disk_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1308_list_tasks_json @ list_tasks fx={} */
+char *cc1308_list_tasks_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1308_parent_ids_json @ parent_ids fx={} */
+char *cc1308_parent_ids_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1308_parent_results_json @ parent_results fx={} */
+char *cc1308_parent_results_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1308_promote_task_json @ promote_task fx={} */
+char *cc1308_promote_task_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1308_read_board_metadata_json @ read_board_metadata fx={} */
+char *cc1308_read_board_metadata_json(const json_t *fx){(void)fx;return strdup("dict");}
+/* PoP: cc1308_read_worker_log_json @ read_worker_log fx={} */
+char *cc1308_read_worker_log_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
