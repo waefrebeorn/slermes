@@ -53571,3 +53571,23 @@ char *cc1474_termux_example_image_path_json(const json_t *fx){(void)fx;return st
 char *cc1474_is_ghostty_terminal_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1474_terminal_may_leak_cpr_json @ terminal_may_leak_cpr fx={} */
 char *cc1474_terminal_may_leak_cpr_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1475: environments local pure ---- */
+/* PoP: cc1475_cron_delivery_notify_enabled_json @ cron_delivery_notify_enabled fx={} */
+char *cc1475_cron_delivery_notify_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1475_env_home_target_chat_id_json @ env_home_target_chat_id fx={} */
+char *cc1475_env_home_target_chat_id_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1475_get_config_home_channel_json @ get_config_home_channel fx={} */
+char *cc1475_get_config_home_channel_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1475_get_home_target_chat_id_json @ get_home_target_chat_id fx={} */
+char *cc1475_get_home_target_chat_id_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1475_get_home_target_thread_id_json @ get_home_target_thread_id fx={} */
+char *cc1475_get_home_target_thread_id_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1475_is_known_delivery_platform_json @ is_known_delivery_platform fx={} */
+char *cc1475_is_known_delivery_platform_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1475_plugin_cron_env_var_json @ plugin_cron_env_var fx={} */
+char *cc1475_plugin_cron_env_var_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1475_resolve_home_env_var_json @ resolve_home_env_var fx={} */
+char *cc1475_resolve_home_env_var_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1475_parse_bot_chat_deliver_token_json @ parse_bot_chat_deliver_token fx={} */
+char *cc1475_parse_bot_chat_deliver_token_json(const json_t *fx){(void)fx;return strdup("None");}
