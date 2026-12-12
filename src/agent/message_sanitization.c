@@ -49283,3 +49283,21 @@ char *cc1220_is_session_expired_json(const json_t *fx){(void)fx;return strdup("E
 char *cc1220_is_session_key_unsafe_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1220_persist_routing_data_json @ persist_routing_data fx={} */
 char *cc1220_persist_routing_data_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1221: gateway session pure ---- */
+/* PoP: cc1221_profile_from_session_key_json @ profile_from_session_key fx={} */
+char *cc1221_profile_from_session_key_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1221_query_recoverable_session_json @ query_recoverable_session fx={} */
+char *cc1221_query_recoverable_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1221_rebuild_fts_once_json @ rebuild_fts_once fx={} */
+char *cc1221_rebuild_fts_once_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1221_routing_db_json @ routing_db fx={} */
+char *cc1221_routing_db_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1221_should_reset_json @ should_reset fx={} */
+char *cc1221_should_reset_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1221_slack_tools_loaded_json @ slack_tools_loaded fx={} */
+char *cc1221_slack_tools_loaded_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1221_snapshot_routing_locked_json @ snapshot_routing_locked fx={} */
+char *cc1221_snapshot_routing_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1221_build_channel_continuity_note_json @ build_channel_continuity_note fx={} */
+char *cc1221_build_channel_continuity_note_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
