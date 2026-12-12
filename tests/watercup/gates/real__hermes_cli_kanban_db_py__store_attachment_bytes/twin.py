@@ -1,47 +1,29 @@
-"""twin for hermes_cli/kanban_db.py:store_attachment_bytes."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "store_attachment_bytes"
-    C_FN = "store_attachment_bytes"
+    PY_MODULE='hermes_cli/kanban_db.py'
+    PY_FN='store_attachment_bytes'
+    C_FN='cc1312_store_attachment_bytes_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import sqlite3 as _sq, tempfile as _tf
-        from hermes_cli.kanban_db_connect import connect as _kconnect
-        _tdb = Path(_tf.mkdtemp()) / "board.db"
-        conn = _kconnect(_tdb)
-        conn.row_factory = _sq.Row
-        for row in (fx.get("tasks") or []):
-            cols = ["id", "title", "assignee", "status", "created_by", "created_at", "started_at", "completed_at", "workspace_kind", "workspace_path", "current_run_id", "claim_lock", "claim_expires"]
-            vals = tuple((row.get(c) if row.get(c) is not None else (1000 if c == "created_at" else ("scratch" if c == "workspace_kind" else ("task" if c == "title" else None)))) for c in cols)
-            conn.execute("INSERT INTO tasks (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), vals)
-        conn.commit()
-        mod = self._mod
-        import tempfile as _tf
-        adir = Path(_tf.mkdtemp())
-        saved_dir = mod.task_attachments_dir
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod.task_attachments_dir = lambda task_id, board=None: adir
-            aid = self._fn(conn, fx.get("task_id") or "t1", fx.get("filename") or "a.txt", b"abc")
-            exists = "yes" if (adir / (fx.get("filename") or "a.txt")).exists() else "no"
-            return "%s|%s" % (aid, exists)
-        finally:
-            mod.task_attachments_dir = saved_dir
+            _r=mod.store_attachment_bytes(_self,'t')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

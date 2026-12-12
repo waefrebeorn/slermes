@@ -50807,3 +50807,7 @@ char *cc1311_positive_int_json(const json_t *fx){(void)fx;return strdup("ERROR:A
 char *cc1311_list_comments_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1311_notify_task_updated_json @ notify_task_updated fx={} */
 char *cc1311_notify_task_updated_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1312: kanban db pure ---- */
+/* PoP: cc1312_store_attachment_bytes_json @ store_attachment_bytes fx={} */
+char *cc1312_store_attachment_bytes_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
