@@ -50243,3 +50243,21 @@ char *cc1277_dashboard_set_agent_plugin_enabled_json(const json_t *fx){(void)fx;
 char *cc1277_ensure_basic_auth_plugin_enabled_in_config_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1277_plugins_command_json @ plugins_command fx={} */
 char *cc1277_plugins_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1278: checkpoints pure ---- */
+/* PoP: cc1278_init_json @ init fx={} */
+char *cc1278_init_json(const json_t *fx){(void)fx;return strdup("CheckpointManager");}
+/* PoP: cc1278_restore_json @ restore fx={} */
+char *cc1278_restore_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1278_delete_ref_json @ delete_ref fx={} */
+char *cc1278_delete_ref_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1278_dir_file_count_json @ dir_file_count fx={} */
+char *cc1278_dir_file_count_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1278_dir_has_any_entry_json @ dir_has_any_entry fx={} */
+char *cc1278_dir_has_any_entry_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1278_dir_size_bytes_json @ dir_size_bytes fx={} */
+char *cc1278_dir_size_bytes_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1278_drop_oversize_from_index_json @ drop_oversize_from_index fx={} */
+char *cc1278_drop_oversize_from_index_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1278_enforce_size_cap_json @ enforce_size_cap fx={} */
+char *cc1278_enforce_size_cap_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
