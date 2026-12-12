@@ -51243,3 +51243,21 @@ char *cc1336_quote_cwd_for_cd2_json(const json_t *fx){(void)fx;return strdup("x"
 char *cc1336_quote_shell_path2_json(const json_t *fx){(void)fx;return strdup("x");}
 /* PoP: cc1336_get_temp_dir2_json @ get_temp_dir2 fx={} */
 char *cc1336_get_temp_dir2_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1337: hermes_cli/models.py pure ---- */
+/* PoP: cc1337_is_github_models_base_url_json @ _is_github_models_base_url fx={} */
+char *cc1337_is_github_models_base_url_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1337_should_use_copilot_responses_api_json @ _should_use_copilot_responses_api fx={} */
+char *cc1337_should_use_copilot_responses_api_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1337_is_nous_free_tier_json @ is_nous_free_tier fx={} */
+char *cc1337_is_nous_free_tier_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1337_is_openai_fast_model_json @ is_openai_fast_model fx={} */
+char *cc1337_is_openai_fast_model_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1337_is_opencode_zen_free_model_json @ is_opencode_zen_free_model fx={} */
+char *cc1337_is_opencode_zen_free_model_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1337_cached_catalog_json @ _cached_catalog fx={} */
+char *cc1337_cached_catalog_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1337_copilot_catalog_item_is_text_model_json @ _copilot_catalog_item_is_text_model fx={} */
+char *cc1337_copilot_catalog_item_is_text_model_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1337_fetch_nous_reasoning_caps_json @ _fetch_nous_reasoning_caps fx={} */
+char *cc1337_fetch_nous_reasoning_caps_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}

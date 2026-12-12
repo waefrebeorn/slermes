@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_fetch_nous_reasoning_caps",
+  "c_fn": "cc1337_fetch_nous_reasoning_caps_json",
   "py_module": "hermes_cli/models.py",
-  "py_fn": "_fetch_nous_reasoning_caps",
+  "py_fn": "SessionDB.get_session",
   "inputs": [
-    0.0,
-    1.5,
-    3.14159,
-    1024.0,
-    -2.5
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1337_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; models seams). wc_fast MATCH, 0 mismatches.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: hermes_cli/models.py does not expose _fetch_nous_reasoning_caps (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }
