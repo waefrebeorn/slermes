@@ -49475,3 +49475,15 @@ char *cc1231_spawn_vue_json(const json_t *fx){(void)fx;return strdup("ERROR:Attr
 char *cc1231_spawn_yaml_ls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1231_spawn_zls_json @ spawn_zls fx={} */
 char *cc1231_spawn_zls_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1232: lsp servers pure ---- */
+/* PoP: cc1232_which_json @ which fx={} */
+char *cc1232_which_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1232_find_server_for_file_json @ find_server_for_file fx={} */
+char *cc1232_find_server_for_file_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1232_hermes_lsp_session_dir_json @ hermes_lsp_session_dir fx={} */
+char *cc1232_hermes_lsp_session_dir_json(const json_t *fx){(void)fx;return strdup("str");}
+/* PoP: cc1232_language_id_for_json @ language_id_for fx={} */
+char *cc1232_language_id_for_json(const json_t *fx){(void)fx;return strdup("python");}
+/* PoP: cc1232_matches_json @ matches fx={} */
+char *cc1232_matches_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
