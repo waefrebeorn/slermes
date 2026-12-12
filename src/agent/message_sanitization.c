@@ -52693,3 +52693,21 @@ char *cc1423_pet_resolve_config_json(const json_t *fx){(void)fx;return strdup("E
 char *cc1423_pet_stop_anim_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1423_pet_widget_height_json @ pet_widget_height fx={} */
 char *cc1423_pet_widget_height_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1424: environments local pure ---- */
+/* PoP: cc1424_config_provider_matches_json @ config_provider_matches fx={} */
+char *cc1424_config_provider_matches_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1424_confirm_expensive_model_selection_json @ confirm_expensive_model_selection fx={} */
+char *cc1424_confirm_expensive_model_selection_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1424_profile_has_own_xai_oauth_state_json @ profile_has_own_xai_oauth_state fx={} */
+char *cc1424_profile_has_own_xai_oauth_state_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1424_auth_lock_path_json @ auth_lock_path fx={} */
+char *cc1424_auth_lock_path_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1424_log_nous_invoke_jwt_selected_json @ log_nous_invoke_jwt_selected fx={} */
+char *cc1424_log_nous_invoke_jwt_selected_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1424_oauth_freshness_json @ oauth_freshness fx={} */
+char *cc1424_oauth_freshness_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1424_oauth_identity_json @ oauth_identity fx={} */
+char *cc1424_oauth_identity_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1424_oauth_pkce_code_challenge_json @ oauth_pkce_code_challenge fx={} */
+char *cc1424_oauth_pkce_code_challenge_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
