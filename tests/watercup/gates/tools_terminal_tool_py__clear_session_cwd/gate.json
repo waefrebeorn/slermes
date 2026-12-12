@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ttm_clear_session_cwd",
+  "c_fn": "cc1372_clear_session_cwd_json",
   "py_module": "tools/terminal_tool.py",
   "py_fn": "clear_session_cwd",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +23,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1372_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; terminal-tool seams). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

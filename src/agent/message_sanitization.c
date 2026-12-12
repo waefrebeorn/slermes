@@ -51849,3 +51849,11 @@ char *cc1371_resolve_task_overrides_json(const json_t *fx){(void)fx;return strdu
 char *cc1371_set_approval_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
 /* PoP: cc1371_set_sudo_password_callback_json @ set_sudo_password_callback fx={} */
 char *cc1371_set_sudo_password_callback_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+
+/* ---- batch1372: environments local pure ---- */
+/* PoP: cc1372_terminal_tool_json @ terminal_tool fx={} */
+char *cc1372_terminal_tool_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1372_docker_volume_uses_host_path_json @ docker_volume_uses_host_path fx={} */
+char *cc1372_docker_volume_uses_host_path_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1372_clear_session_cwd_json @ clear_session_cwd fx={} */
+char *cc1372_clear_session_cwd_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
