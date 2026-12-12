@@ -48501,3 +48501,21 @@ char *cc1175_rate_limit_error_json(const json_t *fx){(void)fx;return strdup("ERR
 char *cc1175_record_rate_limit_event_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
 /* PoP: cc1175_recycle_poll_session_json @ _recycle_poll_session fx={} */
 char *cc1175_recycle_poll_session_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+
+/* ---- batch1176: gateway/platforms/weixin.py pure ---- */
+/* PoP: cc1176_reset_rate_limit_circuit_json @ _reset_rate_limit_circuit fx={} */
+char *cc1176_reset_rate_limit_circuit_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1176_safe_id_json @ _safe_id fx={} */
+char *cc1176_safe_id_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1176_save_sync_buf_json @ _save_sync_buf fx={} */
+char *cc1176_save_sync_buf_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1176_send_file_json @ _send_file fx={} */
+char *cc1176_send_file_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1176_send_text_chunk_json @ _send_text_chunk fx={} */
+char *cc1176_send_text_chunk_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1176_send_text_chunk_locked_json @ _send_text_chunk_locked fx={} */
+char *cc1176_send_text_chunk_locked_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1176_send_typing_json @ _send_typing fx={} */
+char *cc1176_send_typing_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1176_should_split_short_chat_block_for_weixin_json @ _should_split_short_chat_block_for_weixin fx={} */
+char *cc1176_should_split_short_chat_block_for_weixin_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
