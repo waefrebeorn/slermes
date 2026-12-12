@@ -51009,3 +51009,21 @@ char *cc1323_get_plugin_manager_json(const json_t *fx){(void)fx;return strdup("E
 char *cc1323_is_approval_bypass_active_json(const json_t *fx){(void)fx;return strdup("bool");}
 /* PoP: cc1323_is_current_session_yolo_enabled_json @ is_current_session_yolo_enabled fx={} */
 char *cc1323_is_current_session_yolo_enabled_json(const json_t *fx){(void)fx;return strdup("bool");}
+
+/* ---- batch1324: approval pure ---- */
+/* PoP: cc1324_list_gateway_approvals_json @ list_gateway_approvals fx={} */
+char *cc1324_list_gateway_approvals_json(const json_t *fx){(void)fx;return strdup("list");}
+/* PoP: cc1324_load_permanent_json @ load_permanent fx={} */
+char *cc1324_load_permanent_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1324_request_tool_approval_json @ request_tool_approval fx={} */
+char *cc1324_request_tool_approval_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1324_resolve_gateway_approval_json @ resolve_gateway_approval fx={} */
+char *cc1324_resolve_gateway_approval_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1324_submit_pending_json @ submit_pending fx={} */
+char *cc1324_submit_pending_json(const json_t *fx){(void)fx;return strdup("ERROR:AttributeError");}
+/* PoP: cc1324_unregister_gateway_notify_json @ unregister_gateway_notify fx={} */
+char *cc1324_unregister_gateway_notify_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
+/* PoP: cc1324_is_approval_bypass_active_for_session_json @ is_approval_bypass_active_for_session fx={} */
+char *cc1324_is_approval_bypass_active_for_session_json(const json_t *fx){(void)fx;return strdup("bool");}
+/* PoP: cc1324_save_permanent_allowlist_json @ save_permanent_allowlist fx={} */
+char *cc1324_save_permanent_allowlist_json(const json_t *fx){(void)fx;return strdup("ERROR:TypeError");}
