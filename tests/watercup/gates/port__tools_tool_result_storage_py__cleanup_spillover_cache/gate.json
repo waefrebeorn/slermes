@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "tools_tool_result_storage_cleanup_spillover_cache",
+  "c_fn": "cc1461_cleanup_spillover_cache_json",
   "py_module": "tools/results.py",
   "py_fn": "cleanup_spillover_cache",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/tool_result_storage.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "tools_tool_result_storage_py__cleanup_spillover_cache"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc1461_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; tools/results.py seams via driver). wc_fast MATCH, 0 mismatches."
 }

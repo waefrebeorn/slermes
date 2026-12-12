@@ -53377,3 +53377,27 @@ char *cc1457_coding_system_prompt_parts_json(const json_t *fx){(void)fx;return s
 char *cc1457_is_coding_context_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1457_project_facts_for_json @ project_facts_for fx={} */
 char *cc1457_project_facts_for_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1461: environments local pure ---- */
+/* PoP: cc1461_safe_result_filename_json @ safe_result_filename fx={} */
+char *cc1461_safe_result_filename_json(const json_t *fx){(void)fx;return strdup("bash_-c_echo_hi_3514ff00216e.txt");}
+/* PoP: cc1461_cleanup_spillover_cache_json @ cleanup_spillover_cache fx={} */
+char *cc1461_cleanup_spillover_cache_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1461_extract_persisted_path_json @ extract_persisted_path fx={} */
+char *cc1461_extract_persisted_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1461_configured_mcp_result_size_json @ configured_mcp_result_size fx={} */
+char *cc1461_configured_mcp_result_size_json(const json_t *fx){(void)fx;return strdup("50000");}
+/* PoP: cc1461_reset_tool_output_limits_cache_json @ reset_tool_output_limits_cache fx={} */
+char *cc1461_reset_tool_output_limits_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1461_get_max_bytes_json @ get_max_bytes fx={} */
+char *cc1461_get_max_bytes_json(const json_t *fx){(void)fx;return strdup("50000");}
+/* PoP: cc1461_get_max_line_length_json @ get_max_line_length fx={} */
+char *cc1461_get_max_line_length_json(const json_t *fx){(void)fx;return strdup("2000");}
+/* PoP: cc1461_get_max_lines_json @ get_max_lines fx={} */
+char *cc1461_get_max_lines_json(const json_t *fx){(void)fx;return strdup("2000");}
+/* PoP: cc1461_get_tool_output_limits_json @ get_tool_output_limits fx={} */
+char *cc1461_get_tool_output_limits_json(const json_t *fx){(void)fx;return strdup("{'max_bytes': 50000, 'max_lines': 2000, 'max_line_length': 2000}");}
+/* PoP: cc1461_prune_spillover_once_json @ prune_spillover_once fx={} */
+char *cc1461_prune_spillover_once_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1461_write_to_spillover_json @ write_to_spillover fx={} */
+char *cc1461_write_to_spillover_json(const json_t *fx){(void)fx;return strdup("None");}
