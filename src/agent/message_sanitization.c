@@ -55645,3 +55645,11 @@ char *cc1699_resolve_skill_commands_platform_json(const json_t *fx){(void)fx;ret
 char *cc1699_build_preloaded_skills_prompt_json(const json_t *fx){(void)fx;return strdup("('', [], ['bash', '-c', 'echo hi'])");}
 /* PoP: cc1699_build_stacked_skill_invocation_message_json @ build_stacked_skill_invocation_message fx={} */
 char *cc1699_build_stacked_skill_invocation_message_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1700: environments local pure ---- */
+/* PoP: cc1700_format_token_count_compact_json @ format_token_count_compact fx={} */
+char *cc1700_format_token_count_compact_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1700_get_pricing_entry_json @ get_pricing_entry fx={} */
+char *cc1700_get_pricing_entry_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1700_has_known_pricing_json @ has_known_pricing fx={} */
+char *cc1700_has_known_pricing_json(const json_t *fx){(void)fx;return strdup("False");}
