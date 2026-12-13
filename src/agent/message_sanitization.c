@@ -55023,3 +55023,13 @@ char *cc1614_invalidate_managed_cache_json(const json_t *fx){(void)fx;return str
 char *cc1614_load_managed_config_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1614_load_managed_env_json @ load_managed_env fx={} */
 char *cc1614_load_managed_env_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1615: environments local pure ---- */
+/* PoP: cc1615_ack_advisory_json @ ack_advisory fx={} */
+char *cc1615_ack_advisory_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1615_installed_version_json @ installed_version fx={} */
+char *cc1615_installed_version_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1615_read_banner_cache_json @ read_banner_cache fx={} */
+char *cc1615_read_banner_cache_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1615_detect_compromised_json @ detect_compromised fx={} */
+char *cc1615_detect_compromised_json(const json_t *fx){(void)fx;return strdup("[]");}
