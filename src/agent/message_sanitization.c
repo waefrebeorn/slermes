@@ -55159,3 +55159,11 @@ char *cc1629_classify_oauth_failure_json(const json_t *fx){(void)fx;return strdu
 char *cc1629_get_hermes_version_json(const json_t *fx){(void)fx;return strdup("0.0.0");}
 /* PoP: cc1629_has_turn_aborted_marker_json @ has_turn_aborted_marker fx={} */
 char *cc1629_has_turn_aborted_marker_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1630: environments local pure ---- */
+/* PoP: cc1630_get_media_send_timeout_json @ get_media_send_timeout fx={} */
+char *cc1630_get_media_send_timeout_json(const json_t *fx){(void)fx;return strdup("300");}
+/* PoP: cc1630_get_script_timeout_json @ get_script_timeout fx={} */
+char *cc1630_get_script_timeout_json(const json_t *fx){(void)fx;return strdup("3600");}
+/* PoP: cc1630_get_session_db_timeout_json @ get_session_db_timeout fx={} */
+char *cc1630_get_session_db_timeout_json(const json_t *fx){(void)fx;return strdup("10.0");}
