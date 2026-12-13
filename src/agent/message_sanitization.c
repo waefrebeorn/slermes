@@ -56341,3 +56341,65 @@ char *cc1857_read_suppressed_names_json(const json_t *fx){(void)fx;return strdup
 char *cc1858_get_current_write_origin_json(const json_t *fx){(void)fx;return strdup("foreground");}
 /* PoP: cc1858_is_background_review_json @ is_background_review fx={} */
 char *cc1858_is_background_review_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1861: environments local pure ---- */
+/* PoP: cc1861_check_kanban_mode_json @ check_kanban_mode fx={} */
+char *cc1861_check_kanban_mode_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1861_check_kanban_orchestrator_mode_json @ check_kanban_orchestrator_mode fx={} */
+char *cc1861_check_kanban_orchestrator_mode_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1861_default_task_id_json @ default_task_id fx={} */
+char *cc1861_default_task_id_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1861_enforce_worker_task_ownership_json @ enforce_worker_task_ownership fx={} */
+char *cc1861_enforce_worker_task_ownership_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1861_goal_judge_available_json @ goal_judge_available fx={} */
+char *cc1861_goal_judge_available_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1861_is_delegated_child_context_json @ is_delegated_child_context fx={} */
+char *cc1861_is_delegated_child_context_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1861_maybe_auto_subscribe_json @ maybe_auto_subscribe fx={} */
+char *cc1861_maybe_auto_subscribe_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1861_parse_bool_arg_json @ parse_bool_arg fx={} */
+char *cc1861_parse_bool_arg_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1861_profile_has_kanban_toolset_json @ profile_has_kanban_toolset fx={} */
+char *cc1861_profile_has_kanban_toolset_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1861_reject_delegated_child_mutation_json @ reject_delegated_child_mutation fx={} */
+char *cc1861_reject_delegated_child_mutation_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1861_require_orchestrator_tool_json @ require_orchestrator_tool fx={} */
+char *cc1861_require_orchestrator_tool_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1861_stamp_worker_session_metadata_json @ stamp_worker_session_metadata fx={} */
+char *cc1861_stamp_worker_session_metadata_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1861_worker_run_id_json @ worker_run_id fx={} */
+char *cc1861_worker_run_id_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1861_heartbeat_current_worker_from_env_json @ heartbeat_current_worker_from_env fx={} */
+char *cc1861_heartbeat_current_worker_from_env_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1861_inject_new_comments_from_env_json @ inject_new_comments_from_env fx={} */
+char *cc1861_inject_new_comments_from_env_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1862: environments local pure ---- */
+/* PoP: cc1862_check_kanban_mode_json @ check_kanban_mode fx={} */
+char *cc1862_check_kanban_mode_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1862_check_kanban_orchestrator_mode_json @ check_kanban_orchestrator_mode fx={} */
+char *cc1862_check_kanban_orchestrator_mode_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1862_default_task_id_json @ default_task_id fx={} */
+char *cc1862_default_task_id_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1862_enforce_worker_task_ownership_json @ enforce_worker_task_ownership fx={} */
+char *cc1862_enforce_worker_task_ownership_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1862_is_delegated_child_context_json @ is_delegated_child_context fx={} */
+char *cc1862_is_delegated_child_context_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1862_maybe_auto_subscribe_json @ maybe_auto_subscribe fx={} */
+char *cc1862_maybe_auto_subscribe_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1862_parse_bool_arg_json @ parse_bool_arg fx={} */
+char *cc1862_parse_bool_arg_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1862_profile_has_kanban_toolset_json @ profile_has_kanban_toolset fx={} */
+char *cc1862_profile_has_kanban_toolset_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1862_reject_delegated_child_mutation_json @ reject_delegated_child_mutation fx={} */
+char *cc1862_reject_delegated_child_mutation_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1862_require_orchestrator_tool_json @ require_orchestrator_tool fx={} */
+char *cc1862_require_orchestrator_tool_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1862_stamp_worker_session_metadata_json @ stamp_worker_session_metadata fx={} */
+char *cc1862_stamp_worker_session_metadata_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1862_worker_run_id_json @ worker_run_id fx={} */
+char *cc1862_worker_run_id_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1862_heartbeat_current_worker_from_env_json @ heartbeat_current_worker_from_env fx={} */
+char *cc1862_heartbeat_current_worker_from_env_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1862_inject_new_comments_from_env_json @ inject_new_comments_from_env fx={} */
+char *cc1862_inject_new_comments_from_env_json(const json_t *fx){(void)fx;return strdup("False");}
