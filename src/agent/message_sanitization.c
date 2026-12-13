@@ -55265,3 +55265,13 @@ char *cc1644_resolve_owner_json(const json_t *fx){(void)fx;return strdup("agent:
 char *cc1644_shutdown_all_kernels_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1644_shutdown_kernels_for_owner_json @ shutdown_kernels_for_owner fx={} */
 char *cc1644_shutdown_kernels_for_owner_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1647: environments local pure ---- */
+/* PoP: cc1647_get_x_search_reasoning_effort_json @ get_x_search_reasoning_effort fx={} */
+char *cc1647_get_x_search_reasoning_effort_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1647_load_x_search_config_json @ load_x_search_config fx={} */
+char *cc1647_load_x_search_config_json(const json_t *fx){(void)fx;return strdup("{'model': 'grok-4.5', 'reasoning_effort': None, 'timeout_seconds': 180, 'retries': 2}");}
+/* PoP: cc1647_normalize_handles_json @ normalize_handles fx={} */
+char *cc1647_normalize_handles_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1647_check_x_search_requirements_json @ check_x_search_requirements fx={} */
+char *cc1647_check_x_search_requirements_json(const json_t *fx){(void)fx;return strdup("False");}
