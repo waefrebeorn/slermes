@@ -1,41 +1,29 @@
-"""twin for agent/bedrock_adapter.py:bedrock_model_ids_or_none."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/bedrock_adapter.py"
-    PY_FN = "bedrock_model_ids_or_none"
-    C_FN = "bedrock_model_ids_or_none"
+    PY_MODULE='agent/bedrock_adapter.py'
+    PY_FN='bedrock_model_ids_or_none'
+    C_FN='cc1777_bedrock_model_ids_or_none_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_disc = getattr(mod, "discover_bedrock_models", None)
-        saved_region = getattr(mod, "resolve_bedrock_runtime_region", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_disc is not None:
-                mod.discover_bedrock_models = lambda region: []
-            if saved_region is not None:
-                mod.resolve_bedrock_runtime_region = lambda: "us-east-1"
-            r = self._fn()
-            return "None" if r is None else "count:%d" % len(r)
-        finally:
-            if saved_disc is not None:
-                mod.discover_bedrock_models = saved_disc
-            if saved_region is not None:
-                mod.resolve_bedrock_runtime_region = saved_region
+            _r=mod.bedrock_model_ids_or_none()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

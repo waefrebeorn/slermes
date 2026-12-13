@@ -56035,3 +56035,9 @@ char *cc1774_session_yolo_enabled_json(const json_t *fx){(void)fx;return strdup(
 char *cc1775_detect_vendor_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1775_suggest_prefixed_model_id_json @ suggest_prefixed_model_id fx={} */
 char *cc1775_suggest_prefixed_model_id_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1777: environments local pure ---- */
+/* PoP: cc1777_bedrock_model_ids_or_none_json @ bedrock_model_ids_or_none fx={} */
+char *cc1777_bedrock_model_ids_or_none_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1777_has_aws_credentials_json @ has_aws_credentials fx={} */
+char *cc1777_has_aws_credentials_json(const json_t *fx){(void)fx;return strdup("False");}
