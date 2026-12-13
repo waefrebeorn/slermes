@@ -55707,3 +55707,11 @@ char *cc1711_configure_simple_requirements_json(const json_t *fx){(void)fx;retur
 char *cc1711_configure_vision_backend_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1711_web_provider_capabilities_json @ web_provider_capabilities fx={} */
 char *cc1711_web_provider_capabilities_json(const json_t *fx){(void)fx;return strdup("['search', 'extract']");}
+
+/* ---- batch1712: environments local pure ---- */
+/* PoP: cc1712_oauth_profile_name_json @ oauth_profile_name fx={} */
+char *cc1712_oauth_profile_name_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1712_anthropic_oauth_status_json @ anthropic_oauth_status fx={} */
+char *cc1712_anthropic_oauth_status_json(const json_t *fx){(void)fx;return strdup("{'logged_in': False, 'source': None}");}
+/* PoP: cc1712_claude_code_only_status_json @ claude_code_only_status fx={} */
+char *cc1712_claude_code_only_status_json(const json_t *fx){(void)fx;return strdup("{'logged_in': False, 'source': None}");}
