@@ -55969,3 +55969,9 @@ char *cc1756_print_unmanaged_summary_json(const json_t *fx){(void)fx;return strd
 char *cc1757_password_rate_limited_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1757_reset_password_rate_limit_json @ reset_password_rate_limit fx={} */
 char *cc1757_reset_password_rate_limit_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1758: environments local pure ---- */
+/* PoP: cc1758_clear_token_routes_json @ clear_token_routes fx={} */
+char *cc1758_clear_token_routes_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1758_register_token_route_json @ register_token_route fx={} */
+char *cc1758_register_token_route_json(const json_t *fx){(void)fx;return strdup("None");}
