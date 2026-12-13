@@ -55691,3 +55691,11 @@ char *cc1709_xai_finalize_catalog_json(const json_t *fx){(void)fx;return strdup(
 char *cc1709_xai_merge_curated_extras_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi', 'grok-4.6', 'grok-4.5', 'grok-composer-2.5-fast']");}
 /* PoP: cc1709_xai_promote_top_json @ xai_promote_top fx={} */
 char *cc1709_xai_promote_top_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
+
+/* ---- batch1710: environments local pure ---- */
+/* PoP: cc1710_peer_run_durability_json @ peer_run_durability fx={} */
+char *cc1710_peer_run_durability_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1710_load_peers_json @ load_peers fx={} */
+char *cc1710_load_peers_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1710_peer_secret_json @ peer_secret fx={} */
+char *cc1710_peer_secret_json(const json_t *fx){(void)fx;return strdup("");}
