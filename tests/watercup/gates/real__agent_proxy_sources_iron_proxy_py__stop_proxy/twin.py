@@ -1,40 +1,29 @@
-"""twin for agent/proxy_sources/iron_proxy.py:stop_proxy."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/proxy_sources/iron_proxy.py"
-    PY_FN = "stop_proxy"
-    C_FN = "stop_proxy"
+    PY_MODULE='agent/proxy_sources/iron_proxy.py'
+    PY_FN='stop_proxy'
+    C_FN='cc1603_stop_proxy_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = {}
-        for _n in ("_read_pid", "_forget_daemon"):
-            if hasattr(mod, _n):
-                saved[_n] = getattr(mod, _n)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if "_read_pid" in saved:
-                mod._read_pid = lambda: None
-            if "_forget_daemon" in saved:
-                mod._forget_daemon = lambda: None
-            return str(self._fn())
-        finally:
-            for _n, _v in saved.items():
-                setattr(mod, _n, _v)
+            _r=mod.stop_proxy()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

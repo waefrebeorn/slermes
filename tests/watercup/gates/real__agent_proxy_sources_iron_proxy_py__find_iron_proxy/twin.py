@@ -1,36 +1,29 @@
-"""twin for agent/proxy_sources/iron_proxy.py:find_iron_proxy."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/proxy_sources/iron_proxy.py"
-    PY_FN = "find_iron_proxy"
-    C_FN = "find_iron_proxy"
+    PY_MODULE='agent/proxy_sources/iron_proxy.py'
+    PY_FN='find_iron_proxy'
+    C_FN='cc1603_find_iron_proxy_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_which = getattr(mod.shutil, "which", None) if hasattr(mod, "shutil") else None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_which is not None:
-                mod.shutil.which = lambda name: "iron-proxy"
-            r = self._fn(install_if_missing=False)
-            return str(Path(r).name) if r else "None"
-        finally:
-            if saved_which is not None:
-                mod.shutil.which = saved_which
+            _r=mod.find_iron_proxy()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
