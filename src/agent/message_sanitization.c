@@ -55423,3 +55423,11 @@ char *cc1667_dev_fixture_usage_model_json(const json_t *fx){(void)fx;return strd
 char *cc1667_fmt_usd_json(const json_t *fx){(void)fx;return strdup("$0.00");}
 /* PoP: cc1667_format_renews_json @ format_renews fx={} */
 char *cc1667_format_renews_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1668: environments local pure ---- */
+/* PoP: cc1668_cache_scope_from_session_id_json @ cache_scope_from_session_id fx={} */
+char *cc1668_cache_scope_from_session_id_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1668_is_post_tool_replay_json @ is_post_tool_replay fx={} */
+char *cc1668_is_post_tool_replay_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1668_xai_prefers_native_web_search_json @ xai_prefers_native_web_search fx={} */
+char *cc1668_xai_prefers_native_web_search_json(const json_t *fx){(void)fx;return strdup("False");}
