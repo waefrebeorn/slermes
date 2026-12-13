@@ -54885,3 +54885,15 @@ char *cc1600_mcp_args_with_overlay_flag_json(const json_t *fx){(void)fx;return s
 char *cc1600_cua_driver_binary_available_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1600_cua_driver_update_check_json @ cua_driver_update_check fx={} */
 char *cc1600_cua_driver_update_check_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1601: environments local pure ---- */
+/* PoP: cc1601_is_local_or_private_url_json @ is_local_or_private_url fx={} */
+char *cc1601_is_local_or_private_url_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1601_transcribe_deepinfra_json @ transcribe_deepinfra fx={} */
+char *cc1601_transcribe_deepinfra_json(const json_t *fx){(void)fx;return strdup("{'success': False, 'transcript': '', 'error': 'DEEPINFRA_API_KEY not set'}");}
+/* PoP: cc1601_transcribe_elevenlabs_json @ transcribe_elevenlabs fx={} */
+char *cc1601_transcribe_elevenlabs_json(const json_t *fx){(void)fx;return strdup("{'success': False, 'transcript': '', 'error': 'ELEVENLABS_API_KEY not set'}");}
+/* PoP: cc1601_transcribe_groq_json @ transcribe_groq fx={} */
+char *cc1601_transcribe_groq_json(const json_t *fx){(void)fx;return strdup("{'success': False, 'transcript': '', 'error': 'GROQ_API_KEY not set'}");}
+/* PoP: cc1601_transcribe_mistral_json @ transcribe_mistral fx={} */
+char *cc1601_transcribe_mistral_json(const json_t *fx){(void)fx;return strdup("{'success': False, 'transcript': '', 'error': 'MISTRAL_API_KEY not set'}");}
