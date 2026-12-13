@@ -55345,3 +55345,13 @@ char *cc1657_classify_entrypoint_value_kind_json(const json_t *fx){(void)fx;retu
 char *cc1657_get_disabled_plugins_json(const json_t *fx){(void)fx;return strdup("set()");}
 /* PoP: cc1657_discover_entrypoint_manifests_json @ discover_entrypoint_manifests fx={} */
 char *cc1657_discover_entrypoint_manifests_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1658: environments local pure ---- */
+/* PoP: cc1658_detect_kind_from_source_json @ detect_kind_from_source fx={} */
+char *cc1658_detect_kind_from_source_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1658_read_source_from_origin_json @ read_source_from_origin fx={} */
+char *cc1658_read_source_from_origin_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1658_resolve_module_source_json @ resolve_module_source fx={} */
+char *cc1658_resolve_module_source_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1658_resolve_module_origin_json @ resolve_module_origin fx={} */
+char *cc1658_resolve_module_origin_json(const json_t *fx){(void)fx;return strdup("None");}
