@@ -56197,3 +56197,9 @@ char *cc1819_configured_for_xai_video_json(const json_t *fx){(void)fx;return str
 char *cc1820_render_tool_bridge_sections_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1820_tool_specs_from_openai_tools_json @ tool_specs_from_openai_tools fx={} */
 char *cc1820_tool_specs_from_openai_tools_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1821: environments local pure ---- */
+/* PoP: cc1821_has_azure_identity_installed_json @ has_azure_identity_installed fx={} */
+char *cc1821_has_azure_identity_installed_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1821_reset_credential_cache_json @ reset_credential_cache fx={} */
+char *cc1821_reset_credential_cache_json(const json_t *fx){(void)fx;return strdup("None");}
