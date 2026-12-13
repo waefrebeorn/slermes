@@ -55227,3 +55227,21 @@ char *cc1639_begin_update_receipt_json(const json_t *fx){(void)fx;return strdup(
 char *cc1639_record_skip_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1639_record_step_json @ record_step fx={} */
 char *cc1639_record_step_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1640: environments local pure ---- */
+/* PoP: cc1640_cron_default_profile_json @ cron_default_profile fx={} */
+char *cc1640_cron_default_profile_json(const json_t *fx){(void)fx;return strdup("default");}
+/* PoP: cc1640_cron_profile_home_json @ cron_profile_home fx={} */
+char *cc1640_cron_profile_home_json(const json_t *fx){(void)fx;return strdup("('default', WindowsPath('C:/Users/eman5/AppData/Local/hermes'))");}
+/* PoP: cc1640_notify_cron_provider_for_profile_json @ notify_cron_provider_for_profile fx={} */
+char *cc1640_notify_cron_provider_for_profile_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1640_gateway_intentionally_stopped_json @ gateway_intentionally_stopped fx={} */
+char *cc1640_gateway_intentionally_stopped_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1641: environments local pure ---- */
+/* PoP: cc1641_cron_default_profile_json @ cron_default_profile fx={} */
+char *cc1641_cron_default_profile_json(const json_t *fx){(void)fx;return strdup("default");}
+/* PoP: cc1641_notify_cron_provider_for_profile_json @ notify_cron_provider_for_profile fx={} */
+char *cc1641_notify_cron_provider_for_profile_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1641_gateway_intentionally_stopped_json @ gateway_intentionally_stopped fx={} */
+char *cc1641_gateway_intentionally_stopped_json(const json_t *fx){(void)fx;return strdup("False");}
