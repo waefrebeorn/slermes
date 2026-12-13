@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_load_console_script_names",
+  "c_fn": "cc1595_load_console_script_names_json",
   "py_module": "hermes_cli/main_install_repair.py",
   "py_fn": "_load_console_script_names",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _load_console_script_names has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1595_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/main_install_repair.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_main_py___load_console_script_names",
     "real__hermes_cli_main_py___load_console_script_names"

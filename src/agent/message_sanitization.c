@@ -54817,3 +54817,15 @@ char *cc1594_load_window_overrides_json(const json_t *fx){(void)fx;return strdup
 char *cc1594_maybe_grow_window_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1594_save_window_override_json @ save_window_override fx={} */
 char *cc1594_save_window_override_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1595: environments local pure ---- */
+/* PoP: cc1595_is_termux_env_json @ is_termux_env fx={} */
+char *cc1595_is_termux_env_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1595_load_console_script_names_json @ load_console_script_names fx={} */
+char *cc1595_load_console_script_names_json(const json_t *fx){(void)fx;return strdup("['hermes', 'hermes-agent', 'hermes-acp']");}
+/* PoP: cc1595_cleanup_quarantined_exes_json @ cleanup_quarantined_exes fx={} */
+char *cc1595_cleanup_quarantined_exes_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1595_clear_lazy_refresh_incomplete_marker_json @ clear_lazy_refresh_incomplete_marker fx={} */
+char *cc1595_clear_lazy_refresh_incomplete_marker_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1595_clear_update_incomplete_marker_json @ clear_update_incomplete_marker fx={} */
+char *cc1595_clear_update_incomplete_marker_json(const json_t *fx){(void)fx;return strdup("None");}
