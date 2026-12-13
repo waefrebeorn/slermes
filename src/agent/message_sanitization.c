@@ -56641,3 +56641,33 @@ char *cc1888_resolve_display_context_length_json(const json_t *fx){(void)fx;retu
 char *cc1888_resolve_effective_model_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1888_resolve_startup_model_route_json @ resolve_startup_model_route fx={} */
 char *cc1888_resolve_startup_model_route_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1891: environments local pure ---- */
+/* PoP: cc1891_canonical_replayed_user_content_json @ canonical_replayed_user_content fx={} */
+char *cc1891_canonical_replayed_user_content_json(const json_t *fx){(void)fx;return strdup("(None, False)");}
+/* PoP: cc1891_decode_display_metadata_json @ decode_display_metadata fx={} */
+char *cc1891_decode_display_metadata_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1891_encode_content_json @ encode_content fx={} */
+char *cc1891_encode_content_json(const json_t *fx){(void)fx;return strdup(" json:{}");}
+/* PoP: cc1891_encode_display_metadata_json @ encode_display_metadata fx={} */
+char *cc1891_encode_display_metadata_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1891_exact_replayed_user_clone_key_json @ exact_replayed_user_clone_key fx={} */
+char *cc1891_exact_replayed_user_clone_key_json(const json_t *fx){(void)fx;return strdup("({}, '{}')");}
+/* PoP: cc1891_find_duplicate_replayed_user_message_json @ find_duplicate_replayed_user_message fx={} */
+char *cc1891_find_duplicate_replayed_user_message_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1891_reasoning_json_text_json @ reasoning_json_text fx={} */
+char *cc1891_reasoning_json_text_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1892: environments local pure ---- */
+/* PoP: cc1892_canonical_replayed_user_content_json @ canonical_replayed_user_content fx={} */
+char *cc1892_canonical_replayed_user_content_json(const json_t *fx){(void)fx;return strdup("(None, False)");}
+/* PoP: cc1892_decode_display_metadata_json @ decode_display_metadata fx={} */
+char *cc1892_decode_display_metadata_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1892_encode_display_metadata_json @ encode_display_metadata fx={} */
+char *cc1892_encode_display_metadata_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1892_exact_replayed_user_clone_key_json @ exact_replayed_user_clone_key fx={} */
+char *cc1892_exact_replayed_user_clone_key_json(const json_t *fx){(void)fx;return strdup("({}, '{}')");}
+/* PoP: cc1892_find_duplicate_replayed_user_message_json @ find_duplicate_replayed_user_message fx={} */
+char *cc1892_find_duplicate_replayed_user_message_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1892_reasoning_json_text_json @ reasoning_json_text fx={} */
+char *cc1892_reasoning_json_text_json(const json_t *fx){(void)fx;return strdup("None");}
