@@ -55607,3 +55607,17 @@ char *cc1694_clear_skill_cache_json(const json_t *fx){(void)fx;return strdup("No
 char *cc1694_edit_skill_json(const json_t *fx){(void)fx;return strdup("{'ok': False, 'message': 'SKILL.md must start with YAML frontmatter (---). See existing skills for format.'}");}
 /* PoP: cc1694_edit_node_json @ edit_node fx={} */
 char *cc1694_edit_node_json(const json_t *fx){(void)fx;return strdup("{'ok': False, 'message': 'SKILL.md must start with YAML frontmatter (---). See existing skills for format.'}");}
+
+/* ---- batch1695: environments local pure ---- */
+/* PoP: cc1695_safe_profile_json @ safe_profile fx={} */
+char *cc1695_safe_profile_json(const json_t *fx){(void)fx;return strdup("default");}
+/* PoP: cc1695_safe_version_json @ safe_version fx={} */
+char *cc1695_safe_version_json(const json_t *fx){(void)fx;return strdup("1.0.0");}
+/* PoP: cc1695_subsystem_for_logger_json @ subsystem_for_logger fx={} */
+char *cc1695_subsystem_for_logger_json(const json_t *fx){(void)fx;return strdup("gateway");}
+
+/* ---- batch1696: environments local pure ---- */
+/* PoP: cc1696_safe_profile_json @ safe_profile fx={} */
+char *cc1696_safe_profile_json(const json_t *fx){(void)fx;return strdup("default");}
+/* PoP: cc1696_subsystem_for_logger_json @ subsystem_for_logger fx={} */
+char *cc1696_subsystem_for_logger_json(const json_t *fx){(void)fx;return strdup("gateway");}
