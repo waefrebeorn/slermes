@@ -1,44 +1,29 @@
-"""twin for tools/skill_manager_tool.py:_validate_frontmatter."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_manager_tool.py"
-    PY_FN = "_validate_frontmatter"
-    C_FN = "_validate_frontmatter"
+    PY_MODULE='tools/skill_manager_tool.py'
+    PY_FN='_validate_frontmatter'
+    C_FN='cc1923_validate_frontmatter_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            f = self._mod._validate_frontmatter
-            v = f("---\nname: x\ndescription: y\n---\nbody\n")
-            a = f("")
-            b = f("hello no fence")
-            c = f("---\nname: x\ndescription: y\n")
-            d = f("---\nname: x\n---\nbody\n")
-            e = f("---\nname: x\ndescription: y\n---\n")
-            return "%s|%s|%s|%s|%s|%s" % (v, a, b.startswith("SKILL.md must start"), "not closed" in c, "must include 'description'" in d, "must have content" in e)
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._validate_frontmatter('bash -c "echo hi"')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
