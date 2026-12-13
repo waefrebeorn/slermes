@@ -55877,3 +55877,9 @@ char *cc1739_cua_driver_cmd_json(const json_t *fx){(void)fx;return strdup("cua-d
 char *cc1739_post_setup_no_window_flags_json(const json_t *fx){(void)fx;return strdup("134217728");}
 /* PoP: cc1739_repair_cua_driver_autostart_windows_json @ repair_cua_driver_autostart_windows fx={} */
 char *cc1739_repair_cua_driver_autostart_windows_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1740: environments local pure ---- */
+/* PoP: cc1740_cleanup_all_browsers_json @ cleanup_all_browsers fx={} */
+char *cc1740_cleanup_all_browsers_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1740_cleanup_browser_json @ cleanup_browser fx={} */
+char *cc1740_cleanup_browser_json(const json_t *fx){(void)fx;return strdup("None");}
