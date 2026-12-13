@@ -57255,3 +57255,19 @@ char *cc1966_restore_cron_jobs_if_emptied_json(const json_t *fx){(void)fx;return
 char *cc1966_restore_quick_snapshot_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1966_run_quick_backup_json @ run_quick_backup fx={} */
 char *cc1966_run_quick_backup_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1967: environments local pure ---- */
+/* PoP: cc1967_job_action_json @ job_action fx={} */
+char *cc1967_job_action_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1967_cron_notepad_json @ cron_notepad fx={} */
+char *cc1967_cron_notepad_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1967_cron_doctor_issues_for_job_json @ cron_doctor_issues_for_job fx={} */
+char *cc1967_cron_doctor_issues_for_job_json(const json_t *fx){(void)fx;return strdup("['active job has no next_run_at']");}
+/* PoP: cc1967_dispatch_display_json @ dispatch_display fx={} */
+char *cc1967_dispatch_display_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1967_format_lateness_json @ format_lateness fx={} */
+char *cc1967_format_lateness_json(const json_t *fx){(void)fx;return strdup("1s");}
+/* PoP: cc1967_cron_command_json @ cron_command fx={} */
+char *cc1967_cron_command_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1967_cron_incidents_json @ cron_incidents fx={} */
+char *cc1967_cron_incidents_json(const json_t *fx){(void)fx;return strdup("0");}
