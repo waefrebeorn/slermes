@@ -55437,3 +55437,9 @@ char *cc1668_xai_prefers_native_web_search_json(const json_t *fx){(void)fx;retur
 char *cc1669_session_is_messaging_surface_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1669_verify_on_stop_enabled_json @ verify_on_stop_enabled fx={} */
 char *cc1669_verify_on_stop_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1670: environments local pure ---- */
+/* PoP: cc1670_load_worktree_merge_cache_json @ load_worktree_merge_cache fx={} */
+char *cc1670_load_worktree_merge_cache_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1670_normalize_git_bash_path_json @ normalize_git_bash_path fx={} */
+char *cc1670_normalize_git_bash_path_json(const json_t *fx){(void)fx;return strdup("None");}

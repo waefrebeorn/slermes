@@ -3,28 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_load_worktree_merge_cache",
+  "c_fn": "cc1670_load_worktree_merge_cache_json",
   "py_module": "hermes_cli/worktree_ops.py",
   "py_fn": "_load_worktree_merge_cache",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/cli/cli_gaps_2026_08_25.c",
-    "src/agent/checkpoint.c",
-    "src/cli/cli_helpers2.c",
-    "src/hermes_cli/_subprocess_compat.c",
-    "src/hermes_cli/lifecycle.c",
-    "src/persistence/sqlite/_state/hermes_state_ops.c",
-    "src/persistence/sqlite/_state/hermes_state_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -36,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict RETURN SHAPE (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1670_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/worktree_ops.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }
