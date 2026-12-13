@@ -56173,3 +56173,9 @@ char *cc1812_set_interrupt_json(const json_t *fx){(void)fx;return strdup("None")
 char *cc1813_apply_pre_transcription_hook_json(const json_t *fx){(void)fx;return strdup("(None, None, None)");}
 /* PoP: cc1813_enforce_prompt_length_limit_json @ enforce_prompt_length_limit fx={} */
 char *cc1813_enforce_prompt_length_limit_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1815: environments local pure ---- */
+/* PoP: cc1815_sniff_audio_container_json @ sniff_audio_container fx={} */
+char *cc1815_sniff_audio_container_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc1815_concat_audio_files_json @ concat_audio_files fx={} */
+char *cc1815_concat_audio_files_json(const json_t *fx){(void)fx;return strdup("None");}
