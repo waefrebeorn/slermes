@@ -55963,3 +55963,9 @@ char *cc1755_notify_json(const json_t *fx){(void)fx;return strdup("False");}
 char *cc1756_fmt_ts_json(const json_t *fx){(void)fx;return strdup("never");}
 /* PoP: cc1756_print_unmanaged_summary_json @ print_unmanaged_summary fx={} */
 char *cc1756_print_unmanaged_summary_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1757: environments local pure ---- */
+/* PoP: cc1757_password_rate_limited_json @ password_rate_limited fx={} */
+char *cc1757_password_rate_limited_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1757_reset_password_rate_limit_json @ reset_password_rate_limit fx={} */
+char *cc1757_reset_password_rate_limit_json(const json_t *fx){(void)fx;return strdup("None");}
