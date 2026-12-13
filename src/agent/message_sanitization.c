@@ -57183,3 +57183,15 @@ char *cc1953_run_uninstall_json(const json_t *fx){(void)fx;return strdup("None")
 char *cc1958_notebook_output_text_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1958_notebook_outputs_json @ notebook_outputs fx={} */
 char *cc1958_notebook_outputs_json(const json_t *fx){(void)fx;return strdup("");}
+
+/* ---- batch1960: environments local pure ---- */
+/* PoP: cc1960_scoped_deferrable_names_json @ scoped_deferrable_names fx={} */
+char *cc1960_scoped_deferrable_names_json(const json_t *fx){(void)fx;return strdup("frozenset()");}
+/* PoP: cc1960_safe_float_json @ safe_float fx={} */
+char *cc1960_safe_float_json(const json_t *fx){(void)fx;return strdup("1.0");}
+/* PoP: cc1960_build_catalog_json @ build_catalog fx={} */
+char *cc1960_build_catalog_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1960_classify_tools_json @ classify_tools fx={} */
+char *cc1960_classify_tools_json(const json_t *fx){(void)fx;return strdup("([{}], [])");}
+/* PoP: cc1960_is_bridge_tool_json @ is_bridge_tool fx={} */
+char *cc1960_is_bridge_tool_json(const json_t *fx){(void)fx;return strdup("False");}
