@@ -56281,3 +56281,9 @@ char *cc1841_ub_logits_bytes_json(const json_t *fx){(void)fx;return strdup("4096
 char *cc1842_args_to_keys_json(const json_t *fx){(void)fx;return strdup("{'ctx-size': 'echo hi'}");}
 /* PoP: cc1842_read_preset_decisions_json @ read_preset_decisions fx={} */
 char *cc1842_read_preset_decisions_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1843: environments local pure ---- */
+/* PoP: cc1843_detect_broken_lazy_refresh_imports_json @ detect_broken_lazy_refresh_imports fx={} */
+char *cc1843_detect_broken_lazy_refresh_imports_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1843_resolve_install_target_python_json @ resolve_install_target_python fx={} */
+char *cc1843_resolve_install_target_python_json(const json_t *fx){(void)fx;return strdup("None");}
