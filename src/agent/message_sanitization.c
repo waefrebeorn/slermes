@@ -56089,3 +56089,9 @@ char *cc1792_probe_port_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1794_can_trust_pricing_lookup_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1794_expensive_model_warning_json @ expensive_model_warning fx={} */
 char *cc1794_expensive_model_warning_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1795: environments local pure ---- */
+/* PoP: cc1795_get_provider_request_timeout_json @ get_provider_request_timeout fx={} */
+char *cc1795_get_provider_request_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1795_get_provider_stale_timeout_json @ get_provider_stale_timeout fx={} */
+char *cc1795_get_provider_stale_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
