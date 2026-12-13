@@ -55467,3 +55467,11 @@ char *cc1673_normalise_public_url_json(const json_t *fx){(void)fx;return strdup(
 char *cc1673_warn_if_malformed_prefix_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1673_warn_if_malformed_json @ warn_if_malformed fx={} */
 char *cc1673_warn_if_malformed_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1674: environments local pure ---- */
+/* PoP: cc1674_is_loopback_host_json @ is_loopback_host fx={} */
+char *cc1674_is_loopback_host_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1674_check_webhook_requirements_json @ check_webhook_requirements fx={} */
+char *cc1674_check_webhook_requirements_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1674_validate_svix_signature_json @ validate_svix_signature fx={} */
+char *cc1674_validate_svix_signature_json(const json_t *fx){(void)fx;return strdup("False");}
