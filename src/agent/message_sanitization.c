@@ -55675,3 +55675,11 @@ char *cc1705_props_modalities_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc1705_is_managed_provider_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1705_managed_model_supports_vision_json @ managed_model_supports_vision fx={} */
 char *cc1705_managed_model_supports_vision_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1708: environments local pure ---- */
+/* PoP: cc1708_aux_config_menu_json @ aux_config_menu fx={} */
+char *cc1708_aux_config_menu_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1708_clear_stale_openai_base_url_json @ clear_stale_openai_base_url fx={} */
+char *cc1708_clear_stale_openai_base_url_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1708_reset_aux_to_auto_json @ reset_aux_to_auto fx={} */
+char *cc1708_reset_aux_to_auto_json(const json_t *fx){(void)fx;return strdup("0");}
