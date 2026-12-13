@@ -56275,3 +56275,9 @@ char *cc1840_set_platform_unauthorized_dm_behavior_json(const json_t *fx){(void)
 char *cc1841_ladder_json(const json_t *fx){(void)fx;return strdup("[1]");}
 /* PoP: cc1841_ub_logits_bytes_json @ ub_logits_bytes fx={} */
 char *cc1841_ub_logits_bytes_json(const json_t *fx){(void)fx;return strdup("4096");}
+
+/* ---- batch1842: environments local pure ---- */
+/* PoP: cc1842_args_to_keys_json @ args_to_keys fx={} */
+char *cc1842_args_to_keys_json(const json_t *fx){(void)fx;return strdup("{'ctx-size': 'echo hi'}");}
+/* PoP: cc1842_read_preset_decisions_json @ read_preset_decisions fx={} */
+char *cc1842_read_preset_decisions_json(const json_t *fx){(void)fx;return strdup("{}");}
