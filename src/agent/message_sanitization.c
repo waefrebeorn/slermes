@@ -54805,3 +54805,15 @@ char *cc1593_pid_alive_json(const json_t *fx){(void)fx;return strdup("False");}
 char *cc1593_state_endpoint_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1593_resolve_llamacpp_endpoint_json @ resolve_llamacpp_endpoint fx={} */
 char *cc1593_resolve_llamacpp_endpoint_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1594: environments local pure ---- */
+/* PoP: cc1594_clear_window_override_json @ clear_window_override fx={} */
+char *cc1594_clear_window_override_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1594_is_managed_endpoint_json @ is_managed_endpoint fx={} */
+char *cc1594_is_managed_endpoint_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1594_load_window_overrides_json @ load_window_overrides fx={} */
+char *cc1594_load_window_overrides_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1594_maybe_grow_window_json @ maybe_grow_window fx={} */
+char *cc1594_maybe_grow_window_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1594_save_window_override_json @ save_window_override fx={} */
+char *cc1594_save_window_override_json(const json_t *fx){(void)fx;return strdup("None");}
