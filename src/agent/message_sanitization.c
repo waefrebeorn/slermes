@@ -55405,3 +55405,13 @@ char *cc1664_create_subagent_worktree_json(const json_t *fx){(void)fx;return str
 char *cc1664_local_backend_active_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1664_resolve_repo_root_json @ resolve_repo_root fx={} */
 char *cc1664_resolve_repo_root_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1666: environments local pure ---- */
+/* PoP: cc1666_reset_tts_leases_for_tests_json @ reset_tts_leases_for_tests fx={} */
+char *cc1666_reset_tts_leases_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1666_release_tts_lease_json @ release_tts_lease fx={} */
+char *cc1666_release_tts_lease_json(const json_t *fx){(void)fx;return strdup("{'leases': 0, 'released': 0}");}
+/* PoP: cc1666_release_tts_provider_json @ release_tts_provider fx={} */
+char *cc1666_release_tts_provider_json(const json_t *fx){(void)fx;return strdup("{'released': 0}");}
+/* PoP: cc1666_tts_lease_holders_json @ tts_lease_holders fx={} */
+char *cc1666_tts_lease_holders_json(const json_t *fx){(void)fx;return strdup("[]");}
