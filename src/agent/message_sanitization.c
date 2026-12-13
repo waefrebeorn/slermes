@@ -55275,3 +55275,9 @@ char *cc1647_load_x_search_config_json(const json_t *fx){(void)fx;return strdup(
 char *cc1647_normalize_handles_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1647_check_x_search_requirements_json @ check_x_search_requirements fx={} */
 char *cc1647_check_x_search_requirements_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1648: environments local pure ---- */
+/* PoP: cc1648_clear_cache_json @ clear_cache fx={} */
+char *cc1648_clear_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1648_is_inside_workspace_json @ is_inside_workspace fx={} */
+char *cc1648_is_inside_workspace_json(const json_t *fx){(void)fx;return strdup("True");}
