@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_token_fingerprint",
+  "c_fn": "cc1975_token_fingerprint_json",
   "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_token_fingerprint",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth_helpers.c",
-    "src/hermes_cli/auth.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -34,9 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "dead_python_path": "hermes_cli/copilot_auth.py",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1975_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/auth_nous.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }

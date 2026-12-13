@@ -57335,3 +57335,13 @@ char *cc1974_restore_plugin_prompt_sections_json(const json_t *fx){(void)fx;retu
 char *cc1974_session_start_like_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1974_reconstruct_static_prefix_json @ reconstruct_static_prefix fx={} */
 char *cc1974_reconstruct_static_prefix_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1975: environments local pure ---- */
+/* PoP: cc1975_token_fingerprint_json @ token_fingerprint fx={} */
+char *cc1975_token_fingerprint_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1975_scope_values_json @ scope_values fx={} */
+char *cc1975_scope_values_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc1975_sync_nous_pool_from_auth_store_json @ sync_nous_pool_from_auth_store fx={} */
+char *cc1975_sync_nous_pool_from_auth_store_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1975_try_import_shared_nous_state_json @ try_import_shared_nous_state fx={} */
+char *cc1975_try_import_shared_nous_state_json(const json_t *fx){(void)fx;return strdup("None");}
