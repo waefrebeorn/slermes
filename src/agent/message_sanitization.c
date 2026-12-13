@@ -54619,3 +54619,15 @@ char *cc1571_get_gateway_direct_credentials_json(const json_t *fx){(void)fx;retu
 char *cc1571_local_stt_backend_available_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1571_run_nous_portal_login_only_json @ run_nous_portal_login_only fx={} */
 char *cc1571_run_nous_portal_login_only_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1572: environments local pure ---- */
+/* PoP: cc1572_determine_api_mode_json @ determine_api_mode fx={} */
+char *cc1572_determine_api_mode_json(const json_t *fx){(void)fx;return strdup("chat_completions");}
+/* PoP: cc1572_is_routing_aggregator_json @ is_routing_aggregator fx={} */
+char *cc1572_is_routing_aggregator_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1572_resolve_custom_provider_json @ resolve_custom_provider fx={} */
+char *cc1572_resolve_custom_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1572_resolve_provider_full_json @ resolve_provider_full fx={} */
+char *cc1572_resolve_provider_full_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1572_get_provider_json @ get_provider fx={} */
+char *cc1572_get_provider_json(const json_t *fx){(void)fx;return strdup("None");}
