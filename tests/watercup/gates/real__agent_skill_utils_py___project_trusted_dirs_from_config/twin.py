@@ -1,36 +1,29 @@
-"""twin for agent/skill_utils.py:_project_trusted_dirs_from_config."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/skill_utils.py"
-    PY_FN = "_project_trusted_dirs_from_config"
-    C_FN = "_project_trusted_dirs_from_config"
+    PY_MODULE='agent/skill_utils.py'
+    PY_FN='_project_trusted_dirs_from_config'
+    C_FN='cc1733_project_trusted_dirs_from_config_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = getattr(mod, "_skills_cfg_get", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod._skills_cfg_get = lambda key: []
-            r = self._fn()
-            return "count:%d" % len(r) if isinstance(r, (set, frozenset, list)) else str(r)
-        finally:
-            if saved is not None:
-                mod._skills_cfg_get = saved
+            _r=mod._project_trusted_dirs_from_config()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

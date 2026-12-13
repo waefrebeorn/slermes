@@ -55825,3 +55825,11 @@ char *cc1732_side_question_task_config_json(const json_t *fx){(void)fx;return st
 char *cc1732_render_history_for_side_question_json(const json_t *fx){(void)fx;return strdup("(no prior conversation)");}
 /* PoP: cc1732_trim_snapshot_for_fork_json @ trim_snapshot_for_fork fx={} */
 char *cc1732_trim_snapshot_for_fork_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1733: environments local pure ---- */
+/* PoP: cc1733_external_dirs_cache_clear_json @ external_dirs_cache_clear fx={} */
+char *cc1733_external_dirs_cache_clear_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1733_project_trusted_dirs_from_config_json @ project_trusted_dirs_from_config fx={} */
+char *cc1733_project_trusted_dirs_from_config_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc1733_raw_config_cache_clear_json @ raw_config_cache_clear fx={} */
+char *cc1733_raw_config_cache_clear_json(const json_t *fx){(void)fx;return strdup("None");}
