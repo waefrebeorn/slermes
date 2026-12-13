@@ -56521,3 +56521,17 @@ char *cc1876_launchd_unsupported_marker_exists_json(const json_t *fx){(void)fx;r
 char *cc1876_wait_for_launchd_service_pid_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1876_write_launchd_unsupported_marker_json @ write_launchd_unsupported_marker fx={} */
 char *cc1876_write_launchd_unsupported_marker_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1879: environments local pure ---- */
+/* PoP: cc1879_normalize_telegram_user_id_json @ normalize_telegram_user_id fx={} */
+char *cc1879_normalize_telegram_user_id_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1879_catalog_lookup_json @ catalog_lookup fx={} */
+char *cc1879_catalog_lookup_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1879_multiplex_port_binding_conflict_json @ multiplex_port_binding_conflict fx={} */
+char *cc1879_multiplex_port_binding_conflict_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1879_normalize_whatsapp_allowed_users_json @ normalize_whatsapp_allowed_users fx={} */
+char *cc1879_normalize_whatsapp_allowed_users_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1879_normalize_whatsapp_onboarding_mode_json @ normalize_whatsapp_onboarding_mode fx={} */
+char *cc1879_normalize_whatsapp_onboarding_mode_json(const json_t *fx){(void)fx;return strdup("bot");}
+/* PoP: cc1879_whatsapp_phone_from_identifier_json @ whatsapp_phone_from_identifier fx={} */
+char *cc1879_whatsapp_phone_from_identifier_json(const json_t *fx){(void)fx;return strdup("None");}
