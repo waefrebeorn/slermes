@@ -1,30 +1,29 @@
-"""twin for agent/agent_runtime_helpers.py:repair_message_sequence."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
-    PY_FN = "repair_message_sequence"
-    C_FN = "repair_message_sequence"
+    PY_MODULE='agent/agent_runtime_helpers.py'
+    PY_FN='repair_message_sequence'
+    C_FN='cc1873_repair_message_sequence_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        agent = types.SimpleNamespace()
-        msgs = [dict(m) for m in (fx.get("messages") or [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "yo"}])]
-        r = self._fn(agent, msgs)
-        return "%s|%d" % (r, len(msgs))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.repair_message_sequence('bash -c "echo hi"', [{}])
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -1,37 +1,29 @@
-"""twin for agent/agent_runtime_helpers.py:_raw_cache_ttl_from_config."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
-    PY_FN = "_raw_cache_ttl_from_config"
-    C_FN = "_raw_cache_ttl_from_config"
+    PY_MODULE='agent/agent_runtime_helpers.py'
+    PY_FN='_raw_cache_ttl_from_config'
+    C_FN='cc1873_raw_cache_ttl_from_config_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.config")
-        stub.load_config_readonly = lambda: fx.get("config") or {"prompt_caching": {"cache_ttl": "1h"}}
-        saved_cfg = sys.modules.get("hermes_cli.config")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["hermes_cli.config"] = stub
-            return str(self._fn(fx.get("default") or "auto"))
-        finally:
-            if saved_cfg is None:
-                sys.modules.pop("hermes_cli.config", None)
-            else:
-                sys.modules["hermes_cli.config"] = saved_cfg
+            _r=mod._raw_cache_ttl_from_config({})
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

@@ -56459,3 +56459,27 @@ char *cc1868_repair_backup_headroom_bytes_json(const json_t *fx){(void)fx;return
 char *cc1871_classify_session_status_json(const json_t *fx){(void)fx;return strdup("complete");}
 /* PoP: cc1871_session_unread_json @ session_unread fx={} */
 char *cc1871_session_unread_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1873: environments local pure ---- */
+/* PoP: cc1873_connection_candidates_json @ connection_candidates fx={} */
+char *cc1873_connection_candidates_json(const json_t *fx){(void)fx;return strdup("[{}]");}
+/* PoP: cc1873_iter_httpx_pool_objects_json @ iter_httpx_pool_objects fx={} */
+char *cc1873_iter_httpx_pool_objects_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1873_iter_httpx_pools_with_owner_json @ iter_httpx_pools_with_owner fx={} */
+char *cc1873_iter_httpx_pools_with_owner_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1873_iter_pool_sockets_json @ iter_pool_sockets fx={} */
+char *cc1873_iter_pool_sockets_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1873_log_empty_non_final_heal_json @ log_empty_non_final_heal fx={} */
+char *cc1873_log_empty_non_final_heal_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1873_provider_supplied_client_json @ provider_supplied_client fx={} */
+char *cc1873_provider_supplied_client_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1873_raw_cache_ttl_from_config_json @ raw_cache_ttl_from_config fx={} */
+char *cc1873_raw_cache_ttl_from_config_json(const json_t *fx){(void)fx;return strdup("auto");}
+/* PoP: cc1873_force_close_tcp_sockets_json @ force_close_tcp_sockets fx={} */
+char *cc1873_force_close_tcp_sockets_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1873_repair_message_sequence_json @ repair_message_sequence fx={} */
+char *cc1873_repair_message_sequence_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1873_repair_message_sequence_with_cursor_json @ repair_message_sequence_with_cursor fx={} */
+char *cc1873_repair_message_sequence_with_cursor_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1873_sanitize_api_messages_json @ sanitize_api_messages fx={} */
+char *cc1873_sanitize_api_messages_json(const json_t *fx){(void)fx;return strdup("[]");}

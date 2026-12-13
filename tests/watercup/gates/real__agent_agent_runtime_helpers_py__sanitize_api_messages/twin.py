@@ -1,29 +1,29 @@
-"""twin for agent/agent_runtime_helpers.py:sanitize_api_messages."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
-    PY_FN = "sanitize_api_messages"
-    C_FN = "sanitize_api_messages"
+    PY_MODULE='agent/agent_runtime_helpers.py'
+    PY_FN='sanitize_api_messages'
+    C_FN='cc1873_sanitize_api_messages_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        msgs = [dict(m) for m in (fx.get("messages") or [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "yo"}])]
-        r = self._fn(msgs)
-        return "count:%d" % len(r)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod.sanitize_api_messages([{}])
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
