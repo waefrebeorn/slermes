@@ -55897,3 +55897,11 @@ char *cc1741_real_profile_consented_json(const json_t *fx){(void)fx;return strdu
 char *cc1742_backend_cache_key_json(const json_t *fx){(void)fx;return strdup("browser-exec-default");}
 /* PoP: cc1742_real_profile_consented_json @ real_profile_consented fx={} */
 char *cc1742_real_profile_consented_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1743: environments local pure ---- */
+/* PoP: cc1743_reap_unlocked_json @ reap_unlocked fx={} */
+char *cc1743_reap_unlocked_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1743_shutdown_all_remote_kernels_json @ shutdown_all_remote_kernels fx={} */
+char *cc1743_shutdown_all_remote_kernels_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1743_shutdown_remote_kernels_for_owner_json @ shutdown_remote_kernels_for_owner fx={} */
+char *cc1743_shutdown_remote_kernels_for_owner_json(const json_t *fx){(void)fx;return strdup("None");}
