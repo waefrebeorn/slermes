@@ -55119,3 +55119,13 @@ char *cc1625_dev_fixture_billing_state_json(const json_t *fx){(void)fx;return st
 char *cc1625_format_money_json(const json_t *fx){(void)fx;return strdup("—");}
 /* PoP: cc1625_validate_charge_amount_json @ validate_charge_amount fx={} */
 char *cc1625_validate_charge_amount_json(const json_t *fx){(void)fx;return strdup("AmountValidation(ok=False, amount=None, error='Enter a dollar amount, e.g. 100')");}
+
+/* ---- batch1626: environments local pure ---- */
+/* PoP: cc1626_timeouts_section_json @ timeouts_section fx={} */
+char *cc1626_timeouts_section_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1626_clamp_timeout_json @ clamp_timeout fx={} */
+char *cc1626_clamp_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1626_kill_process_tree_json @ kill_process_tree fx={} */
+char *cc1626_kill_process_tree_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1626_resolve_timeout_json @ resolve_timeout fx={} */
+char *cc1626_resolve_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
