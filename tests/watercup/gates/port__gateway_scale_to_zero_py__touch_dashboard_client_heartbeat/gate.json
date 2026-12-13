@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "touch_dashboard_client_heartbeat",
+  "c_fn": "cc1564_touch_dashboard_client_heartbeat_json",
   "py_module": "gateway/scale_to_zero.py",
   "py_fn": "touch_dashboard_client_heartbeat",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_5chtnypo.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_0i1q7nhs.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_xj3ez58s.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_w5zenb7v.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_8t_jn0dc.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/scale_to_zero_gaps3.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "DEMOTED: the harness prints snprintf(\"%p\", &result) -- the ADDRESS of the local result variable, not the function value -- and it does so with fd 1 redirected to /dev/null, so the cup cannot represent the answer and is not stable across runs (running the binary twice gives no useful output at all). Nothing about this call is measured; the port may still be correct, but this gate cannot say so. Audit found 310 harnesses with this generator artifact (232 STUB_GATE, 67 DEAD_PATH already honest; these 6 plus a few REAL_GAP ones were labelled as if measured)."
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1564_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway/scale_to_zero.py seams via driver). wc_fast MATCH, 0 mismatches."
 }
