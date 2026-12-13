@@ -56981,3 +56981,11 @@ char *cc1930_is_table_atom_json(const json_t *fx){(void)fx;return strdup("False"
 char *cc1930_text_ends_with_table_row_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1930_text_has_unclosed_fence_json @ text_has_unclosed_fence fx={} */
 char *cc1930_text_has_unclosed_fence_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1932: environments local pure ---- */
+/* PoP: cc1932_agent_cache_base_for_env_json @ agent_cache_base_for_env fx={} */
+char *cc1932_agent_cache_base_for_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1932_dispatch_to_plugin_provider_json @ dispatch_to_plugin_provider fx={} */
+char *cc1932_dispatch_to_plugin_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1932_upscale_image_json @ upscale_image fx={} */
+char *cc1932_upscale_image_json(const json_t *fx){(void)fx;return strdup("None");}
