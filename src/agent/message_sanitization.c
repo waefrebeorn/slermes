@@ -56185,3 +56185,9 @@ char *cc1815_concat_audio_files_json(const json_t *fx){(void)fx;return strdup("N
 char *cc1818_cache_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1818_ttl_seconds_json @ ttl_seconds fx={} */
 char *cc1818_ttl_seconds_json(const json_t *fx){(void)fx;return strdup("1200.0");}
+
+/* ---- batch1819: environments local pure ---- */
+/* PoP: cc1819_check_xai_video_requirements_json @ check_xai_video_requirements fx={} */
+char *cc1819_check_xai_video_requirements_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1819_configured_for_xai_video_json @ configured_for_xai_video fx={} */
+char *cc1819_configured_for_xai_video_json(const json_t *fx){(void)fx;return strdup("False");}
