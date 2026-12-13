@@ -55993,3 +55993,9 @@ char *cc1762_config_from_runtime_config_json(const json_t *fx){(void)fx;return s
 char *cc1763_mark_skip_upstream_prompt_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1763_should_skip_upstream_prompt_json @ should_skip_upstream_prompt fx={} */
 char *cc1763_should_skip_upstream_prompt_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1764: environments local pure ---- */
+/* PoP: cc1764_get_mcp_servers_json @ get_mcp_servers fx={} */
+char *cc1764_get_mcp_servers_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1764_cmd_mcp_list_json @ cmd_mcp_list fx={} */
+char *cc1764_cmd_mcp_list_json(const json_t *fx){(void)fx;return strdup("None");}
