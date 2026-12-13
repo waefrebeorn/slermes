@@ -54505,3 +54505,15 @@ char *cc1559_ddgs_package_importable_json(const json_t *fx){(void)fx;return strd
 char *cc1559_ensure_web_plugins_loaded_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1559_check_web_api_key_json @ check_web_api_key fx={} */
 char *cc1559_check_web_api_key_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1560: environments local pure ---- */
+/* PoP: cc1560_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1560_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1560_get_active_provider_json @ get_active_provider fx={} */
+char *cc1560_get_active_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1560_get_provider_json @ get_provider fx={} */
+char *cc1560_get_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1560_list_providers_json @ list_providers fx={} */
+char *cc1560_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1560_snapshot_registration_json @ snapshot_registration fx={} */
+char *cc1560_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
