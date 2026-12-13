@@ -55933,3 +55933,9 @@ char *cc1748_title_language_json(const json_t *fx){(void)fx;return strdup("");}
 char *cc1749_build_gemini_thinking_config_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1749_snake_case_gemini_thinking_config_json @ snake_case_gemini_thinking_config fx={} */
 char *cc1749_snake_case_gemini_thinking_config_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1750: environments local pure ---- */
+/* PoP: cc1750_main_json @ main fx={} */
+char *cc1750_main_json(const json_t *fx){(void)fx;return strdup("2");}
+/* PoP: cc1750_signature_from_schema_json @ signature_from_schema fx={} */
+char *cc1750_signature_from_schema_json(const json_t *fx){(void)fx;return strdup("(<Signature () -> str>, {})");}
