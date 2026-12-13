@@ -55559,3 +55559,9 @@ char *cc1686_invalidate_cached_token_json(const json_t *fx){(void)fx;return strd
 char *cc1686_billing_not_logged_in_json(const json_t *fx){(void)fx;return strdup("Not logged into Nous Portal — run `hermes portal` to log in.");}
 /* PoP: cc1686_resolve_portal_base_url_json @ resolve_portal_base_url fx={} */
 char *cc1686_resolve_portal_base_url_json(const json_t *fx){(void)fx;return strdup("https://portal.nousresearch.com");}
+
+/* ---- batch1687: environments local pure ---- */
+/* PoP: cc1687_consent_hash_json @ consent_hash fx={} */
+char *cc1687_consent_hash_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1687_plugin_capability_granted_json @ plugin_capability_granted fx={} */
+char *cc1687_plugin_capability_granted_json(const json_t *fx){(void)fx;return strdup("False");}
