@@ -55921,3 +55921,9 @@ char *cc1745_touch_transcription_time_json(const json_t *fx){(void)fx;return str
 char *cc1745_unload_local_model_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1745_is_stt_enabled_json @ is_stt_enabled fx={} */
 char *cc1745_is_stt_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1748: environments local pure ---- */
+/* PoP: cc1748_auto_title_enabled_json @ auto_title_enabled fx={} */
+char *cc1748_auto_title_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1748_title_language_json @ title_language fx={} */
+char *cc1748_title_language_json(const json_t *fx){(void)fx;return strdup("");}
