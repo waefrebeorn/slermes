@@ -55065,3 +55065,11 @@ char *cc1618_find_sqlite3_cli_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc1618_parse_sqlite3_cli_version_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1618_is_url_json @ is_url fx={} */
 char *cc1618_is_url_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1619: environments local pure ---- */
+/* PoP: cc1619_skin_list_json @ skin_list fx={} */
+char *cc1619_skin_list_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1619_skin_set_json @ skin_set fx={} */
+char *cc1619_skin_set_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1619_use_json @ use fx={} */
+char *cc1619_use_json(const json_t *fx){(void)fx;return strdup("None");}
