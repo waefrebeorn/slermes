@@ -56023,3 +56023,9 @@ char *cc1770_load_subscriptions_json(const json_t *fx){(void)fx;return strdup("{
 char *cc1771_runtime_section_json(const json_t *fx){(void)fx;return strdup("{'enabled': False, 'backend': 'auto', 'models_max': 4, 'port': 0, 'detect_ports': []}");}
 /* PoP: cc1771_variant_files_on_disk_json @ variant_files_on_disk fx={} */
 char *cc1771_variant_files_on_disk_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1774: environments local pure ---- */
+/* PoP: cc1774_delegate_from_json_json @ delegate_from_json fx={} */
+char *cc1774_delegate_from_json_json(const json_t *fx){(void)fx;return strdup("json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$._delegate_from')");}
+/* PoP: cc1774_session_yolo_enabled_json @ session_yolo_enabled fx={} */
+char *cc1774_session_yolo_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
