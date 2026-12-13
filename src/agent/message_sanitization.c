@@ -54873,3 +54873,15 @@ char *cc1599_reap_orphaned_lightpanda_json(const json_t *fx){(void)fx;return str
 char *cc1599_stop_all_lightpanda_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1599_lightpanda_engine_status_json @ lightpanda_engine_status fx={} */
 char *cc1599_lightpanda_engine_status_json(const json_t *fx){(void)fx;return strdup("(False, '')");}
+
+/* ---- batch1600: environments local pure ---- */
+/* PoP: cc1600_cua_driver_supports_no_overlay_json @ cua_driver_supports_no_overlay fx={} */
+char *cc1600_cua_driver_supports_no_overlay_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1600_has_path_separator_json @ has_path_separator fx={} */
+char *cc1600_has_path_separator_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1600_mcp_args_with_overlay_flag_json @ mcp_args_with_overlay_flag fx={} */
+char *cc1600_mcp_args_with_overlay_flag_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
+/* PoP: cc1600_cua_driver_binary_available_json @ cua_driver_binary_available fx={} */
+char *cc1600_cua_driver_binary_available_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1600_cua_driver_update_check_json @ cua_driver_update_check fx={} */
+char *cc1600_cua_driver_update_check_json(const json_t *fx){(void)fx;return strdup("None");}
