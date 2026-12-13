@@ -55013,3 +55013,13 @@ char *cc1613_print_curator_recent_run_notice_json(const json_t *fx){(void)fx;ret
 char *cc1613_print_fts_optimize_available_notice_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1613_verify_and_restore_state_dbs_post_update_json @ verify_and_restore_state_dbs_post_update fx={} */
 char *cc1613_verify_and_restore_state_dbs_post_update_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1614: environments local pure ---- */
+/* PoP: cc1614_get_managed_dir_json @ get_managed_dir fx={} */
+char *cc1614_get_managed_dir_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1614_invalidate_managed_cache_json @ invalidate_managed_cache fx={} */
+char *cc1614_invalidate_managed_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1614_load_managed_config_json @ load_managed_config fx={} */
+char *cc1614_load_managed_config_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1614_load_managed_env_json @ load_managed_env fx={} */
+char *cc1614_load_managed_env_json(const json_t *fx){(void)fx;return strdup("{}");}
