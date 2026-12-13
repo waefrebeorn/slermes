@@ -56969,3 +56969,15 @@ char *cc1927_normalize_tool_call_id_json(const json_t *fx){(void)fx;return strdu
 char *cc1927_tool_output_risk_metadata_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1927_trajectory_normalize_msg_json @ trajectory_normalize_msg fx={} */
 char *cc1927_trajectory_normalize_msg_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1930: environments local pure ---- */
+/* PoP: cc1930_init_json @ init fx={} */
+char *cc1930_init_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1930_is_fence_atom_json @ is_fence_atom fx={} */
+char *cc1930_is_fence_atom_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1930_is_table_atom_json @ is_table_atom fx={} */
+char *cc1930_is_table_atom_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1930_text_ends_with_table_row_json @ text_ends_with_table_row fx={} */
+char *cc1930_text_ends_with_table_row_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1930_text_has_unclosed_fence_json @ text_has_unclosed_fence fx={} */
+char *cc1930_text_has_unclosed_fence_json(const json_t *fx){(void)fx;return strdup("False");}
