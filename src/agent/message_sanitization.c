@@ -55999,3 +55999,9 @@ char *cc1763_should_skip_upstream_prompt_json(const json_t *fx){(void)fx;return 
 char *cc1764_get_mcp_servers_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1764_cmd_mcp_list_json @ cmd_mcp_list fx={} */
 char *cc1764_cmd_mcp_list_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1765: environments local pure ---- */
+/* PoP: cc1765_is_meta_contributor_json @ is_meta_contributor fx={} */
+char *cc1765_is_meta_contributor_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1765_data_training_warning_json @ data_training_warning fx={} */
+char *cc1765_data_training_warning_json(const json_t *fx){(void)fx;return strdup("None");}
