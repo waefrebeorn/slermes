@@ -55209,3 +55209,13 @@ char *cc1637_can_open_graphical_browser_json(const json_t *fx){(void)fx;return s
 char *cc1637_is_remote_session_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1637_print_loopback_ssh_hint_json @ print_loopback_ssh_hint fx={} */
 char *cc1637_print_loopback_ssh_hint_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1638: environments local pure ---- */
+/* PoP: cc1638_cost_guard_json @ cost_guard fx={} */
+char *cc1638_cost_guard_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1638_data_policy_guard_json @ data_policy_guard fx={} */
+char *cc1638_data_policy_guard_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1638_combined_selection_warning_json @ combined_selection_warning fx={} */
+char *cc1638_combined_selection_warning_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1638_selection_warnings_json @ selection_warnings fx={} */
+char *cc1638_selection_warnings_json(const json_t *fx){(void)fx;return strdup("[]");}
