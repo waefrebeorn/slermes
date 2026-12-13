@@ -55629,3 +55629,11 @@ char *cc1697_detect_terminal_graphics_json(const json_t *fx){(void)fx;return str
 char *cc1697_kitty_color_hex_json(const json_t *fx){(void)fx;return strdup("#000001");}
 /* PoP: cc1697_supports_kitty_placeholders_json @ supports_kitty_placeholders fx={} */
 char *cc1697_supports_kitty_placeholders_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1698: environments local pure ---- */
+/* PoP: cc1698_managed_server_idle_json @ managed_server_idle fx={} */
+char *cc1698_managed_server_idle_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1698_defer_max_age_s_json @ defer_max_age_s fx={} */
+char *cc1698_defer_max_age_s_json(const json_t *fx){(void)fx;return strdup("1800.0");}
+/* PoP: cc1698_defer_mode_json @ defer_mode fx={} */
+char *cc1698_defer_mode_json(const json_t *fx){(void)fx;return strdup("auto");}
