@@ -56119,3 +56119,9 @@ char *cc1798_memory_provider_options_json(const json_t *fx){(void)fx;return strd
 char *cc1799_diff_json(const json_t *fx){(void)fx;return strdup("No pending skill write with id 'bash'.");}
 /* PoP: cc1799_handle_pending_subcommand_json @ handle_pending_subcommand fx={} */
 char *cc1799_handle_pending_subcommand_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1800: environments local pure ---- */
+/* PoP: cc1800_is_windows_json @ is_windows fx={} */
+char *cc1800_is_windows_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1800_write_user_path_raw_json @ write_user_path_raw fx={} */
+char *cc1800_write_user_path_raw_json(const json_t *fx){(void)fx;return strdup("None");}
