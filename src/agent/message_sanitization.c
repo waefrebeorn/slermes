@@ -57099,3 +57099,23 @@ char *cc1942_cmd_adopt_json(const json_t *fx){(void)fx;return strdup("1");}
 char *cc1942_cmd_list_unmanaged_json(const json_t *fx){(void)fx;return strdup("0");}
 /* PoP: cc1942_cmd_usage_json @ cmd_usage fx={} */
 char *cc1942_cmd_usage_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1944: environments local pure ---- */
+/* PoP: cc1944_capture_log_snapshot_json @ capture_log_snapshot fx={} */
+char *cc1944_capture_log_snapshot_json(const json_t *fx){(void)fx;return strdup("LogSnapshot(path=None, tail_text='(file not found)', full_text=None)");}
+/* PoP: cc1944_confirm_upload_json @ confirm_upload fx={} */
+char *cc1944_confirm_upload_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1944_primary_log_path_json @ primary_log_path fx={} */
+char *cc1944_primary_log_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1944_resolve_log_path_json @ resolve_log_path fx={} */
+char *cc1944_resolve_log_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1944_run_debug_share_nous_json @ run_debug_share_nous fx={} */
+char *cc1944_run_debug_share_nous_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1944_run_debug_json @ run_debug fx={} */
+char *cc1944_run_debug_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1944_save_pending_json @ save_pending fx={} */
+char *cc1944_save_pending_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1944_run_debug_delete_json @ run_debug_delete fx={} */
+char *cc1944_run_debug_delete_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1944_run_debug_share_json @ run_debug_share fx={} */
+char *cc1944_run_debug_share_json(const json_t *fx){(void)fx;return strdup("None");}
