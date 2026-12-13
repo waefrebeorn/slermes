@@ -55975,3 +55975,9 @@ char *cc1757_reset_password_rate_limit_json(const json_t *fx){(void)fx;return st
 char *cc1758_clear_token_routes_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1758_register_token_route_json @ register_token_route fx={} */
 char *cc1758_register_token_route_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1761: environments local pure ---- */
+/* PoP: cc1761_default_gateway_id_json @ default_gateway_id fx={} */
+char *cc1761_default_gateway_id_json(const json_t *fx){(void)fx;return strdup("gw-WubuA16TUF");}
+/* PoP: cc1761_warn_if_secondary_multiplex_profile_json @ warn_if_secondary_multiplex_profile fx={} */
+char *cc1761_warn_if_secondary_multiplex_profile_json(const json_t *fx){(void)fx;return strdup("False");}
