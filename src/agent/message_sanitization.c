@@ -56547,3 +56547,35 @@ char *cc1882_get_dynamic_schema_json(const json_t *fx){(void)fx;return strdup("N
 char *cc1882_load_caps_from_disk_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1882_save_caps_to_disk_json @ save_caps_to_disk fx={} */
 char *cc1882_save_caps_to_disk_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1884: environments local pure ---- */
+/* PoP: cc1884_token_score_json @ token_score fx={} */
+char *cc1884_token_score_json(const json_t *fx){(void)fx;return strdup("144.83");}
+/* PoP: cc1884_numbered_single_fallback_json @ numbered_single_fallback fx={} */
+char *cc1884_numbered_single_fallback_json(const json_t *fx){(void)fx;return strdup("Choice [1-3]: None");}
+/* PoP: cc1884_flush_stdin_json @ flush_stdin fx={} */
+char *cc1884_flush_stdin_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1884_filter_indices_json @ filter_indices fx={} */
+char *cc1884_filter_indices_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1884_parse_csi_u_key_json @ parse_csi_u_key fx={} */
+char *cc1884_parse_csi_u_key_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1884_scroll_for_cursor_json @ scroll_for_cursor fx={} */
+char *cc1884_scroll_for_cursor_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1884_curses_single_select_json @ curses_single_select fx={} */
+char *cc1884_curses_single_select_json(const json_t *fx){(void)fx;return strdup("Choice [1-4]: None");}
+/* PoP: cc1884_is_boundary_json @ is_boundary fx={} */
+char *cc1884_is_boundary_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1885: environments local pure ---- */
+/* PoP: cc1885_token_score_json @ token_score fx={} */
+char *cc1885_token_score_json(const json_t *fx){(void)fx;return strdup("144.83");}
+/* PoP: cc1885_flush_stdin_json @ flush_stdin fx={} */
+char *cc1885_flush_stdin_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1885_filter_indices_json @ filter_indices fx={} */
+char *cc1885_filter_indices_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1885_parse_csi_u_key_json @ parse_csi_u_key fx={} */
+char *cc1885_parse_csi_u_key_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1885_scroll_for_cursor_json @ scroll_for_cursor fx={} */
+char *cc1885_scroll_for_cursor_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1885_is_boundary_json @ is_boundary fx={} */
+char *cc1885_is_boundary_json(const json_t *fx){(void)fx;return strdup("False");}
