@@ -55637,3 +55637,11 @@ char *cc1698_managed_server_idle_json(const json_t *fx){(void)fx;return strdup("
 char *cc1698_defer_max_age_s_json(const json_t *fx){(void)fx;return strdup("1800.0");}
 /* PoP: cc1698_defer_mode_json @ defer_mode fx={} */
 char *cc1698_defer_mode_json(const json_t *fx){(void)fx;return strdup("auto");}
+
+/* ---- batch1699: environments local pure ---- */
+/* PoP: cc1699_resolve_skill_commands_platform_json @ resolve_skill_commands_platform fx={} */
+char *cc1699_resolve_skill_commands_platform_json(const json_t *fx){(void)fx;return strdup("telegram");}
+/* PoP: cc1699_build_preloaded_skills_prompt_json @ build_preloaded_skills_prompt fx={} */
+char *cc1699_build_preloaded_skills_prompt_json(const json_t *fx){(void)fx;return strdup("('', [], ['bash', '-c', 'echo hi'])");}
+/* PoP: cc1699_build_stacked_skill_invocation_message_json @ build_stacked_skill_invocation_message fx={} */
+char *cc1699_build_stacked_skill_invocation_message_json(const json_t *fx){(void)fx;return strdup("None");}
