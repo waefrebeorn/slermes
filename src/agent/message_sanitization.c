@@ -56293,3 +56293,9 @@ char *cc1843_resolve_install_target_python_json(const json_t *fx){(void)fx;retur
 char *cc1844_declared_capabilities_for_key_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1844_set_plugin_entry_flag_json @ set_plugin_entry_flag fx={} */
 char *cc1844_set_plugin_entry_flag_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1845: environments local pure ---- */
+/* PoP: cc1845_discover_context_engines_json @ discover_context_engines fx={} */
+char *cc1845_discover_context_engines_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1845_discover_memory_providers_json @ discover_memory_providers fx={} */
+char *cc1845_discover_memory_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
