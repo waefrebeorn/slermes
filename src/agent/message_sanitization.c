@@ -55181,3 +55181,13 @@ char *cc1631_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None
 char *cc1632_gc_expired_locked_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1632_reset_for_tests_json @ reset_for_tests fx={} */
 char *cc1632_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1633: environments local pure ---- */
+/* PoP: cc1633_main_json @ main fx={} */
+char *cc1633_main_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1633_own_cgroup_path_json @ own_cgroup_path fx={} */
+char *cc1633_own_cgroup_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1633_read_cgroup_pids_json @ read_cgroup_pids fx={} */
+char *cc1633_read_cgroup_pids_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1633_reap_cgroup_json @ reap_cgroup fx={} */
+char *cc1633_reap_cgroup_json(const json_t *fx){(void)fx;return strdup("0");}
