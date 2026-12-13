@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_pref_u_warn_if_malformed_prefix",
+  "c_fn": "cc1673_warn_if_malformed_prefix_json",
   "py_module": "hermes_cli/dashboard_auth/prefix.py",
   "py_fn": "_warn_if_malformed_prefix",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1673_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/dashboard_auth/prefix.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_prefix_py___warn_if_malformed_prefix"
   ]

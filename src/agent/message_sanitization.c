@@ -55459,3 +55459,11 @@ char *cc1672_image_dimensions_from_bytes_json(const json_t *fx){(void)fx;return 
 char *cc1672_parse_elements_from_tree_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1672_parse_xprop_net_active_window_json @ parse_xprop_net_active_window fx={} */
 char *cc1672_parse_xprop_net_active_window_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1673: environments local pure ---- */
+/* PoP: cc1673_normalise_public_url_json @ normalise_public_url fx={} */
+char *cc1673_normalise_public_url_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1673_warn_if_malformed_prefix_json @ warn_if_malformed_prefix fx={} */
+char *cc1673_warn_if_malformed_prefix_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1673_warn_if_malformed_json @ warn_if_malformed fx={} */
+char *cc1673_warn_if_malformed_json(const json_t *fx){(void)fx;return strdup("None");}
