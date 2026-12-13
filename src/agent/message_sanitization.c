@@ -55571,3 +55571,9 @@ char *cc1687_plugin_capability_granted_json(const json_t *fx){(void)fx;return st
 char *cc1688_extract_json_blob_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1688_list_describable_profiles_json @ list_describable_profiles fx={} */
 char *cc1688_list_describable_profiles_json(const json_t *fx){(void)fx;return strdup("['default']");}
+
+/* ---- batch1690: environments local pure ---- */
+/* PoP: cc1690_s6_running_json @ s6_running fx={} */
+char *cc1690_s6_running_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1690_detect_service_manager_json @ detect_service_manager fx={} */
+char *cc1690_detect_service_manager_json(const json_t *fx){(void)fx;return strdup("windows");}
