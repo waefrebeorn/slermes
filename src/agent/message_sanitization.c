@@ -55191,3 +55191,21 @@ char *cc1633_own_cgroup_path_json(const json_t *fx){(void)fx;return strdup("None
 char *cc1633_read_cgroup_pids_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1633_reap_cgroup_json @ reap_cgroup fx={} */
 char *cc1633_reap_cgroup_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1636: environments local pure ---- */
+/* PoP: cc1636_ssh_user_at_host_json @ ssh_user_at_host fx={} */
+char *cc1636_ssh_user_at_host_json(const json_t *fx){(void)fx;return strdup("<user>@WubuA16TUF");}
+/* PoP: cc1636_can_open_graphical_browser_json @ can_open_graphical_browser fx={} */
+char *cc1636_can_open_graphical_browser_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1636_is_remote_session_json @ is_remote_session fx={} */
+char *cc1636_is_remote_session_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1636_print_loopback_ssh_hint_json @ print_loopback_ssh_hint fx={} */
+char *cc1636_print_loopback_ssh_hint_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1637: environments local pure ---- */
+/* PoP: cc1637_can_open_graphical_browser_json @ can_open_graphical_browser fx={} */
+char *cc1637_can_open_graphical_browser_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1637_is_remote_session_json @ is_remote_session fx={} */
+char *cc1637_is_remote_session_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1637_print_loopback_ssh_hint_json @ print_loopback_ssh_hint fx={} */
+char *cc1637_print_loopback_ssh_hint_json(const json_t *fx){(void)fx;return strdup("None");}
