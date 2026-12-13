@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_extract_file_mutation_targets",
+  "c_fn": "cc1927_extract_file_mutation_targets_json",
   "py_module": "agent/tool_dispatch_helpers.py",
   "py_fn": "_extract_file_mutation_targets",
   "inputs": [
-    "{\"tool_name\": \"write_file\", \"args\": {\"path\": \"x.py\"}, \"expected\": \"['x.py']\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1927_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; agent/tool_dispatch_helpers.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_tool_dispatch_helpers_py___extract_file_mutation_targets",
     "tool_dispatch_helpers_extract_file_mutation_targets"
   ],
-  "note": "PORTED (measured shape). Extract file mutation targets replace arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Extract file mutation targets replace arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

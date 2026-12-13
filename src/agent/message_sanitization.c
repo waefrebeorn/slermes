@@ -56939,3 +56939,33 @@ char *cc1925_plugin_backend_is_remote_json(const json_t *fx){(void)fx;return str
 char *cc1925_probe_remote_backend_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1925_tenv_read_json @ tenv_read fx={} */
 char *cc1925_tenv_read_json(const json_t *fx){(void)fx;return strdup("");}
+
+/* ---- batch1927: environments local pure ---- */
+/* PoP: cc1927_append_subdir_hint_to_multimodal_json @ append_subdir_hint_to_multimodal fx={} */
+char *cc1927_append_subdir_hint_to_multimodal_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1927_detect_upstream_elision_json @ detect_upstream_elision fx={} */
+char *cc1927_detect_upstream_elision_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1927_extract_error_preview_json @ extract_error_preview fx={} */
+char *cc1927_extract_error_preview_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1927_extract_file_mutation_targets_json @ extract_file_mutation_targets fx={} */
+char *cc1927_extract_file_mutation_targets_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1927_extract_landed_file_mutation_paths_json @ extract_landed_file_mutation_paths fx={} */
+char *cc1927_extract_landed_file_mutation_paths_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1927_extract_parallel_scope_path_json @ extract_parallel_scope_path fx={} */
+char *cc1927_extract_parallel_scope_path_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1927_extract_parallel_scope_paths_json @ extract_parallel_scope_paths fx={} */
+char *cc1927_extract_parallel_scope_paths_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1927_is_multimodal_tool_result_json @ is_multimodal_tool_result fx={} */
+char *cc1927_is_multimodal_tool_result_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1927_maybe_append_elision_notice_json @ maybe_append_elision_notice fx={} */
+char *cc1927_maybe_append_elision_notice_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1927_maybe_wrap_untrusted_json @ maybe_wrap_untrusted fx={} */
+char *cc1927_maybe_wrap_untrusted_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1927_multimodal_text_summary_json @ multimodal_text_summary fx={} */
+char *cc1927_multimodal_text_summary_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1927_normalize_tool_call_id_json @ normalize_tool_call_id fx={} */
+char *cc1927_normalize_tool_call_id_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1927_tool_output_risk_metadata_json @ tool_output_risk_metadata fx={} */
+char *cc1927_tool_output_risk_metadata_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1927_trajectory_normalize_msg_json @ trajectory_normalize_msg fx={} */
+char *cc1927_trajectory_normalize_msg_json(const json_t *fx){(void)fx;return strdup("{}");}

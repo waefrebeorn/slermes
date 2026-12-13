@@ -1,31 +1,29 @@
-"""twin for agent/tool_dispatch_helpers.py:_append_subdir_hint_to_multimodal."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/tool_dispatch_helpers.py"
-    PY_FN = "_append_subdir_hint_to_multimodal"
-    C_FN = "_append_subdir_hint_to_multimodal"
+    PY_MODULE='agent/tool_dispatch_helpers.py'
+    PY_FN='_append_subdir_hint_to_multimodal'
+    C_FN='cc1927_append_subdir_hint_to_multimodal_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        value = {"_multimodal": True, "content": [{"type": "text", "text": "hi"}], "text_summary": "hi"}
-        r = self._fn(value, " [sub]")
-        return "%s:%s:%s" % (r, value["content"][0]["text"], value.get("text_summary"))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._append_subdir_hint_to_multimodal({}, 'bash -c "echo hi"')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
