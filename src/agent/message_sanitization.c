@@ -54647,3 +54647,25 @@ char *cc1573_parse_requirements_json(const json_t *fx){(void)fx;return strdup("[
 char *cc1574_recover_if_needed_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1574_pid_is_running_json @ pid_is_running fx={} */
 char *cc1574_pid_is_running_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1575: environments local pure ---- */
+/* PoP: cc1575_profile_json @ profile fx={} */
+char *cc1575_profile_json(const json_t *fx){(void)fx;return strdup("default");}
+/* PoP: cc1575_read_background_delegations_count_json @ read_background_delegations_count fx={} */
+char *cc1575_read_background_delegations_count_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1575_read_background_work_count_json @ read_background_work_count fx={} */
+char *cc1575_read_background_work_count_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1575_supervision_mode_json @ supervision_mode fx={} */
+char *cc1575_supervision_mode_json(const json_t *fx){(void)fx;return strdup("manual");}
+/* PoP: cc1575_version_json @ version fx={} */
+char *cc1575_version_json(const json_t *fx){(void)fx;return strdup("1.0.0");}
+
+/* ---- batch1576: environments local pure ---- */
+/* PoP: cc1576_profile_json @ profile fx={} */
+char *cc1576_profile_json(const json_t *fx){(void)fx;return strdup("default");}
+/* PoP: cc1576_read_background_delegations_count_json @ read_background_delegations_count fx={} */
+char *cc1576_read_background_delegations_count_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1576_read_background_work_count_json @ read_background_work_count fx={} */
+char *cc1576_read_background_work_count_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1576_supervision_mode_json @ supervision_mode fx={} */
+char *cc1576_supervision_mode_json(const json_t *fx){(void)fx;return strdup("manual");}

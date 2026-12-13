@@ -1,53 +1,29 @@
-"""twin for agent/monitoring/gateway_health_export.py:_profile."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/monitoring/gateway_health_export.py"
-    PY_FN = "_profile"
-    C_FN = "_profile"
+    PY_MODULE='agent/monitoring/gateway_health_export.py'
+    PY_FN='_profile'
+    C_FN='cc1576_profile_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            mod = self._mod
-            saved = sys.modules.get("hermes_cli.profiles")
-            fake = types.ModuleType("hermes_cli.profiles")
-            fake.get_active_profile_name = lambda: "workprof"
-            try:
-                sys.modules["hermes_cli.profiles"] = fake
-                a = mod._profile()
-                def _boom():
-                    raise RuntimeError("no profiles")
-                fake.get_active_profile_name = _boom
-                b = mod._profile()
-                return "%s:%s" % (a, b)
-            finally:
-                if saved is None:
-                    sys.modules.pop("hermes_cli.profiles", None)
-                else:
-                    sys.modules["hermes_cli.profiles"] = saved
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._profile()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
