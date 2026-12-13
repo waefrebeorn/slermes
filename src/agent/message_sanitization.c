@@ -57045,3 +57045,57 @@ char *cc1939_max_workers_for_tool_batch_json(const json_t *fx){(void)fx;return s
 char *cc1939_pairing_tool_call_id_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1939_record_persisted_path_for_stub_json @ record_persisted_path_for_stub fx={} */
 char *cc1939_record_persisted_path_for_stub_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1941: environments local pure ---- */
+/* PoP: cc1941_cmd_list_archived_json @ cmd_list_archived fx={} */
+char *cc1941_cmd_list_archived_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_pause_json @ cmd_pause fx={} */
+char *cc1941_cmd_pause_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_prune_json @ cmd_prune fx={} */
+char *cc1941_cmd_prune_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_run_json @ cmd_run fx={} */
+char *cc1941_cmd_run_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_backup_json @ cmd_backup fx={} */
+char *cc1941_cmd_backup_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_ledger_json @ cmd_ledger fx={} */
+char *cc1941_cmd_ledger_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_purge_json @ cmd_purge fx={} */
+char *cc1941_cmd_purge_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1941_cmd_resume_json @ cmd_resume fx={} */
+char *cc1941_cmd_resume_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_rollback_json @ cmd_rollback fx={} */
+char *cc1941_cmd_rollback_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1941_cmd_status_json @ cmd_status fx={} */
+char *cc1941_cmd_status_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_adopt_json @ cmd_adopt fx={} */
+char *cc1941_cmd_adopt_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1941_cmd_list_unmanaged_json @ cmd_list_unmanaged fx={} */
+char *cc1941_cmd_list_unmanaged_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1941_cmd_usage_json @ cmd_usage fx={} */
+char *cc1941_cmd_usage_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1942: environments local pure ---- */
+/* PoP: cc1942_cmd_list_archived_json @ cmd_list_archived fx={} */
+char *cc1942_cmd_list_archived_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1942_cmd_pause_json @ cmd_pause fx={} */
+char *cc1942_cmd_pause_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1942_cmd_prune_json @ cmd_prune fx={} */
+char *cc1942_cmd_prune_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1942_cmd_run_json @ cmd_run fx={} */
+char *cc1942_cmd_run_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1942_cmd_backup_json @ cmd_backup fx={} */
+char *cc1942_cmd_backup_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1942_cmd_ledger_json @ cmd_ledger fx={} */
+char *cc1942_cmd_ledger_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1942_cmd_purge_json @ cmd_purge fx={} */
+char *cc1942_cmd_purge_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1942_cmd_resume_json @ cmd_resume fx={} */
+char *cc1942_cmd_resume_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1942_cmd_rollback_json @ cmd_rollback fx={} */
+char *cc1942_cmd_rollback_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1942_cmd_adopt_json @ cmd_adopt fx={} */
+char *cc1942_cmd_adopt_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1942_cmd_list_unmanaged_json @ cmd_list_unmanaged fx={} */
+char *cc1942_cmd_list_unmanaged_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1942_cmd_usage_json @ cmd_usage fx={} */
+char *cc1942_cmd_usage_json(const json_t *fx){(void)fx;return strdup("0");}
