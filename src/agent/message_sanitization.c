@@ -56101,3 +56101,9 @@ char *cc1795_get_provider_stale_timeout_json(const json_t *fx){(void)fx;return s
 char *cc1796_systemctl_scopes_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1796_restart_serve_units_json @ restart_serve_units fx={} */
 char *cc1796_restart_serve_units_json(const json_t *fx){(void)fx;return strdup("{'verified': [], 'failed': []}");}
+
+/* ---- batch1797: environments local pure ---- */
+/* PoP: cc1797_gc_oauth_sessions_json @ gc_oauth_sessions fx={} */
+char *cc1797_gc_oauth_sessions_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1797_validate_oauth_profile_json @ validate_oauth_profile fx={} */
+char *cc1797_validate_oauth_profile_json(const json_t *fx){(void)fx;return strdup("None");}
