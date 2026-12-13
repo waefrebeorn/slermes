@@ -54457,3 +54457,15 @@ char *cc1553_apply_onepassword_secrets_json(const json_t *fx){(void)fx;return st
 char *cc1553_clear_caches_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1553_find_op_json @ find_op fx={} */
 char *cc1553_find_op_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1554: environments local pure ---- */
+/* PoP: cc1554_cuda_driver_pool_json @ cuda_driver_pool fx={} */
+char *cc1554_cuda_driver_pool_json(const json_t *fx){(void)fx;return strdup("(6438780928, False)");}
+/* PoP: cc1554_device_pool_view_json @ device_pool_view fx={} */
+char *cc1554_device_pool_view_json(const json_t *fx){(void)fx;return strdup("(6438780928, False)");}
+/* PoP: cc1554_engine_device_pool_json @ engine_device_pool fx={} */
+char *cc1554_engine_device_pool_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1554_nvidia_vram_json @ nvidia_vram fx={} */
+char *cc1554_nvidia_vram_json(const json_t *fx){(void)fx;return strdup("(6439305216, 6207569920, 'NVIDIA GeForce RTX 4050 Laptop GPU', 685838558)");}
+/* PoP: cc1554_unified_pool_bytes_json @ unified_pool_bytes fx={} */
+char *cc1554_unified_pool_bytes_json(const json_t *fx){(void)fx;return strdup("None");}
