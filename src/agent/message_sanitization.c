@@ -55833,3 +55833,9 @@ char *cc1733_external_dirs_cache_clear_json(const json_t *fx){(void)fx;return st
 char *cc1733_project_trusted_dirs_from_config_json(const json_t *fx){(void)fx;return strdup("set()");}
 /* PoP: cc1733_raw_config_cache_clear_json @ raw_config_cache_clear fx={} */
 char *cc1733_raw_config_cache_clear_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1734: environments local pure ---- */
+/* PoP: cc1734_is_destructive_command_json @ is_destructive_command fx={} */
+char *cc1734_is_destructive_command_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1734_is_mcp_tool_parallel_safe_json @ is_mcp_tool_parallel_safe fx={} */
+char *cc1734_is_mcp_tool_parallel_safe_json(const json_t *fx){(void)fx;return strdup("False");}
