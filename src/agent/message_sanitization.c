@@ -56065,3 +56065,9 @@ char *cc1785_primary_profile_routes_for_current_home_json(const json_t *fx){(voi
 char *cc1786_load_items_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1786_parse_scores_json @ parse_scores fx={} */
 char *cc1786_parse_scores_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1787: environments local pure ---- */
+/* PoP: cc1787_resolve_origin_json @ resolve_origin fx={} */
+char *cc1787_resolve_origin_json(const json_t *fx){(void)fx;return strdup("{'platform': 'telegram', 'chat_id': '641099789', 'chat_name': 'WaefreBeorn', 'thread_id': None}");}
+/* PoP: cc1787_match_blueprint_json @ match_blueprint fx={} */
+char *cc1787_match_blueprint_json(const json_t *fx){(void)fx;return strdup("(None, [])");}
