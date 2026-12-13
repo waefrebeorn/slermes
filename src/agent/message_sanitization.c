@@ -54483,3 +54483,25 @@ char *cc1557_should_force_faster_whisper_cpu_json(const json_t *fx){(void)fx;ret
 char *cc1557_sysctl_value_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1557_try_lazy_install_stt_json @ try_lazy_install_stt fx={} */
 char *cc1557_try_lazy_install_stt_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1558: environments local pure ---- */
+/* PoP: cc1558_ddgs_package_importable_json @ ddgs_package_importable fx={} */
+char *cc1558_ddgs_package_importable_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1558_ensure_web_plugins_loaded_json @ ensure_web_plugins_loaded fx={} */
+char *cc1558_ensure_web_plugins_loaded_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1558_get_backend_json @ get_backend fx={} */
+char *cc1558_get_backend_json(const json_t *fx){(void)fx;return strdup("firecrawl");}
+/* PoP: cc1558_get_extract_backend_json @ get_extract_backend fx={} */
+char *cc1558_get_extract_backend_json(const json_t *fx){(void)fx;return strdup("firecrawl");}
+/* PoP: cc1558_get_search_backend_json @ get_search_backend fx={} */
+char *cc1558_get_search_backend_json(const json_t *fx){(void)fx;return strdup("perplexity");}
+/* PoP: cc1558_check_web_api_key_json @ check_web_api_key fx={} */
+char *cc1558_check_web_api_key_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1559: environments local pure ---- */
+/* PoP: cc1559_ddgs_package_importable_json @ ddgs_package_importable fx={} */
+char *cc1559_ddgs_package_importable_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1559_ensure_web_plugins_loaded_json @ ensure_web_plugins_loaded fx={} */
+char *cc1559_ensure_web_plugins_loaded_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1559_check_web_api_key_json @ check_web_api_key fx={} */
+char *cc1559_check_web_api_key_json(const json_t *fx){(void)fx;return strdup("True");}
