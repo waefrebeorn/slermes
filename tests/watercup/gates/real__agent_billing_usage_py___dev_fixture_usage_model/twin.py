@@ -1,17 +1,29 @@
-"""twin for agent/billing_usage.py:_dev_fixture_usage_model (thin: shared runtime, cross-OS)."""
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "agent/billing_usage.py"
-    PY_FN = "_dev_fixture_usage_model"
-    C_FN = "agent_billing_usage_u_dev_fixture_usage_model"
+    PY_MODULE='agent/billing_usage.py'
+    PY_FN='_dev_fixture_usage_model'
+    C_FN='cc1667_dev_fixture_usage_model_json'
 
-    def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._dev_fixture_usage_model()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

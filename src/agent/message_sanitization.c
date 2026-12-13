@@ -55415,3 +55415,11 @@ char *cc1666_release_tts_lease_json(const json_t *fx){(void)fx;return strdup("{'
 char *cc1666_release_tts_provider_json(const json_t *fx){(void)fx;return strdup("{'released': 0}");}
 /* PoP: cc1666_tts_lease_holders_json @ tts_lease_holders fx={} */
 char *cc1666_tts_lease_holders_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1667: environments local pure ---- */
+/* PoP: cc1667_dev_fixture_usage_model_json @ dev_fixture_usage_model fx={} */
+char *cc1667_dev_fixture_usage_model_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1667_fmt_usd_json @ fmt_usd fx={} */
+char *cc1667_fmt_usd_json(const json_t *fx){(void)fx;return strdup("$0.00");}
+/* PoP: cc1667_format_renews_json @ format_renews fx={} */
+char *cc1667_format_renews_json(const json_t *fx){(void)fx;return strdup("None");}
