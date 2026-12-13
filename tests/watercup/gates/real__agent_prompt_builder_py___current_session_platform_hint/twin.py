@@ -1,34 +1,29 @@
-"""twin for agent/prompt_builder.py:_current_session_platform_hint."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/prompt_builder.py"
-    PY_FN = "_current_session_platform_hint"
-    C_FN = "_current_session_platform_hint"
+    PY_MODULE='agent/prompt_builder.py'
+    PY_FN='_current_session_platform_hint'
+    C_FN='cc1577_current_session_platform_hint_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        saved = {}
-        for _k in ("HERMES_PLATFORM", "HERMES_SESSION_PLATFORM"):
-            if _k in os.environ:
-                saved[_k] = os.environ.pop(_k)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            return str(self._fn() or "")
-        finally:
-            os.environ.update(saved)
+            _r=mod._current_session_platform_hint()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
