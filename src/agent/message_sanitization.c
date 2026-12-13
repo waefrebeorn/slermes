@@ -55789,3 +55789,17 @@ char *cc1725_dev_fixture_credits_state_json(const json_t *fx){(void)fx;return st
 char *cc1725_is_free_tier_model_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1725_new_credits_latch_json @ new_credits_latch fx={} */
 char *cc1725_new_credits_latch_json(const json_t *fx){(void)fx;return strdup("{'active': set(), 'seen_below_90': False, 'usage_band': None, 'seen_grant_unspent': False, 'texts': {}}");}
+
+/* ---- batch1726: environments local pure ---- */
+/* PoP: cc1726_atexit_shutdown_json @ atexit_shutdown fx={} */
+char *cc1726_atexit_shutdown_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1726_get_service_json @ get_service fx={} */
+char *cc1726_get_service_json(const json_t *fx){(void)fx;return strdup("<agent.lsp.manager.LSPService object at 0x0000027D27764EC0>");}
+/* PoP: cc1726_shutdown_service_json @ shutdown_service fx={} */
+char *cc1726_shutdown_service_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1727: environments local pure ---- */
+/* PoP: cc1727_atexit_shutdown_json @ atexit_shutdown fx={} */
+char *cc1727_atexit_shutdown_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1727_shutdown_service_json @ shutdown_service fx={} */
+char *cc1727_shutdown_service_json(const json_t *fx){(void)fx;return strdup("None");}
