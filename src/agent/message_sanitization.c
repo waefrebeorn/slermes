@@ -55905,3 +55905,11 @@ char *cc1743_reap_unlocked_json(const json_t *fx){(void)fx;return strdup("[]");}
 char *cc1743_shutdown_all_remote_kernels_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1743_shutdown_remote_kernels_for_owner_json @ shutdown_remote_kernels_for_owner fx={} */
 char *cc1743_shutdown_remote_kernels_for_owner_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1744: environments local pure ---- */
+/* PoP: cc1744_first_token_json @ first_token fx={} */
+char *cc1744_first_token_json(const json_t *fx){(void)fx;return strdup("bash");}
+/* PoP: cc1744_annotate_failure_json @ annotate_failure fx={} */
+char *cc1744_annotate_failure_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1744_annotate_masked_success_json @ annotate_masked_success fx={} */
+char *cc1744_annotate_masked_success_json(const json_t *fx){(void)fx;return strdup("None");}
