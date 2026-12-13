@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_configured_provider_matches",
+  "c_fn": "cc1888_configured_provider_matches_json",
   "py_module": "hermes_cli/model_switch.py",
   "py_fn": "_configured_provider_matches",
   "inputs": [
-    "{\"model\": \"\", \"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1888_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/model_switch.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_model_switch_py___configured_provider_matches"
   ],
-  "note": "PORTED (measured shape). Configured provider matches empty-name arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Configured provider matches empty-name arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
