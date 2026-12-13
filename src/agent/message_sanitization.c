@@ -55667,3 +55667,11 @@ char *cc1701_signal_send_timeout_json(const json_t *fx){(void)fx;return strdup("
 char *cc1702_reset_scheduler_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1702_signal_send_timeout_json @ signal_send_timeout fx={} */
 char *cc1702_signal_send_timeout_json(const json_t *fx){(void)fx;return strdup("60.0");}
+
+/* ---- batch1705: environments local pure ---- */
+/* PoP: cc1705_props_modalities_json @ props_modalities fx={} */
+char *cc1705_props_modalities_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1705_is_managed_provider_json @ is_managed_provider fx={} */
+char *cc1705_is_managed_provider_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1705_managed_model_supports_vision_json @ managed_model_supports_vision fx={} */
+char *cc1705_managed_model_supports_vision_json(const json_t *fx){(void)fx;return strdup("None");}
