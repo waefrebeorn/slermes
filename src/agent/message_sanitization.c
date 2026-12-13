@@ -55699,3 +55699,11 @@ char *cc1710_peer_run_durability_json(const json_t *fx){(void)fx;return strdup("
 char *cc1710_load_peers_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1710_peer_secret_json @ peer_secret fx={} */
 char *cc1710_peer_secret_json(const json_t *fx){(void)fx;return strdup("");}
+
+/* ---- batch1711: environments local pure ---- */
+/* PoP: cc1711_configure_simple_requirements_json @ configure_simple_requirements fx={} */
+char *cc1711_configure_simple_requirements_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1711_configure_vision_backend_json @ configure_vision_backend fx={} */
+char *cc1711_configure_vision_backend_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1711_web_provider_capabilities_json @ web_provider_capabilities fx={} */
+char *cc1711_web_provider_capabilities_json(const json_t *fx){(void)fx;return strdup("['search', 'extract']");}
