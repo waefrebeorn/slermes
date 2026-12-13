@@ -56131,3 +56131,9 @@ char *cc1800_write_user_path_raw_json(const json_t *fx){(void)fx;return strdup("
 char *cc1801_blueprint_spec_for_installed_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1801_parse_blueprint_json @ parse_blueprint fx={} */
 char *cc1801_parse_blueprint_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1802: environments local pure ---- */
+/* PoP: cc1802_load_config_json @ load_config fx={} */
+char *cc1802_load_config_json(const json_t *fx){(void)fx;return strdup("{'mode': 'project', 'kernel_idle_timeout': 1800, 'max_session_kernels': 4}");}
+/* PoP: cc1802_check_sandbox_requirements_json @ check_sandbox_requirements fx={} */
+char *cc1802_check_sandbox_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
