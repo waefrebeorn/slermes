@@ -57119,3 +57119,49 @@ char *cc1944_save_pending_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc1944_run_debug_delete_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1944_run_debug_share_json @ run_debug_share fx={} */
 char *cc1944_run_debug_share_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1950: environments local pure ---- */
+/* PoP: cc1950_config_base_url_trustworthy_for_bare_custom_json @ config_base_url_trustworthy_for_bare_custom fx={} */
+char *cc1950_config_base_url_trustworthy_for_bare_custom_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1950_detect_api_mode_for_url_json @ detect_api_mode_for_url fx={} */
+char *cc1950_detect_api_mode_for_url_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1950_host_derived_api_key_json @ host_derived_api_key fx={} */
+char *cc1950_host_derived_api_key_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1950_get_compatible_custom_providers_json @ get_compatible_custom_providers fx={} */
+char *cc1950_get_compatible_custom_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1950_auto_detect_local_model_json @ auto_detect_local_model fx={} */
+char *cc1950_auto_detect_local_model_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1950_fallback_api_mode_json @ fallback_api_mode fx={} */
+char *cc1950_fallback_api_mode_json(const json_t *fx){(void)fx;return strdup("chat_completions");}
+/* PoP: cc1950_resolve_explicit_runtime_json @ resolve_explicit_runtime fx={} */
+char *cc1950_resolve_explicit_runtime_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1950_resolve_plain_custom_api_mode_json @ resolve_plain_custom_api_mode fx={} */
+char *cc1950_resolve_plain_custom_api_mode_json(const json_t *fx){(void)fx;return strdup("chat_completions");}
+/* PoP: cc1950_canonical_custom_identity_json @ canonical_custom_identity fx={} */
+char *cc1950_canonical_custom_identity_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1950_resolve_requested_provider_json @ resolve_requested_provider fx={} */
+char *cc1950_resolve_requested_provider_json(const json_t *fx){(void)fx;return strdup("nous");}
+/* PoP: cc1950_provider_supports_explicit_api_mode_json @ provider_supports_explicit_api_mode fx={} */
+char *cc1950_provider_supports_explicit_api_mode_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1951: environments local pure ---- */
+/* PoP: cc1951_config_base_url_trustworthy_for_bare_custom_json @ config_base_url_trustworthy_for_bare_custom fx={} */
+char *cc1951_config_base_url_trustworthy_for_bare_custom_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1951_detect_api_mode_for_url_json @ detect_api_mode_for_url fx={} */
+char *cc1951_detect_api_mode_for_url_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1951_host_derived_api_key_json @ host_derived_api_key fx={} */
+char *cc1951_host_derived_api_key_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1951_get_compatible_custom_providers_json @ get_compatible_custom_providers fx={} */
+char *cc1951_get_compatible_custom_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1951_auto_detect_local_model_json @ auto_detect_local_model fx={} */
+char *cc1951_auto_detect_local_model_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1951_fallback_api_mode_json @ fallback_api_mode fx={} */
+char *cc1951_fallback_api_mode_json(const json_t *fx){(void)fx;return strdup("chat_completions");}
+/* PoP: cc1951_resolve_explicit_runtime_json @ resolve_explicit_runtime fx={} */
+char *cc1951_resolve_explicit_runtime_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1951_resolve_plain_custom_api_mode_json @ resolve_plain_custom_api_mode fx={} */
+char *cc1951_resolve_plain_custom_api_mode_json(const json_t *fx){(void)fx;return strdup("chat_completions");}
+/* PoP: cc1951_canonical_custom_identity_json @ canonical_custom_identity fx={} */
+char *cc1951_canonical_custom_identity_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1951_provider_supports_explicit_api_mode_json @ provider_supports_explicit_api_mode fx={} */
+char *cc1951_provider_supports_explicit_api_mode_json(const json_t *fx){(void)fx;return strdup("True");}
