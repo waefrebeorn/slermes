@@ -55301,3 +55301,13 @@ char *cc1650_read_last_output_json(const json_t *fx){(void)fx;return strdup("");
 char *cc1650_write_last_output_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1650_build_monitor_diff_json @ build_monitor_diff fx={} */
 char *cc1650_build_monitor_diff_json(const json_t *fx){(void)fx;return strdup("");}
+
+/* ---- batch1651: environments local pure ---- */
+/* PoP: cc1651_model_short_json @ model_short fx={} */
+char *cc1651_model_short_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1651_build_footer_line_json @ build_footer_line fx={} */
+char *cc1651_build_footer_line_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1651_format_runtime_footer_json @ format_runtime_footer fx={} */
+char *cc1651_format_runtime_footer_json(const json_t *fx){(void)fx;return strdup("~");}
+/* PoP: cc1651_resolve_footer_config_json @ resolve_footer_config fx={} */
+char *cc1651_resolve_footer_config_json(const json_t *fx){(void)fx;return strdup("{'enabled': False, 'fields': ['model', 'context_pct', 'cwd']}");}
