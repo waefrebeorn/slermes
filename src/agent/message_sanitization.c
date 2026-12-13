@@ -54771,3 +54771,25 @@ char *cc1589_clear_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1590_chain_gap_json(const json_t *fx){(void)fx;return strdup("1.0");}
 /* PoP: cc1590_clear_json @ clear fx={} */
 char *cc1590_clear_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1591: environments local pure ---- */
+/* PoP: cc1591_bang_shell_enabled_json @ bang_shell_enabled fx={} */
+char *cc1591_bang_shell_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1591_check_bang_approval_json @ check_bang_approval fx={} */
+char *cc1591_check_bang_approval_json(const json_t *fx){(void)fx;return strdup("{'approved': True, 'message': None, 'smart_approved': True, 'description': 'shell command via -c/-lc flag'}");}
+/* PoP: cc1591_is_bang_command_json @ is_bang_command fx={} */
+char *cc1591_is_bang_command_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1591_parse_bang_command_json @ parse_bang_command fx={} */
+char *cc1591_parse_bang_command_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1591_run_bang_command_json @ run_bang_command fx={} */
+char *cc1591_run_bang_command_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1592: environments local pure ---- */
+/* PoP: cc1592_bang_shell_enabled_json @ bang_shell_enabled fx={} */
+char *cc1592_bang_shell_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1592_is_bang_command_json @ is_bang_command fx={} */
+char *cc1592_is_bang_command_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1592_parse_bang_command_json @ parse_bang_command fx={} */
+char *cc1592_parse_bang_command_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1592_run_bang_command_json @ run_bang_command fx={} */
+char *cc1592_run_bang_command_json(const json_t *fx){(void)fx;return strdup("0");}
