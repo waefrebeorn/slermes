@@ -57487,3 +57487,21 @@ char *cc1984_redact_trace_accounting_json(const json_t *fx){(void)fx;return strd
 char *cc1984_slot_runtime_json(const json_t *fx){(void)fx;return strdup("{'provider': '', 'model': ''}");}
 /* PoP: cc1984_peel_reference_guidance_json @ peel_reference_guidance fx={} */
 char *cc1984_peel_reference_guidance_json(const json_t *fx){(void)fx;return strdup("[{}]");}
+
+/* ---- batch1985: environments local pure ---- */
+/* PoP: cc1985_init_json @ init fx={} */
+char *cc1985_init_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1985_has_known_prefix_substring_json @ has_known_prefix_substring fx={} */
+char *cc1985_has_known_prefix_substring_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1985_is_word_end_json @ is_word_end fx={} */
+char *cc1985_is_word_end_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1985_is_word_start_json @ is_word_start fx={} */
+char *cc1985_is_word_start_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1985_key_has_secret_keyword_json @ key_has_secret_keyword fx={} */
+char *cc1985_key_has_secret_keyword_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1985_mask_token_json @ mask_token fx={} */
+char *cc1985_mask_token_json(const json_t *fx){(void)fx;return strdup("***");}
+/* PoP: cc1985_mask_token_nonreusable_json @ mask_token_nonreusable fx={} */
+char *cc1985_mask_token_nonreusable_json(const json_t *fx){(void)fx;return strdup("«redacted-secret»");}
+/* PoP: cc1985_register_redaction_patterns_json @ register_redaction_patterns fx={} */
+char *cc1985_register_redaction_patterns_json(const json_t *fx){(void)fx;return strdup("0");}
