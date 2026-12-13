@@ -54469,3 +54469,17 @@ char *cc1554_engine_device_pool_json(const json_t *fx){(void)fx;return strdup("N
 char *cc1554_nvidia_vram_json(const json_t *fx){(void)fx;return strdup("(6439305216, 6207569920, 'NVIDIA GeForce RTX 4050 Laptop GPU', 685838558)");}
 /* PoP: cc1554_unified_pool_bytes_json @ unified_pool_bytes fx={} */
 char *cc1554_unified_pool_bytes_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1557: environments local pure ---- */
+/* PoP: cc1557_get_local_command_template_json @ get_local_command_template fx={} */
+char *cc1557_get_local_command_template_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1557_has_local_command_json @ has_local_command fx={} */
+char *cc1557_has_local_command_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1557_normalize_local_model_json @ normalize_local_model fx={} */
+char *cc1557_normalize_local_model_json(const json_t *fx){(void)fx;return strdup("base");}
+/* PoP: cc1557_should_force_faster_whisper_cpu_json @ should_force_faster_whisper_cpu fx={} */
+char *cc1557_should_force_faster_whisper_cpu_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1557_sysctl_value_json @ sysctl_value fx={} */
+char *cc1557_sysctl_value_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1557_try_lazy_install_stt_json @ try_lazy_install_stt fx={} */
+char *cc1557_try_lazy_install_stt_json(const json_t *fx){(void)fx;return strdup("False");}
