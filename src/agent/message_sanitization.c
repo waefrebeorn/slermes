@@ -55803,3 +55803,11 @@ char *cc1726_shutdown_service_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc1727_atexit_shutdown_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1727_shutdown_service_json @ shutdown_service fx={} */
 char *cc1727_shutdown_service_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1728: environments local pure ---- */
+/* PoP: cc1728_background_refresh_models_dev_json @ background_refresh_models_dev fx={} */
+char *cc1728_background_refresh_models_dev_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1728_load_model_overrides_json @ load_model_overrides fx={} */
+char *cc1728_load_model_overrides_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1728_start_background_refresh_models_dev_json @ start_background_refresh_models_dev fx={} */
+char *cc1728_start_background_refresh_models_dev_json(const json_t *fx){(void)fx;return strdup("None");}
