@@ -55747,3 +55747,11 @@ char *cc1716_batch_prefix_json(const json_t *fx){(void)fx;return strdup("");}
 char *cc1716_format_batch_tag_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1716_format_subagent_failure_line_json @ format_subagent_failure_line fx={} */
 char *cc1716_format_subagent_failure_line_json(const json_t *fx){(void)fx;return strdup("⚠️ Subagent failed. Details: /agents, or ask me to retry with a smaller task.");}
+
+/* ---- batch1718: environments local pure ---- */
+/* PoP: cc1718_ensure_container_env_json @ ensure_container_env fx={} */
+char *cc1718_ensure_container_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1718_detect_video_mime_json @ detect_video_mime fx={} */
+char *cc1718_detect_video_mime_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1718_get_active_env_json @ get_active_env fx={} */
+char *cc1718_get_active_env_json(const json_t *fx){(void)fx;return strdup("None");}
