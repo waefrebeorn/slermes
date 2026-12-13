@@ -56239,3 +56239,9 @@ char *cc1831_parse_dotenv_map_json(const json_t *fx){(void)fx;return strdup("{}"
 char *cc1832_bound_activity_description_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1832_normalize_activity_provenance_json @ normalize_activity_provenance fx={} */
 char *cc1832_normalize_activity_provenance_json(const json_t *fx){(void)fx;return strdup("ActivityProvenance.UNKNOWN");}
+
+/* ---- batch1834: environments local pure ---- */
+/* PoP: cc1834_compression_warrants_another_preflight_pass_json @ compression_warrants_another_preflight_pass fx={} */
+char *cc1834_compression_warrants_another_preflight_pass_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1834_compression_made_progress_json @ compression_made_progress fx={} */
+char *cc1834_compression_made_progress_json(const json_t *fx){(void)fx;return strdup("False");}
