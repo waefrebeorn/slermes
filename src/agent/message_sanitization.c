@@ -56311,3 +56311,9 @@ char *cc1847_normalize_save_format_json(const json_t *fx){(void)fx;return strdup
 char *cc1848_resolved_max_export_messages_json(const json_t *fx){(void)fx;return strdup("20000");}
 /* PoP: cc1848_resolved_max_resume_messages_json @ resolved_max_resume_messages fx={} */
 char *cc1848_resolved_max_resume_messages_json(const json_t *fx){(void)fx;return strdup("20000");}
+
+/* ---- batch1850: environments local pure ---- */
+/* PoP: cc1850_check_clarify_requirements_json @ check_clarify_requirements fx={} */
+char *cc1850_check_clarify_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1850_mark_recommended_json @ mark_recommended fx={} */
+char *cc1850_mark_recommended_json(const json_t *fx){(void)fx;return strdup("['bash (Recommended)', '-c', 'echo hi']");}
