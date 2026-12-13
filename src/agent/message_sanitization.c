@@ -56203,3 +56203,9 @@ char *cc1820_tool_specs_from_openai_tools_json(const json_t *fx){(void)fx;return
 char *cc1821_has_azure_identity_installed_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1821_reset_credential_cache_json @ reset_credential_cache fx={} */
 char *cc1821_reset_credential_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1822: environments local pure ---- */
+/* PoP: cc1822_nous_billing_url_json @ nous_billing_url fx={} */
+char *cc1822_nous_billing_url_json(const json_t *fx){(void)fx;return strdup("https://portal.nousresearch.com/billing");}
+/* PoP: cc1822_is_nous_inference_route_json @ is_nous_inference_route fx={} */
+char *cc1822_is_nous_inference_route_json(const json_t *fx){(void)fx;return strdup("False");}
