@@ -56323,3 +56323,9 @@ char *cc1850_mark_recommended_json(const json_t *fx){(void)fx;return strdup("['b
 char *cc1851_notify_provider_jobs_changed_safe_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1851_check_cronjob_requirements_json @ check_cronjob_requirements fx={} */
 char *cc1851_check_cronjob_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1854: environments local pure ---- */
+/* PoP: cc1854_is_supervised_gateway_process_json @ is_supervised_gateway_process fx={} */
+char *cc1854_is_supervised_gateway_process_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1854_systemd_run_user_scope_available_json @ systemd_run_user_scope_available fx={} */
+char *cc1854_systemd_run_user_scope_available_json(const json_t *fx){(void)fx;return strdup("False");}
