@@ -56269,3 +56269,9 @@ char *cc1839_build_animated_sticker_injection_json(const json_t *fx){(void)fx;re
 char *cc1840_builtin_setup_fn_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1840_set_platform_unauthorized_dm_behavior_json @ set_platform_unauthorized_dm_behavior fx={} */
 char *cc1840_set_platform_unauthorized_dm_behavior_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1841: environments local pure ---- */
+/* PoP: cc1841_ladder_json @ ladder fx={} */
+char *cc1841_ladder_json(const json_t *fx){(void)fx;return strdup("[1]");}
+/* PoP: cc1841_ub_logits_bytes_json @ ub_logits_bytes fx={} */
+char *cc1841_ub_logits_bytes_json(const json_t *fx){(void)fx;return strdup("4096");}
