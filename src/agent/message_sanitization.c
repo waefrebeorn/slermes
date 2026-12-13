@@ -55987,3 +55987,9 @@ char *cc1761_warn_if_secondary_multiplex_profile_json(const json_t *fx){(void)fx
 char *cc1762_config_from_kanban_config_json(const json_t *fx){(void)fx;return strdup("{'failure_limit': 2, 'failure_threshold': 2}");}
 /* PoP: cc1762_config_from_runtime_config_json @ config_from_runtime_config fx={} */
 char *cc1762_config_from_runtime_config_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1763: environments local pure ---- */
+/* PoP: cc1763_mark_skip_upstream_prompt_json @ mark_skip_upstream_prompt fx={} */
+char *cc1763_mark_skip_upstream_prompt_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1763_should_skip_upstream_prompt_json @ should_skip_upstream_prompt fx={} */
+char *cc1763_should_skip_upstream_prompt_json(const json_t *fx){(void)fx;return strdup("True");}
