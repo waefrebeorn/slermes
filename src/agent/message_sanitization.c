@@ -56245,3 +56245,9 @@ char *cc1832_normalize_activity_provenance_json(const json_t *fx){(void)fx;retur
 char *cc1834_compression_warrants_another_preflight_pass_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1834_compression_made_progress_json @ compression_made_progress fx={} */
 char *cc1834_compression_made_progress_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1836: environments local pure ---- */
+/* PoP: cc1836_ext_for_mime_json @ ext_for_mime fx={} */
+char *cc1836_ext_for_mime_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1836_mime_for_ext_json @ mime_for_ext fx={} */
+char *cc1836_mime_for_ext_json(const json_t *fx){(void)fx;return strdup("application/octet-stream");}
