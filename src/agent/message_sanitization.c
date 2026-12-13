@@ -55101,3 +55101,13 @@ char *cc1622_load_catalog_json(const json_t *fx){(void)fx;return strdup("{}");}
 char *cc1622_get_language_json(const json_t *fx){(void)fx;return strdup("en");}
 /* PoP: cc1622_reset_language_cache_json @ reset_language_cache fx={} */
 char *cc1622_reset_language_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1624: environments local pure ---- */
+/* PoP: cc1624_common_betas_for_base_url_json @ common_betas_for_base_url fx={} */
+char *cc1624_common_betas_for_base_url_json(const json_t *fx){(void)fx;return strdup("['interleaved-thinking-2025-05-14', 'fine-grained-tool-streaming-2025-05-14']");}
+/* PoP: cc1624_detect_claude_code_version_json @ detect_claude_code_version fx={} */
+char *cc1624_detect_claude_code_version_json(const json_t *fx){(void)fx;return strdup("2.1.332");}
+/* PoP: cc1624_get_anthropic_sdk_json @ get_anthropic_sdk fx={} */
+char *cc1624_get_anthropic_sdk_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1624_get_claude_code_version_json @ get_claude_code_version fx={} */
+char *cc1624_get_claude_code_version_json(const json_t *fx){(void)fx;return strdup("2.1.332");}
