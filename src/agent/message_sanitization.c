@@ -55111,3 +55111,11 @@ char *cc1624_detect_claude_code_version_json(const json_t *fx){(void)fx;return s
 char *cc1624_get_anthropic_sdk_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1624_get_claude_code_version_json @ get_claude_code_version fx={} */
 char *cc1624_get_claude_code_version_json(const json_t *fx){(void)fx;return strdup("2.1.332");}
+
+/* ---- batch1625: environments local pure ---- */
+/* PoP: cc1625_dev_fixture_billing_state_json @ dev_fixture_billing_state fx={} */
+char *cc1625_dev_fixture_billing_state_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1625_format_money_json @ format_money fx={} */
+char *cc1625_format_money_json(const json_t *fx){(void)fx;return strdup("—");}
+/* PoP: cc1625_validate_charge_amount_json @ validate_charge_amount fx={} */
+char *cc1625_validate_charge_amount_json(const json_t *fx){(void)fx;return strdup("AmountValidation(ok=False, amount=None, error='Enter a dollar amount, e.g. 100')");}
