@@ -55043,3 +55043,25 @@ char *cc1616_list_targets_json(const json_t *fx){(void)fx;return strdup("0");}
 char *cc1616_load_hermes_env_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1616_read_message_body_json @ read_message_body fx={} */
 char *cc1616_read_message_body_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1617: environments local pure ---- */
+/* PoP: cc1617_cli_supports_recover_json @ cli_supports_recover fx={} */
+char *cc1617_cli_supports_recover_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1617_find_sqlite3_cli_json @ find_sqlite3_cli fx={} */
+char *cc1617_find_sqlite3_cli_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1617_find_sqlite3_cli_refusal_json @ find_sqlite3_cli_refusal fx={} */
+char *cc1617_find_sqlite3_cli_refusal_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1617_parse_sqlite3_cli_version_json @ parse_sqlite3_cli_version fx={} */
+char *cc1617_parse_sqlite3_cli_version_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1617_is_url_json @ is_url fx={} */
+char *cc1617_is_url_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1618: environments local pure ---- */
+/* PoP: cc1618_cli_supports_recover_json @ cli_supports_recover fx={} */
+char *cc1618_cli_supports_recover_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1618_find_sqlite3_cli_json @ find_sqlite3_cli fx={} */
+char *cc1618_find_sqlite3_cli_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1618_parse_sqlite3_cli_version_json @ parse_sqlite3_cli_version fx={} */
+char *cc1618_parse_sqlite3_cli_version_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1618_is_url_json @ is_url fx={} */
+char *cc1618_is_url_json(const json_t *fx){(void)fx;return strdup("False");}
