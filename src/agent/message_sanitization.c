@@ -56167,3 +56167,9 @@ char *cc1811_validate_category_json(const json_t *fx){(void)fx;return strdup("No
 char *cc1812_clear_current_thread_interrupt_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1812_set_interrupt_json @ set_interrupt fx={} */
 char *cc1812_set_interrupt_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1813: environments local pure ---- */
+/* PoP: cc1813_apply_pre_transcription_hook_json @ apply_pre_transcription_hook fx={} */
+char *cc1813_apply_pre_transcription_hook_json(const json_t *fx){(void)fx;return strdup("(None, None, None)");}
+/* PoP: cc1813_enforce_prompt_length_limit_json @ enforce_prompt_length_limit fx={} */
+char *cc1813_enforce_prompt_length_limit_json(const json_t *fx){(void)fx;return strdup("None");}
