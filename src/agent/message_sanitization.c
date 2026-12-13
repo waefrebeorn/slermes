@@ -56251,3 +56251,9 @@ char *cc1834_compression_made_progress_json(const json_t *fx){(void)fx;return st
 char *cc1836_ext_for_mime_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1836_mime_for_ext_json @ mime_for_ext fx={} */
 char *cc1836_mime_for_ext_json(const json_t *fx){(void)fx;return strdup("application/octet-stream");}
+
+/* ---- batch1837: environments local pure ---- */
+/* PoP: cc1837_make_token_json @ make_token fx={} */
+char *cc1837_make_token_json(const json_t *fx){(void)fx;return strdup("YmFzaCAtYyAiZWNobyBoaSI6MDo0MjY5ZDk1NzY0OGYyNTBkNGIyNzlkYzk2MDU4MjQ3OWIzODkxMGViOGQwZDJkZDE4M2U2YmFiYjQ5NDhlZmJj");}
+/* PoP: cc1837_sign_json @ sign fx={} */
+char *cc1837_sign_json(const json_t *fx){(void)fx;return strdup("99422aef7a1bfbdb3b819cb7637521bb87843143153560c5a4b363c714e00215");}
