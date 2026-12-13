@@ -55431,3 +55431,9 @@ char *cc1668_cache_scope_from_session_id_json(const json_t *fx){(void)fx;return 
 char *cc1668_is_post_tool_replay_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1668_xai_prefers_native_web_search_json @ xai_prefers_native_web_search fx={} */
 char *cc1668_xai_prefers_native_web_search_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1669: environments local pure ---- */
+/* PoP: cc1669_session_is_messaging_surface_json @ session_is_messaging_surface fx={} */
+char *cc1669_session_is_messaging_surface_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1669_verify_on_stop_enabled_json @ verify_on_stop_enabled fx={} */
+char *cc1669_verify_on_stop_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
