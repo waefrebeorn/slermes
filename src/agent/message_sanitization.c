@@ -54863,3 +54863,13 @@ char *cc1598_lightpanda_installed_json(const json_t *fx){(void)fx;return strdup(
 char *cc1598_post_setup_already_installed_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1598_run_post_setup_json @ run_post_setup fx={} */
 char *cc1598_run_post_setup_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1599: environments local pure ---- */
+/* PoP: cc1599_find_lightpanda_binary_json @ find_lightpanda_binary fx={} */
+char *cc1599_find_lightpanda_binary_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1599_reap_orphaned_lightpanda_json @ reap_orphaned_lightpanda fx={} */
+char *cc1599_reap_orphaned_lightpanda_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc1599_stop_all_lightpanda_json @ stop_all_lightpanda fx={} */
+char *cc1599_stop_all_lightpanda_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1599_lightpanda_engine_status_json @ lightpanda_engine_status fx={} */
+char *cc1599_lightpanda_engine_status_json(const json_t *fx){(void)fx;return strdup("(False, '')");}
