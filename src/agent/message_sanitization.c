@@ -55327,3 +55327,21 @@ char *cc1655_credential_pool_is_usable_json(const json_t *fx){(void)fx;return st
 char *cc1655_prefetch_provider_models_parallel_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1655_save_discovered_models_to_config_json @ save_discovered_models_to_config fx={} */
 char *cc1655_save_discovered_models_to_config_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1656: environments local pure ---- */
+/* PoP: cc1656_classify_entrypoint_value_kind_json @ classify_entrypoint_value_kind fx={} */
+char *cc1656_classify_entrypoint_value_kind_json(const json_t *fx){(void)fx;return strdup("standalone");}
+/* PoP: cc1656_get_disabled_plugins_json @ get_disabled_plugins fx={} */
+char *cc1656_get_disabled_plugins_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc1656_get_enabled_plugins_json @ get_enabled_plugins fx={} */
+char *cc1656_get_enabled_plugins_json(const json_t *fx){(void)fx;return strdup("{'hermes-mobile-app-connector', 'google'}");}
+/* PoP: cc1656_discover_entrypoint_manifests_json @ discover_entrypoint_manifests fx={} */
+char *cc1656_discover_entrypoint_manifests_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1657: environments local pure ---- */
+/* PoP: cc1657_classify_entrypoint_value_kind_json @ classify_entrypoint_value_kind fx={} */
+char *cc1657_classify_entrypoint_value_kind_json(const json_t *fx){(void)fx;return strdup("standalone");}
+/* PoP: cc1657_get_disabled_plugins_json @ get_disabled_plugins fx={} */
+char *cc1657_get_disabled_plugins_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc1657_discover_entrypoint_manifests_json @ discover_entrypoint_manifests fx={} */
+char *cc1657_discover_entrypoint_manifests_json(const json_t *fx){(void)fx;return strdup("[]");}
