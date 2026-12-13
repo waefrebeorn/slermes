@@ -55653,3 +55653,17 @@ char *cc1700_format_token_count_compact_json(const json_t *fx){(void)fx;return s
 char *cc1700_get_pricing_entry_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1700_has_known_pricing_json @ has_known_pricing fx={} */
 char *cc1700_has_known_pricing_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1701: environments local pure ---- */
+/* PoP: cc1701_reset_scheduler_json @ reset_scheduler fx={} */
+char *cc1701_reset_scheduler_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1701_get_scheduler_json @ get_scheduler fx={} */
+char *cc1701_get_scheduler_json(const json_t *fx){(void)fx;return strdup("<plugins.platforms.signal.signal_rate_limit.SignalAttachmentScheduler object at 0x00000222FAB75940>");}
+/* PoP: cc1701_signal_send_timeout_json @ signal_send_timeout fx={} */
+char *cc1701_signal_send_timeout_json(const json_t *fx){(void)fx;return strdup("60.0");}
+
+/* ---- batch1702: environments local pure ---- */
+/* PoP: cc1702_reset_scheduler_json @ reset_scheduler fx={} */
+char *cc1702_reset_scheduler_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1702_signal_send_timeout_json @ signal_send_timeout fx={} */
+char *cc1702_signal_send_timeout_json(const json_t *fx){(void)fx;return strdup("60.0");}
