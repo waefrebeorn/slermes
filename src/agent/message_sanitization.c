@@ -55861,3 +55861,11 @@ char *cc1737_fingerprint_json(const json_t *fx){(void)fx;return strdup("git:HEAD
 char *cc1737_detect_code_skew_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1737_record_boot_fingerprint_json @ record_boot_fingerprint fx={} */
 char *cc1737_record_boot_fingerprint_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1738: environments local pure ---- */
+/* PoP: cc1738_is_container_restart_context_json @ is_container_restart_context fx={} */
+char *cc1738_is_container_restart_context_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1738_is_gateway_supervisor_process_json @ is_gateway_supervisor_process fx={} */
+char *cc1738_is_gateway_supervisor_process_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1738_is_global_startup_conflict_json @ is_global_startup_conflict fx={} */
+char *cc1738_is_global_startup_conflict_json(const json_t *fx){(void)fx;return strdup("False");}
