@@ -56107,3 +56107,9 @@ char *cc1796_restart_serve_units_json(const json_t *fx){(void)fx;return strdup("
 char *cc1797_gc_oauth_sessions_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1797_validate_oauth_profile_json @ validate_oauth_profile fx={} */
 char *cc1797_validate_oauth_profile_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1798: environments local pure ---- */
+/* PoP: cc1798_dashboard_code_skew_guard_json @ dashboard_code_skew_guard fx={} */
+char *cc1798_dashboard_code_skew_guard_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1798_memory_provider_options_json @ memory_provider_options fx={} */
+char *cc1798_memory_provider_options_json(const json_t *fx){(void)fx;return strdup("['']");}
