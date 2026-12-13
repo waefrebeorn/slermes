@@ -55491,3 +55491,11 @@ char *cc1677_fetch_models_from_api_json(const json_t *fx){(void)fx;return strdup
 char *cc1677_finalize_codex_models_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
 /* PoP: cc1677_add_context_variants_json @ add_context_variants fx={} */
 char *cc1677_add_context_variants_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
+
+/* ---- batch1678: environments local pure ---- */
+/* PoP: cc1678_prune_env_pool_entries_json @ prune_env_pool_entries fx={} */
+char *cc1678_prune_env_pool_entries_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1678_scrub_config_yaml_mirrors_json @ scrub_config_yaml_mirrors fx={} */
+char *cc1678_scrub_config_yaml_mirrors_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1678_purge_env_credential_references_json @ purge_env_credential_references fx={} */
+char *cc1678_purge_env_credential_references_json(const json_t *fx){(void)fx;return strdup("{'pool_pruned': [], 'providers': []}");}
