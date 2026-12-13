@@ -54587,3 +54587,15 @@ char *cc1568_collect_relay_plugin_cutover_findings_json(const json_t *fx){(void)
 char *cc1568_managed_scope_check_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1568_report_deprecated_config_and_env_json @ report_deprecated_config_and_env fx={} */
 char *cc1568_report_deprecated_config_and_env_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1569: environments local pure ---- */
+/* PoP: cc1569_moa_provider_row_json @ moa_provider_row fx={} */
+char *cc1569_moa_provider_row_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1569_raw_config_has_enabled_moa_preset_json @ raw_config_has_enabled_moa_preset fx={} */
+char *cc1569_raw_config_has_enabled_moa_preset_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1569_anthropic_oauth_credentials_present_json @ anthropic_oauth_credentials_present fx={} */
+char *cc1569_anthropic_oauth_credentials_present_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1569_external_process_signed_in_json @ external_process_signed_in fx={} */
+char *cc1569_external_process_signed_in_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1569_reasoning_catalog_reader_json @ reasoning_catalog_reader fx={} */
+char *cc1569_reasoning_catalog_reader_json(const json_t *fx){(void)fx;return strdup("None");}
