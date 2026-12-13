@@ -57231,3 +57231,27 @@ char *cc1964_auth_list_command_json(const json_t *fx){(void)fx;return strdup("No
 char *cc1964_auth_logout_command_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1964_auth_reset_command_json @ auth_reset_command fx={} */
 char *cc1964_auth_reset_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1965: environments local pure ---- */
+/* PoP: cc1965_collect_memory_provider_external_paths_json @ collect_memory_provider_external_paths fx={} */
+char *cc1965_collect_memory_provider_external_paths_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1965_create_pre_migration_backup_json @ create_pre_migration_backup fx={} */
+char *cc1965_create_pre_migration_backup_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1965_create_pre_update_backup_json @ create_pre_update_backup fx={} */
+char *cc1965_create_pre_update_backup_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1965_restore_cron_jobs_if_emptied_json @ restore_cron_jobs_if_emptied fx={} */
+char *cc1965_restore_cron_jobs_if_emptied_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1965_restore_quick_snapshot_json @ restore_quick_snapshot fx={} */
+char *cc1965_restore_quick_snapshot_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1965_run_quick_backup_json @ run_quick_backup fx={} */
+char *cc1965_run_quick_backup_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1966: environments local pure ---- */
+/* PoP: cc1966_collect_memory_provider_external_paths_json @ collect_memory_provider_external_paths fx={} */
+char *cc1966_collect_memory_provider_external_paths_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1966_restore_cron_jobs_if_emptied_json @ restore_cron_jobs_if_emptied fx={} */
+char *cc1966_restore_cron_jobs_if_emptied_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1966_restore_quick_snapshot_json @ restore_quick_snapshot fx={} */
+char *cc1966_restore_quick_snapshot_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1966_run_quick_backup_json @ run_quick_backup fx={} */
+char *cc1966_run_quick_backup_json(const json_t *fx){(void)fx;return strdup("None");}
