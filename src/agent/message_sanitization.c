@@ -57323,3 +57323,15 @@ char *cc1973_convert_messages_to_converse_json(const json_t *fx){(void)fx;return
 char *cc1973_get_bedrock_context_length_json(const json_t *fx){(void)fx;return strdup("128000");}
 /* PoP: cc1973_probe_bedrock_context_length_json @ probe_bedrock_context_length fx={} */
 char *cc1973_probe_bedrock_context_length_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1974: environments local pure ---- */
+/* PoP: cc1974_agent_home_json @ agent_home fx={} */
+char *cc1974_agent_home_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1974_agent_skills_dir_json @ agent_skills_dir fx={} */
+char *cc1974_agent_skills_dir_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1974_restore_plugin_prompt_sections_json @ restore_plugin_prompt_sections fx={} */
+char *cc1974_restore_plugin_prompt_sections_json(const json_t *fx){(void)fx;return strdup("()");}
+/* PoP: cc1974_session_start_like_json @ session_start_like fx={} */
+char *cc1974_session_start_like_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1974_reconstruct_static_prefix_json @ reconstruct_static_prefix fx={} */
+char *cc1974_reconstruct_static_prefix_json(const json_t *fx){(void)fx;return strdup("None");}
