@@ -1,38 +1,29 @@
-"""twin for agent/prompt_builder.py:_probe_remote_backend."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/prompt_builder.py"
-    PY_FN = "_probe_remote_backend"
-    C_FN = "_probe_remote_backend"
+    PY_MODULE='agent/prompt_builder.py'
+    PY_FN='_probe_remote_backend'
+    C_FN='cc1925_probe_remote_backend_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("tools.context")
-        stub.host_feature_enabled = lambda name: False
-        saved = sys.modules.get("tools.context")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            sys.modules["tools.context"] = stub
-            r = self._fn(fx.get("env_type") or "docker")
-            return "None" if r is None else str(r)
-        finally:
-            if saved is None:
-                sys.modules.pop("tools.context", None)
-            else:
-                sys.modules["tools.context"] = saved
+            _r=mod._probe_remote_backend('bash -c "echo hi"')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

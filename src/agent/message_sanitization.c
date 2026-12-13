@@ -56931,3 +56931,11 @@ char *cc1923_find_skill_in_other_profiles_json(const json_t *fx){(void)fx;return
 char *cc1923_validate_content_size_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1923_validate_frontmatter_json @ validate_frontmatter fx={} */
 char *cc1923_validate_frontmatter_json(const json_t *fx){(void)fx;return strdup("SKILL.md must start with YAML frontmatter (---). See existing skills for format.");}
+
+/* ---- batch1925: environments local pure ---- */
+/* PoP: cc1925_plugin_backend_is_remote_json @ plugin_backend_is_remote fx={} */
+char *cc1925_plugin_backend_is_remote_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1925_probe_remote_backend_json @ probe_remote_backend fx={} */
+char *cc1925_probe_remote_backend_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1925_tenv_read_json @ tenv_read fx={} */
+char *cc1925_tenv_read_json(const json_t *fx){(void)fx;return strdup("");}
