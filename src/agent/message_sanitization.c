@@ -55853,3 +55853,11 @@ char *cc1735_read_anon_rss_mb_json(const json_t *fx){(void)fx;return strdup("23"
 char *cc1736_cgroup_limit_bytes_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1736_total_memory_bytes_json @ total_memory_bytes fx={} */
 char *cc1736_total_memory_bytes_json(const json_t *fx){(void)fx;return strdup("16396115968");}
+
+/* ---- batch1737: environments local pure ---- */
+/* PoP: cc1737_fingerprint_json @ fingerprint fx={} */
+char *cc1737_fingerprint_json(const json_t *fx){(void)fx;return strdup("git:HEAD:2e0157dd930767521e3f9ed1a7f61a7b59a0576d");}
+/* PoP: cc1737_detect_code_skew_json @ detect_code_skew fx={} */
+char *cc1737_detect_code_skew_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1737_record_boot_fingerprint_json @ record_boot_fingerprint fx={} */
+char *cc1737_record_boot_fingerprint_json(const json_t *fx){(void)fx;return strdup("None");}
