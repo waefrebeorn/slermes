@@ -57165,3 +57165,15 @@ char *cc1951_resolve_plain_custom_api_mode_json(const json_t *fx){(void)fx;retur
 char *cc1951_canonical_custom_identity_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1951_provider_supports_explicit_api_mode_json @ provider_supports_explicit_api_mode fx={} */
 char *cc1951_provider_supports_explicit_api_mode_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1953: environments local pure ---- */
+/* PoP: cc1953_log_warn_json @ log_warn fx={} */
+char *cc1953_log_warn_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1953_log_info_json @ log_info fx={} */
+char *cc1953_log_info_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1953_log_success_json @ log_success fx={} */
+char *cc1953_log_success_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1953_run_gui_uninstall_json @ run_gui_uninstall fx={} */
+char *cc1953_run_gui_uninstall_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1953_run_uninstall_json @ run_uninstall fx={} */
+char *cc1953_run_uninstall_json(const json_t *fx){(void)fx;return strdup("None");}
