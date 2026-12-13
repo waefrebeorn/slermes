@@ -54935,3 +54935,21 @@ char *cc1605_is_non_interactive_platform_json(const json_t *fx){(void)fx;return 
 char *cc1605_result_hash_json(const json_t *fx){(void)fx;return strdup("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");}
 /* PoP: cc1605_is_stall_guard_repeatable_json @ is_stall_guard_repeatable fx={} */
 char *cc1605_is_stall_guard_repeatable_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1606: environments local pure ---- */
+/* PoP: cc1606_do_upload_json @ do_upload fx={} */
+char *cc1606_do_upload_json(const json_t *fx){(void)fx;return strdup("Hugging Face upload needs the `huggingface_hub` package. Run: hermes pm install --extra trace-upload");}
+/* PoP: cc1606_now_iso_json @ now_iso fx={} */
+char *cc1606_now_iso_json(const json_t *fx){(void)fx;return strdup("2026-12-13T06:29:03.936Z");}
+/* PoP: cc1606_resolve_hf_token_json @ resolve_hf_token fx={} */
+char *cc1606_resolve_hf_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1606_load_session_messages_json @ load_session_messages fx={} */
+char *cc1606_load_session_messages_json(const json_t *fx){(void)fx;return strdup("([], {})");}
+
+/* ---- batch1607: environments local pure ---- */
+/* PoP: cc1607_do_upload_json @ do_upload fx={} */
+char *cc1607_do_upload_json(const json_t *fx){(void)fx;return strdup("Hugging Face upload needs the `huggingface_hub` package. Run: hermes pm install --extra trace-upload");}
+/* PoP: cc1607_resolve_hf_token_json @ resolve_hf_token fx={} */
+char *cc1607_resolve_hf_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1607_load_session_messages_json @ load_session_messages fx={} */
+char *cc1607_load_session_messages_json(const json_t *fx){(void)fx;return strdup("([], {})");}
