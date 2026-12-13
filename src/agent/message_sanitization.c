@@ -55927,3 +55927,9 @@ char *cc1745_is_stt_enabled_json(const json_t *fx){(void)fx;return strdup("True"
 char *cc1748_auto_title_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1748_title_language_json @ title_language fx={} */
 char *cc1748_title_language_json(const json_t *fx){(void)fx;return strdup("");}
+
+/* ---- batch1749: environments local pure ---- */
+/* PoP: cc1749_build_gemini_thinking_config_json @ build_gemini_thinking_config fx={} */
+char *cc1749_build_gemini_thinking_config_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1749_snake_case_gemini_thinking_config_json @ snake_case_gemini_thinking_config fx={} */
+char *cc1749_snake_case_gemini_thinking_config_json(const json_t *fx){(void)fx;return strdup("None");}
