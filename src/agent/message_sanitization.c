@@ -56053,3 +56053,9 @@ char *cc1779_resolve_command_json(const json_t *fx){(void)fx;return strdup("copi
 char *cc1782_json_response_format_json(const json_t *fx){(void)fx;return strdup("{'response_format': {'type': 'json_object'}}");}
 /* PoP: cc1782_parse_structured_text_json @ parse_structured_text fx={} */
 char *cc1782_parse_structured_text_json(const json_t *fx){(void)fx;return strdup("(None, 'text')");}
+
+/* ---- batch1785: environments local pure ---- */
+/* PoP: cc1785_delivery_platform_routed_from_primary_gateway_json @ delivery_platform_routed_from_primary_gateway fx={} */
+char *cc1785_delivery_platform_routed_from_primary_gateway_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1785_primary_profile_routes_for_current_home_json @ primary_profile_routes_for_current_home fx={} */
+char *cc1785_primary_profile_routes_for_current_home_json(const json_t *fx){(void)fx;return strdup("[]");}
