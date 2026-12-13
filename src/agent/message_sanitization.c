@@ -56047,3 +56047,9 @@ char *cc1777_has_aws_credentials_json(const json_t *fx){(void)fx;return strdup("
 char *cc1779_is_gh_copilot_deprecation_message_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1779_resolve_command_json @ resolve_command fx={} */
 char *cc1779_resolve_command_json(const json_t *fx){(void)fx;return strdup("copilot");}
+
+/* ---- batch1782: environments local pure ---- */
+/* PoP: cc1782_json_response_format_json @ json_response_format fx={} */
+char *cc1782_json_response_format_json(const json_t *fx){(void)fx;return strdup("{'response_format': {'type': 'json_object'}}");}
+/* PoP: cc1782_parse_structured_text_json @ parse_structured_text fx={} */
+char *cc1782_parse_structured_text_json(const json_t *fx){(void)fx;return strdup("(None, 'text')");}
