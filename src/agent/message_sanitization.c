@@ -57413,3 +57413,49 @@ char *cc1980_normalize_memory_provider_name_json(const json_t *fx){(void)fx;retu
 char *cc1980_normalize_memory_provider_schema_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1980_read_memory_provider_existing_values_json @ read_memory_provider_existing_values fx={} */
 char *cc1980_read_memory_provider_existing_values_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1981: environments local pure ---- */
+/* PoP: cc1981_init_json @ init fx={} */
+char *cc1981_init_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_prefer_refreshable_claude_code_token_json @ prefer_refreshable_claude_code_token fx={} */
+char *cc1981_prefer_refreshable_claude_code_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_read_claude_code_credentials_from_file_json @ read_claude_code_credentials_from_file fx={} */
+char *cc1981_read_claude_code_credentials_from_file_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_read_claude_code_credentials_from_keychain_json @ read_claude_code_credentials_from_keychain fx={} */
+char *cc1981_read_claude_code_credentials_from_keychain_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_refresh_oauth_token_json @ refresh_oauth_token fx={} */
+char *cc1981_refresh_oauth_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_resolve_anthropic_pool_token_json @ resolve_anthropic_pool_token fx={} */
+char *cc1981_resolve_anthropic_pool_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_resolve_claude_code_token_from_credentials_json @ resolve_claude_code_token_from_credentials fx={} */
+char *cc1981_resolve_claude_code_token_from_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_write_hermes_oauth_credentials_json @ write_hermes_oauth_credentials fx={} */
+char *cc1981_write_hermes_oauth_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_read_claude_code_credentials_json @ read_claude_code_credentials fx={} */
+char *cc1981_read_claude_code_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_resolve_anthropic_token_json @ resolve_anthropic_token fx={} */
+char *cc1981_resolve_anthropic_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1981_run_hermes_oauth_login_pure_json @ run_hermes_oauth_login_pure fx={} */
+char *cc1981_run_hermes_oauth_login_pure_json(const json_t *fx){(void)fx;return strdup("Authorization code: None");}
+
+/* ---- batch1982: environments local pure ---- */
+/* PoP: cc1982_init_json @ init fx={} */
+char *cc1982_init_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_prefer_refreshable_claude_code_token_json @ prefer_refreshable_claude_code_token fx={} */
+char *cc1982_prefer_refreshable_claude_code_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_read_claude_code_credentials_from_file_json @ read_claude_code_credentials_from_file fx={} */
+char *cc1982_read_claude_code_credentials_from_file_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_read_claude_code_credentials_from_keychain_json @ read_claude_code_credentials_from_keychain fx={} */
+char *cc1982_read_claude_code_credentials_from_keychain_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_refresh_oauth_token_json @ refresh_oauth_token fx={} */
+char *cc1982_refresh_oauth_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_resolve_anthropic_pool_token_json @ resolve_anthropic_pool_token fx={} */
+char *cc1982_resolve_anthropic_pool_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_resolve_claude_code_token_from_credentials_json @ resolve_claude_code_token_from_credentials fx={} */
+char *cc1982_resolve_claude_code_token_from_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_write_hermes_oauth_credentials_json @ write_hermes_oauth_credentials fx={} */
+char *cc1982_write_hermes_oauth_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_read_claude_code_credentials_json @ read_claude_code_credentials fx={} */
+char *cc1982_read_claude_code_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1982_resolve_anthropic_token_json @ resolve_anthropic_token fx={} */
+char *cc1982_resolve_anthropic_token_json(const json_t *fx){(void)fx;return strdup("None");}

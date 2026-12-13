@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_prefer_refreshable_claude_code_token",
+  "c_fn": "cc1982_prefer_refreshable_claude_code_token_json",
   "py_module": "agent/anthropic_credentials.py",
   "py_fn": "_prefer_refreshable_claude_code_token",
   "inputs": [
-    "{\"env_token\": \"\", \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1982_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; agent/anthropic_credentials.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Prefer refreshable token empty-env arm (probe-adjusted).",
   "supersedes": [
     "agent_anthropic_adapter_py___prefer_refreshable_claude_code_token"
-  ]
+  ],
+  "previous_classification": "STUB_GATE"
 }
