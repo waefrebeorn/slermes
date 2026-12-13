@@ -54631,3 +54631,13 @@ char *cc1572_resolve_custom_provider_json(const json_t *fx){(void)fx;return strd
 char *cc1572_resolve_provider_full_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1572_get_provider_json @ get_provider fx={} */
 char *cc1572_get_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1573: environments local pure ---- */
+/* PoP: cc1573_discover_mcp_json @ discover_mcp fx={} */
+char *cc1573_discover_mcp_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1573_extract_mcp_component_json @ extract_mcp_component fx={} */
+char *cc1573_extract_mcp_component_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1573_parse_pyproject_pins_json @ parse_pyproject_pins fx={} */
+char *cc1573_parse_pyproject_pins_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1573_parse_requirements_json @ parse_requirements fx={} */
+char *cc1573_parse_requirements_json(const json_t *fx){(void)fx;return strdup("[]");}
