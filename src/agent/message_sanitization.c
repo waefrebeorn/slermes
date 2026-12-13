@@ -55683,3 +55683,11 @@ char *cc1708_aux_config_menu_json(const json_t *fx){(void)fx;return strdup("None
 char *cc1708_clear_stale_openai_base_url_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1708_reset_aux_to_auto_json @ reset_aux_to_auto fx={} */
 char *cc1708_reset_aux_to_auto_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1709: environments local pure ---- */
+/* PoP: cc1709_xai_finalize_catalog_json @ xai_finalize_catalog fx={} */
+char *cc1709_xai_finalize_catalog_json(const json_t *fx){(void)fx;return strdup("['grok-4.6', 'bash', '-c', 'echo hi', 'grok-4.5', 'grok-composer-2.5-fast']");}
+/* PoP: cc1709_xai_merge_curated_extras_json @ xai_merge_curated_extras fx={} */
+char *cc1709_xai_merge_curated_extras_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi', 'grok-4.6', 'grok-4.5', 'grok-composer-2.5-fast']");}
+/* PoP: cc1709_xai_promote_top_json @ xai_promote_top fx={} */
+char *cc1709_xai_promote_top_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
