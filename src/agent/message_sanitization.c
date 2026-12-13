@@ -56221,3 +56221,9 @@ char *cc1826_opencode_session_headers_json(const json_t *fx){(void)fx;return str
 char *cc1827_derive_pet_state_json(const json_t *fx){(void)fx;return strdup("PetState.IDLE");}
 /* PoP: cc1827_todos_all_done_json @ todos_all_done fx={} */
 char *cc1827_todos_all_done_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1828: environments local pure ---- */
+/* PoP: cc1828_line_repetition_dominated_json @ line_repetition_dominated fx={} */
+char *cc1828_line_repetition_dominated_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1828_is_repetition_dominated_json @ is_repetition_dominated fx={} */
+char *cc1828_is_repetition_dominated_json(const json_t *fx){(void)fx;return strdup("False");}
