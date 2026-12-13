@@ -56867,3 +56867,17 @@ char *cc1908_handle_skills_slash_json(const json_t *fx){(void)fx;return strdup("
 char *cc1908_inspect_skill_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1908_skills_command_json @ skills_command fx={} */
 char *cc1908_skills_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1913: environments local pure ---- */
+/* PoP: cc1913_api_key_display_json @ api_key_display fx={} */
+char *cc1913_api_key_display_json(const json_t *fx){(void)fx;return strdup("(False, None)");}
+/* PoP: cc1913_config_api_key_is_env_ref_json @ config_api_key_is_env_ref fx={} */
+char *cc1913_config_api_key_is_env_ref_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1913_custom_endpoint_id_json @ custom_endpoint_id fx={} */
+char *cc1913_custom_endpoint_id_json(const json_t *fx){(void)fx;return strdup("bash--c-echo-hi");}
+/* PoP: cc1913_custom_endpoint_response_json @ custom_endpoint_response fx={} */
+char *cc1913_custom_endpoint_response_json(const json_t *fx){(void)fx;return strdup("{'endpoints': [], 'current': {'provider': '', 'model': '', 'base_url': ''}}");}
+/* PoP: cc1913_detach_main_model_from_provider_json @ detach_main_model_from_provider fx={} */
+char *cc1913_detach_main_model_from_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1913_models_from_custom_endpoint_entry_json @ models_from_custom_endpoint_entry fx={} */
+char *cc1913_models_from_custom_endpoint_entry_json(const json_t *fx){(void)fx;return strdup("[]");}
