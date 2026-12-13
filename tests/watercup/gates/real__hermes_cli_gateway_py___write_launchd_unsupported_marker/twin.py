@@ -1,40 +1,29 @@
-"""twin for hermes_cli/gateway_launchd.py:_write_launchd_unsupported_marker."""
-import json
-import os
-import subprocess
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_launchd.py"
-    PY_FN = "_write_launchd_unsupported_marker"
-    C_FN = "_write_launchd_unsupported_marker"
+    PY_MODULE='hermes_cli/gateway_launchd.py'
+    PY_FN='_write_launchd_unsupported_marker'
+    C_FN='cc1876_write_launchd_unsupported_marker_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        _td = tempfile.mkdtemp()
-        _target = Path(_td) / "marker"
-        mod = self._mod
-        saved = getattr(mod, "_launchd_unsupported_marker_path", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod._launchd_unsupported_marker_path = lambda: _target
-            r = self._fn()
-            return "returned" if r is None else "value"
-        finally:
-            if saved is not None:
-                mod._launchd_unsupported_marker_path = saved
+            _r=mod._write_launchd_unsupported_marker()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

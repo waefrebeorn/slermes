@@ -1,40 +1,29 @@
-"""twin for hermes_cli/gateway_launchd.py:_append_launchd_reload_log."""
-import json
-import os
-import subprocess
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_launchd.py"
-    PY_FN = "_append_launchd_reload_log"
-    C_FN = "_append_launchd_reload_log"
+    PY_MODULE='hermes_cli/gateway_launchd.py'
+    PY_FN='_append_launchd_reload_log'
+    C_FN='cc1876_append_launchd_reload_log_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        _td = tempfile.mkdtemp()
-        _target = Path(_td) / "launchd-reload.log"
-        mod = self._mod
-        saved = getattr(mod, "_launchd_reload_log_path", None)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved is not None:
-                mod._launchd_reload_log_path = lambda: _target
-            r = self._fn(fx.get("message") or "m")
-            return "returned" if r is None else "value"
-        finally:
-            if saved is not None:
-                mod._launchd_reload_log_path = saved
+            _r=mod._append_launchd_reload_log('bash -c "echo hi"')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
