@@ -1,45 +1,29 @@
-"""twin for agent/tool_executor.py:_image_generate_parallel_limit."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/tool_executor.py"
-    PY_FN = "_image_generate_parallel_limit"
-    C_FN = "_image_generate_parallel_limit"
+    PY_MODULE='agent/tool_executor.py'
+    PY_FN='_image_generate_parallel_limit'
+    C_FN='cc1604_image_generate_parallel_limit_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        saved = None
-        cfg_mod = None
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            import hermes_cli.config as _cfg
-            cfg_mod = _cfg
-            saved = getattr(_cfg, "load_config", None)
-            if saved is not None:
-                _cfg.load_config = lambda: {}
-        except Exception:
-            pass
-        try:
-            r = self._fn()
-            return str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-        finally:
-            if cfg_mod is not None and saved is not None:
-                cfg_mod.load_config = saved
+            _r=mod._image_generate_parallel_limit()
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

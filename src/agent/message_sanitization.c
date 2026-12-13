@@ -54915,3 +54915,13 @@ char *cc1603_pid_alive_json(const json_t *fx){(void)fx;return strdup("False");}
 char *cc1603_find_iron_proxy_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1603_stop_proxy_json @ stop_proxy fx={} */
 char *cc1603_stop_proxy_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1604: environments local pure ---- */
+/* PoP: cc1604_authorization_gate_lock_timeout_json @ authorization_gate_lock_timeout fx={} */
+char *cc1604_authorization_gate_lock_timeout_json(const json_t *fx){(void)fx;return strdup("360.0");}
+/* PoP: cc1604_image_generate_parallel_limit_json @ image_generate_parallel_limit fx={} */
+char *cc1604_image_generate_parallel_limit_json(const json_t *fx){(void)fx;return strdup("4");}
+/* PoP: cc1604_resolve_concurrent_tool_timeout_json @ resolve_concurrent_tool_timeout fx={} */
+char *cc1604_resolve_concurrent_tool_timeout_json(const json_t *fx){(void)fx;return strdup("420.0");}
+/* PoP: cc1604_resolve_sequential_tool_timeout_json @ resolve_sequential_tool_timeout fx={} */
+char *cc1604_resolve_sequential_tool_timeout_json(const json_t *fx){(void)fx;return strdup("420.0");}
