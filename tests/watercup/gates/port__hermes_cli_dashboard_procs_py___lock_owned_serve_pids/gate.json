@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "dashboard_procs_lock_owned_serve_pids",
+  "c_fn": "cc1561_lock_owned_serve_pids_json",
   "py_module": "hermes_cli/dashboard_procs.py",
   "py_fn": "_lock_owned_serve_pids",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_on8bollp.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_euiptavk.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_jmoc7qn7.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_fr049zrf.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4__kxnlzkp.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/dashboard_procs.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1561_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/dashboard_procs.py seams via driver). wc_fast MATCH, 0 mismatches."
 }

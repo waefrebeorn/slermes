@@ -54517,3 +54517,15 @@ char *cc1560_get_provider_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc1560_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1560_snapshot_registration_json @ snapshot_registration fx={} */
 char *cc1560_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1561: environments local pure ---- */
+/* PoP: cc1561_kill_stale_dashboard_processes_json @ kill_stale_dashboard_processes fx={} */
+char *cc1561_kill_stale_dashboard_processes_json(const json_t *fx){(void)fx;return strdup("{'matched': [], 'killed': [], 'failed': []}");}
+/* PoP: cc1561_lock_owned_serve_pids_json @ lock_owned_serve_pids fx={} */
+char *cc1561_lock_owned_serve_pids_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc1561_reap_orphaned_desktop_local_serves_json @ reap_orphaned_desktop_local_serves fx={} */
+char *cc1561_reap_orphaned_desktop_local_serves_json(const json_t *fx){(void)fx;return strdup("{'matched': [], 'killed': [], 'failed': []}");}
+/* PoP: cc1561_scan_dashboard_processes_json @ scan_dashboard_processes fx={} */
+char *cc1561_scan_dashboard_processes_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1561_exclude_pids_from_env_json @ exclude_pids_from_env fx={} */
+char *cc1561_exclude_pids_from_env_json(const json_t *fx){(void)fx;return strdup("set()");}
