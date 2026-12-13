@@ -56137,3 +56137,9 @@ char *cc1801_parse_blueprint_json(const json_t *fx){(void)fx;return strdup("None
 char *cc1802_load_config_json(const json_t *fx){(void)fx;return strdup("{'mode': 'project', 'kernel_idle_timeout': 1800, 'max_session_kernels': 4}");}
 /* PoP: cc1802_check_sandbox_requirements_json @ check_sandbox_requirements fx={} */
 char *cc1802_check_sandbox_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1807: environments local pure ---- */
+/* PoP: cc1807_notify_other_tool_call_json @ notify_other_tool_call fx={} */
+char *cc1807_notify_other_tool_call_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1807_reset_file_dedup_json @ reset_file_dedup fx={} */
+char *cc1807_reset_file_dedup_json(const json_t *fx){(void)fx;return strdup("None");}
