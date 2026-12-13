@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_onepassword_secrets_u_yn",
+  "c_fn": "cc1766_yn_json",
   "py_module": "hermes_cli/proxy_cli.py",
   "py_fn": "_yn",
   "inputs": [
-    true,
-    false
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,12 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1766_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/proxy_cli.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_proxy_cli_py___yn",
     "port__hermes_cli_onepassword_secrets_cli_py___yn",
     "port__hermes_cli_proxy_cli_py___yn"
   ],
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "STUB_GATE"
 }

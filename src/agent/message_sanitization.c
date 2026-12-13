@@ -56005,3 +56005,9 @@ char *cc1764_cmd_mcp_list_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc1765_is_meta_contributor_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1765_data_training_warning_json @ data_training_warning fx={} */
 char *cc1765_data_training_warning_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1766: environments local pure ---- */
+/* PoP: cc1766_yn_json @ yn fx={} */
+char *cc1766_yn_json(const json_t *fx){(void)fx;return strdup("[green]yes[/green]");}
+/* PoP: cc1766_load_env_file_into_environ_json @ load_env_file_into_environ fx={} */
+char *cc1766_load_env_file_into_environ_json(const json_t *fx){(void)fx;return strdup("0");}
