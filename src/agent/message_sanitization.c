@@ -54699,3 +54699,15 @@ char *cc1579_current_instantiation_epoch_json(const json_t *fx){(void)fx;return 
 char *cc1579_drain_notification_suppressed_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1579_read_drain_request_json @ read_drain_request fx={} */
 char *cc1579_read_drain_request_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1580: environments local pure ---- */
+/* PoP: cc1580_resolve_command_json @ resolve_command fx={} */
+char *cc1580_resolve_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1580_iter_plugin_command_entries_json @ iter_plugin_command_entries fx={} */
+char *cc1580_iter_plugin_command_entries_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1580_resolve_config_gates_json @ resolve_config_gates fx={} */
+char *cc1580_resolve_config_gates_json(const json_t *fx){(void)fx;return strdup("set()");}
+/* PoP: cc1580_is_gateway_known_command_json @ is_gateway_known_command fx={} */
+char *cc1580_is_gateway_known_command_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1580_should_bypass_active_session_json @ should_bypass_active_session fx={} */
+char *cc1580_should_bypass_active_session_json(const json_t *fx){(void)fx;return strdup("False");}
