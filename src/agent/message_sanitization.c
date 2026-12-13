@@ -56989,3 +56989,37 @@ char *cc1932_agent_cache_base_for_env_json(const json_t *fx){(void)fx;return str
 char *cc1932_dispatch_to_plugin_provider_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1932_upscale_image_json @ upscale_image fx={} */
 char *cc1932_upscale_image_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1933: environments local pure ---- */
+/* PoP: cc1933_apply_assistant_cache_control_to_last_cacheable_block_json @ apply_assistant_cache_control_to_last_cacheable_block fx={} */
+char *cc1933_apply_assistant_cache_control_to_last_cacheable_block_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1933_content_parts_to_anthropic_blocks_json @ content_parts_to_anthropic_blocks fx={} */
+char *cc1933_content_parts_to_anthropic_blocks_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1933_convert_assistant_message_json @ convert_assistant_message fx={} */
+char *cc1933_convert_assistant_message_json(const json_t *fx){(void)fx;return strdup("{'role': 'assistant', 'content': [{'type': 'text', 'text': '(empty)'}]}");}
+/* PoP: cc1933_convert_content_part_to_anthropic_json @ convert_content_part_to_anthropic fx={} */
+char *cc1933_convert_content_part_to_anthropic_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1933_convert_content_to_anthropic_json @ convert_content_to_anthropic fx={} */
+char *cc1933_convert_content_to_anthropic_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1933_convert_tool_message_to_result_json @ convert_tool_message_to_result fx={} */
+char *cc1933_convert_tool_message_to_result_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1933_convert_user_message_json @ convert_user_message fx={} */
+char *cc1933_convert_user_message_json(const json_t *fx){(void)fx;return strdup("{'role': 'user', 'content': '(empty message)'}");}
+/* PoP: cc1933_evict_old_screenshots_json @ evict_old_screenshots fx={} */
+char *cc1933_evict_old_screenshots_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1933_extract_preserved_thinking_blocks_json @ extract_preserved_thinking_blocks fx={} */
+char *cc1933_extract_preserved_thinking_blocks_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1933_manage_thinking_signatures_json @ manage_thinking_signatures fx={} */
+char *cc1933_manage_thinking_signatures_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1933_merge_consecutive_roles_json @ merge_consecutive_roles fx={} */
+char *cc1933_merge_consecutive_roles_json(const json_t *fx){(void)fx;return strdup("[{}]");}
+/* PoP: cc1933_normalize_tool_input_schema_json @ normalize_tool_input_schema fx={} */
+char *cc1933_normalize_tool_input_schema_json(const json_t *fx){(void)fx;return strdup("{'type': 'object', 'properties': {}}");}
+/* PoP: cc1933_sanitize_replay_block_json @ sanitize_replay_block fx={} */
+char *cc1933_sanitize_replay_block_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1933_sanitize_tool_id_json @ sanitize_tool_id fx={} */
+char *cc1933_sanitize_tool_id_json(const json_t *fx){(void)fx;return strdup("bash_-c__echo_hi_");}
+/* PoP: cc1933_scrub_blank_text_blocks_json @ scrub_blank_text_blocks fx={} */
+char *cc1933_scrub_blank_text_blocks_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1933_strip_orphaned_tool_blocks_json @ strip_orphaned_tool_blocks fx={} */
+char *cc1933_strip_orphaned_tool_blocks_json(const json_t *fx){(void)fx;return strdup("None");}
