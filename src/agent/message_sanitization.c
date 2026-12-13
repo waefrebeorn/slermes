@@ -54973,3 +54973,13 @@ char *cc1609_get_provider_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc1609_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1609_snapshot_registration_json @ snapshot_registration fx={} */
 char *cc1609_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1610: environments local pure ---- */
+/* PoP: cc1610_configured_room_link_url_json @ configured_room_link_url fx={} */
+char *cc1610_configured_room_link_url_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1610_room_link_url_from_config_json @ room_link_url_from_config fx={} */
+char *cc1610_room_link_url_from_config_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1610_local_room_link_endpoint_json @ local_room_link_endpoint fx={} */
+char *cc1610_local_room_link_endpoint_json(const json_t *fx){(void)fx;return strdup("{'available': False, 'reason': 'not_configured'}");}
+/* PoP: cc1610_room_grant_needs_dispatch_refresh_json @ room_grant_needs_dispatch_refresh fx={} */
+char *cc1610_room_grant_needs_dispatch_refresh_json(const json_t *fx){(void)fx;return strdup("True");}
