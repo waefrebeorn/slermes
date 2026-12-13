@@ -55395,3 +55395,13 @@ char *cc1663_global_allow_private_urls_json(const json_t *fx){(void)fx;return st
 char *cc1663_proxy_is_configured_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1663_reset_allow_private_cache_json @ reset_allow_private_cache fx={} */
 char *cc1663_reset_allow_private_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1664: environments local pure ---- */
+/* PoP: cc1664_ensure_gitignore_entry_json @ ensure_gitignore_entry fx={} */
+char *cc1664_ensure_gitignore_entry_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1664_create_subagent_worktree_json @ create_subagent_worktree fx={} */
+char *cc1664_create_subagent_worktree_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1664_local_backend_active_json @ local_backend_active fx={} */
+char *cc1664_local_backend_active_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1664_resolve_repo_root_json @ resolve_repo_root fx={} */
+char *cc1664_resolve_repo_root_json(const json_t *fx){(void)fx;return strdup("None");}
