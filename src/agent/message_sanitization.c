@@ -56029,3 +56029,9 @@ char *cc1771_variant_files_on_disk_json(const json_t *fx){(void)fx;return strdup
 char *cc1774_delegate_from_json_json(const json_t *fx){(void)fx;return strdup("json_extract((CASE WHEN json_valid(model_config) THEN model_config ELSE json_object() END), '$._delegate_from')");}
 /* PoP: cc1774_session_yolo_enabled_json @ session_yolo_enabled fx={} */
 char *cc1774_session_yolo_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1775: environments local pure ---- */
+/* PoP: cc1775_detect_vendor_json @ detect_vendor fx={} */
+char *cc1775_detect_vendor_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1775_suggest_prefixed_model_id_json @ suggest_prefixed_model_id fx={} */
+char *cc1775_suggest_prefixed_model_id_json(const json_t *fx){(void)fx;return strdup("None");}

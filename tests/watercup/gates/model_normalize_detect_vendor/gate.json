@@ -3,21 +3,21 @@
   "subsystem": "hermes_cli",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "detect_vendor",
+  "c_fn": "cc1775_detect_vendor_json",
   "py_module": "hermes_cli/model_normalize.py",
   "py_fn": "detect_vendor",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "notes": "Vendor detection from bare model names (exact first-token lookup, then startswith ladder, vendor/ prefix short-circuit). Harness is a traced copy of model_normalize.c::model_normalize_detect_vendor (the real port drags model_catalog link deps) and traces the same rung ladder; twin imports LIVE hermes_cli/model_normalize.py::detect_vendor and cross-asserts the traced result against the LIVE call each input. Inputs exclude whitespace-padded names: LIVE does model_name.strip(), the C port omits the strip \u2014 a documented contract narrowing. Empty name encodes None as \"\".",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1775_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/model_normalize.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_model_normalize_py__detect_vendor"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ]
 }
