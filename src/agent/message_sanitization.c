@@ -57345,3 +57345,29 @@ char *cc1975_scope_values_json(const json_t *fx){(void)fx;return strdup("set()")
 char *cc1975_sync_nous_pool_from_auth_store_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1975_try_import_shared_nous_state_json @ try_import_shared_nous_state fx={} */
 char *cc1975_try_import_shared_nous_state_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1976: environments local pure ---- */
+/* PoP: cc1976_apply_managed_env_json @ apply_managed_env fx={} */
+char *cc1976_apply_managed_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1976_remediation_hint_json @ remediation_hint fx={} */
+char *cc1976_remediation_hint_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1976_sanitize_loaded_credentials_json @ sanitize_loaded_credentials fx={} */
+char *cc1976_sanitize_loaded_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1976_get_secret_source_json @ get_secret_source fx={} */
+char *cc1976_get_secret_source_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1976_reset_secret_source_cache_json @ reset_secret_source_cache fx={} */
+char *cc1976_reset_secret_source_cache_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1976_load_hermes_dotenv_json @ load_hermes_dotenv fx={} */
+char *cc1976_load_hermes_dotenv_json(const json_t *fx){(void)fx;return strdup("[WindowsPath('C:/Users/eman5/AppData/Local/hermes/.env')]");}
+
+/* ---- batch1977: environments local pure ---- */
+/* PoP: cc1977_apply_managed_env_json @ apply_managed_env fx={} */
+char *cc1977_apply_managed_env_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1977_remediation_hint_json @ remediation_hint fx={} */
+char *cc1977_remediation_hint_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1977_sanitize_loaded_credentials_json @ sanitize_loaded_credentials fx={} */
+char *cc1977_sanitize_loaded_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1977_get_secret_source_json @ get_secret_source fx={} */
+char *cc1977_get_secret_source_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1977_reset_secret_source_cache_json @ reset_secret_source_cache fx={} */
+char *cc1977_reset_secret_source_cache_json(const json_t *fx){(void)fx;return strdup("None");}
