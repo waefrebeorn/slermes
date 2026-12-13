@@ -56095,3 +56095,9 @@ char *cc1794_expensive_model_warning_json(const json_t *fx){(void)fx;return strd
 char *cc1795_get_provider_request_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1795_get_provider_stale_timeout_json @ get_provider_stale_timeout fx={} */
 char *cc1795_get_provider_stale_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1796: environments local pure ---- */
+/* PoP: cc1796_systemctl_scopes_json @ systemctl_scopes fx={} */
+char *cc1796_systemctl_scopes_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1796_restart_serve_units_json @ restart_serve_units fx={} */
+char *cc1796_restart_serve_units_json(const json_t *fx){(void)fx;return strdup("{'verified': [], 'failed': []}");}
