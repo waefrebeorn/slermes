@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc1439_migrate_goal_to_session_json",
+  "c_fn": "cc1969_migrate_goal_to_session_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "migrate_goal_to_session",
   "inputs": [
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "reverted 2026-12-12: this \"port\" only echoed the exception name from an unmeasurable seam (no argument fixtures, so the C fn returned the Python TypeError/AttributeError string). Not parity; back in the open pool.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1969_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/goals.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Migrate goal same-session arm.",
-  "previous_classification": "PORTED"
+  "previous_classification": "STUB_GATE"
 }

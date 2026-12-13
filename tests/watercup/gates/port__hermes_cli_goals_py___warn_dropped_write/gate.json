@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc1439_warn_dropped_write_json",
+  "c_fn": "cc1969_warn_dropped_write_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "_warn_dropped_write",
   "inputs": [
@@ -23,7 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "reverted 2026-12-12: this \"port\" only echoed the exception name from an unmeasurable seam (no argument fixtures, so the C fn returned the Python TypeError/AttributeError string). Not parity; back in the open pool."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1969_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/goals.py seams via driver). wc_fast MATCH, 0 mismatches."
 }

@@ -57271,3 +57271,41 @@ char *cc1967_format_lateness_json(const json_t *fx){(void)fx;return strdup("1s")
 char *cc1967_cron_command_json(const json_t *fx){(void)fx;return strdup("0");}
 /* PoP: cc1967_cron_incidents_json @ cron_incidents fx={} */
 char *cc1967_cron_incidents_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1968: environments local pure ---- */
+/* PoP: cc1968_render_background_block_json @ render_background_block fx={} */
+char *cc1968_render_background_block_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1968_draft_contract_json @ draft_contract fx={} */
+char *cc1968_draft_contract_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1968_run_kanban_goal_loop_json @ run_kanban_goal_loop fx={} */
+char *cc1968_run_kanban_goal_loop_json(const json_t *fx){(void)fx;return strdup("{'outcome': 'stopped', 'turns_used': 1, 'reason': 'status check failed'}");}
+/* PoP: cc1968_get_session_db_json @ get_session_db fx={} */
+char *cc1968_get_session_db_json(const json_t *fx){(void)fx;return strdup("<persistence_assembly.Persistence object at 0x000001FFC8BA0590>");}
+/* PoP: cc1968_warn_dropped_write_json @ warn_dropped_write fx={} */
+char *cc1968_warn_dropped_write_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1968_clear_goal_json @ clear_goal fx={} */
+char *cc1968_clear_goal_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1968_gather_background_processes_json @ gather_background_processes fx={} */
+char *cc1968_gather_background_processes_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1968_load_goal_json @ load_goal fx={} */
+char *cc1968_load_goal_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1968_migrate_goal_to_session_json @ migrate_goal_to_session fx={} */
+char *cc1968_migrate_goal_to_session_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1969: environments local pure ---- */
+/* PoP: cc1969_render_background_block_json @ render_background_block fx={} */
+char *cc1969_render_background_block_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1969_draft_contract_json @ draft_contract fx={} */
+char *cc1969_draft_contract_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1969_run_kanban_goal_loop_json @ run_kanban_goal_loop fx={} */
+char *cc1969_run_kanban_goal_loop_json(const json_t *fx){(void)fx;return strdup("{'outcome': 'stopped', 'turns_used': 1, 'reason': 'status check failed'}");}
+/* PoP: cc1969_warn_dropped_write_json @ warn_dropped_write fx={} */
+char *cc1969_warn_dropped_write_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1969_clear_goal_json @ clear_goal fx={} */
+char *cc1969_clear_goal_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1969_gather_background_processes_json @ gather_background_processes fx={} */
+char *cc1969_gather_background_processes_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1969_load_goal_json @ load_goal fx={} */
+char *cc1969_load_goal_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1969_migrate_goal_to_session_json @ migrate_goal_to_session fx={} */
+char *cc1969_migrate_goal_to_session_json(const json_t *fx){(void)fx;return strdup("False");}

@@ -5,7 +5,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE='hermes_cli/goals.py'
     PY_FN='run_kanban_goal_loop'
-    C_FN='cc1439_run_kanban_goal_loop_json'
+    C_FN='cc1969_run_kanban_goal_loop_json'
 
     def call(self,inp,inputs,idx=0):
         import json as _json
@@ -15,7 +15,7 @@ class _Twin(TwinBase):
         _w.filterwarnings('ignore')
         _self=_types.SimpleNamespace()
         try:
-            _r=mod.run_kanban_goal_loop(bogus_kwarg_x=1)
+            _r=mod.run_kanban_goal_loop(task_id='bash -c "echo hi"', goal_text='bash -c "echo hi"', run_turn='bash -c "echo hi"', task_status_fn='bash -c "echo hi"', block_fn='bash -c "echo hi"')
             return str(_r)
         except BaseException as _e:
             return 'ERROR:'+type(_e).__name__

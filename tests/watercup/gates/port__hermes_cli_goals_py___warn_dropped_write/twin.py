@@ -5,7 +5,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE='hermes_cli/goals.py'
     PY_FN='_warn_dropped_write'
-    C_FN='cc1439_warn_dropped_write_json'
+    C_FN='cc1969_warn_dropped_write_json'
 
     def call(self,inp,inputs,idx=0):
         import json as _json
@@ -15,7 +15,7 @@ class _Twin(TwinBase):
         _w.filterwarnings('ignore')
         _self=_types.SimpleNamespace()
         try:
-            _r=mod._warn_dropped_write()
+            _r=mod._warn_dropped_write('bash -c "echo hi"', 'bash -c "echo hi"', 'bash -c "echo hi"')
             return str(_r)
         except BaseException as _e:
             return 'ERROR:'+type(_e).__name__

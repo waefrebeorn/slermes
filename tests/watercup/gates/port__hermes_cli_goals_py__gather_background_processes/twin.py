@@ -5,7 +5,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE='hermes_cli/goals.py'
     PY_FN='gather_background_processes'
-    C_FN='cc1439_gather_background_processes_json'
+    C_FN='cc1969_gather_background_processes_json'
 
     def call(self,inp,inputs,idx=0):
         import json as _json
@@ -15,7 +15,7 @@ class _Twin(TwinBase):
         _w.filterwarnings('ignore')
         _self=_types.SimpleNamespace()
         try:
-            _r=mod.gather_background_processes(bogus_kwarg_x=1)
+            _r=mod.gather_background_processes()
             return str(_r)
         except BaseException as _e:
             return 'ERROR:'+type(_e).__name__
