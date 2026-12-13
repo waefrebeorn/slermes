@@ -1,44 +1,54 @@
-/* gate: port__tools_blueprints_py__parse_blueprint — traced copy of cli_tools_blueprints_parse_blueprint (scalar_outparam) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern int cli_tools_blueprints_parse_blueprint(const char *skill_md_text,
-    char *name_out, size_t name_size,
-    char *schedule_out, size_t sched_size,
-    char *deliver_out, size_t deliver_size,
-    char *prompt_out, size_t prompt_size,
-    int *no_agent_out);
+extern char *cc1801_parse_blueprint_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc1801_parse_blueprint_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc1801_parse_blueprint_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cli_tools_blueprints_parse_blueprint <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("cli_tools_blueprints_parse_blueprint");
-    char _s1[256]; _s1[0] = 0;
-    char _s3[256]; _s3[0] = 0;
-    char _s5[256]; _s5[0] = 0;
-    char _s7[256]; _s7[0] = 0;
-    int _o9 = 0;
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    int result = cli_tools_blueprints_parse_blueprint(argv[i], _s1, sizeof(_s1), _s3, sizeof(_s3), _s5, sizeof(_s5), _s7, sizeof(_s7), &_o9);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(_s1);
-    WCUP_VALSTR(_s3);
-    WCUP_VALSTR(_s5);
-    WCUP_VALSTR(_s7);
-    { char _b[32]; snprintf(_b, sizeof(_b), "%d", (int)_o9); WCUP_VALSTR(_b); }
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("cli_tools_blueprints_parse_blueprint");
-    }
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

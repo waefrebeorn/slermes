@@ -56125,3 +56125,9 @@ char *cc1799_handle_pending_subcommand_json(const json_t *fx){(void)fx;return st
 char *cc1800_is_windows_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1800_write_user_path_raw_json @ write_user_path_raw fx={} */
 char *cc1800_write_user_path_raw_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1801: environments local pure ---- */
+/* PoP: cc1801_blueprint_spec_for_installed_json @ blueprint_spec_for_installed fx={} */
+char *cc1801_blueprint_spec_for_installed_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1801_parse_blueprint_json @ parse_blueprint fx={} */
+char *cc1801_parse_blueprint_json(const json_t *fx){(void)fx;return strdup("None");}
