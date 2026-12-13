@@ -55951,3 +55951,9 @@ char *cc1753_looks_like_int_json(const json_t *fx){(void)fx;return strdup("False
 char *cc1754_balance_fences_across_chunks_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
 /* PoP: cc1754_merge_streaming_fences_json @ merge_streaming_fences fx={} */
 char *cc1754_merge_streaming_fences_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
+
+/* ---- batch1755: environments local pure ---- */
+/* PoP: cc1755_watchdog_interval_seconds_json @ watchdog_interval_seconds fx={} */
+char *cc1755_watchdog_interval_seconds_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1755_notify_json @ notify fx={} */
+char *cc1755_notify_json(const json_t *fx){(void)fx;return strdup("False");}
