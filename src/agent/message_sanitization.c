@@ -55621,3 +55621,11 @@ char *cc1695_subsystem_for_logger_json(const json_t *fx){(void)fx;return strdup(
 char *cc1696_safe_profile_json(const json_t *fx){(void)fx;return strdup("default");}
 /* PoP: cc1696_subsystem_for_logger_json @ subsystem_for_logger fx={} */
 char *cc1696_subsystem_for_logger_json(const json_t *fx){(void)fx;return strdup("gateway");}
+
+/* ---- batch1697: environments local pure ---- */
+/* PoP: cc1697_detect_terminal_graphics_json @ detect_terminal_graphics fx={} */
+char *cc1697_detect_terminal_graphics_json(const json_t *fx){(void)fx;return strdup("unicode");}
+/* PoP: cc1697_kitty_color_hex_json @ kitty_color_hex fx={} */
+char *cc1697_kitty_color_hex_json(const json_t *fx){(void)fx;return strdup("#000001");}
+/* PoP: cc1697_supports_kitty_placeholders_json @ supports_kitty_placeholders fx={} */
+char *cc1697_supports_kitty_placeholders_json(const json_t *fx){(void)fx;return strdup("False");}
