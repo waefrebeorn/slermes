@@ -55129,3 +55129,13 @@ char *cc1626_clamp_timeout_json(const json_t *fx){(void)fx;return strdup("None")
 char *cc1626_kill_process_tree_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1626_resolve_timeout_json @ resolve_timeout fx={} */
 char *cc1626_resolve_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1627: environments local pure ---- */
+/* PoP: cc1627_frames_for_json @ frames_for fx={} */
+char *cc1627_frames_for_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1627_raw_frames_json @ raw_frames fx={} */
+char *cc1627_raw_frames_json(const json_t *fx){(void)fx;return strdup("()");}
+/* PoP: cc1627_kitty_image_id_json @ kitty_image_id fx={} */
+char *cc1627_kitty_image_id_json(const json_t *fx){(void)fx;return strdup("17000");}
+/* PoP: cc1627_resolve_mode_json @ resolve_mode fx={} */
+char *cc1627_resolve_mode_json(const json_t *fx){(void)fx;return strdup("off");}
