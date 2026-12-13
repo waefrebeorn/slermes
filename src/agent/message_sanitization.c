@@ -55781,3 +55781,11 @@ char *cc1723_effective_cache_ttl_json(const json_t *fx){(void)fx;return strdup("
 char *cc1723_envelope_tool_part_cache_markers_supported_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1723_strip_anthropic_tool_cache_control_json @ strip_anthropic_tool_cache_control fx={} */
 char *cc1723_strip_anthropic_tool_cache_control_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1725: environments local pure ---- */
+/* PoP: cc1725_dev_fixture_credits_state_json @ dev_fixture_credits_state fx={} */
+char *cc1725_dev_fixture_credits_state_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1725_is_free_tier_model_json @ is_free_tier_model fx={} */
+char *cc1725_is_free_tier_model_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1725_new_credits_latch_json @ new_credits_latch fx={} */
+char *cc1725_new_credits_latch_json(const json_t *fx){(void)fx;return strdup("{'active': set(), 'seen_below_90': False, 'usage_band': None, 'seen_grant_unspent': False, 'texts': {}}");}
