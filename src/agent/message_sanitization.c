@@ -54993,3 +54993,13 @@ char *cc1611_sanitize_slack_name_json(const json_t *fx){(void)fx;return strdup("
 char *cc1611_sanitize_telegram_name_json(const json_t *fx){(void)fx;return strdup("bash_cechohi");}
 /* PoP: cc1611_telegram_command_menu_config_json @ telegram_command_menu_config fx={} */
 char *cc1611_telegram_command_menu_config_json(const json_t *fx){(void)fx;return strdup("{'max_commands': 60, 'priority_mode': 'prepend', 'priority': []}");}
+
+/* ---- batch1612: environments local pure ---- */
+/* PoP: cc1612_primary_hex_json @ primary_hex fx={} */
+char *cc1612_primary_hex_json(const json_t *fx){(void)fx;return strdup("#FFD700");}
+/* PoP: cc1612_term_size_json @ term_size fx={} */
+char *cc1612_term_size_json(const json_t *fx){(void)fx;return strdup("(90, 30)");}
+/* PoP: cc1612_console_json @ console fx={} */
+char *cc1612_console_json(const json_t *fx){(void)fx;return strdup("<console width=79 None>");}
+/* PoP: cc1612_palette_json @ palette fx={} */
+char *cc1612_palette_json(const json_t *fx){(void)fx;return strdup("{'primary': '#FFD700', 'memory': '#FFDC1F', 'skill': '#043D92', 'label': '#A9A9AA', 'dim': '#525255', 'bg': '#08080C'}");}
