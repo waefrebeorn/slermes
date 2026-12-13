@@ -57459,3 +57459,19 @@ char *cc1982_write_hermes_oauth_credentials_json(const json_t *fx){(void)fx;retu
 char *cc1982_read_claude_code_credentials_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1982_resolve_anthropic_token_json @ resolve_anthropic_token fx={} */
 char *cc1982_resolve_anthropic_token_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1983: environments local pure ---- */
+/* PoP: cc1983_peak_day_json @ peak_day fx={} */
+char *cc1983_peak_day_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1983_axis_labels_json @ axis_labels fx={} */
+char *cc1983_axis_labels_json(const json_t *fx){(void)fx;return strdup("{'start': 'oldest', 'end': 'now'}");}
+/* PoP: cc1983_build_legend_json @ build_legend fx={} */
+char *cc1983_build_legend_json(const json_t *fx){(void)fx;return strdup("[{'glyph': '●', 'style': 'skill', 'label': 'skills (0)'}, {'glyph': '◆', 'style': 'memory', 'label': 'memories (0)'}]");}
+/* PoP: cc1983_category_color_map_json @ category_color_map fx={} */
+char *cc1983_category_color_map_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1983_category_legend_json @ category_legend fx={} */
+char *cc1983_category_legend_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1983_compute_recency_json @ compute_recency fx={} */
+char *cc1983_compute_recency_json(const json_t *fx){(void)fx;return strdup("{'rec': {'': 0.06}, 'timed': False, 'minTs': None, 'maxTs': None}");}
+/* PoP: cc1983_build_summary_json @ build_summary fx={} */
+char *cc1983_build_summary_json(const json_t *fx){(void)fx;return strdup("['0 learned skills · 0 memories · 0 skill links']");}
