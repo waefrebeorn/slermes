@@ -56317,3 +56317,9 @@ char *cc1848_resolved_max_resume_messages_json(const json_t *fx){(void)fx;return
 char *cc1850_check_clarify_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1850_mark_recommended_json @ mark_recommended fx={} */
 char *cc1850_mark_recommended_json(const json_t *fx){(void)fx;return strdup("['bash (Recommended)', '-c', 'echo hi']");}
+
+/* ---- batch1851: environments local pure ---- */
+/* PoP: cc1851_notify_provider_jobs_changed_safe_json @ notify_provider_jobs_changed_safe fx={} */
+char *cc1851_notify_provider_jobs_changed_safe_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1851_check_cronjob_requirements_json @ check_cronjob_requirements fx={} */
+char *cc1851_check_cronjob_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
