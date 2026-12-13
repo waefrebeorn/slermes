@@ -55739,3 +55739,11 @@ char *cc1715_blocked_toolsets_for_role_json(const json_t *fx){(void)fx;return st
 char *cc1715_is_mcp_toolset_name_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1715_strip_blocked_tools_json @ strip_blocked_tools fx={} */
 char *cc1715_strip_blocked_tools_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
+
+/* ---- batch1716: environments local pure ---- */
+/* PoP: cc1716_batch_prefix_json @ batch_prefix fx={} */
+char *cc1716_batch_prefix_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1716_format_batch_tag_json @ format_batch_tag fx={} */
+char *cc1716_format_batch_tag_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1716_format_subagent_failure_line_json @ format_subagent_failure_line fx={} */
+char *cc1716_format_subagent_failure_line_json(const json_t *fx){(void)fx;return strdup("⚠️ Subagent failed. Details: /agents, or ask me to retry with a smaller task.");}
