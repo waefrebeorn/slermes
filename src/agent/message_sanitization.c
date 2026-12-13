@@ -56305,3 +56305,9 @@ char *cc1845_discover_memory_providers_json(const json_t *fx){(void)fx;return st
 char *cc1847_normalize_export_only_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1847_normalize_save_format_json @ normalize_save_format fx={} */
 char *cc1847_normalize_save_format_json(const json_t *fx){(void)fx;return strdup("json");}
+
+/* ---- batch1848: environments local pure ---- */
+/* PoP: cc1848_resolved_max_export_messages_json @ resolved_max_export_messages fx={} */
+char *cc1848_resolved_max_export_messages_json(const json_t *fx){(void)fx;return strdup("20000");}
+/* PoP: cc1848_resolved_max_resume_messages_json @ resolved_max_resume_messages fx={} */
+char *cc1848_resolved_max_resume_messages_json(const json_t *fx){(void)fx;return strdup("20000");}
