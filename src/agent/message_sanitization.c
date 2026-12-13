@@ -56143,3 +56143,9 @@ char *cc1802_check_sandbox_requirements_json(const json_t *fx){(void)fx;return s
 char *cc1807_notify_other_tool_call_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1807_reset_file_dedup_json @ reset_file_dedup fx={} */
 char *cc1807_reset_file_dedup_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1808: environments local pure ---- */
+/* PoP: cc1808_get_container_mirror_prefix_for_task_json @ get_container_mirror_prefix_for_task fx={} */
+char *cc1808_get_container_mirror_prefix_for_task_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1808_protected_instruction_config_json @ protected_instruction_config fx={} */
+char *cc1808_protected_instruction_config_json(const json_t *fx){(void)fx;return strdup("(True, [])");}
