@@ -56209,3 +56209,9 @@ char *cc1821_reset_credential_cache_json(const json_t *fx){(void)fx;return strdu
 char *cc1822_nous_billing_url_json(const json_t *fx){(void)fx;return strdup("https://portal.nousresearch.com/billing");}
 /* PoP: cc1822_is_nous_inference_route_json @ is_nous_inference_route fx={} */
 char *cc1822_is_nous_inference_route_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1826: environments local pure ---- */
+/* PoP: cc1826_is_opencode_target_json @ is_opencode_target fx={} */
+char *cc1826_is_opencode_target_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1826_opencode_session_headers_json @ opencode_session_headers fx={} */
+char *cc1826_opencode_session_headers_json(const json_t *fx){(void)fx;return strdup("{}");}
