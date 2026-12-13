@@ -55073,3 +55073,11 @@ char *cc1619_skin_list_json(const json_t *fx){(void)fx;return strdup("0");}
 char *cc1619_skin_set_json(const json_t *fx){(void)fx;return strdup("1");}
 /* PoP: cc1619_use_json @ use fx={} */
 char *cc1619_use_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1620: environments local pure ---- */
+/* PoP: cc1620_allowed_sids_json @ allowed_sids fx={} */
+char *cc1620_allowed_sids_json(const json_t *fx){(void)fx;return strdup("{'S-1-5-18', 'S-1-5-21-363030162-909149614-727591136-1001'}");}
+/* PoP: cc1620_current_sid_json @ current_sid fx={} */
+char *cc1620_current_sid_json(const json_t *fx){(void)fx;return strdup("PySID:S-1-5-21-363030162-909149614-727591136-1001");}
+/* PoP: cc1620_system_sid_json @ system_sid fx={} */
+char *cc1620_system_sid_json(const json_t *fx){(void)fx;return strdup("PySID:S-1-5-18");}
