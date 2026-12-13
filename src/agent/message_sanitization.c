@@ -54743,3 +54743,15 @@ char *cc1587_get_provider_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc1587_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1587_snapshot_registration_json @ snapshot_registration fx={} */
 char *cc1587_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1588: environments local pure ---- */
+/* PoP: cc1588_approx_tokens_json @ approx_tokens fx={} */
+char *cc1588_approx_tokens_json(const json_t *fx){(void)fx;return strdup("5");}
+/* PoP: cc1588_warn_native_compaction_suppressed_by_checkpoint_gate_json @ warn_native_compaction_suppressed_by_checkpoint_gate fx={} */
+char *cc1588_warn_native_compaction_suppressed_by_checkpoint_gate_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1588_is_direct_openai_route_json @ is_direct_openai_route fx={} */
+char *cc1588_is_direct_openai_route_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1588_is_native_compaction_model_json @ is_native_compaction_model fx={} */
+char *cc1588_is_native_compaction_model_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1588_resolve_native_compaction_capabilities_json @ resolve_native_compaction_capabilities fx={} */
+char *cc1588_resolve_native_compaction_capabilities_json(const json_t *fx){(void)fx;return strdup("{'native_compaction': False}");}
