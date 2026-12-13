@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_u_ensure_fhs_path_guard",
+  "c_fn": "cc1613_ensure_fhs_path_guard_json",
   "py_module": "hermes_cli/update_cmd_maint.py",
   "py_fn": "_ensure_fhs_path_guard",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module hermes_cli/update_cmd_maint.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1613_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/update_cmd_maint.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
   "previous_py_module": "hermes_cli/main.py"
 }

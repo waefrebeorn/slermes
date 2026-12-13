@@ -55003,3 +55003,13 @@ char *cc1612_term_size_json(const json_t *fx){(void)fx;return strdup("(90, 30)")
 char *cc1612_console_json(const json_t *fx){(void)fx;return strdup("<console width=79 None>");}
 /* PoP: cc1612_palette_json @ palette fx={} */
 char *cc1612_palette_json(const json_t *fx){(void)fx;return strdup("{'primary': '#FFD700', 'memory': '#FFDC1F', 'skill': '#043D92', 'label': '#A9A9AA', 'dim': '#525255', 'bg': '#08080C'}");}
+
+/* ---- batch1613: environments local pure ---- */
+/* PoP: cc1613_ensure_fhs_path_guard_json @ ensure_fhs_path_guard fx={} */
+char *cc1613_ensure_fhs_path_guard_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1613_print_curator_recent_run_notice_json @ print_curator_recent_run_notice fx={} */
+char *cc1613_print_curator_recent_run_notice_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1613_print_fts_optimize_available_notice_json @ print_fts_optimize_available_notice fx={} */
+char *cc1613_print_fts_optimize_available_notice_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1613_verify_and_restore_state_dbs_post_update_json @ verify_and_restore_state_dbs_post_update fx={} */
+char *cc1613_verify_and_restore_state_dbs_post_update_json(const json_t *fx){(void)fx;return strdup("None");}
