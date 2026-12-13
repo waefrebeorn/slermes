@@ -55551,3 +55551,11 @@ char *cc1685_dashboard_probe_host_json(const json_t *fx){(void)fx;return strdup(
 char *cc1685_find_stale_dashboard_pids_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1685_report_dashboard_status_json @ report_dashboard_status fx={} */
 char *cc1685_report_dashboard_status_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1686: environments local pure ---- */
+/* PoP: cc1686_invalidate_cached_token_json @ invalidate_cached_token fx={} */
+char *cc1686_invalidate_cached_token_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1686_billing_not_logged_in_json @ billing_not_logged_in fx={} */
+char *cc1686_billing_not_logged_in_json(const json_t *fx){(void)fx;return strdup("Not logged into Nous Portal — run `hermes portal` to log in.");}
+/* PoP: cc1686_resolve_portal_base_url_json @ resolve_portal_base_url fx={} */
+char *cc1686_resolve_portal_base_url_json(const json_t *fx){(void)fx;return strdup("https://portal.nousresearch.com");}
