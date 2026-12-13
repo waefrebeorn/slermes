@@ -54963,3 +54963,13 @@ char *cc1608_get_provider_json(const json_t *fx){(void)fx;return strdup("None");
 char *cc1608_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1608_snapshot_registration_json @ snapshot_registration fx={} */
 char *cc1608_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1609: environments local pure ---- */
+/* PoP: cc1609_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1609_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1609_get_provider_json @ get_provider fx={} */
+char *cc1609_get_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1609_list_providers_json @ list_providers fx={} */
+char *cc1609_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1609_snapshot_registration_json @ snapshot_registration fx={} */
+char *cc1609_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
