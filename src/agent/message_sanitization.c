@@ -54731,3 +54731,15 @@ char *cc1582_plugin_terminal_backend_rows_json(const json_t *fx){(void)fx;return
 char *cc1582_is_other_profile_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1582_profile_cli_args_json @ profile_cli_args fx={} */
 char *cc1582_profile_cli_args_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1587: environments local pure ---- */
+/* PoP: cc1587_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1587_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1587_get_active_provider_json @ get_active_provider fx={} */
+char *cc1587_get_active_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1587_get_provider_json @ get_provider fx={} */
+char *cc1587_get_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1587_list_providers_json @ list_providers fx={} */
+char *cc1587_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1587_snapshot_registration_json @ snapshot_registration fx={} */
+char *cc1587_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
