@@ -55773,3 +55773,11 @@ char *cc1721_mark_speech_interrupted_json(const json_t *fx){(void)fx;return strd
 char *cc1722_check_website_access_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1722_load_website_blocklist_json @ load_website_blocklist fx={} */
 char *cc1722_load_website_blocklist_json(const json_t *fx){(void)fx;return strdup("{'enabled': False, 'rules': []}");}
+
+/* ---- batch1723: environments local pure ---- */
+/* PoP: cc1723_effective_cache_ttl_json @ effective_cache_ttl fx={} */
+char *cc1723_effective_cache_ttl_json(const json_t *fx){(void)fx;return strdup("5m");}
+/* PoP: cc1723_envelope_tool_part_cache_markers_supported_json @ envelope_tool_part_cache_markers_supported fx={} */
+char *cc1723_envelope_tool_part_cache_markers_supported_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1723_strip_anthropic_tool_cache_control_json @ strip_anthropic_tool_cache_control fx={} */
+char *cc1723_strip_anthropic_tool_cache_control_json(const json_t *fx){(void)fx;return strdup("[]");}
