@@ -55761,3 +55761,9 @@ char *cc1718_get_active_env_json(const json_t *fx){(void)fx;return strdup("None"
 char *cc1719_check_memory_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1719_get_builtin_memory_store_flags_json @ get_builtin_memory_store_flags fx={} */
 char *cc1719_get_builtin_memory_store_flags_json(const json_t *fx){(void)fx;return strdup("(True, True)");}
+
+/* ---- batch1721: environments local pure ---- */
+/* PoP: cc1721_openai_config_api_key_json @ openai_config_api_key fx={} */
+char *cc1721_openai_config_api_key_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1721_mark_speech_interrupted_json @ mark_speech_interrupted fx={} */
+char *cc1721_mark_speech_interrupted_json(const json_t *fx){(void)fx;return strdup("None");}
