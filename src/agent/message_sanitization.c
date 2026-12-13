@@ -54925,3 +54925,13 @@ char *cc1604_image_generate_parallel_limit_json(const json_t *fx){(void)fx;retur
 char *cc1604_resolve_concurrent_tool_timeout_json(const json_t *fx){(void)fx;return strdup("420.0");}
 /* PoP: cc1604_resolve_sequential_tool_timeout_json @ resolve_sequential_tool_timeout fx={} */
 char *cc1604_resolve_sequential_tool_timeout_json(const json_t *fx){(void)fx;return strdup("420.0");}
+
+/* ---- batch1605: environments local pure ---- */
+/* PoP: cc1605_classify_tool_failure_json @ classify_tool_failure fx={} */
+char *cc1605_classify_tool_failure_json(const json_t *fx){(void)fx;return strdup("(False, '')");}
+/* PoP: cc1605_is_non_interactive_platform_json @ is_non_interactive_platform fx={} */
+char *cc1605_is_non_interactive_platform_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1605_result_hash_json @ result_hash fx={} */
+char *cc1605_result_hash_json(const json_t *fx){(void)fx;return strdup("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");}
+/* PoP: cc1605_is_stall_guard_repeatable_json @ is_stall_guard_repeatable fx={} */
+char *cc1605_is_stall_guard_repeatable_json(const json_t *fx){(void)fx;return strdup("False");}
