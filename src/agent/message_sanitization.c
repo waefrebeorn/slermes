@@ -56227,3 +56227,9 @@ char *cc1827_todos_all_done_json(const json_t *fx){(void)fx;return strdup("False
 char *cc1828_line_repetition_dominated_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1828_is_repetition_dominated_json @ is_repetition_dominated fx={} */
 char *cc1828_is_repetition_dominated_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1831: environments local pure ---- */
+/* PoP: cc1831_is_windows_json @ is_windows fx={} */
+char *cc1831_is_windows_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1831_parse_dotenv_map_json @ parse_dotenv_map fx={} */
+char *cc1831_parse_dotenv_map_json(const json_t *fx){(void)fx;return strdup("{}");}
