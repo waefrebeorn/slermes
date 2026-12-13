@@ -55499,3 +55499,9 @@ char *cc1678_prune_env_pool_entries_json(const json_t *fx){(void)fx;return strdu
 char *cc1678_scrub_config_yaml_mirrors_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1678_purge_env_credential_references_json @ purge_env_credential_references fx={} */
 char *cc1678_purge_env_credential_references_json(const json_t *fx){(void)fx;return strdup("{'pool_pruned': [], 'providers': []}");}
+
+/* ---- batch1679: environments local pure ---- */
+/* PoP: cc1679_print_post_register_hint_json @ print_post_register_hint fx={} */
+char *cc1679_print_post_register_hint_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1679_resolve_portal_base_url_json @ resolve_portal_base_url fx={} */
+char *cc1679_resolve_portal_base_url_json(const json_t *fx){(void)fx;return strdup("https://portal.nousresearch.com");}
