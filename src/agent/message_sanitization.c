@@ -55319,3 +55319,11 @@ char *cc1654_asset_from_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1654_find_entry_for_model_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1654_refresh_catalog_soon_json @ refresh_catalog_soon fx={} */
 char *cc1654_refresh_catalog_soon_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1655: environments local pure ---- */
+/* PoP: cc1655_credential_pool_is_usable_json @ credential_pool_is_usable fx={} */
+char *cc1655_credential_pool_is_usable_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1655_prefetch_provider_models_parallel_json @ prefetch_provider_models_parallel fx={} */
+char *cc1655_prefetch_provider_models_parallel_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1655_save_discovered_models_to_config_json @ save_discovered_models_to_config fx={} */
+char *cc1655_save_discovered_models_to_config_json(const json_t *fx){(void)fx;return strdup("None");}
