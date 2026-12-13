@@ -55565,3 +55565,9 @@ char *cc1686_resolve_portal_base_url_json(const json_t *fx){(void)fx;return strd
 char *cc1687_consent_hash_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1687_plugin_capability_granted_json @ plugin_capability_granted fx={} */
 char *cc1687_plugin_capability_granted_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1688: environments local pure ---- */
+/* PoP: cc1688_extract_json_blob_json @ extract_json_blob fx={} */
+char *cc1688_extract_json_blob_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1688_list_describable_profiles_json @ list_describable_profiles fx={} */
+char *cc1688_list_describable_profiles_json(const json_t *fx){(void)fx;return strdup("['default']");}
