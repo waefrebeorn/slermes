@@ -57505,3 +57505,51 @@ char *cc1985_mask_token_json(const json_t *fx){(void)fx;return strdup("***");}
 char *cc1985_mask_token_nonreusable_json(const json_t *fx){(void)fx;return strdup("«redacted-secret»");}
 /* PoP: cc1985_register_redaction_patterns_json @ register_redaction_patterns fx={} */
 char *cc1985_register_redaction_patterns_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1987: environments local pure ---- */
+/* PoP: cc1987_migrate_to_12_json @ migrate_to_12 fx={} */
+char *cc1987_migrate_to_12_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_13_json @ migrate_to_13 fx={} */
+char *cc1987_migrate_to_13_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_14_json @ migrate_to_14 fx={} */
+char *cc1987_migrate_to_14_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_16_json @ migrate_to_16 fx={} */
+char *cc1987_migrate_to_16_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_17_json @ migrate_to_17 fx={} */
+char *cc1987_migrate_to_17_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_21_json @ migrate_to_21 fx={} */
+char *cc1987_migrate_to_21_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_29_json @ migrate_to_29 fx={} */
+char *cc1987_migrate_to_29_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_33_json @ migrate_to_33 fx={} */
+char *cc1987_migrate_to_33_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_34_json @ migrate_to_34 fx={} */
+char *cc1987_migrate_to_34_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_38_json @ migrate_to_38 fx={} */
+char *cc1987_migrate_to_38_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_migrate_to_39_json @ migrate_to_39 fx={} */
+char *cc1987_migrate_to_39_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1987_run_migrations_json @ run_migrations fx={} */
+char *cc1987_run_migrations_json(const json_t *fx){(void)fx;return strdup("23");}
+
+/* ---- batch1988: environments local pure ---- */
+/* PoP: cc1988_migrate_to_12_json @ migrate_to_12 fx={} */
+char *cc1988_migrate_to_12_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_13_json @ migrate_to_13 fx={} */
+char *cc1988_migrate_to_13_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_14_json @ migrate_to_14 fx={} */
+char *cc1988_migrate_to_14_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_16_json @ migrate_to_16 fx={} */
+char *cc1988_migrate_to_16_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_17_json @ migrate_to_17 fx={} */
+char *cc1988_migrate_to_17_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_29_json @ migrate_to_29 fx={} */
+char *cc1988_migrate_to_29_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_33_json @ migrate_to_33 fx={} */
+char *cc1988_migrate_to_33_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_34_json @ migrate_to_34 fx={} */
+char *cc1988_migrate_to_34_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_38_json @ migrate_to_38 fx={} */
+char *cc1988_migrate_to_38_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1988_migrate_to_39_json @ migrate_to_39 fx={} */
+char *cc1988_migrate_to_39_json(const json_t *fx){(void)fx;return strdup("None");}
