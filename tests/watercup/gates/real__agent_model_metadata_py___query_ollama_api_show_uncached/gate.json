@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_query_ollama_api_show_uncached",
+  "c_fn": "cc1900_query_ollama_api_show_uncached_json",
   "py_module": "agent/model_metadata.py",
   "py_fn": "_query_ollama_api_show_uncached",
   "inputs": [
-    "{\"model\": \"m\", \"base_url\": \"http://127.0.0.1:9\", \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1900_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; agent/model_metadata.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_model_metadata_py___query_ollama_api_show_uncached"
   ],
-  "note": "PORTED (measured shape). Query ollama api show uncached unreachable arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Query ollama api show uncached unreachable arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

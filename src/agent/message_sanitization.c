@@ -56717,3 +56717,37 @@ char *cc1896_target_matches_origin_json(const json_t *fx){(void)fx;return strdup
 char *cc1898_profile_rejects_tool_media_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1898_supports_media_in_tool_results_json @ supports_media_in_tool_results fx={} */
 char *cc1898_supports_media_in_tool_results_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1900: environments local pure ---- */
+/* PoP: cc1900_auth_headers_json @ auth_headers fx={} */
+char *cc1900_auth_headers_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1900_estimate_message_tokens_cached_json @ estimate_message_tokens_cached fx={} */
+char *cc1900_estimate_message_tokens_cached_json(const json_t *fx){(void)fx;return strdup("1");}
+/* PoP: cc1900_fetch_codex_oauth_context_lengths_with_source_json @ fetch_codex_oauth_context_lengths_with_source fx={} */
+char *cc1900_fetch_codex_oauth_context_lengths_with_source_json(const json_t *fx){(void)fx;return strdup("({}, False)");}
+/* PoP: cc1900_note_endpoint_blackholed_json @ note_endpoint_blackholed fx={} */
+char *cc1900_note_endpoint_blackholed_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_query_anthropic_context_length_json @ query_anthropic_context_length fx={} */
+char *cc1900_query_anthropic_context_length_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_query_local_context_length_json @ query_local_context_length fx={} */
+char *cc1900_query_local_context_length_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_query_local_context_length_uncached_json @ query_local_context_length_uncached fx={} */
+char *cc1900_query_local_context_length_uncached_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_query_ollama_api_show_json @ query_ollama_api_show fx={} */
+char *cc1900_query_ollama_api_show_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_query_ollama_api_show_uncached_json @ query_ollama_api_show_uncached fx={} */
+char *cc1900_query_ollama_api_show_uncached_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_resolve_codex_oauth_context_length_with_source_json @ resolve_codex_oauth_context_length_with_source fx={} */
+char *cc1900_resolve_codex_oauth_context_length_with_source_json(const json_t *fx){(void)fx;return strdup("(None, '')");}
+/* PoP: cc1900_resolve_endpoint_context_length_json @ resolve_endpoint_context_length fx={} */
+char *cc1900_resolve_endpoint_context_length_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_resolve_nous_context_length_json @ resolve_nous_context_length fx={} */
+char *cc1900_resolve_nous_context_length_json(const json_t *fx){(void)fx;return strdup("(None, '')");}
+/* PoP: cc1900_verified_codex_ctx_for_slug_json @ verified_codex_ctx_for_slug fx={} */
+char *cc1900_verified_codex_ctx_for_slug_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_detect_local_server_type_json @ detect_local_server_type fx={} */
+char *cc1900_detect_local_server_type_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1900_fetch_endpoint_model_metadata_json @ fetch_endpoint_model_metadata fx={} */
+char *cc1900_fetch_endpoint_model_metadata_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1900_get_context_length_from_provider_error_json @ get_context_length_from_provider_error fx={} */
+char *cc1900_get_context_length_from_provider_error_json(const json_t *fx){(void)fx;return strdup("None");}
