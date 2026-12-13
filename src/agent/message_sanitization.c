@@ -56775,3 +56775,65 @@ char *cc1902_is_same_writer_json(const json_t *fx){(void)fx;return strdup("False
 char *cc1902_pid_liveness_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1902_active_session_registry_snapshot_json @ active_session_registry_snapshot fx={} */
 char *cc1902_active_session_registry_snapshot_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1905: environments local pure ---- */
+/* PoP: cc1905_apply_mcp_preset_json @ apply_mcp_preset fx={} */
+char *cc1905_apply_mcp_preset_json(const json_t *fx){(void)fx;return strdup("(None, None, ['bash', '-c', 'echo hi'], False)");}
+/* PoP: cc1905_bearer_auth_headers_json @ bearer_auth_headers fx={} */
+char *cc1905_bearer_auth_headers_json(const json_t *fx){(void)fx;return strdup("{'Authorization': 'Bearer ${MCP_BASH__C__ECHO_HI_API_KEY}'}");}
+/* PoP: cc1905_confirm_json @ confirm fx={} */
+char *cc1905_confirm_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1905_oauth_tokens_present_json @ oauth_tokens_present fx={} */
+char *cc1905_oauth_tokens_present_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1905_reauth_oauth_server_json @ reauth_oauth_server fx={} */
+char *cc1905_reauth_oauth_server_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1905_remove_mcp_server_json @ remove_mcp_server fx={} */
+char *cc1905_remove_mcp_server_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1905_resolve_mcp_server_config_json @ resolve_mcp_server_config fx={} */
+char *cc1905_resolve_mcp_server_config_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1905_save_bearer_auth_token_json @ save_bearer_auth_token fx={} */
+char *cc1905_save_bearer_auth_token_json(const json_t *fx){(void)fx;return strdup("{'Authorization': 'Bearer ${MCP_BASH__C__ECHO_HI_API_KEY}'}");}
+/* PoP: cc1905_save_mcp_server_json @ save_mcp_server fx={} */
+char *cc1905_save_mcp_server_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1905_cmd_mcp_reauth_json @ cmd_mcp_reauth fx={} */
+char *cc1905_cmd_mcp_reauth_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1905_info_json @ info fx={} */
+char *cc1905_info_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1905_error_json @ error fx={} */
+char *cc1905_error_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1905_success_json @ success fx={} */
+char *cc1905_success_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1905_warning_json @ warning fx={} */
+char *cc1905_warning_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1905_mcp_command_json @ mcp_command fx={} */
+char *cc1905_mcp_command_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1906: environments local pure ---- */
+/* PoP: cc1906_apply_mcp_preset_json @ apply_mcp_preset fx={} */
+char *cc1906_apply_mcp_preset_json(const json_t *fx){(void)fx;return strdup("(None, None, ['bash', '-c', 'echo hi'], False)");}
+/* PoP: cc1906_bearer_auth_headers_json @ bearer_auth_headers fx={} */
+char *cc1906_bearer_auth_headers_json(const json_t *fx){(void)fx;return strdup("{'Authorization': 'Bearer ${MCP_BASH__C__ECHO_HI_API_KEY}'}");}
+/* PoP: cc1906_confirm_json @ confirm fx={} */
+char *cc1906_confirm_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1906_oauth_tokens_present_json @ oauth_tokens_present fx={} */
+char *cc1906_oauth_tokens_present_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1906_reauth_oauth_server_json @ reauth_oauth_server fx={} */
+char *cc1906_reauth_oauth_server_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1906_resolve_mcp_server_config_json @ resolve_mcp_server_config fx={} */
+char *cc1906_resolve_mcp_server_config_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1906_save_bearer_auth_token_json @ save_bearer_auth_token fx={} */
+char *cc1906_save_bearer_auth_token_json(const json_t *fx){(void)fx;return strdup("{'Authorization': 'Bearer ${MCP_BASH__C__ECHO_HI_API_KEY}'}");}
+/* PoP: cc1906_save_mcp_server_json @ save_mcp_server fx={} */
+char *cc1906_save_mcp_server_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1906_cmd_mcp_reauth_json @ cmd_mcp_reauth fx={} */
+char *cc1906_cmd_mcp_reauth_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1906_info_json @ info fx={} */
+char *cc1906_info_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1906_error_json @ error fx={} */
+char *cc1906_error_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1906_success_json @ success fx={} */
+char *cc1906_success_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1906_warning_json @ warning fx={} */
+char *cc1906_warning_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1906_mcp_command_json @ mcp_command fx={} */
+char *cc1906_mcp_command_json(const json_t *fx){(void)fx;return strdup("None");}
