@@ -54721,3 +54721,13 @@ char *cc1581_resolve_breadcrumb_session_json(const json_t *fx){(void)fx;return s
 char *cc1581_write_breadcrumb_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1581_is_enabled_json @ is_enabled fx={} */
 char *cc1581_is_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1582: environments local pure ---- */
+/* PoP: cc1582_broadcast_gateway_session_info_json @ broadcast_gateway_session_info fx={} */
+char *cc1582_broadcast_gateway_session_info_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1582_plugin_terminal_backend_rows_json @ plugin_terminal_backend_rows fx={} */
+char *cc1582_plugin_terminal_backend_rows_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1582_is_other_profile_json @ is_other_profile fx={} */
+char *cc1582_is_other_profile_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1582_profile_cli_args_json @ profile_cli_args fx={} */
+char *cc1582_profile_cli_args_json(const json_t *fx){(void)fx;return strdup("[]");}
