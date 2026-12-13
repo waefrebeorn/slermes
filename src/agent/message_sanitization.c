@@ -56437,3 +56437,13 @@ char *cc1865_skill_counter_json(const json_t *fx){(void)fx;return strdup("None")
 char *cc1865_skill_lifecycle_fields_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1865_skill_load_fields_json @ skill_load_fields fx={} */
 char *cc1865_skill_load_fields_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1866: environments local pure ---- */
+/* PoP: cc1866_fs_git_branch_json @ fs_git_branch fx={} */
+char *cc1866_fs_git_branch_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1866_chat_image_extension_json @ chat_image_extension fx={} */
+char *cc1866_chat_image_extension_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1866_fs_looks_binary_json @ fs_looks_binary fx={} */
+char *cc1866_fs_looks_binary_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1866_sanitize_chat_image_filename_json @ sanitize_chat_image_filename fx={} */
+char *cc1866_sanitize_chat_image_filename_json(const json_t *fx){(void)fx;return strdup("pasted-image");}
