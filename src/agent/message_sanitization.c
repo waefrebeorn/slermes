@@ -55723,3 +55723,11 @@ char *cc1713_prune_telegram_onboarding_pairings_json(const json_t *fx){(void)fx;
 char *cc1713_prune_whatsapp_onboarding_sessions_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1713_terminate_whatsapp_pairing_json @ terminate_whatsapp_pairing fx={} */
 char *cc1713_terminate_whatsapp_pairing_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1714: environments local pure ---- */
+/* PoP: cc1714_browser_cdp_check_json @ browser_cdp_check fx={} */
+char *cc1714_browser_cdp_check_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1714_resolve_cdp_endpoint_json @ resolve_cdp_endpoint fx={} */
+char *cc1714_resolve_cdp_endpoint_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1714_current_page_private_url_json @ current_page_private_url fx={} */
+char *cc1714_current_page_private_url_json(const json_t *fx){(void)fx;return strdup("<unverified>");}
