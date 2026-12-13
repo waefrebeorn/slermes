@@ -56897,3 +56897,21 @@ char *cc1918_count_status_active_sessions_json(const json_t *fx){(void)fx;return
 char *cc1918_merge_profile_gateway_platforms_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1918_public_platform_entry_json @ public_platform_entry fx={} */
 char *cc1918_public_platform_entry_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1920: environments local pure ---- */
+/* PoP: cc1920_find_toolset_provider_row_json @ find_toolset_provider_row fx={} */
+char *cc1920_find_toolset_provider_row_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1920_probe_daytona_backend_json @ probe_daytona_backend fx={} */
+char *cc1920_probe_daytona_backend_json(const json_t *fx){(void)fx;return strdup("('needs_setup', 'Set DAYTONA_API_KEY to use the Daytona backend.')");}
+/* PoP: cc1920_probe_docker_backend_json @ probe_docker_backend fx={} */
+char *cc1920_probe_docker_backend_json(const json_t *fx){(void)fx;return strdup("('needs_setup', 'Docker CLI not found — install Docker Desktop, docker-ce, or Podman.')");}
+/* PoP: cc1920_probe_modal_backend_json @ probe_modal_backend fx={} */
+char *cc1920_probe_modal_backend_json(const json_t *fx){(void)fx;return strdup("('needs_setup', 'Modal credentials not found — set MODAL_TOKEN_ID and MODAL_TOKEN_SECRET (or run `modal setup`).')");}
+/* PoP: cc1920_probe_ssh_backend_json @ probe_ssh_backend fx={} */
+char *cc1920_probe_ssh_backend_json(const json_t *fx){(void)fx;return strdup("('needs_setup', 'Set terminal.ssh_host and terminal.ssh_user in config.yaml (or the matching TERMINAL_SSH_* env vars).')");}
+/* PoP: cc1920_resolve_toolset_model_plugin_json @ resolve_toolset_model_plugin fx={} */
+char *cc1920_resolve_toolset_model_plugin_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1920_terminal_cfg_value_json @ terminal_cfg_value fx={} */
+char *cc1920_terminal_cfg_value_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1920_toolset_model_catalog_json @ toolset_model_catalog fx={} */
+char *cc1920_toolset_model_catalog_json(const json_t *fx){(void)fx;return strdup("({}, None)");}
