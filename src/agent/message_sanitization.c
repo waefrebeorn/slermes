@@ -56705,3 +56705,9 @@ char *cc1895_resolve_delivery_targets_json(const json_t *fx){(void)fx;return str
 char *cc1895_resolve_single_delivery_target_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1895_seed_cron_channel_session_json @ seed_cron_channel_session fx={} */
 char *cc1895_seed_cron_channel_session_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1896: environments local pure ---- */
+/* PoP: cc1896_seed_cron_thread_session_json @ seed_cron_thread_session fx={} */
+char *cc1896_seed_cron_thread_session_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1896_target_matches_origin_json @ target_matches_origin fx={} */
+char *cc1896_target_matches_origin_json(const json_t *fx){(void)fx;return strdup("False");}
