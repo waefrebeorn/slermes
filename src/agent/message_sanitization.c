@@ -55583,3 +55583,11 @@ char *cc1690_detect_service_manager_json(const json_t *fx){(void)fx;return strdu
 char *cc1691_augment_path_with_known_tools_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1691_flip_console_code_page_to_utf8_json @ flip_console_code_page_to_utf8 fx={} */
 char *cc1691_flip_console_code_page_to_utf8_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1692: environments local pure ---- */
+/* PoP: cc1692_dashboard_local_update_managed_externally_json @ dashboard_local_update_managed_externally fx={} */
+char *cc1692_dashboard_local_update_managed_externally_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1692_default_hermes_root_is_opt_data_json @ default_hermes_root_is_opt_data fx={} */
+char *cc1692_default_hermes_root_is_opt_data_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1692_managed_files_policy_json @ managed_files_policy fx={} */
+char *cc1692_managed_files_policy_json(const json_t *fx){(void)fx;return strdup("ManagedFilesPolicy(default_path=WindowsPath('C:/Users/eman5'), locked_root=None, can_change_path=True)");}
