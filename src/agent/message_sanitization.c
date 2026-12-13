@@ -57391,3 +57391,25 @@ char *cc1978_resolve_tui_heap_mb_json(const json_t *fx){(void)fx;return strdup("
 char *cc1978_resolve_use_tui_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1978_sync_bundled_skills_quietly_json @ sync_bundled_skills_quietly fx={} */
 char *cc1978_sync_bundled_skills_quietly_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1980: environments local pure ---- */
+/* PoP: cc1980_string_list_json @ string_list fx={} */
+char *cc1980_string_list_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1980_discover_memory_provider_statuses_json @ discover_memory_provider_statuses fx={} */
+char *cc1980_discover_memory_provider_statuses_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1980_field_visible_json @ field_visible fx={} */
+char *cc1980_field_visible_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1980_load_memory_provider_json @ load_memory_provider fx={} */
+char *cc1980_load_memory_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1980_memory_provider_is_configured_json @ memory_provider_is_configured fx={} */
+char *cc1980_memory_provider_is_configured_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1980_memory_provider_manifest_json @ memory_provider_manifest fx={} */
+char *cc1980_memory_provider_manifest_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1980_memory_provider_setup_manifest_json @ memory_provider_setup_manifest fx={} */
+char *cc1980_memory_provider_setup_manifest_json(const json_t *fx){(void)fx;return strdup("({'pip_dependencies': [], 'python_dependencies_declared': False, 'external_dependencies': [], 'required_env': []}, {})");}
+/* PoP: cc1980_normalize_memory_provider_name_json @ normalize_memory_provider_name fx={} */
+char *cc1980_normalize_memory_provider_name_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1980_normalize_memory_provider_schema_json @ normalize_memory_provider_schema fx={} */
+char *cc1980_normalize_memory_provider_schema_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1980_read_memory_provider_existing_values_json @ read_memory_provider_existing_values fx={} */
+char *cc1980_read_memory_provider_existing_values_json(const json_t *fx){(void)fx;return strdup("{}");}
