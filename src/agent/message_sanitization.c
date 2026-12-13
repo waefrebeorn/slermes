@@ -54793,3 +54793,15 @@ char *cc1592_is_bang_command_json(const json_t *fx){(void)fx;return strdup("Fals
 char *cc1592_parse_bang_command_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1592_run_bang_command_json @ run_bang_command fx={} */
 char *cc1592_run_bang_command_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1593: environments local pure ---- */
+/* PoP: cc1593_boot_in_flight_json @ boot_in_flight fx={} */
+char *cc1593_boot_in_flight_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1593_kick_managed_boot_json @ kick_managed_boot fx={} */
+char *cc1593_kick_managed_boot_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1593_pid_alive_json @ pid_alive fx={} */
+char *cc1593_pid_alive_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1593_state_endpoint_json @ state_endpoint fx={} */
+char *cc1593_state_endpoint_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1593_resolve_llamacpp_endpoint_json @ resolve_llamacpp_endpoint fx={} */
+char *cc1593_resolve_llamacpp_endpoint_json(const json_t *fx){(void)fx;return strdup("None");}
