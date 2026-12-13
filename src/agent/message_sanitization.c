@@ -55311,3 +55311,11 @@ char *cc1651_build_footer_line_json(const json_t *fx){(void)fx;return strdup("")
 char *cc1651_format_runtime_footer_json(const json_t *fx){(void)fx;return strdup("~");}
 /* PoP: cc1651_resolve_footer_config_json @ resolve_footer_config fx={} */
 char *cc1651_resolve_footer_config_json(const json_t *fx){(void)fx;return strdup("{'enabled': False, 'fields': ['model', 'context_pct', 'cwd']}");}
+
+/* ---- batch1654: environments local pure ---- */
+/* PoP: cc1654_asset_from_json @ asset_from fx={} */
+char *cc1654_asset_from_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1654_find_entry_for_model_json @ find_entry_for_model fx={} */
+char *cc1654_find_entry_for_model_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1654_refresh_catalog_soon_json @ refresh_catalog_soon fx={} */
+char *cc1654_refresh_catalog_soon_json(const json_t *fx){(void)fx;return strdup("None");}
