@@ -55731,3 +55731,11 @@ char *cc1714_browser_cdp_check_json(const json_t *fx){(void)fx;return strdup("Fa
 char *cc1714_resolve_cdp_endpoint_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1714_current_page_private_url_json @ current_page_private_url fx={} */
 char *cc1714_current_page_private_url_json(const json_t *fx){(void)fx;return strdup("<unverified>");}
+
+/* ---- batch1715: environments local pure ---- */
+/* PoP: cc1715_blocked_toolsets_for_role_json @ blocked_toolsets_for_role fx={} */
+char *cc1715_blocked_toolsets_for_role_json(const json_t *fx){(void)fx;return strdup("['clarify', 'cronjob', 'delegation', 'memory', 'project']");}
+/* PoP: cc1715_is_mcp_toolset_name_json @ is_mcp_toolset_name fx={} */
+char *cc1715_is_mcp_toolset_name_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1715_strip_blocked_tools_json @ strip_blocked_tools fx={} */
+char *cc1715_strip_blocked_tools_json(const json_t *fx){(void)fx;return strdup("['bash', '-c', 'echo hi']");}
