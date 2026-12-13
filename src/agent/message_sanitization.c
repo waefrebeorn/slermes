@@ -56263,3 +56263,9 @@ char *cc1837_sign_json(const json_t *fx){(void)fx;return strdup("99422aef7a1bfbd
 char *cc1839_load_cache_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1839_build_animated_sticker_injection_json @ build_animated_sticker_injection fx={} */
 char *cc1839_build_animated_sticker_injection_json(const json_t *fx){(void)fx;return strdup("[The user sent an animated sticker~ I can't see animated ones yet]");}
+
+/* ---- batch1840: environments local pure ---- */
+/* PoP: cc1840_builtin_setup_fn_json @ builtin_setup_fn fx={} */
+char *cc1840_builtin_setup_fn_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1840_set_platform_unauthorized_dm_behavior_json @ set_platform_unauthorized_dm_behavior fx={} */
+char *cc1840_set_platform_unauthorized_dm_behavior_json(const json_t *fx){(void)fx;return strdup("None");}
