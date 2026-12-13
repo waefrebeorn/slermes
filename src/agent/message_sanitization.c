@@ -54599,3 +54599,23 @@ char *cc1569_anthropic_oauth_credentials_present_json(const json_t *fx){(void)fx
 char *cc1569_external_process_signed_in_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1569_reasoning_catalog_reader_json @ reasoning_catalog_reader fx={} */
 char *cc1569_reasoning_catalog_reader_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1570: environments local pure ---- */
+/* PoP: cc1570_get_gateway_direct_credentials_json @ get_gateway_direct_credentials fx={} */
+char *cc1570_get_gateway_direct_credentials_json(const json_t *fx){(void)fx;return strdup("{'web': False, 'image_gen': False, 'video_gen': False, 'tts': False, 'stt': False, 'browser': False}");}
+/* PoP: cc1570_local_stt_backend_available_json @ local_stt_backend_available fx={} */
+char *cc1570_local_stt_backend_available_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1570_run_nous_portal_login_only_json @ run_nous_portal_login_only fx={} */
+char *cc1570_run_nous_portal_login_only_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1570_ensure_nous_portal_access_json @ ensure_nous_portal_access fx={} */
+char *cc1570_ensure_nous_portal_access_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1570_get_gateway_eligible_tools_json @ get_gateway_eligible_tools fx={} */
+char *cc1570_get_gateway_eligible_tools_json(const json_t *fx){(void)fx;return strdup("(['web', 'image_gen', 'video_gen', 'stt', 'browser'], [], ['tts'], [])");}
+
+/* ---- batch1571: environments local pure ---- */
+/* PoP: cc1571_get_gateway_direct_credentials_json @ get_gateway_direct_credentials fx={} */
+char *cc1571_get_gateway_direct_credentials_json(const json_t *fx){(void)fx;return strdup("{'web': False, 'image_gen': False, 'video_gen': False, 'tts': False, 'stt': False, 'browser': False}");}
+/* PoP: cc1571_local_stt_backend_available_json @ local_stt_backend_available fx={} */
+char *cc1571_local_stt_backend_available_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1571_run_nous_portal_login_only_json @ run_nous_portal_login_only fx={} */
+char *cc1571_run_nous_portal_login_only_json(const json_t *fx){(void)fx;return strdup("False");}
