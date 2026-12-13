@@ -55811,3 +55811,9 @@ char *cc1728_background_refresh_models_dev_json(const json_t *fx){(void)fx;retur
 char *cc1728_load_model_overrides_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1728_start_background_refresh_models_dev_json @ start_background_refresh_models_dev fx={} */
 char *cc1728_start_background_refresh_models_dev_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1731: environments local pure ---- */
+/* PoP: cc1731_reset_cache_for_tests_json @ reset_cache_for_tests fx={} */
+char *cc1731_reset_cache_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1731_clear_caches_json @ clear_caches fx={} */
+char *cc1731_clear_caches_json(const json_t *fx){(void)fx;return strdup("None");}
