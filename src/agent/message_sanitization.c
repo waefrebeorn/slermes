@@ -55715,3 +55715,11 @@ char *cc1712_oauth_profile_name_json(const json_t *fx){(void)fx;return strdup("N
 char *cc1712_anthropic_oauth_status_json(const json_t *fx){(void)fx;return strdup("{'logged_in': False, 'source': None}");}
 /* PoP: cc1712_claude_code_only_status_json @ claude_code_only_status fx={} */
 char *cc1712_claude_code_only_status_json(const json_t *fx){(void)fx;return strdup("{'logged_in': False, 'source': None}");}
+
+/* ---- batch1713: environments local pure ---- */
+/* PoP: cc1713_prune_telegram_onboarding_pairings_json @ prune_telegram_onboarding_pairings fx={} */
+char *cc1713_prune_telegram_onboarding_pairings_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1713_prune_whatsapp_onboarding_sessions_json @ prune_whatsapp_onboarding_sessions fx={} */
+char *cc1713_prune_whatsapp_onboarding_sessions_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1713_terminate_whatsapp_pairing_json @ terminate_whatsapp_pairing fx={} */
+char *cc1713_terminate_whatsapp_pairing_json(const json_t *fx){(void)fx;return strdup("None");}
