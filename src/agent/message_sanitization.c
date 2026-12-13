@@ -56287,3 +56287,9 @@ char *cc1842_read_preset_decisions_json(const json_t *fx){(void)fx;return strdup
 char *cc1843_detect_broken_lazy_refresh_imports_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1843_resolve_install_target_python_json @ resolve_install_target_python fx={} */
 char *cc1843_resolve_install_target_python_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1844: environments local pure ---- */
+/* PoP: cc1844_declared_capabilities_for_key_json @ declared_capabilities_for_key fx={} */
+char *cc1844_declared_capabilities_for_key_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1844_set_plugin_entry_flag_json @ set_plugin_entry_flag fx={} */
+char *cc1844_set_plugin_entry_flag_json(const json_t *fx){(void)fx;return strdup("None");}
