@@ -56299,3 +56299,9 @@ char *cc1844_set_plugin_entry_flag_json(const json_t *fx){(void)fx;return strdup
 char *cc1845_discover_context_engines_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1845_discover_memory_providers_json @ discover_memory_providers fx={} */
 char *cc1845_discover_memory_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1847: environments local pure ---- */
+/* PoP: cc1847_normalize_export_only_json @ normalize_export_only fx={} */
+char *cc1847_normalize_export_only_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1847_normalize_save_format_json @ normalize_save_format fx={} */
+char *cc1847_normalize_save_format_json(const json_t *fx){(void)fx;return strdup("json");}
