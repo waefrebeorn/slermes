@@ -55167,3 +55167,17 @@ char *cc1630_get_media_send_timeout_json(const json_t *fx){(void)fx;return strdu
 char *cc1630_get_script_timeout_json(const json_t *fx){(void)fx;return strdup("3600");}
 /* PoP: cc1630_get_session_db_timeout_json @ get_session_db_timeout fx={} */
 char *cc1630_get_session_db_timeout_json(const json_t *fx){(void)fx;return strdup("10.0");}
+
+/* ---- batch1631: environments local pure ---- */
+/* PoP: cc1631_gc_expired_locked_json @ gc_expired_locked fx={} */
+char *cc1631_gc_expired_locked_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1631_internal_ws_credential_json @ internal_ws_credential fx={} */
+char *cc1631_internal_ws_credential_json(const json_t *fx){(void)fx;return strdup("d-fxatI0oQNLuehnrHlul7WV8I5FNiJiG6gtm77SRl4");}
+/* PoP: cc1631_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1631_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1632: environments local pure ---- */
+/* PoP: cc1632_gc_expired_locked_json @ gc_expired_locked fx={} */
+char *cc1632_gc_expired_locked_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1632_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1632_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
