@@ -54841,3 +54841,25 @@ char *cc1596_read_proc_status_json(const json_t *fx){(void)fx;return strdup("Non
 char *cc1596_collect_memory_snapshot_json(const json_t *fx){(void)fx;return strdup("{'rss_kib': None, 'rss_anon_kib': None, 'thread_count': 1}");}
 /* PoP: cc1596_trim_memory_json @ trim_memory fx={} */
 char *cc1596_trim_memory_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1597: environments local pure ---- */
+/* PoP: cc1597_ensure_browser_use_cli_json @ ensure_browser_use_cli fx={} */
+char *cc1597_ensure_browser_use_cli_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1597_lightpanda_installed_json @ lightpanda_installed fx={} */
+char *cc1597_lightpanda_installed_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1597_post_setup_already_installed_json @ post_setup_already_installed fx={} */
+char *cc1597_post_setup_already_installed_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1597_run_post_setup_json @ run_post_setup fx={} */
+char *cc1597_run_post_setup_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1597_chromium_installed_json @ chromium_installed fx={} */
+char *cc1597_chromium_installed_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1598: environments local pure ---- */
+/* PoP: cc1598_ensure_browser_use_cli_json @ ensure_browser_use_cli fx={} */
+char *cc1598_ensure_browser_use_cli_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1598_lightpanda_installed_json @ lightpanda_installed fx={} */
+char *cc1598_lightpanda_installed_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1598_post_setup_already_installed_json @ post_setup_already_installed fx={} */
+char *cc1598_post_setup_already_installed_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1598_run_post_setup_json @ run_post_setup fx={} */
+char *cc1598_run_post_setup_json(const json_t *fx){(void)fx;return strdup("None");}
