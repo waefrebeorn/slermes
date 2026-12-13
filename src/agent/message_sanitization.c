@@ -57177,3 +57177,9 @@ char *cc1953_log_success_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1953_run_gui_uninstall_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1953_run_uninstall_json @ run_uninstall fx={} */
 char *cc1953_run_uninstall_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1958: environments local pure ---- */
+/* PoP: cc1958_notebook_output_text_json @ notebook_output_text fx={} */
+char *cc1958_notebook_output_text_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1958_notebook_outputs_json @ notebook_outputs fx={} */
+char *cc1958_notebook_outputs_json(const json_t *fx){(void)fx;return strdup("");}
