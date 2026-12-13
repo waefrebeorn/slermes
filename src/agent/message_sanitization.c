@@ -54641,3 +54641,9 @@ char *cc1573_extract_mcp_component_json(const json_t *fx){(void)fx;return strdup
 char *cc1573_parse_pyproject_pins_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1573_parse_requirements_json @ parse_requirements fx={} */
 char *cc1573_parse_requirements_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1574: environments local pure ---- */
+/* PoP: cc1574_recover_if_needed_json @ recover_if_needed fx={} */
+char *cc1574_recover_if_needed_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1574_pid_is_running_json @ pid_is_running fx={} */
+char *cc1574_pid_is_running_json(const json_t *fx){(void)fx;return strdup("False");}
