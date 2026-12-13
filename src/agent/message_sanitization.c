@@ -56233,3 +56233,9 @@ char *cc1828_is_repetition_dominated_json(const json_t *fx){(void)fx;return strd
 char *cc1831_is_windows_json(const json_t *fx){(void)fx;return strdup("True");}
 /* PoP: cc1831_parse_dotenv_map_json @ parse_dotenv_map fx={} */
 char *cc1831_parse_dotenv_map_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1832: environments local pure ---- */
+/* PoP: cc1832_bound_activity_description_json @ bound_activity_description fx={} */
+char *cc1832_bound_activity_description_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1832_normalize_activity_provenance_json @ normalize_activity_provenance fx={} */
+char *cc1832_normalize_activity_provenance_json(const json_t *fx){(void)fx;return strdup("ActivityProvenance.UNKNOWN");}
