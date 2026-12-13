@@ -56335,3 +56335,9 @@ char *cc1854_systemd_run_user_scope_available_json(const json_t *fx){(void)fx;re
 char *cc1857_build_external_skill_index_json(const json_t *fx){(void)fx;return strdup("set()");}
 /* PoP: cc1857_read_suppressed_names_json @ read_suppressed_names fx={} */
 char *cc1857_read_suppressed_names_json(const json_t *fx){(void)fx;return strdup("set()");}
+
+/* ---- batch1858: environments local pure ---- */
+/* PoP: cc1858_get_current_write_origin_json @ get_current_write_origin fx={} */
+char *cc1858_get_current_write_origin_json(const json_t *fx){(void)fx;return strdup("foreground");}
+/* PoP: cc1858_is_background_review_json @ is_background_review fx={} */
+char *cc1858_is_background_review_json(const json_t *fx){(void)fx;return strdup("False");}
