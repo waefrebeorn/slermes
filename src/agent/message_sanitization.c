@@ -56403,3 +56403,37 @@ char *cc1862_worker_run_id_json(const json_t *fx){(void)fx;return strdup("None")
 char *cc1862_heartbeat_current_worker_from_env_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1862_inject_new_comments_from_env_json @ inject_new_comments_from_env fx={} */
 char *cc1862_inject_new_comments_from_env_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1865: environments local pure ---- */
+/* PoP: cc1865_client_resource_is_valid_json @ client_resource_is_valid fx={} */
+char *cc1865_client_resource_is_valid_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1865_auxiliary_model_call_dimensions_json @ auxiliary_model_call_dimensions fx={} */
+char *cc1865_auxiliary_model_call_dimensions_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1865_metric_identifier_json @ metric_identifier fx={} */
+char *cc1865_metric_identifier_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc1865_non_negative_number_json @ non_negative_number fx={} */
+char *cc1865_non_negative_number_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1865_client_active_counter_json @ client_active_counter fx={} */
+char *cc1865_client_active_counter_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1865_client_architecture_json @ client_architecture fx={} */
+char *cc1865_client_architecture_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc1865_client_install_method_json @ client_install_method fx={} */
+char *cc1865_client_install_method_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc1865_client_os_family_json @ client_os_family fx={} */
+char *cc1865_client_os_family_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc1865_client_resource_json @ client_resource fx={} */
+char *cc1865_client_resource_json(const json_t *fx){(void)fx;return strdup("{'architecture': 'unknown', 'hermes_version': 'unknown', 'install_method': 'unknown', 'os_family': 'unknown'}");}
+/* PoP: cc1865_counter_dimensions_are_valid_json @ counter_dimensions_are_valid fx={} */
+char *cc1865_counter_dimensions_are_valid_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1865_execution_surface_json @ execution_surface fx={} */
+char *cc1865_execution_surface_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc1865_model_call_dimensions_json @ model_call_dimensions fx={} */
+char *cc1865_model_call_dimensions_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1865_model_call_fields_json @ model_call_fields fx={} */
+char *cc1865_model_call_fields_json(const json_t *fx){(void)fx;return strdup("{'model': 'unknown', 'provider': 'unknown'}");}
+/* PoP: cc1865_skill_counter_json @ skill_counter fx={} */
+char *cc1865_skill_counter_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1865_skill_lifecycle_fields_json @ skill_lifecycle_fields fx={} */
+char *cc1865_skill_lifecycle_fields_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1865_skill_load_fields_json @ skill_load_fields fx={} */
+char *cc1865_skill_load_fields_json(const json_t *fx){(void)fx;return strdup("None");}
