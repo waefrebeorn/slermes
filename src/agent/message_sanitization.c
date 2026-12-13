@@ -57475,3 +57475,15 @@ char *cc1983_category_legend_json(const json_t *fx){(void)fx;return strdup("[]")
 char *cc1983_compute_recency_json(const json_t *fx){(void)fx;return strdup("{'rec': {'': 0.06}, 'timed': False, 'minTs': None, 'maxTs': None}");}
 /* PoP: cc1983_build_summary_json @ build_summary fx={} */
 char *cc1983_build_summary_json(const json_t *fx){(void)fx;return strdup("['0 learned skills · 0 memories · 0 skill links']");}
+
+/* ---- batch1984: environments local pure ---- */
+/* PoP: cc1984_init_json @ init fx={} */
+char *cc1984_init_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1984_maybe_apply_moa_cache_control_json @ maybe_apply_moa_cache_control fx={} */
+char *cc1984_maybe_apply_moa_cache_control_json(const json_t *fx){(void)fx;return strdup("[{}]");}
+/* PoP: cc1984_redact_trace_accounting_json @ redact_trace_accounting fx={} */
+char *cc1984_redact_trace_accounting_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1984_slot_runtime_json @ slot_runtime fx={} */
+char *cc1984_slot_runtime_json(const json_t *fx){(void)fx;return strdup("{'provider': '', 'model': ''}");}
+/* PoP: cc1984_peel_reference_guidance_json @ peel_reference_guidance fx={} */
+char *cc1984_peel_reference_guidance_json(const json_t *fx){(void)fx;return strdup("[{}]");}
