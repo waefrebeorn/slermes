@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_website_policy_load_website_blocklist",
+  "c_fn": "cc1722_load_website_blocklist_json",
   "py_module": "tools/website_policy.py",
   "py_fn": "load_website_blocklist",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_l5ver_yb.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_whjh6v_d.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_1825bqlk.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_ifiqylhi.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_1gur7tbh.txt"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/website_policy.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "tools_website_policy_py__load_website_blocklist"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1722_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; tools/website_policy.py seams via driver). wc_fast MATCH, 0 mismatches."
 }

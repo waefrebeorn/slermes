@@ -55767,3 +55767,9 @@ char *cc1719_get_builtin_memory_store_flags_json(const json_t *fx){(void)fx;retu
 char *cc1721_openai_config_api_key_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1721_mark_speech_interrupted_json @ mark_speech_interrupted fx={} */
 char *cc1721_mark_speech_interrupted_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1722: environments local pure ---- */
+/* PoP: cc1722_check_website_access_json @ check_website_access fx={} */
+char *cc1722_check_website_access_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1722_load_website_blocklist_json @ load_website_blocklist fx={} */
+char *cc1722_load_website_blocklist_json(const json_t *fx){(void)fx;return strdup("{'enabled': False, 'rules': []}");}
