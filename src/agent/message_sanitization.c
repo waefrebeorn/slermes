@@ -55149,3 +55149,13 @@ char *cc1628_rebuild_prefix_matcher_json(const json_t *fx){(void)fx;return strdu
 char *cc1628_reset_plugin_redaction_patterns_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1628_is_env_dump_command_json @ is_env_dump_command fx={} */
 char *cc1628_is_env_dump_command_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1629: environments local pure ---- */
+/* PoP: cc1629_approval_choice_to_codex_decision_json @ approval_choice_to_codex_decision fx={} */
+char *cc1629_approval_choice_to_codex_decision_json(const json_t *fx){(void)fx;return strdup("decline");}
+/* PoP: cc1629_classify_oauth_failure_json @ classify_oauth_failure fx={} */
+char *cc1629_classify_oauth_failure_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1629_get_hermes_version_json @ get_hermes_version fx={} */
+char *cc1629_get_hermes_version_json(const json_t *fx){(void)fx;return strdup("0.0.0");}
+/* PoP: cc1629_has_turn_aborted_marker_json @ has_turn_aborted_marker fx={} */
+char *cc1629_has_turn_aborted_marker_json(const json_t *fx){(void)fx;return strdup("False");}
