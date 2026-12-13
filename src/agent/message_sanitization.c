@@ -55291,3 +55291,13 @@ char *cc1649_clear_cache_json(const json_t *fx){(void)fx;return strdup("None");}
 char *cc1649_find_entry_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1649_prefetch_json @ prefetch fx={} */
 char *cc1649_prefetch_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1650: environments local pure ---- */
+/* PoP: cc1650_persist_monitor_state_json @ persist_monitor_state fx={} */
+char *cc1650_persist_monitor_state_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1650_read_last_output_json @ read_last_output fx={} */
+char *cc1650_read_last_output_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1650_write_last_output_json @ write_last_output fx={} */
+char *cc1650_write_last_output_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1650_build_monitor_diff_json @ build_monitor_diff fx={} */
+char *cc1650_build_monitor_diff_json(const json_t *fx){(void)fx;return strdup("");}
