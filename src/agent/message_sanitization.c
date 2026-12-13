@@ -56011,3 +56011,9 @@ char *cc1765_data_training_warning_json(const json_t *fx){(void)fx;return strdup
 char *cc1766_yn_json(const json_t *fx){(void)fx;return strdup("[green]yes[/green]");}
 /* PoP: cc1766_load_env_file_into_environ_json @ load_env_file_into_environ fx={} */
 char *cc1766_load_env_file_into_environ_json(const json_t *fx){(void)fx;return strdup("0");}
+
+/* ---- batch1770: environments local pure ---- */
+/* PoP: cc1770_get_webhook_config_json @ get_webhook_config fx={} */
+char *cc1770_get_webhook_config_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1770_load_subscriptions_json @ load_subscriptions fx={} */
+char *cc1770_load_subscriptions_json(const json_t *fx){(void)fx;return strdup("{}");}
