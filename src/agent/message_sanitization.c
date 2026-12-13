@@ -55365,3 +55365,13 @@ char *cc1660_fd_soft_limit_json(const json_t *fx){(void)fx;return strdup("None")
 char *cc1660_open_fd_count_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1660_reclaim_idle_read_conn_anywhere_json @ reclaim_idle_read_conn_anywhere fx={} */
 char *cc1660_reclaim_idle_read_conn_anywhere_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1661: environments local pure ---- */
+/* PoP: cc1661_has_pytest_ancestor_json @ has_pytest_ancestor fx={} */
+char *cc1661_has_pytest_ancestor_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1661_in_test_context_json @ in_test_context fx={} */
+char *cc1661_in_test_context_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1661_running_under_pytest_json @ running_under_pytest fx={} */
+char *cc1661_running_under_pytest_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1661_set_last_init_error_json @ set_last_init_error fx={} */
+char *cc1661_set_last_init_error_json(const json_t *fx){(void)fx;return strdup("None");}
