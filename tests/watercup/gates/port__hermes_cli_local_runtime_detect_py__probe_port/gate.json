@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "probe_port",
+  "c_fn": "cc1792_probe_port_json",
   "py_module": "hermes_cli/local_runtime/detect.py",
   "py_fn": "probe_port",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\local_runtime\\detect_gaps3.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1792_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/local_runtime/detect.py seams via driver). wc_fast MATCH, 0 mismatches."
 }

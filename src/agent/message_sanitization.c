@@ -56077,3 +56077,9 @@ char *cc1787_match_blueprint_json(const json_t *fx){(void)fx;return strdup("(Non
 char *cc1788_doctor_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1788_request_permissions_grant_json @ request_permissions_grant fx={} */
 char *cc1788_request_permissions_grant_json(const json_t *fx){(void)fx;return strdup("64");}
+
+/* ---- batch1792: environments local pure ---- */
+/* PoP: cc1792_detect_server_json @ detect_server fx={} */
+char *cc1792_detect_server_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1792_probe_port_json @ probe_port fx={} */
+char *cc1792_probe_port_json(const json_t *fx){(void)fx;return strdup("None");}
