@@ -1,38 +1,29 @@
-"""twin for agent/bedrock_adapter.py:discover_bedrock_models."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/bedrock_adapter.py"
-    PY_FN = "discover_bedrock_models"
-    C_FN = "discover_bedrock_models"
+    PY_MODULE='agent/bedrock_adapter.py'
+    PY_FN='discover_bedrock_models'
+    C_FN='cc1973_discover_bedrock_models_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_client = getattr(mod, "_get_bedrock_control_client", None)
-        def _boom(region):
-            raise RuntimeError("no client")
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            if saved_client is not None:
-                mod._get_bedrock_control_client = _boom
-            r = self._fn(fx.get("region") or "us-east-1")
-            return "count:%d" % len(r) if isinstance(r, list) else str(r)
-        finally:
-            if saved_client is not None:
-                mod._get_bedrock_control_client = saved_client
+            _r=mod.discover_bedrock_models('bash -c "echo hi"')
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run

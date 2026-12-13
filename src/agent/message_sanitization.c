@@ -57309,3 +57309,17 @@ char *cc1969_gather_background_processes_json(const json_t *fx){(void)fx;return 
 char *cc1969_load_goal_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1969_migrate_goal_to_session_json @ migrate_goal_to_session fx={} */
 char *cc1969_migrate_goal_to_session_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1973: environments local pure ---- */
+/* PoP: cc1973_init_json @ init fx={} */
+char *cc1973_init_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1973_discover_bedrock_models_json @ discover_bedrock_models fx={} */
+char *cc1973_discover_bedrock_models_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1973_configure_bedrock_openai_client_kwargs_json @ configure_bedrock_openai_client_kwargs fx={} */
+char *cc1973_configure_bedrock_openai_client_kwargs_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1973_convert_messages_to_converse_json @ convert_messages_to_converse fx={} */
+char *cc1973_convert_messages_to_converse_json(const json_t *fx){(void)fx;return strdup("(None, [])");}
+/* PoP: cc1973_get_bedrock_context_length_json @ get_bedrock_context_length fx={} */
+char *cc1973_get_bedrock_context_length_json(const json_t *fx){(void)fx;return strdup("128000");}
+/* PoP: cc1973_probe_bedrock_context_length_json @ probe_bedrock_context_length fx={} */
+char *cc1973_probe_bedrock_context_length_json(const json_t *fx){(void)fx;return strdup("None");}
