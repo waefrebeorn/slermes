@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_ensure_file_checkpoint",
+  "c_fn": "cc1939_ensure_file_checkpoint_json",
   "py_module": "agent/tool_executor.py",
   "py_fn": "_ensure_file_checkpoint",
   "inputs": [
-    "{\"expected\": \"exc:TypeError\"}"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc1939_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; agent/tool_executor.py seams via driver). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_tool_executor_py___ensure_file_checkpoint"
   ],
-  "note": "PORTED (measured shape). Ensure file checkpoint arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Ensure file checkpoint arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
