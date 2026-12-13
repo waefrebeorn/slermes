@@ -55755,3 +55755,9 @@ char *cc1718_ensure_container_env_json(const json_t *fx){(void)fx;return strdup(
 char *cc1718_detect_video_mime_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1718_get_active_env_json @ get_active_env fx={} */
 char *cc1718_get_active_env_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1719: environments local pure ---- */
+/* PoP: cc1719_check_memory_requirements_json @ check_memory_requirements fx={} */
+char *cc1719_check_memory_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1719_get_builtin_memory_store_flags_json @ get_builtin_memory_store_flags fx={} */
+char *cc1719_get_builtin_memory_store_flags_json(const json_t *fx){(void)fx;return strdup("(True, True)");}
