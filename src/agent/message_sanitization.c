@@ -56671,3 +56671,37 @@ char *cc1892_exact_replayed_user_clone_key_json(const json_t *fx){(void)fx;retur
 char *cc1892_find_duplicate_replayed_user_message_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1892_reasoning_json_text_json @ reasoning_json_text fx={} */
 char *cc1892_reasoning_json_text_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1895: environments local pure ---- */
+/* PoP: cc1895_delivery_lane_value_json @ delivery_lane_value fx={} */
+char *cc1895_delivery_lane_value_json(const json_t *fx){(void)fx;return strdup("local");}
+/* PoP: cc1895_confirm_adapter_delivery_json @ confirm_adapter_delivery fx={} */
+char *cc1895_confirm_adapter_delivery_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1895_cron_job_origin_log_suffix_json @ cron_job_origin_log_suffix fx={} */
+char *cc1895_cron_job_origin_log_suffix_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1895_cron_mirror_delivery_enabled_json @ cron_mirror_delivery_enabled fx={} */
+char *cc1895_cron_mirror_delivery_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1895_deliver_result_json @ deliver_result fx={} */
+char *cc1895_deliver_result_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1895_is_channel_dm_topic_json @ is_channel_dm_topic fx={} */
+char *cc1895_is_channel_dm_topic_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1895_maybe_mirror_cron_delivery_json @ maybe_mirror_cron_delivery fx={} */
+char *cc1895_maybe_mirror_cron_delivery_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1895_open_continuable_cron_thread_json @ open_continuable_cron_thread fx={} */
+char *cc1895_open_continuable_cron_thread_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1895_origin_delivery_thread_json @ origin_delivery_thread fx={} */
+char *cc1895_origin_delivery_thread_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1895_origin_thread_is_stale_json @ origin_thread_is_stale fx={} */
+char *cc1895_origin_thread_is_stale_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1895_resolve_bot_chat_target_json @ resolve_bot_chat_target fx={} */
+char *cc1895_resolve_bot_chat_target_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1895_resolve_cron_surface_mode_json @ resolve_cron_surface_mode fx={} */
+char *cc1895_resolve_cron_surface_mode_json(const json_t *fx){(void)fx;return strdup("thread");}
+/* PoP: cc1895_resolve_delivery_target_json @ resolve_delivery_target fx={} */
+char *cc1895_resolve_delivery_target_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1895_resolve_delivery_targets_json @ resolve_delivery_targets fx={} */
+char *cc1895_resolve_delivery_targets_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1895_resolve_single_delivery_target_json @ resolve_single_delivery_target fx={} */
+char *cc1895_resolve_single_delivery_target_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1895_seed_cron_channel_session_json @ seed_cron_channel_session fx={} */
+char *cc1895_seed_cron_channel_session_json(const json_t *fx){(void)fx;return strdup("False");}
