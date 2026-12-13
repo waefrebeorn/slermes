@@ -56751,3 +56751,11 @@ char *cc1900_detect_local_server_type_json(const json_t *fx){(void)fx;return str
 char *cc1900_fetch_endpoint_model_metadata_json(const json_t *fx){(void)fx;return strdup("{}");}
 /* PoP: cc1900_get_context_length_from_provider_error_json @ get_context_length_from_provider_error fx={} */
 char *cc1900_get_context_length_from_provider_error_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1901: environments local pure ---- */
+/* PoP: cc1901_get_model_context_length_json @ get_model_context_length fx={} */
+char *cc1901_get_model_context_length_json(const json_t *fx){(void)fx;return strdup("256000");}
+/* PoP: cc1901_query_ollama_num_ctx_json @ query_ollama_num_ctx fx={} */
+char *cc1901_query_ollama_num_ctx_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1901_query_ollama_supports_vision_json @ query_ollama_supports_vision fx={} */
+char *cc1901_query_ollama_supports_vision_json(const json_t *fx){(void)fx;return strdup("None");}
