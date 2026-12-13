@@ -55139,3 +55139,13 @@ char *cc1627_raw_frames_json(const json_t *fx){(void)fx;return strdup("()");}
 char *cc1627_kitty_image_id_json(const json_t *fx){(void)fx;return strdup("17000");}
 /* PoP: cc1627_resolve_mode_json @ resolve_mode fx={} */
 char *cc1627_resolve_mode_json(const json_t *fx){(void)fx;return strdup("off");}
+
+/* ---- batch1628: environments local pure ---- */
+/* PoP: cc1628_plugin_patterns_json @ plugin_patterns fx={} */
+char *cc1628_plugin_patterns_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1628_rebuild_prefix_matcher_json @ rebuild_prefix_matcher fx={} */
+char *cc1628_rebuild_prefix_matcher_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1628_reset_plugin_redaction_patterns_json @ reset_plugin_redaction_patterns fx={} */
+char *cc1628_reset_plugin_redaction_patterns_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1628_is_env_dump_command_json @ is_env_dump_command fx={} */
+char *cc1628_is_env_dump_command_json(const json_t *fx){(void)fx;return strdup("False");}

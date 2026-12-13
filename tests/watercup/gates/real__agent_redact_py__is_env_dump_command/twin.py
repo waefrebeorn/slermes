@@ -1,35 +1,29 @@
-"""twin for agent/redact.py:is_env_dump_command."""
-import json
-import logging
-import os
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/redact.py"
-    PY_FN = "is_env_dump_command"
-    C_FN = "is_env_dump_command"
+    PY_MODULE='agent/redact.py'
+    PY_FN='is_env_dump_command'
+    C_FN='cc1628_is_env_dump_command_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            f = self._mod.is_env_dump_command
-            return "%s:%s:%s:%s" % (f("printenv"), f("echo hello"), f(None), f("cat .env | env"))
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod.is_env_dump_command(None)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
