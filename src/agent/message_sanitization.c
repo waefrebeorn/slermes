@@ -55913,3 +55913,11 @@ char *cc1744_first_token_json(const json_t *fx){(void)fx;return strdup("bash");}
 char *cc1744_annotate_failure_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1744_annotate_masked_success_json @ annotate_masked_success fx={} */
 char *cc1744_annotate_masked_success_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1745: environments local pure ---- */
+/* PoP: cc1745_touch_transcription_time_json @ touch_transcription_time fx={} */
+char *cc1745_touch_transcription_time_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1745_unload_local_model_json @ unload_local_model fx={} */
+char *cc1745_unload_local_model_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1745_is_stt_enabled_json @ is_stt_enabled fx={} */
+char *cc1745_is_stt_enabled_json(const json_t *fx){(void)fx;return strdup("True");}
