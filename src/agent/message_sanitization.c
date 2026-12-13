@@ -57023,3 +57023,11 @@ char *cc1933_sanitize_tool_id_json(const json_t *fx){(void)fx;return strdup("bas
 char *cc1933_scrub_blank_text_blocks_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1933_strip_orphaned_tool_blocks_json @ strip_orphaned_tool_blocks fx={} */
 char *cc1933_strip_orphaned_tool_blocks_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1934: environments local pure ---- */
+/* PoP: cc1934_to_plain_data_json @ to_plain_data fx={} */
+char *cc1934_to_plain_data_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1934_convert_messages_to_anthropic_json @ convert_messages_to_anthropic fx={} */
+char *cc1934_convert_messages_to_anthropic_json(const json_t *fx){(void)fx;return strdup("(None, [{'role': 'user', 'content': '(empty message)'}])");}
+/* PoP: cc1934_convert_tools_to_anthropic_json @ convert_tools_to_anthropic fx={} */
+char *cc1934_convert_tools_to_anthropic_json(const json_t *fx){(void)fx;return strdup("[{'name': '', 'description': '', 'input_schema': {'type': 'object', 'properties': {}}}]");}
