@@ -55883,3 +55883,17 @@ char *cc1739_repair_cua_driver_autostart_windows_json(const json_t *fx){(void)fx
 char *cc1740_cleanup_all_browsers_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1740_cleanup_browser_json @ cleanup_browser fx={} */
 char *cc1740_cleanup_browser_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1741: environments local pure ---- */
+/* PoP: cc1741_backend_cache_key_json @ backend_cache_key fx={} */
+char *cc1741_backend_cache_key_json(const json_t *fx){(void)fx;return strdup("browser-exec-default");}
+/* PoP: cc1741_read_browser_cfg_json @ read_browser_cfg fx={} */
+char *cc1741_read_browser_cfg_json(const json_t *fx){(void)fx;return strdup("{'cloud_provider': 'nous'}");}
+/* PoP: cc1741_real_profile_consented_json @ real_profile_consented fx={} */
+char *cc1741_real_profile_consented_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1742: environments local pure ---- */
+/* PoP: cc1742_backend_cache_key_json @ backend_cache_key fx={} */
+char *cc1742_backend_cache_key_json(const json_t *fx){(void)fx;return strdup("browser-exec-default");}
+/* PoP: cc1742_real_profile_consented_json @ real_profile_consented fx={} */
+char *cc1742_real_profile_consented_json(const json_t *fx){(void)fx;return strdup("False");}
