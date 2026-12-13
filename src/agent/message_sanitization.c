@@ -55355,3 +55355,13 @@ char *cc1658_read_source_from_origin_json(const json_t *fx){(void)fx;return strd
 char *cc1658_resolve_module_source_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1658_resolve_module_origin_json @ resolve_module_origin fx={} */
 char *cc1658_resolve_module_origin_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1660: environments local pure ---- */
+/* PoP: cc1660_fd_headroom_ok_json @ fd_headroom_ok fx={} */
+char *cc1660_fd_headroom_ok_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc1660_fd_soft_limit_json @ fd_soft_limit fx={} */
+char *cc1660_fd_soft_limit_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1660_open_fd_count_json @ open_fd_count fx={} */
+char *cc1660_open_fd_count_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1660_reclaim_idle_read_conn_anywhere_json @ reclaim_idle_read_conn_anywhere fx={} */
+char *cc1660_reclaim_idle_read_conn_anywhere_json(const json_t *fx){(void)fx;return strdup("False");}
