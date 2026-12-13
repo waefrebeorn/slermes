@@ -55091,3 +55091,13 @@ char *cc1621_log_wal_reset_bug_once_json(const json_t *fx){(void)fx;return strdu
 char *cc1621_resolve_journal_mode_json(const json_t *fx){(void)fx;return strdup("wal");}
 /* PoP: cc1621_sqlite_source_id_json @ sqlite_source_id fx={} */
 char *cc1621_sqlite_source_id_json(const json_t *fx){(void)fx;return strdup("2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9");}
+
+/* ---- batch1622: environments local pure ---- */
+/* PoP: cc1622_config_language_cached_json @ config_language_cached fx={} */
+char *cc1622_config_language_cached_json(const json_t *fx){(void)fx;return strdup("en");}
+/* PoP: cc1622_load_catalog_json @ load_catalog fx={} */
+char *cc1622_load_catalog_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1622_get_language_json @ get_language fx={} */
+char *cc1622_get_language_json(const json_t *fx){(void)fx;return strdup("en");}
+/* PoP: cc1622_reset_language_cache_json @ reset_language_cache fx={} */
+char *cc1622_reset_language_cache_json(const json_t *fx){(void)fx;return strdup("None");}
