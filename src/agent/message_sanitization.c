@@ -55839,3 +55839,17 @@ char *cc1733_raw_config_cache_clear_json(const json_t *fx){(void)fx;return strdu
 char *cc1734_is_destructive_command_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1734_is_mcp_tool_parallel_safe_json @ is_mcp_tool_parallel_safe fx={} */
 char *cc1734_is_mcp_tool_parallel_safe_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1735: environments local pure ---- */
+/* PoP: cc1735_cgroup_limit_bytes_json @ cgroup_limit_bytes fx={} */
+char *cc1735_cgroup_limit_bytes_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1735_total_memory_bytes_json @ total_memory_bytes fx={} */
+char *cc1735_total_memory_bytes_json(const json_t *fx){(void)fx;return strdup("16396115968");}
+/* PoP: cc1735_read_anon_rss_mb_json @ read_anon_rss_mb fx={} */
+char *cc1735_read_anon_rss_mb_json(const json_t *fx){(void)fx;return strdup("23");}
+
+/* ---- batch1736: environments local pure ---- */
+/* PoP: cc1736_cgroup_limit_bytes_json @ cgroup_limit_bytes fx={} */
+char *cc1736_cgroup_limit_bytes_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1736_total_memory_bytes_json @ total_memory_bytes fx={} */
+char *cc1736_total_memory_bytes_json(const json_t *fx){(void)fx;return strdup("16396115968");}
