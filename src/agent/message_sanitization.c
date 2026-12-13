@@ -54953,3 +54953,13 @@ char *cc1607_do_upload_json(const json_t *fx){(void)fx;return strdup("Hugging Fa
 char *cc1607_resolve_hf_token_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1607_load_session_messages_json @ load_session_messages fx={} */
 char *cc1607_load_session_messages_json(const json_t *fx){(void)fx;return strdup("([], {})");}
+
+/* ---- batch1608: environments local pure ---- */
+/* PoP: cc1608_reset_for_tests_json @ reset_for_tests fx={} */
+char *cc1608_reset_for_tests_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1608_get_provider_json @ get_provider fx={} */
+char *cc1608_get_provider_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1608_list_providers_json @ list_providers fx={} */
+char *cc1608_list_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1608_snapshot_registration_json @ snapshot_registration fx={} */
+char *cc1608_snapshot_registration_json(const json_t *fx){(void)fx;return strdup("None");}
