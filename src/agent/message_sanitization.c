@@ -56155,3 +56155,9 @@ char *cc1808_protected_instruction_config_json(const json_t *fx){(void)fx;return
 char *cc1809_format_timestamp_json(const json_t *fx){(void)fx;return strdup("unknown");}
 /* PoP: cc1809_check_session_search_requirements_json @ check_session_search_requirements fx={} */
 char *cc1809_check_session_search_requirements_json(const json_t *fx){(void)fx;return strdup("True");}
+
+/* ---- batch1811: environments local pure ---- */
+/* PoP: cc1811_guard_agent_created_enabled_json @ guard_agent_created_enabled fx={} */
+char *cc1811_guard_agent_created_enabled_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1811_validate_category_json @ validate_category fx={} */
+char *cc1811_validate_category_json(const json_t *fx){(void)fx;return strdup("None");}

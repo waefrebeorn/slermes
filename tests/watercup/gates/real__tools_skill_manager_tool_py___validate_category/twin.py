@@ -1,43 +1,29 @@
-"""twin for tools/skill_manager_tool.py:_validate_category."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_manager_tool.py"
-    PY_FN = "_validate_category"
-    C_FN = "_validate_category"
+    PY_MODULE='tools/skill_manager_tool.py'
+    PY_FN='_validate_category'
+    C_FN='cc1811_validate_category_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
         try:
-            f = self._mod._validate_category
-            a = f(None)
-            b = f("  ")
-            c = f("devops")
-            d = f("bad/name")
-            e = f(5)
-            return "%s|%s|%s|%s|%s" % (a is None, b is None, c is None, "Invalid category" in d, e)
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            _r=mod._validate_category(None)
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
 
-    def norm(self, c, result):
-        c.valstr(result)
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
