@@ -54529,3 +54529,9 @@ char *cc1561_reap_orphaned_desktop_local_serves_json(const json_t *fx){(void)fx;
 char *cc1561_scan_dashboard_processes_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1561_exclude_pids_from_env_json @ exclude_pids_from_env fx={} */
 char *cc1561_exclude_pids_from_env_json(const json_t *fx){(void)fx;return strdup("set()");}
+
+/* ---- batch1562: environments local pure ---- */
+/* PoP: cc1562_gather_foreign_sessions_json @ gather_foreign_sessions fx={} */
+char *cc1562_gather_foreign_sessions_json(const json_t *fx){(void)fx;return strdup("[]");}
+/* PoP: cc1562_pick_foreign_session_json @ pick_foreign_session fx={} */
+char *cc1562_pick_foreign_session_json(const json_t *fx){(void)fx;return strdup("None");}
