@@ -55219,3 +55219,11 @@ char *cc1638_data_policy_guard_json(const json_t *fx){(void)fx;return strdup("No
 char *cc1638_combined_selection_warning_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1638_selection_warnings_json @ selection_warnings fx={} */
 char *cc1638_selection_warnings_json(const json_t *fx){(void)fx;return strdup("[]");}
+
+/* ---- batch1639: environments local pure ---- */
+/* PoP: cc1639_begin_update_receipt_json @ begin_update_receipt fx={} */
+char *cc1639_begin_update_receipt_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1639_record_skip_json @ record_skip fx={} */
+char *cc1639_record_skip_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1639_record_step_json @ record_step fx={} */
+char *cc1639_record_step_json(const json_t *fx){(void)fx;return strdup("None");}
