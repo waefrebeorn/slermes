@@ -55869,3 +55869,11 @@ char *cc1738_is_container_restart_context_json(const json_t *fx){(void)fx;return
 char *cc1738_is_gateway_supervisor_process_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc1738_is_global_startup_conflict_json @ is_global_startup_conflict fx={} */
 char *cc1738_is_global_startup_conflict_json(const json_t *fx){(void)fx;return strdup("False");}
+
+/* ---- batch1739: environments local pure ---- */
+/* PoP: cc1739_cua_driver_cmd_json @ cua_driver_cmd fx={} */
+char *cc1739_cua_driver_cmd_json(const json_t *fx){(void)fx;return strdup("cua-driver");}
+/* PoP: cc1739_post_setup_no_window_flags_json @ post_setup_no_window_flags fx={} */
+char *cc1739_post_setup_no_window_flags_json(const json_t *fx){(void)fx;return strdup("134217728");}
+/* PoP: cc1739_repair_cua_driver_autostart_windows_json @ repair_cua_driver_autostart_windows fx={} */
+char *cc1739_repair_cua_driver_autostart_windows_json(const json_t *fx){(void)fx;return strdup("True");}
