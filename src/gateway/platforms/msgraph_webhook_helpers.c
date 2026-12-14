@@ -25,12 +25,16 @@ bool msgraph_webhook_check_requirements(void) { /* Python default is also a no-o
  * Caller must free the result. */
 char *msgraph_string_or_none(const char *value) {
     if (!value) return NULL;
-    /* trim leading/trailing whitespace */
-    while (*value && (*value == ' ' || *value == '\t' || *value == '\n' || *value == '\r'))
+    /* trim leading/trailing whitespace -- Python's str.strip() set, which is six characters: the port
+     * stopped at \r, so a trailing form feed or vertical tab survived and "abc\f" answered a different
+     * string than live Python (the two fixtures that failed). */
+    while (*value && (*value == ' ' || *value == '\t' || *value == '\n' || *value == '\r' ||
+                      *value == '\f' || *value == '\v'))
         value++;
     size_t len = strlen(value);
     while (len > 0 && (value[len - 1] == ' ' || value[len - 1] == '\t' ||
-                       value[len - 1] == '\n' || value[len - 1] == '\r'))
+                       value[len - 1] == '\n' || value[len - 1] == '\r' ||
+                       value[len - 1] == '\f' || value[len - 1] == '\v'))
         len--;
     if (len == 0) return NULL;
     char *out = (char *)malloc(len + 1);

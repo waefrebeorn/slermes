@@ -1,3 +1,4 @@
+#include "json.h"   /* lib/libjson is on the include path; json_dumps_default() is json.dumps() default flavour */
 /*
  * port_copilot_acp_client_remaining.c — Port of agent/copilot_acp_client.py
  * helper surface. Deprecation detection, command/args/home/env
@@ -263,11 +264,73 @@ char *cac_render_message_content(const char *content_json) {
     /* Python: None→""; str→strip; list→join text parts. */
     if (!content_json) return strdup("");
     if (content_json[0] != '[' && content_json[0] != '{') {
-        char *out = strdup(content_json);
+        /* Python: str(content).strip() -- BOTH ends, and the strip set is six characters. The port only
+         * trimmed trailing space/tab/newline, so "  padded" kept its leading spaces and "abc\f" kept its
+         * form feed; those were exactly the failing fixtures. */
+        const char *b = content_json;
+        while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\f' || *b == '\v') b++;
+        const char *e = b + strlen(b);
+        while (e > b && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r' ||
+                         e[-1] == '\f' || e[-1] == '\v')) e--;
+        size_t n = (size_t)(e - b);
+        char *out = malloc(n + 1);
         if (!out) return NULL;
-        char *e = out + strlen(out);
-        while (e > out && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n')) *--e = '\0';
+        memcpy(out, b, n);
+        out[n] = '\0';
         return out;
+    }
+    if (content_json[0] == '{') {
+        /* Python: a dict with "text" renders strip(text); with a string "content" renders strip(content);
+         * otherwise json.dumps(content). The port had no dict branch at all -- it echoed the JSON back, so
+         * every dict fixture disagreed. */
+        const char *tk = strstr(content_json, "\"text\"");
+        if (tk && strchr(tk, ':')) {
+            const char *v = strchr(tk, ':') + 1;
+            while (*v == ' ' || *v == '\t') v++;
+            if (*v == '"') {
+                const char *e = v + 1;
+                while (*e && *e != '"') { if (*e == '\\' && e[1]) e++; e++; }
+                const char *pb = v + 1, *pe = e;
+                while (pb < pe && (*pb == ' ' || *pb == '\t' || *pb == '\n' || *pb == '\r' || *pb == '\f' || *pb == '\v')) pb++;
+                while (pe > pb && (pe[-1] == ' ' || pe[-1] == '\t' || pe[-1] == '\n' || pe[-1] == '\r' || pe[-1] == '\f' || pe[-1] == '\v')) pe--;
+                size_t n = (size_t)(pe - pb);
+                char *out = malloc(n + 1);
+                if (!out) return NULL;
+                memcpy(out, pb, n);
+                out[n] = '\0';
+                return out;
+            }
+        }
+        const char *ck = strstr(content_json, "\"content\"");
+        if (ck && strchr(ck, ':') && strchr(ck, ':')) {
+            const char *v = strchr(ck, ':') + 1;
+            while (*v == ' ' || *v == '\t') v++;
+            if (*v == '"') {
+                const char *e = v + 1;
+                while (*e && *e != '"') { if (*e == '\\' && e[1]) e++; e++; }
+                const char *pb = v + 1, *pe = e;
+                while (pb < pe && (*pb == ' ' || *pb == '\t' || *pb == '\n' || *pb == '\r' || *pb == '\f' || *pb == '\v')) pb++;
+                while (pe > pb && (pe[-1] == ' ' || pe[-1] == '\t' || pe[-1] == '\n' || pe[-1] == '\r' || pe[-1] == '\f' || pe[-1] == '\v')) pe--;
+                size_t n = (size_t)(pe - pb);
+                char *out = malloc(n + 1);
+                if (!out) return NULL;
+                memcpy(out, pb, n);
+                out[n] = '\0';
+                return out;
+            }
+        }
+        /* No text/content key: Python returns json.dumps(content) -- separators ", " and ": ", and
+         * ensure_ascii escapes. Echoing the input text gave '{"a":1}' where Python gives '{"a": 1}';
+         * libjson already ships that exact flavour as json_dumps_default(). */
+        {
+            json_t *doc = json_parse(content_json, NULL);
+            if (doc) {
+                char *out = json_dumps_default(doc);
+                json_free(doc);
+                if (out) return out;
+            }
+        }
+        return strdup(content_json);
     }
     if (content_json[0] == '[') {
         /* join text pieces */
@@ -291,8 +354,16 @@ char *cac_render_message_content(const char *content_json) {
                     if (!nb) break;
                     out = nb;
                 }
-                if (*out) strcat(out, " ");
-                strncat(out, v, (size_t)(e - v));
+                /* Python joins the stripped parts with "\n", not " ". */
+                if (*out) strcat(out, "\n");
+                {
+                    const char *pb = v, *pe = e;
+                    while (pb < pe && (*pb == ' ' || *pb == '\t' || *pb == '\n' || *pb == '\r' ||
+                                        *pb == '\f' || *pb == '\v')) pb++;
+                    while (pe > pb && (pe[-1] == ' ' || pe[-1] == '\t' || pe[-1] == '\n' || pe[-1] == '\r' ||
+                                       pe[-1] == '\f' || pe[-1] == '\v')) pe--;
+                    if (pe > pb) strncat(out, pb, (size_t)(pe - pb));
+                }
             }
             p = e;
         }

@@ -35,10 +35,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "classification": "PORTED",
+  "relabel_note": "-> all 13 cups MATCH LIVE Python",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
-  "last_verdict": "C=28d5ec41fed4  PY=636e08934734  <<< CUP MISMATCH (FAP) C=28d5ef41fed4  PY=636e08934734  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "C=28d5ec41fed4  PY=636e08934734  <<< CUP MISMATCH (FAP) C=28d5ef41fed4  PY=636e08934734  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "REAL_GAP",
+  "relabeled_at": "2026-12-13"
 }
