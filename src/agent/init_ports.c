@@ -29,12 +29,17 @@ char *agi_ra(void) {
 
 /* PoP: agi_normalized_custom_base_url @ agent/agent_init.py:_normalized_custom_base_url */
 char *agi_normalized_custom_base_url(const char *value) {
-    /* Python: strip + rstrip /. */
+    /* Python: value.strip().rstrip("/") -- strip() removes all six whitespace characters at BOTH
+     * ends, and it runs before rstrip("/"). The old body stripped leading space/tab only and never
+     * stripped trailing whitespace, so "abc  " stayed "abc  " and "abc/ " stayed "abc/ " where
+     * Python returns "abc" and "abc". */
     if (!value) return strdup("");
     const char *s = value;
-    while (*s == ' ' || *s == '\t') s++;
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\f' || *s == '\v') s++;
     size_t n = strlen(s);
-    while (n && s[n-1] == '/') n--;
+    while (n > 0 && (s[n-1] == ' ' || s[n-1] == '\t' || s[n-1] == '\n' || s[n-1] == '\r'
+                     || s[n-1] == '\f' || s[n-1] == '\v')) n--;
+    while (n > 0 && s[n-1] == '/') n--;
     return strndup(s, n);
 }
 

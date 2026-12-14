@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/azure_identity_adapter.py has no _build_default_credential | ERROR: agent/azure_identity_adapter.py has no _build_default_credential"
 }

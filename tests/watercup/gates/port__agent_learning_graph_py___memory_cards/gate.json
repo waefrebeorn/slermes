@@ -97,5 +97,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=c47c980af22d8c3f Py=c47c980af22d8c3f) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

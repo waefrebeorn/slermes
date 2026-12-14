@@ -102,5 +102,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- TypeError: argument of type '_DummySelf' is not a container or iterable -- so the fixture does not f"
 }

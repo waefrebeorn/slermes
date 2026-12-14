@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/secret_sources/command.py has no list_command_secrets | ERROR: agent/secret_sources/command.py has no list_command_secrets"
 }

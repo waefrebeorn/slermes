@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in tools/schema_sanitizer.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "classification": "PORTED",
+  "relabel_note": "-> all 31 cups MATCH LIVE Python",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
+  "previous_classification": "REAL_GAP",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port schema_sanitizer_collapse_const_unions @ src/tools/schema_sanitizer.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
@@ -96,5 +96,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

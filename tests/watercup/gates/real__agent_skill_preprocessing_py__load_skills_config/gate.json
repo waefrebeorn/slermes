@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: HARNESS CRASH for real__agent_skill_preprocessing_py__load_skills_config (exit 3221226356):"
 }

@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/monitoring/gateway_health_export.py has no _logs_endpoint | ERROR: agent/monitoring/gateway_health_export.py has no _logs_endpoint"
 }

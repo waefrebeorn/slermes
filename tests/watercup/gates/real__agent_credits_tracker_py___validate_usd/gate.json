@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/credits_tracker.py has no _validate_usd | ERROR: agent/credits_tracker.py has no _validate_usd"
 }

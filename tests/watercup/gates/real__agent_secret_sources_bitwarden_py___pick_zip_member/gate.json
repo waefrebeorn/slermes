@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/secret_sources/bitwarden.py has no _pick_zip_member | ERROR: agent/secret_sources/bitwarden.py has no _pick_zip_member"
 }

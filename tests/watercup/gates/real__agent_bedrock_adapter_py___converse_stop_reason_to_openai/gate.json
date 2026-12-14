@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/bedrock_adapter.py has no _converse_stop_reason_to_openai | ERROR: agent/bedrock_adapter.py has no _converse_stop_reason_to_openai"
 }

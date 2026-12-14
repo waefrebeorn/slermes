@@ -100,5 +100,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "last_verdict": "| TWIN BLIND: C cups vary with the input but the twin answered one cup (179f6438b039) for all 31 inputs -- the twin never received the input (dotted/property fn,"
 }

@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "[20] [1,2]  C=a4f86e409634  PY=ac1b6208c06a  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=c2ea78d4ee08  PY=ac1b6208c06a  <<< CUP MISMATCH (FAP)"
 }

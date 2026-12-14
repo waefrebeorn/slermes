@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/plugin_llm.py has no _normalize_ref | ERROR: agent/plugin_llm.py has no _normalize_ref"
 }

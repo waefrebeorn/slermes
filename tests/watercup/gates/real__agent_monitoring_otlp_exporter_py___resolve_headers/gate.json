@@ -53,11 +53,11 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
+  "classification": "REAL_GAP",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
+  "previous_classification": "DUPLICATE",
   "superseded_by": "real__agent_monitoring_gateway_health_export_py___resolve_headers",
-  "relabel_note": "duplicate binding: this directory and real__agent_monitoring_gateway_health_export_py___resolve_headers both point at agent/monitoring/otlp_exporter.py:_resolve_headers. Only one claim per function may be counted, and real__agent_monitoring_gateway_health_export_py___resolve_headers is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (3f952430dda8) for all 31 inputs -- the port ignores its argument or the fixture never",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port he_resolve_headers @ src/agent/monitoring/monitoring_health_export.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
@@ -68,5 +68,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

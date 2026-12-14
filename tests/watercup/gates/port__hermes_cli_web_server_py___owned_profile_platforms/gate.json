@@ -59,9 +59,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict RETURN SHAPE (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "REAL_GAP",
+  "relabel_note": "| PORT BLIND: the twin answered 4 distinct cups but the C side answered ONE (564e0659ec0d) for all 31 inputs -- the port ignores its argument or the fixture never",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port owned_profile_platforms @ src/hermes_cli/web_server_gaps.c (PoP annotation)",
@@ -102,5 +102,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

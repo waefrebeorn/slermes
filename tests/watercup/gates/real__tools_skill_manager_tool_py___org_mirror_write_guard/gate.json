@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/skill_manager_tool.py has no _org_mirror_write_guard | ERROR: tools/skill_manager_tool.py has no _org_mirror_write_guard"
 }

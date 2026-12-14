@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/redact.py has no _has_http_method_substring | ERROR: agent/redact.py has no _has_http_method_substring"
 }

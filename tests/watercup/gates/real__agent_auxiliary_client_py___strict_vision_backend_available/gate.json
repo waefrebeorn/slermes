@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/auxiliary_client.py has no _strict_vision_backend_available | ERROR: agent/auxiliary_client.py has no _strict_vision_backend_available"
 }

@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: gateway/relay/__init__.py has no _policy_url | ERROR: gateway/relay/__init__.py has no _policy_url"
 }

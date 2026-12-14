@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: gateway/delivery.py has no _classify_dead_from_error_text | ERROR: gateway/delivery.py has no _classify_dead_from_error_text"
 }

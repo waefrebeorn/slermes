@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/curator.py has no _resolve_review_model | ERROR: agent/curator.py has no _resolve_review_model"
 }

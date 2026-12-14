@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/skill_commands.py has no describe_skill_invocation | ERROR: agent/skill_commands.py has no describe_skill_invocation"
 }

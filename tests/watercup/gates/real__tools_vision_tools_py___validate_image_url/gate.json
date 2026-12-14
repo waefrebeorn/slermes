@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/vision_tools.py has no _validate_image_url | ERROR: tools/vision_tools.py has no _validate_image_url"
 }

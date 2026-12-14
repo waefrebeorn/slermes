@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/credential_persistence.py has no _fingerprint_value | ERROR: agent/credential_persistence.py has no _fingerprint_value"
 }

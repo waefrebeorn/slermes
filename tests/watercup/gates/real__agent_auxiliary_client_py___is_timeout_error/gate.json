@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/auxiliary_client.py has no _is_timeout_error | ERROR: agent/auxiliary_client.py has no _is_timeout_error"
 }

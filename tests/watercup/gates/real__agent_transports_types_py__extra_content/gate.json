@@ -68,5 +68,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: <watercup_twin_runtime._DummySelf object at 0x000001EF2B07BD90> | ERROR: <watercup_twin_runtime._DummySelf object at 0x000001EF2B07BD90>"
 }

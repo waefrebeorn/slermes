@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: HARNESS CRASH for real__tools_tool_backend_helpers_py___scoped_credential (exit 3221226356):"
 }

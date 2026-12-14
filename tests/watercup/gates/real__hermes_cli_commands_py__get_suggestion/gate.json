@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: hermes_cli/commands.py has no get_suggestion | ERROR: hermes_cli/commands.py has no get_suggestion"
 }

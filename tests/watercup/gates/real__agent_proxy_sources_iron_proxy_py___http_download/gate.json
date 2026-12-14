@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/proxy_sources/iron_proxy.py has no _http_download | ERROR: agent/proxy_sources/iron_proxy.py has no _http_download"
 }

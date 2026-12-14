@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/skills_tool.py has no _skill_view_fingerprint | ERROR: tools/skills_tool.py has no _skill_view_fingerprint"
 }

@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: gateway/delivery.py has no _send_result_failed | ERROR: gateway/delivery.py has no _send_result_failed"
 }

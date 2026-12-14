@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/copilot_acp_client.py has no create | ERROR: agent/copilot_acp_client.py has no create"
 }

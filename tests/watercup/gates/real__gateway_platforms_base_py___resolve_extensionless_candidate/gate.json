@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: gateway/platforms/base.py has no _resolve_extensionless_candidate | ERROR: gateway/platforms/base.py has no _resolve_extensionless_candidate"
 }

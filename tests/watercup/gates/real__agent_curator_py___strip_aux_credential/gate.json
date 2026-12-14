@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/curator.py has no _strip_aux_credential | ERROR: agent/curator.py has no _strip_aux_credential"
 }

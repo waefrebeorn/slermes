@@ -96,5 +96,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- AttributeError: 'str' object has no attribute 'get' -- so the fixture does not fit the signature and"
 }

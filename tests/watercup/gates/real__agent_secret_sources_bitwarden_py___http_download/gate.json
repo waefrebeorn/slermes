@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/secret_sources/bitwarden.py has no _http_download | ERROR: agent/secret_sources/bitwarden.py has no _http_download"
 }

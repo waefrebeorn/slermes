@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/file_safety.py has no classify_cross_profile_target | ERROR: agent/file_safety.py has no classify_cross_profile_target"
 }

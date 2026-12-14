@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: utils/files.py has no normalize_proxy_env_vars | ERROR: utils/files.py has no normalize_proxy_env_vars"
 }

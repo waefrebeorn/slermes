@@ -68,5 +68,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- AttributeError: 'str' object has no attribute 'get' -- so the fixture does not fit the signature and"
 }

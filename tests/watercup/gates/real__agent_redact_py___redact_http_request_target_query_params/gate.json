@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/redact.py has no _redact_http_request_target_query_params | ERROR: agent/redact.py has no _redact_http_request_target_query_params"
 }

@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "| TWIN BLIND: C cups vary with the input but the twin answered one cup (4ce475c4a1cd) for all 31 inputs -- the twin never received the input (dotted/property fn,"
 }

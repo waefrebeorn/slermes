@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/auxiliary_client.py has no _resolve_auto | ERROR: agent/auxiliary_client.py has no _resolve_auto"
 }

@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/credential_sources.py has no _clear_auth_store_provider | ERROR: agent/credential_sources.py has no _clear_auth_store_provider"
 }

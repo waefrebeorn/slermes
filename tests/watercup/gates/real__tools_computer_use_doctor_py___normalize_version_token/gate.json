@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/computer_use/doctor.py has no _normalize_version_token | ERROR: tools/computer_use/doctor.py has no _normalize_version_token"
 }

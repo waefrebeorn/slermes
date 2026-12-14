@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: gateway/platforms/api_server.py has no _browser_control_transport_family | ERROR: gateway/platforms/api_server.py has no _browser_control_transport_family"
 }

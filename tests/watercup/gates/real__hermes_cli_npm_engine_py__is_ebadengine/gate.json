@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: hermes_cli/npm_engine.py has no is_ebadengine | ERROR: hermes_cli/npm_engine.py has no is_ebadengine"
 }

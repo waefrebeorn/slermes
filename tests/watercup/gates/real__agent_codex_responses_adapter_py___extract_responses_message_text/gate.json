@@ -68,5 +68,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/codex_responses_adapter.py has no _extract_responses_message_text | ERROR: agent/codex_responses_adapter.py has no _extract_responses_message_text"
 }

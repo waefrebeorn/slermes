@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: hermes_cli/npm_engine.py has no managed_npm_prefix | ERROR: hermes_cli/npm_engine.py has no managed_npm_prefix"
 }

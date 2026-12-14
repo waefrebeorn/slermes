@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/agent_init.py has no _normalize_route_base_url | ERROR: agent/agent_init.py has no _normalize_route_base_url"
 }

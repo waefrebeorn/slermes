@@ -109,6 +109,6 @@
   ],
   "out_of_domain_raises": "ValueError",
   "out_of_domain_reason": "empty or whitespace-only origin: the reference raises ValueError(\"Managed FAL queue origin is required\") while the C port returns NULL. A raise has no comparable cup, so those inputs are out of domain and the runner re-verifies the raise on every run.",
-  "last_verdict": "-> 34/36 cups MATCH LIVE Python",
+  "last_verdict": "[0]   C=d363910cc296  PY=ec30d4b75bf2  <<< CUP MISMATCH (FAP) [1]    C=d363910cc296  PY=ec30d4b75bf2  <<< CUP MISMATCH (FAP)",
   "relabeled_at": "2026-12-13"
 }

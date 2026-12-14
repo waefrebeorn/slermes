@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/transports/codex_app_server_session.py has no _apply_token_usage_notification | ERROR: agent/transports/codex_app_server_session.py has no _apply_token_usage_notification"
 }

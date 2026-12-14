@@ -26,7 +26,9 @@ def parse(log_path):
     out = {}
     cur = None
     for line in open(log_path, encoding='utf-8', errors='replace'):
-        m = re.match(r'-- (\S+) \(subsystem:', line)
+        line = line.rstrip(chr(13))
+        m = (re.match(r'-- (\S+) \(subsystem:', line)
+             or re.match(r'-- (\S+) --$', line))
         if m:
             cur = m.group(1)
             out.setdefault(cur, '')

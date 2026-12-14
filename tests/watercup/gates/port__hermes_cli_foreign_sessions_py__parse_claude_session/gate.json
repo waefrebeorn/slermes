@@ -103,5 +103,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "last_verdict": "ERROR: HARNESS CRASH for port__hermes_cli_foreign_sessions_py__parse_claude_session (exit 3221226356):"
 }

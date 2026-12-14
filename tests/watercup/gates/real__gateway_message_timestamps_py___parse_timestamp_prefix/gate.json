@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: gateway/message_timestamps.py has no _parse_timestamp_prefix | ERROR: gateway/message_timestamps.py has no _parse_timestamp_prefix"
 }

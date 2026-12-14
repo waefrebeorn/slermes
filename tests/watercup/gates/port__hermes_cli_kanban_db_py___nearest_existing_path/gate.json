@@ -104,5 +104,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "last_verdict": "[0]   C=745a5549ccb3  PY=68c29666d49b  <<< CUP MISMATCH (FAP) [1]    C=68c29066d49b  PY=68c29666d49b  <<< CUP MISMATCH (FAP) [8] a/b/c  C=68c2d166d49c  PY=a825bc82b411  <<< CUP MISMATCH (FAP) [9] a:b:c  C=c67803888670  PY=9f67f6bb45b3  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=b1591255b515  PY=68c29666d49b  <<< CUP MISMATCH (FAP) [21] x\ty  C=58e59537e1b0  PY=68c29666d49b  <<< CUP MISMATCH (FAP) line2  C=bed23eb91f0c  PY=68c29666d49b  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=8659c4a6de1f  PY=68c29666d49b  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=329c0ddeeece  PY=68c29"
 }

@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/coding_context.py has no _edit_format_line | ERROR: agent/coding_context.py has no _edit_format_line"
 }

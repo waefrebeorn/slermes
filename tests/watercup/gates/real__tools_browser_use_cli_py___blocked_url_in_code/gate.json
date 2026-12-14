@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/browser_use_cli.py has no _blocked_url_in_code | ERROR: tools/browser_use_cli.py has no _blocked_url_in_code"
 }

@@ -64,7 +64,7 @@
     "harness+twin rewired 2026-12-13: was a gap sentinel; port wac_handle_webhook @ src/plugins/platforms/whatsapp_cloud/whatsapp_cloud.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
-  "last_verdict": "lines = [\"  ERROR: %s\" % e] ERROR: <coroutine object WhatsAppCloudAdapter._handle_webhook at 0x00000127C5582680>",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- AttributeError: 'NoneType' object has no attribute 'Response' -- so the fixture does not fit the sig",
   "fixtures_previous": [
     "hello",
     "world",

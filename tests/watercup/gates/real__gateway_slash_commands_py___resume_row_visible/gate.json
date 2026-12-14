@@ -53,9 +53,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
-  "previous_classification": "STUB_GATE",
+  "classification": "REAL_GAP",
+  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (c7d874e64923) for all 31 inputs -- the port ignores its argument or the fixture never",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "gateway_slash_commands_py___resume_row_visible"
   ],
@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/context_references.py has no _code_fence_language | ERROR: agent/context_references.py has no _code_fence_language"
 }

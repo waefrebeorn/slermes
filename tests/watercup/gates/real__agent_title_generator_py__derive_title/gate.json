@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "[1]    C=06d7a6520d3a  PY=ffe7124fdf34  <<< CUP MISMATCH (FAP)"
 }

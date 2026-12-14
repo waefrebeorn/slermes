@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- TypeError: object of type '_DummySelf' has no len() -- so the fixture does not fit the signature and"
 }

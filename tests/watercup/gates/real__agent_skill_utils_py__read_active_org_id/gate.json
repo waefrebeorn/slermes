@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/skill_utils.py has no read_active_org_id | ERROR: agent/skill_utils.py has no read_active_org_id"
 }

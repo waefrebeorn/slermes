@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/web_tools.py has no _get_capability_backend | ERROR: tools/web_tools.py has no _get_capability_backend"
 }

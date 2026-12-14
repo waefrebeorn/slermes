@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
-  "previous_classification": "REAL_GAP",
+  "classification": "REAL_GAP",
+  "previous_classification": "DUPLICATE",
   "superseded_by": "real__agent_model_metadata_py__codex_oauth_token_fingerprint",
-  "relabel_note": "duplicate binding: this directory and real__agent_model_metadata_py__codex_oauth_token_fingerprint both point at agent/model_metadata.py:_codex_oauth_token_fingerprint. Only one claim per function may be counted, and real__agent_model_metadata_py__codex_oauth_token_fingerprint is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "| PORT BLIND: the twin answered 31 distinct cups but the C side answered ONE (f0a2957bb0a7) for all 31 inputs -- the port ignores its argument or the fixture neve",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port agent_model_metadata_u_codex_oauth_token_fingerprint @ src/agent/model_metadata.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

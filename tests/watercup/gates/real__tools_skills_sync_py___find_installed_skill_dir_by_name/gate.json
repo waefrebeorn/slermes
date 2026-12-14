@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/skills_sync.py has no _find_installed_skill_dir_by_name | ERROR: tools/skills_sync.py has no _find_installed_skill_dir_by_name"
 }

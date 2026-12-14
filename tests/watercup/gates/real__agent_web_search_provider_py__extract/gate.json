@@ -68,5 +68,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- NotImplementedError: <watercup_twin_runtime._DummySelf object at 0x000001D9ACE7B4D0> does not suppor"
 }

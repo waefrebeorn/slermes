@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: utils/files.py has no env_bool | ERROR: utils/files.py has no env_bool"
 }

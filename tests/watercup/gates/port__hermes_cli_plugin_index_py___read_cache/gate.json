@@ -100,5 +100,6 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers cf79c9632b656c6d and Python answers 782d0827ba415fad on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- RetiredUpdaterHook: hermes_cli.main_install_repair._reexec_dependency_sync_off_windows_shim is a ret"
 }

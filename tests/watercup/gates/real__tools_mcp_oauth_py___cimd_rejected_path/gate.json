@@ -68,5 +68,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not '_D"
 }

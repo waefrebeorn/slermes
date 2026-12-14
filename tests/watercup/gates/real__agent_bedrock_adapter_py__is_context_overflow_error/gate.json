@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/bedrock_adapter.py has no is_context_overflow_error | ERROR: agent/bedrock_adapter.py has no is_context_overflow_error"
 }

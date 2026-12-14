@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/skill_commands.py has no _extract_single_skill_user_instruction | ERROR: agent/skill_commands.py has no _extract_single_skill_user_instruction"
 }

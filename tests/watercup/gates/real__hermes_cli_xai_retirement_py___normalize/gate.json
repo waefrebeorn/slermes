@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "[2]   padded    C=65c2a0b52a28  PY=fec4da48e4fd  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=45c1d50cfca3  PY=aacf4954ad60  <<< CUP MISMATCH (FAP)"
 }

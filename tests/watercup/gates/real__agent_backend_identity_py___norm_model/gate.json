@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/backend_identity.py has no _norm_model | ERROR: agent/backend_identity.py has no _norm_model"
 }

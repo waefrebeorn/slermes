@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: gateway/platforms/msgraph_webhook.py has no _normalize_resource_value | ERROR: gateway/platforms/msgraph_webhook.py has no _normalize_resource_value"
 }

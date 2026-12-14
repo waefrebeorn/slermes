@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: missing twin.py for gate real__tools_send_message_tool_py___error | ERROR: missing twin.py for gate real__tools_send_message_tool_py___error"
 }

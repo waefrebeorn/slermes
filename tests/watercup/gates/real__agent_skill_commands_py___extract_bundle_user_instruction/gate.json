@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/skill_commands.py has no _extract_bundle_user_instruction | ERROR: agent/skill_commands.py has no _extract_bundle_user_instruction"
 }

@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: utils/files.py has no model_forces_max_completion_tokens | ERROR: utils/files.py has no model_forces_max_completion_tokens"
 }

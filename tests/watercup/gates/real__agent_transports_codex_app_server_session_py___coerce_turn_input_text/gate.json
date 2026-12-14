@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/transports/codex_app_server_session.py has no _coerce_turn_input_text | ERROR: agent/transports/codex_app_server_session.py has no _coerce_turn_input_text"
 }

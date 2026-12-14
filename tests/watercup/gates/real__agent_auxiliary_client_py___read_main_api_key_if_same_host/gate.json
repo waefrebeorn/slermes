@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/auxiliary_client.py has no _read_main_api_key_if_same_host | ERROR: agent/auxiliary_client.py has no _read_main_api_key_if_same_host"
 }

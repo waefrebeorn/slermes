@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/skills_tool.py has no _check_skill_view_dedup | ERROR: tools/skills_tool.py has no _check_skill_view_dedup"
 }

@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=c77377b86a304140 Py=c77377b86a304140) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

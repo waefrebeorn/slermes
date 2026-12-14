@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/account_usage.py has no _resolve_codex_usage_url | ERROR: agent/account_usage.py has no _resolve_codex_usage_url"
 }

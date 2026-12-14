@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "[0]   C=9b0cc572a929  PY=5a93cc92e259  <<< CUP MISMATCH (FAP) [1]    C=a08cf3d5721c  PY=5a93cc92e259  <<< CUP MISMATCH (FAP) [2]   padded    C=fe5eb7284c18  PY=1fbd541c4232  <<< CUP MISMATCH (FAP) [3] a  C=a08cb4d5721c  PY=7ccd263b11c0  <<< CUP MISMATCH (FAP) [4] A  C=a08c94d5721b  PY=daa219c00a64  <<< CUP MISMATCH (FAP) [5] abc  C=4904a1964ddb  PY=a2d6684a571c  <<< CUP MISMATCH (FAP) [6] ABC  C=328fa195afc7  PY=395bf379655f  <<< CUP MISMATCH (FAP) [7] a b c  C=e588ddad3ef7  PY=1b899c9cd7e6  <<< CUP MISMATCH (FAP) [8] a/b/c  C=302a13957680  PY=0cd9a096cba4  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
 }

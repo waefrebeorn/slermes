@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: hermes_cli/npm_engine.py has no actual_npm_version | ERROR: hermes_cli/npm_engine.py has no actual_npm_version"
 }

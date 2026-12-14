@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: agent/file_safety.py has no get_cross_profile_warning | ERROR: agent/file_safety.py has no get_cross_profile_warning"
 }

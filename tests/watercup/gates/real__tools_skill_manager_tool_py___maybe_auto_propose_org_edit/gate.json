@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: tools/skill_manager_tool.py has no _maybe_auto_propose_org_edit | ERROR: tools/skill_manager_tool.py has no _maybe_auto_propose_org_edit"
 }
