@@ -964,7 +964,9 @@ test-tts-text-normalize:
 # Combined check - lint, build, test suite
 check:
 	@echo "=== Check: lint ==="
-	bash -n tests/run_mission8_tests.sh 2>/dev/null || true
+	@# `|| true` made this lint step incapable of failing: a syntax error in the test script was
+	@# reported as "Check: lint" and then ignored. It now fails the check.
+	bash -n tests/run_mission8_tests.sh
 	@echo "=== Check: build ==="
 	$(MAKE) -j$(nproc) all
 	@echo "=== Check: test suite ==="

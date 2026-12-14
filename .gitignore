@@ -327,3 +327,4 @@ tests/watercup/gates/*/libpcre2-8.a
 web_server
 web_server.exe
 slermes-fuzz
+slermes/

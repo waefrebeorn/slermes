@@ -50,6 +50,13 @@ ifeq ($(origin CXX),default)
         CXX := $(shell command -v clang++ 2>/dev/null || command -v g++ 2>/dev/null || echo c++)
     endif
 endif
+# Windows toolchains append .exe to every linked program, so the install/uninstall recipes that name
+# `slermes` and `web_server` cannot find what the link actually produced. One definition, used by
+# build/install.mk.
+# $(CC) may be `ccache gcc`; the driver is the last word, and `ccache -dumpmachine` fails.
+CC_BIN := $(lastword $(CC))
+EXE_EXT := $(if $(findstring mingw,$(shell $(CC_BIN) -dumpmachine 2>/dev/null)),.exe,)
+
 ifeq ($(origin AR),default)
     # Probe the archiver next to the COMPILER first: on Windows PATH rarely has `ar`, and the
     # winlibs binutils that ships beside gcc.exe is the one that matches its object format.

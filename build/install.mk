@@ -18,7 +18,7 @@ SLERMES_HOME_DIR ?= $(HOME)/.slermes
 install: slermes
 	@echo "=== Installing Slermes ==="
 	install -d $(DESTDIR)$(BINDIR)
-	install -m 755 slermes $(DESTDIR)$(BINDIR)/slermes
+	install -m 755 slermes$(EXE_EXT) $(DESTDIR)$(BINDIR)/slermes$(EXE_EXT)
 	install -d $(DESTDIR)$(DOCDIR)
 	install -m 644 README.md $(DESTDIR)$(DOCDIR)/README.md
 	install -d $(DESTDIR)$(DATADIR)/docs
@@ -34,11 +34,11 @@ install: slermes
 	@echo "Run: slermes init  (then slermes --help)"
 
 install-gui: desktop-gui install
-	install -m 755 slermes-desktop-gui $(DESTDIR)$(BINDIR)/slermes-desktop-gui
+	install -m 755 slermes-desktop-gui$(EXE_EXT) $(DESTDIR)$(BINDIR)/slermes-desktop-gui$(EXE_EXT)
 	@echo "  Desktop GUI: $(DESTDIR)$(BINDIR)/slermes-desktop-gui"
 
 install-web: web_server install
-	install -m 755 web_server $(DESTDIR)$(BINDIR)/slermes-web-server
+	install -m 755 web_server$(EXE_EXT) $(DESTDIR)$(BINDIR)/slermes-web-server$(EXE_EXT)
 	@echo "  Web server: $(DESTDIR)$(BINDIR)/slermes-web-server"
 
 install-all: install-gui install-web
