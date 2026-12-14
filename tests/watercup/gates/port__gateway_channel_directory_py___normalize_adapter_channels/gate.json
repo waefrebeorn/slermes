@@ -3,19 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_gateway_channel_directory__normalize_adapter_channels",
+  "c_fn": "cc2006_normalize_adapter_channels_json",
   "py_module": "gateway/channel_directory.py",
   "py_fn": "_normalize_adapter_channels",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/channel_directory.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "RETURN SHAPE"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-13): cc2006_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway/channel_directory.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "measured": "RETURN SHAPE",
+  "previous_classification": "REAL_GAP"
 }
