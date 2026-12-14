@@ -319,3 +319,11 @@ cron/executions.db
 cron/executions.db-shm
 cron/executions.db-wal
 trajectory_samples.jsonl
+
+# Generated or built artifacts that were being tracked (every build dirtied the tree):
+build/.dupes_symbols.json
+tests/.testbin/
+tests/watercup/gates/*/libpcre2-8.a
+web_server
+web_server.exe
+slermes-fuzz

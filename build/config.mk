@@ -231,8 +231,10 @@ endif
 # Optional ncurses full-screen TUI (enabled when ncurses is available)
 TUI_INC = -I lib/libncurses/include
 TUI_LIB = lib/libncurses/lib/libncursesw.a lib/libncurses/lib/libpanelw.a
-TUI_SRC = src/cli/tui_fullscreen.c src/cli/tui_eventpub.c src/cli/tui_slash_worker.c src/cli/tui_entry.c src/cli/tui_json_rpc.c src/cli/tui_transport.c src/cli/tui_layout.c src/cli/tui_render.c src/cli/tui_websocket.c
-TUI_OBJ = src/cli/tui_fullscreen.o src/cli/tui_eventpub.o src/cli/tui_slash_worker.o src/cli/tui_entry.o src/cli/tui_json_rpc.o src/cli/tui_transport.o src/cli/tui_layout.o src/cli/tui_render.o src/cli/tui_websocket.o
+# These moved to src/hermes_cli/ and the list was never updated, so `make tui` died with
+# "No rule to make target 'src/cli/tui_eventpub.o'". tui_transport.c no longer exists at all.
+TUI_SRC = src/cli/tui_fullscreen.c src/hermes_cli/tui_eventpub.c src/hermes_cli/tui_slash_worker.c src/hermes_cli/tui_entry.c src/hermes_cli/tui_json_rpc.c src/hermes_cli/tui_layout.c src/hermes_cli/tui_render.c src/hermes_cli/tui_websocket.c
+TUI_OBJ = src/cli/tui_fullscreen.o src/hermes_cli/tui_eventpub.o src/hermes_cli/tui_slash_worker.o src/hermes_cli/tui_entry.o src/hermes_cli/tui_json_rpc.o src/hermes_cli/tui_layout.o src/hermes_cli/tui_render.o src/hermes_cli/tui_websocket.o
 
 # Auto-detect: check if local ncurses headers AND libs exist
 ifneq ("$(wildcard lib/libncurses/include/curses.h)","")
