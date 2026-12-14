@@ -1055,8 +1055,15 @@ def build_harness(gate_dir, g, force=False):
                                  if os.path.basename(o) not in offenders]
                     r2 = r3
                     r = r3  # the tier's last attempt IS the best error state
-        raise RuntimeError("BUILD FAIL (link) for %s:\n%s"
-                           % (g["name"], r.stderr))
+        # The archive tier runs FIRST and its failure is the useful one: the incremental walk below
+        # only chases the symbols it happens to see, and its error is what used to be reported --
+        # hiding why the archive (which has every symbol) was not enough. Say both.
+        why = next((msg for name, msg in globals().get("_FULL_TIER_MISSES", [])
+                    if name == g["name"]), "")
+        raise RuntimeError("BUILD FAIL (link) for %s%s:\n%s"
+                           % (g["name"],
+                              ("\n  archive tier said:\n" + why) if why else "",
+                              r.stderr))
     return out
 
 
@@ -1138,6 +1145,26 @@ _build_vendored_syms()
 _ARCHIVE_CACHE = []
 
 
+_WHISPER_LIBS = []
+
+
+def _whisper_archives():
+    """The vendored whisper archives, when they exist.
+
+    The gate archive contains lib/whisper_cpp/whisper_wrapper.o (an object that any transcription
+    port pulls in), and that object calls whisper_context_default and friends, which live in
+    lib/whisper_cpp/lib/libwhisper.a -- NOT in our object tree. Without these on the link line the
+    archive tier failed with "undefined reference to whisper_context_default" and the gate reported
+    BUILD FAIL (link) that read like a missing port.
+    """
+    if _WHISPER_LIBS:
+        return _WHISPER_LIBS[0]
+    import glob as _g
+    found = [p.replace("\\", "/") for p in _g.glob(os.path.join(REPO, "lib/whisper_cpp/lib/*.a"))]
+    _WHISPER_LIBS.append(found)
+    return found
+
+
 def _watercup_object_archive():
     """Every prebuilt object (minus main.o) in one archive, rebuilt when any member is newer."""
     import glob as _glob_a
@@ -1150,7 +1177,13 @@ def _watercup_object_archive():
     path = os.path.join(HERE, "build", "_all_objects.a")
     objs = sorted(_glob_a.glob(os.path.join(REPO, "src", "**", "*.o"), recursive=True)
                   + _glob_a.glob(os.path.join(REPO, "lib", "**", "*.o"), recursive=True))
-    objs = [o for o in objs if os.path.basename(o) != "main.o"]
+    # whisper_wrapper.o is a C++ object that calls into libwhisper/ggml; putting it in the archive
+    # means any gate that touches a whisper symbol drags it in and the link then fails on C++ runtime
+    # symbols it cannot see ("undefined reference to whisper_context_default", then to ggml_*). It is
+    # not part of the C port's callable surface, so it is not an archive member.
+    objs = [o for o in objs
+            if os.path.basename(o) != "main.o"
+            and not o.replace("\\", "/").endswith("lib/whisper_cpp/whisper_wrapper.o")]
     newest = max((os.path.getmtime(o) for o in objs), default=0)
     if not (os.path.exists(path) and os.path.getmtime(path) >= newest):
         rsp = os.path.join(BUILD, "_ar_members.rsp")
