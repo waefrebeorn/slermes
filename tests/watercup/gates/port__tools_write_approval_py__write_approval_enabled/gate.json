@@ -2,8 +2,8 @@
   "name": "port__tools_write_approval_py__write_approval_enabled",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
   "c_fn": "wa47_write_approval_enabled_json",
   "c_src": "harness.c",
   "cflags": [],
@@ -12,7 +12,7 @@
   ],
   "py_module": "tools/write_approval.py",
   "py_fn": "write_approval_enabled",
-  "relabel_note": "PORTED (measured 2026-12-09): new wa47_write_approval_enabled_json. wc_fast MATCH, 7 fixtures.",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
   "inputs": [
     "{\"in_subsystems\": true, \"cfg_value\": true}",
     "{\"in_subsystems\": true, \"cfg_value\": \"Yes\"}",
@@ -22,5 +22,6 @@
     "{\"in_subsystems\": true, \"raises\": true}",
     "{\"in_subsystems\": true, \"cfg_value\": 1}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

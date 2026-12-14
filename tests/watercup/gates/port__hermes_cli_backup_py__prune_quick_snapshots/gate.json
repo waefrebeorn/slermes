@@ -30,6 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "evidence_level": "unclassified_form"
+  "classification": "REAL_GAP",
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (6e9ec2f97b15) for all 5 i",
+  "relabeled_at": "2026-12-13"
 }

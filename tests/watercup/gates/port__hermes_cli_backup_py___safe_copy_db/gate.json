@@ -30,9 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_backup_py___safe_copy_db"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: NON-DISCRIMINATING: every input produced one cup (C=7b75b6f6e7feada0 Py=7b75b6f6e7feada0) -- the fix",
+  "relabeled_at": "2026-12-13"
 }

@@ -34,7 +34,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core). Normalized listing with enabled filter; execution lookups empty in sandbox (null fields).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 2 cup mismatches (FAP)",
+  "relabeled_at": "2026-12-13"
 }

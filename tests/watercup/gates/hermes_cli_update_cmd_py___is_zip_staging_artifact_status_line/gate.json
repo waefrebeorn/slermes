@@ -28,11 +28,12 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new uc_is_zip_staging_line_json. wc_fast MATCH, 7 fixtures.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR (untraceable): hermes_cli/update_cmd.py:_is_zip_staging_artifact_status_line \u2014 excluded from t",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___is_zip_staging_artifact_status_line"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

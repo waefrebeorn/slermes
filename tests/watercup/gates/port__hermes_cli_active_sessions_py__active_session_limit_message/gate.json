@@ -27,14 +27,15 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_active_sessions_py__active_session_limit_message both point at hermes_cli/active_sessions.py:active_session_limit_message. Only one claim per function may be counted, and hermes_cli_active_sessions_py__active_session_limit_message is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_active_sessions_py__active_session_limit_message; this gate is the keeper",
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: the JSON object must be str, b",
   "previous_relabel_note": "withdrawn: the C body of hermes_cli_active_sessions_active_session_limit_message (src\\hermes_cli\\active_sessions.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one.",
   "measured": "MATCH",
   "measured_note": "5/5 cases: no holders, one holder, x2 ordering, age detail, and unknown-surface holders. The old port printed pre-refactor wording with no holder detail at all.",
   "supersedes": [
     "hermes_cli_active_sessions_py__active_session_limit_message"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

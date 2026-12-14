@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL) and the twin rendered constant \"void\". Both now materialize a temp HERMES_HOME agent.log, capture stdout, normalize the home path. Port fix: header filter_desc lacked the Python \" [..]\" brackets. Happy path measured (no-filter, level, session); error arms (unknown log/missing file/bad level/since/component -- both sides exit(1)) and since/component filters unmeasured. wc_fast MATCH, 5 fixtures.",
-  "evidence_level": "unclassified_form"
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 5 cup mismatches (FAP)",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

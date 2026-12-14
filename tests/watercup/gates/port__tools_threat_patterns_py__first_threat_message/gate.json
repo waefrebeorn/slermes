@@ -2,8 +2,8 @@
   "name": "port__tools_threat_patterns_py__first_threat_message",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
+  "classification": "DEAD_PATH",
+  "previous_classification": "PORTED",
   "c_fn": "tp45_first_threat_message_json",
   "c_src": "harness.c",
   "cflags": [],
@@ -12,11 +12,12 @@
   ],
   "py_module": "tools/threat_patterns.py",
   "py_fn": "first_threat_message",
-  "relabel_note": "PORTED (measured 2026-12-09): new tp45_first_threat_message_json. wc_fast MATCH, 3 fixtures.",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/threat_patterns.py is gone from the quarry",
   "inputs": [
     "{\"findings\": []}",
     "{\"findings\": [\"prompt_injection\"]}",
     "{\"findings\": [\"invisible_unicode_U+200B\"]}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

@@ -33,6 +33,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "evidence_level": "unclassified_form"
+  "classification": "STUB_GATE",
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: |                                                              ~~~~^~~",
+  "relabeled_at": "2026-12-13"
 }

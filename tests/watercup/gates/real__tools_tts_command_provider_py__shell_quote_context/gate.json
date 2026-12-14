@@ -17,7 +17,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "inputs": [
     "0|abc",
     "3|abc",
@@ -35,8 +35,9 @@
     "2|a\\",
     "-1|abc"
   ],
-  "relabel_note": "re-measured: all cups MATCH LIVE Python",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: No module named 'tools.tts_command_provider'",
   "previous_classification": "PORTED",
   "previous_relabel_note": "Known divergence outside the gated range: python raises IndexError when position exceeds len(template); the C walks to NUL and returns None. Callers pass an in-string position, so fixtures stay in range; recorded rather than papered over.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

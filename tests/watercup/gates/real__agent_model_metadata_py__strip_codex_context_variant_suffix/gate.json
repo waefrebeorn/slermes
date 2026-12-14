@@ -31,8 +31,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "Real port wired (src/agent/model_metadata.c). Fixtures chosen to discriminate: valid variants incl. the gpt-6 bases that the stale eligible table used to reject, the invalid gpt-5.5-900k alias that must be refused, a vendor-prefixed id, and the bare base without the suffix.",
-  "evidence_level": "unclassified_form"
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

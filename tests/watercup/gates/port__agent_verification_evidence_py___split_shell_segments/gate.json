@@ -38,8 +38,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to ve_split_shell_segments (verif_evidence_flow2.c: public wrapper over the seam segmentation port with a newly implemented real shlex.split seam, posix and non-posix) with twin strengthened to pass fixture command/posix (the generated twin forced command to \"\"); 17 cases (empty, plain, &&/;/|/|| operators, quoted segments, unbalanced quote -> [], trailing operator -> [], trailing semicolon ok, escaped space, escaped quote in double quotes, redirect 2>&1 not an operator, trailing & -> [], &&& -> [], posix=false quoting, null/absent command). Verdict MATCH REFUSED1: the runner excluded one twin-raised (TypeError) case from comparison; all compared cases agree. Byte-exact commands ride command_hex (wc_fast quoting desyncs on backslash-quote sequences). Sibling sigusr1 gate re-measures MATCH.",
+  "classification": "DIVERGENT",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 2 cup mismatches (FAP)",
   "note": "PORTED (measured shape). Split shell segments single arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabeled_at": "2026-12-13"
 }

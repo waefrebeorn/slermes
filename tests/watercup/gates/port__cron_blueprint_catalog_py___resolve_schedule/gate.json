@@ -33,9 +33,12 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "blueprint_catalog_resolve_schedule"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'int' object has no attri",
+  "relabeled_at": "2026-12-13"
 }

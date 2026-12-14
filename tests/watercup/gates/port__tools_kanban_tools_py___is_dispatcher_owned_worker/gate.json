@@ -2,8 +2,8 @@
   "name": "port__tools_kanban_tools_py___is_dispatcher_owned_worker",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
   "c_fn": "kt46_is_dispatcher_owned_worker_json",
   "c_src": "harness.c",
   "cflags": [],
@@ -12,12 +12,13 @@
   ],
   "py_module": "tools/kanban_tools.py",
   "py_fn": "_is_dispatcher_owned_worker",
-  "relabel_note": "PORTED (measured 2026-12-09): new kt46_is_dispatcher_owned_worker_json. wc_fast MATCH, 4 fixtures.",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
   "inputs": [
     "{\"ctx_value\": true}",
     "{\"ctx_value\": false}",
     "{\"ctx_value\": null}",
     "{\"ctx_raises\": true}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

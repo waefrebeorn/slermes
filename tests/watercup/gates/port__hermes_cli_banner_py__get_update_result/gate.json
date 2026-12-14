@@ -35,7 +35,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "fixture_note": "Timeout values only. The old fixture passed 1024.0, and BOTH sides wait that long for a prefetch that never started (Event.wait(1024) / the port's sleep loop), so the gate hung for 17 minutes. No prefetch runs in the gate, so both sides can only answer None; the fixture keeps the call bounded and the note records why it cannot discriminate further.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: NON-DISCRIMINATING: every input produced one cup (C=38bf9feee8aaf9f0 Py=38bf9feee8aaf9f0) -- the fix",
+  "relabeled_at": "2026-12-13"
 }

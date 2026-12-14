@@ -30,9 +30,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "REAL_GAP",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (57979b452861) for all 2 i",
   "measured": "MATCH",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

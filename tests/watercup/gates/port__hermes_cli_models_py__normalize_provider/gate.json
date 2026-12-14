@@ -32,8 +32,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to normalize_provider (provider_meta.c); 8 discriminating cases (null, empty, GLM alias, Google alias, internal-space passthrough, auto, custom passthrough, absent-key GLM default arm). Port fixes: empty string now maps to openrouter like Python (provider or openrouter), and trim/lower no longer truncates at internal whitespace (full Python strip set).",
+  "classification": "DIVERGENT",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
   "note": "PORTED (measured shape). Normalize provider alias arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabeled_at": "2026-12-13"
 }

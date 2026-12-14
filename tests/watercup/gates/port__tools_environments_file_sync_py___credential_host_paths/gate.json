@@ -28,10 +28,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DEAD_PATH",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new fs42_credential_host_paths_json. wc_fast MATCH, 2 fixtures.",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/environments/file_sync.py is gone from the quarry",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }
