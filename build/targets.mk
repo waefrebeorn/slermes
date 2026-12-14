@@ -172,7 +172,7 @@ tui: $(PHASE5_OBJ) $(TUI_OBJ) src/main.o $(HERMES_CLI_PORT_OBJ) $(HERMES_CLI_POR
 	@rm -f tui.link.rsp; for o in $^; do echo $$o >> tui.link.rsp; done
 	$(CC) $(CFLAGS) -DHAS_NCURSES_TUI -o slermes-tui @tui.link.rsp $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) $(WS_LIBS) $(if $(wildcard $(ALSA_LIB)),-lasound,) \
 		-L lib/syslib -L lib/libncurses/lib \
-		$(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS),$(if $(TINFO_IS_BUNDLED),,-ltinfo)) -lstdc++ \
+		-Wl,--start-group $(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS),$(if $(TINFO_IS_BUNDLED),,-ltinfo)) -Wl,--end-group -lstdc++ \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
 	@rm -f tui.link.rsp
 	@echo "slermes-tui built with ncurses TUI support"
@@ -213,7 +213,7 @@ desktop-gui: check-desktop-available $(DESKTOP_GUI_OBJ) $(PET_OBJ) $(WUBUZIP_OBJ
 # web_server.c is a real socket server: select/recv/socket/htons resolve through ws2_32 on
 # Windows. The slermes link already carries it; this target did not, so it failed on the first
 # __imp_select.
-WS_LIBS := -lws2_32 -lbcrypt -lcrypt32 -lgdi32 -lcomctl32
+WS_LIBS := -lws2_32 -lbcrypt -lcrypt32 -lgdi32 -lcomctl32 -lopengl32
 
 # ALSA only exists on Linux; the TUI recipe used to pass -lasound unconditionally, so on Windows the
 # link stopped at "cannot find -lasound" -- the last error of six in that target.

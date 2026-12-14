@@ -10,6 +10,11 @@
 # as a silent pass; a build failure is a failure, not a skip.
 #
 # Usage: bash tests/run_mission8_tests.sh
+# Compiler: honour $CC so the script uses the toolchain the build uses. A bare `gcc` resolves to
+# the MSYS2 one (or to nothing) on Windows and every test reported "build failed" for a reason
+# that has nothing to do with the test.
+CC="${CC:-gcc}"
+
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -56,7 +61,7 @@ echo "=== Mission 8 Test Suite ==="
 echo ""
 echo "--- Building tests ---"
 
-if gcc $FLAGS -o "$OUTDIR/test_api" tests/integration/test_api_endpoints.c \
+if "$CC" $FLAGS -o "$OUTDIR/test_api" tests/integration/test_api_endpoints.c \
     lib/libhttp/http.o lib/libjson/json.o lib/libbase64/base64.o $LIBS \
     2> "$OUTDIR/build_api.err"; then
   echo "  Built: test_api_endpoints"
@@ -66,7 +71,7 @@ else
   FAIL=$((FAIL + 1))
 fi
 
-if gcc $FLAGS -o "$OUTDIR/test_cli" tests/cli/test_cli_tests.c \
+if "$CC" $FLAGS -o "$OUTDIR/test_cli" tests/cli/test_cli_tests.c \
     lib/libjson/json.o $LIBS 2> "$OUTDIR/build_cli.err"; then
   echo "  Built: test_cli"
 else
@@ -75,8 +80,10 @@ else
   FAIL=$((FAIL + 1))
 fi
 
-if gcc $FLAGS -I lib/libdb -o "$OUTDIR/test_state_db" tests/state_db/test_state_db.c \
-    lib/libdb/sqlite3.o lib/libdb/db.o $LIBS 2> "$OUTDIR/build_state.err"; then
+# lib/libdb/db.o calls path_rename_replace(), which lives in lib/libpath/path.o. The link listed only
+# the db objects, so this test could never build and reported "build failed" on every run.
+if "$CC" $FLAGS -I lib/libdb -o "$OUTDIR/test_state_db" tests/state_db/test_state_db.c \
+    lib/libdb/sqlite3.o lib/libdb/db.o lib/libpath/path.o $LIBS 2> "$OUTDIR/build_state.err"; then
   echo "  Built: test_state_db"
 else
   echo "  FAIL: test_state_db (build failed)"
@@ -85,7 +92,7 @@ else
 fi
 
 # UI Tests: tui.o pulls in libjson + libbase64, so link those too.
-if gcc $FLAGS -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=199309L -I lib/libncurses/include -I lib/libtui \
+if "$CC" $FLAGS -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=199309L -I lib/libncurses/include -I lib/libtui \
     -o "$OUTDIR/test_ui" tests/ui/test_ui_harness.c lib/libtui/tui.o \
     lib/libcurses_widget/curses_widget.o lib/libjson/json.o lib/libbase64/base64.o \
     $LIBS 2> "$OUTDIR/build_ui.err"; then
