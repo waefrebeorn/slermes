@@ -34,14 +34,15 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and approval_mask_quoted_newlines both point at tools/approval_quoted_newlines.py:_mask_quoted_newlines. Only one claim per function may be counted, and approval_mask_quoted_newlines is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "relabel_note": "-> all 6 cups MATCH LIVE Python",
+  "previous_classification": "DUPLICATE",
   "previous_relabel_note": "duplicate binding: this directory and approval_mask_quoted_newlines both point at tools/approval.py:_mask_quoted_newlines. Only one claim per function may be counted, and approval_mask_quoted_newlines is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "superseded_by": "approval_mask_quoted_newlines",
   "note": "PORTED 8/8 with real multi-line commands (see approval_mask_quoted_newlines). The old fixture contained no newline at all, so the gate could not fail.",
   "moved_from": "tools/approval_quoted_newlines.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_quoted_newlines.py -> approval/detection/quoted_newlines.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

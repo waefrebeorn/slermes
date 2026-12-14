@@ -33,5 +33,6 @@
   "moved_from": "tools/environments/base_output.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/base_output.py -> terminal_backends/environment_output.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=76f6f3f41a28d5d7 Py=6dd6b2992c8ff025) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

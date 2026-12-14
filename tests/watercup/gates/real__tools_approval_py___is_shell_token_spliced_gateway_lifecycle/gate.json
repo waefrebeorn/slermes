@@ -32,5 +32,6 @@
   "moved_from": "tools/approval_detection.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_detection.py -> approval/detection/patterns.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=2df6c93ff94788c9 Py=7d35454bff9d36b6) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

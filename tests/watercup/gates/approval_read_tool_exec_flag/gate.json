@@ -22,5 +22,6 @@
   "relabel_note": "duplicate binding: this directory and real__tools_approval_py___read_tool_exec_flag both point at tools/approval.py:_read_tool_exec_flag. Only one claim per function may be counted, and real__tools_approval_py___read_tool_exec_flag is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _read_tool_exec_flag (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__tools_approval_py___read_tool_exec_flag",
-  "moved_from": "tools/approval_detection.py"
+  "moved_from": "tools/approval_detection.py",
+  "last_verdict": "ERROR: HARNESS CRASH for approval_read_tool_exec_flag (exit 2): bad input hello"
 }

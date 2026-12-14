@@ -33,5 +33,6 @@
   "moved_from": "tools/transcription_tools.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/transcription_tools.py -> speech/transcription/transcriber.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: argument of type 'NoneType' is not a container or iterable -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

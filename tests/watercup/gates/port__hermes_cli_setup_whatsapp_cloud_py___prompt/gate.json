@@ -52,5 +52,6 @@
   "moved_from": "hermes_cli/setup_whatsapp_cloud.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/setup_whatsapp_cloud.py -> plugins/platforms/whatsapp_cloud/setup_wizard.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "ERROR: HARNESS ARITY for port__hermes_cli_setup_whatsapp_cloud_py___prompt: 0 cups for 5 inputs"
 }

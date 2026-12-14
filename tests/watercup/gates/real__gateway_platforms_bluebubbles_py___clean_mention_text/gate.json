@@ -37,5 +37,6 @@
   "moved_from": "gateway/platforms/bluebubbles.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: '_DummySelf' object is not iterable -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

@@ -36,5 +36,6 @@
   "moved_from": "tools/mcp/dashboard_oauth.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/mcp/dashboard_oauth.py -> tools/mcp/auth/flows.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=1fb46c06a959af05 Py=c1d4dd4a2ac30057) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

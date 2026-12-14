@@ -37,5 +37,6 @@
   "moved_from": "tools/async_delegation.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/async_delegation.py -> agent/subagents/background.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "ERROR: <agent.daemon_pool.DaemonThreadPoolExecutor object at 0x0000016F05013110>"
 }

@@ -40,5 +40,6 @@
   "moved_from": "tools/environments/modal.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/modal.py -> terminal_backends/modal.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: module() missing required argument 'name' (pos 1) -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

@@ -32,5 +32,6 @@
   "moved_from": "tools/approval_detection.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_detection.py -> approval/detection/patterns.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "ERROR: approval/detection/patterns.py._iter_shell_command_word_spans is a generator/contextmanager; its value cannot be compared"
 }

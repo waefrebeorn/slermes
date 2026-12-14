@@ -36,5 +36,6 @@
   "moved_from": "tools/approval_floors.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_floors.py -> approval/floors.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=509dc790c56fc2af Py=d50dc2eed4ec8117) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

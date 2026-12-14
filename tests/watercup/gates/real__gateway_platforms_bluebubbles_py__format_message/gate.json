@@ -26,13 +26,14 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "REAL_GAP",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/bluebubbles.py",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "relabel_note": "PORT BLIND: the twin answered 4 distinct cups but the C side answered ONE (d9f212b63397) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "moved_from": "gateway/platforms/bluebubbles.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

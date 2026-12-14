@@ -33,5 +33,6 @@
   "moved_from": "tools/env_probe.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/env_probe.py -> agent/environment_probe.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=f66baa679cb41c5f Py=f3ee94f72f48b2a1) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

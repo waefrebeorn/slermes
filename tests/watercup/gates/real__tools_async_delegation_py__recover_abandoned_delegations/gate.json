@@ -37,5 +37,6 @@
   "moved_from": "tools/async_delegation.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/async_delegation.py -> agent/subagents/background.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=bb9d1f533a94233d Py=1560290eb0f66d5e) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

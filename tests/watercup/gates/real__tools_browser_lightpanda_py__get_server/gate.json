@@ -34,5 +34,6 @@
   "moved_from": "tools/browser_lightpanda.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/browser_lightpanda.py -> browser/lightpanda.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=a314e86fdc522507 Py=8875552771821341) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

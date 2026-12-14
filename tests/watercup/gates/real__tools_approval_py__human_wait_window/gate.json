@@ -32,5 +32,6 @@
   "moved_from": "tools/approval_human_wait.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_human_wait.py -> approval/human_wait.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "ERROR: approval/human_wait.py.human_wait_window is a generator/contextmanager; its value cannot be compared"
 }

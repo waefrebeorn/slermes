@@ -34,5 +34,6 @@
   "moved_from": "gateway/platforms/whatsapp_cloud.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/whatsapp_cloud.py -> plugins/platforms/whatsapp_cloud/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "lines = [\"  ERROR: %s\" % e] ERROR: <coroutine object BasePlatformAdapter.send_slash_confirm at 0x00000127C5B0CD00>"
 }

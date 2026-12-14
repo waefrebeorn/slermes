@@ -33,5 +33,6 @@
   "moved_from": "tools/env_probe.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/env_probe.py -> agent/environment_probe.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: 'NoneType' object is not iterable -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

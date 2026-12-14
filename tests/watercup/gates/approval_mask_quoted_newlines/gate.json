@@ -34,5 +34,6 @@
     "echo \"unclosed",
     "echo \"$(printf 'a\\nb')\"",
     "ls -la"
-  ]
+  ],
+  "last_verdict": "lin  C=04a4501df005  PY=c0fd26f8cfe2  <<< CUP MISMATCH (FAP) sudo reboot'  C=6a310b23c590  PY=5e6221e20271  <<< CUP MISMATCH (FAP) sudo reboot  C=34a9fb97ef5f  PY=1a71cb047ac4  <<< CUP MISMATCH (FAP)"
 }

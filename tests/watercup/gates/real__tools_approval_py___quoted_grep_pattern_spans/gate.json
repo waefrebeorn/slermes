@@ -26,14 +26,15 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
-  "previous_classification": "REAL_GAP",
+  "classification": "REAL_GAP",
+  "relabel_note": "PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (29aab4d49971) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_approval_py___quoted_grep_pattern_spans"
   ],
   "moved_from": "tools/approval_grep_spans.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_grep_spans.py -> approval/detection/grep_spans.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

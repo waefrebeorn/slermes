@@ -33,5 +33,6 @@
   "relabel_note": "duplicate binding: this directory and real__tools_approval_py___read_shell_word both point at tools/approval.py:_read_shell_word. Only one claim per function may be counted, and real__tools_approval_py___read_shell_word is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _read_shell_word (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__tools_approval_py___read_shell_word",
-  "moved_from": "tools/approval_detection.py"
+  "moved_from": "tools/approval_detection.py",
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- ValueError: arity:3 -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

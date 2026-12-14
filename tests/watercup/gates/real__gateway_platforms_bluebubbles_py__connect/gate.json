@@ -37,5 +37,6 @@
   "moved_from": "gateway/platforms/bluebubbles.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=b91c36996369f45f Py=6a4f29ea2f060c6e) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

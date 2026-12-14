@@ -39,5 +39,6 @@
   "moved_from": "tools/approval_smart.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_smart.py -> approval/smart.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 4 input(s) -- ModuleNotFoundError: No module named 'tools.approval_smart' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

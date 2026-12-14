@@ -28,5 +28,6 @@
   "moved_from": "tools/environments/vercel_sandbox.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "[0] {\"expected\": \"1:vercel\"}  C=f191e84857f6  PY=799b57913fc8  <<< CUP MISMATCH (FAP)"
 }

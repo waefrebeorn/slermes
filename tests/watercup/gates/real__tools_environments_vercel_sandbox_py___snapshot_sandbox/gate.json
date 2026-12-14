@@ -22,12 +22,13 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "classification": "PORTED",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "note": "PORTED (measured shape). Snapshot sandbox arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE",
+  "previous_classification": "DEAD_PATH",
   "moved_from": "tools/environments/vercel_sandbox.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

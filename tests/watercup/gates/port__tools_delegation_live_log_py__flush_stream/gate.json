@@ -40,5 +40,6 @@
   "moved_from": "tools/delegation_live_log.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/delegation_live_log.py -> agent/subagents/live_log.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: can only join an iterable -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

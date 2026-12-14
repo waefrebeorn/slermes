@@ -38,5 +38,6 @@
   "moved_from": "gateway/platforms/whatsapp_cloud.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/whatsapp_cloud.py -> plugins/platforms/whatsapp_cloud/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=1f4faabefe20cc78 Py=1f4faabefe20cc78) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

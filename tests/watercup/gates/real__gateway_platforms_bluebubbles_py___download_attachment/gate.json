@@ -37,5 +37,6 @@
   "moved_from": "gateway/platforms/bluebubbles.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "lines = [\"  ERROR: %s\" % e] ERROR: <coroutine object BlueBubblesAdapter._download_attachment at 0x0000024AC7C3BE00>"
 }

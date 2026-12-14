@@ -35,5 +35,6 @@
   "moved_from": "tools/delegation_live_log.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/delegation_live_log.py -> agent/subagents/live_log.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=e4e508baa9b0d91c Py=f2d953523b3d9c44) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

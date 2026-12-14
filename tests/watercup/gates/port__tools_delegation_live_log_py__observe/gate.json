@@ -40,5 +40,6 @@
   "moved_from": "tools/delegation_live_log.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/delegation_live_log.py -> agent/subagents/live_log.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "TWIN BLIND: C cups vary with the input but the twin answered one cup (26ff6f7d3cf0) for all 5 inputs -- the twin never received the input (dotted/property fn, or it needs a real receiver object)."
 }

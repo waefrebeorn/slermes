@@ -39,5 +39,6 @@
   "moved_from": "tools/voice_mode.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/voice_mode.py -> speech/voice/mode.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- RuntimeError: Termux voice capture requires the termux-api package and app."
 }

@@ -35,5 +35,6 @@
   "moved_from": "gateway/platforms/signal.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/signal.py -> plugins/platforms/signal/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for gateway_platforms_signal_py___is_image_ext:"
 }

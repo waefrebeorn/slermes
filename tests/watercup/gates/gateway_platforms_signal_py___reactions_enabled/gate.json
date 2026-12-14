@@ -35,5 +35,6 @@
   "moved_from": "gateway/platforms/signal.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/signal.py -> plugins/platforms/signal/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=d89fd38c8b562804 Py=d89fd48c8b5629b7) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

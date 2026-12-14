@@ -27,9 +27,9 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and approval_strip_shell_word_syntax both point at tools/approval_detection.py:_strip_shell_word_syntax. Only one claim per function may be counted, and approval_strip_shell_word_syntax is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_classification": "REAL_GAP",
+  "classification": "REAL_GAP",
+  "relabel_note": "PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (eac81e0b7e78) for all 6 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "previous_classification": "DUPLICATE",
   "supersedes": [
     "approval_strip_shell_word_syntax"
   ],
@@ -39,5 +39,6 @@
   "moved_from": "tools/approval_detection.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_detection.py -> approval/detection/patterns.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

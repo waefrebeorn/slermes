@@ -33,5 +33,6 @@
   "moved_from": "tools/terminal_tool_config.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/terminal_tool_config.py -> terminal_backends/config.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=6abec75346490827 Py=06e162ed44fb63a5) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

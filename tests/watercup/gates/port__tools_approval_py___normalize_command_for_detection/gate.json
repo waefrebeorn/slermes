@@ -39,5 +39,6 @@
   "moved_from": "tools/approval_detection.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_detection.py -> approval/detection/patterns.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "[4] NULL  C=58f1d0716420  PY=8b22c30eb599  <<< CUP MISMATCH (FAP)"
 }

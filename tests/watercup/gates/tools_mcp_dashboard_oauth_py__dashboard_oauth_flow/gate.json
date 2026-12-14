@@ -34,5 +34,6 @@
   "moved_from": "tools/mcp/dashboard_oauth.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/mcp/dashboard_oauth.py -> tools/mcp/auth/flows.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "ERROR: <contextlib._GeneratorContextManager object at 0x000001C27C20DA90>"
 }

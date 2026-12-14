@@ -30,15 +30,16 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "REAL_GAP",
   "py_fn_repaired_from": "add_stream_delta",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (978d0dbdccae) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
   "supersedes": [
     "tools_delegation_live_log_py__add_stream_delta"
   ],
   "moved_from": "tools/delegation_live_log.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/delegation_live_log.py -> agent/subagents/live_log.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

@@ -26,14 +26,15 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
-  "previous_classification": "REAL_GAP",
+  "classification": "REAL_GAP",
+  "relabel_note": "PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (cfa13cac4fbb) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "approval_scan_dollar_paren_end"
   ],
   "moved_from": "tools/approval_parser_budget.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_parser_budget.py -> approval/detection/parser_budget.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

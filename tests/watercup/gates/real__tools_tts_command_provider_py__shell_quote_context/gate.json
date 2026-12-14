@@ -43,5 +43,6 @@
   "moved_from": "tools/tts_command_provider.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/tts_command_provider.py -> speech/command_provider.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "ERROR: No module named 'tools.tts_command_provider'"
 }

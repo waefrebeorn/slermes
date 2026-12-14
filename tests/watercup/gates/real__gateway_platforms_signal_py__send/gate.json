@@ -34,5 +34,6 @@
   "moved_from": "gateway/platforms/signal.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/signal.py -> plugins/platforms/signal/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "lines = [\"  ERROR: %s\" % e] ERROR: <coroutine object BasePlatformAdapter.send at 0x00000127C558C740>"
 }

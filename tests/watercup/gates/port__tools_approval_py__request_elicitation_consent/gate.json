@@ -39,5 +39,6 @@
   "moved_from": "tools/approval_prompt.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_prompt.py -> approval/prompt.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "TWIN BLIND: C cups vary with the input but the twin answered one cup (84f1d02e261e) for all 5 inputs -- the twin never received the input (dotted/property fn, or it needs a real receiver object)."
 }

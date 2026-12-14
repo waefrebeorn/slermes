@@ -34,5 +34,6 @@
   "moved_from": "gateway/platforms/signal.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/signal.py -> plugins/platforms/signal/adapter.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "ERROR: <coroutine object BasePlatformAdapter.disconnect at 0x0000024AC7C76B00>"
 }

@@ -37,5 +37,6 @@
   "moved_from": "tools/voice_mode.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/voice_mode.py -> speech/voice/mode.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=b113b9e4f87477bd Py=cb48b49f6c4488fe) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

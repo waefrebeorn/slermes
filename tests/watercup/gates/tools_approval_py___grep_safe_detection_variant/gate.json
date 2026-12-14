@@ -26,13 +26,14 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__tools_approval_py___grep_safe_detection_variant both point at tools/approval.py:_grep_safe_detection_variant. Only one claim per function may be counted, and real__tools_approval_py___grep_safe_detection_variant is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "classification": "REAL_GAP",
+  "relabel_note": "PORT BLIND: the twin answered 5 distinct cups but the C side answered ONE (644284721e23) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
   "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _grep_safe_detection_variant (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__tools_approval_py___grep_safe_detection_variant",
   "moved_from": "tools/approval_grep_spans.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_grep_spans.py -> approval/detection/grep_spans.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

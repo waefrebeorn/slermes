@@ -34,5 +34,6 @@
   "moved_from": "tools/environments/vercel_sandbox.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
-  ]
+  ],
+  "last_verdict": "TWIN BLIND: C cups vary with the input but the twin answered one cup (05f34ac96fcc) for all 5 inputs -- the twin never received the input (dotted/property fn, or it needs a real receiver object)."
 }
