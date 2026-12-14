@@ -32,7 +32,11 @@ class _Twin(TwinBase):
             return self._fn(None)
         text = str(raw).strip()
         try:
-            amount = Decimal(text)
+            # Convert the way the harness does -- through a double. Decimal("0.005") is exactly 0.005
+            # and quantizes to 0.00, while atof("0.005") is 0.005000000000000000104 and formats to
+            # 0.01; a twin that keeps the exact decimal reports a rounding "bug" that is really the
+            # input conversion disagreeing.
+            amount = Decimal(float(text))
         except (InvalidOperation, ValueError):
             amount = Decimal(0)      # atof() semantics: an unparseable fixture is 0.0
         return self._fn(amount)
@@ -55,7 +59,7 @@ class _TwinBranch(_Twin):
             return None
         text = str(raw).strip()
         try:
-            amount = Decimal(text)
+            amount = Decimal(float(text))
         except (InvalidOperation, ValueError):
             amount = Decimal(0)
         return 1 if amount == amount.to_integral_value() else 0
