@@ -19,7 +19,10 @@ static void trace_one(const char *input) {
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s is_trivial_prompt <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        /* The corpus sentinel "NULL" means the null value to the twin (which passes None); passing the
+         * four characters made the port see a word starting with "n", answer false, and differ from
+         * Python's True on that one fixture. */
+        trace_one(strcmp(argv[i], "NULL") == 0 ? NULL : argv[i]);
     }
     return 0;
 }

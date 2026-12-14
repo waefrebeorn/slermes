@@ -33,5 +33,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__agent_agent_init_py___codex_gpt55_autoraise_notice_marker both point at agent/agent_init.py:_codex_gpt55_autoraise_notice_marker. Only one claim per function may be counted, and real__agent_agent_init_py___codex_gpt55_autoraise_notice_marker is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: agent/agent_init.py does not expose _codex_gpt55_autoraise_notice_marker (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__agent_agent_init_py___codex_gpt55_autoraise_notice_marker"
+  "superseded_by": "real__agent_agent_init_py___codex_gpt55_autoraise_notice_marker",
+  "last_verdict": "CONSTANT DIVERGENCE: C answers b4835a5a417b063d and Python answers 22e9ec39e0426b6c on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

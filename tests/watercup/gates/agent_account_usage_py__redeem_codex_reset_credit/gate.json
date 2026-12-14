@@ -31,5 +31,6 @@
   "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted.",
   "supersedes": [
     "port__agent_account_usage_py__redeem_codex_reset_credit"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 2ede18a26e550901 and Python answers 2ef4a495cd71ae1e on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

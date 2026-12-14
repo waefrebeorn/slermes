@@ -33,5 +33,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__agent_agent_init_py___codex_gpt55_autoraise_notice_seen both point at agent/agent_init.py:_codex_gpt55_autoraise_notice_seen. Only one claim per function may be counted, and real__agent_agent_init_py___codex_gpt55_autoraise_notice_seen is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: agent/agent_init.py does not expose _codex_gpt55_autoraise_notice_seen (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__agent_agent_init_py___codex_gpt55_autoraise_notice_seen"
+  "superseded_by": "real__agent_agent_init_py___codex_gpt55_autoraise_notice_seen",
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'get' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

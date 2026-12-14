@@ -20,7 +20,7 @@ static void trace_one(const char *input) {
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s arh_agent_runtime_owns_post_tool_hook <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        trace_one((strcmp(argv[i], "NULL") == 0 ? NULL : argv[i]));
     }
     return 0;
 }

@@ -19,7 +19,7 @@ static void trace_one(const char *input) {
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s agent_agent_init_u_codex_gpt55_autoraise_notice_seen <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        trace_one((strcmp(argv[i], "NULL") == 0 ? NULL : argv[i]));
     }
     return 0;
 }

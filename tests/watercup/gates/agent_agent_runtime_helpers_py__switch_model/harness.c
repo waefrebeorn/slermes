@@ -24,6 +24,6 @@ int main(int argc, char **argv) {
     int n = argc - 2;
     if (n < 1) { fprintf(stderr, "usage: %s <fn> <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++)
-        trace_one(argv[i], argv[2 + ((i - 2 + 1) % n)]);
+        trace_one((strcmp(argv[i], "NULL") == 0 ? NULL : argv[i]), argv[2 + ((i - 2 + 1) % n)]);
     return 0;
 }
