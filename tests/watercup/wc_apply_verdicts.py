@@ -86,21 +86,29 @@ def classify(gate, verdict):
 
 
 def main(argv):
-    log = argv[1]
-    dry = '--dry' in argv
-    verd = parse(log)
-    changed = 0
-    for gate, verdict in verd.items():
-        r = classify(gate, verdict)
-        if not r:
-            continue
-        p, m = r
-        if dry:
-            print('would write', gate, m.get('classification'))
-            continue
-        open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(m, indent=2) + '\n')
-        changed += 1
-    print('gates seen', len(verd), 'written', changed)
+    import argparse
+    ap = argparse.ArgumentParser(
+        prog='wc_apply_verdicts.py',
+        description='Read a water-cup runner log and set each gate classification from its verdict. '
+                    'PORTED is written only for a full "MATCH LIVE Python" (or an out-of-domain run '
+                    'whose compared cups all match); every other verdict is recorded, never trusted.')
+    ap.add_argument('logs', nargs='+', help='runner log file(s) to read')
+    ap.add_argument('--dry', action='store_true', help='print what would change')
+    a = ap.parse_args(argv[1:])
+    for log in a.logs:
+        verd = parse(log)
+        changed = 0
+        for gate, verdict in verd.items():
+            r = classify(gate, verdict)
+            if not r:
+                continue
+            p, m = r
+            if a.dry:
+                print('would write', gate, m.get('classification'))
+                continue
+            open(p, 'w', encoding='utf-8', newline='\n').write(json.dumps(m, indent=2) + '\n')
+            changed += 1
+        print('gates seen', len(verd), 'written', changed)
 
 
 if __name__ == '__main__':

@@ -1507,8 +1507,26 @@ def _is_entry_point(g):
     return g.get("py_fn") in ENTRY_POINT_FNS
 
 
+# Names that touch the filesystem or a database. A twin for one of these can create files named
+# after its fixtures, so it must never be imported in-process: the isolated driver pins a throwaway
+# CWD. Hardcoding the handful of functions known to misbehave missed hermes_state_py__
+# _live_writer_holds_db, which created 0 / 42 / null / {} in the repo root because the REFERENCE
+# creates them too (connect on a missing db_path) -- the harness was sandboxed, the twin was not.
+_SIDE_EFFECT_NAME = re.compile(
+    r'(open|write|save|touch|create|remove|unlink|mkdir|rmtree|rename|replace|checkpoint|repair|'
+    r'lock|connect|commit|insert|update|delete|persist|flush|store|db|hook|exec)', re.I)
+
+
 def _is_side_effecting(g):
-    return g.get("py_fn") in SIDE_EFFECTING_FNS
+    if g.get("py_fn") in SIDE_EFFECTING_FNS:
+        return True
+    if _SIDE_EFFECT_NAME.search((g.get("py_fn") or "") + " " + (g.get("name") or "")):
+        return True
+    try:
+        src = open(os.path.join(GATES, g["name"], "harness.c"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        return False
+    return bool(re.search(r'\bfopen\b|\bmkdir\b|\bremove\s*\(|\bunlink\b|\bcreat\s*\(', src))
 
 
 def _kill_tree(pid):
@@ -1577,8 +1595,13 @@ def _run_twin_isolated(g, inputs, timeout=None):
         inputs_file = f.name
 
     try:
+        # The twin runs in the SAME scratch CWD as the harness. A port that opens a path taken
+        # from a fixture creates that file wherever the process happens to stand -- Python does it
+        # exactly as the C does (`_live_writer_holds_db` created 0/42/null/{} in the repo root even
+        # though the reference creates them too, because only the harness was sandboxed).
         rc, stdout, stderr = _run_capture([sys.executable, driver, twin_path, inputs_file],
-                                          timeout, env=os.environ)
+                                          timeout, env=os.environ,
+                                          cwd=_harness_sandbox(g["name"]))
         out = (stdout or "").strip()
         if not out:
             return None, ("isolated twin produced no output (rc=%s): %s"
