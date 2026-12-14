@@ -6,7 +6,7 @@
 
 # Interpreter for the small python gates. `python` on this box is a real 3.14 (the Hermes toolchain), and the venv is
 # preferred when present so a gate never depends on which python PATH happens to win.
-PY ?= $(firstword $(WATERCUP_PYTHON) $(wildcard ../hermes-agent/.venv/Scripts/python.exe) $(shell command -v python3 2>/dev/null) $(shell command -v python 2>/dev/null) python)
+PY ?= $(PYTHON)   # build/find-python.sh: override -> repo venv -> python3 -> python -> py -3
 
 # --- Standalone C test recipes -------------------------------------------------
 # These were written for POSIX and could not run on this host: 66 of 67 compiled
@@ -110,13 +110,13 @@ test-lib-audit:
 		tests/test_lib_audit.c lib/libregex/hermes_regex.c lib/libdifflib/difflib.c \
 		lib/libcsv/csv.c lib/libglob/glob.c lib/libtextwrap/textwrap.o \
 		-o $(TEST_BIN)/t_lib_audit -lm 2>/dev/null || \
-		gcc -std=c11 -O2 -g -Wall -Wextra -I lib/libregex -I lib/libdifflib \
+		$(CC) -std=c11 -O2 -g -Wall -Wextra -I lib/libregex -I lib/libdifflib \
 		-I lib/libcsv -I lib/libglob -I lib/libtextwrap \
 		tests/test_lib_audit.c lib/libregex/hermes_regex.c lib/libdifflib/difflib.c \
 		lib/libcsv/csv.c lib/libglob/glob.c lib/libtextwrap/textwrap.c \
 		-o $(TEST_BIN)/t_lib_audit -lm
 	@$(TEST_BIN)/t_lib_audit > $(TEST_BIN)/t_lib_audit.out
-	@python3 tests/sta_oracle_libaudit.py $(TEST_BIN)/t_lib_audit.out
+	@$(PY) tests/sta_oracle_libaudit.py $(TEST_BIN)/t_lib_audit.out
 
 # Cron job store (port of cron/jobs.py) — disk-backed real-behavior test.
 test-cronjobs:
@@ -221,7 +221,7 @@ test-goals-data:
 # .testbin because a native gcc cannot resolve /tmp.
 test-cli-command-registry:
 	@mkdir -p .testbin
-	@gcc -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -std=gnu11 -D_GNU_SOURCE -include hermes_win32.h -I include/compat -I include -I lib/libjson -I lib $(LIB_INCS) tests/cli_command_registry_test.c \
+	@$(CC) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -std=gnu11 -D_GNU_SOURCE -include hermes_win32.h -I include/compat -I include -I lib/libjson -I lib $(LIB_INCS) tests/cli_command_registry_test.c \
 		src/hermes_cli/command_registry.o src/hermes_cli/completion.o \
 		-o .testbin/t_ccr 2>/dev/null \
 		&& ./.testbin/t_ccr 2>&1 || echo "(cli command registry test failed)"
@@ -442,11 +442,11 @@ coverage-gate:
 	@-CFLAGS_EXTRA="--coverage" bash tests/run_mission8_tests.sh
 	@rm -f *.gcov
 	@echo "=== Coverage gate: checking threshold ==="
-	@COVERAGE_THRESHOLD="$(or $(COVERAGE_THRESHOLD),1.0)" python3 scripts/coverage-gate.py --threshold="$(or $(COVERAGE_THRESHOLD),1.0)"
+	@COVERAGE_THRESHOLD="$(or $(COVERAGE_THRESHOLD),1.0)" $(PY) scripts/coverage-gate.py --threshold="$(or $(COVERAGE_THRESHOLD),1.0)"
 
 # Performance gate — check binary size and startup time against baseline
 perf-gate: slermes
-	@python3 scripts/perf-gate.py
+	@$(PY) scripts/perf-gate.py
 
 
 # Skill manager validation/security core (faithful port of tools/skill_manager_tool.py).
