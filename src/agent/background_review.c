@@ -42,10 +42,11 @@ char *bg_review_msg_text(const char *msg_json)
     if (content->type == JSON_STRING) {
         const char *text = json_node_get_string(content);
         if (text) {
-            while (*text == ' ' || *text == '\t' || *text == '\n' || *text == '\r') text++;
+            /* Python: c.strip() -- all six whitespace characters, not just four. */
+            while (*text == 32 || *text == 9 || *text == 10 || *text == 13 || *text == 12 || *text == 11) text++;
             size_t len = strlen(text);
-            while (len > 0 && (text[len-1] == ' ' || text[len-1] == '\t' ||
-                               text[len-1] == '\n' || text[len-1] == '\r')) len--;
+            while (len > 0 && (text[len-1] == 32 || text[len-1] == 9 || text[len-1] == 10 ||
+                               text[len-1] == 13 || text[len-1] == 12 || text[len-1] == 11)) len--;
             result = strndup(text, len);
         }
     } else if (content->type == JSON_ARRAY) {
@@ -74,6 +75,17 @@ char *bg_review_msg_text(const char *msg_json)
                     result[total] = '\0';
                 }
             }
+        }
+        /* Python strips the JOINED string (c.strip() on the str branch), so a leading/trailing
+         * space in the last block must not survive: [{"text":"  a  "}] is "a", not "  a  ". */
+        if (result) {
+            char *b = result;
+            while (*b == 32 || *b == 9 || *b == 10 || *b == 13 || *b == 12 || *b == 11) b++;
+            size_t L = strlen(b);
+            while (L > 0 && (b[L-1] == 32 || b[L-1] == 9 || b[L-1] == 10 ||
+                             b[L-1] == 13 || b[L-1] == 12 || b[L-1] == 11)) L--;
+            if (b != result) memmove(result, b, L);
+            result[L] = '\0';
         }
     }
 
