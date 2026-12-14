@@ -11,7 +11,17 @@
     "\" a b \"",
     "\"a//b/./c\"",
     "\"dir/sub/file.txt\"",
-    "\"x\""
+    "\"x\"",
+    "\"abc \"",
+    "\" abc\"",
+    "\"abc\\t\"",
+    "\"abc\\n\"",
+    "\"\\tabc\\n\"",
+    "\"abc\\r\"",
+    "\"abc\\f\"",
+    "\"abc\\u000b\"",
+    "\"  \"",
+    "\"\\n\""
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,5 +40,14 @@
   "classification": "PORTED",
   "relabel_note": "Re-verified 2026-12-13: the gate was a fake harness -- it externd hub_normalize_bundle_path (bool + out-buffer) and cupped its true/false, so the port never ran. Meanwhile the port itself was WEAKER than the reference: it stripped only the leading end, kept \"//\" and \".\" parts, and its strstr(\"../\") check let a bare \"..\" through. Rewritten to strip both ends, drop \"\"/\".\" parts, reject an absolute path, a \"..\" PART, any \":\" component and an empty result, then join with \"/\". 5/5 MATCH.",
   "previous_classification": "STUB_GATE",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the port hand-rolls strip() over a subset of Python whitespace"
+  ],
+  "inputs_out_of_domain": [
+    "\"  \"",
+    "\"\\n\""
+  ],
+  "out_of_domain_raises": "ValueError",
+  "out_of_domain_reason": "whitespace-only path: the reference strips first, then raises ValueError(\"Unsafe ...: empty path\") while the C returns false. A raise has no comparable cup, so those inputs are out of domain and the runner re-verifies the raise on every run."
 }
