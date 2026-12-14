@@ -34,5 +34,6 @@
   "moved_from": "hermes_cli/auth.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_xai.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for hermes_cli_auth_py___write_through_xai_oauth_to_global_root:"
 }

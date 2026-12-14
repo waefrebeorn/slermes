@@ -40,5 +40,6 @@
   "moved_from": "tools/daemon_pool.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/daemon_pool.py -> agent/daemon_pool.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=fdd3b3aa4cc8b44b Py=0aeb231d3a704739) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

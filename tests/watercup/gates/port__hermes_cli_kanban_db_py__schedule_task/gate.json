@@ -32,5 +32,6 @@
   "moved_from": "hermes_cli/kanban_db.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/kanban_db.py -> hermes_cli/kanban_db_schedule.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py__schedule_task:"
 }

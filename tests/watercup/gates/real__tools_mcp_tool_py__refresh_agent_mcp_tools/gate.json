@@ -32,5 +32,6 @@
   "moved_from": "tools/mcp_tool_agent.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/mcp_tool_agent.py -> agent/tool_snapshot.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute '_oneshot_session' and no __dict__ for setting new attributes -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

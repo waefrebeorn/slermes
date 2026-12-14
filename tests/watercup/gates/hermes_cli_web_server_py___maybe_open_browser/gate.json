@@ -34,5 +34,6 @@
   "moved_from": "hermes_cli/web_server.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/web_server.py -> hermes_cli/web_server_lifecycle.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for hermes_cli_web_server_py___maybe_open_browser:"
 }

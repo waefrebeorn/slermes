@@ -34,5 +34,6 @@
   "moved_from": "agent/tool_dispatch_helpers.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/tool_dispatch_helpers.py -> session_rules/turns.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_tool_dispatch_helpers_py___multimodal_text_summary:"
 }

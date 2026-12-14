@@ -33,5 +33,6 @@
   "moved_from": "tools/bot_mode_dm.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/bot_mode_dm.py -> bots/dm_delivery.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=9da17184c2c2b3e7 Py=d1e45dc91137a666) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

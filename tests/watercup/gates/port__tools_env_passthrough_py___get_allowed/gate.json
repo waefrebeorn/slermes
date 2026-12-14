@@ -33,5 +33,6 @@
   "moved_from": "tools/env_passthrough.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=cd8869f76eade373 Py=6febe7f5c0df1aa1) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

@@ -33,5 +33,6 @@
   "moved_from": "tools/tool_search.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/tool_search.py -> tools/deferral.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__tools_tool_search_py__scoped_deferrable_names:"
 }

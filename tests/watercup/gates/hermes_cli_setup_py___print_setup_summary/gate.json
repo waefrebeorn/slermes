@@ -34,5 +34,6 @@
   "moved_from": "hermes_cli/setup.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/setup.py -> hermes_cli/setup_summary.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for hermes_cli_setup_py___print_setup_summary:"
 }

@@ -32,5 +32,6 @@
   "moved_from": "agent/context_compressor.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/context_compressor.py -> agent/context_compressor_window.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 1 input(s) -- AttributeError: module 'agent.context_compressor_window' has no attribute 'ContextCompressor' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

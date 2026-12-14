@@ -35,5 +35,6 @@
   "moved_from": "hermes_cli/backup.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/backup.py -> hermes_cli/backup_atomic.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: hermes_cli/backup_atomic.py._atomic_output_path is a generator/contextmanager; its value cannot be compared"
 }

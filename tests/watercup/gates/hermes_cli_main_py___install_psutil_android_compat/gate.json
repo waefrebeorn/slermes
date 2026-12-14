@@ -32,5 +32,6 @@
   "moved_from": "hermes_cli/main.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/main.py -> tests/compat/old_updater_dependencies.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for hermes_cli_main_py___install_psutil_android_compat:"
 }

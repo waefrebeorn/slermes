@@ -33,5 +33,6 @@
   "moved_from": "hermes_cli/doctor.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/doctor.py -> hermes_cli/doctor_connectivity.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for hermes_cli_doctor_py___has_healthy_oauth_fallback_for_apikey_provider:"
 }

@@ -33,5 +33,6 @@
   "moved_from": "tools/terminal_scope.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/terminal_scope.py -> terminal_backends/terminal_scope.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: terminal_backends/terminal_scope.py.install_and_reset_profile_terminal_scope is a generator/contextmanager; its value cannot be compared"
 }

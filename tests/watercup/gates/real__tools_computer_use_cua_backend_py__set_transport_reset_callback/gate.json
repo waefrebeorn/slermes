@@ -32,5 +32,6 @@
   "moved_from": "tools/computer_use/cua_backend.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/computer_use/cua_backend.py -> tools/computer_use/cua_backend_session.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_computer_use_cua_backend_py__set_transport_reset_callback:"
 }

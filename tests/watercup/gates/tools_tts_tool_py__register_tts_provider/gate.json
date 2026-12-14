@@ -32,5 +32,6 @@
   "moved_from": "tools/tts_tool.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/tts_tool.py -> hermes_cli/plugins_context.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for tools_tts_tool_py__register_tts_provider:"
 }

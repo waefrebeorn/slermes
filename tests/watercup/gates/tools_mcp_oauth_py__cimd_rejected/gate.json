@@ -33,5 +33,6 @@
   "moved_from": "tools/mcp_oauth.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/mcp_oauth.py -> tools/mcp/auth/storage.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=5b43b0f3d95c81a3 Py=5b43aff3d95c7ff0) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

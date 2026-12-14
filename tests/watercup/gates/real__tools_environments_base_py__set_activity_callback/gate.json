@@ -35,5 +35,6 @@
   "moved_from": "tools/environments/base.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/base.py -> terminal_backends/environment.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_environments_base_py__set_activity_callback:"
 }

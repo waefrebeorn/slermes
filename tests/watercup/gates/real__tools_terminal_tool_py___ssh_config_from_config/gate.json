@@ -32,5 +32,6 @@
   "moved_from": "tools/terminal_tool_backends.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/terminal_tool_backends.py -> terminal_backends/backends.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'get' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

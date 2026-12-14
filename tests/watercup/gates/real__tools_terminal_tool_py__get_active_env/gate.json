@@ -36,5 +36,6 @@
   "moved_from": "tools/terminal_tool_lifecycle.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/terminal_tool_lifecycle.py -> terminal_backends/lifecycle.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=bea249ef1226fdff Py=72667eb39c5a090c) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

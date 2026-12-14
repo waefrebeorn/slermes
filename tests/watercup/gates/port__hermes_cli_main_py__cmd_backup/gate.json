@@ -32,5 +32,6 @@
   "moved_from": "hermes_cli/main.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/main.py -> hermes_cli/backup.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 1 input(s) -- AttributeError: 'types.SimpleNamespace' object has no attribute 'output' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

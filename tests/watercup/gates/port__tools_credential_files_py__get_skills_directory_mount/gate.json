@@ -36,5 +36,6 @@
   "moved_from": "tools/credential_files.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (compile harness.c) for port__tools_credential_files_py__get_skills_directory_mount [cmd: C:/winlibs/mingw64/bin/gcc.exe -I C:\\Users\\eman5\\slermes\\tests\\watercup -include hermes_win32.h -D_GNU_SOURCE -I C:\\Users\\eman5\\slermes\\include\\compat -I C:\\Users\\eman5\\slermes\\include -I C:\\Users\\eman5\\slermes\\lib -I C:\\Users\\eman5\\slermes\\src -I C:\\Users\\eman5\\slermes\\lib\\c11_whisper -I C:\\Users\\eman5\\slermes\\lib\\libansi -I C:\\Users\\eman5\\slermes\\lib\\libasync_poll -I C:\\Users\\eman5\\slermes\\lib\\libbase64 -I C:\\Users\\eman5\\slermes\\lib\\libbinary -I C:\\Users\\eman5\\slermes\\lib\\libbrowser -I"
 }

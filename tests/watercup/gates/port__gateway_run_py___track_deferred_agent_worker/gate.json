@@ -32,5 +32,6 @@
   "moved_from": "gateway/run.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/run.py -> gateway/run_shutdown.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__gateway_run_py___track_deferred_agent_worker:"
 }

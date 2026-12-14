@@ -32,5 +32,6 @@
   "moved_from": "tools/environments/local.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/local.py -> hermes_cli/models.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_models_py___merge_with_models_dev:"
 }

@@ -39,5 +39,6 @@
   "moved_from": "tools/clarify_gateway.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/clarify_gateway.py -> approval/clarify_gateway.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=af6a889a33e20384 Py=af6a889a33e20384) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

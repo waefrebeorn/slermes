@@ -34,5 +34,6 @@
   "moved_from": "hermes_cli/main.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/main.py -> hermes_cli/main_dashboard.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for hermes_cli_main_py___respawn_dashboard_processes:"
 }

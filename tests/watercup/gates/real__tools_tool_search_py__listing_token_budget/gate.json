@@ -33,5 +33,6 @@
   "moved_from": "tools/tool_search.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/tool_search.py -> tools/deferral.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'listing_max_tokens' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

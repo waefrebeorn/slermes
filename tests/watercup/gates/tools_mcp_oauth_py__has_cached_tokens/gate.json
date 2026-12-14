@@ -33,5 +33,6 @@
   "moved_from": "tools/mcp_oauth.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/mcp_oauth.py -> tools/mcp/auth/storage.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: <watercup_twin_runtime._DummySelf object at 0x0000020DD2908950>"
 }

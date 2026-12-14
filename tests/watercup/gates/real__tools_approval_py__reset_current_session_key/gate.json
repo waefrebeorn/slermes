@@ -32,5 +32,6 @@
   "moved_from": "tools/approval_context.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_context.py -> approval/context.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: expected an instance of Token, got 'hello' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

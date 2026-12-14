@@ -35,5 +35,6 @@
   "moved_from": "agent/checkpoints/manager.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/checkpoints/manager.py -> agent/checkpoints/maintenance.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_checkpoints_manager_py___dir_has_any_entry:"
 }

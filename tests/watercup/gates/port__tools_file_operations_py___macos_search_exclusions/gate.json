@@ -35,5 +35,6 @@
   "moved_from": "tools/file_operations.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/file_operations.py -> tools/file_operations_search.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__tools_file_operations_py___macos_search_exclusions:"
 }

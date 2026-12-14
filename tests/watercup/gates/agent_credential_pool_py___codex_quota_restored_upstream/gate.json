@@ -35,5 +35,6 @@
   "moved_from": "agent/credential_pool.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/credential_pool.py -> agent/credential_pool_selection.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for agent_credential_pool_py___codex_quota_restored_upstream:"
 }

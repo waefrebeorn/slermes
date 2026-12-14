@@ -33,5 +33,6 @@
   "moved_from": "hermes_cli/update_cmd.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/update_cmd.py -> hermes_cli/update_cmd_windows.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_update_cmd_py___wait_for_windows_update_gateway_exit:"
 }

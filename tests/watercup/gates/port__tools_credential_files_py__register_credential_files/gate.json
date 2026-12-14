@@ -39,5 +39,6 @@
   "moved_from": "tools/credential_files.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: 'NoneType' object is not iterable -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

@@ -39,5 +39,6 @@
   "moved_from": "tools/memory_tool.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/memory_tool.py -> tools/memory_tool_store.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=dbaa75568abfe08f Py=dbaa75568abfe08f) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

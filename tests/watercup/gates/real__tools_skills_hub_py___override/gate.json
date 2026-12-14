@@ -32,5 +32,6 @@
   "moved_from": "tools/skills_hub.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/skills_hub.py -> tests/tools/test_patch_v4a_gate.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_skills_hub_py___override:"
 }

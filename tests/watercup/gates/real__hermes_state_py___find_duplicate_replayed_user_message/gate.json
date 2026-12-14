@@ -30,5 +30,6 @@
   "moved_from": "persistence/sqlite/conversation/_store/messages.py",
   "notes": [
     "py_module re-pointed 2026-12-13: persistence/sqlite/conversation/_store/messages.py -> persistence/sqlite/conversation/_store/replayed_user.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_state_py___find_duplicate_replayed_user_message:"
 }

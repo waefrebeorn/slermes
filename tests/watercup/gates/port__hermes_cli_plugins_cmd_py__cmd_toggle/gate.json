@@ -32,5 +32,6 @@
   "moved_from": "hermes_cli/plugins_cmd.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/plugins_cmd.py -> hermes_cli/plugins_cmd_toggle.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_plugins_cmd_py__cmd_toggle:"
 }

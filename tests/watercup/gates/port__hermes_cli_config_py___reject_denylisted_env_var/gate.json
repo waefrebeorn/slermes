@@ -32,5 +32,6 @@
   "moved_from": "hermes_cli/config.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/config.py -> hermes_cli/config_providers.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py___reject_denylisted_env_var:"
 }

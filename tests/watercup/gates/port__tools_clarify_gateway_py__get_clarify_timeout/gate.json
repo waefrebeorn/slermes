@@ -38,5 +38,6 @@
   "moved_from": "tools/clarify_gateway.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/clarify_gateway.py -> approval/clarify_gateway.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: HARNESS CRASH for port__tools_clarify_gateway_py__get_clarify_timeout (exit 3221225477):"
 }

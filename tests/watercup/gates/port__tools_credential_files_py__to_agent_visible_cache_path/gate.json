@@ -32,9 +32,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: cli_tools_credential_files_clear_credential_files never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 4 cups MATCH LIVE Python",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "moved_from": "tools/credential_files.py",

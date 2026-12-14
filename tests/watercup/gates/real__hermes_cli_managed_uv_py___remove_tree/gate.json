@@ -35,5 +35,6 @@
   "moved_from": "hermes_cli/managed_uv.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/managed_uv.py -> tests/e2e/core/windows_update/_machine.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_managed_uv_py___remove_tree:"
 }

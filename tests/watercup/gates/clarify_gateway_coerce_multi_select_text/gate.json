@@ -23,5 +23,6 @@
   "supersedes": [
     "port__tools_clarify_gateway_py___coerce_multi_select_text"
   ],
-  "moved_from": "tools/clarify_gateway.py"
+  "moved_from": "tools/clarify_gateway.py",
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'choices' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

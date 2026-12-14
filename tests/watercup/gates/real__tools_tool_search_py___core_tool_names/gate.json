@@ -33,5 +33,6 @@
   "moved_from": "tools/tool_search.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/tool_search.py -> tools/deferral.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=3687a6899dd77f9f Py=761875cf02996be9) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

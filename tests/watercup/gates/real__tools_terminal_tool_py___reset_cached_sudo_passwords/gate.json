@@ -35,5 +35,6 @@
   "moved_from": "tools/terminal_tool_sudo.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/terminal_tool_sudo.py -> terminal_backends/sudo.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=12aff16ce420d6cf Py=74ca0052b4020243) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

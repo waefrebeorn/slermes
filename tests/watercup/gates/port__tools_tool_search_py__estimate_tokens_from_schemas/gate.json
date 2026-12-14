@@ -39,5 +39,6 @@
   "moved_from": "tools/tool_search.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/tool_search.py -> tools/deferral.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "[0] hello  C=c8b66c1a11ff  PY=c8b66f1a11ff  <<< CUP MISMATCH (FAP) [1] world  C=c8b66c1a11ff  PY=c8b66f1a11ff  <<< CUP MISMATCH (FAP) [3] test123  C=c8b66c1a11ff  PY=c8b66d1a11ff  <<< CUP MISMATCH (FAP) [4] NULL  C=c8b66c1a11ff  PY=624cf9a18311  <<< CUP MISMATCH (FAP)"
 }

@@ -33,5 +33,6 @@
   "moved_from": "tools/bot_mode_dm.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/bot_mode_dm.py -> bots/dm_delivery.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: 'NoneType' object is not iterable -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

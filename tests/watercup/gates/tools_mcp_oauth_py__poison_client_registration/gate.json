@@ -33,5 +33,6 @@
   "moved_from": "tools/mcp_oauth.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/mcp_oauth.py -> tools/mcp/auth/storage.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: unsupported operand type(s) for +: '_DummySelf' and 'str' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

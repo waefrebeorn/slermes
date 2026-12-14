@@ -31,5 +31,6 @@
   "moved_from": "hermes_cli/main.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/main.py -> hermes_cli/update_cmd.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR (untraceable): hermes_cli/update_cmd.py:_run_logged_subprocess \u2014 excluded from tracing (executes destructive live flows)"
 }

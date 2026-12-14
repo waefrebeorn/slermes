@@ -35,5 +35,6 @@
   "moved_from": "gateway/run.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/run.py -> gateway/run_startup.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_run_py___schedule_resume_pending_sessions:"
 }

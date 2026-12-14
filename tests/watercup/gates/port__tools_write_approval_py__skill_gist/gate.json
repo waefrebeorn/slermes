@@ -39,5 +39,6 @@
   "moved_from": "tools/write_approval.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/write_approval.py -> approval/write_approval.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "[3] test123  C=29ee4266e510  PY=e5282142c1c5  <<< CUP MISMATCH (FAP) [4] NULL  C=e3f88252a5bc  PY=8d63a7894af2  <<< CUP MISMATCH (FAP)"
 }

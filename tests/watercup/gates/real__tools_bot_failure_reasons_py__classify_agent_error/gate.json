@@ -33,5 +33,6 @@
   "moved_from": "tools/bot_failure_reasons.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/bot_failure_reasons.py -> bots/failure_reasons.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=02d000febcfb5f8f Py=4296ddf15647b450) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

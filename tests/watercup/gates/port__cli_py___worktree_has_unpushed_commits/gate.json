@@ -31,5 +31,6 @@
   "moved_from": "cli.py",
   "notes": [
     "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/worktree_ops.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__cli_py___worktree_has_unpushed_commits:"
 }

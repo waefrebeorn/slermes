@@ -32,5 +32,6 @@
   "moved_from": "tools/process_registry.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/process_registry.py -> terminal_backends/process_registry.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_process_registry_py__write_stdin:"
 }

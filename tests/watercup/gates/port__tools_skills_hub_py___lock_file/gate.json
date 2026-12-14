@@ -32,5 +32,6 @@
   "moved_from": "tools/skills_hub.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/skills_hub.py -> tests/persistence_sqlite/core/test_fts_rebuild_admission.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__tools_skills_hub_py___lock_file:"
 }

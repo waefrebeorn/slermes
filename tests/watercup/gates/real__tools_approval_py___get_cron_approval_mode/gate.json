@@ -32,5 +32,6 @@
   "moved_from": "tools/approval_context.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_context.py -> approval/context.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=be0864177d43be07 Py=92248447c4132b13) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

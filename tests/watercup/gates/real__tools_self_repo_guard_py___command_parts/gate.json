@@ -33,5 +33,6 @@
   "moved_from": "tools/self_repo_guard.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/self_repo_guard.py -> approval/detection/self_repo_guard.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_self_repo_guard_py___command_parts:"
 }

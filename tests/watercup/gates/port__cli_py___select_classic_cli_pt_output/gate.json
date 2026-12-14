@@ -31,5 +31,6 @@
   "moved_from": "cli.py",
   "notes": [
     "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/cli_terminal_input.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "[0] {\"fx_hex\": \"7b226d61795f  C=791b26d2c638  PY=f1204e569e69  <<< CUP MISMATCH (FAP)"
 }

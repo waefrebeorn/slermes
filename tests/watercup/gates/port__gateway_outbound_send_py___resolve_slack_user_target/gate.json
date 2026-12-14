@@ -39,5 +39,6 @@
   "moved_from": "gateway/outbound/send.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/outbound/send.py -> gateway/outbound/senders.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: missing twin.py for gate port__tools_send_message_tool_py___resolve_slack_user_target"
 }

@@ -35,5 +35,6 @@
   "moved_from": "gateway/session.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/session.py -> gateway/session_transcript.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_session_py___rebuild_fts_once:"
 }

@@ -35,5 +35,6 @@
   "moved_from": "tools/environments/local.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/local.py -> terminal_backends/local.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_environments_local_py___inject_session_context_env:"
 }

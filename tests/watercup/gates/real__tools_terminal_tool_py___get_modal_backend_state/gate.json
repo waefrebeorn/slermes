@@ -35,5 +35,6 @@
   "moved_from": "tools/terminal_tool_backends.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/terminal_tool_backends.py -> terminal_backends/backends.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=7a8e1a5da7d87153 Py=275e934830e6c9ee) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

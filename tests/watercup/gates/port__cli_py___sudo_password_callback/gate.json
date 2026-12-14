@@ -32,5 +32,6 @@
   "moved_from": "cli.py",
   "notes": [
     "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/cli_modal_mixin.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__cli_py___sudo_password_callback:"
 }

@@ -32,5 +32,6 @@
   "moved_from": "tools/file_tools_paths.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/file_tools_paths.py -> terminal_backends/workspace_paths.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=92753e4ff3ecee97 Py=cd41f2e7bb792195) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

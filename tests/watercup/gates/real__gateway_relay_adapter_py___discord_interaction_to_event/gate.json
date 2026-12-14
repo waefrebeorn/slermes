@@ -35,5 +35,6 @@
   "moved_from": "gateway/relay/adapter.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/relay/adapter.py -> gateway/relay/adapter_discord_interaction.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_relay_adapter_py___discord_interaction_to_event:"
 }

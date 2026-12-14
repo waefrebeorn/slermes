@@ -32,5 +32,6 @@
   "moved_from": "hermes_cli/tools_config.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/tools_config.py -> tools/toolsets.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_tools_config_py___xai_credentials_present:"
 }

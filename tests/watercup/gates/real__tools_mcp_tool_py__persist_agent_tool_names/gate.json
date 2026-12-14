@@ -32,5 +32,6 @@
   "moved_from": "tools/mcp_tool_agent.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/mcp_tool_agent.py -> agent/tool_snapshot.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=c81d205d251e5497 Py=c9ed5a2fc4245475) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

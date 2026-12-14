@@ -40,5 +40,6 @@
   "moved_from": "tools/env_passthrough.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "[3] test123  C=d8a69bf994d6  PY=779f103b5f70  <<< CUP MISMATCH (FAP) [4] NULL  C=63ceefb89ccc  PY=6827e473d0fe  <<< CUP MISMATCH (FAP)"
 }

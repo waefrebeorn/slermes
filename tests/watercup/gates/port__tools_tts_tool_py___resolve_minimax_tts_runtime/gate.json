@@ -34,5 +34,6 @@
   "moved_from": "tools/tts_tool.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/tts_tool.py -> speech/synthesis/providers.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__tools_tts_tool_py___resolve_minimax_tts_runtime:"
 }

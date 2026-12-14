@@ -26,5 +26,6 @@
   ],
   "evidence_level": "fixture_constant",
   "relabeled_at": "2026-12-13",
-  "moved_from": "tools/approval.py"
+  "moved_from": "tools/approval.py",
+  "last_verdict": "ERROR: BUILD FAIL (link) for approval_command_matches_permanent_allowlist:"
 }

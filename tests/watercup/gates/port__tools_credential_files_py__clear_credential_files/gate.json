@@ -38,5 +38,6 @@
   "moved_from": "tools/credential_files.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=76a6d5e06b17a3f7 Py=cae7792b0f87cc3d) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

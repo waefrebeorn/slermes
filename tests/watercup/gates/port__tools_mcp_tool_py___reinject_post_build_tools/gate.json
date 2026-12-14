@@ -39,5 +39,6 @@
   "moved_from": "tools/mcp_tool_agent.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/mcp_tool_agent.py -> agent/tool_snapshot.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "TWIN BLIND: C cups vary with the input but the twin answered one cup (4d7aad974436) for all 5 inputs -- the twin never received the input (dotted/property fn, or it needs a real receiver object)."
 }
