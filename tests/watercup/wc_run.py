@@ -1511,26 +1511,102 @@ def _is_entry_point(g):
     return g.get("py_fn") in ENTRY_POINT_FNS
 
 
-# Names that touch the filesystem or a database. A twin for one of these can create files named
-# after its fixtures, so it must never be imported in-process: the isolated driver pins a throwaway
-# CWD. Hardcoding the handful of functions known to misbehave missed hermes_state_py__
-# _live_writer_holds_db, which created 0 / 42 / null / {} in the repo root because the REFERENCE
-# creates them too (connect on a missing db_path) -- the harness was sandboxed, the twin was not.
-_SIDE_EFFECT_NAME = re.compile(
-    r'(open|write|save|touch|create|remove|unlink|mkdir|rmtree|rename|replace|checkpoint|repair|'
-    r'lock|connect|commit|insert|update|delete|persist|flush|store|db|hook|exec)', re.I)
+# Every gate runs with a throwaway CWD unless the operator asks otherwise.
+#
+# This used to be a keyword heuristic (_is_side_effecting) naming functions known to touch disk. It
+# was always one name behind: spawn_async_diagnostic has no open/write/path in its name, yet it
+# created .gateway-planned-stop.json plus one file per fixture in the repo root, and
+# _live_writer_holds_db (a faithful port -- Python creates the db file too) did the same with
+# 0 / 42 / null / {}. A gate writing a path taken from its fixtures is normal behaviour; the runner
+# letting it land in the checkout is the defect. Safe mode is now the default, fast mode is opt-in.
+ALLOW_IN_PROCESS = False
 
 
 def _is_side_effecting(g):
-    if g.get("py_fn") in SIDE_EFFECTING_FNS:
-        return True
-    if _SIDE_EFFECT_NAME.search((g.get("py_fn") or "") + " " + (g.get("name") or "")):
-        return True
-    try:
-        src = open(os.path.join(GATES, g["name"], "harness.c"), encoding="utf-8", errors="replace").read()
-    except OSError:
-        return False
-    return bool(re.search(r'\bfopen\b|\bmkdir\b|\bremove\s*\(|\bunlink\b|\bcreat\s*\(', src))
+    """True = run in the isolated driver, which pins a throwaway CWD. Default for every gate."""
+    return not ALLOW_IN_PROCESS
+
+
+# ---------------------------------------------------------------------------
+# Entry-point isolation
+# ---------------------------------------------------------------------------
+
+# py_fn values whose LIVE target is a process-level program rather than a pure
+# function. gateway/run.py binds ports and runs a polling loop;
+# agent/transports/hermes_tools_mcp_server.py and tools/mcp_death_supervisor.py
+# spawn and supervise child processes; tools/neutts_synth.py spawns audio
+# subprocesses; hermes_cli/container_boot.py starts services. Imported
+# in-process by the runner these crash or hang the HOST (observed: repeated WSL
+# deaths), so they are delegated to _twin_driver.py in a subprocess.
+ENTRY_POINT_FNS = frozenset({"main"})
+
+# Gates whose LIVE twin must NEVER be imported at all — not in-process, not
+# in a sandboxed subprocess. Both proven offenders (2026-10-20):
+#   _cmd_update_impl  — runs the REAL hermes self-update flow: network fetch,
+#       *.hermes-update-staging two-phase replace, and web_git._ensure_repo,
+#       which git-commits "Initial commit" snapshots into whatever repo the
+#       paths resolve to (three rogue commits landed on main this way). Even
+#       sandboxed it runs >400s and can only ever produce an ERROR cup.
+#   _tool_override_allowed — builds ABSOLUTE paths from the twin's own
+#       SLERMES derivation (cwd sandboxing cannot contain it) and mkdirs
+#       <twin_...DummySelf...> directories in the repo root.
+# Neither can produce a meaningful cup; both only damage. Skip with an
+# honest error verdict instead of executing.
+# (module, function) pairs excluded because the Python function cannot be driven from argv: it takes a live
+# object, reads machine layout, allocates a real pty or file handle, or does not exist at all. Keyed by module so
+# a generic name like "spawn" is not excluded everywhere. Each entry is a decision with a reason.
+EXCLUDED_PAIRS = {
+    ("agent/conversation_compression.py", "_compression_lock_holder"): "live agent; pid/pidns/tid/uuid",
+    ("agent/terminal_env_registry.py", "restore_registration"): "no such function in the tree",
+    ("gateway/run.py", "_get_cached_session_source"): "method reading self._session_sources",
+    ("hermes_cli/active_sessions.py", "_registry_home"): "Path() from get_hermes_home()",
+    ("hermes_cli/win_pty_bridge.py", "spawn"): "classmethod allocating a real pty",
+    ("tools/transcription_tools.py", "transcribe_audio"): "file path + media preprocessing + dispatch",
+    ("tools/xai_http.py", "build_xai_storage_options"): "config file + datetime.now + uuid4",
+    ("hermes_cli/main.py", "_finalize_update_output"): "restores stdio, closes a file",
+}
+
+UNTRACEABLE_FNS = frozenset({
+    # Interactive flows: they wait on a human (device-code sign-in, QR approval) or run a whole
+    # backup. Imported in-process they never return and the shard dies silently.
+    "_codex_device_code_login", "dingtalk_qr_auth", "create_pre_update_backup",
+    "_cmd_update_impl", "_tool_override_allowed",
+    # "main" is an ENTRY POINT, never a pure function: tracing it runs the program. cli.py:main printed the
+    # CLI's own config warnings into the cup stream and produced NO VERDICT, which the summary then dropped.
+    "main",
+})
+
+# Whole MODULES that are never traced: hermes_cli/update_cmd.py is the
+# self-update orchestration — ANY function in it can run the two-phase
+# staging replace, fetch over the network, or shell to git (2026-10-20:
+# a second, different update_cmd fn recreated *.hermes-update-staging in
+# the repo root hours after _cmd_update_impl was blocked — per-function
+# blocking is whack-a-mole; the whole module only ever damages, never
+# oracles, because its behavior is machine/network state, not fixtures).
+UNTRACEABLE_MODULES = frozenset({
+    "hermes_cli/update_cmd.py",
+})
+
+# LIVE functions that mutate the filesystem or shell out to git using their
+# arguments as PATHS. Traced in-process with the repo as CWD, they create real
+# directories named after the fixture inputs — this is what produced
+# <repo>/NULL/NULL, <repo>/hello/hello and <repo>/test123/test123, each a
+# nested .worktrees/ containing real git worktrees. Run these from a throwaway
+# CWD so the damage lands in a temp dir, not the repo.
+SIDE_EFFECTING_FNS = frozenset({
+    "_init_shadow_repo", "_run_git", "_init_store", "_touch_project",
+    "restore", "clear_legacy", "_dirty_split", "worktree_list",
+    "_ensure_file_checkpoint", "_maybe_checkpoint_wal",
+    # _animate() runs a frames loop against the terminal: tracing it hangs the shard (a live
+    # spinner never returns). Never import it in-process.
+    "_animate",
+})
+
+
+def _is_entry_point(g):
+    return g.get("py_fn") in ENTRY_POINT_FNS
+
+
 
 
 def _kill_tree(pid):
@@ -2107,6 +2183,9 @@ def main():
                     help="rebuild every harness (ignore freshness)")
     ap.add_argument("--timeout", type=float, default=90.0,
                     help="per-gate wall clock for --each-isolated")
+    ap.add_argument("--in-process", action="store_true",
+                    help="run gates in this process for speed (dangerous: a gate that writes a path "
+                         "taken from its fixtures then writes it into the checkout)")
     ap.add_argument("--each-isolated", action="store_true",
                     help="run every gate as its own subprocess (a gate that blocks or segfaults "
                          "costs one gate, not the shard)")
@@ -2180,6 +2259,9 @@ def main():
         return 2
 
     _invalidate_on_header_change()
+
+    global ALLOW_IN_PROCESS
+    ALLOW_IN_PROCESS = bool(args.in_process)
 
     if args.each_isolated:
         return _run_each_isolated(selected, args)

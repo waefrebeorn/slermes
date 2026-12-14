@@ -105,6 +105,18 @@ def main(argv):
                                      "harness.c")
             with open(_harness, errors="replace") as _fh:
                 _src = _fh.read()
+            # The cup seed is folded into the hash. wc_run hands the twin the label from
+            # WCUP_BEGIN("...") because a generated twin's C_FN often differs from it
+            # ("numeric" vs "account_usage_is_finite_num"); the driver set only the branch, so
+            # every isolated run hashed with the C_FN seed and reported a false mismatch on a
+            # port that matched -- real__hermes_state_py__workspace_key answered 8127249d5f62
+            # in-process and 63b68438ff4f here on the same fixture.
+            _lb = _re.search(r'WCUP_BEGIN\(\s*"([^"]*)"', _src)
+            if _lb:
+                from watercup_twin_runtime import TwinBase as _TB1
+                _tl = next((v for v in vars(twin).values() if isinstance(v, _TB1)), None)
+                if _tl is not None:
+                    _tl._cup_label = _lb.group(1)
             _m = _re.search(r"WCUP_BRANCH\(([^)]*)\)", _src)
             if _m:
                 _expr = _m.group(1).strip()
