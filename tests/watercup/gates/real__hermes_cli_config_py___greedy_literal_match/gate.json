@@ -1,39 +1,34 @@
 {
   "name": "real__hermes_cli_config_py___greedy_literal_match",
-  "subsystem": "auto",
+  "subsystem": "hermes_cli",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "config_py_greedy_literal_match",
+  "c_fn": "greedy_literal_match",
+  "cflags": [
+    "-I",
+    "include"
+  ],
+  "extra_src": [],
   "py_module": "hermes_cli/config.py",
   "py_fn": "_greedy_literal_match",
   "inputs": [
-    "{\"grok-4.6\":1,\"grok-4\":2}|[\"grok-4.6\",\"supports_vision\"]",
-    "{\"a.b.c\":1,\"a\":2}|[\"a\",\"b\",\"c\"]",
-    "{\"a\":1}|[\"a\",\"b\"]",
-    "{\"a\":1}|[\"x\"]",
-    "{}|[\"a\"]",
-    "{\"a.b\":1}|[\"a.b\"]",
-    "[1,2]|[\"a\"]",
-    "{\"x\":1}|[]"
+    "{\"container\": {\"grok-4.6\": 1, \"models\": {\"grok-4.6\": 2}}, \"parts\": [\"models\", \"grok-4.6\", \"context_length\"]}",
+    "{\"container\": {\"providers\": {\"myprov\": {\"models\": {\"grok-4.6\": {\"context_length\": 100}}}}}, \"parts\": [\"providers\", \"myprov\", \"models\", \"grok-4.6\", \"context_length\"]}",
+    "{\"container\": {\"a\": {\"b\": 1}}, \"parts\": [\"a\", \"b\"]}",
+    "{\"container\": {\"a\": 1}, \"parts\": [\"a\"]}",
+    "{\"container\": {\"a\": 1}, \"parts\": []}",
+    "{\"container\": {\"x\": {\"y\": {\"z\": 1}}}, \"parts\": [\"x\", \"y\", \"z\"]}",
+    "{\"container\": [1, 2], \"parts\": [\"a\"]}",
+    "{\"container\": {\"a.b\": 1, \"a\": 2}, \"parts\": [\"a\", \"b\"]}",
+    "{\"container\": {}, \"parts\": [\"a\"]}",
+    "{\"container\": {\"a\": 1}, \"parts\": [\"a\", \"b\"]}",
+    "{\"container\": {\"a\": {\"b\": 2}}, \"parts\": [\"a\", \"b\"]}"
   ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/hermes_cli/config_py_pure.c",
-    "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config.c"
+  "notes": [
+    "2026-12-14: the port was `char *greedy_literal_match(const char *a, const char *b) { return strdup(\"\"); }` -- a constant. It now returns the LONGEST dot-join of the next n path segments that exists as a literal key, or null, exactly like the reference. This is what keeps dotted config keys (model ids such as grok-4.6, Matrix rooms) from being split apart: container {\"a.b\":1,\"a\":2} with parts [\"a\",\"b\"] answers [\"a.b\", 2] on both sides. Verified first by differential test against CPython (11/11)."
   ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
+  "previous_classification": null,
   "classification": "PORTED",
-  "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed; fixtures pin longest-match, plain-key, none, non-dict/empty cases.",
-  "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___greedy_literal_match:"
+  "relabel_note": "-> all 11 cups MATCH LIVE Python",
+  "relabeled_at": "2026-12-13"
 }

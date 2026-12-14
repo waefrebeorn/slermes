@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "json.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include "hermes_json.h"
@@ -24,8 +25,71 @@ char *require_parseable_user_config(void) { return strdup("{}"); }
 /* PoP: split_key_path @ hermes_cli/config.py:_split_key_path */
 char *split_key_path(const char *key) { return key ? strdup(key) : strdup(""); }
 
-/* PoP: greedy_literal_match @ hermes_cli/config.py:_greedy_literal_match */
-char *greedy_literal_match(const char *a, const char *b) { return strdup(""); }
+/* PoP: greedy_literal_match @ hermes_cli/config.py:_greedy_literal_match
+ *
+ * The previous body was `return strdup("")` -- a constant. The reference returns (literal_key, n_consumed)
+ * for the LONGEST dot-join of the next n path segments that exists as a literal key, or None:
+ *
+ *   if not isinstance(container, dict) or not parts: return None
+ *   for n in range(len(parts), 0, -1):
+ *       if ".".join(parts[:n]) in container: return (".".join(parts[:n]), n)
+ *   return None
+ *
+ * Why it matters: dots in config keys are the norm (model ids "grok-4.6", Matrix rooms
+ * "!room:chat.example.cc"), so navigating providers.myprov.models.grok-4.6.context_length must prefer the
+ * existing literal key over blindly splitting the path.
+ *
+ * container_json is a JSON object, parts_json a JSON array of strings. Rendered as a JSON array
+ * ["key", n] or null, so a cup can compare it directly. */
+char *greedy_literal_match(const char *container_json, const char *parts_json) {
+    extern json_t *json_parse(const char *input, char **error_msg);
+    extern json_t *json_obj_get(const json_t *obj, const char *key);
+    extern size_t json_len(const json_t *arr);
+    extern json_t *json_get(const json_t *arr, size_t index);
+    extern char *json_dumps_default(const json_t *node);
+    extern void json_free(json_t *node);
+
+    json_t *c = container_json ? json_parse(container_json, NULL) : NULL;
+    json_t *p = parts_json ? json_parse(parts_json, NULL) : NULL;
+    if (!c || c->type != JSON_OBJECT || !p || p->type != JSON_ARRAY || json_len(p) == 0) {
+        if (c) json_free(c);
+        if (p) json_free(p);
+        return strdup("null");
+    }
+    size_t nparts = json_len(p);
+    char *out = strdup("null");
+    for (size_t n = nparts; n >= 1; n--) {
+        /* ".".join(parts[:n]) */
+        size_t need = 1;
+        int ok = 1;
+        for (size_t k = 0; k < n; k++) {
+            json_t *it = json_get(p, k);
+            if (!it || it->type != JSON_STRING || !it->str_val) { ok = 0; break; }
+            need += strlen(it->str_val) + 1;
+        }
+        if (!ok) continue;
+        char *joined = malloc(need);
+        if (!joined) break;
+        joined[0] = '\0';
+        for (size_t k = 0; k < n; k++) {
+            if (k) strcat(joined, ".");
+            strcat(joined, json_get(p, k)->str_val);
+        }
+        if (json_obj_get(c, joined)) {
+            /* found: render ["key", n] */
+            size_t olen = strlen(joined) + 40;
+            free(out);
+            out = malloc(olen);
+            if (out) snprintf(out, olen, "[\"%s\", %zu]", joined, n);
+            free(joined);
+            break;
+        }
+        free(joined);
+    }
+    json_free(c);
+    json_free(p);
+    return out ? out : strdup("null");
+}
 
 int phantom_sibling(const char *key) { return 0; }
 

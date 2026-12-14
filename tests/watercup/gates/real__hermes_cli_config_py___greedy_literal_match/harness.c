@@ -1,39 +1,42 @@
 /* gate: real__hermes_cli_config_py___greedy_literal_match
- * Fixtures "CONT_JSON|PARTS_JSON"; pack "<key>|<n>" or "none|0". */
+ * links the REAL C port: src/hermes_cli/config_gaps.c::greedy_literal_match
+ *   (was `return strdup("")` -- a constant -- before this gate existed).
+ * LIVE twin: hermes_cli/config.py::_greedy_literal_match
+ *
+ * Input argv: one fixture per arg, a JSON object {"container": <any>, "parts": [..]}.
+ * Cup: the port's rendering -- a JSON array ["key", n] or null.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
 #include "json.h"
-extern int config_py_greedy_literal_match(const json_t *container, const json_t *parts, char *out, size_t cap);
+
+char *greedy_literal_match(const char *container_json, const char *parts_json);
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_greedy_literal_match");
-        const char *fix = argv[i];
-        const char *bar = strchr(fix, '|');
-        char *err = NULL;
-        json_t *cont = NULL, *parts = NULL;
-        if (bar) {
-            char *cs = strndup(fix, (size_t)(bar - fix));
-            cont = json_parse(cs, &err);
-            parts = json_parse(bar + 1, &err);
-            free(cs);
+        WCUP_BEGIN("greedy_literal_match");
+        json_t *fx = json_parse(argv[i], NULL);
+        char *c_text = NULL;
+        char *p_text = NULL;
+        if (fx && fx->type == JSON_OBJECT) {
+            json_t *c = json_obj_get(fx, "container");
+            if (c) c_text = json_dumps_default(c);
+            json_t *p = json_obj_get(fx, "parts");
+            if (p) p_text = json_dumps_default(p);
         }
-        char out[1024];
-        out[0] = '\0';
-        int n = (cont && parts) ? config_py_greedy_literal_match(cont, parts, out, sizeof(out)) : 0;
-        char pack[1200];
-        if (n > 0) snprintf(pack, sizeof(pack), "%s|%d", out, n);
-        else snprintf(pack, sizeof(pack), "none|0");
-        WCUP_VALSTR(pack);
-        if (cont) json_free(cont);
-        if (parts) json_free(parts);
-        free(err);
+        char *r = greedy_literal_match(c_text, p_text);
+        WCUP_VALSTR(r ? r : "");
+        if (r) free(r);
+        if (c_text) free(c_text);
+        if (p_text) free(p_text);
+        if (fx) json_free(fx);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("_greedy_literal_match");
+        WCUP_END("greedy_literal_match");
     }
     return 0;
 }
