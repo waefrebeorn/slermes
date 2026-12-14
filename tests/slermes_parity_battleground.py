@@ -78,7 +78,26 @@ from typing import Dict, List, Optional, Set, Tuple
 #   <fork>/agent/ tools/ ... (Python ground-truth)
 HERE = Path(__file__).resolve().parent          # .../slermes/tests
 SLERMES_DIR = HERE.parent                        # .../slermes
-HERMES_DIR = SLERMES_DIR.parent                  # .../hermes-agent-dev (the fork)
+
+
+def _resolve_quarry() -> Path:
+    """The Python ground truth, found the same way the water-cup tests find it.
+
+    This was SLERMES_DIR.parent, which only works when slermes/ is checked out INSIDE the fork.
+    With the normal side-by-side layout it pointed at the user's home directory, SOURCE_PROOF was
+    missing, and the scanner refused to run -- so `make parity` and every doc it regenerates were
+    dead. watercup_paths.quarry_root() already implements the search (WATERCUP_QUARRY,
+    .slermes/quarry-path, git config, sibling search); reuse it, keep the old guess as last resort.
+    """
+    try:
+        sys.path.insert(0, str(SLERMES_DIR / "tests" / "watercup"))
+        from watercup_paths import quarry_root  # type: ignore
+        return Path(quarry_root())
+    except Exception:
+        return SLERMES_DIR.parent
+
+
+HERMES_DIR = _resolve_quarry()
 BASELINE_FILE = SLERMES_DIR / "tests" / ".parity_baseline.json"
 
 # Proof that the Python ground-truth is checked out.
@@ -153,7 +172,7 @@ class CFunction:
     is_static: bool = False
     return_type: str = ""
 
-_PY_ROOTS = [SLERMES_DIR, Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))]
+_PY_ROOTS = [SLERMES_DIR, Path(os.environ.get("SLERMES_QUARRY") or HERMES_DIR)]
 _PY_MODULE_CACHE: dict = {}
 
 
@@ -1638,7 +1657,7 @@ class ParityAnalyzer:
         # providers) and even persistence/acp_adapter/hermes_platform were
         # invisible unless already PoP-claimed. Walk the quarry sibling
         # directly for every package outside the junction set.
-        quarry = SLERMES_DIR.parent / "hermes-agent"
+        quarry = HERMES_DIR
         for pkg in ("plugins", "tui_gateway", "providers", "session_rules",
                     "pm", "hermes_agent", "apps", "persistence",
                     "acp_adapter", "hermes_platform"):

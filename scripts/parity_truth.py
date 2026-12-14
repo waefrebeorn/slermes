@@ -41,7 +41,27 @@ import sys
 from datetime import datetime, timezone
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # .../slermes (C11 repo)
-HERMES_DIR = os.path.dirname(REPO)                                  # .../hermes-agent-dev (the fork)
+def _resolve_quarry():
+    """Locate the live Python ground truth the same way the water-cup tests do.
+
+    This used to be `os.path.dirname(REPO)`, i.e. it assumed slermes/ was checked out INSIDE the
+    Python fork. When slermes sits beside it (the normal layout) the scanner looked for
+    agent/anthropic_adapter.py in the user's home directory and refused to run at all, so the
+    documented `make parity` workflow was dead. tests/watercup/watercup_paths.py already knows how
+    to find the quarry (WATERCUP_QUARRY, .slermes/quarry-path, git config, sibling search); reuse it
+    and keep the old guess only as a last resort.
+    """
+    try:
+        import sys as _sys
+        _here = os.path.dirname(os.path.abspath(__file__))
+        _sys.path.insert(0, os.path.join(os.path.dirname(_here), "tests", "watercup"))
+        from watercup_paths import quarry_root  # type: ignore
+        return str(quarry_root())
+    except Exception:
+        return os.path.dirname(REPO)
+
+
+HERMES_DIR = _resolve_quarry()
 # The authoritative scanner lives in the fork's tests/ dir (sibling of slermes/).
 SCANNER = os.path.join(REPO, "tests", "slermes_parity_battleground.py")
 OUT = os.path.join(REPO, "live_parity_scan.json")
