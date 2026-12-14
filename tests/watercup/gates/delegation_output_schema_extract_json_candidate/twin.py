@@ -1,6 +1,6 @@
-"""twin for tools/delegation_output_schema.py:extract_json_candidate (thin: shared runtime, cross-OS)."""
+"""twin for agent/subagents/output_schema.py:extract_json_candidate -- fixture is the JSON string value."""
+import json as _j
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -8,8 +8,11 @@ class _Twin(TwinBase):
     PY_FN = "extract_json_candidate"
     C_FN = "extract_json_candidate"
 
+    def call(self, inp, inputs, idx=0):
+        return self._fn(_j.loads(inp))
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

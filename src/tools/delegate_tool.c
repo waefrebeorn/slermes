@@ -855,7 +855,13 @@ char *delegation_extract_json_candidate(const char *text) {
     for (const char *opener = "{"; ; opener = "[") {
         const char *closer = (opener[0] == '{') ? "}" : "]";
         if (working[0] == opener[0]) {
-            /* Already starts with opener — return as-is */
+            /* Already starts with the opener: Python still cuts the span at the OUTERMOST closer
+             * (rfind), so a fenced body with a trailing newline must lose it. Returning the whole
+             * trimmed text kept the newline and every fenced fixture diffed by one byte. */
+            char *end0 = strrchr(working, closer[0]);
+            if (end0 && end0 > working) {
+                end0[1] = ' ';
+            }
             return working;
         }
         char *start = strchr(working, opener[0]);

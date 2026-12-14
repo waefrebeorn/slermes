@@ -1,78 +1,31 @@
-/* gate: delegation_output_schema_extract_json_candidate — traced copy of
- * src/tools/delegate_tool.c::delegation_extract_json_candidate
- * (PoP: tools/delegation_output_schema.py:extract_json_candidate).
- *
- * Rungs: fence-start? -> newline-found -> tail-fence -> json-prefix ->
- *        per-opener ({,[): startswith? / find-span? — exact candidate string.
- */
+/* gate: delegation_output_schema_extract_json_candidate
+ * WIRED TO THE REAL PORT. The old harness externd extract_json_candidate, a symbol that is
+ * not the port (it returned JSON-escaped text: {\"a\": 1} instead of {"a": 1}). The port is
+ * delegation_extract_json_candidate in src/tools/delegate_tool.c and returns the raw span. */
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <ctype.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-static void extract_json_candidate(const char *text) {
-    WCUP_BEGIN("extract_json_candidate");
-    char *working;
-    {
-        /* strip leading/trailing whitespace */
-        const char *raw = text;
-        while (*raw == ' ' || *raw == '\t' || *raw == '\n' || *raw == '\r') raw++;
-        size_t len = strlen(raw);
-        while (len > 0 && (raw[len-1] == ' ' || raw[len-1] == '\t' || raw[len-1] == '\n' || raw[len-1] == '\r')) len--;
-        working = strndup(raw, len ? len : 0);
-        /* markdown fences */
-        if (strncmp(working, "```", 3) == 0) {
-            WCUP_BRANCH(1);
-            char *nl = strchr(working + 3, '\n');
-            if (nl) { WCUP_BRANCH(1); char *rest = strdup(nl + 1); free(working); working = rest; }
-            else WCUP_BRANCH(0);
-            size_t wlen = strlen(working);
-            if (wlen >= 3 && strcmp(working + wlen - 3, "```") == 0) {
-                WCUP_BRANCH(1);
-                working[wlen - 3] = '\0';
-            } else WCUP_BRANCH(0);
-            if (strncasecmp(working, "json\n", 5) == 0) {
-                WCUP_BRANCH(1);
-                char *rest = strdup(working + 5); free(working); working = rest;
-            } else WCUP_BRANCH(0);
-        } else {
-            WCUP_BRANCH(0);
-        }
-        /* outermost { } or [ ] span */
-        int done = 0;
-        for (const char *opener = "{"; !done; opener = "[") {
-            const char *closer = (opener[0] == '{') ? "}" : "]";
-            WCUP_LOOP_TICK();
-            if (working[0] == opener[0]) {
-                WCUP_BRANCH(1);
-                break;
-            }
-            WCUP_BRANCH(0);
-            char *start = strchr(working, opener[0]);
-            char *end = strrchr(working, closer[0]);
-            if (start && end && end > start) {
-                WCUP_BRANCH(1);
-                size_t slen = (size_t)(end - start) + 1;
-                char *result = strndup(start, slen);
-                free(working);
-                working = result;
-                done = 1;
-            } else {
-                WCUP_BRANCH(0);
-                if (opener[0] == '[') done = 1;
-            }
-        }
-    }
-    WCUP_VALSTR(working);
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("extract_json_candidate");
-}
+extern char *delegation_extract_json_candidate(const char *text);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s extract_json_candidate <text>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) extract_json_candidate(argv[i]);
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) {
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        const char *v = json_node_is_string(fx) ? json_node_get_string(fx) : "";
+        WCUP_BEGIN("extract_json_candidate");
+        char *r = delegation_extract_json_candidate(v);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
+        WCUP_END("extract_json_candidate");
+        if (fx) json_free(fx);
+        free(err);
+    }
     return 0;
 }
