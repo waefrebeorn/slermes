@@ -33,5 +33,6 @@
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "DEAD_PATH (2026-12-08): list_profile_gateways is a phantom \u2014 hasattr(hermes_cli.service_manager, 'list_profile_gateways') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): list_profile_gateways is a phantom \u2014 hasattr(hermes_cli.service_manager, 'list_profile_gateways') is False (verified by import during the UNMEASURED bulk triage).",
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 81ccd8230e09d567 and Python answers 24b45f2b15d5051d on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

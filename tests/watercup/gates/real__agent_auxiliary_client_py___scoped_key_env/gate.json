@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Secret-scope seam-fed.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___scoped_key_env:"
 }

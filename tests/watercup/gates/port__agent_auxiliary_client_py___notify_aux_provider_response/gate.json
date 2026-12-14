@@ -41,5 +41,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Timing-then-progress tick sequence.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__agent_auxiliary_client_py___notify_aux_provider_response:"
 }

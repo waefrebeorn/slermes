@@ -40,5 +40,6 @@
     "agent_auxiliary_client_py___evict_cached_clients"
   ],
   "note": "PORTED (measured core). Home key fed via fixture (twin primes matching tuples; hermes_home_key mismatch risk noted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___evict_cached_clients:"
 }

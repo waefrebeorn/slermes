@@ -26,9 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
-  "previous_classification": "STUB_GATE",
+  "classification": "REAL_GAP",
+  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (0069a70f642b) for all 5 inputs -- the port ignores its argument or the fixture never",
+  "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: tools/file_operations.py does not expose _try_multi_path_search (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_py_module": "tools/file_operations.py"
+  "previous_py_module": "tools/file_operations.py",
+  "relabeled_at": "2026-12-13"
 }

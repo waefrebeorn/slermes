@@ -40,5 +40,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Legacy skill + skills merge with dedupe/strip.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___normalize_skill_list:"
 }

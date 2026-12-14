@@ -27,5 +27,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Recent-N retention preserving compaction summaries anywhere.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___auto_truncate_response_history:"
 }

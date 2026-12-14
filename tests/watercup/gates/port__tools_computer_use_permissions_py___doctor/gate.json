@@ -31,5 +31,6 @@
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "superseded_by": "port__hermes_cli_console_engine_py___doctor"
+  "superseded_by": "port__hermes_cli_console_engine_py___doctor",
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 08cf3e787204c0c7 and Python answers c9f16ab733ba5e03 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

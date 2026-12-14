@@ -27,5 +27,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Body runtime request (+alias route, virtual-alias nulling).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___session_runtime_request_from_body:"
 }

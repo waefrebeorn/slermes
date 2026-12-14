@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Env parse floored at 60, default 1800.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___nous_min_key_ttl_seconds:"
 }

@@ -27,5 +27,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__agent_curator_py___classify_removed_skills both point at agent/curator.py:_classify_removed_skills. Only one claim per function may be counted, and real__agent_curator_py___classify_removed_skills is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__agent_curator_py___classify_removed_skills"
+  "superseded_by": "real__agent_curator_py___classify_removed_skills",
+  "last_verdict": "ERROR: HARNESS CRASH for curator_classify_removed_skills (exit 2): bad scenario"
 }

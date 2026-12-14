@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/tools/tts_tool_ports.c (defines c_fn tts_close_response; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers ae01ebc75ec87959 and Python answers 5faf36218450af32 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

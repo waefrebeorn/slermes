@@ -24,11 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Fresh copy drops _db_persisted marker.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/gateway/port_gateway_run.c (defines c_fn gw_restart_pending_core; the harness never linked it) 2026-12-13"

@@ -71,5 +71,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: agent/auxiliary_client.py has no _strict_vision_backend_available | ERROR: agent/auxiliary_client.py has no _strict_vision_backend_available"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___strict_vision_backend_available:"
 }

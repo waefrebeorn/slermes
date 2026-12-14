@@ -34,5 +34,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: int() argument must be a string, a bytes-like object or a real number, not 'frozenset' -- so the fixture does not fit the signature and this gate cannot measure the port"
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: int() argument must be a string, a bytes-like object or a real number, not 'frozenset' --"
 }

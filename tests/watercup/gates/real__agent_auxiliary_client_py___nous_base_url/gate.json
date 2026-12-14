@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: agent/auxiliary_client.py has no _nous_base_url | ERROR: agent/auxiliary_client.py has no _nous_base_url"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___nous_base_url:"
 }

@@ -18,5 +18,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and hermes_cli_web_server_py___is_accepted_host both point at hermes_cli/web_server.py:_is_accepted_host. Only one claim per function may be counted, and hermes_cli_web_server_py___is_accepted_host is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "hermes_cli_web_server_py___is_accepted_host"
+  "superseded_by": "hermes_cli_web_server_py___is_accepted_host",
+  "last_verdict": "ERROR: HARNESS CRASH for web_server_is_accepted_host (exit 2): bad input (need tab): hello"
 }

@@ -22,5 +22,6 @@
   "relabel_note": "duplicate binding: this directory and port__hermes_cli_update_cmd_py___resolve_pre_update_backup_mode both point at hermes_cli/update_cmd.py:_resolve_pre_update_backup_mode. Only one claim per function may be counted, and port__hermes_cli_update_cmd_py___resolve_pre_update_backup_mode is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "port__hermes_cli_update_cmd_py___resolve_pre_update_backup_mode",
-  "moved_from": "hermes_cli/update_cmd.py"
+  "moved_from": "hermes_cli/update_cmd.py",
+  "last_verdict": "ERROR: HARNESS CRASH for update_cmd_resolve_pre_update_backup_mode (exit 2): bad input: hello"
 }

@@ -45,5 +45,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Object-shaped responses represented as dicts.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__agent_auxiliary_client_py___coerce_llm_message:"
 }

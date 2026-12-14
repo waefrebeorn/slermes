@@ -34,5 +34,5 @@
   "notes": [
     "extra_src += src/hermes_cli/web_server_ws_auth.c (defines c_fn ws_auth_ok; the harness never linked it) 2026-12-13"
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'headers' -- so the fixture does not fit the signature"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_web_server_py___ws_auth_ok:"
 }

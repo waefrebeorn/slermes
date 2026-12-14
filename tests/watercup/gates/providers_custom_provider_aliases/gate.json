@@ -19,5 +19,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and hermes_cli_providers_py__custom_provider_aliases both point at hermes_cli/providers.py:custom_provider_aliases. Only one claim per function may be counted, and hermes_cli_providers_py__custom_provider_aliases is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "hermes_cli_providers_py__custom_provider_aliases"
+  "superseded_by": "hermes_cli_providers_py__custom_provider_aliases",
+  "last_verdict": "[0] hello  C=d513103651c5  PY=6e7e094ccc1d  <<< CUP MISMATCH (FAP) [1] world  C=79605e3b56a2  PY=ab4574ecb47c  <<< CUP MISMATCH (FAP) [2]   C=b478d755b844  PY=84afd052aed9  <<< CUP MISMATCH (FAP) [3] test123  C=81fb19f1f5de  PY=84afd052aed9  <<< CUP MISMATCH (FAP) [4] NULL  C=70ab7a181ef9  PY=c8991575c4cf  <<< CUP MISMATCH (FAP)"
 }

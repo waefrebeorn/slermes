@@ -51,5 +51,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Rewrote update flow over params core (immutable guard, repeat rederive, field normalizers, pin update, terminal guards, mode/empty/knobs rechecks, schedule+timezone next-run, pending_slot pop, fill-missing). Named timezone pins beyond UTC fall back to hermes offset (documented subset).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__update_job:"
 }

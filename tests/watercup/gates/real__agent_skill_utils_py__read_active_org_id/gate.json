@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: agent/skill_utils.py has no read_active_org_id | ERROR: agent/skill_utils.py has no read_active_org_id"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_skill_utils_py__read_active_org_id:"
 }

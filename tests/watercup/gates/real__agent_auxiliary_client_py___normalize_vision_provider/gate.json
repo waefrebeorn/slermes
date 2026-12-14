@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Delegates to normalize_aux_provider.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___normalize_vision_provider:"
 }

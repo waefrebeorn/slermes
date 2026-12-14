@@ -71,5 +71,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=12ea66952458b5cd Py=12ea66952458b5cd) -- the fixtures do not vary the answer, so this gate cannot prove parity"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_scheduler_py___parse_wake_gate:"
 }

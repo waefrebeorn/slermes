@@ -67,5 +67,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: <hermes_cli.sqlite_safe_read.TrackedConnection object at 0x000001F2872B5530> | ERROR: <hermes_cli.sqlite_safe_read.TrackedConnection object at 0x000001F2872B5530>"
+  "last_verdict": "| ERROR (isolated): PyNotComparable: <hermes_cli.sqlite_safe_read.TrackedConnection object at 0x000001C70502A380>"
 }

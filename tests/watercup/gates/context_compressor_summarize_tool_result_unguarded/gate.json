@@ -28,5 +28,5 @@
   "relabel_note": "duplicate binding: this directory and real__agent_context_compressor_py___summarize_tool_result_unguarded both point at agent/context_compressor.py:_summarize_tool_result_unguarded. Only one claim per function may be counted, and real__agent_context_compressor_py___summarize_tool_result_unguarded is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__agent_context_compressor_py___summarize_tool_result_unguarded",
-  "last_verdict": "[0] hello  C=5182208cff36  PY=783c5fdf3c0a  <<< CUP MISMATCH (FAP) [1] world  C=29f1b419946f  PY=2dd098b2ea88  <<< CUP MISMATCH (FAP) [2]   C=f07b90aaf971  PY=aa1685909bae  <<< CUP MISMATCH (FAP) [3] test123  C=be3cf7c012ae  PY=de161ec8a557  <<< CUP MISMATCH (FAP) [4] NULL  C=8a9c8c803c9e  PY=7506b164fb9a  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "ERROR: BUILD FAIL (link) for context_compressor_summarize_tool_result_unguarded:"
 }

@@ -97,5 +97,5 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- AttributeError: 'str' object has no attribute 'get' -- so the fixture does not fit the signature and"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_auth_py___xai_oauth_state_from_store:"
 }

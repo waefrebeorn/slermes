@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=5a1e4ef5ba13  PY=e925d3f58393  <<< CUP MISMATCH (FAP) [1]    C=356508d3f7f3  PY=cbbcdf104a77  <<< CUP MISMATCH (FAP) [2]   padded    C=2175683f6503  PY=cbbcdf104a77  <<< CUP MISMATCH (FAP) [3] a  C=9569a576247d  PY=cbbcdf104a77  <<< CUP MISMATCH (FAP) [4] A  C=c8c9728d1947  PY=cbbcdf104a77  <<< CUP MISMATCH (FAP) [5] abc  C=e1889fded43b  PY=cbbcdf104a77  <<< CUP MISMATCH (FAP) [6] ABC  C=c792d9ff4c21  PY=cbbcdf104a77  <<< CUP MISMATCH (FAP) [7] a b c  C=46939306e146  PY=cbbcdf104a77  <<< CUP MISMATCH (FAP) [8] a/b/c  C=993cbc2551f7  PY=cbbcdf104a77  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_monitoring_otlp_exporter_py___resource_attributes:"
 }

@@ -28,5 +28,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "last_verdict": "ERROR: HARNESS ARITY for port__hermes_cli_curses_ui_py___read_numbered_input: 2 cups for 5 inputs | ERROR: HARNESS ARITY for port__hermes_cli_curses_ui_py___read_numbered_input: 2 cups for 5 inputs"
 }

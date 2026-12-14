@@ -27,5 +27,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Provider-prefix split with name validation.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___split_provider_prefixed_model:"
 }

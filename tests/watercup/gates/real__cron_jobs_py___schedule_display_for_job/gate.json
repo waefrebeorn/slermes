@@ -40,5 +40,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). schedule_display wins, then display/value/expr/run_at, then '?'.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___schedule_display_for_job:"
 }

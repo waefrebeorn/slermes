@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Stats snapshot shape.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": ""
 }

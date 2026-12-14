@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/hermes_cli/doctor_helpers.c (defines c_fn doctor_apply_tool_availability_overrides; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: 'NoneType' object is not iterable -- so the fixture does not fit the signature and this ga"
 }

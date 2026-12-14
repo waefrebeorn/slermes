@@ -100,5 +100,5 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- TypeError: An asyncio.Future, a coroutine or an awaitable is required -- so the fixture does not fit"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__tools_browser_cdp_tool_py___run_async:"
 }

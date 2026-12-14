@@ -67,5 +67,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_mcp_tool_py___context_var_value:"
 }

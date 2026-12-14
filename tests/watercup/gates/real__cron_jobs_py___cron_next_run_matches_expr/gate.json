@@ -41,5 +41,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Uncheckable inputs report match.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___cron_next_run_matches_expr:"
 }

@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Was PORT_BLIND. Depth-gated stamp recording mirrors LIVE _jobs_lock_state semantics.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___record_load_stamp:"
 }

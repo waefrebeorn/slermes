@@ -47,5 +47,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND over a string-only toy. Extracted the measured formatter from get_config_value core into a shared JSON fn (yaml emitter with LIVE dump indent).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___format_config_get_value:"
 }

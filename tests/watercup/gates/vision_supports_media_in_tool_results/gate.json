@@ -18,5 +18,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_vision_tools_py___supports_media_in_tool_results both point at tools/vision_tools.py:_supports_media_in_tool_results. Only one claim per function may be counted, and real__tools_vision_tools_py___supports_media_in_tool_results is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "real__tools_vision_tools_py___supports_media_in_tool_results"
+  "superseded_by": "real__tools_vision_tools_py___supports_media_in_tool_results",
+  "last_verdict": "| TWIN BLIND: C cups vary with the input but the twin answered one cup (d7378a6ca2f7) for all 5 inputs -- the twin never received the input (dotted/property fn, o"
 }

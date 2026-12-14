@@ -34,5 +34,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was generated GATE DEFECT harness. LIVE walk is cfg_get plain per-segment (no greedy) -- C port already matches; pack sorts stripped set on both sides (LIVE returns a set).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py___strip_dotted_keys"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py___strip_dotted_keys:"
 }

@@ -40,5 +40,6 @@
   "measured": "NON-DISCRIMINATING",
   "notes": [
     "extra_src += src/hermes_cli/observability/port_shared_metrics_contract.c (defines c_fn smc_skill_provenance; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=6cb612d03e042f94 Py=6cb612d03e042f94) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

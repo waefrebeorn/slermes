@@ -41,5 +41,6 @@
     "cron_jobs_py__heartbeat_fire_claim"
   ],
   "note": "PORTED (measured core). Compare-and-refresh on fire_claim.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": ""
 }

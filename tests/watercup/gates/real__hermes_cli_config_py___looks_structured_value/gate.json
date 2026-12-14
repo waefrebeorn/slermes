@@ -72,5 +72,6 @@
     "test123",
     "NULL"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___looks_structured_value:"
 }

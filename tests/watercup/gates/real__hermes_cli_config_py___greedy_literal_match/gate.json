@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed; fixtures pin longest-match, plain-key, none, non-dict/empty cases.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___greedy_literal_match:"
 }

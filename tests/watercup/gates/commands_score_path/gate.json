@@ -18,5 +18,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__hermes_cli_commands_py___score_path both point at hermes_cli/commands.py:_score_path. Only one claim per function may be counted, and real__hermes_cli_commands_py___score_path is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: hermes_cli/commands.py does not expose _score_path (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__hermes_cli_commands_py___score_path"
+  "superseded_by": "real__hermes_cli_commands_py___score_path",
+  "last_verdict": "ERROR: HARNESS CRASH for commands_score_path (exit 2): bad probe (need path|query): hello"
 }

@@ -30,5 +30,6 @@
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: tools/memory_tool.py does not expose target_enabled (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_py_module": "tools/memory_tool.py"
+  "previous_py_module": "tools/memory_tool.py",
+  "last_verdict": "| ERROR (isolated): PyNotComparable: <watercup_twin_runtime._DummySelf object at 0x0000026208EBD810>"
 }

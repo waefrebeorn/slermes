@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was NON_DISCRIMINATING (constant differing packs). C bug fixed: empty-string names were rejected; LIVE accepts them as unique keys (isinstance str only).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py___items_by_unique_name:"
 }

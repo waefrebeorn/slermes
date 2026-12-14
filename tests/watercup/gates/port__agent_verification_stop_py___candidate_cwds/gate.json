@@ -30,5 +30,5 @@
   "classification": "REAL_GAP",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "measured": "RETURN SHAPE",
-  "last_verdict": "[0] hello  C=ca2aaf692771  PY=768f3e7e26da  <<< CUP MISMATCH (FAP) [1] world  C=ca239f69276b  PY=768f3e7e26da  <<< CUP MISMATCH (FAP) [2]   C=b9cc61691e71  PY=ada03be263e0  <<< CUP MISMATCH (FAP) [3] test123  C=d35f5a692ccf  PY=768f3e7e26da  <<< CUP MISMATCH (FAP) [4] NULL  C=d362de692cd2  PY=b6261aff845a  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__agent_verification_stop_py___candidate_cwds:"
 }

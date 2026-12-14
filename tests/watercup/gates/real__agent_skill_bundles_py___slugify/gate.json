@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=d591e74cc6b3  PY=cbf1fbb98e49  <<< CUP MISMATCH (FAP) [2]   padded    C=b77d9bc81369  PY=d6636882fde7  <<< CUP MISMATCH (FAP) [11] null  C=0ed989f01815  PY=d8186fc6e0dd  <<< CUP MISMATCH (FAP) [12] true  C=d72402f5753d  PY=d592264cc6b3  <<< CUP MISMATCH (FAP) [15] -1  C=9b446e75a3bc  PY=d592264cc6b3  <<< CUP MISMATCH (FAP) [16] 42  C=bc585ce5510a  PY=9b554275a3ca  <<< CUP MISMATCH (FAP) [17] 1.5  C=9108f8e53882  PY=9b443f75a3bc  <<< CUP MISMATCH (FAP) [18] {}  C=f2447ee44dde  PY=cbf1fbb98e49  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=f1ab9ee44d5d  PY=9aa14375a331  <<< CUP MISMATCH (FAP) ["
+  "last_verdict": "[0]   C=948398f6f9c7  PY=cbf1fbb98e49  <<< CUP MISMATCH (FAP) [1]    C=8f134a0da0d3  PY=cbf1fbb98e49  <<< CUP MISMATCH (FAP) [2]   padded    C=b77dc6c81369  PY=d6636882fde7  <<< CUP MISMATCH (FAP) [3] a  C=6942935d2fcb  PY=d591f64cc6b3  <<< CUP MISMATCH (FAP) [4] A  C=f69b09fc984f  PY=d591f64cc6b3  <<< CUP MISMATCH (FAP) [5] abc  C=5a9fe4168133  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [6] ABC  C=0b6442077561  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=7c9e9743719b  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [11] null  C=3ba886be0b05  PY=d8186fc6e0dd  <<< CUP MISMATCH (FAP) [12] true  "
 }

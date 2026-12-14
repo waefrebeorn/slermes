@@ -43,5 +43,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Override floored at 120s; else half cadence clamped [120,7200].",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___compute_grace_seconds:"
 }

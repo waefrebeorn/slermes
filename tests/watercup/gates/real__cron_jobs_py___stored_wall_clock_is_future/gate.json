@@ -39,5 +39,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Naive wall-clock comparison.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___stored_wall_clock_is_future:"
 }

@@ -36,5 +36,6 @@
     "hermes_cli_config_py__save_anthropic_oauth_token"
   ],
   "note": "PORTED (measured). Was PORT_BLIND over setenv-only stub. Slots now write the .env file in LIVE order (token first, api-key cleared to empty assignment); pack is the parsed file dict.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py__save_anthropic_oauth_token:"
 }

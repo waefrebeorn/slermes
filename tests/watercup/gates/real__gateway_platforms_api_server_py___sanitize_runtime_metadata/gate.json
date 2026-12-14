@@ -26,5 +26,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Runtime metadata sanitization with clean-runtime-id seams.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___sanitize_runtime_metadata:"
 }

@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": ""
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- ValueError: Image URL failed the SSRF safety check:  -- so the fixture does not fit the signature an"
 }

@@ -28,5 +28,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "[0] {\"data_hex\": \"89504e470d  C=36f88b76fdc4  PY=05584a1e573b  <<< CUP MISMATCH (FAP)"
 }

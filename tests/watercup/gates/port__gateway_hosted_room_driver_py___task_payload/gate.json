@@ -32,5 +32,6 @@
   ],
   "classification": "REAL_GAP",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "FIXTURE UNFIT"
+  "measured": "FIXTURE UNFIT",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- DriverValidationError: payload must be an object -- so the fixture does not fit the signature and thi"
 }

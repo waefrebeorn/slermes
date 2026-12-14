@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core via public wrapper).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": ""
 }

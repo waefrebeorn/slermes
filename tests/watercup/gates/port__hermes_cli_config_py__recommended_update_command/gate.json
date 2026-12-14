@@ -40,5 +40,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured). Was BUILD FAIL over invented NixOS/Docker string compares. Implemented the full chain in config.c: get_managed_system (env/marker, ignored+false sets, legacy nixos), detect_install_method (root stamp -> home stamp docker-guard -> managed -> /nix/store -> .git/gitdir), per-method commands. Root==home=='.' in fixtures, so home-docker collapses to the root-stamp cup; /nix/store fixture not constructible in sandbox (noted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py__recommended_update_command:"
 }

@@ -35,5 +35,5 @@
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "superseded_by": "hermes_cli_goals_py___session_waiting",
-  "last_verdict": "CONSTANT DIVERGENCE: C answers b67ece8b6546d32b and Python answers 2c2fc4cc329f60ec on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_goals_py___session_waiting:"
 }

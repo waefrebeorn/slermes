@@ -35,5 +35,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
   ],
-  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- ReadError: file could not be opened successfully:"
+  "last_verdict": ""
 }

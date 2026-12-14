@@ -41,5 +41,5 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: c_fn 'auxc_load_openai_cls_core' has no definition anywhere in src/, lib/, include/ (gate is harness-only). Repoint it at the real port or write the port; a green cup from the harness copy is not parity.",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___load_openai_cls"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___load_openai_cls:"
 }

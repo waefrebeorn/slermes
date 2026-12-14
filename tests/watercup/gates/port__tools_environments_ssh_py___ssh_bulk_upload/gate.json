@@ -35,5 +35,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/ssh.py -> terminal_backends/ssh.py (module moved; function present there)"
   ],
-  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=15cf4498d5929937 Py=7278a5494607afcd) -- the fixtures do not vary the answer, so this gate cannot prove parity"
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 15cf4498d5929937 and Python answers 7278a5494607afcd on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/tools/tts_tool_ports.c (defines c_fn tts_read_tts_response_bytes; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: vars() argument must have __dict__ attribute -- so the fixture does not fit the signature"
 }

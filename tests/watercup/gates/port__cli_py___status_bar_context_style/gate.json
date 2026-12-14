@@ -41,5 +41,6 @@
   "previous_classification": "UNMEASURED",
   "measured": "MATCH",
   "previous_relabel_note": "UNMEASURED (tier-2 batch 2026-12-10): live target verified; wc_fast MATCH - harness fingerprint review required before PORTED.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__cli_py___status_bar_context_style:"
 }

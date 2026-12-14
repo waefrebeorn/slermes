@@ -26,9 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Trait/internal seams fed (internal folded into slack_no_thread harness flag).",
   "previous_classification": "DUPLICATE",
   "superseded_by": "real__gateway_platforms_base_py___reply_anchor_for_event",
-  "relabel_note": "duplicate of real__gateway_platforms_base_py___reply_anchor_for_event (same py_module/py_fn binding); keeper measured MATCH"
+  "relabel_note": "-> all 4 cups MATCH LIVE Python",
+  "relabeled_at": "2026-12-13"
 }

@@ -41,5 +41,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Enabled plus pause-marker gate.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__is_job_runnable:"
 }

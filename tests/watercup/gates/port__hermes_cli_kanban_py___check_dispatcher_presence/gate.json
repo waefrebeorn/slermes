@@ -98,5 +98,5 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "last_verdict": "CONSTANT DIVERGENCE: C answers 1c845be474e0be48 and Python answers 1c845ce474e0bffb on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_py___check_dispatcher_presence:"
 }

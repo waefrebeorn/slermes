@@ -39,5 +39,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Was GATE_DEFECT (gap sentinel). Rewritten per LIVE branch order (natural -> every-interval -> cron -> ISO -> in-duration -> bare-duration interval -> invalid); bare duration is recurring interval (was once in stub). Error kinds cupped, messages not.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": ""
 }

@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/tools/skills_hub.c (defines c_fn skills_hub_meta_to_dict; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'name' -- so the fixture does not fit the signature and"
 }

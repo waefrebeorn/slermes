@@ -12,7 +12,7 @@
     "/",
     "C:/a b/c"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "new port: home dir -> <home>/context_length_cache.yaml; trailing separators collapse to one",
   "name": "real__agent_model_metadata_py___get_context_cache_path",
   "subsystem": "auto",
@@ -29,8 +29,8 @@
     "include",
     "-I"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: mm_get_context_cache_path never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [

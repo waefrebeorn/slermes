@@ -18,5 +18,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__gateway_run_py___adapter_credential_fingerprint both point at gateway/run.py:_adapter_credential_fingerprint. Only one claim per function may be counted, and real__gateway_run_py___adapter_credential_fingerprint is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _adapter_credential_fingerprint (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__gateway_run_py___adapter_credential_fingerprint"
+  "superseded_by": "real__gateway_run_py___adapter_credential_fingerprint",
+  "last_verdict": "| TWIN BLIND: C cups vary with the input but the twin answered one cup (37f6b0caca18) for all 5 inputs -- the twin never received the input (dotted/property fn, o"
 }

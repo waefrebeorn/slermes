@@ -38,5 +38,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Runtime-provider resolution seam-fed.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___complete_fallback_destination"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___complete_fallback_destination:"
 }

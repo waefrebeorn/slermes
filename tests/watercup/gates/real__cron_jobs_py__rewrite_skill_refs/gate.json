@@ -40,5 +40,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Consolidated wins over pruned; dedupe + legacy realign.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": ""
 }

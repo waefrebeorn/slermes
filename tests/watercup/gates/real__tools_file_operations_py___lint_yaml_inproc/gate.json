@@ -67,5 +67,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: HARNESS CRASH for real__tools_file_operations_py___lint_yaml_inproc (exit 3221226356):"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_file_operations_py___lint_yaml_inproc:"
 }

@@ -25,8 +25,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Block-reason precedence cooldown>backoff>ineffective.",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move."
+  "previous_classification": "DEAD_PATH",
+  "relabel_note": "-> all 3 cups MATCH LIVE Python",
+  "relabeled_at": "2026-12-13"
 }

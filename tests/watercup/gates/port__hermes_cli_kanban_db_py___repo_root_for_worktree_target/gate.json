@@ -105,5 +105,6 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py___repo_root_for_worktree_target:"
 }

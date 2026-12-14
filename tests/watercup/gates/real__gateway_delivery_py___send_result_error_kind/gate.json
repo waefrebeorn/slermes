@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: gateway/delivery.py has no _send_result_error_kind | ERROR: gateway/delivery.py has no _send_result_error_kind"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_delivery_py___send_result_error_kind:"
 }

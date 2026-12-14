@@ -69,5 +69,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: ProjectionResult(messages=[<watercup_twin_runtime._DummySelf object at 0x0000022C0B62BB10>], is_tool_iteration=False, final_text='') | ERROR: ProjectionResult(messages=[<watercup_twin_runtime._DummySelf object at 0x0000022C0B62BB10>], is_tool_iteration=False, final_text='')"
+  "last_verdict": "| ERROR (isolated): PyNotComparable: ProjectionResult(messages=[<watercup_twin_runtime._DummySelf object at 0x00000215505EDE50>], is_tool_iteration=False, final_t"
 }

@@ -26,5 +26,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/agent/model_metadata_gaps.c (defines c_fn gaps_dcl_dump; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "[0]   C=6256bb9b1505  PY=382e02420900  <<< CUP MISMATCH (FAP)"
 }

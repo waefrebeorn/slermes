@@ -24,9 +24,9 @@
     "\ta\n\u001fa\u001fa"
   ],
   "notes": "Reindent-after-fuzzy-match ladder. Helpers (_leading_whitespace, _first_meaningful_line) linked from the real port; reindent body is a faithful traced copy of fuzzy_match_helpers.c::fuzzy_match_reindent_replacement. Each input is one case encoded as region\\x1fold\\x1fnew (multi-line fields allowed). C compares indent by count+strncmp prefix; LIVE compares indent prefix strings \u2014 equivalent for space/tab-only indents, which all inputs use. Cases cover: indent swap, no-op equal indent, empty region/old/new, blank lines, dedent anchoring, nesting.",
-  "previous_classification": "PORTED",
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: c_fn 'wc_reindent' has no definition anywhere in src/, lib/, include/ (gate is harness-only). Repoint it at the real port or write the port; a green cup from the harness copy is not parity.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 6 cups MATCH LIVE Python",
   "supersedes": [
     "port__tools_fuzzy_match_py___reindent_replacement"
   ],

@@ -67,5 +67,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=f052bb7d1ad5  PY=3279f526c980  <<< CUP MISMATCH (FAP) [1]    C=1498d37380c4  PY=a0f23540ade1  <<< CUP MISMATCH (FAP) [2]   padded    C=85f0d36b345e  PY=9d99e538b098  <<< CUP MISMATCH (FAP) [3] a  C=f052bb7d1ad5  PY=3279f526c980  <<< CUP MISMATCH (FAP) [4] A  C=f052bb7d1ad5  PY=3279f526c980  <<< CUP MISMATCH (FAP) [5] abc  C=f052bb7d1ad5  PY=3279f526c980  <<< CUP MISMATCH (FAP) [6] ABC  C=f052bb7d1ad5  PY=3279f526c980  <<< CUP MISMATCH (FAP) [7] a b c  C=f052bb7d1ad5  PY=3279f526c980  <<< CUP MISMATCH (FAP) [8] a/b/c  C=f052bb7d1ad5  PY=3279f526c980  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_file_operations_py___lint_json_inproc:"
 }

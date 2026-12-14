@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Resolve + update_job pause fields (paused_at from _hermes_now seam).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": ""
 }

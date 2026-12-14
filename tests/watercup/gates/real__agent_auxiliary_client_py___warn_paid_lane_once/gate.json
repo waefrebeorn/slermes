@@ -39,5 +39,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "STUB_GATE",
   "relabel_note": "-> all 1 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___warn_paid_lane_once:"
 }

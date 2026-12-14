@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_monitoring_gateway_health_export_py___resolve_headers:"
 }

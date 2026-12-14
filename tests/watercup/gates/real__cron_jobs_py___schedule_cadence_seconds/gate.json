@@ -42,5 +42,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Interval exact; cron gaps for regular exprs (base-time invariant).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___schedule_cadence_seconds:"
 }

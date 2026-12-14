@@ -37,5 +37,6 @@
     "hermes_cli_active_sessions_py__active_session_limit_message"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: the JSON object must be str, bytes or bytearray, not int -- so the fixture does not fit th"
 }

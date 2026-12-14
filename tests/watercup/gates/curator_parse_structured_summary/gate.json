@@ -31,5 +31,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__agent_curator_py___parse_structured_summary both point at agent/curator.py:_parse_structured_summary. Only one claim per function may be counted, and real__agent_curator_py___parse_structured_summary is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "real__agent_curator_py___parse_structured_summary"
+  "superseded_by": "real__agent_curator_py___parse_structured_summary",
+  "last_verdict": "CONSTANT DIVERGENCE: C answers a801809033900de7 and Python answers 5fead3f9692785f3 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

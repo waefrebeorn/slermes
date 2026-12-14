@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=55609bbadb5585eb Py=55609bbadb5585eb) -- the fixtures do not vary the answer, so this gate cannot prove parity"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_delivery_py___send_result_error:"
 }

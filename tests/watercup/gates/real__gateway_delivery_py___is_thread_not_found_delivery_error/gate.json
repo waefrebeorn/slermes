@@ -71,5 +71,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: gateway/delivery.py has no _is_thread_not_found_delivery_error | ERROR: gateway/delivery.py has no _is_thread_not_found_delivery_error"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_delivery_py___is_thread_not_found_delivery_error:"
 }

@@ -71,5 +71,6 @@
     "test123",
     "NULL"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_title_generator_py__is_titleable_user_message:"
 }

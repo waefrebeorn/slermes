@@ -27,5 +27,5 @@
   "note": "PORTED (measured shape). Run-agent orchestration with create/finish seams fed.",
   "previous_classification": "STUB_GATE",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 1 input(s) -- TypeError: _Twin.call.<locals>._submit() got an unexpected keyword argument 'drain_gate' -- so the fi"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___run_agent:"
 }

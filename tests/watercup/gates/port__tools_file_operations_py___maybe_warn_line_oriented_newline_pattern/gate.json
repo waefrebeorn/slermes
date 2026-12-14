@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/tools/file_pagination_ops.c (defines c_fn file_pagination_ops_maybe_warn_line_oriented_newline_pattern; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'total_count' -- so the fixture does not fit the signat"
 }

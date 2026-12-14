@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[19] {\"a\":1}  C=0e22364b3e04  PY=4160bf107cb8  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_title_generator_py___extract_title_text:"
 }

@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND (generated harness: C constant). Port existed (cp_split); fixtures pin escape/trailing/empty segment semantics.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___split_key_path:"
 }

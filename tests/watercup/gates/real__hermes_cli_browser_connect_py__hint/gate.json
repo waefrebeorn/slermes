@@ -69,5 +69,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: HARNESS CRASH for real__hermes_cli_browser_connect_py__hint (exit 3221226356):"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_browser_connect_py__hint:"
 }

@@ -66,5 +66,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_state_py___backup_content_identity:"
 }

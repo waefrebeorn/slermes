@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=5db75c17b67e  PY=2033ff7c9182  <<< CUP MISMATCH (FAP) [8] a/b/c  C=6cab3a3ba032  PY=23c54aa5950c  <<< CUP MISMATCH (FAP) [25] /tmp/a/b.txt  C=54ebaef085df  PY=2b7399023a6b  <<< CUP MISMATCH (FAP) [26] ./rel/path  C=a86d3ac629ff  PY=57499a7441a9  <<< CUP MISMATCH (FAP) [27] https://example.com/a/b?  C=676b328f66c1  PY=3c681fc22236  <<< CUP MISMATCH (FAP) [29] provider/model  C=5187c8d9b812  PY=92d505a3e3fe  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0]   C=adf0f474198f  PY=2033ff7c9182  <<< CUP MISMATCH (FAP) [8] a/b/c  C=6cab3a3ba032  PY=23c54aa5950c  <<< CUP MISMATCH (FAP) [25] /tmp/a/b.txt  C=54ebaef085df  PY=2b7399023a6b  <<< CUP MISMATCH (FAP) [26] ./rel/path  C=a86d3ac629ff  PY=57499a7441a9  <<< CUP MISMATCH (FAP) [27] https://example.com/a/b?  C=676b328f66c1  PY=3c681fc22236  <<< CUP MISMATCH (FAP) [29] provider/model  C=5187c8d9b812  PY=92d505a3e3fe  <<< CUP MISMATCH (FAP)"
 }

@@ -26,5 +26,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Redaction seam fed; limit truncation by codepoints.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___redact_api_error_text:"
 }

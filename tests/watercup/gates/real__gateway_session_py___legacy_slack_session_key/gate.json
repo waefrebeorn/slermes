@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 31 input(s) -- AttributeError: 'str' object has no attribute 'platform' -- so the fixture does not fit the signatur"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_session_py___legacy_slack_session_key:"
 }

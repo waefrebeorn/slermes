@@ -35,5 +35,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured decision+semantic-write). Was PORT_BLIND. Omission guard added (recursive _omitted_config_paths core); pack compares token + re-read dump (LIVE writes YAML, port JSON -- byte format intentionally not cupped). _refuse_failed_read/redacted-credential guards outside fixture shapes (noted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py__atomic_config_write:"
 }

@@ -71,5 +71,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: cron/jobs.py has no mark_drift_alerted | ERROR: cron/jobs.py has no mark_drift_alerted"
+  "last_verdict": ""
 }

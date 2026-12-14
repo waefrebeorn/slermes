@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND over an inverted port (env-first, no op:// carve-out). Rewritten: .env first, op:// yields to non-empty environ, else raw-or-environ. config_py_io delegate now reads the real file through the same core.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py__get_env_value_prefer_dotenv:"
 }

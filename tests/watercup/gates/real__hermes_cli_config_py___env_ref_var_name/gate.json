@@ -50,5 +50,5 @@
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
-  "last_verdict": "C=b04e12fc6088  PY=ffc8f2b4130d  <<< CUP MISMATCH (FAP) C=b04e12fc6088  PY=ffc8f2b4130d  <<< CUP MISMATCH (FAP) C=b04e13fc6088  PY=ffc8f2b4130d  <<< CUP MISMATCH (FAP) C=b04e14fc6088  PY=ffc8f2b4130d  <<< CUP MISMATCH (FAP) C=b04e11fc6088  PY=ffc8f2b4130d  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___env_ref_var_name:"
 }

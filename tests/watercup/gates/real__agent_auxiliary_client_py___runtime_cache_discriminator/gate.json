@@ -42,5 +42,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the twin returned json.dumps(value), so a plain string came back quoted (\"gpt-4o\") while the port returns the raw value (gpt-4o) -- every non-digest fixture differed by two characters. Twin renders None/str/bool/other the way the port does; digest and callable sentinels unchanged. 5/5 MATCH.",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___runtime_cache_discriminator:"
 }

@@ -40,5 +40,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Sync-close forced-flag: only decisions packed.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___close_cached_client:"
 }

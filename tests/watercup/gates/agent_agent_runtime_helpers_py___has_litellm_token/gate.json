@@ -43,5 +43,6 @@
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/agent_runtime_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for agent_agent_runtime_helpers_py___has_litellm_token:"
 }

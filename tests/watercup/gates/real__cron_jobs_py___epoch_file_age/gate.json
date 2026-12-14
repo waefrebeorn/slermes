@@ -42,5 +42,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). First-field float age, None sentinel.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___epoch_file_age:"
 }

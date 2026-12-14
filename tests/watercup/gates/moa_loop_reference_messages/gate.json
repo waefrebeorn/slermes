@@ -18,5 +18,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__agent_moa_loop_py___reference_messages both point at agent/moa_loop.py:_reference_messages. Only one claim per function may be counted, and real__agent_moa_loop_py___reference_messages is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__agent_moa_loop_py___reference_messages"
+  "superseded_by": "real__agent_moa_loop_py___reference_messages",
+  "last_verdict": "[0] hello  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [1] world  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [2]   C=b17b432b888a  PY=c5c65ac3571a  <<< CUP MISMATCH (FAP) [3] test123  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [4] NULL  C=138dc3789492  PY=628be7542d05  <<< CUP MISMATCH (FAP)"
 }

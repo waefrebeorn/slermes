@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Implemented prompt_text (None/str-strip/list-join/str) over the measured cfg_py_str coercion. Fixture '\"a\\nb\"' dropped: runner argv transport mangles backslash escapes inside quoted args (manual spawn cups correctly); internal-newline behavior covered by list-join fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___prompt_text:"
 }

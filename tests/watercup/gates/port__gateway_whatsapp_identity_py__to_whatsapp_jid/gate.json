@@ -33,6 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "-> all 5 cups MATCH LIVE Python",
+  "previous_classification": "REAL_GAP",
+  "relabeled_at": "2026-12-13"
 }

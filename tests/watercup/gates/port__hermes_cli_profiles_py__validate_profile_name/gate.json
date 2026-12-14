@@ -26,9 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_profiles_py__validate_profile_name both point at hermes_cli/profiles.py:validate_profile_name. Only one claim per function may be counted, and hermes_cli_profiles_py__validate_profile_name is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_classification": "REAL_GAP",
+  "classification": "REAL_GAP",
+  "relabel_note": "| PORT BLIND: the twin answered 3 distinct cups but the C side answered ONE (e45808becdce) for all 5 inputs -- the port ignores its argument or the fixture never",
+  "previous_classification": "DUPLICATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "superseded_by": "hermes_cli_profiles_py__validate_profile_name"
+  "superseded_by": "hermes_cli_profiles_py__validate_profile_name",
+  "relabeled_at": "2026-12-13"
 }

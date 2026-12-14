@@ -27,9 +27,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "classification": "REAL_GAP",
+  "previous_classification": "DEAD_PATH",
+  "relabel_note": "| PORT BLIND: the twin answered 5 distinct cups but the C side answered ONE (e9012a839c38) for all 5 inputs -- the port ignores its argument or the fixture never",
   "previous_relabel_note": "phantom py_fn: gateway/stream_consumer.py does not expose _strip_orphan_close_tags (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_py_module": "gateway/stream_consumer.py"
+  "previous_py_module": "gateway/stream_consumer.py",
+  "relabeled_at": "2026-12-13"
 }

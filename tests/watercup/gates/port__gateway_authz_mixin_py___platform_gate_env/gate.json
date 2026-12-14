@@ -32,5 +32,6 @@
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: gateway/authz_mixin.py does not expose _platform_gate_env (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "gateway_authz_mixin_py___platform_gate_env",
-  "measured": "PY TARGET GONE"
+  "measured": "PY TARGET GONE",
+  "last_verdict": "ERROR: gateway/authz_mixin.py has no _platform_gate_env | ERROR: gateway/authz_mixin.py has no _platform_gate_env"
 }

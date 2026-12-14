@@ -33,5 +33,5 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "superseded_by": "agent_verification_stop_py___workspace_has_runnable_recipe",
   "measured": "NON-DISCRIMINATING",
-  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=39b5ed1ad1ecf5cb Py=39b5ed1ad1ecf5cb) -- the fixtures do not vary the answer, so this gate cannot prove parity"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__agent_verification_stop_py___workspace_has_runnable_recipe:"
 }

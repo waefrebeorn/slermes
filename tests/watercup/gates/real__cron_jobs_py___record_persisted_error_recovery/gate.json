@@ -37,5 +37,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Counter + bounded recent + JSONL.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___record_persisted_error_recovery:"
 }

@@ -40,5 +40,6 @@
     "agent_auxiliary_client_py___main_model_supports_vision"
   ],
   "note": "PORTED (measured shape). Catalog lookup seam-fed; unknown -> True.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___main_model_supports_vision:"
 }

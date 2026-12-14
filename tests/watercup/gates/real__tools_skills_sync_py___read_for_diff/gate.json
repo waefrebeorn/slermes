@@ -66,5 +66,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 5a9cc69c550f5616 and Python answers 18314f98b5abb345 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

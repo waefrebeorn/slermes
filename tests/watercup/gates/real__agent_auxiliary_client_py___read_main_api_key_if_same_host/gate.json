@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: agent/auxiliary_client.py has no _read_main_api_key_if_same_host | ERROR: agent/auxiliary_client.py has no _read_main_api_key_if_same_host"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___read_main_api_key_if_same_host:"
 }

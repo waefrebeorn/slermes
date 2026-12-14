@@ -37,5 +37,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/clarify_gateway.py -> approval/clarify_gateway.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=1bb374a7a5327315 Py=914a1b6a390084ee) -- the fixtures do not vary the answer, so this gate cannot prove parity"
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 1bb374a7a5327315 and Python answers 914a1b6a390084ee on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

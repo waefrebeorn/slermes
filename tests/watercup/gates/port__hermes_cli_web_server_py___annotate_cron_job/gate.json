@@ -34,5 +34,5 @@
   "notes": [
     "extra_src += src/hermes_cli/web_server_cron_dash.c (defines c_fn ws_cron_annotate_job; the harness never linked it) 2026-12-13"
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: 'str' object is not a mapping -- so the fixture does not fit the signature and this gate c"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_web_server_py___annotate_cron_job:"
 }

@@ -71,5 +71,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: agent/auxiliary_client.py has no _is_timeout_error | ERROR: agent/auxiliary_client.py has no _is_timeout_error"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___is_timeout_error:"
 }

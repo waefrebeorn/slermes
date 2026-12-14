@@ -27,5 +27,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and port__hermes_cli_security_audit_py___osv_severity_from_record both point at hermes_cli/security_audit.py:_osv_severity_from_record. Only one claim per function may be counted, and port__hermes_cli_security_audit_py___osv_severity_from_record is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "port__hermes_cli_security_audit_py___osv_severity_from_record"
+  "superseded_by": "port__hermes_cli_security_audit_py___osv_severity_from_record",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'NoneType' object has no attribute 'get' -- so the fixture does not fit the signature"
 }

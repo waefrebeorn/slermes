@@ -40,5 +40,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Merge-unexpected + corrupt refusal; replace bypasses both.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___save_jobs_unlocked:"
 }

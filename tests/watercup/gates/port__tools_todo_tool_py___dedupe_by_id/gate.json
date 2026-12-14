@@ -29,5 +29,6 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "DEAD_PATH (2026-12-08): _dedupe_by_id is a phantom \u2014 hasattr(tools.todo_tool, '_dedupe_by_id') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): _dedupe_by_id is a phantom \u2014 hasattr(tools.todo_tool, '_dedupe_by_id') is False (verified by import during the UNMEASURED bulk triage).",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: '_DummySelf' object is not iterable -- so the fixture does not fit the signature and this"
 }

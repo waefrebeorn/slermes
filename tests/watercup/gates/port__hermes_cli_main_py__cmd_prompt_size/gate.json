@@ -32,5 +32,6 @@
   "supersedes": [
     "port__hermes_cli_prompt_size_py__cmd_prompt_size"
   ],
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 6c70a20eada7429d and Python answers 58ef1334b8084568 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

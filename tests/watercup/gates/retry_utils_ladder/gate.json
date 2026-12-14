@@ -18,5 +18,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and port__agent_retry_utils_py__parse_retry_after_seconds both point at agent/retry_utils.py:parse_retry_after_seconds. Only one claim per function may be counted, and port__agent_retry_utils_py__parse_retry_after_seconds is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "port__agent_retry_utils_py__parse_retry_after_seconds"
+  "superseded_by": "port__agent_retry_utils_py__parse_retry_after_seconds",
+  "last_verdict": "ERROR: HARNESS CRASH for retry_utils_ladder (exit 2): bad input: hello"
 }

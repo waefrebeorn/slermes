@@ -41,5 +41,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). on_time/late/catch_up thresholds.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___classify_dispatch_lateness:"
 }

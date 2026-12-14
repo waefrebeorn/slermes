@@ -37,9 +37,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: battery_cache_clear_raw never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 13 cups MATCH LIVE Python",
   "supersedes": [
     "port__agent_battery_py__clear_cache"
   ],

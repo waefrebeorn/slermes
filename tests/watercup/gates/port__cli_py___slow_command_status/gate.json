@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
-  "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "phantom py_fn: cli.py does not expose _slow_command_status (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "classification": "REAL_GAP",
+  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (851c852e650e) for all 5 inputs -- the port ignores its argument or the fixture never",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: cli.py does not expose _slow_command_status (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "relabeled_at": "2026-12-13"
 }

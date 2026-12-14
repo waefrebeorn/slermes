@@ -34,8 +34,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "measured": "PORT BLIND"
+  "classification": "REAL_GAP",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (84354d97c282) for all 5 inputs -- the port ignores its argument or the fixture never",
+  "measured": "PORT BLIND",
+  "relabeled_at": "2026-12-13"
 }

@@ -41,5 +41,6 @@
     "cron_jobs_py__note_fire_forward_failure"
   ],
   "note": "PORTED (measured core). last_fire_error stamp with sanitize+500 cap.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": ""
 }

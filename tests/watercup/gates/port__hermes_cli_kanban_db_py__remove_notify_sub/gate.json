@@ -34,5 +34,5 @@
   "notes": [
     "extra_src += src/hermes_cli/kanban_notify.c (defines c_fn kdb_remove_notify_sub; the harness never linked it) 2026-12-13"
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'execute' -- so the fixture does not fit the signature"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py__remove_notify_sub:"
 }

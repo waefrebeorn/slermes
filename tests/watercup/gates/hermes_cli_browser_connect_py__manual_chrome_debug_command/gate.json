@@ -32,5 +32,6 @@
     "port__hermes_cli_browser_connect_py__manual_chrome_debug_command"
   ],
   "note": " PORTED 5/5 against LIVE. The C body was not a port: it echoed a pre-baked 'system\\tresult' string and printed literal '<port>'/'<dir>' placeholders on Darwin. It now resolves candidates per system (mac app paths, PATH + ProgramFiles/LOCALAPPDATA installs, linux which/paths, WSL /mnt/c) and joins argv with Windows list2cmdline or POSIX shlex.quote rules. Two gate-side lessons baked into the files: TwinBase renders None as \"\" unless NORM_NONE=True (so four distinct non-answers collapsed to one cup), and the Hermes home prefix is normalised to <HOME> on both sides because it is an environment fact, not behaviour.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "[0] {\"port\": 9222, \"system\":  C=3d9c9bd07ecf  PY=92dfe5b4830b  <<< CUP MISMATCH (FAP) [2] {\"port\": 9222, \"system\":  C=cd312127e860  PY=2f2008515c47  <<< CUP MISMATCH (FAP) [4] {\"port\": 9222, \"system\":  C=75fd41a7b241  PY=d439e2c7d059  <<< CUP MISMATCH (FAP)"
 }

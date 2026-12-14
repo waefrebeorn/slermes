@@ -98,6 +98,6 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "last_verdict": "",
+  "last_verdict": "ERROR: BUILD FAIL (link) for hermes_state_py___live_writer_holds_db:",
   "relabeled_at": "2026-12-13"
 }

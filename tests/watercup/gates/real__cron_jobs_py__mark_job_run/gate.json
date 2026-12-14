@@ -48,5 +48,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: _record_run_outcome also stamps job[\"last_run_silent\"]=bool(silent); the C core never set it, so every stored-job dump differed by that key. Added (silent=False: the core has no silent input) in the position Python produces (before fire_claim, which is re-set after). 10/10 MATCH.",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__mark_job_run:"
 }

@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_agent_init_py___normalize_route_base_url"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_agent_init_py___normalize_route_base_url:"
 }

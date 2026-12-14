@@ -40,5 +40,5 @@
   "measured": "MATCH",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: hermes_cli/auth.py has no _resolve_kimi_base_url | ERROR: hermes_cli/auth.py has no _resolve_kimi_base_url"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_auth_py___resolve_kimi_base_url:"
 }

@@ -37,5 +37,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
   ],
-  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- FileNotFoundError: [Errno 2] No such file or directory: '/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_dqzt78xo.txt' -- so the fixture does not fit the signature and this gate cannot measure the port"
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- FileNotFoundError: [Errno 2] No such file or directory: '/home/wubu/.hermes/profiles/null/cache/scrat"
 }

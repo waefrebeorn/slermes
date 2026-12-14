@@ -41,5 +41,6 @@
     "agent_auxiliary_client_py___compression_threshold_for_model"
   ],
   "note": "PORTED (measured core; old kimi/arcee-only port replaced).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___compression_threshold_for_model:"
 }

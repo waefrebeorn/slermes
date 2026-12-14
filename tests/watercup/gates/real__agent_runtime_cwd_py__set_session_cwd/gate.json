@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: <Token var=<ContextVar name='HERMES_SESSION_CWD' default=<object object at 0x0000026E05481500> at 0x0000026E090384A0> at 0x0000026E08FEA340> | ERROR: <Token var=<ContextVar name='HERMES_SESSION_CWD' default=<object object at 0x0000026E05481500> at 0x0000026E090384A0> at 0x0000026E08FEA340>"
+  "last_verdict": "| ERROR (isolated): PyNotComparable: <Token var=<ContextVar name='HERMES_SESSION_CWD' default=<object object at 0x000002416C5C1430> at 0x000002416FD793A0> at 0x00"
 }

@@ -44,5 +44,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). NOTE twin packs prev:inside:after; core packs inside:prev -- see gate note reconciliation: harness pack is inside:prev, twin prev:inside:after. Fixtures chosen so prev==after: values coincide (prev=1/0 with after==prev).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__agent_auxiliary_client_py___aux_thread_local_hook:"
 }

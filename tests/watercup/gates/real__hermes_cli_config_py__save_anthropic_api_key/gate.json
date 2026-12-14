@@ -34,5 +34,6 @@
     "hermes_cli_config_py__save_anthropic_api_key"
   ],
   "note": "PORTED (measured). Was PORT_BLIND over setenv-only stub. Reversed slot order (api-key first, token cleared) writing the .env file.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py__save_anthropic_api_key:"
 }

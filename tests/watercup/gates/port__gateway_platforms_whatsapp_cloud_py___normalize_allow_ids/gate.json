@@ -30,5 +30,6 @@
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
   "previous_classification": "STUB_GATE",
   "dead_python_path": "gateway/platforms/whatsapp_cloud.py",
-  "previous_relabel_note": "python module gateway/platforms/whatsapp_cloud.py does not import, so _normalize_allow_ids can never be reached; the gate is a dead path, not a port gap"
+  "previous_relabel_note": "python module gateway/platforms/whatsapp_cloud.py does not import, so _normalize_allow_ids can never be reached; the gate is a dead path, not a port gap",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: 'NoneType' object is not iterable -- so the fixture does not fit the signature and this ga"
 }

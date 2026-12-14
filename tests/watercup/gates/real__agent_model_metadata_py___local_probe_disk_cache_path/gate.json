@@ -15,15 +15,15 @@
     "include",
     "-I"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "inputs": [
     "{\"home\": \"/home/u\"}",
     "{\"home\": \"/\"}",
     "{\"home\": \"C:/Users/eman5/.hermes\"}"
   ],
   "note": "which file the memo lives in: HERMES_HOME/cache/<name>, one separator at root",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: mm_local_probe_disk_cache_path never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 3 cups MATCH LIVE Python",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [

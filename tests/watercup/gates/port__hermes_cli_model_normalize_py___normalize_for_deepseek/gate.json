@@ -42,5 +42,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/hermes_cli/model_normalize.c (defines c_fn model_normalize_for_deepseek; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "[4] NULL  C=9050c47d4e3f  PY=e45abe89a05f  <<< CUP MISMATCH (FAP)"
 }

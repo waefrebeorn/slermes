@@ -70,5 +70,6 @@
     "",
     "test123",
     "NULL"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_monitoring_otlp_exporter_py___require_sdk:"
 }

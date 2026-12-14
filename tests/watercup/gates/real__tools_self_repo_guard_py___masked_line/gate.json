@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: tools/self_repo_guard.py has no _masked_line | ERROR: tools/self_repo_guard.py has no _masked_line"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_self_repo_guard_py___masked_line:"
 }

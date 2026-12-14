@@ -45,5 +45,6 @@
     "agent_auxiliary_client_py___safe_isinstance"
   ],
   "note": "PORTED (measured core). Type-spec names; unknown spec -> False (LIVE TypeError swallowed).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___safe_isinstance:"
 }

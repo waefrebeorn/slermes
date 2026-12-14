@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: hermes_cli/_scan_venv_blockers.py has no _redact_sensitive_cmdline | ERROR: hermes_cli/_scan_venv_blockers.py has no _redact_sensitive_cmdline"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli__scan_venv_blockers_py___redact_sensitive_cmdline:"
 }

@@ -69,5 +69,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: <watercup_twin_runtime._DummySelf object at 0x000001E714AEBD90> | ERROR: <watercup_twin_runtime._DummySelf object at 0x000001E714AEBD90>"
+  "last_verdict": "| ERROR (isolated): PyNotComparable: <watercup_twin_runtime._DummySelf object at 0x00000191773AE0D0>"
 }

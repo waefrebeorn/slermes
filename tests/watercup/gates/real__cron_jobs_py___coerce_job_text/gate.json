@@ -43,5 +43,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). None->fallback, else str(value) incl. python repr for compounds.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___coerce_job_text:"
 }

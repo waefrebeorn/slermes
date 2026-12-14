@@ -69,5 +69,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=fa7fe97b2ddb  PY=cb632dab22de  <<< CUP MISMATCH (FAP) [1]    C=fa7fe97b2ddb  PY=cb632dab22de  <<< CUP MISMATCH (FAP) [2]   padded    C=136a7070fd4a  PY=714bfeb20f82  <<< CUP MISMATCH (FAP) [3] a  C=9a50609637ba  PY=5fffeccb110f  <<< CUP MISMATCH (FAP) [4] A  C=9e3e4f1c9178  PY=74558ccbad55  <<< CUP MISMATCH (FAP) [5] abc  C=f72b86c599e9  PY=2c746c023ac6  <<< CUP MISMATCH (FAP) [6] ABC  C=4954f458817d  PY=045a2c1dd965  <<< CUP MISMATCH (FAP) [7] a b c  C=3b1a3d25cd52  PY=c4ed7bf0f80f  <<< CUP MISMATCH (FAP) [8] a/b/c  C=fbda9c358aeb  PY=5b8ef6dcf1a5  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_delivery_py__parse:"
 }

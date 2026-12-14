@@ -45,5 +45,6 @@
     "real__tools_transcription_tools_py__get_env_value",
     "real__tools_xai_http_py__get_env_value"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py__get_env_value:"
 }

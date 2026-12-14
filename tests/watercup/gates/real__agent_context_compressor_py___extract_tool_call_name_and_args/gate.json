@@ -26,11 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "REAL_GAP",
   "note": "PORTED (measured shape). Tool-call name/args extraction (dict str() rendering).",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: NOTE: the Python fn returns a TUPLE and the harness mixes a scalar, so these cups compare different",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "| PORT BLIND: the twin answered 3 distinct cups but the C side answered ONE (7b39d1e482e3) for all 3 inputs -- the port ignores its argument or the fixture never",
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/gateway/port_gateway_run.c (defines c_fn gw_restart_pending_core; the harness never linked it) 2026-12-13"

@@ -71,5 +71,6 @@
     "test123",
     "NULL"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_slash_commands_py___resume_row_visible:"
 }

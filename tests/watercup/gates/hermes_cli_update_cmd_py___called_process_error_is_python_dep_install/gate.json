@@ -31,5 +31,6 @@
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/update_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for hermes_cli_update_cmd_py___called_process_error_is_python_dep_install:"
 }

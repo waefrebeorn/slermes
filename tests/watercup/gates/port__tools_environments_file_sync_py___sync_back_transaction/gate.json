@@ -35,5 +35,6 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 94348cbbdc2ceb2f and Python answers 912172d293a65bec on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

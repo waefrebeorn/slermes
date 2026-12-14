@@ -47,5 +47,6 @@
     "-lws2_32",
     "-lcrypt32"
   ],
-  "measured_note": "The function calls model_suggest_prefixed_model_id, which lives in model_catalog.c next to the catalogue loaders; linking that TU pulls http.c (zlib, openssl), credential_files.c (crypto_sha2), models_helpers.c (clamp_effort) and the hive index (hive_insert/hive_iter_begin). The fix is a split: catalogue accessors plus suggest_prefixed_model_id in their own TU, which is a refactor, not a link line. Until then the gate is honestly unmeasurable rather than passing by accident."
+  "measured_note": "The function calls model_suggest_prefixed_model_id, which lives in model_catalog.c next to the catalogue loaders; linking that TU pulls http.c (zlib, openssl), credential_files.c (crypto_sha2), models_helpers.c (clamp_effort) and the hive index (hive_insert/hive_iter_begin). The fix is a split: catalogue accessors plus suggest_prefixed_model_id in their own TU, which is a refactor, not a link line. Until then the gate is honestly unmeasurable rather than passing by accident.",
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=26bac9068a365833 Py=26bac9068a365833) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

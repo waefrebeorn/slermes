@@ -34,5 +34,5 @@
   "notes": [
     "extra_src += src/hermes_cli/kanban_workers.c (defines c_fn kdb_detect_stale_running; the harness never linked it) 2026-12-13"
   ],
-  "last_verdict": "CONSTANT DIVERGENCE: C answers 720e920f453c89a3 and Python answers 0b20415cbcc0746a on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py__detect_stale_running:"
 }

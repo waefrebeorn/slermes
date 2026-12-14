@@ -71,5 +71,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=405a6532a3860cf7 Py=405a6532a3860cf7) -- the fixtures do not vary the answer, so this gate cannot prove parity"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_approvals_suggest_py___unsafe_root_binary:"
 }

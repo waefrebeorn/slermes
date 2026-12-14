@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was ERROR (generated harness passed strings as dict -> LIVE raised). C rewritten to _locate_nested semantics: escape-aware split, greedy literal match, list indices incl. negative wrap. Missing packs 'missing' (_MISSING).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___get_nested:"
 }

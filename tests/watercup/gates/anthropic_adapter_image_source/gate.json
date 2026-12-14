@@ -39,5 +39,5 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2): wc_fast NO HARNESS/PY TARGET GONE; def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_relabel_note": "phantom py_fn: agent/anthropic_adapter.py does not expose _image_source_from_openai_url (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "last_verdict": "ERROR: agent/anthropic_adapter.py has no _image_source_from_openai_url | ERROR: agent/anthropic_adapter.py has no _image_source_from_openai_url"
+  "last_verdict": "ERROR: BUILD FAIL (link) for anthropic_adapter_image_source:"
 }

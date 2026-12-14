@@ -67,5 +67,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=74dc320717a5  PY=af07ce813ae1  <<< CUP MISMATCH (FAP) [1]    C=0e415ef5c829  PY=878910c0a481  <<< CUP MISMATCH (FAP) [2]   padded    C=4f93a21a52ec  PY=d55ebb3084df  <<< CUP MISMATCH (FAP) [3] a  C=5c286956d40c  PY=5236921c3033  <<< CUP MISMATCH (FAP) [4] A  C=b3ba09053e58  PY=83338e68c577  <<< CUP MISMATCH (FAP) [5] abc  C=74184a8df94b  PY=7edcf5550818  <<< CUP MISMATCH (FAP) [6] ABC  C=03b5d2f675be  PY=daeb1ff3de5e  <<< CUP MISMATCH (FAP) [7] a b c  C=c80b2b30efdd  PY=c1c475d84d03  <<< CUP MISMATCH (FAP) [8] a/b/c  C=c20127af0f96  PY=f042701ea967  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_memory_tool_py___read_failed_error:"
 }

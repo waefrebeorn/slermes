@@ -34,5 +34,6 @@
   "moved_from": "tools/memory_tool.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/memory_tool.py -> tools/memory_tool_store.py (per the port PoP annotation: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "| ERROR (isolated): PyNotComparable: <watercup_twin_runtime._DummySelf object at 0x0000025CD6DDEFD0>"
 }

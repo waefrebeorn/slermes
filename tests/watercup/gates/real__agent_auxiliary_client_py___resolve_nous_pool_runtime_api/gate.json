@@ -42,5 +42,5 @@
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: TWIN BLIND: C cups vary with the input but the twin answered one cup (821e179bb29a) for all 4 inputs",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "| TWIN BLIND: C cups vary with the input but the twin answered one cup (821e179bb29a) for all 4 inputs -- the twin never received the input (dotted/property fn, o"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___resolve_nous_pool_runtime_api:"
 }

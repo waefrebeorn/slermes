@@ -30,5 +30,5 @@
   "classification": "REAL_GAP",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "measured": "FIXTURE UNFIT",
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: 'NoneType' object is not iterable -- so the fixture does not fit the signature and this ga"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__agent_verification_stop_py___verification_snapshot:"
 }

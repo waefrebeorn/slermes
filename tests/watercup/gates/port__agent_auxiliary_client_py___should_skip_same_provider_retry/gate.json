@@ -45,5 +45,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (079083a351db) for all 4 i",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__agent_auxiliary_client_py___should_skip_same_provider_retry:"
 }

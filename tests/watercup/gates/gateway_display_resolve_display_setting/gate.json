@@ -28,5 +28,6 @@
   "previous_classification": "DUPLICATE",
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
-  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "last_verdict": "ERROR: HARNESS CRASH for gateway_display_resolve_display_setting (exit 2): bad probe"
 }

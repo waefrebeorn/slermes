@@ -31,5 +31,6 @@
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: agent/image_gen_provider.py does not expose get_setup_schema (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "measured": "GATE DEFECT"
+  "measured": "GATE DEFECT",
+  "last_verdict": "| ERROR (isolated): PyNotComparable: {'name': <watercup_twin_runtime._DummySelf object at 0x000001C8F0A4D810>, 'badge': '', 'tag': '', 'env_vars': []}"
 }

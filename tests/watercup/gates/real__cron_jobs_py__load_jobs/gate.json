@@ -40,5 +40,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Was NON_DISC. Shape repair (id-keyed flatten, junk drop, repeat.completed normalization) implemented; corrupt top-level raises. Repair persist side-effect not cupped (documented).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__load_jobs:"
 }

@@ -36,5 +36,6 @@
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "superseded_by": "gateway_run_py___enable_multiplex_log_routing",
-  "measured": "NON-DISCRIMINATING"
+  "measured": "NON-DISCRIMINATING",
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=4729b7d609336074 Py=4729b7d609336074) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

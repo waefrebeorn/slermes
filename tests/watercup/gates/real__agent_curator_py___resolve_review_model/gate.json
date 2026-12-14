@@ -68,5 +68,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "ERROR: agent/curator.py has no _resolve_review_model | ERROR: agent/curator.py has no _resolve_review_model"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_curator_py___resolve_review_model:"
 }

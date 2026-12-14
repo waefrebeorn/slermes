@@ -38,5 +38,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured). Was BUILD FAIL over a stub returning []. Implemented the recursive walk (underscore-skip, pre-order missing entries, moa.presets skip) over current/defaults JSON params; twin patches DEFAULT_CONFIG/load_config.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py__get_missing_config_fields:"
 }

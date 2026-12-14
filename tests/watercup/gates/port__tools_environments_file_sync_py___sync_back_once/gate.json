@@ -35,5 +35,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
   ],
-  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=9c0c5fc5e89272af Py=144beffd1a182a99) -- the fixtures do not vary the answer, so this gate cannot prove parity"
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 9c0c5fc5e89272af and Python answers 144beffd1a182a99 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

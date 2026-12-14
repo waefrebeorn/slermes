@@ -40,5 +40,6 @@
     "agent_error_classifier_py___is_openrouter_upstream_error"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- JSONDecodeError: Expecting value: line 1 column 1 (char 0) -- so the fixture does not fit the signatu"
 }

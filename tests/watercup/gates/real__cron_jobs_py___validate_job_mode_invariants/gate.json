@@ -43,5 +43,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured; port rewritten to LIVE logic incl. command-line check).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___validate_job_mode_invariants:"
 }

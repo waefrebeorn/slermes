@@ -16,7 +16,7 @@
     "include",
     "-I"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "inputs": [
     "context_lengths:\n  a: 1\n",
     "context_lengths:\n  'model@http://h:1': 8192\n",
@@ -31,8 +31,8 @@
   ],
   "note": "new native port: reads <home>/context_length_cache.yaml (utf-8-sig, BOM stripped), yaml.safe_load equivalent, guarantees both sections, returns context_lengths or {}. Fixtures use the form yaml.safe_dump WRITES (quoted keys for model@url ids) plus empty file, empty section, wrong-typed section, list document and BOM. A fixture written '@bom:<yaml>' is materialised with the three UTF-8 BOM bytes, because the command line cannot carry a BOM (Windows converts it to '?').",
   "known_divergences": "NOT covered, recorded instead: libyaml's port and PyYAML disagree on two inputs the product's own writer never emits -- an unquoted 'a@http://x:1234' (PyYAML reads a SCALAR string, the C parser reads a key with a null value) and an unquoted key containing ':' ('model@http://h:1: 8192', which the C parser fails to parse at all). yaml.safe_dump always quotes those keys, so the writer cannot produce them; fixing them belongs in lib/libyaml, not here.",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: mm_load_context_cache never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [

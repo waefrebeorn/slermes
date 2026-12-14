@@ -39,5 +39,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured). Was BUILD FAIL (2-arg out-param vs 0-arg harness) over a divergent simplified port (raw HERMES_HOME else HOME, no expansion/defaults). Implemented LIVE resolution: strip, expandvars (%VAR%/$VAR/${VAR}), expanduser ~, win32 LOCALAPPDATA hermes<suffix> default, pathlib join normalization. hermes_scope context override has no C equivalent here (noted, not cupped).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py__get_env_path:"
 }

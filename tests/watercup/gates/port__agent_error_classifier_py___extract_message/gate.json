@@ -33,5 +33,6 @@
   "measured_note": "9 cases over the whole candidate list: error.message (stripped), flat message, errorMessage, errorArgs.reason, detail as string, detail as object, str(error) fallback, a blank candidate skipped in favour of the next, and error being a non-dict.",
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- JSONDecodeError: Expecting value: line 1 column 1 (char 0) -- so the fixture does not fit the signatu"
 }

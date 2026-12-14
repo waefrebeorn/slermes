@@ -34,5 +34,5 @@
   "notes": [
     "extra_src += src/hermes_cli/web_server_chat_argv.c (defines c_fn ws_chat_resolve_profile_dir; the harness never linked it) 2026-12-13"
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- HTTPException: 404: Profile 'hello' does not exist. -- so the fixture does not fit the signature and"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_web_server_py___resolve_profile_dir:"
 }

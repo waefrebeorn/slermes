@@ -35,5 +35,5 @@
   "notes": [
     "extra_src += src/hermes_cli/kanban_workers.c (defines c_fn kdb_dispatch_tick_lock_acquire; the harness never linked it) 2026-12-13"
   ],
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py___dispatch_tick_lock"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py___dispatch_tick_lock:"
 }

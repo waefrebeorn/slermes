@@ -71,5 +71,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "CONSTANT DIVERGENCE: C answers e4883d6ad562251f and Python answers e4883c6ad562236c on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_approvals_suggest_py__is_unsafe_class:"
 }

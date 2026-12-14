@@ -41,5 +41,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured; corrupt fail-closed + str-id coercion fixed).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___merge_unexpected_disk_jobs:"
 }

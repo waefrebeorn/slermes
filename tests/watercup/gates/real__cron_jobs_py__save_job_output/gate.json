@@ -38,5 +38,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Timestamped file + keep-prune; relpath normalized.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": ""
 }

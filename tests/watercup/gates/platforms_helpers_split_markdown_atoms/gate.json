@@ -27,5 +27,6 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__gateway_platforms_helpers_py__split_markdown_atoms both point at gateway/platforms/helpers.py:split_markdown_atoms. Only one claim per function may be counted, and real__gateway_platforms_helpers_py__split_markdown_atoms is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "real__gateway_platforms_helpers_py__split_markdown_atoms"
+  "superseded_by": "real__gateway_platforms_helpers_py__split_markdown_atoms",
+  "last_verdict": "[0] hello  C=8e70bc7a1c6d  PY=68678e3b24dd  <<< CUP MISMATCH (FAP) [1] world  C=0e614d04b83b  PY=1e6938aade7d  <<< CUP MISMATCH (FAP) [2]   C=5fefa4ea1941  PY=7269ba08ba3a  <<< CUP MISMATCH (FAP) [3] test123  C=0fc32b00f78b  PY=c7b855bc015c  <<< CUP MISMATCH (FAP) [4] NULL  C=f629ebb76dac  PY=960d9de2feb5  <<< CUP MISMATCH (FAP)"
 }

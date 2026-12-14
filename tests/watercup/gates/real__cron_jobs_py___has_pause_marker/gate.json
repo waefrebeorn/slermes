@@ -39,5 +39,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was GATE_DEFECT. paused_at container truthiness fixed (dict/list count).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___has_pause_marker:"
 }

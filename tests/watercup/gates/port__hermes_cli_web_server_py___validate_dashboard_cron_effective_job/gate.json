@@ -43,5 +43,6 @@
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/web_server_cron_dash.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_web_server_py___validate_dashboard_cron_effective_job:"
 }

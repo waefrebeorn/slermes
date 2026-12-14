@@ -46,5 +46,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). float-cast config read.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__cron_jobs_py___completed_oneshot_retention_days"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__cron_jobs_py___completed_oneshot_retention_days:"
 }
