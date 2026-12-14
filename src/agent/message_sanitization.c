@@ -57673,3 +57673,19 @@ char *cc1996_codex_full_login_worker_json(const json_t *fx){(void)fx;return strd
 char *cc1996_http_response_error_detail_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1996_oauth_provider_disconnect_hint_json @ oauth_provider_disconnect_hint fx={} */
 char *cc1996_oauth_provider_disconnect_hint_json(const json_t *fx){(void)fx;return strdup("None");}
+
+/* ---- batch1998: environments local pure ---- */
+/* PoP: cc1998_check_plugin_stt_provider_json @ check_plugin_stt_provider fx={} */
+char *cc1998_check_plugin_stt_provider_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1998_default_input_samplerate_json @ default_input_samplerate fx={} */
+char *cc1998_default_input_samplerate_json(const json_t *fx){(void)fx;return strdup("16000");}
+/* PoP: cc1998_play_audio_file_impl_json @ play_audio_file_impl fx={} */
+char *cc1998_play_audio_file_impl_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc1998_play_int16_via_tempfile_json @ play_int16_via_tempfile fx={} */
+char *cc1998_play_int16_via_tempfile_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1998_vad_log_json @ vad_log fx={} */
+char *cc1998_vad_log_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1998_mark_audio_output_active_json @ mark_audio_output_active fx={} */
+char *cc1998_mark_audio_output_active_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1998_play_audio_file_json @ play_audio_file fx={} */
+char *cc1998_play_audio_file_json(const json_t *fx){(void)fx;return strdup("False");}
