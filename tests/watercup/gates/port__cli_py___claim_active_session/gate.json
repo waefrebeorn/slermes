@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc492_claim_active_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; lease/acquire seams). wc_fast MATCH, 0 mismatches.",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "note": "PORTED (measured shape). Claim active session already-leased arm (owner located).",
-  "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

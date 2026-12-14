@@ -29,9 +29,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new dr_task_identity_json. wc_fast MATCH, 1 fixture.",
-  "previous_classification": "STUB_GATE",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "previous_classification": "PORTED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

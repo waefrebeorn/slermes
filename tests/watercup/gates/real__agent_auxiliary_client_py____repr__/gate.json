@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "note": "Disposition: gate py_fn is an unqualified dunder (no class encoded); LIVE resolution is class-ambiguous and the constant repr/init fields are not determinable from the gate. Not measurable as written.",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "PORTED (measured 2026-12-10): cc406_fastlane_repr_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

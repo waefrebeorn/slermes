@@ -35,7 +35,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "hand_written": true,
   "notes": "Session YOLO registry, behaviour-level: enable/clear then membership. The port used to print 'yolo probe' and return false for every key, so /yolo printed 'enabled' and the bypass never activated. Now a real registry is compared against Python's own _session_yolo on the same action sequence.",
   "supersedes": [
@@ -43,6 +43,7 @@
     "tools_approval_py__is_session_yolo_enabled"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "relabel_note": "Withdrawn 2026-12-13: c_fn 'wc_yolo' has no definition anywhere in src/, lib/, include/ (gate is harness-only). Repoint it at the real port or write the port; a green cup from the harness copy is not parity.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

@@ -22,11 +22,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): no C port existed; added verify_db_path (verification_evidence.c) mirroring _db_path via hermes_home_dir (SLERMES_HOME identity precedence) + 'verification_evidence.db'. Harness renders the basename, mirroring the twin's .name render -- the home prefix is identity-owned (Python ~/.hermes vs slermes ~/.slermes) and intentionally not compared. Single input per wc_fast's nc<2 rule for no-arg functions. Sibling _utc_now re-measures MATCH.",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "supersedes": [
     "agent_verification_evidence_py___db_path"
   ],
   "note": "PORTED (measured shape). Db path name arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabeled_at": "2026-12-13"
 }

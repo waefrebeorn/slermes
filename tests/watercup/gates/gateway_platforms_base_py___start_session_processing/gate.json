@@ -24,11 +24,12 @@
     "src"
   ],
   "py_fn_repaired_from": "_start_session_processing",
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc542_start_processing_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixture; create_task/track seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "supersedes": [
     "port__gateway_platforms_base_py___start_session_processing"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

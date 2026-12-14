@@ -22,7 +22,7 @@
     "-I",
     "lib/libcrypto"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "inputs": [
     "{\"source\": \"device_code\", \"provider\": \"openai\", \"api_key\": \"sk-1\", \"agent_key\": \"ak-9\", \"expires_at\": 1, \"secret_fingerprint\": \"sha256:old\", \"secret_source\": \"pool\", \"agent_key_id\": \"kid\", \"tokens\": {\"a\": 1}}",
     "{\"source\": \"device_code\", \"provider\": \"nous\", \"api_key\": \"sk-1\", \"token\": \"t\"}",
@@ -31,5 +31,8 @@
     "{\"api_key\": \"sk-1\"}",
     "{\"source\": \"env\", \"provider\": \"nous\", \"password\": \"pw\", \"user_token\": \"ut\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: sanitize_borrowed_credential_payload never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "relabeled_at": "2026-12-13"
 }

@@ -14,14 +14,15 @@
     "include",
     "-I"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "inputs": [
     "{\"home\": \"/home/u\"}",
     "{\"home\": \"/\"}",
     "{\"home\": \"C:/Users/eman5/.hermes\"}"
   ],
   "note": "which file the memo lives in: HERMES_HOME/cache/<name>, one separator at root",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 3/3 against LIVE Python. Pins WHICH file the local probe memo lives in (HERMES_HOME/cache/local_endpoint_probes.json) -- invisible to any test that only exercises the reader and writer against each other, since both would agree on the wrong path. Now built from mm_cache_file instead of its own sprintf.",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: mm_local_probe_disk_cache_path never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

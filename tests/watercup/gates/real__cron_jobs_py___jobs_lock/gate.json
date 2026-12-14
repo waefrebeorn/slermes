@@ -35,7 +35,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "note": "PORTED (measured shape). Acquire/file/reacquire observable; 30s timeout degradation not cupped (documented). Nested same-thread reentry diverges (C flock-only vs LIVE RLock) -- not cupped.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "relabeled_at": "2026-12-13"
 }

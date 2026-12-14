@@ -14,7 +14,7 @@
     "include",
     "-I"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "inputs": [
     "{\"home\": \"/home/u\", \"file\": \"{\\\"a\\\":{\\\"context_length\\\":128000},\\\"b\\\":{\\\"context_length\\\":8192}}\"}",
     "{\"home\": \"/home/u\", \"file\": \"{\\\"a\\\":{\\\"x\\\":1},\\\"b\\\":\\\"notadict\\\",\\\"c\\\":5,\\\"d\\\":null,\\\"e\\\":[1,2]}\"}",
@@ -25,7 +25,8 @@
     "{\"home\": \"/home/u\", \"file\": \"{}\"}"
   ],
   "note": "keeps only dict-valued entries; non-dict top level, bad JSON and missing file all give EMPTY; BOM tolerated",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 7/7 against LIVE Python. The old body read the file LINE BY LINE as strings; the reference parses JSON and keeps only entries whose value is an OBJECT, so a partial or hand-edited file degrades to fewer models rather than garbage rows. Non-dict top level, unparseable text and a missing file all give {}, and a UTF-8 BOM is tolerated (utf-8-sig).",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: mm_load_model_metadata_disk_cache never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

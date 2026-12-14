@@ -23,12 +23,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_status_py___release_file_lock"
   ],
   "note": "PORTED (measured shape). File lock release win32 unlock call.",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc546_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; handle/state seams). wc_fast MATCH, 0 mismatches.",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: C body is a literal stub (never mentions fx); single-fixture gate cannot fail.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

@@ -30,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "previous_classification": "PORTED",
   "note": "PORTED via PATH shim (was NON_DISCRIMINATING zero-params). Check legs of _ps_clipboard: rc==0 and 'True' in stdout, strategies in order, scripts byte-identical to LIVE. has1/has2/has3 pin which strategy first answers True; hasnone pins False. C defect fixed: old PoP called an invented Get-Clipboard script via clipboard_powershell_has_image and took any nonempty output as found.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabel_note": "Withdrawn 2026-12-13: clipboard_wsl_has_image never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "relabeled_at": "2026-12-13"
 }

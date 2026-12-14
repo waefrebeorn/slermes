@@ -33,7 +33,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "note": "PORTED (measured shape). Was PORT_BLIND. Stamp existence + size cupped; mtime_ns/ino are per-file identity (C uses seconds mtime -- functional equivalence for merge checks, noted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: cronjobs_jobs_file_stamp never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "relabeled_at": "2026-12-13"
 }

@@ -24,8 +24,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_load_ineffective_compression_count",
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_load_durable_counter family (int coercion, found/value semantics). wc_fast MATCH, 10 fixtures.",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

@@ -27,8 +27,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to resolve_bedrock_region (provider_bedrock.c) with per-case setenv/unsetenv mirroring the twin env-dict default; 6 discriminating cases (region, default-region, whitespace-only region falling through to stripped default, padded region stripped, empty env twin-default arm, absent env). Port fix: env candidates now stripped with fall-through on whitespace-only, like Python. Botocore-config arm unmeasured (fixtures always resolve explicit after twin defaults).",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: resolve_bedrock_region never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "note": "PORTED (measured shape). Resolve bedrock region explicit-env arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabeled_at": "2026-12-13"
 }

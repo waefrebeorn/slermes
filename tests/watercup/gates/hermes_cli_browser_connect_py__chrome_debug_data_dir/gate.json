@@ -26,11 +26,12 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to bcd_chrome_debug_data_dir. wc_fast MATCH, 3 fixtures.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: bcd_chrome_debug_data_dir never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "supersedes": [
     "port__hermes_cli_browser_connect_py__chrome_debug_data_dir"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

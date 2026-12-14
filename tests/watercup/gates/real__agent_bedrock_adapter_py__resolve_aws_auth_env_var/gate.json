@@ -31,8 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to resolve_aws_auth_env_var (provider_bedrock.c) with per-case setenv/unsetenv over the six chain vars; 10 discriminating cases (bearer, incomplete key pair -> None, complete pair, profile after incomplete pair, whitespace-only bearer falling through to profile, container-creds URI, web-identity file, empty env, absent env, bearer priority over profile). Port fix: group membership now requires a non-empty value after stripping, like Python env.get(var, '').strip() -- whitespace-only values previously counted as set. Boto3-chain fallback unmeasured (twin seam-disables it; C has no chain).",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: resolve_aws_auth_env_var never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "note": "PORTED (measured shape). Resolve aws auth env var no-credentials arm (seam primed, probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabeled_at": "2026-12-13"
 }

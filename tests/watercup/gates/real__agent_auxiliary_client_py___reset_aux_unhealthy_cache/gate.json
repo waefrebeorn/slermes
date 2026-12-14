@@ -31,7 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "note": "PORTED (measured shape).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: auxc_reset_aux_unhealthy_cache never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "relabeled_at": "2026-12-13"
 }

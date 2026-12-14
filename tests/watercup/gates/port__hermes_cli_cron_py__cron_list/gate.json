@@ -27,8 +27,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED empty-store arm only (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fixes: empty message now carries the profile name (path-derived like get_active_profile_name, incl. env-set home -> \"default\") and drops the hardcoded ANSI. Non-empty listing (banner/rows/badges/warnings/next-run) unmeasured -- port format diverges there. wc_fast MATCH, 1 fixture.",
-  "evidence_level": "unclassified_form"
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

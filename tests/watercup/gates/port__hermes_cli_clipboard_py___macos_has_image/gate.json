@@ -31,8 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "previous_classification": "PORTED",
   "note": "PORTED (measured). clipboard_macos_has_image rewritten LIVE-faithful (clipboard-info bitmap marks or Finder furl with existing image file) replacing the grep-TIFF/PNG/JPEG shell stub; measured over fake osascript info modes + furl file presence. Platform-independent argv implementation.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabel_note": "Withdrawn 2026-12-13: clipboard_macos_has_image never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "relabeled_at": "2026-12-13"
 }

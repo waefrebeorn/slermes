@@ -24,8 +24,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_refresh_durable_guards",
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_refresh_durable_guards (exception-swallowed refreshes; cooldown arm delegates to measured get_active port). wc_fast MATCH, 5 fixtures.",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: C body is a literal stub (never mentions fx); single-fixture gate cannot fail.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

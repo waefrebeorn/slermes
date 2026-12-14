@@ -23,11 +23,12 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc572_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hook/conn seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: C body is a literal stub (never mentions fx); single-fixture gate cannot fail.",
   "supersedes": [
     "port__hermes_cli_kanban_db_py___fire_kanban_lifecycle_hook"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

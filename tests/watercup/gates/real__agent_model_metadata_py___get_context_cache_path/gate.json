@@ -12,7 +12,7 @@
     "/",
     "C:/a b/c"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "note": "new port: home dir -> <home>/context_length_cache.yaml; trailing separators collapse to one",
   "name": "real__agent_model_metadata_py___get_context_cache_path",
   "subsystem": "auto",
@@ -28,7 +28,8 @@
     "include",
     "-I"
   ],
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "new port, measured 10/10 against LIVE Python. The fixture IS the home directory: the harness sets HERMES_HOME before calling, exactly as the product reads it, and both sides publish the path with '/' separators. Two join rules are pinned: trailing separators collapse to exactly one between home and filename, and the filesystem root keeps its own ('/context_length_cache.yaml', never '//context_...'). Before this the function did not exist in C at all (no 'context_length_cache.yaml' anywhere in src/).",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: mm_get_context_cache_path never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

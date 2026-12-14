@@ -14,14 +14,15 @@
     "include",
     "-I"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "inputs": [
     "{\"home\": \"/home/u\"}",
     "{\"home\": \"/\"}",
     "{\"home\": \"C:/Users/eman5/.hermes\"}"
   ],
   "note": "which file the memo lives in: HERMES_HOME/cache/<name>, one separator at root",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "new port, measured 3/3 against LIVE Python. No C function for this memo existed at all, so the endpoint /models memo had nowhere to live: HERMES_HOME/cache/endpoint_model_metadata.json, built from mm_cache_file.",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: mm_get_endpoint_metadata_cache_path never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

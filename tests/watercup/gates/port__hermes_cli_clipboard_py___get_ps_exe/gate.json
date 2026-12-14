@@ -32,8 +32,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "previous_classification": "PORTED",
   "note": "PORTED (measured). Resolved-exe + probe-log cup over fake powershell/pwsh echo modes: powershell-ok -> powershell, nope-then-ok -> pwsh, both-fail -> null. Generated harness previously cupped %p of &result (pointer garbage, skill-documented defect class) with placeholder fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabel_note": "Withdrawn 2026-12-13: clipboard_get_ps_exe never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "relabeled_at": "2026-12-13"
 }

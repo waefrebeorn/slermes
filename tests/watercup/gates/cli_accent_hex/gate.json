@@ -24,11 +24,12 @@
   "inputs": [
     "{}"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): cl2_accent_hex returns default-skin #FFBF00. wc_fast MATCH, 1 fixture (default skin env).",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: cl2_accent_hex never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "supersedes": [
     "port__cli_py___accent_hex"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

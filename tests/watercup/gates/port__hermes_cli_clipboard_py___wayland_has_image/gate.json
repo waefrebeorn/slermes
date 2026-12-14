@@ -30,8 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "previous_classification": "PORTED",
   "note": "PORTED via PATH shim (was NON_DISCRIMINATING zero-params). Shares fake wl-paste with wayland_save; cup = return + shim argv log. jpeg pins LIVE accepting any image/* line; typesrc1 pins rc==0 required. C defect fixed: old PoP grepped image/png through `grep -q` (capture always NULL, constant false, and the wrong mime even if it had worked); now rc==0 + any line starting image/.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabel_note": "Withdrawn 2026-12-13: clipboard_wayland_has_image never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "relabeled_at": "2026-12-13"
 }

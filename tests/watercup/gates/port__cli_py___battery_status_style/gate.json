@@ -26,10 +26,11 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc448_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; style/time/i18n seams). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "STUB_GATE",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "previous_classification": "PORTED",
   "measured": "NON-DISCRIMINATING",
   "previous_relabel_note": "phantom py_fn: cli.py does not expose _battery_status_style (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

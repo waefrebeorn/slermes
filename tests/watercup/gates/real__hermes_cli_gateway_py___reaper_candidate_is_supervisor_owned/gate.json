@@ -23,12 +23,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_gateway_py___reaper_candidate_is_supervisor_owned"
   ],
   "note": "PORTED (measured shape). Supervisor-owned reaper check POSIX short-circuit.",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc619_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; system/windows seams). wc_fast MATCH, 0 mismatches.",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

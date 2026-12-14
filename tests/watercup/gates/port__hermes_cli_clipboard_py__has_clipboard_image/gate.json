@@ -38,8 +38,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "previous_classification": "PORTED",
   "note": "PORTED (measured). Was STUB_GATE over clipboard_gaps3.c strdup(\"\") stub (now delegating to the real dispatcher). clipboard_has_clipboard_image added to clipboard_helpers.c: darwin _macos_has_image, win32 _windows_has_image, linux any(enabled has) with wsl/wayland gating. CLIP_WC_PLATFORM override mirrors twin sys.platform patch.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabel_note": "Withdrawn 2026-12-13: clipboard_has_clipboard_image never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "relabeled_at": "2026-12-13"
 }

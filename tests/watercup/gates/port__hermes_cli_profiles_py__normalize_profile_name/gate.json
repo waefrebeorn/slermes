@@ -26,8 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc380_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; suggest/reserved/rule seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
-  "evidence_level": "unclassified_form"
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

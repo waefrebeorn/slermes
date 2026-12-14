@@ -22,12 +22,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_main_py___write_web_ui_build_stamp"
   ],
   "note": "UNMEASURED (documented): retired historical stamp hook; LIVE main binds old_updater_main stub whose stop call cannot be intercepted via _old_updater module stub (bound at import). Constant/no-op behavior cannot discriminate.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was an echo of a hardcoded pack. Live fn (hermes_cli/main_web_build.py, re-exported by main.py) is a retired stub: stop_historical_updater(hook) which raises for live callers. The C port still wrote a JSON stamp file -- rewritten as the retired-stub mirror returning the hook identity; harness renders stopped:<hook> like the twin's recorder stub. wc_fast MATCH. Unmeasured: the raising arm (seam raises RetiredUpdaterHook for live callers).",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

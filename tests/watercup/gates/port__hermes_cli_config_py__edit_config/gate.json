@@ -26,8 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
   "note": "PORTED (measured, decision-only). Was UNMEASURED MISMATCH [0] home: harness home persisted across runs so the seed file already existed (created=0) while the twin mkdtemp always created=1 -- port was correct, harness leaked state. Harness now removes the seed before the call; MATCH verified twice consecutively.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "relabeled_at": "2026-12-13"
 }

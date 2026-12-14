@@ -24,7 +24,7 @@
     "src"
   ],
   "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"?\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "relabel_note": "Withdrawn 2026-12-13: the C port reads its fixture, but the gate carries a single fixture, so no input can discriminate a correct port from a wrong one. Kept STUB_GATE until fixtures vary the answer. previous_classification=PORTED.",
   "supersedes": [
     "hermes_cli_gateway_windows_py___is_access_denied"
   ],
