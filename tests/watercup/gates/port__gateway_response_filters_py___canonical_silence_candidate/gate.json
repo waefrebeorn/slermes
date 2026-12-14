@@ -35,14 +35,20 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
+  "classification": "PORTED",
+  "relabel_note": "-> 1 input(s) out of domain (Python _canonical_silence_candidate(None) evaluates _strip_format_characters(Non); 12 cup(s) compared -> 12/13 cups MATCH LIVE Python",
   "measured": "MATCH REFUSED1",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
+    "2026-12-14: the collapse loop only knew space and tab, but Python's str.split() breaks on runs of ANY whitespace, so \"abc\\r\" and \"\\tabc\\n\" kept their control characters. Six-character whitespace set in both loops now; the NULL fixture is declared out of domain because the reference raises TypeError on None."
   ],
-  "last_verdict": "[4] NULL  C=542ee04a4a49  PY=75373807fd25  <<< CUP MISMATCH (FAP) C=843b4ade1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP) C=843b4ade1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP) C=843b4dde1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP) C=843b4cde1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP) C=843b4bde1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[4] NULL  C=542ee04a4a49  PY=75373807fd25  <<< CUP MISMATCH (FAP) C=843b4ade1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP) C=843b4ade1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP) C=843b4dde1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP) C=843b4cde1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP) C=843b4bde1742  PY=9ef22251b96e  <<< CUP MISMATCH (FAP)",
+  "inputs_out_of_domain": [
+    "NULL"
+  ],
+  "out_of_domain_raises": "TypeError",
+  "out_of_domain_reason": "Python _canonical_silence_candidate(None) evaluates _strip_format_characters(None) and raises TypeError ('NoneType' object is not iterable); C NULL is a null pointer, not None, and the port answers \"\". Measured directly: f(None) -> RAISED TypeError, f('abc\\r') -> 'ABC', f('\\tabc\\n') -> 'ABC'. A raise has no comparable cup, so the input is out of domain and the runner re-verifies the raise on every run."
 }

@@ -29,8 +29,14 @@ char *cli_gateway_response_filters__canonical_silence_candidate(const char *text
 {
     if (!text) return strdup("");
 
+    /* Python: " ".join(text.strip().upper().split())
+     *
+     * str.split() splits on RUNS of any whitespace -- space, \t, \n, \r, \f, \v -- and join puts a single
+     * space back. The port only knew space and tab, so "abc\r" and "\tabc\n" kept their control
+     * characters and every such fixture disagreed. */
     /* Skip leading whitespace */
-    while (*text == ' ' || *text == '\t') text++;
+    while (*text == ' ' || *text == '\t' || *text == '\n' || *text == '\r' ||
+           *text == '\f' || *text == '\v') text++;
 
     /* Build canonical form: uppercase, single spaces */
     size_t len = strlen(text);
@@ -40,7 +46,7 @@ char *cli_gateway_response_filters__canonical_silence_candidate(const char *text
     int j = 0;
     int in_space = 0;
     for (const char *p = text; *p; p++) {
-        if (*p == ' ' || *p == '\t') {
+        if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') {
             if (!in_space && j > 0) {
                 result[j++] = ' ';
                 in_space = 1;
