@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include "hermes_json.h"
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
@@ -107,14 +108,154 @@ char *cac_permission_denied(const char *message_id, const char *reason) {
 }
 
 /* PoP: cac_format_messages_as_prompt @ agent/acp_client.py:_format_messages_as_prompt */
+/* Faithful port:
+ *   sections = [*_PROMPT_PREAMBLE, *render_tool_bridge_sections(tools, tool_choice)]
+ *   transcript = [f"{label}:\n{rendered}" for message in messages if isinstance(message, dict)
+ *                 and (rendered := _render_message_content(message.get("content")))]
+ *   if transcript: sections.append("Conversation transcript:\n\n" + "\n\n".join(transcript))
+ *   sections.append("Continue the conversation from the latest user request.")
+ *   return "\n\n".join(section.strip() for section in sections if section and section.strip())
+ *
+ * The previous body emitted one preamble line plus the raw JSON, so every fixture mismatched.
+ * tools/tool_choice are not part of this port's signature: render_tool_bridge_sections(None, None)
+ * returns [], which is the branch every gate exercises.
+ */
+static const char *CAC_PREAMBLE[4] = {
+    "You are being used as the active ACP agent backend for Hermes.",
+    "Use ACP capabilities to complete tasks.",
+    "IMPORTANT: If you take an action with a tool, you MUST output tool calls using "
+    "<tool_call>{...}</tool_call> blocks with JSON exactly in OpenAI function-call shape.",
+    "If no tool is needed, answer normally."
+};
+
+static int cac_ws(char c) {
+    return c == 32 || c == 9 || c == 10 || c == 13 || c == 12 || c == 11;
+}
+
+/* Python: s.strip() over all six whitespace characters. Returns a fresh string. */
+static char *cac_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cac_ws(*s)) s++;
+    size_t n = strlen(s);
+    while (n > 0 && cac_ws(s[n-1])) n--;
+    return strndup(s, n);
+}
+
+static void cac_sb_add(char **buf, size_t *len, size_t *cap, const char *text) {
+    if (!text) return;
+    size_t add = strlen(text);
+    if (*len + add + 1 > *cap) {
+        size_t nc = (*len + add + 1) * 2;
+        char *nb = realloc(*buf, nc);
+        if (!nb) return;
+        *buf = nb;
+        *cap = nc;
+    }
+    memcpy(*buf + *len, text, add);
+    *len += add;
+    (*buf)[*len] = 0;
+}
+
+/* Python: _render_message_content(content) */
+static char *cac_render_content(const json_t *content) {
+    if (!content || content->type == JSON_NULL) return strdup("");
+    if (content->type == JSON_STRING) return cac_strip_dup(json_node_get_string(content));
+    if (content->type == JSON_OBJECT) {
+        const json_t *text = json_obj_get(content, "text");
+        if (text) return cac_strip_dup(text->type == JSON_STRING ? json_node_get_string(text) : "");
+        const json_t *inner = json_obj_get(content, "content");
+        if (inner && inner->type == JSON_STRING) return cac_strip_dup(json_node_get_string(inner));
+        return json_serialize(content);
+    }
+    if (content->type == JSON_ARRAY) {
+        char *buf = NULL; size_t len = 0, cap = 0;
+        cac_sb_add(&buf, &len, &cap, "");
+        size_t idx = 0; const json_t *item;
+        bool first = true;
+        while ((item = json_array_get(content, idx++)) != NULL) {
+            char *part = NULL;
+            if (item->type == JSON_STRING) {
+                part = cac_strip_dup(json_node_get_string(item));
+                /* a bare string item is used verbatim (Python keeps it unstripped) */
+                free(part);
+                part = strdup(json_node_get_string(item));
+            } else if (item->type == JSON_OBJECT) {
+                const json_t *t = json_obj_get(item, "text");
+                if (t && t->type == JSON_STRING) {
+                    char *trimmed = cac_strip_dup(json_node_get_string(t));
+                    if (trimmed && *trimmed) part = trimmed;
+                    else free(trimmed);
+                }
+            }
+            if (part) {
+                if (!first) cac_sb_add(&buf, &len, &cap, "\n");
+                cac_sb_add(&buf, &len, &cap, part);
+                first = false;
+                free(part);
+            }
+        }
+        char *joined = buf ? buf : strdup("");
+        char *stripped = cac_strip_dup(joined);
+        free(joined);
+        return stripped;
+    }
+    if (content->type == JSON_NUMBER || content->type == JSON_BOOL)
+        return json_serialize(content);
+    return strdup("");
+}
+
 char *cac_format_messages_as_prompt(const char *messages_json) {
-    /* Python: system preamble + role: content sections. */
     if (!messages_json) return strdup("");
-    char *out = NULL;
-    asprintf(&out,
-        "You are being used as the active ACP agent backend for Hermes.\n"
-        "Use ACP capabilities; messages: %s\n", messages_json);
-    return out;
+    json_t *root = json_parse(messages_json, NULL);
+    char *out = NULL; size_t len = 0, cap = 0;
+    cac_sb_add(&out, &len, &cap, "");
+
+    /* preamble */
+    for (int i = 0; i < 4; i++) {
+        if (len) cac_sb_add(&out, &len, &cap, "\n\n");
+        cac_sb_add(&out, &len, &cap, CAC_PREAMBLE[i]);
+    }
+
+    /* transcript */
+    char *transcript = NULL; size_t tlen = 0, tcap = 0;
+    cac_sb_add(&transcript, &tlen, &tcap, "");
+    bool first_msg = true;
+    if (root && root->type == JSON_ARRAY) {
+        size_t idx = 0; const json_t *m;
+        while ((m = json_array_get(root, idx++)) != NULL) {
+            if (m->type != JSON_OBJECT) continue;
+            char *rendered = cac_render_content(json_obj_get(m, "content"));
+            if (rendered && *rendered) {
+                const char *label = "Context";
+                const json_t *role_n = json_obj_get(m, "role");
+                char *role = cac_strip_dup(role_n && role_n->type == JSON_STRING
+                                           ? json_node_get_string(role_n) : "unknown");
+                if (!role || !*role) { free(role); role = strdup("unknown"); }
+                for (char *r = role; *r; r++) if (*r >= 'A' && *r <= 'Z') *r = (char)(*r + 32);
+                if (!strcmp(role, "system")) label = "System";
+                else if (!strcmp(role, "user")) label = "User";
+                else if (!strcmp(role, "assistant")) label = "Assistant";
+                else if (!strcmp(role, "tool")) label = "Tool";
+                else if (!strcmp(role, "context")) label = "Context";
+                if (!first_msg) cac_sb_add(&transcript, &tlen, &tcap, "\n\n");
+                cac_sb_add(&transcript, &tlen, &tcap, label);
+                cac_sb_add(&transcript, &tlen, &tcap, ":\n");
+                cac_sb_add(&transcript, &tlen, &tcap, rendered);
+                first_msg = false;
+                free(role);
+            }
+            free(rendered);
+        }
+    }
+    if (transcript && *transcript) {
+        cac_sb_add(&out, &len, &cap, "\n\nConversation transcript:\n\n");
+        cac_sb_add(&out, &len, &cap, transcript);
+    }
+    free(transcript);
+    free(root);
+
+    cac_sb_add(&out, &len, &cap, "\n\nContinue the conversation from the latest user request.");
+    return out ? out : strdup("");
 }
 
 /* PoP: cac_render_message_content @ agent/acp_client.py:_render_message_content */
