@@ -49,8 +49,21 @@ DESKTOP_APP_OBJ =
 DESKTOP_GUI_OBJ =
 DESKTOP_LIBS_FILTER =
 
+# These targets are documented in `make help` but their objects do not exist yet, so they used to
+# link an empty object list and report success. The guard below makes invoking them FAIL with the
+# reason instead -- and stays silent for every other target, instead of printing a warning on each
+# make invocation (which trained everyone to ignore the line above real errors).
 ifeq ($(strip $(DESKTOP_CORE_OBJ)$(DESKTOP_APP_OBJ)$(DESKTOP_GUI_OBJ)),)
-$(warning desktop targets link no desktop objects: src/desktop_*.c does not build yet (ICC_EDIT_CLASSES))
+DESKTOP_UNAVAILABLE := 1
+endif
+
+.PHONY: check-desktop-available
+check-desktop-available:
+ifdef DESKTOP_UNAVAILABLE
+	@echo "ERROR: this desktop target cannot link: no desktop objects build yet."
+	@echo "       src/desktop_*.c does not compile (ICC_EDIT_CLASSES); the surface is not ported."
+	@echo "       Nothing was built. Use 'make slermes' for the CLI binary."
+	@exit 1
 endif
 
 # Ordering-only targets. Object compilation is parallel via -j, so these
@@ -61,9 +74,11 @@ PHASE3_OBJ =
 PHASE4_OBJ =
 LIB_OBJ_FILTERED := $(if $(WHISPER_LIBS),$(filter-out lib/whisper_cpp/whisper_stubs.o,$(LIB_OBJ)),$(LIB_OBJ))
 # Detect system ncurses libs (full paths — app_desktop.o always needs them)
-NCURSES_LIBS := $(wildcard /usr/lib/x86_64-linux-gnu/libncursesw.so /usr/lib/x86_64-linux-gnu/libncursesw.so.6)
-PANEL_LIBS   := $(wildcard /usr/lib/x86_64-linux-gnu/libpanelw.so /usr/lib/x86_64-linux-gnu/libpanelw.so.6)
-TINFO_LIBS   := $(wildcard /usr/lib/x86_64-linux-gnu/libtinfo.so /usr/lib/x86_64-linux-gnu/libtinfo.so.6)
+# Discovered, not hardcoded: one distro's /usr/lib/x86_64-linux-gnu path broke every other box
+# and silently produced an empty link line. pkg-config first, then -l names.
+NCURSES_LIBS := $(shell pkg-config --libs ncursesw 2>/dev/null)
+PANEL_LIBS   := $(shell pkg-config --libs panelw 2>/dev/null)
+TINFO_LIBS   := $(shell pkg-config --libs tinfo 2>/dev/null)
 # On Windows the paths above never match, so the ncurses cluster was silently left out of the
 # link line and every TUI translation unit failed with `undefined reference to __imp_wattr_on`
 # and 68 friends. MSYS2's native Win32 ncurses is ABI-compatible with the winlibs toolchain.
@@ -93,14 +108,12 @@ endif
 # copy of a symbol is made local to its own object with objcopy. Because a rebuild restores the
 # global symbol, this must run immediately before the link, every time.
 #
-# `PYTHON_FOR_DEDUP ?= python` was a silent no-op here: the MSYS PATH the build runs under has no
-# bare `python`, and the Windows Store `python3` alias exists on PATH but exits 49. The recipe then
-# failed with 127, `|| true` swallowed it, and the link died with 50+ "multiple definition of
-# cronjobs_*" between jobs.o and the split cron_jobs_*.o files -- which reads like a source conflict
-# and is really a missing interpreter. Detection therefore RUNS each candidate (a `command -v` hit
-# can still be a stub), and the failure is no longer swallowed: without the localization the link
-# cannot succeed, so a broken dedup must be a hard error, not a quieter link error.
-PYTHON_FOR_DEDUP ?= $(shell for c in python3 python py /c/Users/*/hermes-agent/.venv/Scripts/python.exe "/c/Users/*/AppData/Local/hermes/tools/python-"*/python.exe /c/msys64/mingw64/bin/python3.exe; do "$$c" -c "import sys" >/dev/null 2>&1 && { echo "$$c"; break; }; done)
+# The interpreter is resolved by build/find-python.sh (PYTHON): an earlier probe hardcoded one
+# box's venv paths, the Windows Store `python3` alias exists on PATH but exits 49, and the recipe
+# then failed with 127 while `|| true` swallowed it -- the link died with 50+ "multiple definition"
+# errors that read like a source conflict. find-python.sh RUNS each candidate, so a stub is
+# rejected; and the failure is no longer swallowed: without localization the link cannot succeed.
+PYTHON_FOR_DEDUP ?= $(PYTHON)
 DEDUP_CMD = @if [ -z "$(PYTHON_FOR_DEDUP)" ]; then echo "  DEDUP: no working python on PATH (set PYTHON_FOR_DEDUP=...)"; exit 1; fi; $(PYTHON_FOR_DEDUP) scripts/localize_dupes.py --write >build/.dedup.log 2>&1 || { echo "  DEDUP: FAIL -- see build/.dedup.log"; exit 1; }
 # The entry point is not a symbol to be decided by a heuristic: src/main.o owns main/WinMain and
 # the desktop launcher variants (main_desktop.c, desktop_gui.c, desktop_app.c) must not win.
@@ -153,12 +166,12 @@ tui: $(PHASE5_OBJ) $(TUI_OBJ) src/main.o $(HERMES_CLI_PORT_OBJ) $(HERMES_CLI_POR
 	@echo "slermes-tui built with ncurses TUI support"
 
 # C11 Desktop App build (ncurses-based, replaces Electron/TS shell)
-desktop: $(DESKTOP_APP_OBJ) $(filter-out $(DESKTOP_LIBS_FILTER), $(LIB_OBJ_FILTERED)) $(WHISPER_EXTRA_OBJ) lib/libdb/sqlite3.o
-	$(CC) $(CFLAGS) -o hermes-desktop $^ $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) \
-		/usr/lib/x86_64-linux-gnu/libncursesw.so.6 /usr/lib/x86_64-linux-gnu/libtinfo.so.6 -lpanelw -lstdc++ \
+desktop: check-desktop-available $(DESKTOP_APP_OBJ) $(filter-out $(DESKTOP_LIBS_FILTER), $(LIB_OBJ_FILTERED)) $(WHISPER_EXTRA_OBJ) lib/libdb/sqlite3.o
+	$(CC) $(CFLAGS) -o slermes-desktop $^ $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) \
+		$(NCURSES_LIBS) $(TINFO_LIBS) $(PANEL_LIBS) -lstdc++ \
 		$(shell pkg-config --libs sdl2 SDL2_ttf 2>/dev/null) -lasound \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
-	@echo "hermes-desktop built — C11 Desktop App (replaces Electron shell)"
+	@echo "slermes-desktop built — C11 Desktop App (replaces Electron shell)"
 
 # Custom GUI desktop (SDL2-based, our own framework)
 # Mirrors the ncurses `desktop` target: full SDL GUI application object set +
@@ -173,7 +186,7 @@ WUBUZIP_OBJ = lib/libwubuoffice/src/wubuzip/inflate.o lib/libwubuoffice/src/wubu
     lib/libwubuoffice/src/wubuzip/canon.o lib/libwubuoffice/src/wubuzip/fixedcode.o \
     lib/libwubuoffice/src/wubuzip/limitcode.o
 
-desktop-gui: $(DESKTOP_GUI_OBJ) $(PET_OBJ) $(WUBUZIP_OBJ) $(filter-out $(DESKTOP_LIBS_FILTER), $(LIB_OBJ_FILTERED)) $(WHISPER_EXTRA_OBJ)
+desktop-gui: check-desktop-available $(DESKTOP_GUI_OBJ) $(PET_OBJ) $(WUBUZIP_OBJ) $(filter-out $(DESKTOP_LIBS_FILTER), $(LIB_OBJ_FILTERED)) $(WHISPER_EXTRA_OBJ)
 	$(CC) $(CFLAGS) $(DESKTOP_GUI_CFLAGS) -o slermes-desktop-gui $^ $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) \
 		$(DESKTOP_GUI_LIBS) -lstdc++ \
 		$(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS),-ltinfo) \
