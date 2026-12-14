@@ -92,7 +92,36 @@ char *greedy_literal_match(const char *container_json, const char *parts_json) {
     return out ? out : strdup("null");
 }
 
-int phantom_sibling(const char *key) { return 0; }
+/* PoP: phantom_sibling @ hermes_cli/config.py:_phantom_sibling
+ *
+ * Was `int phantom_sibling(const char *key) { return 0; }` -- always "no phantom", wrong type, wrong
+ * signature. The reference returns the FIRST literal key starting with "<part>." (insertion order) that
+ * creating an intermediate mapping `part` would shadow, e.g. creating "grok-4" beside an existing
+ * "grok-4.5" -- the write would produce a key the runtime never reads. Faithful logic already lives in
+ * config_py_pure.c::config_py_phantom_sibling, so this name DELEGATES rather than duplicating it.
+ *
+ * Rendered as a JSON string (the shadowed key) or null. */
+char *phantom_sibling(const char *container_json, const char *part) {
+    extern json_t *json_parse(const char *input, char **error_msg);
+    extern int config_py_phantom_sibling(const json_t *container, const char *part, char *out, size_t cap);
+    extern char *json_dumps_default(const json_t *node);
+    extern json_t *json_string(const char *val);
+    extern void json_free(json_t *node);
+
+    extern json_t *json_null(void);
+    json_t *c = container_json ? json_parse(container_json, NULL) : NULL;
+    char buf[512];
+    int hit = 0;
+    if (c && c->type == JSON_OBJECT && part) hit = config_py_phantom_sibling(c, part, buf, sizeof buf);
+    char *res = NULL;
+    if (hit) {
+        json_t *node = json_string(buf);
+        res = json_dumps_default(node);
+        json_free(node);
+    }
+    if (c) json_free(c);
+    return res ? res : strdup("null");
+}
 
 /* PoP: canonical_api_mode @ hermes_cli/config_providers.py:_canonical_api_mode
  *

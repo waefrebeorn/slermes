@@ -1,0 +1,33 @@
+{
+  "name": "real__hermes_cli_config_py__phantom_sibling",
+  "subsystem": "hermes_cli",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "phantom_sibling",
+  "cflags": [
+    "-I",
+    "include"
+  ],
+  "extra_src": [],
+  "py_module": "hermes_cli/config.py",
+  "py_fn": "_phantom_sibling",
+  "inputs": [
+    "{\"container\": {\"grok-4.5\": 1}, \"part\": \"grok-4\"}",
+    "{\"container\": {\"grok-4.5\": 1, \"grok-4.6\": 2}, \"part\": \"grok-4\"}",
+    "{\"container\": {\"a.b\": 1}, \"part\": \"a\"}",
+    "{\"container\": {\"ab\": 1}, \"part\": \"a\"}",
+    "{\"container\": {}, \"part\": \"a\"}",
+    "{\"container\": [1, 2], \"part\": \"a\"}",
+    "{\"container\": {\"x\": {\"y\": 1}}, \"part\": \"x\"}",
+    "{\"container\": {\"x.y\": 1, \"x\": 2}, \"part\": \"x\"}",
+    "{\"container\": {\"p.q.r\": 1}, \"part\": \"p\"}",
+    "{\"container\": {\"a\": 1}, \"part\": \"\"}"
+  ],
+  "notes": [
+    "2026-12-14: the port was `int phantom_sibling(const char *key) { return 0; }` -- wrong type, wrong signature, always 'no phantom'. The reference returns the first literal key starting with '<part>.' that creating an intermediate mapping `part` would shadow, which is what stops a write from producing a key the runtime never reads (creating 'grok-4' beside an existing 'grok-4.5'). The faithful logic already existed as config_py_pure.c::config_py_phantom_sibling, so this name now delegates instead of duplicating it. Verified 10/10 by differential test against CPython; the container {'a.b': 1} with part 'a' -> 'a.b' versus container {'ab': 1} with part 'a' -> null pair is the discriminator."
+  ],
+  "previous_classification": null,
+  "classification": "PORTED",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
+  "relabeled_at": "2026-12-13"
+}
