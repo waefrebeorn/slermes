@@ -308,6 +308,20 @@ chtype wgetbkgd(WINDOW *win);
 chtype mvwinch(WINDOW *win, int y, int x);
 chtype winch(WINDOW *win);
 
+/* Screen lifecycle. The vendored lib/libncurses/curses.h declares these, but the TUI target
+ * compiles against THIS header (include/compat comes first on the include path), so delscreen() was
+ * an implicit declaration and `make tui` died on -Werror=implicit-function-declaration. */
+/* Terminal dimensions: real curses exposes these as extern ints, so code that reads them compiles
+ * against ncurses and failed against this shim. */
+extern int LINES;
+extern int COLS;
+
+struct screen;
+typedef struct screen SCREEN;
+SCREEN *newterm(const char *type, FILE *outfd, FILE *infd);
+SCREEN *set_term(SCREEN *new);
+void delscreen(SCREEN *sp);
+
 int use_env(int bf);
 int nonl(void);
 int nl(void);

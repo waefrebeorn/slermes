@@ -93,6 +93,10 @@ ifeq ($(NCURSES_LIBS),)
     # keeps the search path clean.
     NCURSES_LIBS := C:/msys64/mingw64/lib/libncursesw.a
     PANEL_LIBS   := C:/msys64/mingw64/lib/libpanelw.a
+    # These archives already carry the terminfo symbols; there is no separate libtinfo on Windows,
+    # so the `-ltinfo` fallback below must not fire (it made `make tui` fail with
+    # "cannot find -ltinfo" after 1,700 objects had already linked).
+    TINFO_IS_BUNDLED := 1
   endif
 endif
 # The link line carries every object in the tree, which blows past the Windows
@@ -157,12 +161,20 @@ print-objs:
 	@for o in $(SLERMES_OBJS); do echo $$o; done
 
 # ncurses full-screen TUI build (shared libs from system)
-TUI_LIB_OBJ = $(filter-out lib/libcurses_widget/curses_widget.o, $(LIB_OBJ_FILTERED)) lib/libcurses_widget/curses_widget_tui.o
+# The TUI links REAL ncurses (NCURSES_LIBS below), so our own curses shim must not also be linked:
+# curses_compat.o defines stdscr/acs_map/LINES, and libncursesw.a defines them too, which ld reports
+# as "multiple definition of `stdscr'" after 1,700 objects have already linked.
+TUI_LIB_OBJ = $(filter-out lib/libcurses_widget/curses_widget.o lib/libcurses/curses_compat.o, $(LIB_OBJ_FILTERED)) lib/libcurses_widget/curses_widget_tui.o
 tui: $(PHASE5_OBJ) $(TUI_OBJ) src/main.o $(HERMES_CLI_PORT_OBJ) $(HERMES_CLI_PORT_EXTRA_OBJ) $(PORT_OBJ) $(PET_OBJ) $(DESKTOP_CORE_OBJ) src/chat_render.o src/chat_composer.o $(TUI_LIB_OBJ) $(WHISPER_EXTRA_OBJ)
-	$(CC) $(CFLAGS) -DHAS_NCURSES_TUI -o slermes-tui $^ $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) -lasound \
+	@# The object list is ~1700 files and Windows caps a command line at ~32k, so the link died with
+	@# "ccache: Argument list too long" (the slermes link already uses a response file for this). Write
+	@# the objects to one too.
+	@rm -f tui.link.rsp; for o in $^; do echo $$o >> tui.link.rsp; done
+	$(CC) $(CFLAGS) -DHAS_NCURSES_TUI -o slermes-tui @tui.link.rsp $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) $(WS_LIBS) $(if $(wildcard $(ALSA_LIB)),-lasound,) \
 		-L lib/syslib -L lib/libncurses/lib \
-		$(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS),-ltinfo) -lstdc++ \
+		$(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS),$(if $(TINFO_IS_BUNDLED),,-ltinfo)) -lstdc++ \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
+	@rm -f tui.link.rsp
 	@echo "slermes-tui built with ncurses TUI support"
 
 # C11 Desktop App build (ncurses-based, replaces Electron/TS shell)
@@ -189,7 +201,7 @@ WUBUZIP_OBJ = lib/libwubuoffice/src/wubuzip/inflate.o lib/libwubuoffice/src/wubu
 desktop-gui: check-desktop-available $(DESKTOP_GUI_OBJ) $(PET_OBJ) $(WUBUZIP_OBJ) $(filter-out $(DESKTOP_LIBS_FILTER), $(LIB_OBJ_FILTERED)) $(WHISPER_EXTRA_OBJ)
 	$(CC) $(CFLAGS) $(DESKTOP_GUI_CFLAGS) -o slermes-desktop-gui $^ $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) \
 		$(DESKTOP_GUI_LIBS) -lstdc++ \
-		$(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS),-ltinfo) \
+		$(if $(NCURSES_LIBS),$(NCURSES_LIBS),-lncursesw) $(if $(PANEL_LIBS),$(PANEL_LIBS)) $(if $(TINFO_LIBS),$(TINFO_LIBS),$(if $(TINFO_IS_BUNDLED),,-ltinfo)) \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
 	@echo "slermes-desktop-gui built — custom graphical desktop app"
 
@@ -202,6 +214,10 @@ desktop-gui: check-desktop-available $(DESKTOP_GUI_OBJ) $(PET_OBJ) $(WUBUZIP_OBJ
 # Windows. The slermes link already carries it; this target did not, so it failed on the first
 # __imp_select.
 WS_LIBS := -lws2_32 -lbcrypt -lcrypt32 -lgdi32 -lcomctl32
+
+# ALSA only exists on Linux; the TUI recipe used to pass -lasound unconditionally, so on Windows the
+# link stopped at "cannot find -lasound" -- the last error of six in that target.
+ALSA_LIB := $(firstword $(wildcard /usr/lib/x86_64-linux-gnu/libasound.so* /usr/lib/libasound.so*))
 
 WEB_SERVER_OBJ := src/web_server.o src/slermes_home.o src/skills/skills_parser.o src/cli/paths.o \
                   src/hermes_cli/web_update.o src/hermes_cli/web_server_paths.o \

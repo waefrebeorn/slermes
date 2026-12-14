@@ -165,7 +165,7 @@ json_t *title_match_result(void *db_handle, const char *query, const char *curre
 /* Port of Python: _scroll */
 /* PoP: scroll @ tools/computer_use/backend.py:scroll */
 /* PoP: scroll @ tools/computer_use/tool.py:scroll */
-char *scroll(const char *db, const char *session_id, const char *around_message_id,
+char *session_search_scroll(const char *db, const char *session_id, const char *around_message_id,
              const char *window, json_t *current_session_id)
 {
     if (!db || !session_id) {
