@@ -17,7 +17,9 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    browser_supervisor_on_console_with_level();
+    /* the port takes (text, level); the generated harness called it with no arguments, so the gate did
+     * not even compile. */
+    browser_supervisor_on_console_with_level(argv[i], "info");
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     WCUP_VALSTR("void");

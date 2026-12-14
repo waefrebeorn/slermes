@@ -17,7 +17,8 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    browser_supervisor_on_event();
+    /* the port takes (method, params_json, session_id); the generated harness passed nothing. */
+    browser_supervisor_on_event(argv[i], "{}", "");
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     WCUP_VALSTR("void");
