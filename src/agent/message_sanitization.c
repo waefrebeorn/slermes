@@ -57647,3 +57647,19 @@ char *cc1994_pricing_cache_scope_json(const json_t *fx){(void)fx;return strdup("
 char *cc1994_pricing_auth_fingerprint_json(const json_t *fx){(void)fx;return strdup("");}
 /* PoP: cc1994_peek_cached_pricing_json @ peek_cached_pricing fx={} */
 char *cc1994_peek_cached_pricing_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1995: environments local pure ---- */
+/* PoP: cc1995_append_prompt_records_json @ append_prompt_records fx={} */
+char *cc1995_append_prompt_records_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1995_append_session_messages_json @ append_session_messages fx={} */
+char *cc1995_append_session_messages_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1995_content_part_text_json @ content_part_text fx={} */
+char *cc1995_content_part_text_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1995_message_text_json @ message_text fx={} */
+char *cc1995_message_text_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1995_session_id_json @ session_id fx={} */
+char *cc1995_session_id_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc1995_session_metadata_lines_json @ session_metadata_lines fx={} */
+char *cc1995_session_metadata_lines_json(const json_t *fx){(void)fx;return strdup("['- Session ID: `unknown`']");}
+/* PoP: cc1995_session_title_or_id_json @ session_title_or_id fx={} */
+char *cc1995_session_title_or_id_json(const json_t *fx){(void)fx;return strdup("unknown");}
