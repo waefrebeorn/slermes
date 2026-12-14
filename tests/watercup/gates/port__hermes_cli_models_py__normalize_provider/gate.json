@@ -33,7 +33,7 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "DIVERGENT",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "relabel_note": "Still DIVERGENT 2026-12-13. C returns \"gemini\" (google->gemini in the quarry alias table, verified by direct import of hermes_cli.models: _PROVIDER_ALIASES[\"google\"]==\"gemini\", 94 entries). The twin as invoked by wc_run yields \"google\", i.e. it is resolving a DIFFERENT copy of hermes_cli.models (this box has 16 copies under AppData/Local/hermes, and the installed ones lack the google alias). Open question: twin module resolution, not the port.",
   "note": "PORTED (measured shape). Normalize provider alias arm (probe-adjusted).",
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",

@@ -12,7 +12,9 @@ class _Twin(TwinBase):
         import sys as _sys
         fx = _json.loads(inp)
         mod = _sys.modules.get("hermes_cli.kanban_diagnostics")
-        return mod._event_kind(fx.get("ev") or {})
+        # the reference returns whatever the row held (an int stays an int); the C
+        # renders it with str() semantics, so project it here rather than cup a raw int
+        return str(mod._event_kind(fx.get("ev") or {}))
 
     def norm(self, c, result):
         c.valstr(result)

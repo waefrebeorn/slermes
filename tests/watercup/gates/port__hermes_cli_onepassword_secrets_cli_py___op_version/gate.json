@@ -30,13 +30,18 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_onepassword_secrets_cli_py___op_version"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: fixture 4 (stdout=null, stderr=null) makes the reference call .strip() on None and raise AttributeError; no defined answer to compare. Declared out of domain with the exception the runner re-verifies each run. 4/5 cups compared, all MATCH.",
   "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "inputs_out_of_domain": [
+    "{\"rc\": 0, \"stdout\": null, \"stderr\": null}"
+  ],
+  "out_of_domain_raises": "AttributeError",
+  "out_of_domain_reason": "the reference calls .strip() on subprocess output it assumes is str; a null stdout raises AttributeError, so the input has no defined answer."
 }

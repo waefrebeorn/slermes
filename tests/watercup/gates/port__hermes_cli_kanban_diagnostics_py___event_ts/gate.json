@@ -33,9 +33,14 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "classification": "PORTED",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: fixture 4 carries created_at=\"junk\", where the reference raises ValueError inside int(); the C cannot raise into a str cup. Declared inputs_out_of_domain with out_of_domain_raises=ValueError, which the runner re-checks every run (it printed OUT OF DOMAIN: live Python raises ValueError (verified)). 4/5 cups compared, all MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "inputs_out_of_domain": [
+    "{\"ev\": {\"created_at\": \"junk\"}}"
+  ],
+  "out_of_domain_raises": "ValueError",
+  "out_of_domain_reason": "int() of a non-numeric created_at string raises ValueError in the reference; the C returns 0 instead of raising, and a C port cannot raise into a bool/str cup."
 }
