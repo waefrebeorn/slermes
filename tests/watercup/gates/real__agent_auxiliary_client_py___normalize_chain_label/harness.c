@@ -14,7 +14,7 @@ int main(int argc, char **argv) {
         json_t *fx = json_parse(argv[i], &err);
         char *rr = auxc_normalize_chain_label((json_obj_get(fx, "p") && json_obj_get(fx, "p")->type == JSON_STRING ? json_obj_get(fx, "p")->str_val : NULL));
         char pack[256];
-        snprintf(pack, sizeof(pack), "%s", rr ? rr : "none");
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "");
         free(rr);
         WCUP_VALSTR(pack);
         if (fx) json_free(fx);

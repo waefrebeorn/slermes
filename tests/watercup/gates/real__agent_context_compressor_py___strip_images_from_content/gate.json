@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "strip_images_from_content",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_strip_images_from_content",
   "inputs": [
@@ -12,7 +12,8 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/compression_facade.c",
+    "src/agent/context.c"
   ],
   "cflags": [
     "-I",
