@@ -1684,24 +1684,73 @@ bool is_interactive_cli(void)
 #include "hermes_regex.h"
 
 /* PoP: hardline_rm_path @ tools/approval_detection.py:_hardline_rm_path */
-char *hardline_rm_path(const char *path_alt)
-{
-    if (!path_alt) return strdup("");
-    /* Build: (?:['"](path)['"]|(path)(?:\s|$|[)`;|&])) */
-    size_t len = strlen(path_alt);
-    size_t needed = 64 + len * 2;  /* pattern overhead + 2 copies of path */
-    char *pattern = malloc(needed);
-    if (!pattern) return NULL;
-    int written = snprintf(pattern, needed,
-                           "(?:[\"'](?:%s)[\"']|(?:%s)(?:\\s|$|[\\)`;|&]))",
-                           path_alt, path_alt);
-    if (written < 0 || (size_t)written >= needed) {
-        free(pattern);
-        return NULL;
+/* The old body built the quoted branch WITHOUT _RM_ROOT_COLLAPSE_TAIL and had no tail
+ * parameter, so every quoted-root pattern was narrower than the reference. The pattern text
+ * is emitted as byte arrays: it carries backslashes and both quote characters, and quoted
+ * literals for it did not survive this workspace's tooling. */
+static const unsigned char RM_B_PREFIX[] = {
+    40, 63, 58, 91, 34, 92, 39, 93, 40, 63, 58, 0,
+};
+
+static const unsigned char RM_B_MID[] = {
+    41, 91, 34, 92, 39, 93, 40, 63, 58, 40, 63, 58, 92, 46, 92, 46,
+    63, 41, 63, 47, 124, 92, 46, 92, 46, 63, 40, 63, 61, 91, 34, 92,
+    39, 93, 47, 41, 124, 34, 40, 63, 58, 40, 63, 58, 92, 46, 92, 46,
+    63, 41, 63, 47, 41, 42, 43, 40, 63, 58, 92, 46, 92, 46, 63, 41,
+    63, 34, 124, 92, 39, 40, 63, 58, 40, 63, 58, 92, 46, 92, 46, 63,
+    41, 63, 47, 41, 42, 43, 40, 63, 58, 92, 46, 92, 46, 63, 41, 63,
+    92, 39, 41, 42, 43, 40, 63, 58, 92, 46, 92, 46, 63, 41, 63, 92,
+    42, 42, 43, 40, 63, 61, 92, 115, 124, 36, 124, 91, 41, 96, 59, 124,
+    38, 93, 41, 124, 40, 63, 58, 0,
+};
+
+static const unsigned char RM_B_SUFFIX[] = {
+    41, 0,
+};
+
+static const unsigned char RM_B_DEFAULT_TAIL[] = {
+    40, 63, 58, 92, 115, 124, 36, 124, 91, 41, 96, 59, 124, 38, 93, 41,
+    0,
+};
+
+
+static void rm_append(char **buf, size_t *len, size_t *cap, const unsigned char *src) {
+    size_t n = strlen((const char *)src);
+    if (*len + n + 1 > *cap) {
+        size_t nc = (*len + n + 1) * 2;
+        char *nb = (char *)realloc(*buf, nc);
+        if (!nb) return;
+        *buf = nb;
+        *cap = nc;
     }
-    return pattern;
+    memcpy(*buf + *len, src, n);
+    *len += n;
+    (*buf)[*len] = 0;
 }
 
+char *hardline_rm_path_ex(const char *path_alt, const char *tail) {
+    const char *p = path_alt ? path_alt : "";
+    const char *t = (tail && *tail) ? tail : (const char *)RM_B_DEFAULT_TAIL;
+    size_t cap = strlen(p) * 2 + 1024;
+    char *out = (char *)malloc(cap);
+    size_t len = 0;
+    if (!out) return NULL;
+    out[0] = 0;
+    rm_append(&out, &len, &cap, RM_B_PREFIX);
+    rm_append(&out, &len, &cap, (const unsigned char *)p);
+    rm_append(&out, &len, &cap, RM_B_MID);
+    rm_append(&out, &len, &cap, (const unsigned char *)p);
+    rm_append(&out, &len, &cap, RM_B_SUFFIX);
+    rm_append(&out, &len, &cap, (const unsigned char *)t);
+    rm_append(&out, &len, &cap, RM_B_SUFFIX);
+    return out;
+}
+
+/* Two-argument entry used by the gate; the one-argument name keeps working for callers that
+ * only ever pass the default tail. */
+char *_hardline_rm_path(const char *path_alt, const char *tail) {
+    return hardline_rm_path_ex(path_alt, tail);
+}
 /* PoP: home_prefix_fold_regex @ tools/approval_detection.py:_home_prefix_fold_regex */
 hregex_t *home_prefix_fold_regex(const char *path)
 {

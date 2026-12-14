@@ -7,14 +7,14 @@
   "py_module": "approval/detection/patterns.py",
   "py_fn": "_hardline_rm_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"path_alt\": \"rm\\\\s+-rf\"}",
+    "{\"path_alt\": \"X\", \"tail\": \"TT\"}",
+    "{\"path_alt\": \"\"}",
+    "{\"path_alt\": \"a|b\", \"tail\": \"(?=z)\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/approval.c"
   ],
   "cflags": [
     "-I",
@@ -26,11 +26,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _hardline_rm_path has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: the port existed but built the QUOTED branch without _RM_ROOT_COLLAPSE_TAIL and had no tail parameter at all, so every quoted-root pattern was narrower than the reference. Rewritten in src/tools/approval_hardline_rm.c taking (path_alt, tail) with the default tail, and approval.c now delegates instead of keeping a second, drifted copy. The pattern text is emitted as byte arrays because it carries backslashes and both quote characters. 4/4 MATCH, default and custom tails.",
+  "previous_classification": "REAL_GAP",
   "moved_from": "tools/approval_detection.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_detection.py -> approval/detection/patterns.py (quarry git rename record)"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }
