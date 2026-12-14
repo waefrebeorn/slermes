@@ -64,7 +64,9 @@ const char *hermes_get_conversation_context_id(void)
 /* PoP: hermes_conversation_tag @ agent/portal_tags.py:conversation_tag */
 char *hermes_conversation_tag(const char *session_id)
 {
-    if (!session_id || !session_id[0]) return strdup("");
+    /* Python is an f-string: conversation_tag("") is "conversation=", not "". The port special-cased the
+     * empty id and answered "", which is the one fixture that failed. */
+    if (!session_id) return strdup("conversation=");
     size_t n = strlen(session_id) + 14 + 1;
     char *out = malloc(n);
     if (!out) return NULL;

@@ -24,7 +24,9 @@
     "\"\\tabc\\n\"",
     "\"abc\\r\"",
     "\"abc\\f\"",
-    "\"abc\\u000b\""
+    "\"abc\\u000b\"",
+    "\"\\u00a0abc\\u00a0\"",
+    "\"\\u3000word\\u3000\""
   ],
   "extra_src": [
     "src/agent/codex_responses_adapter_ports.c",

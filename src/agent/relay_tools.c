@@ -17,7 +17,10 @@
 char *relay_tools_jsonable(const char *arg) {
     /* Python: normalize a value into a JSON-able form. The C core works on
      * JSON strings already — normalize by parsing and re-serializing. */
-    if (!arg || !*arg) return strdup("null");
+    /* Python: _jsonable("") returns "" -- an empty STRING is a value, not None. The port answered "null"
+     * for the empty text as well as for a missing argument, so the empty-string fixture disagreed. */
+    if (!arg) return strdup("null");
+    if (!*arg) return strdup("");
     json_t *j = json_parse(arg, NULL);
     if (!j) return strdup(arg);
     char *out = json_serialize(j);
