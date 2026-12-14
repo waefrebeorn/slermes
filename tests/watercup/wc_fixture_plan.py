@@ -22,9 +22,18 @@ import os
 import re
 import sys
 
-REPO = 'C:/Users/eman5/slermes'
-QUARRY = 'C:/Users/eman5/hermes-agent'
-GATES = os.path.join(REPO, 'tests', 'watercup', 'gates')
+# Derived, not hardcoded: this file may be checked out anywhere, and the quarry is located by the same
+# resolver the runner uses (WATERCUP_QUARRY -> .slermes/quarry-path -> git config -> sibling search).
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+GATES = os.path.join(HERE, 'gates')
+try:
+    import sys as _sys
+    _sys.path.insert(0, HERE)
+    from watercup_paths import quarry_root as _quarry_root  # type: ignore
+    QUARRY = str(_quarry_root())
+except Exception:
+    QUARRY = os.path.dirname(REPO)
 
 # One or two values per interesting type. Ordered worst-case-last so early fixtures are the
 # happy path; the point is coverage of the shape, not exhaustive data.

@@ -65,11 +65,12 @@ bool ceg_should_defer_preflight_to_real_usage(void) {
 
 /* PoP: ceg_has_content_to_compress @ agent/context_engine.py:has_content_to_compress */
 bool ceg_has_content_to_compress(const char *messages_json) {
-    /* Python: anything compactable? */
-    if (!messages_json) return false;
-    long count = 0;
-    for (const char *p = messages_json; *p; p++) if (*p == '{') count++;
-    return count >= 3;
+    /* The reference is the ContextEngine BASE method and it returns True unconditionally: the guard
+     * exists so a subclass can answer False, not so this one can inspect the transcript. The port
+     * counted '{' characters and required three of them, so {"messages": []} answered false where
+     * live Python answers true. */
+    (void)messages_json;
+    return true;
 }
 
 /* PoP: ceg_on_session_start @ agent/context_engine.py:on_session_start */

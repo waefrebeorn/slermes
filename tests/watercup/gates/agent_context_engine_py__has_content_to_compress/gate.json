@@ -8,8 +8,9 @@
   "py_fn": "ContextEngine.has_content_to_compress",
   "inputs": [
     "{\"messages\": []}",
-    "{\"messages\": []}",
-    "{\"messages\": []}"
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"messages\": [{\"role\":\"assistant\",\"content\":\"x\"},{\"role\":\"user\",\"content\":\"y\"}]}",
+    "NULL"
   ],
   "extra_src": [
     "src/agent/context_engine_ports.c"
@@ -30,7 +31,8 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "notes": [
     "extra_src += src/agent/context_engine_ports.c (defines c_fn ceg_has_content_to_compress; the harness never linked it) 2026-12-13",
-    "fixtures generated 2026-12-13 from the live signature (json style)"
+    "fixtures generated 2026-12-13 from the live signature (json style)",
+    "2026-12-14: port fixed -- the reference is the ContextEngine BASE method and returns True for every input; the port counted \"{\" characters and required three, answering false for a single message. Cups now AGREE (C=Py) on all fixtures. The gate is inherently NON_DISCRIMINATING: a constant reference cannot produce varying cups, so this verdict means \"agreement proven, discrimination impossible\", not \"broken\"."
   ],
   "previous_inputs": [
     "hello",
@@ -39,5 +41,5 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "CONSTANT DIVERGENCE: C answers 3cc57b00bcb211c0 and Python answers 3cc57c00bcb21373 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=3cc57c00bcb21373 Py=3cc57c00bcb21373) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }
