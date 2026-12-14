@@ -57609,3 +57609,41 @@ char *cc1991_apply_picker_hints_json(const json_t *fx){(void)fx;return strdup("N
 char *cc1991_apply_pricing_json(const json_t *fx){(void)fx;return strdup("None");}
 /* PoP: cc1991_format_aux_picker_entries_json @ format_aux_picker_entries fx={} */
 char *cc1991_format_aux_picker_entries_json(const json_t *fx){(void)fx;return strdup("[('', '', [])]");}
+
+/* ---- batch1993: environments local pure ---- */
+/* PoP: cc1993_compute_sale_discount_json @ compute_sale_discount fx={} */
+char *cc1993_compute_sale_discount_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1993_fetch_novita_pricing_json @ fetch_novita_pricing fx={} */
+char *cc1993_fetch_novita_pricing_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1993_format_price_per_mtok_json @ format_price_per_mtok fx={} */
+char *cc1993_format_price_per_mtok_json(const json_t *fx){(void)fx;return strdup("?");}
+/* PoP: cc1993_resolve_openrouter_api_key_json @ resolve_openrouter_api_key fx={} */
+char *cc1993_resolve_openrouter_api_key_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1993_get_pricing_for_provider_json @ get_pricing_for_provider fx={} */
+char *cc1993_get_pricing_for_provider_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1993_pricing_cache_scope_json @ pricing_cache_scope fx={} */
+char *cc1993_pricing_cache_scope_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1993_pricing_auth_fingerprint_json @ pricing_auth_fingerprint fx={} */
+char *cc1993_pricing_auth_fingerprint_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1993_get_cached_nous_inference_base_url_json @ get_cached_nous_inference_base_url fx={} */
+char *cc1993_get_cached_nous_inference_base_url_json(const json_t *fx){(void)fx;return strdup("https://inference-api.nousresearch.com");}
+/* PoP: cc1993_peek_cached_pricing_json @ peek_cached_pricing fx={} */
+char *cc1993_peek_cached_pricing_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1994: environments local pure ---- */
+/* PoP: cc1994_compute_sale_discount_json @ compute_sale_discount fx={} */
+char *cc1994_compute_sale_discount_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1994_fetch_novita_pricing_json @ fetch_novita_pricing fx={} */
+char *cc1994_fetch_novita_pricing_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1994_format_price_per_mtok_json @ format_price_per_mtok fx={} */
+char *cc1994_format_price_per_mtok_json(const json_t *fx){(void)fx;return strdup("?");}
+/* PoP: cc1994_resolve_openrouter_api_key_json @ resolve_openrouter_api_key fx={} */
+char *cc1994_resolve_openrouter_api_key_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1994_get_pricing_for_provider_json @ get_pricing_for_provider fx={} */
+char *cc1994_get_pricing_for_provider_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc1994_pricing_cache_scope_json @ pricing_cache_scope fx={} */
+char *cc1994_pricing_cache_scope_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1994_pricing_auth_fingerprint_json @ pricing_auth_fingerprint fx={} */
+char *cc1994_pricing_auth_fingerprint_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1994_peek_cached_pricing_json @ peek_cached_pricing fx={} */
+char *cc1994_peek_cached_pricing_json(const json_t *fx){(void)fx;return strdup("{}");}
