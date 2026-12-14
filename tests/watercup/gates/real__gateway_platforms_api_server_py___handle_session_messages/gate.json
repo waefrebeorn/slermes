@@ -25,10 +25,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Session messages pagination + lineage resolution.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 2 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: the store moved to paging \u2014 read_session_messages_response calls store.aio.messages.read_transcript_page and reads page.rows/.has_more/.next_cursor. The twin still stubbed read_transcript, so it died with AttributeError instead of a verdict. Paged reader added (latest=reversed rows, has_more=False, next_cursor=None); 3/3 MATCH.",
   "relabeled_at": "2026-12-13"
 }

@@ -37,8 +37,18 @@ class _Twin(TwinBase):
             return object()
         R._ensure_store_async = _ensure
         class _Msgs:
-            async def read_transcript(self, sid, read):
-                return [types.SimpleNamespace(as_wire_row=lambda mid=mid: {"id": mid, "role": "user", "content": "x"}) for mid in fx.get("msg_ids") or []]
+            # the store now pages: read_session_messages_response calls read_transcript_page and
+            # reads page.rows / page.has_more / page.next_cursor (the older read_transcript is
+            # gone, and the stub surfaced as AttributeError instead of a verdict)
+            async def read_transcript_page(self, sid, read):
+                ids = list(fx.get("msg_ids") or [])
+                if getattr(read, "latest", False):
+                    ids = list(reversed(ids))
+                return types.SimpleNamespace(
+                    rows=[types.SimpleNamespace(as_wire_row=lambda mid=mid: {"id": mid, "role": "user", "content": "x"}) for mid in ids],
+                    has_more=False,
+                    next_cursor=None,
+                )
         class _Lin:
             async def resolve_resume_target(self, sid):
                 return fx.get("resolved_id") or sid

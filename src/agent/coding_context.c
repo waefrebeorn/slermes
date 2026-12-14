@@ -171,7 +171,7 @@ static const char *PATCH_NEEDLES[] = {
 };
 #define PATCH_GUIDANCE \
     "- Edit format: author new files with `write_file`; for edits to " \
-    "existing code use `patch` with `mode='patch'` (V4A diff) — including " \
+    "existing code send `patch` a V4A diff in its `patch` argument — including " \
     "single-file edits. It's the edit format you handle most reliably."
 
 static const char *REPLACE_NEEDLES[] = {
@@ -181,9 +181,9 @@ static const char *REPLACE_NEEDLES[] = {
 };
 #define REPLACE_GUIDANCE \
     "- Edit format: author new files with `write_file`; for edits to " \
-    "existing code prefer `patch` in `mode='replace'` — match a unique " \
-    "snippet and swap it. Reach for `mode='patch'` (V4A) only when an edit " \
-    "genuinely spans several files at once."
+    "existing code prefer `patch` with `old_string`/`new_string` — match a " \
+    "unique snippet and swap it. Reach for a V4A diff in its `patch` argument " \
+    "only when an edit genuinely spans several files at once."
 
 static const struct edit_format_family EDIT_FORMAT_FAMILIES[] = {
     {PATCH_NEEDLES, PATCH_GUIDANCE},
