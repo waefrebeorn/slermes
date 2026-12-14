@@ -23,6 +23,8 @@ class _Twin(TwinBase):
             last_error_reset_at=e.get("last_error_reset_at"),
             last_status_at=e.get("last_status_at"),
             failure_reason=e.get("failure_reason"),
+            cooldown_kind=e.get("cooldown_kind"),
+            transient_strikes=e.get("transient_strikes"),
         )
         orig_time = getattr(mod, "time", None)
         now = fx.get("now") or 0.0

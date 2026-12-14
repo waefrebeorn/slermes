@@ -3028,10 +3028,9 @@ char *kb31_task_age_json(const json_t *fx) {
     char b1[64] = "null", b2[64] = "null", b3[64] = "null";
     if (has_c) snprintf(b1, sizeof(b1), "%lld", now - c);
     if (has_s) snprintf(b2, sizeof(b2), "%lld", now - s);
-    if (has_co) {
+    if (has_co && (has_s || has_c)) {
+        /* python: `_s if _s is not None else _c` -- 0 is a real timestamp, not a fallback */
         long long base = has_s ? s : c;
-        /* python: _co - (_s or _c) — _s falsy (0/None) → _c; _c may be None → TypeError in py (fixtures avoid) */
-        if (!has_s || s == 0) base = c;
         snprintf(b3, sizeof(b3), "%lld", co - base);
     }
     snprintf(out, sizeof(out), "{\"created_age_seconds\": %s, \"started_age_seconds\": %s, \"time_to_complete_seconds\": %s}", b1, b2, b3);

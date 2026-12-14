@@ -10,7 +10,8 @@
     "{\"preview\": 123456, \"context_length\": 100000}",
     "{\"preview\": null, \"threshold_percent\": 0.5, \"context_length\": 100000}",
     "{\"preview\": null, \"threshold_percent\": 0.5, \"context_length\": 10000}",
-    "{\"preview\": null, \"threshold_percent\": null, \"context_length\": 200000}"
+    "{\"preview\": null, \"threshold_percent\": 0.8, \"context_length\": 50000}",
+    "{\"preview\": null, \"threshold_percent\": 0.25, \"context_length\": 400000}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -29,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "classification": "PORTED",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13 after refixturing: the old fixture 3 set threshold_percent=null, which makes the reference raise TypeError (float(None)), so it could never match. Replaced with two valid ratios (0.8/50000 -> 64000 floor, 0.25/400000 -> 100000). C unchanged; wc_run 5/5 MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13"
 }

@@ -9,7 +9,8 @@
   "inputs": [
     "{\"task\": {\"created_at\": 1700000000, \"started_at\": 1700000100, \"completed_at\": 1700001000}, \"now\": 1700002000}",
     "{\"task\": {\"created_at\": 1700000000, \"started_at\": null, \"completed_at\": null}, \"now\": 1700002000}",
-    "{\"task\": {\"created_at\": null, \"started_at\": null, \"completed_at\": 1700001000}, \"now\": 1700002000}"
+    "{\"task\": {\"created_at\": null, \"started_at\": null, \"completed_at\": 1700001000}, \"now\": 1700002000}",
+    "{\"task\": {\"created_at\": 0, \"started_at\": 0, \"completed_at\": 1000}, \"now\": 2000}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -24,10 +25,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Task age time-to-complete derivation.",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: time_to_complete_seconds was computed even when both created_at and started_at were absent (base defaulted to 0), and a real started_at=0 was treated as missing. Python is `_s if _s is not None else _c`, guarded by _co is not None and base is not None. Added a started_at=0 fixture; wc_run 4/4 MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13"
 }

@@ -2238,10 +2238,11 @@ bool is_codex_context_variant(const char *model) {
 
 /* PoP: strip_codex_context_variant_suffix @ agent/model_metadata.py:strip_codex_context_variant_suffix */
 char *strip_codex_context_variant_suffix(const char *model) {
-    /* Python: raw = (model or "").strip(); if not raw (case-insensitively)
-     * ends with the suffix, return raw unchanged. Otherwise strip it only
-     * when the base is an eligible -900k carrier; an ineligible alias like
-     * gpt-5.5-900k is returned unchanged. Preserves vendor/ namespace. */
+    /* Python: raw = (model or "").strip(); return raw[:-len(SUFFIX)] if
+     * raw.lower().endswith(SUFFIX) else raw. SYNTACTIC ONLY -- the alias
+     * namespace is Hermes' own, so no catalog/allowlist read belongs here
+     * (an ineligible alias like gpt-5.5-900k IS stripped; only the larger
+     * context window needs eligibility evidence). Vendor prefix preserved. */
     const char *p = model ? model : "";
     while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
     const char *e = p + strlen(p);
@@ -2262,17 +2263,8 @@ char *strip_codex_context_variant_suffix(const char *model) {
     lowtail[suflen < sizeof(lowtail) - 1 ? suflen : sizeof(lowtail) - 1] = '\0';
     if (strcmp(lowtail, CODEX_CONTEXT_VARIANT_SUFFIX) != 0) return raw;
 
-    /* base = raw[: -len(suffix)] — eligibility check is case-insensitive,
-     * mirroring is_codex_900k_base's lowercasing. */
-    char *base = malloc(raw_len - suflen + 1);
-    if (!base) { free(raw); return NULL; }
-    memcpy(base, raw, raw_len - suflen);
-    base[raw_len - suflen] = '\0';
-    if (is_codex_900k_base(base)) {
-        free(raw);
-        return base;
-    }
-    free(base);
+    /* raw[:-len(suffix)] -- the suffix is ASCII, so the byte slice is exact. */
+    raw[raw_len - suflen] = '\0';
     return raw;
 }
 
