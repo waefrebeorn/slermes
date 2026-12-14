@@ -32,13 +32,17 @@ char *cli_tools_fal_common__normalize_fal_queue_url_format(const char *queue_run
         return NULL;
     }
 
-    /* Strip whitespace and trailing slashes */
+    /* str(value or "").strip().rstrip("/") -- ORDER MATTERS. strip() runs first over all six
+     * Python whitespace characters, then rstrip("/"). The old body stripped leading space/tab,
+     * then slashes, then trailing space/tab, so "abc/ " produced "abc//" where Python yields
+     * "abc/", and \n \r \f \v were never stripped at all. */
     const char *p = queue_run_origin;
-    while (*p == ' ' || *p == '\t') p++;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') p++;
 
     size_t len = strlen(p);
+    while (len > 0 && (p[len - 1] == ' ' || p[len - 1] == '\t' || p[len - 1] == '\n'
+                       || p[len - 1] == '\r' || p[len - 1] == '\f' || p[len - 1] == '\v')) len--;
     while (len > 0 && p[len - 1] == '/') len--;
-    while (len > 0 && (p[len - 1] == ' ' || p[len - 1] == '\t')) len--;
 
     if (len == 0) {
         hermes_log(LOG_WARNING, "port",

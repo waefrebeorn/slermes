@@ -37,7 +37,12 @@
     "https://example.com/a/b?c=1",
     "a@b.co",
     "provider/model",
-    "  Mixed Case Name  "
+    "  Mixed Case Name  ",
+    "abc/ ",
+    "abc//",
+    "abc///",
+    "\nabc/\n",
+    " https://q.fal.run/ "
   ],
   "extra_src": [
     "src/tools/fal_common.c",
@@ -53,10 +58,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in tools/fal_common.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "classification": "PORTED",
+  "relabel_note": "-> 2 input(s) out of domain (empty or whitespace-only origin: the reference raises ValueError(\"Managed FAL qu); 34 cup(s) compared -> 34/36 cups MATCH LIVE Python",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
+  "previous_classification": "REAL_GAP",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port cli_tools_fal_common__normalize_fal_queue_url_format @ src/tools/fal_common.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
@@ -96,5 +101,14 @@
     "a@b.co",
     "provider/model",
     "  Mixed Case Name  "
-  ]
+  ],
+  "inputs_out_of_domain": [
+    "",
+    " ",
+    "  "
+  ],
+  "out_of_domain_raises": "ValueError",
+  "out_of_domain_reason": "empty or whitespace-only origin: the reference raises ValueError(\"Managed FAL queue origin is required\") while the C port returns NULL. A raise has no comparable cup, so those inputs are out of domain and the runner re-verifies the raise on every run.",
+  "last_verdict": "-> 34/36 cups MATCH LIVE Python",
+  "relabeled_at": "2026-12-13"
 }
