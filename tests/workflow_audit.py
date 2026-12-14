@@ -79,10 +79,10 @@ def main():
         res = run(name, cmd, timeout)
         results.append(res)
         status = 'PASS' if res['rc'] == 0 else ('SLOW/FAIL' if res['rc'] == 124 else 'FAIL')
-        print('%-26s %-10s rc=%-4s %5ss' % (name, status, res['rc'], res['secs']))
+        print('%-26s %-10s rc=%-4s %5ss' % (name, status, res['rc'], res['secs']), flush=True)
         if res['rc'] != 0:
             for line in res['tail'].splitlines():
-                print('      | ' + line[:160])
+                print('      | ' + line[:160], flush=True)
     bad = [r for r in results if r['rc'] != 0]
     print('\n%d workflow(s) run, %d broken' % (len(results), len(bad)))
     for r in bad:
