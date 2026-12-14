@@ -4,8 +4,8 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc1070_wal_reset_repair_hint_json",
-  "py_module": "hermes_state.py",
-  "py_fn": "SessionDB.get_session",
+  "py_module": "sqlite_support.py",
+  "py_fn": "wal_reset_repair_hint",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
   ],
@@ -28,5 +28,10 @@
   "previous_classification": "PORTED",
   "previous_relabel_note": "phantom py_fn: hermes_state.py does not expose _wal_reset_repair_hint (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "evidence_level": "exception_echo",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "py_fn_previous": "SessionDB.get_session",
+  "py_module_previous": "hermes_state.py",
+  "notes": [
+    "py_fn/py_module repaired 2026-12-13 from the gate name: get_session -> sqlite_support.py:wal_reset_repair_hint"
+  ]
 }
