@@ -1,31 +1,33 @@
 {
   "name": "real__agent_acp_openai_bridge_py__render_tool_bridge_sections",
-  "subsystem": "auto",
+  "subsystem": "agent",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc1820_render_tool_bridge_sections_json",
+  "c_fn": "render_tool_bridge_sections",
+  "cflags": [
+    "-I",
+    "include"
+  ],
+  "extra_src": [],
   "py_module": "agent/acp_openai_bridge.py",
   "py_fn": "render_tool_bridge_sections",
   "inputs": [
-    "{\"fx_hex\": \"7b7d\"}"
+    "{\"tools\": [{\"function\": {\"name\": \"read\", \"description\": \"d\"}}]}",
+    "{\"tools\": [{\"function\": {\"name\": \"read\"}}], \"tool_choice\": \"auto\"}",
+    "{\"tools\": [{\"function\": {\"name\": \"read\"}}], \"tool_choice\": {\"type\": \"function\", \"function\": {\"name\": \"read\"}}}",
+    "{\"tools\": []}",
+    "{\"tools\": null}",
+    "{\"tools\": null, \"tool_choice\": \"none\"}",
+    "{\"tools\": [{\"function\": {\"name\": \"alpha\"}}, {\"function\": {\"name\": \"beta\"}}], \"tool_choice\": \"required\", \"allowlist\": [\"beta\"]}",
+    "{\"tools\": [{\"function\": {\"name\": \"  spaced  \", \"description\": \"\\u65e5\\u672c\\u8a9e\\u306e\\u30c4\\u30fc\\u30eb\"}}]}",
+    "{\"tools\": [{\"function\": {\"name\": \"a\", \"description\": \"emoji \\ud83d\\ude80 test\"}}], \"tool_choice\": \"auto\", \"allowlist\": [\"a\"]}",
+    "{\"tools\": [{\"function\": {\"name\": \"\"}}]}"
   ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/message_sanitization.c"
+  "notes": [
+    "2026-12-14: the port was `char *render_tool_bridge_sections(void) { return strdup(\"\"); }` -- an empty prompt section for every call, so the model was never told which tools it had or how to call them. It now builds TOOL_CALL_CONTRACT + newline + json.dumps(specs, ensure_ascii=False) when there are specs, and a 'Tool choice hint: ...' section when tool_choice is not None. ensure_ascii=False is why it uses json_dumps_utf8 (added to libjson this session): a non-ASCII description must stay raw UTF-8 rather than become \\uXXXX. Verified by differential test against CPython, including \u65e5\u672c\u8a9e and an emoji, read from a FILE -- argv on this box transcodes non-ASCII to '?' (cp1252), which is why the fixtures here use \\uXXXX escapes."
   ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"[]\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": null,
+  "classification": "PORTED",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

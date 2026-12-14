@@ -103,8 +103,70 @@ char *tool_specs_from_openai_tools(const char *tools_json, const char *allowlist
     return res ? res : strdup("[]");
 }
 
-/* PoP: render_tool_bridge_sections @ agent/acp_openai_bridge.py:render_tool_bridge_sections */
-char *render_tool_bridge_sections(void) { return strdup(""); }
+/* PoP: render_tool_bridge_sections @ agent/acp_openai_bridge.py:render_tool_bridge_sections
+ *
+ * Was `char *render_tool_bridge_sections(void) { return strdup(""); }` -- an empty prompt section for every
+ * call, so the model was never told which tools it had or how to call them.
+ *
+ * Reference:
+ *   specs = tool_specs_from_openai_tools(tools, allowlist=allowlist)
+ *   sections = []
+ *   if specs: sections.append(TOOL_CALL_CONTRACT + "\n" + json.dumps(specs, ensure_ascii=False))
+ *   if tool_choice is not None: sections.append(f"Tool choice hint: {json.dumps(tool_choice, ensure_ascii=False)}")
+ *   return sections
+ *
+ * json.dumps here is ensure_ascii=FALSE, which is why this uses json_dumps_utf8 and not json_dumps_default:
+ * a non-ASCII description must stay raw UTF-8, not become \uXXXX. tool_choice_json == NULL means Python None.
+ * Rendered as a JSON array of strings. */
+char *render_tool_bridge_sections(const char *tools_json, const char *tool_choice_json,
+                                  const char *allowlist_json) {
+    extern json_t *json_parse(const char *input, char **error_msg);
+    extern char *json_dumps_utf8(const json_t *node);
+    extern json_t *json_array(void);
+    extern void json_append(json_t *arr, json_t *item);
+    extern json_t *json_string(const char *val);
+    extern void json_free(json_t *node);
+
+    static const char *CONTRACT =
+        "Available tools (OpenAI function schema). "
+        "When using a tool, emit ONLY <tool_call>{...}</tool_call> with one JSON object "
+        "containing id/type/function{name,arguments}. arguments must be a JSON string.";
+
+    char *specs_text = tool_specs_from_openai_tools(tools_json, allowlist_json);
+    json_t *specs = specs_text ? json_parse(specs_text, NULL) : NULL;
+    json_t *sections = json_array();
+    if (specs && specs->type == JSON_ARRAY && specs->c.count > 0) {
+        char *body = json_dumps_utf8(specs);
+        size_t need = strlen(CONTRACT) + 1 + (body ? strlen(body) : 0) + 1;
+        char *joined = malloc(need);
+        if (joined) {
+            snprintf(joined, need, "%s\n%s", CONTRACT, body ? body : "");
+            json_append(sections, json_string(joined));
+            free(joined);
+        }
+        if (body) free(body);
+    }
+    if (tool_choice_json) {
+        json_t *tc = json_parse(tool_choice_json, NULL);
+        if (tc) {
+            char *body = json_dumps_utf8(tc);
+            size_t need = strlen("Tool choice hint: ") + (body ? strlen(body) : 0) + 1;
+            char *joined = malloc(need);
+            if (joined) {
+                snprintf(joined, need, "Tool choice hint: %s", body ? body : "");
+                json_append(sections, json_string(joined));
+                free(joined);
+            }
+            if (body) free(body);
+            json_free(tc);
+        }
+    }
+    char *res = json_dumps_utf8(sections);
+    json_free(sections);
+    if (specs) json_free(specs);
+    free(specs_text);
+    return res ? res : strdup("[]");
+}
 
 /* PoP: extract_tool_calls_from_text @ agent/acp_openai_bridge.py:extract_tool_calls_from_text */
 char *extract_tool_calls_from_text(void) { return strdup("[]"); }

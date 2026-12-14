@@ -853,7 +853,7 @@ static void ser_node(ser_ctx *s, const json_t *n, int depth, int indent) {
  * different string -- measured on the OpenAI error envelope: py '{"error": {"message": "...", ...}}' vs c the object
  * itself, so the gate could not compare them at all.
  */
-typedef struct { char *p; size_t n, cap; int oom; } dmp_t;
+typedef struct { char *p; size_t n, cap; int oom, ascii; } dmp_t;
 
 static void dmp_put(dmp_t *d, const char *s, size_t n) {
     if (d->oom) return;
@@ -883,6 +883,16 @@ static void dmp_escape(dmp_t *d, const char *s, size_t len) {
         if (ch == '\f') { dmp_puts(d, "\\f"); continue; }
         if (ch < 0x20 || ch == 0x7f) { char e[8]; snprintf(e, sizeof(e), "\\u%04x", ch); dmp_puts(d, e); continue; }
         if (ch < 0x80) { dmp_put(d, (const char *)&ch, 1); continue; }
+        /* ensure_ascii=False (json.dumps(..., ensure_ascii=False)): leave the UTF-8 bytes raw. Python only
+         * escapes what json.dumps escapes by default, so any port whose observable is ensure_ascii=False text
+         * (tool bridge sections, broad prompt payloads) must NOT get \\uXXXX here. */
+        if (!d->ascii) {
+            size_t used = 1;
+            if ((ch & 0xE0) == 0xC0) used = 2;
+            else if ((ch & 0xF0) == 0xE0) used = 3;
+            else if ((ch & 0xF8) == 0xF0) used = 4;
+            if (i + used <= len) { dmp_put(d, s + i, used); i += used - 1; continue; }
+        }
         /* ensure_ascii: decode UTF-8, re-encode as \\uXXXX (surrogate pair when above U+FFFF) */
         unsigned cp = 0; size_t used = 1;
         if ((ch & 0xE0) == 0xC0 && i + 1 < len) { cp = ((unsigned)(ch & 0x1F) << 6) | (s[i+1] & 0x3F); used = 2; }
@@ -935,13 +945,20 @@ static void dmp_node(dmp_t *d, const json_t *v) {
     }
 }
 
-char *json_dumps_default(const json_t *node) {
+/* Shared walker: ascii=1 gives json.dumps()' default text, ascii=0 gives ensure_ascii=False. */
+static char *dmp_run(const json_t *node, int ascii) {
     dmp_t d; memset(&d, 0, sizeof d);
+    d.ascii = ascii;
     dmp_node(&d, node);
     if (d.oom) { free(d.p); return NULL; }
     if (!d.p) { d.p = malloc(1); if (d.p) d.p[0] = '\0'; }
     return d.p;
 }
+
+char *json_dumps_default(const json_t *node) { return dmp_run(node, 1); }
+
+/* json.dumps(obj, ensure_ascii=False): same separators, UTF-8 left raw instead of escaped as \uXXXX. */
+char *json_dumps_utf8(const json_t *node) { return dmp_run(node, 0); }
 
 char *json_serialize(const json_t *node) {
     ser_ctx s = {NULL, 0, 0, false};

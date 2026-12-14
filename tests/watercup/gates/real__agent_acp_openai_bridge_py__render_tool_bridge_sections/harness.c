@@ -1,54 +1,46 @@
-/* gate: wired */
+/* gate: real__agent_acp_openai_bridge_py__render_tool_bridge_sections
+ * links the REAL C port: src/agent/acp_openai_bridge.c::render_tool_bridge_sections
+ *   (was `char *render_tool_bridge_sections(void) { return strdup(""); }` -- no prompt section at all).
+ * LIVE twin: agent/acp_openai_bridge.py::render_tool_bridge_sections
+ *
+ * Input argv: one fixture per arg, a JSON object {"tools": <any>, "tool_choice": <any>, "allowlist": <array|null>}.
+ * "tool_choice" absent or null means Python None (no hint section). Fixtures use \uXXXX escapes so non-ASCII
+ * survives argv; json_parse decodes them, and the port then emits raw UTF-8 (ensure_ascii=False), which is
+ * what the twin folds too.
+ * Cup: the returned JSON array of section strings.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "json.h"
 
-
-extern char *cc1820_render_tool_bridge_sections_json(const json_t *fx);
-
-static int hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
-static char *hex_decode(const char *hex) {
-    size_t n = strlen(hex);
-    char *out = malloc(n / 2 + 1);
-    size_t pos = 0;
-    for (size_t i = 0; i + 1 < n; i += 2) {
-        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
-        if (a < 0 || b < 0) break;
-        out[pos++] = (char)((a << 4) | b);
-    }
-    out[pos] = '\0';
-    return out;
-}
-
-static void run_one(const char *arg) {
-    WCUP_BEGIN("cc1820_render_tool_bridge_sections_json");
-    char *err = NULL;
-    json_t *rawfx = json_parse(arg, &err);
-    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
-    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
-    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
-    free(decoded);
-    if (fx != rawfx && rawfx) json_free(rawfx);
-    free(err);
-    char *r = cc1820_render_tool_bridge_sections_json(fx);
-    WCUP_VALSTR(r ? r : "null");
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    free(r);
-    if (fx && fx != rawfx) json_free(fx);
-}
+char *render_tool_bridge_sections(const char *tools_json, const char *tool_choice_json,
+                                  const char *allowlist_json);
 
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) run_one(argv[i]);
+    for (int i = 2; i < argc; i++) {
+        WCUP_BEGIN("render_tool_bridge_sections");
+        json_t *fx = json_parse(argv[i], NULL);
+        char *tools_text = NULL, *tc_text = NULL, *al_text = NULL;
+        if (fx && fx->type == JSON_OBJECT) {
+            json_t *t = json_obj_get(fx, "tools");
+            if (t && t->type != JSON_NULL) tools_text = json_dumps_default(t);
+            json_t *tc = json_obj_get(fx, "tool_choice");
+            if (tc && tc->type != JSON_NULL) tc_text = json_dumps_default(tc);
+            json_t *al = json_obj_get(fx, "allowlist");
+            if (al && al->type == JSON_ARRAY) al_text = json_dumps_default(al);
+        }
+        char *r = render_tool_bridge_sections(tools_text, tc_text, al_text);
+        WCUP_VALSTR(r ? r : "");
+        if (r) free(r);
+        free(tools_text); free(tc_text); free(al_text);
+        if (fx) json_free(fx);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("render_tool_bridge_sections");
+    }
     return 0;
 }
