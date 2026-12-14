@@ -1,46 +1,34 @@
-"""twin for agent/monitoring/gateway_health_export.py:_read_cron_snapshot."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import time
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
+"""twin for agent/monitoring/gateway_health_export.py::_read_cron_snapshot.
+
+Folds the SORTED METRIC NAMES, not the values: heartbeat_age_seconds / last_success_age_seconds are live floats
+that move between reads, so a value cup can never match, while the set of names is stable and is exactly what
+the C port is missing today.
+"""
+import dataclasses as _dc
 
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/monitoring/gateway_health_export.py"
     PY_FN = "_read_cron_snapshot"
-    C_FN = "_read_cron_snapshot"
+    C_FN = "he_read_cron_snapshot"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        try:
-            mod = self._mod
-            saved = sys.modules.get("agent.monitoring.cron_health")
-            fake = types.ModuleType("agent.monitoring.cron_health")
-            fake.build_cron_health_snapshot = lambda: "cron-snap"
-            try:
-                sys.modules["agent.monitoring.cron_health"] = fake
-                return "%s" % (mod._read_cron_snapshot(),)
-            finally:
-                if saved is None:
-                    sys.modules.pop("agent.monitoring.cron_health", None)
-                else:
-                    sys.modules["agent.monitoring.cron_health"] = saved
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+        snap = self._fn()
+        if isinstance(snap, dict):
+            metrics = snap.get("metrics") or []
+        else:
+            metrics = getattr(snap, "metrics", []) or []
+        names = []
+        for m in metrics:
+            nm = m.get("name") if isinstance(m, dict) else getattr(m, "name", None)
+            if nm:
+                names.append(str(nm))
+        return ",".join(sorted(names))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else "")
 
 
 _t = _Twin()
