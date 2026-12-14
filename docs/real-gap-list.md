@@ -1,6 +1,6 @@
 # Slermes REAL_GAP List — Function Level (live scanner)
 
-> Generated 2026-12-14T10:18:20Z from `live_parity_scan.json`. **28,773 REAL_GAP across 2625 modules** (of 50,359 total functions).
+> Generated 2026-12-14T14:22:55Z from `live_parity_scan.json`. **28,773 REAL_GAP across 2625 modules** (of 50,359 total functions).
 
 > This is the forward work plan. Never hand-edit — regenerate via the scanner.
 
