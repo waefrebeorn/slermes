@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "file_tools_uses_container_paths",
-  "py_module": "tools/file_tools_paths.py",
+  "py_module": "terminal_backends/workspace_paths.py",
   "py_fn": "_uses_container_paths",
   "inputs": [
     "hello",
@@ -30,5 +30,8 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and port__tools_file_tools_py___uses_container_paths both point at tools/file_tools.py:_uses_container_paths. Only one claim per function may be counted, and port__tools_file_tools_py___uses_container_paths is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: tools/file_tools.py does not expose _uses_container_paths (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "port__tools_file_tools_py___uses_container_paths"
+  "superseded_by": "port__tools_file_tools_py___uses_container_paths",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/file_tools_paths.py to terminal_backends/workspace_paths.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _uses_container_paths resolved to nothing."
+  ]
 }

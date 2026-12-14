@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "approval/gate.py"
     PY_FN = "_prepare_smart_approval_observer"
     C_FN = "appr_u_prepare_smart_approval_observer"
 

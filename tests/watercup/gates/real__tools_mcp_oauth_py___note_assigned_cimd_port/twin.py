@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_oauth.py"
+    PY_MODULE = "tools/mcp/auth/flows.py"
     PY_FN = "_note_assigned_cimd_port"
     C_FN = "mcpo_note_assigned_cimd_port"
 

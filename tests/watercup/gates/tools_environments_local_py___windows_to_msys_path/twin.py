@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
+    PY_MODULE = "terminal_backends/local.py"
     PY_FN = "_windows_to_msys_path"
     C_FN = "envl_u_windows_to_msys_path"
 

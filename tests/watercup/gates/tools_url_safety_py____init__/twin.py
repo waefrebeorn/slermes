@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/url_safety.py"
+    PY_MODULE = "utils/url_safety.py"
     PY_FN = "__init__"
     C_FN = "tools_url_safety_async_init"
 

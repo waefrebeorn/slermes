@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_oauth.py"
+    PY_MODULE = "tools/mcp/auth/flows.py"
     PY_FN = "_has_cached_client_info"
     C_FN = "mcpo_has_cached_client_info"
 

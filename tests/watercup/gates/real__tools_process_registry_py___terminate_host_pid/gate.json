@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_terminate_host_pid",
-  "py_module": "tools/process_registry.py",
+  "py_module": "terminal_backends/process_registry.py",
   "py_fn": "_terminate_host_pid",
   "inputs": [
     "hello",
@@ -29,5 +29,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: tools/process_registry.py does not expose _terminate_host_pid (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: tools/process_registry.py does not expose _terminate_host_pid (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/process_registry.py to terminal_backends/process_registry.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _terminate_host_pid resolved to nothing."
+  ]
 }

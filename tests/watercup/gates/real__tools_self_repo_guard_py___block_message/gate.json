@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_block_message",
-  "py_module": "tools/self_repo_guard.py",
+  "py_module": "approval/detection/self_repo_guard.py",
   "py_fn": "_block_message",
   "inputs": [
     "{\"operation\": \"commit\", \"root\": \"repo\", \"expected\": \"Blocked: `commit` would rewrite Hermes's live source checkou\"}"
@@ -24,5 +24,8 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Block message prefix arm, pack truncated at 60 (probe-adjusted)."
+  "note": "PORTED (measured shape). Block message prefix arm, pack truncated at 60 (probe-adjusted).",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/self_repo_guard.py to approval/detection/self_repo_guard.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _block_message resolved to nothing."
+  ]
 }

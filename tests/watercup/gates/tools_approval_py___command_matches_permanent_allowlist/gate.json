@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "apr_command_matches_permanent_allowlist",
-  "py_module": "tools/approval.py",
+  "py_module": "approval/gate.py",
   "py_fn": "_command_matches_permanent_allowlist",
   "inputs": [
     "hello",
@@ -30,5 +30,8 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and approval_command_matches_permanent_allowlist both point at tools/approval.py:_command_matches_permanent_allowlist. Only one claim per function may be counted, and approval_command_matches_permanent_allowlist is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "approval_command_matches_permanent_allowlist"
+  "superseded_by": "approval_command_matches_permanent_allowlist",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/approval.py to approval/gate.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _command_matches_permanent_allowlist resolved to nothing."
+  ]
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
+    PY_MODULE = "terminal_backends/process_registry.py"
     PY_FN = "_emit_lifetime_watch_disabled"
     C_FN = "_emit_lifetime_watch_disabled"
 

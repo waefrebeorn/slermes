@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_cached_redirect_uri",
-  "py_module": "tools/mcp_oauth.py",
+  "py_module": "tools/mcp/auth/flows.py",
   "py_fn": "_cached_redirect_uri",
   "inputs": [
     "hello",
@@ -32,5 +32,8 @@
   "supersedes": [
     "tools_mcp_oauth_py___cached_redirect_uri"
   ],
-  "previous_relabel_note": "phantom py_fn: tools/mcp_oauth.py does not expose _cached_redirect_uri (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: tools/mcp_oauth.py does not expose _cached_redirect_uri (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/mcp_oauth.py to tools/mcp/auth/flows.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _cached_redirect_uri resolved to nothing."
+  ]
 }

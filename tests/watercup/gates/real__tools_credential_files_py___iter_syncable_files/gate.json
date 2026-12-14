@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_iter_syncable_files",
-  "py_module": "tools/credential_files.py",
+  "py_module": "terminal_backends/credential_files.py",
   "py_fn": "_iter_syncable_files",
   "inputs": [
     "hello",
@@ -29,5 +29,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: tools/credential_files.py does not expose _iter_syncable_files (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: tools/credential_files.py does not expose _iter_syncable_files (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/credential_files.py to terminal_backends/credential_files.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _iter_syncable_files resolved to nothing."
+  ]
 }

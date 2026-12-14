@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "bmp_soul_has_protocol",
-  "py_module": "tools/bot_mode_probe.py",
+  "py_module": "bots/roster_probe.py",
   "py_fn": "_soul_has_protocol",
   "inputs": [
     "hello",
@@ -30,5 +30,8 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_bot_mode_probe_py___soul_has_protocol both point at tools/bot_mode_probe.py:_soul_has_protocol. Only one claim per function may be counted, and real__tools_bot_mode_probe_py___soul_has_protocol is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: tools/bot_mode_probe.py does not expose _soul_has_protocol (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__tools_bot_mode_probe_py___soul_has_protocol"
+  "superseded_by": "real__tools_bot_mode_probe_py___soul_has_protocol",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/bot_mode_probe.py to bots/roster_probe.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _soul_has_protocol resolved to nothing."
+  ]
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_peers",
-  "py_module": "tools/bot_mode_probe.py",
+  "py_module": "bots/roster_probe.py",
   "py_fn": "_peers",
   "inputs": [
     "hello",
@@ -31,5 +31,8 @@
   "previous_classification": "UNMEASURED",
   "supersedes": [
     "real__tools_bot_mode_probe_py___peers"
+  ],
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/bot_mode_probe.py to bots/roster_probe.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _peers resolved to nothing."
   ]
 }

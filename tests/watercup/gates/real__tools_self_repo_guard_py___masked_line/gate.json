@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "srg_masked_line",
-  "py_module": "tools/self_repo_guard.py",
+  "py_module": "approval/detection/self_repo_guard.py",
   "py_fn": "_masked_line",
   "inputs": [
     "",
@@ -59,7 +59,8 @@
   "previous_relabel_note": "phantom py_fn: tools/self_repo_guard.py does not expose _masked_line (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port srg_masked_line @ src/tools/self_repo_guard.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
+    "2026-12-14: py_module repointed from the shim tools/self_repo_guard.py to approval/detection/self_repo_guard.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _masked_line resolved to nothing."
   ],
   "fixtures_previous": [
     "hello",

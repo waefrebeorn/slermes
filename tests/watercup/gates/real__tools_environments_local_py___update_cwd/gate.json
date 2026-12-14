@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_update_cwd",
-  "py_module": "tools/environments/base.py",
+  "py_module": "terminal_backends/environment.py",
   "py_fn": "_update_cwd",
   "inputs": [
     "hello",
@@ -33,5 +33,8 @@
     "tools_environments_local_py___update_cwd"
   ],
   "previous_relabel_note": "phantom py_fn: tools/environments/local.py does not expose _update_cwd (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__tools_environments_base_py___update_cwd"
+  "superseded_by": "real__tools_environments_base_py___update_cwd",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/environments/base.py to terminal_backends/environment.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _update_cwd resolved to nothing."
+  ]
 }

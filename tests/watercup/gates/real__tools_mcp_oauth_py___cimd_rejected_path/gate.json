@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mcpo_cimd_rejected_path",
-  "py_module": "tools/mcp_oauth.py",
+  "py_module": "tools/mcp/auth/flows.py",
   "py_fn": "_cimd_rejected_path",
   "inputs": [
     "",
@@ -60,7 +60,8 @@
   "previous_relabel_note": "DEAD_PATH (2026-12-08): _cimd_rejected_path is a phantom \u2014 hasattr(tools.mcp_oauth, '_cimd_rejected_path') is False (verified by import during the UNMEASURED bulk triage).",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port mcpo_cimd_rejected_path @ src/tools/mcp_oauth_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
+    "2026-12-14: py_module repointed from the shim tools/mcp_oauth.py to tools/mcp/auth/flows.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _cimd_rejected_path resolved to nothing."
   ],
   "fixtures_previous": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ts_safe_int",
-  "py_module": "tools/tool_search.py",
+  "py_module": "tools/deferral.py",
   "py_fn": "_safe_int",
   "inputs": [
     "hello",
@@ -36,5 +36,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
+  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/tool_search.py to tools/deferral.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _safe_int resolved to nothing."
+  ]
 }

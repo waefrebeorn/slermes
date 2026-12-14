@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/self_repo_guard.py"
+    PY_MODULE = "approval/detection/self_repo_guard.py"
     PY_FN = "_next_positional"
     C_FN = "srg_next_positional"
 

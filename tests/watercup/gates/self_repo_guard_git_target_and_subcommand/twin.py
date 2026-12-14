@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/self_repo_guard.py"
+    PY_MODULE = "approval/detection/self_repo_guard.py"
     PY_FN = "_git_target_and_subcommand"
     C_FN = "srg_git_target_and_subcommand"
 

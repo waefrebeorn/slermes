@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "approval/gate.py"
     PY_FN = "_is_simple_shell_literal"
     C_FN = "is_simple_shell_literal"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/clarify_gateway.py"
+    PY_MODULE = "approval/clarify_gateway.py"
     PY_FN = "_coerce_text_response"
     C_FN = "_coerce_text_response"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "apr_command_matches_permanent_allowlist",
-  "py_module": "tools/approval.py",
+  "py_module": "approval/gate.py",
   "py_fn": "_command_matches_permanent_allowlist",
   "inputs": [
     "hello",
@@ -37,5 +37,9 @@
   "previous_classification": "STUB_GATE",
   "relabel_note": "duplicate binding: this directory and approval_command_matches_permanent_allowlist both point at tools/approval.py:_command_matches_permanent_allowlist. Only one claim per function may be counted, and approval_command_matches_permanent_allowlist is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "superseded_by": "approval_command_matches_permanent_allowlist"
+  "superseded_by": "approval_command_matches_permanent_allowlist",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/approval.py to approval/gate.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _command_matches_permanent_allowlist resolved to nothing."
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=9d2e656770f0e3b5 Py=9d2e656770f0e3b5) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_supervisor.py"
+    PY_MODULE = "browser/supervisor.py"
     PY_FN = "get"
     C_FN = "browser_get_current_url"
 

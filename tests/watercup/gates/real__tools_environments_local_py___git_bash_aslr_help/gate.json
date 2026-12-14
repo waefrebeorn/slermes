@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc1332_git_bash_aslr_help_json",
-  "py_module": "tools/environments/local.py",
+  "py_module": "terminal_backends/local.py",
   "py_fn": "_git_bash_aslr_help",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -31,5 +31,8 @@
   ],
   "previous_relabel_note": "phantom py_fn: tools/environments/local.py does not expose _git_bash_aslr_help (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "evidence_level": "exception_echo",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/environments/local.py to terminal_backends/local.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _git_bash_aslr_help resolved to nothing."
+  ]
 }

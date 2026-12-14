@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc899_env_temp_dir_json",
-  "py_module": "tools/process_registry.py",
+  "py_module": "terminal_backends/process_registry.py",
   "py_fn": "_env_temp_dir",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -28,5 +28,8 @@
   "note": "PORTED (measured shape). Env temp dir slash-trim arm.",
   "previous_classification": "PORTED",
   "evidence_level": "fixture_constant",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/process_registry.py to terminal_backends/process_registry.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _env_temp_dir resolved to nothing."
+  ]
 }

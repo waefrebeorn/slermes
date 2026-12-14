@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
+    PY_MODULE = "terminal_backends/local.py"
     PY_FN = "_looks_like_msys_spawn_failure"
     C_FN = "envl_u_looks_like_msys_spawn_failure"
 

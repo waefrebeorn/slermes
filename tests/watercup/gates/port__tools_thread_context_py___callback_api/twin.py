@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/thread_context.py"
+    PY_MODULE = "tools/context.py"
     PY_FN = "_callback_api"
     C_FN = "tools_thread_context_u_callback_api"
 

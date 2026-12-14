@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/write_approval.py"
+    PY_MODULE = "approval/write_approval.py"
     PY_FN = "__init__"
     C_FN = "tools_write_approval_decision"
 

@@ -10,7 +10,7 @@
   "extra_src": [
     "src/tools/environments/local_gaps.c"
   ],
-  "py_module": "tools/environments/local.py",
+  "py_module": "terminal_backends/local.py",
   "py_fn": "_quote_cwd_for_cd",
   "relabel_note": "PORTED (measured 2026-12-09): new lg48_quote_cwd_for_cd_json. wc_fast MATCH, 4 fixtures.",
   "inputs": [
@@ -19,5 +19,8 @@
     "{\"cwd\": \"~/my dir\", \"msys\": \"~/my dir\"}",
     "{\"cwd\": \"/plain/path\", \"msys\": \"/plain/path\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/environments/local.py to terminal_backends/local.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _quote_cwd_for_cd resolved to nothing."
+  ]
 }

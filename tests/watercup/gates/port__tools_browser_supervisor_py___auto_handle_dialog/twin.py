@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_supervisor.py"
+    PY_MODULE = "browser/supervisor.py"
     PY_FN = "_auto_handle_dialog"
     C_FN = "browser_supervisor_auto_handle_dialog"
 

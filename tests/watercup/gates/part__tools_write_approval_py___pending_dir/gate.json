@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_write_approval_pending_dir",
-  "py_module": "tools/write_approval.py",
+  "py_module": "approval/write_approval.py",
   "py_fn": "_pending_dir",
   "inputs": [
     "hello",
@@ -32,5 +32,8 @@
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_relabel_note": "phantom py_fn: tools/write_approval.py does not expose _pending_dir (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "measured": "PY TARGET GONE",
-  "last_verdict": "ERROR: BUILD FAIL (link) for part__tools_write_approval_py___pending_dir:"
+  "last_verdict": "ERROR: BUILD FAIL (link) for part__tools_write_approval_py___pending_dir:",
+  "notes": [
+    "2026-12-14: py_module repointed from the shim tools/write_approval.py to approval/write_approval.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _pending_dir resolved to nothing."
+  ]
 }
