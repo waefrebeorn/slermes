@@ -159,21 +159,15 @@ char *bb_get_chat_info(const char *chat_id) {
 
 /* PoP: bb_format_message @ plugins/platforms/bluebubbles/adapter.py:format_message */
 char *bb_format_message(const char *content) {
-    /* Python: strip markdown. */
-    if (!content) return strdup("");
-    size_t cap = strlen(content) + 1;
-    char *out = malloc(cap);
-    if (!out) return strdup("");
-    char *q = out;
-    bool in_code = false;
-    for (const char *p = content; *p; p++) {
-        if (*p == '`') { in_code = !in_code; continue; }
-        if (!in_code && (*p == '*' || *p == '_') && p[1] && p[1] != *p) continue;
-        if (!in_code && *p == '#' && (p == content || p[-1] == '\n')) continue;
-        *q++ = *p;
-    }
-    *q = '\0';
-    return out;
+    /* Python: return strip_markdown(content, keep_link_targets=True) -- a regex pipeline
+     * (gateway/platforms/helpers.py _STRIP_RULES), not a character filter. The previous body dropped
+     * every '_' followed by a different character, so identifiers were mangled: "sess_abc" became
+     * "sessabc" and "tools.terminal_tool" lost its underscore, where the reference returns the log line
+     * unchanged. strip_markdown_py() in src/gateway/platforms/strip_markdown.c is that pipeline,
+     * differential-tested against CPython on 36 cases (emphasis, underscores, fences, inline code,
+     * headings, http/mailto links, newline squeeze, padding). */
+    extern char *strip_markdown_py(const char *text, int keep_link_targets);
+    return strip_markdown_py(content, 1);
 }
 
 /* PoP: bb_handle_webhook @ plugins/platforms/bluebubbles/adapter.py:_handle_webhook */

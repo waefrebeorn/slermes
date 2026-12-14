@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "json.h"
 
 extern char * bb_format_message(const char *x);
 
@@ -16,7 +17,17 @@ int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("format_message");
-        char *r = bb_format_message(argv[i]);
+        /* "null"/"NULL" is the corpus sentinel for a null value: passing the four letters made the
+         * port strip the WORD "null" while the twin passed None. */
+        json_t *__hold = NULL;
+        const char *__raw = (strcmp(argv[i], "null") == 0 || strcmp(argv[i], "NULL") == 0) ? NULL : argv[i];
+        if (__raw && __raw[0] == '"') {   /* JSON-quoted fixture: decode it so \uXXXX and escapes survive argv */
+            json_t *__j = json_parse(__raw, NULL);
+            if (__j && __j->type == JSON_STRING && __j->str_val) { __hold = __j; __raw = __j->str_val; }
+            else if (__j) json_free(__j);
+        }
+        const char *__arg = __raw;
+        char *r = bb_format_message(__arg);
         WCUP_VALSTR(r ? r : "");
         free(r);
         char cup[32];

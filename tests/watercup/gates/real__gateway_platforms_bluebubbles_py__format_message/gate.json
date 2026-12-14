@@ -26,8 +26,8 @@
     "42",
     "1.5",
     "{}",
-    "{\"a\":1}",
-    "[1,2]",
+    "\"{\\\"a\\\":1}\"",
+    "\"[1,2]\"",
     "x\ty",
     "line1\nline2",
     "2026-01-01 12:00:00 INFO gateway.run: started",
@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
   "dead_python_path": "gateway/platforms/bluebubbles.py",
-  "relabel_note": "PORT BLIND: the twin answered 4 distinct cups but the C side answered ONE (d9f212b63397) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "relabel_note": "-> all 31 cups MATCH LIVE Python",
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "moved_from": "gateway/platforms/bluebubbles.py",
   "notes": [
@@ -64,7 +64,8 @@
     "harness+twin rewired 2026-12-13: was a gap sentinel; port bb_format_message @ src/plugins/platforms/bluebubbles/bluebubbles_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "2026-12-14: py_module repointed from the stale gateway/platforms/bluebubbles.py to plugins/platforms/bluebubbles/adapter.py, where the adapter (and its format_message) actually lives.",
-    "2026-12-14 MEASURED DIVERGENCE, not a fixture problem: format_message delegates to strip_markdown(content, keep_link_targets=True), a regex-based stripper, while bb_format_message is a hand-written character loop and therefore a different algorithm. Concrete difference on fixture 24 (\"2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom\"): Python returns it UNCHANGED, the C drops the underscores inside identifiers (sess_abc -> sessabc, terminal_tool -> terminaltool) because its loop removes any \"_\" followed by a different character. Closing this needs the real strip_markdown ported (or a shared C implementation), not another fixture or twin change."
+    "2026-12-14 MEASURED DIVERGENCE, not a fixture problem: format_message delegates to strip_markdown(content, keep_link_targets=True), a regex-based stripper, while bb_format_message is a hand-written character loop and therefore a different algorithm. Concrete difference on fixture 24 (\"2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom\"): Python returns it UNCHANGED, the C drops the underscores inside identifiers (sess_abc -> sessabc, terminal_tool -> terminaltool) because its loop removes any \"_\" followed by a different character. Closing this needs the real strip_markdown ported (or a shared C implementation), not another fixture or twin change.",
+    "2026-12-14: fixtures that were raw JSON objects/arrays are now JSON-QUOTED STRINGS, because format_message declares content: str -- a dict fixture makes Python stringify a dict (str() -> \"'a': 1\" repr) while the C sees the JSON text, which compares two different things. The null sentinel now maps to a null pointer in the harness so both sides see None."
   ],
   "relabeled_at": "2026-12-13",
   "fixtures_previous": [

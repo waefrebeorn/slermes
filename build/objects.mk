@@ -1609,7 +1609,8 @@ CUPBOARD_AGENT = src/tools/browser_vault_fill_plan.o src/tools/browser_vault_lis
 CUPBOARD_GATEWAY = src/gateway/lifecycle_ledger.o src/gateway/memory_status.o \
  src/gateway/gateway_run_match.o src/gateway/platforms/yuanbao_proto.o \
  src/plugins/platforms/yuanbao/yuanbao_proto_ports.o \
- src/gateway/platforms/msgraph_webhook_helpers.o
+ src/gateway/platforms/msgraph_webhook_helpers.o \
+ src/gateway/platforms/strip_markdown.o
 
 CUPBOARD_TOOLS = src/tools/url_safety_helpers.o src/agent/redact.o \
  src/tools/browser_tool_eval.o
