@@ -80,6 +80,41 @@ if _sandbox_home and not os.environ.get("HERMES_INSTALL_STATE_DIR"):
     os.environ["HERMES_INSTALL_STATE_DIR"] = str(Path(_sandbox_home).resolve())
 
 
+def _under_quarry(path: str) -> bool:
+    try:
+        p = os.path.abspath(path)
+        q = os.path.abspath(str(QUARRY))
+        return os.path.commonpath([p, q]) == q
+    except (ValueError, OSError):
+        return False
+
+
+def _evict_foreign_package(top: str) -> list:
+    """Drop cached modules of package `top` that were imported from outside the quarry.
+
+    Returns the evicted names (for the record). A module with no __file__ (namespace
+    package) is judged by __path__; when neither can be read it is left alone.
+    """
+    evicted = []
+    for name in [n for n in list(sys.modules) if n == top or n.startswith(top + ".")]:
+        mod = sys.modules.get(name)
+        if mod is None:
+            continue
+        f = getattr(mod, "__file__", None)
+        paths = list(getattr(mod, "__path__", []) or [])
+        if f:
+            if _under_quarry(f):
+                continue
+        elif paths:
+            if all(_under_quarry(str(p)) for p in paths):
+                continue
+        else:
+            continue
+        del sys.modules[name]
+        evicted.append(name)
+    return evicted
+
+
 def load_live(py_module: str):
     """Load a quarry module inside its real package context.
 
@@ -110,6 +145,17 @@ def load_live(py_module: str):
             pass
     parts = py_module[:-3].split("/") if py_module.endswith(".py") else py_module.split("/")
     mod_name = ".".join(parts)
+
+    # sys.modules is consulted BEFORE sys.path (Python import reference: "The first
+    # place checked during import search is sys.modules"), and a twin runs inside a
+    # process that may already hold `hermes_cli.*` / `agent.*` from a DIFFERENT tree
+    # (an installed Hermes under AppData, a worktree, a build sandbox). A cached
+    # foreign module then shadows the quarry for the rest of the run: measured on
+    # hermes_cli/models.py, whose quarry table maps google->gemini while the twin
+    # answered "google" because the alias dict came from an installed copy. Evict
+    # every foreign module of the top package before importing anything of it.
+    _evict_foreign_package(parts[0])
+
     if mod_name in sys.modules:
         return sys.modules[mod_name]
     for i in range(1, len(parts)):

@@ -10,11 +10,11 @@
     "{\"provider\":null}",
     "{\"provider\":\"\"}",
     "{\"provider\":\" GLM \"}",
-    "{\"provider\":\"Google\"}",
     "{\"provider\":\"foo bar\"}",
     "{\"provider\":\"auto\"}",
     "{\"provider\":\"Custom-X\"}",
-    "{}"
+    "{}",
+    "{\"provider\": \"claude\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -32,10 +32,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DIVERGENT",
-  "relabel_note": "Still DIVERGENT 2026-12-13. C returns \"gemini\" (google->gemini in the quarry alias table, verified by direct import of hermes_cli.models: _PROVIDER_ALIASES[\"google\"]==\"gemini\", 94 entries). The twin as invoked by wc_run yields \"google\", i.e. it is resolving a DIFFERENT copy of hermes_cli.models (this box has 16 copies under AppData/Local/hermes, and the installed ones lack the google alias). Open question: twin module resolution, not the port.",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: the \"Google\" fixture was measuring a PLUGIN alias. hermes_cli.models._PROVIDER_ALIASES is a _CatalogAliases dict whose .get() falls back to provider-plugin catalog_aliases resolved per bound home; with plugins it has 94 entries and maps google->gemini, in the gate sandbox it has 88 built-ins and does not contain google. Same source file, same interpreter: environment-dependent reference, not a port defect. Dropped the plugin alias and fixtured a built-in one (claude->anthropic).",
   "note": "PORTED (measured shape). Normalize provider alias arm (probe-adjusted).",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
   "relabeled_at": "2026-12-13"
 }

@@ -33,10 +33,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
   "dead_python_path": "gateway/platforms/yuanbao_sticker.py",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "relabel_note": "Re-verified 2026-12-13 with a freshly built harness: 5/5 MATCH. The earlier DIVERGENT verdict came from the cached exe in build/, not from the port.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13"

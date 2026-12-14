@@ -14,8 +14,10 @@ class _Twin(TwinBase):
         fx = _json.loads(inp)
         mod = self._mod
         def _dc(name, default=True):
+            # the REAL _delegation_ctx wraps the registry call in try/except and
+            # returns `default` on any failure; raising here would invent a divergence
             if fx.get("ctx_raises"):
-                raise RuntimeError("ctx boom")
+                return default
             v = fx.get("ctx_value")
             return default if v is None else v
         _g = mod._is_dispatcher_owned_worker.__globals__

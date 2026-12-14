@@ -2,7 +2,7 @@
   "name": "port__tools_kanban_tools_py___is_dispatcher_owned_worker",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
   "c_fn": "kt46_is_dispatcher_owned_worker_json",
   "c_src": "harness.c",
@@ -12,7 +12,7 @@
   ],
   "py_module": "tools/kanban_tools.py",
   "py_fn": "_is_dispatcher_owned_worker",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "relabel_note": "Re-verified 2026-12-13: the twin made _delegation_ctx RAISE for the ctx_raises fixture, but the real wrapper catches every exception and returns its default (True). Twin now mirrors that; 4/4 MATCH, C unchanged.",
   "inputs": [
     "{\"ctx_value\": true}",
     "{\"ctx_value\": false}",

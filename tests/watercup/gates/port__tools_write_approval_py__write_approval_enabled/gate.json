@@ -2,7 +2,7 @@
   "name": "port__tools_write_approval_py__write_approval_enabled",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
   "c_fn": "wa47_write_approval_enabled_json",
   "c_src": "harness.c",
@@ -10,9 +10,9 @@
   "extra_src": [
     "src/tools/write_approval.c"
   ],
-  "py_module": "tools/write_approval.py",
+  "py_module": "approval/write_approval.py",
   "py_fn": "write_approval_enabled",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "relabel_note": "Re-verified 2026-12-13: the gate named the wrong module (tools/write_approval.py). The live function is approval/write_approval.py:write_approval_enabled \u2014 repointed py_module in gate.json AND twin.py PY_MODULE; 7/7 MATCH, C unchanged.",
   "inputs": [
     "{\"in_subsystems\": true, \"cfg_value\": true}",
     "{\"in_subsystems\": true, \"cfg_value\": \"Yes\"}",
