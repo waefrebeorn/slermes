@@ -24,7 +24,10 @@
     "\tabc\n",
     "abc\r",
     "abc\f",
-    "abc\u000b"
+    "abc\u000b",
+    "\"\\u00a0abc\\u00a0\"",
+    "\"\\u3000fc_x\\u3000\"",
+    "\"\\u00a0a|b\\u00a0\""
   ],
   "extra_src": [
     "src/agent/codex_responses_adapter_ports.c",
@@ -48,7 +51,8 @@
   "evidence_level": "unclassified_form",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
-    "extra_src += src/agent/codex_responses_adapter_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/agent/codex_responses_adapter_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source",
+    "2026-12-14: added NON-ASCII Python whitespace fixtures as \\uXXXX escapes (argv cannot carry raw non-ASCII: the bytes are mangled before the harness sees them). CPython strips U+00A0/U+3000, so the port now uses include/py_whitespace.h rather than the ASCII six."
   ],
   "last_verdict": "C=81caee115491  PY=5b49ee1ea463  <<< CUP MISMATCH (FAP) C=81d50e115499  PY=5b49ee1ea463  <<< CUP MISMATCH (FAP)"
 }

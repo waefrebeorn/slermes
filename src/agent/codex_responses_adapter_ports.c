@@ -1,3 +1,4 @@
+#include "py_whitespace.h"
 /*
  * port_codex_responses_adapter_remaining.c — Port of
  * agent/codex_responses_adapter.py translation surface. Chat↔Responses
@@ -117,11 +118,14 @@ char *crx_deterministic_call_id(const char *tool_call_content) {
 char *crx_split_responses_tool_id(const char *tool_id) {
     if (!tool_id) return strdup("\t");
     const char *s = tool_id;
-    /* Python's str.strip() removes space \t \n \r \f \v -- the port stopped at \r, so a trailing
-     * form feed or vertical tab survived and the answer differed on exactly those fixtures. */
-    while (*s==' '||*s=='\t'||*s=='\n'||*s=='\r'||*s=='\f'||*s=='\v') s++;
-    const char *e = s + strlen(s);
-    while (e>s && (e[-1]==' '||e[-1]=='\t'||e[-1]=='\n'||e[-1]=='\r'||e[-1]=='\f'||e[-1]=='\v')) e--;
+    const char *e = NULL;
+    /* Python's str.strip(): all 29 whitespace code points, not the ASCII six (see include/py_whitespace.h). */
+    {
+        const char *pb, *pe;
+        py_strip_bounds(s, &pb, &pe);
+        s = pb;
+        e = pe;
+    }
     char *val = strndup(s, (size_t)(e-s));
     if (!val) return strdup("\t");
     char *pipe = strchr(val, '|');

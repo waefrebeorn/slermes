@@ -1,3 +1,4 @@
+#include "py_whitespace.h"
 /*
  * port_tts_provider_remaining.c — Port of agent/tts_provider.py provider
  * protocol surface. Identity, availability, model catalog, setup schema,
@@ -116,13 +117,12 @@ char *ttp_resolve_output_format(const char *value) {
     if (!value) return strdup("mp3");
     char *l = lowerdup(value);
     if (!l) return strdup("mp3");
-    /* strip: Python's six-character set, both ends */
-    char *b = l;
-    while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\f' || *b == '\v') b++;
-    char *e = b + strlen(b);
-    while (e > b && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r' ||
-                     e[-1] == '\f' || e[-1] == '\v')) e--;
-    *e = '\0';
+    /* Python's str.strip(): all 29 whitespace code points (include/py_whitespace.h). */
+    const char *pb = NULL, *pe = NULL;
+    py_strip_bounds(l, &pb, &pe);
+    char *b = (char *)pb;
+    size_t keep = (size_t)(pe - pb);
+    b[keep] = '\0';
     static const char *valid[] = {"mp3", "wav", "ogg", "opus", "flac", NULL};
     for (int i = 0; valid[i]; i++)
         if (strcmp(b, valid[i]) == 0) { char *out = strdup(valid[i]); free(l); return out; }

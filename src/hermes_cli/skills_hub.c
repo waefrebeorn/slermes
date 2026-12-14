@@ -1,3 +1,4 @@
+#include "py_whitespace.h"
 /*
  * skills_hub.c — canonical C11 port of hermes_cli/skills_hub.py.
  */
@@ -100,11 +101,11 @@ int hermes_cli_skills_hub_u_derive_category_from_install_path(const char *arg) {
  * "_x" wrongly passed, and only space/tab were stripped. Returns 1/0. */
 int hermes_cli_skills_hub_u_is_valid_installed_skill_name(const char *name) {
     const char *p = name ? name : "";
-    /* Python's str.strip() also removes \f and \v; the port stopped at \r, so "abc\f" kept its form
-     * feed and failed the identifier test where Python accepts it. */
-    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') p++;
-    size_t n = strlen(p);
-    while (n > 0 && (p[n-1]==' '||p[n-1]=='\t'||p[n-1]=='\n'||p[n-1]=='\r'||p[n-1]=='\f'||p[n-1]=='\v')) n--;
+    /* Python's str.strip(): all 29 whitespace code points (include/py_whitespace.h), not the ASCII six. */
+    const char *pb = NULL, *pe = NULL;
+    py_strip_bounds(p, &pb, &pe);
+    p = pb;
+    size_t n = (size_t)(pe - pb);
     if (!n) return 0;
     char low[1024];
     if (n >= sizeof(low)) n = sizeof(low) - 1;
