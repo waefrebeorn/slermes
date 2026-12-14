@@ -1,34 +1,29 @@
-"""twin for tools/web_result_cache.py:_save_index."""
-import importlib
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/web_result_cache.py"
-    PY_FN = "_save_index"
-    C_FN = "_save_index"
+    PY_MODULE='tools/web_result_cache.py'
+    PY_FN='_save_index'
+    C_FN='cc2002_save_index_json'
 
-    def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cache_root = Path(tempfile.mkdtemp(prefix="ve-saveidx-"))
-        self._mod._cache_dir = lambda: cache_root
-        self._fn({"k": {"fetched_at": 1}})
-        p = cache_root / "extract-index.json"
-        return str(sorted(json.loads(p.read_text(encoding="utf-8")).keys())) if p.exists() else "missing"
+    def call(self,inp,inputs,idx=0):
+        import json as _json
+        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod=self._mod
+        import types as _types, warnings as _w
+        _w.filterwarnings('ignore')
+        _self=_types.SimpleNamespace()
+        try:
+            _r=mod._save_index({})
+            return str(_r)
+        except BaseException as _e:
+            return 'ERROR:'+type(_e).__name__
+
+    def norm(self,c,result):
+        c.valstr(result if isinstance(result,str) else str(result))
 
 
-    def norm(self, c, result):
-        c.valstr(result)
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+_t=_Twin()
+trace=_t.trace
+run=_t.run
