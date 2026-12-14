@@ -14,6 +14,7 @@
     "{\"is_dm\":true,\"user_id\":\"u123\"}"
   ],
   "extra_src": [
+    "src/cron/scheduler_gaps.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__cron_scheduler_py___inchannel_seed_allowed"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/cron/scheduler_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

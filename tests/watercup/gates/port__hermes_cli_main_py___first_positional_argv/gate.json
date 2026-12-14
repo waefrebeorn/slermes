@@ -16,6 +16,7 @@
     "{\"argv\": [\"--profile\", \"work\"]}"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_helpers.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "note": "PORTED (measured shape). First positional via parser seam.",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new kc32_first_positional_argv_json (value_flags seam). wc_fast MATCH, 7 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/kanban_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

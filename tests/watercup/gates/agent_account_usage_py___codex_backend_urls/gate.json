@@ -17,7 +17,15 @@
     "https://x//",
     "https://chatgpt.com/backend-api/codex/x",
     "https://x/codex/codex",
-    "x"
+    "x",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "src/agent/account_usage.c"
@@ -38,5 +46,8 @@
   "supersedes": [
     "port__agent_account_usage_py___codex_backend_urls"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

@@ -7,6 +7,7 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "_endpoint_disk_cache_put",
   "extra_src": [
+    "src/agent/model_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -26,5 +27,8 @@
   "note": "writes {at, models} in THAT order (opposite of the probe memo), prunes >=300s siblings, drops non-dict and stamp-less entries",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured 6/6 against LIVE Python. The old body was empty ((void)key; (void)val) -- nothing was ever written. Pinned here: the entry is written as {at, models} in THAT order (ts_first=True, the OPPOSITE of the local-probe memo's {value, ts}), expired siblings are pruned at >=300s, and non-dict or stamp-less siblings are dropped. The stamp VALUE is never compared (wall clock); its presence and the field order are.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -14,6 +14,7 @@
     "{\"fx_hex\": \"7b2270656e64696e675f636f756e74223a203230302c20226973737565645f636f756e74223a2035367d\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/dashboard_auth/native_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "supersedes": [
     "port__hermes_cli_dashboard_auth_native_flow_py___capacity_ok_locked"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/dashboard_auth/native_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

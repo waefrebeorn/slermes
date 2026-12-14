@@ -15,6 +15,7 @@
     "missing"
   ],
   "extra_src": [
+    "src/hermes_cli/clipboard_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -38,5 +39,8 @@
   ],
   "previous_classification": "PORTED",
   "note": "PORTED (measured). In-place semantics aligned to LIVE: rename to .bmp, convert tmp png:dest, restore on failure, return _nonempty(dest) -- the old two-arg C leg returned rc==0 only, diverging on convert-failure. Pillow leg has no C equivalent; every fixture makes Pillow raise so both sides take the convert leg. On Windows both resolvers find System32 NTFS convert before PATH (leg fails, dest restored).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/clipboard_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

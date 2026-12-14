@@ -16,7 +16,9 @@
     "[[\"ab\", \"s\"], [\"cd\", \"x\"]]",
     "[[\"one\", \"s\"]]"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/hermes_cli/curses_ui.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -32,5 +34,8 @@
   "supersedes": [
     "port__hermes_cli_curses_ui_py__radio_item_plain"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/curses_ui.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

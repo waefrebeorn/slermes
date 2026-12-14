@@ -19,6 +19,7 @@
     "{\"session_id\": \"s1\", \"stored\": {\"x\": 1}, \"initial\": 9}"
   ],
   "extra_src": [
+    "src/agent/context_compressor_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -40,7 +41,8 @@
   "evidence_level": "unclassified_form",
   "moved_from": "agent/context_compressor.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: agent/context_compressor.py -> agent/context_compressor_durable.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: agent/context_compressor.py -> agent/context_compressor_durable.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/agent/context_compressor_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 10 input(s) -- AttributeError: module 'agent.context_compressor_durable' has no attribute 'ContextCompressor' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

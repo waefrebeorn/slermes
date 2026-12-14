@@ -10,6 +10,7 @@
     "{\"expected\": \"True:True:True:1:/vercel/sandbox:ValueError:True\"}"
   ],
   "extra_src": [
+    "src/tools/environments/vercel_sandbox.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,7 +30,8 @@
   "note": "PORTED (measured shape). Env init arm (probe-adjusted).",
   "moved_from": "tools/environments/vercel_sandbox.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
+    "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)",
+    "extra_src += src/tools/environments/vercel_sandbox.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "relabeled_at": "2026-12-13"
 }

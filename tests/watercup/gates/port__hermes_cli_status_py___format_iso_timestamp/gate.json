@@ -17,6 +17,7 @@
     "{\"value\": 1700000000}"
   ],
   "extra_src": [
+    "src/hermes_cli/status_auth.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -37,5 +38,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new sa37_format_iso_timestamp_json (live fn in status_auth). wc_fast MATCH, 8 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/status_auth.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

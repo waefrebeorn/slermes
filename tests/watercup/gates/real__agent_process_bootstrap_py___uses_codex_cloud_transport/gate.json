@@ -6,7 +6,9 @@
   "c_fn": "hermes_agent_process_bootstrap_uses_codex_cloud_transport",
   "py_module": "agent/process_bootstrap.py",
   "py_fn": "_uses_codex_cloud_transport",
-  "extra_src": [],
+  "extra_src": [
+    "src/agent/process_bootstrap.c"
+  ],
   "classification": "PORTED",
   "inputs": [
     "https://chatgpt.com/backend-api/codex",
@@ -22,5 +24,8 @@
   ],
   "previous_classification": "PORTED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/process_bootstrap.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

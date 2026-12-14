@@ -11,7 +11,15 @@
     "world",
     "",
     "test123",
-    "NULL"
+    "NULL",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -28,5 +36,8 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

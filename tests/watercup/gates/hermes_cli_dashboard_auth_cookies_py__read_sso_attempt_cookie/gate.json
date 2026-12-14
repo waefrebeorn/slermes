@@ -11,6 +11,7 @@
     "{\"cookies\": {\"hermes_session_at\": \"at-1\", \"hermes_session_rt\": \"rt-1\", \"__Host-hermes_session_provider\": \"prov-host\", \"hermes_session_provider\": \"prov-bare\", \"hermes_sso_attempt\": \"sso-1\", \"__Secure-hermes_session_pkce\": \"pkce-1\"}, \"scheme\": \"https\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/dashboard_auth/cookies.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "supersedes": [
     "port__hermes_cli_dashboard_auth_cookies_py__read_sso_attempt_cookie"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/dashboard_auth/cookies.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

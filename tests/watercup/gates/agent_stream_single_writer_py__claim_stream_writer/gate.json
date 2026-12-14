@@ -15,6 +15,7 @@
     "{\"has_fence\": true, \"fence_result\": \"5\"}"
   ],
   "extra_src": [
+    "src/agent/stream_single_writer.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__agent_stream_single_writer_py__claim_stream_writer"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/stream_single_writer.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

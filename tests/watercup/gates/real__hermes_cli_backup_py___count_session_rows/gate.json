@@ -14,6 +14,7 @@
     "{\"kind\": \"empty\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/backup_gaps.c",
     "lib/libjson/json.c",
     "lib/libdb/sqlite3.c"
   ],
@@ -34,5 +35,8 @@
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "UNMEASURED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/backup_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

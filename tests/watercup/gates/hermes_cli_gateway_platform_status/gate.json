@@ -16,7 +16,8 @@
   ],
   "notes": [
     "Traced copy of gateway_wrappers.c::cgw_u_platform_status vs LIVE hermes_cli/gateway.py::_platform_status. Inputs encode <registry>\\t<state>\\t<result>; the twin builds synthetic platform dicts (registry entry with is_connected/check_fn, or token_var env) so the flags are derived from LIVE behavior. KNOWN DIVERGENCE (documented, avoided): the C wrapper only models the binary configured/not-configured outcomes \u2014 LIVE's whatsapp/signal/email/matrix/weixin token_var branches can also return 'configured + paired' / 'partially configured' / 'enabled, not paired'; inputs avoid those platform keys.",
-    "py_module re-pointed 2026-12-13: hermes_cli/gateway.py -> hermes_cli/gateway_setup_wizard.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: hermes_cli/gateway.py -> hermes_cli/gateway_setup_wizard.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/hermes_cli/gateway_wrappers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "previous_classification": "UNMEASURED",
   "classification": "PORTED",
@@ -26,5 +27,8 @@
     "hermes_cli_gateway_py___platform_status"
   ],
   "evidence_level": "unclassified_form",
-  "moved_from": "hermes_cli/gateway.py"
+  "moved_from": "hermes_cli/gateway.py",
+  "extra_src": [
+    "src/hermes_cli/gateway_wrappers.c"
+  ]
 }

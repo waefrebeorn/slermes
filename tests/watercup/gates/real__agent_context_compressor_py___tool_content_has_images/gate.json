@@ -15,6 +15,7 @@
     "{\"content\": \"plain\"}"
   ],
   "extra_src": [
+    "src/agent/context_compressor_pure.c",
     "lib/libjson/json.c",
     "src/agent/compression_facade.c"
   ],
@@ -32,5 +33,8 @@
   "note": "PORTED (measured shape). Tool-result image detection with envelope unwrap.",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): _multimodal truthiness fix (was bool-only); harness rewired to cc_tool_content_has_images. wc_fast MATCH, 6 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/context_compressor_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

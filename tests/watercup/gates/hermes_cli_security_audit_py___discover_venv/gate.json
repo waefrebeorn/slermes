@@ -11,7 +11,15 @@
     "world",
     "",
     "test123",
-    "NULL"
+    "NULL",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,6 +44,7 @@
     "port__hermes_cli_security_audit_py___discover_venv"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/security_audit.c (defines c_fn hermes_cli_security_audit_u_discover_venv; the harness never linked it) 2026-12-13"
+    "extra_src += src/hermes_cli/security_audit.c (defines c_fn hermes_cli_security_audit_u_discover_venv; the harness never linked it) 2026-12-13",
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ]
 }

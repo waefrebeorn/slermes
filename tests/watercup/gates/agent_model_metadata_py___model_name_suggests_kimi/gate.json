@@ -21,6 +21,7 @@
     "   kimi"
   ],
   "extra_src": [
+    "src/agent/model_metadata_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,7 +35,10 @@
     "src"
   ],
   "hand_written": true,
-  "notes": "Family marker is the PREFIX: kimi* (case-insensitive) or any 'moonshot'. The port used strstr('kimi'), so 'notkimi-32k' and 'my-kimi-alias' counted as Kimi and the stale-32K context guard fired for non-Kimi models. Fixtures cover both directions plus the near misses.",
+  "notes": [
+    "Family marker is the PREFIX: kimi* (case-insensitive) or any 'moonshot'. The port used strstr('kimi'), so 'notkimi-32k' and 'my-kimi-alias' counted as Kimi and the stale-32K context guard fired for non-Kimi models. Fixtures cover both directions plus the near misses.",
+    "extra_src += src/agent/model_metadata_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ],
   "classification": "PORTED",
   "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
   "supersedes": [

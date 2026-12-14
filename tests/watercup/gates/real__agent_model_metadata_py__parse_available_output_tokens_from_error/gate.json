@@ -25,6 +25,7 @@
     "requested 500 output tokens"
   ],
   "extra_src": [
+    "src/agent/provider_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -45,5 +46,8 @@
   "note": "was a gap sentinel over junk inputs; harness now calls the port",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured 16/16 against LIVE Python. The gate was a gap sentinel over five junk inputs ('hello','world',''). The C body is now Python's structure: the _PARSEABLE_OUTPUT_CAP_SIGNALS phrase-GROUP gate (a group matches only when ALL its phrases appear), then the nine direct-cap patterns in order, then the OpenRouter parenthetical (ctx - text - tool), the OpenAI completion split, LM Studio's characters/3 estimate, SGLang's explicit window+input, and vLLM's 'at least N input tokens' HALVING rule (the budget there is derived from the constraint, so walking it down never fits). Fixtures include two that must not fire.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/provider_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -17,6 +17,7 @@
     "[{\"role\":\"user\",\"content\":\"https://example.com/aaa https://example.com/bbb https://example.com/ccc https://example.com/bbb\"}]"
   ],
   "extra_src": [
+    "src/agent/context_compressor_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -31,5 +32,8 @@
   ],
   "classification": "PORTED",
   "measured_note": "MEASURED 2026-11-28: all 8 cups MATCH LIVE Python against the real port (cc_build_anchor_index). The harness had been a GAP SENTINEL returning the function NAME, so the gate reported a constant cup (FAP) while a working port sat in src/agent/context_compressor_pure.c. Fixtures are JSON turn lists and cover every category, the noise handle, case-variant file paths, url ranking with a repeated value, and the trailing-space error line. The direct 12-case test remains tests/test_cc_anchor_index_parity.py.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/context_compressor_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

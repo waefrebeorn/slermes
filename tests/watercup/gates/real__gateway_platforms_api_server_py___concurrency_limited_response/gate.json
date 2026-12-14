@@ -12,6 +12,7 @@
     "{\"limit\": 0, \"inflight\": 5, \"reservation_present\": false, \"reservation_active\": false}"
   ],
   "extra_src": [
+    "src/gateway/port_gateway_run.c",
     "lib/libjson/json.c",
     "src/gateway/platforms/api_server_ports.c"
   ],
@@ -27,5 +28,8 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). 429 cap with own-reservation excluded.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

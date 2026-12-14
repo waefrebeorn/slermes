@@ -14,6 +14,7 @@
     "fail"
   ],
   "extra_src": [
+    "src/hermes_cli/clipboard_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -37,5 +38,8 @@
   "classification": "PORTED",
   "previous_classification": "PORTED",
   "note": "PORTED via PATH shim (was NON_DISCRIMINATING: bool-only cup was constant False with no host xclip). Fake xclip.exe built from fake_xclip.c into tests/watercup/build/ (real .exe -- Windows CreateProcess cannot run a .bat), first on PATH; WC_XCLIP_MODE per fixture; cup = return + dest bytes + shim argv log. C port defects fixed in src/hermes_cli/clipboard_helpers.c: (1) no TARGETS probe at all -- now probes first and leaves dest untouched on failure; (2) returned strdup(path) unconditionally -- now bool per LIVE (non-empty dest = success); (3) ignored tool exit status -- now nonzero save exit unlinks dest and returns False; (4) shell string with interpolated path -- now fork/execvp (POSIX, 3s/5s deadlines) / _spawnvp+dup2 (Windows). png_rc1 pins _xclip_save's probe ignoring exit code (its ok() checks stdout only, unlike _xclip_has_image).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/clipboard_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

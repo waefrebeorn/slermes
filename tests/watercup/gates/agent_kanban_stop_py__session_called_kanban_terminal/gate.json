@@ -17,6 +17,7 @@
     "{\"messages\": [{\"role\": \"assistant\", \"tool_calls\": [{\"name\": \"kanban_request_changes\"}]}]}"
   ],
   "extra_src": [
+    "src/agent/kanban_stop.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -36,5 +37,8 @@
     "kanban_stop_session_called_kanban_terminal",
     "port__agent_kanban_stop_py__session_called_kanban_terminal"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/kanban_stop.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

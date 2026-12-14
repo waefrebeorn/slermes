@@ -18,5 +18,11 @@
   "supersedes": [
     "port__hermes_cli_browser_connect_py___detect_default_linux"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "extra_src": [
+    "src/hermes_cli/browser_connect_gaps.c"
+  ],
+  "notes": [
+    "extra_src += src/hermes_cli/browser_connect_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -16,6 +16,7 @@
     "{\"raw\": \"unknownprov:model-x\", \"current_provider\": \"openai\", \"known\": [\"openai\"], \"custom_ids\": [], \"normalize_map\": {}}"
   ],
   "extra_src": [
+    "src/hermes_cli/models.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ms33_parse_model_input_json. wc_fast MATCH, 7 fixtures.",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Parse model input colon-provider arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

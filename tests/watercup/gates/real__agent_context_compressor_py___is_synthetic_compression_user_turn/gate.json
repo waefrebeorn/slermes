@@ -21,6 +21,7 @@
     "{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"parts human\"}]}"
   ],
   "extra_src": [
+    "src/agent/context_compressor_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -38,5 +39,8 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the C was correct; the twin declared C_FN=_is_synthetic_compression_user_turn while the harness seeds its cup with WCUP_BEGIN(SYNTH_LABEL)==\"cc_is_synthetic_compression_user_turn\", so every cup was seeded differently. C_FN set to the harness label; 12/12 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/context_compressor_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

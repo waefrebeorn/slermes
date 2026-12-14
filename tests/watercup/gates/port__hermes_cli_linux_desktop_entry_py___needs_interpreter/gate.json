@@ -15,6 +15,7 @@
     "{\"head_hex\": \"23212f7573722f62696e2f656e7620505954484f4e0a\", \"escapes\": true}"
   ],
   "extra_src": [
+    "src/hermes_cli/linux_desktop_entry.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -34,5 +35,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new lde32_needs_interpreter_json (head/escapes seams). wc_fast MATCH, 6 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/linux_desktop_entry.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

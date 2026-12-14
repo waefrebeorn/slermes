@@ -12,6 +12,7 @@
     "{\"session_id\": \"s1\", \"get_err\": false, \"read_err\": false, \"store_none\": false, \"body\": {\"pinned\": \"yes\"}}"
   ],
   "extra_src": [
+    "src/gateway/port_gateway_run.c",
     "lib/libjson/json.c",
     "src/gateway/platforms/api_server_ports.c"
   ],
@@ -27,5 +28,8 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Session patch setters in LIVE order with validation gates.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

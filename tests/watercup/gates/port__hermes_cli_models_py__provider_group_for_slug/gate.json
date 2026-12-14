@@ -12,6 +12,7 @@
     "{\"slug\": null, \"slug_map\": {}}"
   ],
   "extra_src": [
+    "src/hermes_cli/models_catalog_static.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -36,5 +37,8 @@
   "relabel_note": "PORTED (measured 2026-12-09): new mcs34_provider_group_for_slug_json. wc_fast MATCH, 3 fixtures.",
   "previous_classification": "STUB_GATE",
   "measured": "PY TARGET GONE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/models_catalog_static.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

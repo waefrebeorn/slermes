@@ -17,6 +17,7 @@
     "{\"env_task\": \"  t_42  \", \"messages\": [], \"attempts\": 0}"
   ],
   "extra_src": [
+    "src/agent/kanban_stop.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "supersedes": [
     "port__agent_kanban_stop_py__build_kanban_stop_nudge"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/kanban_stop.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

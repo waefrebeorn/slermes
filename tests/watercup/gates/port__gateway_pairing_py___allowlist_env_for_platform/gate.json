@@ -14,9 +14,19 @@
     "with space",
     "Matrix",
     "nope",
-    ""
+    "",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/gateway/pairing.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -33,5 +43,9 @@
   "classification": "PORTED",
   "previous_classification": "char_out_de_static",
   "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: all cups MATCH LIVE Python. Nothing about the port changed -- the gate was simply never counted by the board.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
+    "extra_src += src/gateway/pairing.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -13,6 +13,7 @@
     "{\"path\": \"~/bin/hermes.bat\", \"is_windows\": true, \"home\": \"/home/u\", \"cwd\": \"/work\", \"executable\": \"/py/python3\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_db_dispatch.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -36,5 +37,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new kbd29_hermes_path_argv_json (is_windows/executable seams). wc_fast MATCH, 4 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/kanban_db_dispatch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -15,6 +15,7 @@
     "{\"name\": \"WC_GATE_X\", \"env\": \"abc\", \"default\": \"fallback\"}"
   ],
   "extra_src": [
+    "src/gateway/authz_mixin.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__gateway_authz_mixin_py___auth_env"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/authz_mixin.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

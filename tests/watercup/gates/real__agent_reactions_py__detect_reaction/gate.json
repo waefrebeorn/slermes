@@ -43,7 +43,9 @@
     "676f6f64e280a8626f74",
     "d182d18b20676f6f6420626f74"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/agent/reactions.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -57,5 +59,8 @@
   "classification": "PORTED",
   "previous_classification": "PORTED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/reactions.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

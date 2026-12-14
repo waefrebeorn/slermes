@@ -18,7 +18,9 @@
     "1000000\t50000",
     "\t7"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/tools/tool_output_limits.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -35,5 +37,8 @@
   "supersedes": [
     "real__tools_hook_output_spill_py___coerce_positive_int"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/tools/tool_output_limits.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

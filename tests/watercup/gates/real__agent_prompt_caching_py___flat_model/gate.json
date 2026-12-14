@@ -16,7 +16,15 @@
     "MiXeD",
     "vendor/model-name",
     "Zz/",
-    "GPT-5.6-SOL"
+    "GPT-5.6-SOL",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,5 +43,8 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "relabel_note": "New port: src/agent/prompt_caching_model.c (pc_flat_model), 12/12 against live Python: aggregator prefixes, nested slashes, empty, whitespace-only, leading and trailing slashes, mixed case. Order recorded in source: strip, then take the last segment, then lower.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

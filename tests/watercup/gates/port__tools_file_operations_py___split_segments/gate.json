@@ -13,6 +13,7 @@
     "{\"output\": \"\", \"sentinel\": \"__SENT__\"}"
   ],
   "extra_src": [
+    "src/tools/file_operations.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "relabel_note": "PORTED (measured 2026-12-09): new fo43_split_segments_json. wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). Split segments arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/tools/file_operations.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

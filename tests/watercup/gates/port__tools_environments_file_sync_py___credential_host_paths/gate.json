@@ -11,6 +11,7 @@
     "{\"mounts\": [], \"resolved\": {}}"
   ],
   "extra_src": [
+    "src/tools/environments/file_sync.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -37,6 +38,7 @@
   "relabeled_at": "2026-12-13",
   "moved_from": "tools/environments/file_sync.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
+    "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)",
+    "extra_src += src/tools/environments/file_sync.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ]
 }

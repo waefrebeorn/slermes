@@ -7,6 +7,7 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "_local_probe_disk_put",
   "extra_src": [
+    "src/agent/model_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -27,5 +28,8 @@
   "note": "prunes >= ttl (300 exactly is stale), drops non-dict and ts-less siblings, writes value THEN ts, atomic; a non-numeric ts aborts the whole put",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured 7/7 against LIVE Python. Prunes siblings at >= ttl (exactly 300s is stale), drops non-dict entries, treats a ts-LESS sibling as long expired, writes 'value' then 'ts' in that order, and now writes ATOMICALLY through util_atomic_json_write instead of fopen(path,\"w\") -- a truncated memo reads as {} and silently disables the disk L2. A sibling whose ts is present but NOT a number aborts the entire put in Python (exception inside the try), so the port returns without writing rather than 'repairing' the file; that divergence is pinned by the last fixture.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

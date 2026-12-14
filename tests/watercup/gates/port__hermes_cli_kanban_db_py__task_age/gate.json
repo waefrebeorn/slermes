@@ -13,6 +13,7 @@
     "{\"task\": {\"created_at\": 0, \"started_at\": 0, \"completed_at\": 1000}, \"now\": 2000}"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_db.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -30,5 +31,8 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: time_to_complete_seconds was computed even when both created_at and started_at were absent (base defaulted to 0), and a real started_at=0 was treated as missing. Python is `_s if _s is not None else _c`, guarded by _co is not None and base is not None. Added a started_at=0 fixture; wc_run 4/4 MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/kanban_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

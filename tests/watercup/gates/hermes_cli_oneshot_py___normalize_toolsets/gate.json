@@ -16,6 +16,7 @@
     "{\"toolsets\": [\"  spaced  \", \"\"]}"
   ],
   "extra_src": [
+    "src/hermes_cli/oneshot.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "supersedes": [
     "port__hermes_cli_oneshot_py___normalize_toolsets"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/oneshot.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

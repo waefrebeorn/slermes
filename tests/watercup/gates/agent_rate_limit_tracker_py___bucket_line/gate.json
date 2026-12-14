@@ -13,6 +13,7 @@
     "{\"label\": \"Tokens/hr\", \"bucket\": {\"limit\": 8000000, \"remaining\": 0, \"reset_seconds\": 3600, \"captured_at\": 1000.0}, \"now\": 1000.0}"
   ],
   "extra_src": [
+    "src/agent/rate_limit_tracker.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -31,5 +32,8 @@
   "supersedes": [
     "port__agent_rate_limit_tracker_py___bucket_line"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/rate_limit_tracker.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

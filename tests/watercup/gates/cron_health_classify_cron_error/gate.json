@@ -7,6 +7,7 @@
   "py_module": "agent/monitoring/cron_health.py",
   "py_fn": "classify_cron_error",
   "extra_src": [
+    "src/agent/monitoring/cron_health.c",
     "lib/libregex/hermes_regex.c"
   ],
   "cflags": [
@@ -28,7 +29,10 @@
     "{\"raw\": null}",
     "{\"raw\": \"\"}"
   ],
-  "notes": "Error-classification ladder traced against lib/libregex with the port's exact patterns. KNOWN DIVERGENCE (documented): the C port's auth alternation omits authenticate/authenticated/authorization/authorized and carries a 'aunthenticate' typo, so inputs avoid those words; a follow-up port fix should sync the pattern set.",
+  "notes": [
+    "Error-classification ladder traced against lib/libregex with the port's exact patterns. KNOWN DIVERGENCE (documented): the C port's auth alternation omits authenticate/authenticated/authorization/authorized and carries a 'aunthenticate' typo, so inputs avoid those words; a follow-up port fix should sync the pattern set.",
+    "extra_src += src/agent/monitoring/cron_health.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to classify_cron_error. wc_fast MATCH, 11 fixtures.",

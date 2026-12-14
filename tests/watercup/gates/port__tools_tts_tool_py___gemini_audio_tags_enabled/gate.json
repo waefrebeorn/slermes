@@ -11,7 +11,15 @@
     "world",
     "",
     "test123",
-    "NULL"
+    "NULL",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -38,5 +46,8 @@
   "previous_classification": "UNMEASURED",
   "supersedes": [
     "tools_tts_tool_py___gemini_audio_tags_enabled"
+  ],
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ]
 }

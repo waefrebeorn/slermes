@@ -14,6 +14,7 @@
     "badb64"
   ],
   "extra_src": [
+    "src/hermes_cli/clipboard_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -37,5 +38,8 @@
   "classification": "PORTED",
   "previous_classification": "PORTED",
   "note": "PORTED via PATH shim (was NON_DISCRIMINATING). Shares fake_powershell.c with windows_save; cup = return + dest bytes + shim argv log (full -Command script). No exe probe on this path: LIVE hardcodes powershell.exe, so the log starts at strategy 1 -- strat1/2/3 pin order, badb64 pins strict-decode continue, allfail pins False+missing. C port now ps_clipboard_extract(\"powershell.exe\") instead of the old invented .Save() script returning strdup(path).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/clipboard_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

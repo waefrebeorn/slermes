@@ -12,6 +12,7 @@
     "{\"elements\": [{\"index\": 1, \"role\": \"a\", \"label\": \"one\", \"bounds\": [1, 2, 3, 4], \"app\": \"\"}, {\"index\": 2, \"role\": \"b\", \"label\": \"two\", \"bounds\": [5, 6, 7, 8], \"app\": \"\"}, {\"index\": 3, \"role\": \"c\", \"label\": \"three\", \"bounds\": [9, 10, 11, 12], \"app\": \"\"}], \"max_lines\": 2}"
   ],
   "extra_src": [
+    "src/tools/computer_use_tool.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -34,5 +35,8 @@
   "supersedes": [
     "tools_computer_use_tool_py___format_elements"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/tools/computer_use_tool.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

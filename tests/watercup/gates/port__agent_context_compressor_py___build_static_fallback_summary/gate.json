@@ -11,6 +11,7 @@
     "{\"anchors\": {\"user_asks\": [], \"completed\": [], \"blockers\": [\"b1\"], \"relevant_files\": [], \"last_dropped_turns\": [\"t1\"]}, \"previous_summary\": \"\", \"reason\": \"boom\", \"n_turns\": 1}"
   ],
   "extra_src": [
+    "src/gateway/port_gateway_run.c",
     "lib/libjson/json.c",
     "src/agent/compression_facade.c"
   ],
@@ -26,5 +27,8 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Static fallback summary template with primed anchors/prefix.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

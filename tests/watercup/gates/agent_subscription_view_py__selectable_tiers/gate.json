@@ -13,6 +13,7 @@
     "{\"state\": {\"tiers\": [{\"tier_id\": \"a\", \"tier_order\": 2}, {\"tier_id\": \"b\", \"tier_order\": 2}, {\"tier_id\": \"c\", \"tier_order\": 1}]}}"
   ],
   "extra_src": [
+    "src/agent/subscription_view.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -31,5 +32,8 @@
   "supersedes": [
     "port__agent_subscription_view_py__selectable_tiers"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/subscription_view.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

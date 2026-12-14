@@ -19,6 +19,7 @@
     "src/agent"
   ],
   "extra_src": [
+    "src/agent/anthropic_adapter_ports.c",
     "lib/libjson/json.c"
   ],
   "inputs": [
@@ -35,5 +36,8 @@
     "agent_anthropic_adapter_py___is_claude_model",
     "port__agent_anthropic_adapter_py___is_claude_model"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/anthropic_adapter_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

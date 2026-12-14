@@ -14,7 +14,15 @@
     "DEV1\nbackend=x",
     "hermes_bin=/usr/bin/hermes\nexec_user=root",
     "backend=a\nbackend=b",
-    "BOM:backend=podman"
+    "BOM:backend=podman",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -39,5 +47,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured). Was BUILD FAIL (0-arg harness) over a stub port (printed + canned JSON). Implemented per LIVE: HERMES_DEV/in-container/missing -> None, utf-8-sig key=value parse with defaults.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

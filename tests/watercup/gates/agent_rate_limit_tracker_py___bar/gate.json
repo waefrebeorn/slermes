@@ -17,7 +17,9 @@
     "[40, 1]",
     "[33.3, 3]"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/agent/rate_limit_tracker.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -33,5 +35,8 @@
   "supersedes": [
     "port__agent_rate_limit_tracker_py___bar"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/rate_limit_tracker.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

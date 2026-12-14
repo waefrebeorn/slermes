@@ -15,6 +15,7 @@
     "{\"argv\": [\"python3\", \"-m\", \"hermes_cli.main\", \"gateway\", \"run\"]}"
   ],
   "extra_src": [
+    "src/hermes_cli/container_boot.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__hermes_cli_container_boot_py___is_legacy_gateway_run_request"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/container_boot.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

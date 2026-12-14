@@ -14,6 +14,7 @@
     "{\"error\": \"literal \\\"\\\\n\\\" is not allowed\"}"
   ],
   "extra_src": [
+    "src/tools/file_operations_search.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -36,5 +37,8 @@
   "supersedes": [
     "tools_file_operations_py___is_line_oriented_newline_error"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/tools/file_operations_search.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

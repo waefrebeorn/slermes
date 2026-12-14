@@ -12,6 +12,8 @@
     "\"a//b/./c\"",
     "\"dir/sub/file.txt\"",
     "\"x\"",
+    "\"  \"",
+    "\"\\n\"",
     "\"abc \"",
     "\" abc\"",
     "\"abc\\t\"",
@@ -19,11 +21,10 @@
     "\"\\tabc\\n\"",
     "\"abc\\r\"",
     "\"abc\\f\"",
-    "\"abc\\u000b\"",
-    "\"  \"",
-    "\"\\n\""
+    "\"abc\\u000b\""
   ],
   "extra_src": [
+    "src/skills_hub.c",
     "lib/libjson/json.c",
     "src/tools/skills_hub.c"
   ],
@@ -42,7 +43,9 @@
   "previous_classification": "STUB_GATE",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "whitespace-edge fixtures added 2026-12-13: the port hand-rolls strip() over a subset of Python whitespace"
+    "whitespace-edge fixtures added 2026-12-13: the port hand-rolls strip() over a subset of Python whitespace",
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
+    "extra_src += src/skills_hub.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "inputs_out_of_domain": [
     "\"  \"",

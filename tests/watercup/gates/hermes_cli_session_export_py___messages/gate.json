@@ -15,7 +15,9 @@
     "{\"messages\": \"abc\"}",
     "{\"messages\": [{\"a\": 1}, {\"a\": 1}]}"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/hermes_cli/session_export_wrappers.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -31,5 +33,8 @@
   "supersedes": [
     "real__hermes_cli_session_export_py___messages"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/session_export_wrappers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

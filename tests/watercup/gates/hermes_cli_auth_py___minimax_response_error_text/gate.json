@@ -17,6 +17,7 @@
     "{\"consumed\": true, \"text\": \"exact\", \"limit\": 5}"
   ],
   "extra_src": [
+    "src/hermes_cli/auth.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -38,6 +39,7 @@
   "evidence_level": "unclassified_form",
   "moved_from": "hermes_cli/auth.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_minimax.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_minimax.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/hermes_cli/auth.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ]
 }

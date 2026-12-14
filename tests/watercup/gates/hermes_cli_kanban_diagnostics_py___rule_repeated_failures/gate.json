@@ -15,6 +15,7 @@
     "{\"task\": {\"status\": \"blocked\", \"consecutive_failures\": 4, \"last_failure_error\": \"timed out badly\"}, \"events\": [], \"runs\": [{\"id\": 2, \"outcome\": \"timed_out\"}], \"now\": 1700000000, \"cfg\": {\"failure_threshold\": 2}}"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_diagnostics.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__hermes_cli_kanban_diagnostics_py___rule_repeated_failures"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/kanban_diagnostics.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

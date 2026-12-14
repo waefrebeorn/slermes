@@ -11,7 +11,15 @@
     "world",
     "",
     "test123",
-    "NULL"
+    "NULL",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -37,5 +45,8 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

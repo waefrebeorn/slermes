@@ -20,6 +20,7 @@
     "  minimax  "
   ],
   "extra_src": [
+    "src/agent/port_model_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -36,5 +37,8 @@
   "note": "sentinel had junk inputs; now real model ids, including the prefix-vs-containment edge (xminimax)",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured 11/11 against LIVE Python. Sentinel replaced with real model ids. The rule is PREFIX or NAMESPACE, not containment: 'minimaxi' and 'MINIMAX-TEXT-01' are hits while 'xminimax' is not, and 'vendor/minimaxai/...' is a hit through the namespace form.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/port_model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

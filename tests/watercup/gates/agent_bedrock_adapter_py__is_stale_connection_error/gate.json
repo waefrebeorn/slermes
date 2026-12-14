@@ -18,6 +18,7 @@
     "{\"is_assertion\": false, \"frames\": [\"urllib3.connection\"]}"
   ],
   "extra_src": [
+    "src/agent/provider_bedrock.c",
     "lib/libjson/json.c",
     "src/hermes_cli/bedrock_adapter.c"
   ],
@@ -37,5 +38,8 @@
   "supersedes": [
     "port__agent_bedrock_adapter_py__is_stale_connection_error"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/provider_bedrock.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

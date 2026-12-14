@@ -13,6 +13,7 @@
     "x"
   ],
   "extra_src": [
+    "src/tools/credential_files.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -38,6 +39,7 @@
   "evidence_level": "unclassified_form",
   "moved_from": "tools/credential_files.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/credential_files.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ]
 }

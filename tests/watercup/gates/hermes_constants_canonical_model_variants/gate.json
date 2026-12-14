@@ -13,9 +13,15 @@
     "{\"model\": \"gpt-5\"}",
     "{\"model\": \"\"}"
   ],
-  "notes": "Canonical-model spelling-variant generator (src/gateway/hermes_constants_reasoning.c::reasoning_canonical_model_variants vs LIVE hermes_constants.py::_canonical_model_variants). Traced copy of the port; cup = branch ladder (bare-strip / aggregator-strip) + VSTR per final variant + count. Empty input: LIVE returns [] while C returns NULL \u2014 harness prints a count of 0 with no variants, matching the empty stream; verified green.",
+  "notes": [
+    "Canonical-model spelling-variant generator (src/gateway/hermes_constants_reasoning.c::reasoning_canonical_model_variants vs LIVE hermes_constants.py::_canonical_model_variants). Traced copy of the port; cup = branch ladder (bare-strip / aggregator-strip) + VSTR per final variant + count. Empty input: LIVE returns [] while C returns NULL \u2014 harness prints a count of 0 with no variants, matching the empty stream; verified green.",
+    "extra_src += src/hermes_constants_scratch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ],
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new hc_canonical_variants_json. wc_fast MATCH, 5 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "extra_src": [
+    "src/hermes_constants_scratch.c"
+  ]
 }

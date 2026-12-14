@@ -7,6 +7,7 @@
   "py_module": "agent/trace_upload.py",
   "py_fn": "_content_to_blocks",
   "extra_src": [
+    "src/agent/trace_upload.c",
     "lib/libjson/json.c"
   ],
   "classification": "PORTED",
@@ -26,5 +27,8 @@
   "supersedes": [
     "agent_trace_upload_py___content_to_blocks"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/trace_upload.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

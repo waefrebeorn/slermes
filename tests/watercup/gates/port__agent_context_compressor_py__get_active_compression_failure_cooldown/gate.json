@@ -17,6 +17,7 @@
     "{\"session_id\": \"s1\", \"store\": {\"cooldown_until\": 0, \"remaining_seconds\": 0, \"error\": \"x\"}}"
   ],
   "extra_src": [
+    "src/agent/context_compressor_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "note": "PORTED (measured shape). Active cooldown local-state read.",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_get_active_compression_failure_cooldown (local/refresh/store/hygiene arms; store via seam). wc_fast MATCH, 8 fixtures. Store-interface (_persistence) path unmeasured -- gate drives the session_db getter path.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/context_compressor_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

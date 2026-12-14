@@ -11,6 +11,7 @@
     "{\"task_id\": \"t1\", \"epoch\": 5, \"epochs\": {\"t1\": 7, \"t2\": 9}}"
   ],
   "extra_src": [
+    "src/gateway/port_gateway_run.c",
     "lib/libjson/json.c",
     "src/gateway/platforms/api_server_ports.c"
   ],
@@ -29,5 +30,8 @@
     "gateway_platforms_api_server_py___clear_turn_process_ownership"
   ],
   "note": "PORTED (measured shape). Epoch pruning only for current claimant; agent fields cleared.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

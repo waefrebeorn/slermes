@@ -13,6 +13,7 @@
     "{\"state\": {\"captured_at\": 1000.0, \"requests_min\": {\"limit\": 100, \"remaining\": 10, \"reset_seconds\": 45, \"captured_at\": 1000.0}, \"tokens_min\": {\"limit\": 1000, \"remaining\": 100, \"reset_seconds\": 20, \"captured_at\": 1000.0}}, \"now\": 1000.0}"
   ],
   "extra_src": [
+    "src/agent/rate_limit_tracker.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -31,5 +32,8 @@
   "supersedes": [
     "port__agent_rate_limit_tracker_py__format_rate_limit_display"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/rate_limit_tracker.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -17,6 +17,7 @@
     "{\"actual\": \"win:0\", \"expected\": \"win:0\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/web_server_lifecycle.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -36,5 +37,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new wsl39_parent_markers_match_json. wc_fast MATCH, 8 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/web_server_lifecycle.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

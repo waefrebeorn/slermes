@@ -11,6 +11,7 @@
     "{\"fx_hex\": \"7b22636f6d6d656e7473223a205b5d7d\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_lifecycle.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -30,5 +31,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new ksw31_latest_blackboard_json (comments seam, hex-wrapped). wc_fast MATCH, 2 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/kanban_lifecycle.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

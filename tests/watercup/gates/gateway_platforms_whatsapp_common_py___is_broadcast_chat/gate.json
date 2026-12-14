@@ -15,6 +15,7 @@
     "{\"value\": \"\"}"
   ],
   "extra_src": [
+    "src/gateway/platforms/whatsapp_common.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "supersedes": [
     "port__gateway_platforms_whatsapp_common_py___is_broadcast_chat"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/platforms/whatsapp_common.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

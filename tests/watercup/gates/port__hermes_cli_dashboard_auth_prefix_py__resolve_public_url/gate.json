@@ -15,6 +15,7 @@
     "{\"has_own\": false, \"env_raw\": \"https://bad host.example\", \"config\": {\"dashboard\": {\"public_url\": \"also bad\"}}}"
   ],
   "extra_src": [
+    "src/hermes_cli/dashboard_auth/prefix.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -34,5 +35,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new px26_resolve_public_url_json (own/env/config seams). wc_fast MATCH, 6 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/dashboard_auth/prefix.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

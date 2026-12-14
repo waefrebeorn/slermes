@@ -19,6 +19,7 @@
     "{\"cache_write_tokens\":77}"
   ],
   "extra_src": [
+    "src/agent/usage_pricing.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "classification": "PORTED",
   "previous_classification": "PORTED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/usage_pricing.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

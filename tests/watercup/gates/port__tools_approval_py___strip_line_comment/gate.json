@@ -12,6 +12,7 @@
     "{\"line\": \"#whole\", \"start\": 0}"
   ],
   "extra_src": [
+    "src/tools/approval_smart.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -37,7 +38,8 @@
   "evidence_level": "unclassified_form",
   "moved_from": "tools/approval_smart.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/approval_smart.py -> approval/smart.py (quarry git rename record)"
+    "py_module re-pointed 2026-12-13: tools/approval_smart.py -> approval/smart.py (quarry git rename record)",
+    "extra_src += src/tools/approval_smart.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- ModuleNotFoundError: No module named 'tools.approval_smart' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

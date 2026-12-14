@@ -15,6 +15,7 @@
     "{\"content_hex\": \"\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/dump.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "supersedes": [
     "port__hermes_cli_dump_py___dotenv_key_names"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/dump.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

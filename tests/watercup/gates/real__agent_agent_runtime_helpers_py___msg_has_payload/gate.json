@@ -20,6 +20,7 @@
     "{\"role\": \"assistant\", \"content\": \"\"}"
   ],
   "extra_src": [
+    "src/agent/agent_message_payload.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -37,5 +38,8 @@
     "agent_runtime_helpers_msg_has_payload"
   ],
   "note": "PORTED 11/11 with real message dicts. The C entry takes a parsed json_t*, so the fixture IS the argument -- no encoding layer. Discriminating cases: content:'' WITH codex_message_items present must be TRUE (the structural checks are ORed and always run -- an early return on string content made them unreachable and rewrote designed-empty Codex turns); whitespace-only reasoning_content must be FALSE while 'x' is TRUE; list-of-blocks content is judged by its blocks; content:None is not a payload but content:0/False/{} would count, because Python tests `content not in (None, \"\")`.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/agent_message_payload.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

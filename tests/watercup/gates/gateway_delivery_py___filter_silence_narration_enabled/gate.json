@@ -12,6 +12,7 @@
     "{\"filter\": null, \"config_missing_attr\": true}"
   ],
   "extra_src": [
+    "src/gateway/delivery.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,5 +29,8 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness vs YAML config path (env arm diverges from Python attr-only read \u2014 unmeasured). wc_fast MATCH, 3 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/delivery.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

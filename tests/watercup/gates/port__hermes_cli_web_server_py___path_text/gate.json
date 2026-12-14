@@ -13,6 +13,7 @@
     "{\"raw_path\": \"bad\\u0000path\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/web_server_files.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "relabel_note": "PORTED (measured 2026-12-09): new wsf39_path_text_json. wc_fast MATCH, 4 fixtures.",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/web_server_files.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

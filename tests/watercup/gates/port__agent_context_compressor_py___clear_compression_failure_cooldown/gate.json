@@ -12,6 +12,7 @@
     "{\"session_id\": \"\"}"
   ],
   "extra_src": [
+    "src/agent/context_compressor_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,5 +29,8 @@
   "note": "PORTED (measured shape). Cooldown clear with cancellation fence (durable seams primed).",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_clear_compression_failure_cooldown (cancelled fence via _compression_cancelled_check). wc_fast MATCH, 3 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/context_compressor_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

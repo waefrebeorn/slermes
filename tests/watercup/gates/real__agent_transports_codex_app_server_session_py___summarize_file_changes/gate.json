@@ -7,6 +7,7 @@
   "py_module": "agent/transports/codex_app_server_session.py",
   "py_fn": "_summarize_file_changes",
   "extra_src": [
+    "src/agent/transports/codex_app_server_session.c",
     "lib/libjson/json.c"
   ],
   "classification": "PORTED",
@@ -25,5 +26,8 @@
   ],
   "previous_classification": "PORTED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/transports/codex_app_server_session.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -15,6 +15,7 @@
     "bash"
   ],
   "extra_src": [
+    "src/hermes_cli/display_tool_preview.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__agent_display_py__verb_drops_preview"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/display_tool_preview.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

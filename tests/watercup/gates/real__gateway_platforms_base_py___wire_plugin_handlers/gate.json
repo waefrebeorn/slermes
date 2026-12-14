@@ -12,6 +12,7 @@
     "{\"factories\": [{\"qualname\": \"fc\", \"plugin\": \"p3\", \"raises\": false}], \"native_same\": false, \"wired_before\": [\"p3|fc\"]}"
   ],
   "extra_src": [
+    "src/gateway/port_gateway_run.c",
     "lib/libjson/json.c",
     "src/gateway/platforms/base_cores.c"
   ],
@@ -27,5 +28,8 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Idempotent factory wiring with native-reset + recorded failures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

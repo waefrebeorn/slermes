@@ -11,7 +11,15 @@
     "world",
     "",
     "test123",
-    "NULL"
+    "NULL",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -33,5 +41,8 @@
     "hermes_cli_oneshot_py__run_oneshot",
     "port__agent_oneshot_py__run_oneshot",
     "port__hermes_cli_oneshot_py__run_oneshot"
+  ],
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ]
 }

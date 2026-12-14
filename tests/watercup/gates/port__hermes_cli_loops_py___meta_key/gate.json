@@ -11,6 +11,7 @@
     "{\"session_id\": \"\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/loops.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -32,5 +33,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new lp32_meta_key_json; stale extra_src dropped. wc_fast MATCH, 2 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/loops.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

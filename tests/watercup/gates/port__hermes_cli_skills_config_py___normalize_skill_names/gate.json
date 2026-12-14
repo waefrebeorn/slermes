@@ -7,6 +7,7 @@
   "py_module": "hermes_cli/skills_config.py",
   "py_fn": "_normalize_skill_names",
   "extra_src": [
+    "src/hermes_cli/skills_config.c",
     "lib/libjson/json.c"
   ],
   "classification": "PORTED",
@@ -22,12 +23,24 @@
     "[\"z\", \"a\", \"m\"]",
     "[\"  \", \"   \"]",
     "5",
-    "{}"
+    "{}",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "supersedes": [
     "hermes_cli_skills_config_py___normalize_skill_names"
   ],
   "previous_classification": "PORTED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
+    "extra_src += src/hermes_cli/skills_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

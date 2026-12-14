@@ -16,6 +16,7 @@
     "{\"argv\": []}"
   ],
   "extra_src": [
+    "src/hermes_cli/relaunch.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
     "port__hermes_cli_relaunch_py___extract_inherited_flags",
     "relaunch_extract_inherited_flags"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/relaunch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

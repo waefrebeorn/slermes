@@ -18,6 +18,7 @@
     "{}"
   ],
   "extra_src": [
+    "src/agent/credential_pool.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new cp_is_manual_source port; wc_fast MATCH, 9 fixtures. Keeper over real__ twin. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with real__agent_credential_pool_py___is_manual_source; this gate is the keeper",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/credential_pool.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

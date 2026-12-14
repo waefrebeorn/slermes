@@ -12,6 +12,7 @@
     "{\"home\": \"C:/Users/tester/.slermes-wc-pair\", \"pairing_dir\": \"C:/custom/pair\", \"legacy_full\": false}"
   ],
   "extra_src": [
+    "src/gateway/pairing.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,5 +29,8 @@
   "relabel_note": "PORTED (measured 2026-12-08): new gpr_default_pairing_dir_json (home/legacy seam). wc_fast MATCH, 3 fixtures.",
   "note": "PORTED (measured shape). Default pairing dir primed arm (seam primed, probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/pairing.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

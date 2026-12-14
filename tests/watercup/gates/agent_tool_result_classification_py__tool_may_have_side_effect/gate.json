@@ -15,6 +15,7 @@
     "totally_unknown_tool"
   ],
   "extra_src": [
+    "src/agent/tool_result_classification.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__agent_tool_result_classification_py__tool_may_have_side_effect"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/tool_result_classification.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

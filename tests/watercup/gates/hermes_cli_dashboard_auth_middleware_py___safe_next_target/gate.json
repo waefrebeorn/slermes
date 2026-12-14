@@ -22,6 +22,7 @@
     "{\"path\": \"/deep link\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/dashboard_auth/middleware.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -40,5 +41,8 @@
   "supersedes": [
     "port__hermes_cli_dashboard_auth_middleware_py___safe_next_target"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/dashboard_auth/middleware.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -14,6 +14,7 @@
     "{\"ev\": {\"kind\": 7}}"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_diagnostics.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -37,5 +38,8 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the twin cupped a RAW int (kind=7) into a str cup, which is not cup-representable; the C renders \"7\" per str() semantics. Twin now projects str(); C unchanged; 5/5 MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/kanban_diagnostics.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

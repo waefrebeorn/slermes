@@ -15,7 +15,15 @@
     "managed-marker",
     "gitdir",
     "gitfile",
-    "none"
+    "none",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,5 +44,8 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Chain implemented earlier for recommended_update_command; gate cups stamp precedence, docker-home guard, managed fallback (lower+dash), .git dir/gitfile. /nix/store branch not constructible in sandbox (noted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

@@ -19,9 +19,19 @@
     "headless",
     "AUTO",
     "bogus",
-    "Direct "
+    "Direct ",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/tools/tool_backend_helpers.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -37,5 +47,9 @@
   "supersedes": [
     "real__tools_tool_backend_helpers_py__coerce_modal_mode"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
+    "extra_src += src/tools/tool_backend_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

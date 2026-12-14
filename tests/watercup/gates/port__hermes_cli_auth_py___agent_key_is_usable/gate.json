@@ -14,6 +14,7 @@
     "{\"state\": {\"agent_key\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAwMDA1LjAsICJzY29wZSI6ICJpbmZlcmVuY2U6aW52b2tlIn0.c2ln\"}, \"min_ttl_seconds\": 60, \"now\": 1700000000.0}"
   ],
   "extra_src": [
+    "src/hermes_cli/auth_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -45,7 +46,8 @@
   "evidence_level": "unclassified_form",
   "moved_from": "hermes_cli/auth.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/hermes_cli/auth_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

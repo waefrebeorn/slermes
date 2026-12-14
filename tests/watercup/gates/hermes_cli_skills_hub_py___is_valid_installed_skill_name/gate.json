@@ -22,9 +22,19 @@
     "Index",
     "a",
     "9",
-    "ab9_-"
+    "ab9_-",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/hermes_cli/skills_hub.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -40,5 +50,9 @@
   "supersedes": [
     "port__hermes_cli_skills_hub_py___is_valid_installed_skill_name"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
+    "extra_src += src/hermes_cli/skills_hub.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

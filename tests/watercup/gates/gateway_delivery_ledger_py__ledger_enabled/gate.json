@@ -17,6 +17,7 @@
     "{\"config\": {\"gateway\": null}}"
   ],
   "extra_src": [
+    "src/gateway/delivery_ledger.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "supersedes": [
     "port__gateway_delivery_ledger_py__ledger_enabled"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/delivery_ledger.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -14,6 +14,7 @@
     "{\"env\": null, \"bound_host\": \"\", \"wildcards\": []}"
   ],
   "extra_src": [
+    "src/hermes_cli/web_server_chat_argv.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -36,5 +37,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new wsc40_resolve_client_ws_host_json. wc_fast MATCH, 5 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/web_server_chat_argv.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

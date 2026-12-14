@@ -14,6 +14,7 @@
     "{\"entry\": {\"flags\": \"x\"}, \"legacy_path\": [\"flags\", \"allow_x\"]}"
   ],
   "extra_src": [
+    "src/hermes_cli/plugin_capabilities_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "port__hermes_cli_plugin_capabilities_py___legacy_gate_set"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/plugin_capabilities_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

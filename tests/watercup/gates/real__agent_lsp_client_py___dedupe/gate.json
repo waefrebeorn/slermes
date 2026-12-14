@@ -13,6 +13,7 @@
     "{\"lists\": [[{\"message\": \"x\", \"range\": {\"start\": {\"line\": 1, \"character\": 0}, \"end\": {\"line\": 1, \"character\": 2}}}, {\"message\": \"x\", \"range\": {\"start\": {\"line\": 5, \"character\": 0}, \"end\": {\"line\": 5, \"character\": 2}}}]]}"
   ],
   "extra_src": [
+    "src/agent/lsp/client.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to w23 dedupe port. wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). Dedupe duplicate arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/lsp/client.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

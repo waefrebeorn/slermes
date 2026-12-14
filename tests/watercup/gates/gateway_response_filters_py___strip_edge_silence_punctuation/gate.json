@@ -13,9 +13,29 @@
     "hello.",
     "(hi)",
     "  NO_REPLY  ",
-    "!!!test!!!"
+    "!!!test!!!",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b",
+    "$abc",
+    "+abc",
+    "=abc",
+    "~abc",
+    "\"abc\"",
+    "'abc'",
+    ".abc ",
+    "[SILENT",
+    "abc]",
+    ";abc;",
+    "  abc  "
   ],
   "extra_src": [
+    "src/gateway/response_filters.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +54,8 @@
   "supersedes": [
     "port__gateway_response_filters_py___strip_edge_silence_punctuation"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

@@ -14,6 +14,7 @@
     "{\"kind\": \"epoch\", \"value\": \"garbage\", \"coerced\": 0.0}"
   ],
   "extra_src": [
+    "src/hermes_cli/session_export_wrappers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -47,5 +48,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new sex36_format_timestamp_json. wc_fast MATCH, 5 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/session_export_wrappers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -17,6 +17,7 @@
     "{\"raw\": \"  CODEC_RESPONSES \"}"
   ],
   "extra_src": [
+    "src/hermes_cli/runtime_provider.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new rp_parse_api_mode_json (registered seam). wc_fast MATCH, 8 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/runtime_provider.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

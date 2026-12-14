@@ -18,6 +18,7 @@
     "{\"value\": \"Wed, 21 Oct 2015 07:28:00 GMT\"}"
   ],
   "extra_src": [
+    "src/agent/retry_utils_ports.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -40,5 +41,8 @@
   "supersedes": [
     "retry_utils_ladder"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/retry_utils_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

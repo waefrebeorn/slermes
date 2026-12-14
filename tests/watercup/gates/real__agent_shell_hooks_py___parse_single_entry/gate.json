@@ -7,6 +7,7 @@
   "py_module": "agent/shell_hooks.py",
   "py_fn": "_parse_single_entry",
   "extra_src": [
+    "src/agent/shell_hooks.c",
     "lib/libjson/json.c"
   ],
   "classification": "PORTED",
@@ -33,5 +34,8 @@
   ],
   "previous_classification": "PORTED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/shell_hooks.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

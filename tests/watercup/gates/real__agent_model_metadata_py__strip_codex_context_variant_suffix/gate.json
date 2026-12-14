@@ -13,7 +13,15 @@
     "gpt-5.5-900k",
     "gpt-5.6-sol",
     "openai/gpt-6-sol-900k",
-    ""
+    "",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,5 +43,8 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the C port had gated the strip on is_codex_900k_base(base), but the reference is syntactic (raw[:-len(\"-900k\")] on a case-insensitive suffix match). Removed the eligibility branch; wc_run 7/7 MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

@@ -14,6 +14,7 @@
     "{\"content\": \"keep \\ud83d\\ude00 emoji\"}"
   ],
   "extra_src": [
+    "src/gateway/platforms/whatsapp_common.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -38,5 +39,8 @@
   "py_fn_repaired_from": "_sanitize_outbound_text",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new wa_sanitize_outbound_json. wc_fast MATCH, 5 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/platforms/whatsapp_common.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

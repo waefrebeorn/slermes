@@ -11,6 +11,7 @@
     "{\"ids\": [], \"pricing\": {}}"
   ],
   "extra_src": [
+    "src/hermes_cli/models.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -27,5 +28,8 @@
   "relabel_note": "PORTED (measured 2026-12-09): new ms34_union_portal_paid_json. wc_fast MATCH, 2 fixtures.",
   "note": "PORTED (measured shape). Union with portal paid recommendations primed payload (seams primed, probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -15,7 +15,15 @@
     " grok-4.6 ",
     "grok-4.7",
     "grok-46",
-    "grok-4.6.1"
+    "grok-4.6.1",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -37,5 +45,8 @@
   ],
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured: 9/9 cups MATCH LIVE Python. strip().lower().replace('_','-').rsplit('/',1)[-1], then == 'grok-4.6' or startswith('grok-4.6-'); the trailing dash matters \u2014 'grok-4.6mini' and 'grok-4.6.1' are NOT the family, and 'GROK_4.6' IS.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

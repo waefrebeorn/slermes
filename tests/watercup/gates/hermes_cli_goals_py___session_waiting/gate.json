@@ -14,6 +14,7 @@
     "{\"session_id\": null, \"waiting\": true}"
   ],
   "extra_src": [
+    "src/hermes_cli/goals.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
     "port__hermes_cli_goals_py___session_waiting"
   ],
   "note": "PORTED (measured shape). Session waiting primed registry arm (seam primed, probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/goals.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -14,6 +14,7 @@
     "{\"reasoning\":\"line1\\nline2\"}"
   ],
   "extra_src": [
+    "src/agent/agent_message_sanitize.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to extract_reasoning (agent_message_sanitize.c) with the twin's fixed content \"ans\" and falsy-reasoning default mirrored; 5 cases (absent -> think1, explicit reasoning, empty -> think1, padded reasoning preserved unstripped, embedded newline preserved). Twin scope only: reasoning_content/reasoning_details/inline-content extraction arms are not exercised by this twin and remain unmeasured here.",
   "note": "PORTED (measured shape). Extract reasoning attr arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/agent_message_sanitize.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

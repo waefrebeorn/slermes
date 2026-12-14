@@ -15,6 +15,7 @@
     "{\"current_base\": \"\", \"choice\": 9}"
   ],
   "extra_src": [
+    "src/hermes_cli/model_setup_flows.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the port's ZAI table was in a stale order (generic endpoints first). auth_zai_kimi.ZAI_ENDPOINTS lists the Coding Plan endpoints FIRST, then Global before China, and the picker indexes that list, so choice=1 resolved to plain cn instead of coding-cn (the cups were literally swapped between fixtures 0 and 4). Table reordered with the upstream rationale; 6/6 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/model_setup_flows.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

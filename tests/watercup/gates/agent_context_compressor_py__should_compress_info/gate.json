@@ -19,6 +19,7 @@
     "{\"threshold_tokens\": 1000, \"prompt_tokens\": 1000}"
   ],
   "extra_src": [
+    "src/agent/context_compressor_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired from traced copy to cc_flow_should_compress_info (same wiring as should_compress keeper). wc_fast MATCH, 10 fixtures. real__ sibling fake traced-inline PORTED -> DUPLICATE.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/context_compressor_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

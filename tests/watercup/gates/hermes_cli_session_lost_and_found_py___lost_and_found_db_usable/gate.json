@@ -12,6 +12,7 @@
     "{\"kind\":\"table\"}"
   ],
   "extra_src": [
+    "src/persistence/sqlite/admin/session_lost_and_found_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -31,5 +32,8 @@
   "supersedes": [
     "port__persistence_sqlite_admin__lost_and_found_py___lost_and_found_db_usable"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/persistence/sqlite/admin/session_lost_and_found_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

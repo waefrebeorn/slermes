@@ -24,6 +24,7 @@
     ""
   ],
   "extra_src": [
+    "src/agent/model_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -43,5 +44,8 @@
   "note": "sentinel had junk inputs; now covers eligible bases, vendor-prefixed ids, dated snapshots (valid and malformed), the -900k suffix rejection, and a base that is eligible but NOT a snapshot carrier",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured 15/15 against LIVE Python. Sentinel replaced. Covers eligible bases, vendor-prefixed ids (openai/...), dated snapshots of the snapshot-carrying bases, a malformed date (gpt-5.6-sol-2026-7-9), the -900k suffix rejection, a base that is eligible but not a snapshot carrier (gpt-5.4-2026-01-01 must be False), whitespace padding, and a bare 'openai/' that leaves an empty slug.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

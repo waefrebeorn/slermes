@@ -11,6 +11,7 @@
     "{\"messages\": [{\"role\": \"user\", \"content\": \"real one\"}, {\"role\": \"user\", \"content\": \"scaffold\"}], \"real_flags\": [true, false]}"
   ],
   "extra_src": [
+    "src/gateway/port_gateway_run.c",
     "lib/libjson/json.c",
     "src/agent/compression_facade.c"
   ],
@@ -26,5 +27,8 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Latest real user task snapshot line (repr quoted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

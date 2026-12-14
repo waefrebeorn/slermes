@@ -12,6 +12,7 @@
     "{\"model_id\": \"\", \"alias_map\": {}}"
   ],
   "extra_src": [
+    "src/hermes_cli/models.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -31,5 +32,8 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ms33_model_dedup_key_json. wc_fast MATCH, 3 fixtures.",
   "note": "PORTED (measured shape). Model dedup key alias fold (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

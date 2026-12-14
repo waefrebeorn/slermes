@@ -238,21 +238,45 @@ int cli_gateway_response_filters_is_autonomous_silence_response(const char *resp
 
 /* === dissolved from ports_wrappers.c === */
 /* PoP: gateway_response_filters_u_strip_edge_silence_punctuation @ gateway/response_filters.py:_strip_edge_silence_punctuation */
+/* Python:
+ *   _is_edge_punctuation(ch) = ch not in "[]" and unicodedata.category(ch).startswith("P")
+ *   strip edge punctuation, then text[start:end].strip()
+ *
+ * Two corrections over the previous body:
+ *  - ispunct() is NOT the same set as Unicode category P. '$', '+', '<', '=', '>', '^', '`', '|', '~'
+ *    are category S (symbols) in Unicode, so Python leaves them at the edge; ispunct() strips them.
+ *    Measured: "$abc" kept its '$' in Python and lost it here.
+ *  - the final .strip() removes all six Python whitespace characters; '\\r' '\\f' '\\v' were kept.
+ */
+static int rf_is_edge_punct(unsigned char c) {
+    if (c == '[' || c == ']') return 0;
+    if (!ispunct(c)) return 0;
+    /* ASCII characters Python classifies as S (symbol), not P (punctuation). */
+    switch (c) {
+    case '$': case '+': case '<': case '=': case '>': case '^': case '`': case '|': case '~':
+        return 0;
+    default:
+        return 1;
+    }
+}
+
 const char *gateway_response_filters_u_strip_edge_silence_punctuation(const char *arg) {
-    /* Python: strip edge punctuation except [] markers, then whitespace. Returns a string. */
     static char out[8192];
     if (!arg) { out[0] = '\0'; return out; }
     size_t len = strlen(arg);
     size_t start = 0, end = len;
-    while (start < end && arg[start] != '[' && arg[start] != ']' && ispunct((unsigned char)arg[start])) start++;
-    while (end > start && arg[end-1] != '[' && arg[end-1] != ']' && ispunct((unsigned char)arg[end-1])) end--;
-    while (start < end && (arg[start] == ' ' || arg[start] == '\t' || arg[start] == '\n')) start++;
-    while (end > start && (arg[end-1] == ' ' || arg[end-1] == '\t' || arg[end-1] == '\n')) end--;
+    while (start < end && rf_is_edge_punct((unsigned char)arg[start])) start++;
+    while (end > start && rf_is_edge_punct((unsigned char)arg[end-1])) end--;
+    while (start < end && (arg[start] == ' ' || arg[start] == '\t' || arg[start] == '\n'
+                           || arg[start] == '\r' || arg[start] == '\f' || arg[start] == '\v')) start++;
+    while (end > start && (arg[end-1] == ' ' || arg[end-1] == '\t' || arg[end-1] == '\n'
+                           || arg[end-1] == '\r' || arg[end-1] == '\f' || arg[end-1] == '\v')) end--;
     size_t n = end - start;
     if (n >= sizeof out) n = sizeof out - 1;
     memcpy(out, arg + start, n);
     out[n] = '\0';
-    return out;}
+    return out;
+}
 
 /* PoP: gateway_response_filters_u_canonical_silence_candidates @ gateway/response_filters.py:_canonical_silence_candidates */
 int gateway_response_filters_u_canonical_silence_candidates(const char *arg) {

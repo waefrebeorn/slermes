@@ -17,6 +17,7 @@
     "{\"value\": null}"
   ],
   "extra_src": [
+    "src/gateway/session.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "relabel_note": "PORTED (measured 2026-12-08): new gsess_is_path_unsafe_json. wc_fast MATCH, 8 fixtures.",
   "note": "PORTED (measured shape). Is path unsafe traversal arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/session.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

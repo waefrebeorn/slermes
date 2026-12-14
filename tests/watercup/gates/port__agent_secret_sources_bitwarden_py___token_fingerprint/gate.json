@@ -12,6 +12,7 @@
     "{\"material\": \"abc\"}"
   ],
   "extra_src": [
+    "src/agent/secret_sources/bitwarden_ports.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -38,7 +39,8 @@
   "evidence_level": "unclassified_form",
   "moved_from": "agent/secret_sources/bitwarden.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: agent/secret_sources/bitwarden.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: agent/secret_sources/bitwarden.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/agent/secret_sources/bitwarden_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "[0] {\"material\": \"test-token  C=854fbb842db9  PY=65d7ef01e973  <<< CUP MISMATCH (FAP) [1] {\"material\": \"\"}  C=d0b8e865677f  PY=5e56dfde49a9  <<< CUP MISMATCH (FAP) [2] {\"material\": \"abc\"}  C=305a79172b33  PY=b7ae527bbfb1  <<< CUP MISMATCH (FAP)"
 }

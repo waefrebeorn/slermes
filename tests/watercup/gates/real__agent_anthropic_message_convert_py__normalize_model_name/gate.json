@@ -17,6 +17,7 @@
     "{}"
   ],
   "extra_src": [
+    "src/agent/provider_anthropic.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to normalize_model_name (provider_anthropic.c, preserve_dots=false like the twin); 8 discriminating cases (claude dots, anthropic/ strip, double prefix, non-Claude dots kept, bedrock region id kept, uppercase prefix strip, empty and absent model arms). Port fixes: is_bedrock_model_id now implements Python region-prefix table case-insensitively (was case-sensitive anthropic.claude- plus an invented bedrock+anthropic substring heuristic), and dot conversion also accepts a remaining anthropic/ prefix as Python does.",
   "note": "PORTED (measured shape). Normalize model name claude-dots arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/provider_anthropic.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

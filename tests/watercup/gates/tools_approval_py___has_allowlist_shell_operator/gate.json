@@ -17,6 +17,7 @@
     "git status"
   ],
   "extra_src": [
+    "src/tools/approval_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -37,7 +38,8 @@
   "note": "REAL GAP, measured: same quote-aware divergence; the C port implements the unquoted-path subset only.",
   "moved_from": "tools/approval_floors.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/approval_floors.py -> approval/floors.py (quarry git rename record)"
+    "py_module re-pointed 2026-12-13: tools/approval_floors.py -> approval/floors.py (quarry git rename record)",
+    "extra_src += src/tools/approval_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "relabeled_at": "2026-12-13"
 }

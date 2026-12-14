@@ -23,6 +23,7 @@
     "{\"status_code\": 200}"
   ],
   "extra_src": [
+    "src/agent/error_classifier_bits.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -41,5 +42,8 @@
   "supersedes": [
     "port__agent_error_classifier_py___extract_status_code"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/error_classifier_bits.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

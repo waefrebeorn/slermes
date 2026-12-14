@@ -18,6 +18,7 @@
     "42"
   ],
   "extra_src": [
+    "src/agent/model_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
     "agent_model_metadata_py___estimate_message_tokens_without_images"
   ],
   "measured_note": "MEASURED 2026-11-28: all 9 cups MATCH LIVE Python. The C symbol was a TAB-ECHO STUB that parsed a \"msg\\tstate\\ttokens\" argument and printed the third field (its own answer); it now parses the message JSON and computes shadow -> repr -> token count in provider_metadata.c. Fixtures: plain text, reasoning dup, multimodal dict, output parts, persistence fields, codex items, image parts, CJK, and a NON-OBJECT (42). The sibling gate agent_model_metadata_py___estimate_message_tokens_without_images is a declared DUPLICATE and was left alone.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

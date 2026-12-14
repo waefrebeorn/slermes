@@ -22,6 +22,7 @@
     "{\"output\": [{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"  a  \"}, {\"type\": \"text\", \"text\": \"  b  \"}]}]}"
   ],
   "extra_src": [
+    "src/tools/x_search_tool.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -41,6 +42,7 @@
   "relabeled_at": "2026-12-13",
   "moved_from": "tools/x_search_tool.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/x_search_tool.py -> plugins/web/xai/x_search.py (quarry git rename record)"
+    "py_module re-pointed 2026-12-13: tools/x_search_tool.py -> plugins/web/xai/x_search.py (quarry git rename record)",
+    "extra_src += src/tools/x_search_tool.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ]
 }

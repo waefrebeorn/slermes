@@ -12,6 +12,7 @@
     "{\"contract\": {\"outcome\": \"o\"}}"
   ],
   "extra_src": [
+    "src/hermes_cli/goals.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,5 +29,8 @@
   "relabel_note": "PORTED (measured 2026-12-08): new gl27_contract_to_dict_json (GoalContract). wc_fast MATCH, 3 fixtures.",
   "note": "PORTED (measured shape). To dict empty-contract fields arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/goals.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

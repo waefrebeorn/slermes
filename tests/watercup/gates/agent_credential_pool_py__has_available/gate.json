@@ -23,6 +23,7 @@
     "{\"entries\": [{\"id\": \"a\", \"auth_type\": \"api_key\", \"access_token\": \"tok\", \"last_status\": \"exhausted\", \"last_status_at\": 99970.0, \"last_error_code\": 403, \"failure_reason\": \"billing\"}], \"now\": 100000.0}"
   ],
   "extra_src": [
+    "src/agent/credential_pool_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -40,5 +41,8 @@
   "classification": "PORTED",
   "relabel_note": "Re-verified 2026-12-13: the twin stand-in omitted PooledCredential.extra, and __getattr__ falls back to self.extra for unset fields (cooldown_kind, transient_strikes), so every probe raised AttributeError while the C answered. extra added; 14/14 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/credential_pool_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

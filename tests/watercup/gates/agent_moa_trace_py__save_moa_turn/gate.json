@@ -15,6 +15,7 @@
     "{\"session_id\": \"sess-1\", \"preset_name\": \"default\", \"references\": [[\"ref-1\", \"ignored-text\", {\"model\": \"m1\", \"provider\": \"p1\", \"temperature\": 0.5, \"messages\": [], \"output\": \"r-out\", \"usage\": {\"input_tokens\": 3}, \"cost_usd\": 0.1}]], \"aggregator_label\": \"agg\", \"aggregator_model\": \"am\", \"aggregator_provider\": \"ap\", \"aggregator_temperature\": 0.3, \"aggregator_input_messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"aggregator_output\": \"final\", \"aggregator_streamed\": false, \"enabled\": false}"
   ],
   "extra_src": [
+    "src/agent/moa_trace.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__agent_moa_trace_py__save_moa_turn"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/moa_trace.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

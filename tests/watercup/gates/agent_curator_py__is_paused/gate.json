@@ -17,6 +17,7 @@
     "{\"state\": {\"paused\": null}}"
   ],
   "extra_src": [
+    "src/agent/curator_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): ports were substring scans over serialized JSON (wrong on Python-truthiness cases like enabled:\"false\" / paused:1); now parse JSON + Python bool() semantics. Harnesses rewritten to fixture config/state (temp .curator_state for is_paused). wc_fast MATCH.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/curator_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

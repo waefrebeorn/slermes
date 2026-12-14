@@ -17,7 +17,9 @@
     "QzpcUHl0aG9uXFNjcmlwdHNccGlwLmV4ZSBpbnN0YWxsIHg=",
     "cGlwIGxpc3Q="
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/hermes_cli/update_cmd.c"
+  ],
   "cflags": [],
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
@@ -26,5 +28,8 @@
   "supersedes": [
     "port__hermes_cli_update_cmd_py___called_process_error_is_python_dep_install"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/update_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

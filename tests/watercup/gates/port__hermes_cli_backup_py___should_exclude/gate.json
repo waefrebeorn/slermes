@@ -29,6 +29,7 @@
     "sessions/abc.jsonl"
   ],
   "extra_src": [
+    "src/hermes_cli/backup.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -51,5 +52,8 @@
     "hermes_cli_backup_py___should_exclude"
   ],
   "fixture_note": "root-scoped rules are the discrimination: models/ at a home root is a download cache but a skill's models/ is user data; cache/ is excluded except the media subdirs; the bridge log, provider-plugin snapshots, host-managed roots and the state.db emergency/retired-wal prefixes are all excluded, while a plain '.bak' name is not",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/backup.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

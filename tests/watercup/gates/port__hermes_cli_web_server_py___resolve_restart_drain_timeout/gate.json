@@ -12,6 +12,7 @@
     "{\"import_fails\": true, \"fallback\": 30.0}"
   ],
   "extra_src": [
+    "src/hermes_cli/web_server_lifecycle.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,5 +29,8 @@
   "relabel_note": "PORTED (measured 2026-12-09): new wsl40_resolve_restart_drain_timeout_json. wc_fast MATCH, 3 fixtures.",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/web_server_lifecycle.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -13,6 +13,7 @@
     "{\"env_api_key\": \"\", \"config\": {\"model\": {}}, \"asks\": [\"https://res.openai.azure.com/openai/v1\", \"2\", \"key-xyz\", \"\"], \"detect\": {\"api_mode\": \"chat_completions\", \"models\": [\"gpt-5.4\"], \"reason\": \"\"}, \"ctx_len\": 200000, \"current_model\": \"gpt-5.4\", \"load_cfg\": {\"model\": {\"provider\": \"azure-foundry\"}}, \"env_openai_base\": null, \"env_openai_key\": null, \"entra\": {\"adapter_missing\": true, \"installed\": true, \"info_ok\": true, \"env_sources\": [], \"error\": null, \"hint\": null, \"token_ok\": true, \"scope_default\": \"https://ai.azure.com/.default\"}, \"ask_endpoint\": \"https://res.openai.azure.com/openai/v1\", \"ask_auth\": \"2\", \"ask_api_key\": \"key-xyz\", \"ask_pick\": \"\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/model_setup_flows_azure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "note": "py_module re-pointed to hermes_cli/model_setup_flows_azure.py: the gate named a module that does not def _model_flow_azure_foundry (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "UNMEASURED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin)",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/model_setup_flows_azure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

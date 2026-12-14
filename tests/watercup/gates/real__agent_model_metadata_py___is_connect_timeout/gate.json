@@ -20,6 +20,7 @@
     ""
   ],
   "extra_src": [
+    "src/agent/model_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -39,5 +40,8 @@
   "note": "sentinel replaced; exact-class semantics measured, including the false positives the old body accepted",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured 11/11 against LIVE Python through real exception objects (the twin constructs the class and lets the reference isinstance() it, rather than comparing names). The old C widened the test twice: any name containing 'ConnectTimeout' (accepting requests' and urllib3's classes) and any name containing both 'connect' and 'timeout'. A read timeout is not a blackhole either. Only httpx.ConnectTimeout, optionally module-qualified, is accepted.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -16,6 +16,7 @@
     "{\"token\": null}"
   ],
   "extra_src": [
+    "src/hermes_cli/mcp_config.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "supersedes": [
     "port__hermes_cli_mcp_config_py___strip_bearer_prefix"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/mcp_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

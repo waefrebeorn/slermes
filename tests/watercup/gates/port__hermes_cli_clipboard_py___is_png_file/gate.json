@@ -16,6 +16,7 @@
     "missing"
   ],
   "extra_src": [
+    "src/hermes_cli/clipboard_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -39,5 +40,8 @@
   ],
   "previous_classification": "PORTED",
   "note": "PORTED (measured). Fixtures materialize real files (hex-encoded content in gate.json): exact 8-byte signature, signature+tail, 4-byte magic prefix only, truncated, empty, text, missing. C defect fixed: compared only the first 4 signature bytes; LIVE compares all 8 (_PNG_SIGNATURE).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/clipboard_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

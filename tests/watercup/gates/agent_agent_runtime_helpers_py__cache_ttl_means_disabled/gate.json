@@ -19,6 +19,7 @@
     "{\"kind\": \"str\", \"value\": \"FALSE\"}"
   ],
   "extra_src": [
+    "src/agent/agent_runtime_pure.c",
     "lib/libjson/json.c",
     "src/agent/runtime_helpers_ports.c",
     "src/hermes_cli/config_py_io.c",
@@ -49,5 +50,8 @@
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body.",
   "note": "PORTED 10/10. Was classified DUPLICATE and carried the auto-generated strings. Its C entry takes the Python value's SHAPE explicitly -- cache_ttl_means_disabled(ttl_str, is_bool, bool_val) -- because three of the five disable synonyms are not strings at all (`ttl is False`, `ttl is None`, and str(ttl).lower() in off/false/disabled/no/none). A plain string fixture can only reach two of them, so the fixtures are TAGGED (kind: str/none/false/true/int) and each side decodes the same semantic value. Measured: \"5m\"/\"1h\" are valid (not a disable), \"2h\" and 300 are unknown and NOT a disable, \"off\"/\"NONE\"/\"FALSE\" are disables, None and False are disables, True is not.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/agent_runtime_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

@@ -16,6 +16,7 @@
     "{\"text_hex\": \"\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/default_soul.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "supersedes": [
     "port__hermes_cli_default_soul_py__is_legacy_template_soul"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/default_soul.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

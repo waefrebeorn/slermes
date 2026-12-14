@@ -15,6 +15,7 @@
     "{\"provider\":\"ollama \",\"base_url\":\"http://example.invalid\",\"api_key\":\"\"}"
   ],
   "extra_src": [
+    "src/agent/image_routing.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
     "agent_image_routing_py___should_probe_ollama_vision"
   ],
   "note": "PORTED (measured 2026-12-08): harness wired to should_probe_ollama_vision (src/agent/image_routing.c) with JSON-object fixtures on the early branches; wc_fast verdict MATCH, 0 mismatches over 6 discriminating cases (provider ollama case/strip variants -> true, non-ollama/empty base_url -> false). NOT measured: the detect-probe branch (needs a live local server; fixtures deliberately avoid the network). Known unmeasured divergence on that branch: Python gates detect with is_local_server(base_url, provider) and forwards api_key; the C port calls detect_local_server_type(base_url, NULL) directly.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/image_routing.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

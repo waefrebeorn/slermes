@@ -14,6 +14,7 @@
     "{\"python_path\": \"/py3\", \"cache\": {}, \"probe_rc\": null}"
   ],
   "extra_src": [
+    "src/tools/code_execution_env.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -36,5 +37,8 @@
   "supersedes": [
     "tools_code_execution_tool_py___is_usable_python"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/tools/code_execution_env.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

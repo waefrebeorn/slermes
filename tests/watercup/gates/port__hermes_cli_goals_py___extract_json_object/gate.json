@@ -16,6 +16,7 @@
     "{\"raw_hex\": \"7b626164206a736f6e7d\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/goals.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -38,5 +39,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new gl26_extract_json_object_json (hex-wrapped). wc_fast MATCH, 7 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/goals.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

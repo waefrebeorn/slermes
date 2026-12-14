@@ -14,6 +14,7 @@
     "C:/Windows/win.ini"
   ],
   "extra_src": [
+    "src/agent/display_ports.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -35,5 +36,8 @@
   ],
   "classification": "PORTED",
   "fixture_note": "absolute paths both sides can read: a text file (content), a second text file, a DIRECTORY (IsADirectoryError -> None), a missing path (None). Relative paths cannot work: the gate runs each side in its own sandbox cwd.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/display_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

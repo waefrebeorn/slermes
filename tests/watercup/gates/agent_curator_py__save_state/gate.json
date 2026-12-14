@@ -14,6 +14,7 @@
     "{\"data\": {\"nested\": {\"deep\": {\"list\": [{\"k2\": 2, \"k1\": 1}]}}}}"
   ],
   "extra_src": [
+    "src/agent/curator_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -30,5 +31,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): cur_save_state re-renders sorted indent-2 (was verbatim). wc_fast MATCH, 5 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/curator_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

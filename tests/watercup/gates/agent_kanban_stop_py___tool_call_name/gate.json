@@ -16,7 +16,9 @@
     "{\"tc\": {\"name\": 123}}",
     "{\"tc\": {\"name\": null}}"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/agent/kanban_stop.c"
+  ],
   "cflags": [
     "-I",
     "include",
@@ -33,5 +35,8 @@
   "supersedes": [
     "port__agent_kanban_stop_py___tool_call_name"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/kanban_stop.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

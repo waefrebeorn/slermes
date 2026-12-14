@@ -16,6 +16,7 @@
     "{\"notification\": {\"clientState\": null}, \"expected\": \"s3cr3t\"}"
   ],
   "extra_src": [
+    "src/gateway/platforms/msgraph_webhook_security.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): verify_client_state empty-expected guard fixed. wc_fast MATCH, 7 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/platforms/msgraph_webhook_security.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

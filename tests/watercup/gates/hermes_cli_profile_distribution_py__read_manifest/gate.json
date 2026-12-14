@@ -18,6 +18,7 @@
     "bmFtZTogeAp2ZXJzaW9uOiAnJwo="
   ],
   "extra_src": [
+    "src/hermes_cli/profile_distribution_manifest.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "previous_classification": null,
   "classification": "PORTED",
   "note": "Fixture is the content of <profile>/distribution.yaml; both sides make a temp DIRECTORY because the reference takes a profile dir. Cup is canonical JSON, \"null\" (no manifest) or \"error\" (from_dict rejects). Covers: defaults (version 0.1.0), name stripping, blank/missing name, non-mapping document, non-list distribution_owned, path stripping with empty entries dropped, and falsy optionals omitted.\n\nPORTED (9/9 + yaml_load 14/14 in one batched run). env_requires items ARE measured: EnvRequirement.from_dict/to_dict is ported, including Python str() coercion for non-string scalars, required emitted only when False, and default only when not None. Two defects fixed to get here, both outside the port: the harness reported a non-JSON sentinel as null (four fixtures scored as a stub), and lib/libyaml leaked quotes from a quoted scalar inside a BLOCK SEQUENCE.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/profile_distribution_manifest.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

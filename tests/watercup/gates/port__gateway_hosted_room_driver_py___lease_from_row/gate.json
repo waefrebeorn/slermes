@@ -11,6 +11,7 @@
     "{\"row\": {\"room_id\": \"r1\", \"gateway_id\": \"g1\", \"authority_epoch\": 1, \"process_generation\": \"p1\", \"lease_generation\": 1, \"expires_at\": 1700000000.0}, \"reclaimed\": true}"
   ],
   "extra_src": [
+    "src/persistence/sqlite/gateway/hosted_room_driver.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -34,5 +35,8 @@
   "relabel_note": "PORTED (measured 2026-12-08): new dr_lease_from_row_json. wc_fast MATCH, 2 fixtures.",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/persistence/sqlite/gateway/hosted_room_driver.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

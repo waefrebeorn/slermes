@@ -22,5 +22,11 @@
   ],
   "previous_classification": "PORTED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "extra_src": [
+    "src/agent/secret_sources/onepassword.c"
+  ],
+  "notes": [
+    "extra_src += src/agent/secret_sources/onepassword.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

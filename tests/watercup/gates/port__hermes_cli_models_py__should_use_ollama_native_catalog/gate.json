@@ -19,6 +19,7 @@
     "{\"provider\": \"ollama\", \"base_url\": \"http://localhost:11434\", \"root\": \"http://localhost:11434\", \"configured_base\": \"http://other:11434\", \"same_root\": false, \"probe_ok\": true, \"port\": 11434}"
   ],
   "extra_src": [
+    "src/hermes_cli/models_local.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -44,5 +45,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new ml34_should_use_ollama_native_json. wc_fast MATCH, 10 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/models_local.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

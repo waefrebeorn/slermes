@@ -17,6 +17,7 @@
     "{\"err\": \"plain error\"}"
   ],
   "extra_src": [
+    "src/plugins/platforms/signal/signal_rate_limit.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -37,5 +38,8 @@
   "supersedes": [
     "port__gateway_platforms_signal_rate_limit_py___is_signal_rate_limit_error"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/plugins/platforms/signal/signal_rate_limit.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

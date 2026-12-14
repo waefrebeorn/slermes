@@ -16,7 +16,15 @@
     "vault:SECRET",
     "bitwarden:FOO",
     "env:",
-    "file:/etc/passwd"
+    "file:/etc/passwd",
+    "abc ",
+    " abc",
+    "abc\t",
+    "abc\n",
+    "\tabc\n",
+    "abc\r",
+    "abc\f",
+    "abc\u000b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,5 +43,8 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was GATE DEFECT. C bug fixed: misses returned bare inner text; LIVE returns the raw ${...} placeholder verbatim (now cfg_expand_raw). Env fixtures set WC_TVAR/WC_EMPTY on both sides. Fixture env:WC_EMPTY dropped: Windows _putenv deletes empty-valued vars, so neither side can construct an empty env var via setenv (LIVE os.environ can, CRT cannot); empty-vs-unset is uncuppable on this host.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+  ]
 }

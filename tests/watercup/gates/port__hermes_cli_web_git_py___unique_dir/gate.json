@@ -12,6 +12,7 @@
     "{\"base\": \"work\", \"existing\": [\"work\", \"work-2\", \"work-3\"]}"
   ],
   "extra_src": [
+    "src/hermes_cli/web_git.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -34,5 +35,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new wg38_unique_dir_json. wc_fast MATCH, 3 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/web_git.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

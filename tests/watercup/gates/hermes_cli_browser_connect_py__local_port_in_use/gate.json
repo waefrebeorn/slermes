@@ -14,6 +14,7 @@
     "65530"
   ],
   "extra_src": [
+    "src/hermes_cli/browser_connect.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
     "port__hermes_cli_browser_connect_py__local_port_in_use"
   ],
   "note": " PORTED 5/5. The old body echoed a pre-baked \"port\\tresult\" string; it now does a real non-blocking TCP connect to 127.0.0.1 and ::1 with a timeout, True when either accepts.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/browser_connect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

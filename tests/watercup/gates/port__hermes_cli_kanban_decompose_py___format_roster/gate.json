@@ -12,6 +12,7 @@
     "{\"roster\": [{\"name\": \"bare\", \"description\": \"(no description; profile named 'bare')\", \"has_description\": false}, {\"name\": \"w2\", \"description\": \"desc2\", \"has_description\": true}]}"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_decompose.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -34,5 +35,8 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new kd31_format_roster_json. wc_fast MATCH, 3 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/kanban_decompose.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

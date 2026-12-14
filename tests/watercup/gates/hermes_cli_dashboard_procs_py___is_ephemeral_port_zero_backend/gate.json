@@ -15,6 +15,7 @@
     "{\"argv\": [\"dashboard\"]}"
   ],
   "extra_src": [
+    "src/hermes_cli/dashboard_procs.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__hermes_cli_dashboard_procs_py___is_ephemeral_port_zero_backend"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/dashboard_procs.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

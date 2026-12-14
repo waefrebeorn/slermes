@@ -16,6 +16,7 @@
     "{\"summary_model\": \" aux-spaced \", \"error\": \"bad\", \"reason\": \"r\"}"
   ],
   "extra_src": [
+    "src/agent/context_compressor_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,5 +36,8 @@
   "supersedes": [
     "port__agent_context_compressor_py___fallback_to_main_for_compression"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/context_compressor_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

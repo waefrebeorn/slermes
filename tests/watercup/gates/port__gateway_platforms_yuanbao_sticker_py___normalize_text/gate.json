@@ -14,6 +14,7 @@
     "{\"value\": \"\"}"
   ],
   "extra_src": [
+    "src/agent/vault_login_classifier.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -39,5 +40,8 @@
   "relabel_note": "Re-verified 2026-12-13 with a freshly built harness: 5/5 MATCH. The earlier DIVERGENT verdict came from the cached exe in build/, not from the port.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/vault_login_classifier.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

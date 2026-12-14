@@ -15,6 +15,7 @@
     "{\"provider_id\": \"openai\", \"in_registry\": true, \"config_provider\": null}"
   ],
   "extra_src": [
+    "src/hermes_cli/auth_helpers.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
     "port__hermes_cli_auth_py___should_reset_config_provider_on_logout"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/auth_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

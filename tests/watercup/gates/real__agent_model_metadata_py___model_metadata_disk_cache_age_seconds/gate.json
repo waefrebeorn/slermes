@@ -7,6 +7,7 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "_model_metadata_disk_cache_age_seconds",
   "extra_src": [
+    "src/agent/model_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -27,5 +28,8 @@
   "supersedes": [
     "agent_model_metadata_py___model_metadata_disk_cache_age_seconds"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

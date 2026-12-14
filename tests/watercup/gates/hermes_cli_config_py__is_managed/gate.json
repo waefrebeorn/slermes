@@ -12,6 +12,7 @@
     "{\"system\": \"\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/config_py_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "port__hermes_cli_config_py__is_managed"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/config_py_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

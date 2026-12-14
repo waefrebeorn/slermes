@@ -29,6 +29,7 @@
     "{\"req\": {\"model\": \"gpt-5\", \"instructions\": \"i\", \"input\": [], \"tools\": null}}"
   ],
   "extra_src": [
+    "src/agent/codex_responses_adapter.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -48,5 +49,8 @@
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "UNMEASURED",
   "relabel_note": "re-measured: all cups MATCH LIVE Python; identity-fallback branch diverges by design (slermes-organization s1: SLERMES_DISPLAY_NAME, fixture-excluded); integral-float timeout text is a libjson serializer limit (fixture uses 2.5)",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/codex_responses_adapter.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

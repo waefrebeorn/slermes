@@ -14,6 +14,7 @@
     "{\"path\": \"C:/win/tool.exe\", \"home\": \"C:/home/u\", \"cwd\": \"C:/work\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_db_dispatch.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -36,5 +37,8 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new kbd29_absolute_hermes_path_json (home/cwd seams; ntpath abspath patch). wc_fast MATCH, 5 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/kanban_db_dispatch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

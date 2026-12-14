@@ -13,6 +13,7 @@
     "{\"slug\": \"p\", \"name\": \"P\", \"task_id\": \"t_4\", \"title\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/projects_db.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "relabel_note": "PORTED (measured 2026-12-09): new pdb36_branch_name_for_json. wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). Branch name for arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/projects_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

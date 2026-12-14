@@ -15,6 +15,7 @@
     "{\"message\":{\"role\":\"user\",\"content\":\"\"},\"markers\":[\"[[OPEN]]\",\"[[CLOSE]]\"]}"
   ],
   "extra_src": [
+    "src/agent/port_conversation_compression_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
     "agent_conversation_compression_py___message_contains_busy_steer"
   ],
   "note": "PORTED (measured 2026-12-08): harness now calls ccflow_message_contains_busy_steer (port_conversation_compression_flow.c). Previous harness echoed the fixture expected field and measured nothing under this PORTED label. Fixtures seam-align markers ([[OPEN]]/[[CLOSE]] scripted into both C markers_from_in and the twin live _steer_markers) over 6 discriminating cases: both markers in tool string, open-only, markers in list-part content, bare-string message (False: _message_text ignores non-dict), plain content, empty content.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/port_conversation_compression_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

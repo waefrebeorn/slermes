@@ -13,6 +13,7 @@
     "{\"raw\": {\"media_urls\": [\"u1\"], \"media\": [{\"url\": \"u1\", \"mime\": \"audio/ogg\"}]}}"
   ],
   "extra_src": [
+    "src/gateway/relay/ws_transport.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "relabel_note": "PORTED (measured 2026-12-08): new rws_media_types_json. wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). Media types from wire empty arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/gateway/relay/ws_transport.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

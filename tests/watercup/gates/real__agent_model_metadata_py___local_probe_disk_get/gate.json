@@ -7,6 +7,7 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "_local_probe_disk_get",
   "extra_src": [
+    "src/agent/model_metadata.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,5 +29,8 @@
   "note": "TTL 300s: >= ttl is stale (299 fresh, 301 stale); a null or missing value and a missing entry are all NONE; kind:key composite",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured 8/8 against LIVE Python. TTL is 300s and the age test is >= ttl, so 299 is fresh and 301 is stale; the entry must be a DICT; a null value, a MISSING value and a missing entry are all NONE (returning the text 'null' would look like a cached answer of None to every caller); the memo key is the composite 'kind:key'. Added mm_load_json_dict_file so a BOM does not silently empty the memo here while the reference (utf-8-sig) still reads it.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

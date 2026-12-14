@@ -16,6 +16,7 @@
     "{\"base_url\": null}"
   ],
   "extra_src": [
+    "src/hermes_cli/runtime_provider.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "supersedes": [
     "part__hermes_cli_runtime_provider_py___anthropic_base_url_override_ok"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/runtime_provider.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

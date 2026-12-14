@@ -19,6 +19,7 @@
     "src/agent"
   ],
   "extra_src": [
+    "src/agent/markdown_tables.c",
     "lib/libjson/json.c"
   ],
   "inputs": [
@@ -29,7 +30,10 @@
     "| :---: | ---: |",
     ""
   ],
-  "notes": "True when row is a markdown table separator line.",
+  "notes": [
+    "True when row is a markdown table separator line.",
+    "extra_src += src/agent/markdown_tables.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ],
   "inputs_out_of_domain": [
     "NULL"
   ],

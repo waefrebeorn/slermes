@@ -15,6 +15,7 @@
     "{\"state\": {\"tiers\": [{\"tier_id\": \"free\", \"tier_order\": 0, \"is_current\": true}, {\"tier_id\": \"plus\", \"tier_order\": 1}, {\"tier_id\": \"ultra\", \"tier_order\": 3}], \"current\": null}, \"tier_id\": \"ghost\"}"
   ],
   "extra_src": [
+    "src/agent/subscription_view.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__agent_subscription_view_py__is_upgrade"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/agent/subscription_view.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }

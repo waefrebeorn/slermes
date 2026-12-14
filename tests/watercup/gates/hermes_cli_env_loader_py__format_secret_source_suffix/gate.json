@@ -15,6 +15,7 @@
     "{\"source\": \"\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/env_loader.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__hermes_cli_env_loader_py__format_secret_source_suffix"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "extra_src += src/hermes_cli/env_loader.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+  ]
 }
