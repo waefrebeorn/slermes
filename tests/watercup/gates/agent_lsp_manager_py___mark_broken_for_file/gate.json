@@ -33,5 +33,6 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "notes": [
     "extra_src += src/agent/lsp/lsp_manager_ports.c (defines c_fn lspm_mark_broken_for_file; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 7a0369ee34a960fc and Python answers acb8a3cd58fc4524 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

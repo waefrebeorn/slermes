@@ -7,11 +7,9 @@
   "py_module": "agent/memory_provider.py",
   "py_fn": "MemoryProvider.queue_prefetch",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"query\": \"x\", \"session_id\": \"x\"}",
+    "{\"query\": \"\", \"session_id\": \"\"}",
+    "{\"query\": \"  padded  \", \"session_id\": \"  padded  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -32,6 +30,15 @@
   "classification": "STUB_GATE",
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "notes": [
-    "extra_src += src/agent/memory_provider.c (defines c_fn agent_memory_provider_queue_prefetch; the harness never linked it) 2026-12-13"
-  ]
+    "extra_src += src/agent/memory_provider.c (defines c_fn agent_memory_provider_queue_prefetch; the harness never linked it) 2026-12-13",
+    "fixtures generated 2026-12-13 from the live signature (json style)"
+  ],
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 8a6623086a267e34 and Python answers 411a2fc239eae6cc on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

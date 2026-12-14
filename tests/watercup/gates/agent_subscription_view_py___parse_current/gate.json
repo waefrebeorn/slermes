@@ -7,11 +7,9 @@
   "py_module": "agent/subscription_view.py",
   "py_fn": "_parse_current",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": \"x\"}",
+    "{\"raw\": \"\"}",
+    "{\"raw\": \"  padded  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,6 +32,15 @@
     "port__agent_subscription_view_py___parse_current"
   ],
   "notes": [
-    "extra_src += src/agent/subscription_view.c (defines c_fn agent_subscription_view_u_parse_current; the harness never linked it) 2026-12-13"
-  ]
+    "extra_src += src/agent/subscription_view.c (defines c_fn agent_subscription_view_u_parse_current; the harness never linked it) 2026-12-13",
+    "fixtures generated 2026-12-13 from the live signature (json style)"
+  ],
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers f67ee2182d20749a and Python answers cb57011ce471a7ce on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

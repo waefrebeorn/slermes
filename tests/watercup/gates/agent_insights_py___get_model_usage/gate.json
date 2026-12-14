@@ -7,11 +7,9 @@
   "py_module": "agent/insights.py",
   "py_fn": "InsightsEngine._get_model_usage",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"cutoff\": 0.5, \"source\": \"x\"}",
+    "{\"cutoff\": 0.5, \"source\": \"\"}",
+    "{\"cutoff\": 0.5, \"source\": \"  padded  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -32,6 +30,15 @@
   "classification": "STUB_GATE",
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "notes": [
-    "extra_src += src/agent/insights.c (defines c_fn agent_insights_u_get_model_usage; the harness never linked it) 2026-12-13"
-  ]
+    "extra_src += src/agent/insights.c (defines c_fn agent_insights_u_get_model_usage; the harness never linked it) 2026-12-13",
+    "fixtures generated 2026-12-13 from the live signature (json style)"
+  ],
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- TypeError: 'watercup_twin_runtime._DummySelf' object does not support the context manager protocol (missed __exit__ method) -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

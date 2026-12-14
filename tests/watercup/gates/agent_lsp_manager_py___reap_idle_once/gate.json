@@ -7,11 +7,9 @@
   "py_module": "agent/lsp/manager.py",
   "py_fn": "LSPService._reap_idle_once",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{}",
+    "{}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -32,6 +30,15 @@
   "classification": "STUB_GATE",
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "notes": [
-    "extra_src += src/agent/lsp/manager.c (defines c_fn lsp_service_reap_idle_once; the harness never linked it) 2026-12-13"
-  ]
+    "extra_src += src/agent/lsp/manager.c (defines c_fn lsp_service_reap_idle_once; the harness never linked it) 2026-12-13",
+    "fixtures generated 2026-12-13 from the live signature (json style)"
+  ],
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- TypeError: unsupported operand type(s) for -: 'float' and '_DummySelf' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

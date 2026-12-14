@@ -7,11 +7,9 @@
   "py_module": "agent/jiter_preload.py",
   "py_fn": "preload_jiter_native_extension",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{}",
+    "{}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,6 +34,15 @@
     "port__agent_jiter_preload_py__preload_jiter_native_extension"
   ],
   "notes": [
-    "extra_src += src/agent/jiter_preload.c (defines c_fn agent_jiter_preload_preload_jiter_native_extension; the harness never linked it) 2026-12-13"
-  ]
+    "extra_src += src/agent/jiter_preload.c (defines c_fn agent_jiter_preload_preload_jiter_native_extension; the harness never linked it) 2026-12-13",
+    "fixtures generated 2026-12-13 from the live signature (json style)"
+  ],
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 51bbafd411ff18f4 and Python answers 51bbb0d411ff1aa7 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

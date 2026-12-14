@@ -7,11 +7,9 @@
   "py_module": "agent/memory_provider.py",
   "py_fn": "MemoryProvider.sync_turn",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"user_content\": \"x\", \"assistant_content\": \"x\", \"session_id\": \"x\", \"messages\": [], \"turn_author\": {}}",
+    "{\"user_content\": \"\", \"assistant_content\": \"\", \"session_id\": \"\", \"messages\": [], \"turn_author\": {}}",
+    "{\"user_content\": \"  padded  \", \"assistant_content\": \"  padded  \", \"session_id\": \"  padded  \", \"messages\": [], \"turn_author\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -32,6 +30,15 @@
   "classification": "STUB_GATE",
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "notes": [
-    "extra_src += src/agent/memory_provider.c (defines c_fn agent_memory_provider_sync_turn; the harness never linked it) 2026-12-13"
-  ]
+    "extra_src += src/agent/memory_provider.c (defines c_fn agent_memory_provider_sync_turn; the harness never linked it) 2026-12-13",
+    "fixtures generated 2026-12-13 from the live signature (json style)"
+  ],
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers ff42f0f656bd4c56 and Python answers 1dffb927ff05bb62 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

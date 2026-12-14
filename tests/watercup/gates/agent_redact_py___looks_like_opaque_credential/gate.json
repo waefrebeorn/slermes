@@ -7,11 +7,9 @@
   "py_module": "agent/redact.py",
   "py_fn": "_looks_like_opaque_credential",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"x\"",
+    "\"\"",
+    "\"  padded  \""
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -32,5 +30,16 @@
   "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (220e50603ba0) for all 5 inputs -- the port ignores its argument or the fixture never",
   "previous_relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
   "superseded_by": "real__agent_redact_py___looks_like_opaque_credential",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "notes": [
+    "fixtures generated 2026-12-13 from the live signature (raw style)"
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=220e50603ba09410 Py=220e50603ba09410) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }
