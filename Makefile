@@ -14,6 +14,7 @@
 # which silently validates nothing.
 
 # ── Load modular build system ───────────────────────────────────────
+include build/python.mk
 include build/config.mk
 include build/libs-config.mk
 include build/objects.mk
@@ -100,12 +101,12 @@ help:
 # Every count, sync status and gap list in the derived docs is computed
 # live — nothing is hand-typed. Run `make parity-full` for the full pipeline.
 parity-full:
-	@python3 scripts/run_parity_workflow.py
+	@$(PYTHON) scripts/run_parity_workflow.py
 
 # The evidence ratchet on its own: gate count is not parity, this counts gates
 # that can discriminate and fails when that number drops.
 gate-evidence:
-	@python3 tests/check_gate_evidence.py
+	@$(PYTHON) tests/check_gate_evidence.py
 
 # Refreshes walkway docs only (assumes scan + watercup already run).
 parity-walkway: parity
@@ -115,12 +116,12 @@ parity: parity-full
 
 # ── Organization parity: every Python module needs a canonical C home. ──
 org-parity:
-	@python3 scripts/org_parity_scan.py
+	@$(PYTHON) scripts/org_parity_scan.py
 
 # Rank REAL_GAP modules by closure value (pure-leaf ratio + oracle + size).
 # Use this to pick the next module to port — highest score = best first.
 gap-triage:
-	@python3 scripts/gap_triage.py --top 25
+	@$(PYTHON) scripts/gap_triage.py --top 25
 
 # ── Workflow guard: no NEW dead PoP credit ───────────────────────────
 # A PoP-tagged port with only static functions and no external entry cannot
@@ -128,13 +129,13 @@ gap-triage:
 # binary. Baseline holds the 283 inherited dead files; the gate fails on any
 # NEW one. Triage the baseline to zero, then drop --baseline to make it absolute.
 check-dead-ports:
-	@python3 tests/check_dead_ports.py --baseline docs/dev/dead-ports-baseline.json --fail-on-wired-dead
+	@$(PYTHON) tests/check_dead_ports.py --baseline docs/dev/dead-ports-baseline.json --fail-on-wired-dead
 
 # The pre-dispatch / pre-commit check. Run this BEFORE choosing work or
 # wiring an object: reality scoreboard first, dead-credit guard second,
 # build health third. Never pick the next port from the scanner count alone.
 workflow-check:
-	@. build/winlibs-env.sh && python3 scripts/workflow_check.py
+	@. build/winlibs-env.sh && $(PYTHON) scripts/workflow_check.py
 
 # ── Watercup: self-describing verification, any OS ─────────────────────
 # The C modules self-refer via /* PoP: c_fn @ py_module:py_fn */ tags.
@@ -144,7 +145,7 @@ workflow-check:
 # tests/watercup/watercup_twin_runtime.py, which resolves the live quarry
 # by the rules in watercup_paths.py (env / config / git / sibling search).
 watercup-index:
-	@python3 scripts/build_watercup_index.py
+	@$(PYTHON) scripts/build_watercup_index.py
 
 # Native wave sweep (C11). The ledger grades each area through a CPython interpreter, and that start-up is nearly the
 # whole cost of a warm sweep (~0.10 s of ~0.13 s/area). sweep.c replays a recorded expectation instead -- keyed on the
@@ -154,26 +155,26 @@ wc-sweep-build:
 	@gcc -std=c11 -O2 -Wall -o .testbin/sweep.exe tests/watercup/sweep.c
 
 wc-record:
-	@python3 tests/watercup/record_expected.py --jobs 8
+	@$(PYTHON) tests/watercup/record_expected.py --jobs 8
 
 wc-sweep: wc-sweep-build
 	@./.testbin/sweep.exe --jobs 8
 
 watercup-gates: watercup-index
-	@python3 tests/watercup/fix_all_gates.py
+	@$(PYTHON) tests/watercup/fix_all_gates.py
 
 # Rebase/PoP commit path: after pulling fresh Python from upstream
 # (git checkout upstream/main -- agent tools gateway cli.py hermes_cli cron),
 # reset the drift baseline so future `make parity` reports drift vs the new
 # upstream. Without this, upstream additions show as permanent NEW_GAP.
 parity-baseline:
-	@python3 tests/slermes_parity_battleground.py --update-baseline
+	@$(PYTHON) tests/slermes_parity_battleground.py --update-baseline
 
 # Find future gaps: diff what slermes currently ports against the LATEST
 # upstream. Emits the actionable list of features upstream added that slermes
 # has not ported yet. Output: tests/.parity_drift_report.json
 parity-rebase-drift:
-	@python3 tests/slermes_parity_battleground.py --rebase-drift
+	@$(PYTHON) tests/slermes_parity_battleground.py --rebase-drift
 
 # Legacy alias / backward compatibility ───────────────────────────
 parity-walkway: parity

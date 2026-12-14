@@ -305,3 +305,4 @@ parity/_renamed.json
 
 
 /src/plugins/*.so
+build/python.path
