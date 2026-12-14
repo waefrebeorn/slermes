@@ -90,8 +90,11 @@ else
     # utils.files -> hermes_yaml -> ruamel chain (2026-11-18 upstream reorg)
     # makes the bare hermes-tools python die on import. The venv carries every
     # quarry dependency; hashlib works there too.
-    for cand in "${PYTHON_BIN:-}" /c/Users/*/hermes-agent/.venv/Scripts/python.exe \
-                /c/Users/*/AppData/Local/hermes/tools/python-*/python.exe \
+    # build/find-python.sh is the one place that decides which Python a workflow uses; it already
+    # probes the override, a repo-local venv, the usual names and the Windows launcher. Its answer
+    # is validated here like any other candidate, because this oracle additionally needs a working
+    # hashlib (the MSYS2 python3 has a broken OpenSSL binding).
+    for cand in "${PYTHON_BIN:-}" "$(bash build/find-python.sh 2>/dev/null)" \
                 python python3 py; do
       [ -n "$cand" ] || continue
       if { command -v "$cand" >/dev/null 2>&1 || [ -x "$cand" ]; } &&
