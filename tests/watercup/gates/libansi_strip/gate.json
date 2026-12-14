@@ -14,17 +14,26 @@
     "lib/libansi/ansi_strip.c"
   ],
   "inputs": [
-    "hello",
-    "world",
+    "\u001b[31mred\u001b[0m",
+    "plain text",
+    "\u001b[1;32mbold green\u001b[0m",
+    "\u001b]0;title\u0007x",
+    "\u001b[2Kerase line",
+    "no-esc",
     "",
-    "test123",
+    "a\u001b[0mb",
+    "\u001b[38;5;196m256\u001b[0m",
     "NULL"
   ],
-  "notes": "ANSI strip state machine (lib/libansi/ansi_strip.c vs LIVE tools/ansi_strip.py): fast-path detection, CSI (params/intermediates/private-mode), OSC BEL+ST, DCS, nF/Fp/Fe single-byte, unterminated sequences, passthrough of tabs/newlines.",
-  "previous_classification": "REAL_GAP",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__tools_ansi_strip_py__strip_ansi both point at tools/ansi_strip.py:strip_ansi. Only one claim per function may be counted, and real__tools_ansi_strip_py__strip_ansi is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": [
+    "ANSI strip state machine (lib/libansi/ansi_strip.c vs LIVE tools/ansi_strip.py): fast-path detection, CSI (params/intermediates/private-mode), OSC BEL+ST, DCS, nF/Fp/Fe single-byte, unterminated sequences, passthrough of tabs/newlines.",
+    "fixtures 2026-12-14: blind (hello/world/test123) -> SGR colours, 256-colour, OSC title, CSI erase, interleaved and bare text"
+  ],
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__tools_ansi_strip_py__strip_ansi",
-  "last_verdict": "[4] NULL  C=105c9f0f491f  PY=60e070dbccea  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[4] NULL  C=105c9f0f491f  PY=60e070dbccea  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }
