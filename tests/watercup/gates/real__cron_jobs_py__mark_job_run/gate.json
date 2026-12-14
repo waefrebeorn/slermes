@@ -43,10 +43,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). plan_retry/plan_hold paths kept off via fixtures (clear-state only); redaction = truncate-only seam for benign text.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 7 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: _record_run_outcome also stamps job[\"last_run_silent\"]=bool(silent); the C core never set it, so every stored-job dump differed by that key. Added (silent=False: the core has no silent input) in the position Python produces (before fire_claim, which is re-set after). 10/10 MATCH.",
   "relabeled_at": "2026-12-13"
 }

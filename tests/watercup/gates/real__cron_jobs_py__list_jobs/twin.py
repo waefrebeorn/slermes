@@ -47,12 +47,27 @@ class _Twin(TwinBase):
         mod = self._mod
         saved = mod._current_cron_store
         store, _jf = _sandbox(mod, fx.get("jobs", []))
+        # list_jobs reads latest_executions()/live_executions() from cron.executions, i.e. the
+        # REAL executions sqlite DB under the operator's home -- the twin sandboxes jobs.json but
+        # not that store, so the cup carried this box's live cron rows (pid, timestamps, uuid).
+        # The fixture decides the answer: stub both lookups to the fixture's maps (empty default).
+        import cron.executions as _ex
+        _o_latest = getattr(_ex, "latest_executions", None)
+        _o_live = getattr(_ex, "live_executions", None)
+        _latest = fx.get("latest") or {}
+        _live = fx.get("live") or {}
+        _ex.latest_executions = lambda ids: {k: v for k, v in _latest.items() if k in ids}
+        _ex.live_executions = lambda ids: {k: v for k, v in _live.items() if k in ids}
         try:
             mod._current_cron_store = lambda: store
             result = self._fn(bool(fx.get("include", False)))
             return json.dumps(result)
         finally:
             mod._current_cron_store = saved
+            if _o_latest is not None:
+                _ex.latest_executions = _o_latest
+            if _o_live is not None:
+                _ex.live_executions = _o_live
 
     def norm(self, c, result):
         c.valstr(result)

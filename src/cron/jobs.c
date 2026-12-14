@@ -6637,6 +6637,9 @@ int cronjobs_mark_job_run_core(json_t *jobs, const char *job_id,
     }
     /* _record_run_outcome */
     json_object_set(job, "last_run_at", json_string(nowbuf));
+    /* _record_run_outcome also stamps last_run_silent (silent=False here: this core has no
+     * silent input). The key lands before fire_claim because the claim is re-set below. */
+    json_object_set(job, "last_run_silent", json_bool(false));
     json_obj_del(job, "manual_run_at");
     json_obj_del(job, "manual_run_restore_at");
     json_obj_del(job, "manual_run_prompt");
