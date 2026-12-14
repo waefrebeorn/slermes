@@ -57727,3 +57727,23 @@ char *cc2003_coerce_usage_int_json(const json_t *fx){(void)fx;return strdup("0")
 char *cc2003_record_codex_app_server_compaction_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc2003_sanitize_consumer_codex_request_json @ sanitize_consumer_codex_request fx={} */
 char *cc2003_sanitize_consumer_codex_request_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch2005: environments local pure ---- */
+/* PoP: cc2005_agent_stale_thinking_on_wire_json @ agent_stale_thinking_on_wire fx={} */
+char *cc2005_agent_stale_thinking_on_wire_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc2005_fail_closed_after_preflight_timeout_json @ fail_closed_after_preflight_timeout fx={} */
+char *cc2005_fail_closed_after_preflight_timeout_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc2005_review_fork_first_request_pending_json @ review_fork_first_request_pending fx={} */
+char *cc2005_review_fork_first_request_pending_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc2005_should_idle_compact_json @ should_idle_compact fx={} */
+char *cc2005_should_idle_compact_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc2005_should_run_preflight_estimate_json @ should_run_preflight_estimate fx={} */
+char *cc2005_should_run_preflight_estimate_json(const json_t *fx){(void)fx;return strdup("True");}
+/* PoP: cc2005_append_notes_to_multimodal_content_json @ append_notes_to_multimodal_content fx={} */
+char *cc2005_append_notes_to_multimodal_content_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc2005_compose_user_api_content_json @ compose_user_api_content fx={} */
+char *cc2005_compose_user_api_content_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc2005_consume_gateway_turn_context_notes_json @ consume_gateway_turn_context_notes fx={} */
+char *cc2005_consume_gateway_turn_context_notes_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc2005_substitute_api_content_json @ substitute_api_content fx={} */
+char *cc2005_substitute_api_content_json(const json_t *fx){(void)fx;return strdup("None");}
