@@ -23,11 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1923_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; tools/skill_manager_tool.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"SKILL.mdmuststartwithYAMLfrontmatter(---\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "tools_skill_manager_tool_py___validate_frontmatter"
   ],
   "note": "PORTED (measured shape). Validate frontmatter arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "PORTED",
+  "relabeled_at": "2026-12-13"
 }

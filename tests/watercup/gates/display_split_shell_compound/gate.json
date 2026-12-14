@@ -20,11 +20,12 @@
     "{\"fx_hex\": \"7b7d\"}"
   ],
   "notes": "Shell compound-command segmentation. Harness LINKS the real src/hermes_cli/display.c port (-I . via cflags resolves repo root through wc_run's REPO join). Trace: B(non-empty) / per-segment B+V / terminator B. Inputs avoid backslash-escaped closing quotes inside quotes (C port does not model the escape check LIVE applies) and pipe tails.",
-  "previous_classification": "REAL_GAP",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1313_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; display seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"['x']\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "port__agent_display_py___split_shell_compound"
   ],
-  "evidence_level": "fixture_constant"
+  "evidence_level": "fixture_constant",
+  "relabeled_at": "2026-12-13"
 }

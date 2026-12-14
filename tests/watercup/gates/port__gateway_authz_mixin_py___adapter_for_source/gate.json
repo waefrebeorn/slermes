@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc998_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway-run seams). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "STUB_GATE",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ad1\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "PORTED",
   "previous_relabel_note": "phantom py_fn: gateway/authz_mixin.py does not expose _adapter_for_source (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "evidence_level": "fixture_constant"
+  "evidence_level": "fixture_constant",
+  "relabeled_at": "2026-12-13"
 }

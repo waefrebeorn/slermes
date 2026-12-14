@@ -24,11 +24,12 @@
     "src"
   ],
   "py_fn_repaired_from": "_discard_text_debounce",
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc659_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; debounce/tts seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"done\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "port__gateway_platforms_base_py___discard_text_debounce"
   ],
-  "evidence_level": "fixture_constant"
+  "evidence_level": "fixture_constant",
+  "relabeled_at": "2026-12-13"
 }

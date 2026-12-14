@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1158_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; web-server seams). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "PORTED",
   "previous_relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _forget_active_session_file (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "evidence_level": "exception_echo"
+  "evidence_level": "exception_echo",
+  "relabeled_at": "2026-12-13"
 }

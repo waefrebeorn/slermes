@@ -26,11 +26,12 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1212_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; tts seams). wc_fast MATCH, 0 mismatches.",
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"False\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "tools_tts_tool_py___plugin_provider_is_voice_compatible"
   ],
-  "evidence_level": "fixture_constant"
+  "evidence_level": "fixture_constant",
+  "relabeled_at": "2026-12-13"
 }

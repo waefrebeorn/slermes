@@ -23,11 +23,12 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1114_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; credential-pool seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"CredentialPool\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "port__agent_credential_pool_py____init__"
   ],
-  "evidence_level": "fixture_constant"
+  "evidence_level": "fixture_constant",
+  "relabeled_at": "2026-12-13"
 }

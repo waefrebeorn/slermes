@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
   "note": "PORTED (measured shape). Auth store lock enter/exit (seams primed).",
-  "relabel_note": "PORTED (measured 2026-12-10): cc751_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; auth seams). wc_fast MATCH, 0 mismatches.",
-  "evidence_level": "fixture_constant"
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"done\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "evidence_level": "fixture_constant",
+  "relabeled_at": "2026-12-13"
 }

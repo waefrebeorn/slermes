@@ -23,12 +23,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1985_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; agent/redact.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"False\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "agent_redact_key_has_secret_keyword",
     "agent_redact_py___key_has_secret_keyword"
   ],
   "note": "PORTED (measured shape). Key has secret keyword arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "PORTED",
+  "relabeled_at": "2026-12-13"
 }

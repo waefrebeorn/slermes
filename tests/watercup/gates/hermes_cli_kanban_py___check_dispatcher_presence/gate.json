@@ -23,12 +23,13 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; kanban seams). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"(False,\\\"Nogatewayisrunning\u2014thetaskwills\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "port__hermes_cli_kanban_py___check_dispatcher_presence"
   ],
   "note": "PORTED (measured shape). Check dispatcher presence fail-open arm (seam primed, probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

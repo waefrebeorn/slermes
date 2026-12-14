@@ -23,8 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1471_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/_subprocess_compat.py seams via driver). wc_fast MATCH, 0 mismatches."
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"False\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "relabeled_at": "2026-12-13"
 }

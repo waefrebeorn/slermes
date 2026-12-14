@@ -23,11 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "note": "PORTED (measured shape). Ttl seconds config arm, _web_config seam patched (probe-adjusted).",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1818_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; tools/web_result_cache.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"1200.0\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "real__gateway_browser_control_artifacts_py__ttl_seconds"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

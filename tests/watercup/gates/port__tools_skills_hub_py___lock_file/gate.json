@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1258_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; skills-hub seams). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "STUB_GATE",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"WindowsPath\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "PORTED",
   "note": "PORTED (measured shape). Lock file arm (probe-adjusted).",
-  "evidence_level": "fixture_constant"
+  "evidence_level": "fixture_constant",
+  "relabeled_at": "2026-12-13"
 }

@@ -23,12 +23,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc395_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; delivery-manager/thread-local seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"?\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "hermes_cli_plugins_py__has_hook"
   ],
   "note": "PORTED (measured shape). Has-hook delivery delegation (seam primed).",
-  "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "previous_classification": "PORTED",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

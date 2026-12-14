@@ -23,11 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1595_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/main_install_repair.py seams via driver). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "REAL_GAP",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"['hermes','hermes-agent','hermes-acp']\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___load_console_script_names",
     "real__hermes_cli_main_py___load_console_script_names"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

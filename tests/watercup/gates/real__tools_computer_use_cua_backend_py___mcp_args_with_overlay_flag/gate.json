@@ -23,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1600_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; tools/computer_use/cua_backend_driver.py seams via driver). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "REAL_GAP",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"['bash','-c','echohi']\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "PORTED",
   "supersedes": [
     "tools_computer_use_cua_backend_py___mcp_args_with_overlay_flag"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

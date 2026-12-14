@@ -23,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1080_*_json/cc1038_exit_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes-state seams). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "STUB_GATE",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"None\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "PORTED",
   "previous_py_module": "agent/relay_runtime.py",
   "previous_relabel_note": "phantom py_fn: agent/relay_runtime.py does not expose __exit__ (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "evidence_level": "fixture_constant"
+  "evidence_level": "fixture_constant",
+  "relabeled_at": "2026-12-13"
 }

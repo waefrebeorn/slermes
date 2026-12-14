@@ -10,14 +10,15 @@
     "{\"fx_hex\": \"7b7d\"}"
   ],
   "notes": "Fuzzy token scorer (src/hermes_cli/curses_ui.c::curses_token_score vs LIVE hermes_cli/curses_ui.py::_token_score). Traces per-char find/contiguous-run/penalty/boundary/first-char branches, prefix + exact-match bonuses, and the final %.17g score value. No-match returns -1.0 on both sides (LIVE None normalized to -1.0). Inputs are label/token pairs.",
-  "previous_classification": "REAL_GAP",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1885_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/curses_ui.py seams via driver). wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"144.83\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "port__hermes_cli_curses_ui_py___token_score"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/message_sanitization.c"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

@@ -26,8 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1815_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; speech/synthesis/delivery.py seams via driver). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "STUB_GATE",
-  "measured": "PY TARGET GONE"
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"unknown\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "PORTED",
+  "measured": "PY TARGET GONE",
+  "relabeled_at": "2026-12-13"
 }

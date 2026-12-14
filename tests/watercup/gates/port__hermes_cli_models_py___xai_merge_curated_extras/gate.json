@@ -23,8 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1709_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; hermes_cli/models_catalog_static.py seams via driver). wc_fast MATCH, 0 mismatches.",
-  "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"['bash','-c','echohi','grok-4.6','grok-4\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "PORTED",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "relabeled_at": "2026-12-13"
 }

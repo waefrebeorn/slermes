@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-13): cc1566_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; gateway/session_context.py seams via driver). wc_fast MATCH, 0 mismatches."
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"True\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "relabeled_at": "2026-12-13"
 }

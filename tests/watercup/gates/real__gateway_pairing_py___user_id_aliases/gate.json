@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): cc1394_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pairing seams). wc_fast MATCH, 0 mismatches.",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:TypeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "note": "PORTED (measured shape). User id aliases single arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE",
-  "evidence_level": "exception_echo"
+  "previous_classification": "PORTED",
+  "evidence_level": "exception_echo",
+  "relabeled_at": "2026-12-13"
 }
