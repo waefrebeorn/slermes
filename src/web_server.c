@@ -6,6 +6,7 @@
 
 #define _GNU_SOURCE
 #include <stdio.h>
+#include <stdarg.h>
 #include "slermes_identity.h"
 #include <stdlib.h>
 #include <string.h>
@@ -32,6 +33,54 @@
 #include <linux/limits.h>
 #else
 #include <limits.h>
+
+/* Socket I/O portability.
+ *
+ * Everything here is a SOCKET, and on Windows a SOCKET is not a CRT file descriptor: read() and
+ * close() on one fail (WSAENOTSOCK / bad fd), so the server accepted each connection, failed the
+ * first read, and dropped it -- visible as a socket stuck in CLOSE_WAIT while curl timed out, with
+ * no error printed. Route the fd calls through the socket calls on Windows.
+ */
+static ssize_t ws_read(int fd, void *buf, size_t n) {
+#ifdef _WIN32
+    return recv(fd, (char *)buf, (int)n, 0);
+#else
+    return ws_read(fd, buf, n);
+#endif
+}
+
+static ssize_t ws_write(int fd, const void *buf, size_t n) {
+#ifdef _WIN32
+    int sent = send(fd, (const char *)buf, (int)n, 0);
+    return sent < 0 ? -1 : sent;
+#else
+    return ws_write(fd, buf, n);
+#endif
+}
+
+/* ws_dprintf(fd, ...) writes through the CRT descriptor, so on Windows it cannot reach a SOCKET and
+ * every short HTTP response (CORS preflight, errors, redirects) was silently dropped. Format first,
+ * then ws_write. */
+static int ws_dprintf(int fd, const char *fmt, ...) {
+    char _buf[4096];
+    va_list _ap;
+    va_start(_ap, fmt);
+    int _n = vsnprintf(_buf, sizeof _buf, fmt, _ap);
+    va_end(_ap);
+    if (_n < 0) return -1;
+    size_t _len = (size_t)_n < sizeof _buf ? (size_t)_n : sizeof _buf - 1;
+    ssize_t _w = ws_write(fd, _buf, _len);
+    return _w < 0 ? -1 : (int)_len;
+}
+
+static void ws_close(int fd) {
+#ifdef _WIN32
+    closesocket(fd);
+#else
+    ws_close(fd);
+#endif
+}
+
 #ifndef PATH_MAX
 #define PATH_MAX 260
 #endif
@@ -668,7 +717,7 @@ static void http_proxy_to_api_server(const char *method, const char *body,
     setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
     if (connect(sock, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
-        close(sock);
+        ws_close(sock);
         snprintf(out, out_len, "{\"error\":\"api_server not reachable on port 9101. Start the main slermes binary first.\"}");
         return;
     }
@@ -685,7 +734,7 @@ static void http_proxy_to_api_server(const char *method, const char *body,
         method, body ? strlen(body) : 0, body ? body : "");
 
     if (send(sock, req, req_len, 0) < 0) {
-        close(sock);
+        ws_close(sock);
         snprintf(out, out_len, "{\"error\":\"send failed\"}");
         return;
     }
@@ -699,7 +748,7 @@ static void http_proxy_to_api_server(const char *method, const char *body,
         memcpy(out + total, buf, n);
         total += n;
     }
-    close(sock);
+    ws_close(sock);
     out[total] = '\0';
 
     /* Check if response is SSE */
@@ -713,7 +762,7 @@ static void http_proxy_to_api_server(const char *method, const char *body,
 /* Session messages helper for chat context */
 static void h_session_chat(void) {
     srv_db_open();
-    if (!srv_db_get()) { dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"no db\"}"); return; }
+    if (!srv_db_get()) { ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"no db\"}"); return; }
 
     const char *prefix = "/api/sessions/";
     const char *sid = g_current_path + strlen(prefix);
@@ -727,11 +776,11 @@ static void h_session_chat(void) {
     const char *sql = "SELECT role, content FROM messages WHERE session_id = '%q' "
                       "ORDER BY rowid ASC LIMIT 50";
     char *query = sqlite3_mprintf(sql, session_id);
-    if (!query) { dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
+    if (!query) { ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
 
     /* Build messages JSON array */
     char *messages = malloc(32768);
-    if (!messages) { sqlite3_free(query); dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
+    if (!messages) { sqlite3_free(query); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
     strcpy(messages, "[");
     int first_msg = 1;
 
@@ -774,7 +823,7 @@ static void h_session_chat(void) {
 
     /* Build the proxy body — messages array + session_id for context */
     char *body = malloc(65536);
-    if (!body) { free(messages); dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
+    if (!body) { free(messages); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
     snprintf(body, 65536,
         "{\"model\":\"%s\",\"messages\":%s,\"session_id\":\"%s\",\"stream\":false}",
         model, messages, session_id);
@@ -782,7 +831,7 @@ static void h_session_chat(void) {
 
     /* Proxy to api_server */
     char *response = malloc(65536);
-    if (!response) { free(body); dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
+    if (!response) { free(body); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
 
     int is_sse = 0;
     http_proxy_to_api_server("POST", body, response, 65536, &is_sse);
@@ -790,7 +839,7 @@ static void h_session_chat(void) {
 
     if (0) {
         /* api_server not available — return error directly */
-        dprintf(g_client_fd,
+        ws_dprintf(g_client_fd,
             "HTTP/1.1 502 Bad Gateway\r\n"
             "Content-Type: application/json\r\n"
             "Access-Control-Allow-Origin: *\r\n"
@@ -804,7 +853,7 @@ static void h_session_chat(void) {
 
     if (is_sse) {
         /* Forward SSE response as-is */
-        dprintf(g_client_fd,
+        ws_dprintf(g_client_fd,
             "HTTP/1.1 200 OK\r\n"
             "Content-Type: text/event-stream\r\n"
             "Cache-Control: no-cache\r\n"
@@ -814,7 +863,7 @@ static void h_session_chat(void) {
             "\r\n%s", response);
     } else {
         /* Forward JSON response */
-        dprintf(g_client_fd,
+        ws_dprintf(g_client_fd,
             "HTTP/1.1 200 OK\r\n"
             "Content-Type: application/json\r\n"
             "Access-Control-Allow-Origin: *\r\n"
@@ -830,7 +879,7 @@ static void h_session_chat(void) {
 static void h_session_chat_stream(void) {
     /* For streaming, we proxy with stream=true and forward SSE chunks */
     srv_db_open();
-    if (!srv_db_get()) { dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"no db\"}"); return; }
+    if (!srv_db_get()) { ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"no db\"}"); return; }
 
     const char *prefix = "/api/sessions/";
     const char *sid = g_current_path + strlen(prefix);
@@ -844,10 +893,10 @@ static void h_session_chat_stream(void) {
     const char *sql = "SELECT role, content FROM messages WHERE session_id = '%q' "
                       "ORDER BY rowid ASC LIMIT 50";
     char *query = sqlite3_mprintf(sql, session_id);
-    if (!query) { dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
+    if (!query) { ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
 
     char *messages = malloc(32768);
-    if (!messages) { sqlite3_free(query); dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
+    if (!messages) { sqlite3_free(query); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
     strcpy(messages, "[");
 
     if (sqlite3_prepare_v2(srv_db_get(), query, -1, &stmt, NULL) == SQLITE_OK) {
@@ -883,21 +932,21 @@ static void h_session_chat_stream(void) {
     }
 
     char *body = malloc(65536);
-    if (!body) { free(messages); dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
+    if (!body) { free(messages); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
     snprintf(body, 65536,
         "{\"model\":\"%s\",\"messages\":%s,\"session_id\":\"%s\",\"stream\":true}",
         model, messages, session_id);
     free(messages);
 
     char *response = malloc(65536);
-    if (!response) { free(body); dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
+    if (!response) { free(body); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
 
     int is_sse = 0;
     http_proxy_to_api_server("POST", body, response, 65536, &is_sse);
     free(body);
 
     if (0) {
-        dprintf(g_client_fd,
+        ws_dprintf(g_client_fd,
             "HTTP/1.1 502 Bad Gateway\r\n"
             "Content-Type: application/json\r\n"
             "Access-Control-Allow-Origin: *\r\n"
@@ -910,7 +959,7 @@ static void h_session_chat_stream(void) {
     }
 
     /* Forward as SSE */
-    dprintf(g_client_fd,
+    ws_dprintf(g_client_fd,
         "HTTP/1.1 200 OK\r\n"
         "Content-Type: text/event-stream\r\n"
         "Cache-Control: no-cache\r\n"
@@ -983,7 +1032,7 @@ static void h_skills(void) {
     int count = skills_get_json(skills_json, sizeof(skills_json));
     /* Use the JSON buffer as-is since skills_get_json already built it */
     int slen = (int)strlen(skills_json);
-    dprintf(g_client_fd,
+    ws_dprintf(g_client_fd,
         "HTTP/1.1 200 OK\r\n"
         "Content-Type: application/json\r\n"
         "Access-Control-Allow-Origin: *\r\n"
@@ -2164,7 +2213,7 @@ static void h_responses(void) {
 
 /* Helper: send HTML response with full headers */
 static void send_html(int fd, const char *html) {
-    dprintf(fd,
+    ws_dprintf(fd,
         "HTTP/1.1 200 OK\r\n"
         "Content-Type: text/html; charset=utf-8\r\n"
         "Access-Control-Allow-Origin: *\r\n"
@@ -3167,7 +3216,7 @@ static int json_escape_append(const char *src) {
 /* ── Send JSON response ────────────────────────────────────────────── */
 
 static void send_json(int fd) {
-    dprintf(fd,
+    ws_dprintf(fd,
         "HTTP/1.1 200 OK\r\n"
         "Content-Type: application/json\r\n"
         "Access-Control-Allow-Origin: *\r\n"
@@ -3237,7 +3286,7 @@ static void *ws_loop(void *arg) {
             if (n <= 0) break;
         }
     }
-    close(fd);
+    ws_close(fd);
     return NULL;
 }
 
@@ -3301,7 +3350,7 @@ static bool try_ws_upgrade(const char *buf, int fd) {
         "\r\n",
         accept);
     /* Write the response header atomically */
-    write(fd, resp, rn);
+    ws_write(fd, resp, rn);
     
     /* Start WebSocket loop in a new thread */
     pthread_t t;
@@ -3346,13 +3395,13 @@ static void handle_sigint(int s) { (void)s; g_running = false; }
 static void *handle_client(void *arg) {
     int fd = (int)(intptr_t)arg;
     char buf[MAX_BUF];
-    ssize_t n = read(fd, buf, sizeof(buf)-1);
-    if (n <= 0) { close(fd); return NULL; }
+    ssize_t n = ws_read(fd, buf, sizeof(buf)-1);
+    if (n <= 0) { ws_close(fd); return NULL; }
     buf[n] = '\0';
 
     /* Allow CORS preflight immediately */
     if (strncmp(buf, "OPTIONS", 7) == 0) {
-        dprintf(fd,
+        ws_dprintf(fd,
             "HTTP/1.1 204 No Content\r\n"
             "Access-Control-Allow-Origin: *\r\n"
             "Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS\r\n"
@@ -3360,12 +3409,12 @@ static void *handle_client(void *arg) {
             "Access-Control-Max-Age: 86400\r\n"
             "Connection: close\r\n"
             "\r\n");
-        close(fd);
+        ws_close(fd);
         return NULL;
     }
 
     char method[16], path[1024];
-    if (sscanf(buf, "%15s %1023s", method, path) < 2) { close(fd); return NULL; }
+    if (sscanf(buf, "%15s %1023s", method, path) < 2) { ws_close(fd); return NULL; }
 
     /* Store the method for handler dispatch */
     snprintf(g_current_method, sizeof(g_current_method), "%s", method);
@@ -3387,7 +3436,7 @@ static void *handle_client(void *arg) {
     }
 
     /* API handler */
-    if (handle_api(method, path, fd)) { close(fd); return NULL; }
+    if (handle_api(method, path, fd)) { ws_close(fd); return NULL; }
 
     /* Static file */
     char fp[1024];
@@ -3400,30 +3449,30 @@ static void *handle_client(void *arg) {
         /* SPA fallback */
         const char *dot = strrchr(up, '.');
         if (dot && strlen(dot) >= 2 && strlen(dot) <= 6) {
-            dprintf(fd, "HTTP/1.1 404\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-            close(fd);
+            ws_dprintf(fd, "HTTP/1.1 404\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            ws_close(fd);
             return NULL;
         }
         snprintf(fp, sizeof(fp), "%s/index.html", STATIC_DIR);
         if (stat(fp, &st) != 0 || !S_ISREG(st.st_mode)) {
-            dprintf(fd, "HTTP/1.1 404\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-            close(fd);
+            ws_dprintf(fd, "HTTP/1.1 404\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            ws_close(fd);
             return NULL;
         }
     }
 
     FILE *f = fopen(fp, "rb");
-    if (!f) { dprintf(fd, "HTTP/1.1 404\r\n\r\n"); close(fd); return NULL; }
+    if (!f) { ws_dprintf(fd, "HTTP/1.1 404\r\n\r\n"); ws_close(fd); return NULL; }
     fseek(f, 0, SEEK_END);
     long sz = ftell(f);
     fseek(f, 0, SEEK_SET);
     char *data = malloc(sz + 1);
-    if (!data) { fclose(f); close(fd); return NULL; }
+    if (!data) { fclose(f); ws_close(fd); return NULL; }
     size_t rd = fread(data, 1, sz, f);
     fclose(f);
     data[rd] = '\0';
 
-    dprintf(fd,
+    ws_dprintf(fd,
         "HTTP/1.1 200 OK\r\n"
         "Content-Type: %s\r\n"
         "Content-Length: %ld\r\n"
@@ -3435,12 +3484,12 @@ static void *handle_client(void *arg) {
 
     size_t written = 0;
     while (written < (size_t)sz) {
-        ssize_t w = write(fd, data + written, sz - written);
+        ssize_t w = ws_write(fd, data + written, sz - written);
         if (w <= 0) break;
         written += w;
     }
     free(data);
-    close(fd);
+    ws_close(fd);
     return NULL;
 }
 
@@ -3502,7 +3551,7 @@ int main(int argc, char **argv) {
         pthread_create(&t, NULL, handle_client, (void*)(intptr_t)cfd);
         pthread_detach(t);
     }
-    close(sfd);
+    ws_close(sfd);
     fprintf(stderr, "\nServer stopped.\n");
     return 0;
 }
