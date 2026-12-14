@@ -19,7 +19,8 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src\\tools\\env_passthrough.c",
-    "src\\agent\\port_agent_secret_scope.c"
+    "src\\agent\\port_agent_secret_scope.c",
+    "src/tools/env_passthrough.c"
   ],
   "cflags": [
     "-I",
@@ -39,7 +40,8 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "moved_from": "tools/env_passthrough.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/env_passthrough.c (defines c_fn cli_tools_env_passthrough_resolve_passthrough_value; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "[3] test123  C=d8a69bf994d6  PY=779f103b5f70  <<< CUP MISMATCH (FAP) [4] NULL  C=63ceefb89ccc  PY=6827e473d0fe  <<< CUP MISMATCH (FAP)"
 }

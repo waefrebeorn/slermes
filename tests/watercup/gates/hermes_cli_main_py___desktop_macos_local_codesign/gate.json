@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/plugins/platforms/qqbot/main.c"
   ],
   "cflags": [
     "-I",
@@ -32,5 +33,8 @@
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_main_py___desktop_macos_local_codesign"
+  ],
+  "notes": [
+    "extra_src += src/plugins/platforms/qqbot/main.c (defines c_fn main_g_desktop_macos_local_codesign; the harness never linked it) 2026-12-13"
   ]
 }

@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/gateway.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__hermes_cli_gateway_py__ensure_gateway_service"
   ],
-  "previous_py_module": "hermes_cli/gateway.py"
+  "previous_py_module": "hermes_cli/gateway.py",
+  "notes": [
+    "extra_src += src/hermes_cli/gateway.c (defines c_fn ensure_gateway_service; the harness never linked it) 2026-12-13"
+  ]
 }

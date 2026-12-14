@@ -20,7 +20,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth.c"
+    "src/hermes_cli/auth.c",
+    "src/hermes_cli/auth_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -39,5 +40,8 @@
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: GATE DEFECT: the LIVE function raised on all 7 input(s) -- AttributeError: module 'hermes_cli.auth'",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/auth_helpers.c (defines c_fn au_normalize_lmstudio_url_json; the harness never linked it) 2026-12-13"
+  ]
 }

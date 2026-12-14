@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/portal_cli.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +34,8 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_portal_cli_py___cmd_login"
+  ],
+  "notes": [
+    "extra_src += src/hermes_cli/portal_cli.c (defines c_fn hermes_cli_portal_cli_u_cmd_login; the harness never linked it) 2026-12-13"
   ]
 }

@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/mcp_tool_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -31,7 +32,8 @@
   "previous_classification": "UNMEASURED",
   "moved_from": "tools/mcp_tool_agent.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/mcp_tool_agent.py -> agent/tool_snapshot.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/mcp_tool_agent.py -> agent/tool_snapshot.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/mcp_tool_gaps.c (defines c_fn restore_agent_tool_prefix; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=23b686b76856bb3f Py=8fd246e121c04433) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

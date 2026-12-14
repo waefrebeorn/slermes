@@ -10,7 +10,8 @@
     "{\"home\": \"C:/Users/tester/.slermes\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/mcp_catalog.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +32,8 @@
     "port__hermes_cli_mcp_catalog_py___install_root"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/mcp_catalog.c (defines c_fn mc_install_root_json; the harness never linked it) 2026-12-13"
+  ]
 }

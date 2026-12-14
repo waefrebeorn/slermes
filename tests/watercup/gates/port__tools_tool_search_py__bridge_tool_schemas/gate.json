@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\tools\\tool_search_ports.c"
+    "src\\tools\\tool_search_ports.c",
+    "src/tools/tool_search_ports.c"
   ],
   "cflags": [
     "-I",
@@ -38,7 +39,8 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "moved_from": "tools/tool_search.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/tool_search.py -> tools/deferral.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/tool_search.py -> tools/deferral.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/tool_search_ports.c (defines c_fn ts_bridge_tool_schemas; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "[0] hello  C=309947380f34  PY=557b0091fa1b  <<< CUP MISMATCH (FAP) [1] world  C=06d3505cd6a6  PY=78479b824263  <<< CUP MISMATCH (FAP) [2]   C=30f145275468  PY=1cbfe07c8d91  <<< CUP MISMATCH (FAP) [3] test123  C=be47aa269c14  PY=78479b824263  <<< CUP MISMATCH (FAP) [4] NULL  C=df5d6027138b  PY=52b533f66fea  <<< CUP MISMATCH (FAP)"
 }

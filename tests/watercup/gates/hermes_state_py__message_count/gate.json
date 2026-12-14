@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/web_server_sessions_admin.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +34,8 @@
   "supersedes": [
     "port__hermes_state_py__message_count"
   ],
-  "previous_py_module": "hermes_state.py"
+  "previous_py_module": "hermes_state.py",
+  "notes": [
+    "extra_src += src/hermes_cli/web_server_sessions_admin.c (defines c_fn ws_sessions_message_count; the harness never linked it) 2026-12-13"
+  ]
 }

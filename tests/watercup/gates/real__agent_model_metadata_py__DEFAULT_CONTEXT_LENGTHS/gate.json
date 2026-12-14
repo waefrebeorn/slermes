@@ -7,7 +7,8 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "DEFAULT_CONTEXT_LENGTHS",
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -22,5 +23,8 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gaps_dcl_dump never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/model_metadata_gaps.c (defines c_fn gaps_dcl_dump; the harness never linked it) 2026-12-13"
+  ]
 }

@@ -12,7 +12,8 @@
     "{\"home\": \"D:/data/hermes-home\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/browser_connect.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +34,8 @@
     "port__hermes_cli_browser_connect_py__chrome_debug_data_dir"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/browser_connect.c (defines c_fn bcd_chrome_debug_data_dir; the harness never linked it) 2026-12-13"
+  ]
 }

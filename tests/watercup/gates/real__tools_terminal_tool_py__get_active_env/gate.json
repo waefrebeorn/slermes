@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/terminal_tool.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +36,8 @@
   "previous_py_module": "tools/terminal_tool.py",
   "moved_from": "tools/terminal_tool_lifecycle.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/terminal_tool_lifecycle.py -> terminal_backends/lifecycle.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/terminal_tool_lifecycle.py -> terminal_backends/lifecycle.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/terminal_tool.c (defines c_fn get_active_env; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=bea249ef1226fdff Py=72667eb39c5a090c) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

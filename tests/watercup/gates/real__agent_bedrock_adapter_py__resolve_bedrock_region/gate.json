@@ -15,7 +15,8 @@
     "{}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/provider_bedrock.c"
   ],
   "cflags": [
     "-I",
@@ -32,5 +33,8 @@
   "note": "PORTED (measured shape). Resolve bedrock region explicit-env arm (probe-adjusted).",
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/provider_bedrock.c (defines c_fn resolve_bedrock_region; the harness never linked it) 2026-12-13"
+  ]
 }

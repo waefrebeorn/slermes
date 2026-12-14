@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/environments/modal.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +33,8 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "moved_from": "tools/environments/modal.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/environments/modal.py -> terminal_backends/modal.py (module moved; function present there)"
+    "py_module re-pointed 2026-12-13: tools/environments/modal.py -> terminal_backends/modal.py (module moved; function present there)",
+    "extra_src += src/tools/environments/modal.c (defines c_fn tools_environments_modal_run_coroutine; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- RuntimeError: AsyncWorker loop is not running -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

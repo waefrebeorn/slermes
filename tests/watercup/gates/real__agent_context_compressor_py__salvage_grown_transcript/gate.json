@@ -10,7 +10,8 @@
     "{\"original\": [{\"role\": \"user\", \"content\": \"x\"}], \"candidate\": []}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/context_compressor_pure.c"
   ],
   "cflags": [
     "-I",
@@ -25,5 +26,8 @@
   "classification": "STUB_GATE",
   "note": "PORTED (measured shape). Salvage empty-candidate guard.",
   "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured.",
+  "notes": [
+    "extra_src += src/agent/context_compressor_pure.c (defines c_fn salvage_grown_transcript; the harness never linked it) 2026-12-13"
+  ]
 }

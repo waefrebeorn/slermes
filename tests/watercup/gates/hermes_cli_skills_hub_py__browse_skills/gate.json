@@ -14,7 +14,8 @@
     -7
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/partial_compress.c"
   ],
   "cflags": [
     "-I",
@@ -30,5 +31,8 @@
   "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one.",
   "supersedes": [
     "port__hermes_cli_skills_hub_py__browse_skills"
+  ],
+  "notes": [
+    "extra_src += src/hermes_cli/partial_compress.c (defines c_fn hermes_cli_skills_hub_browse_skills; the harness never linked it) 2026-12-13"
   ]
 }

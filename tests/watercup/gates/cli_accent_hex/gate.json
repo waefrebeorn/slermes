@@ -19,7 +19,8 @@
     "src/hermes_cli"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/helpers2.c"
   ],
   "inputs": [
     "{}"
@@ -31,5 +32,8 @@
     "port__cli_py___accent_hex"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/helpers2.c (defines c_fn cl2_accent_hex; the harness never linked it) 2026-12-13"
+  ]
 }

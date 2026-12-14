@@ -10,7 +10,8 @@
     "{\"profiles\": {\"alice\": {\"live\": {\"jobs\": [{\"id\": \"a\"}]}, \"snap\": [{\"id\": \"a\"}, {\"id\": \"b\"}, {\"id\": \"c\"}]}, \"bob-2\": {\"live\": {\"jobs\": [{\"id\": \"x\"}, {\"id\": \"y\"}]}, \"snap\": {\"jobs\": [{\"id\": \"x\"}]}}}, \"snapshots\": {\"alice\": \"snap1\", \"bob-2\": \"snap1\", \"ghost\": \"snap1\"}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/backup_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -27,5 +28,8 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/backup_gaps.c (defines c_fn restore_cron_jobs_all_profiles; the harness never linked it) 2026-12-13"
+  ]
 }

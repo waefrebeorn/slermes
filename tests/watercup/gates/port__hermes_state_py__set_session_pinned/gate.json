@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/web_server_session_detail.c"
+    "src/hermes_cli/web_server_session_detail.c",
+    "src/persistence/sqlite/_state/hermes_state_archive.c"
   ],
   "cflags": [
     "-I",
@@ -32,5 +33,8 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "notes": [
+    "extra_src += src/persistence/sqlite/_state/hermes_state_archive.c (defines c_fn hermes_state_set_session_pinned; the harness never linked it) 2026-12-13"
+  ]
 }

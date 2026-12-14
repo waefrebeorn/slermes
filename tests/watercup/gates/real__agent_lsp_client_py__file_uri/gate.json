@@ -10,7 +10,8 @@
     "{\"expected\": \"file://\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/lsp/lsp_client.c"
   ],
   "cflags": [
     "-I",
@@ -27,5 +28,8 @@
   "note": "PORTED (measured shape). File uri prefix arm (probe-adjusted).",
   "previous_classification": "PORTED",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/lsp/lsp_client.c (defines c_fn file_uri; the harness never linked it) 2026-12-13"
+  ]
 }

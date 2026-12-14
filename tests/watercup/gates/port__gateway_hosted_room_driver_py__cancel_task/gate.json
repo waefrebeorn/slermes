@@ -10,7 +10,8 @@
     "{\"expected\": \"True:c1:1000.0\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/hosted_room_driver_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -24,5 +25,8 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Cancel task arm, fake store seam (probe-adjusted)."
+  "note": "PORTED (measured shape). Cancel task arm, fake store seam (probe-adjusted).",
+  "notes": [
+    "extra_src += src/gateway/hosted_room_driver_gaps.c (defines c_fn cancel_task; the harness never linked it) 2026-12-13"
+  ]
 }

@@ -19,7 +19,8 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src\\tools\\environments\\environments_modal_ports.c",
-    "src\\tools\\environments\\env_managed_modal_ports.c"
+    "src\\tools\\environments\\env_managed_modal_ports.c",
+    "src/tools/environments/environments_modal_ports.c"
   ],
   "cflags": [
     "-I",
@@ -39,7 +40,8 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "moved_from": "tools/environments/modal.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/environments/modal.py -> terminal_backends/modal.py (quarry git rename record)"
+    "py_module re-pointed 2026-12-13: tools/environments/modal.py -> terminal_backends/modal.py (quarry git rename record)",
+    "extra_src += src/tools/environments/environments_modal_ports.c (defines c_fn mdl_init; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: module() missing required argument 'name' (pos 1) -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

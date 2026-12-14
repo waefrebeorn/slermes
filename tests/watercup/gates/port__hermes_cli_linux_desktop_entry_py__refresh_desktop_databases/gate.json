@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\linux_desktop_entry.c"
+    "src\\hermes_cli\\linux_desktop_entry.c",
+    "src/hermes_cli/linux_desktop_entry.c"
   ],
   "cflags": [
     "-I",
@@ -35,5 +36,8 @@
   ],
   "classification": "STUB_GATE",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
+  "notes": [
+    "extra_src += src/hermes_cli/linux_desktop_entry.c (defines c_fn lde_refresh_desktop_databases; the harness never linked it) 2026-12-13"
+  ]
 }

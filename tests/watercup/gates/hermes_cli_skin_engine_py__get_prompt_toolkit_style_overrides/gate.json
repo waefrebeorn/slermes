@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/skin_engine.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +34,8 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_skin_engine_py__get_prompt_toolkit_style_overrides"
+  ],
+  "notes": [
+    "extra_src += src/hermes_cli/skin_engine.c (defines c_fn hermes_cli_skin_engine_get_prompt_toolkit_style_overrides; the harness never linked it) 2026-12-13"
   ]
 }

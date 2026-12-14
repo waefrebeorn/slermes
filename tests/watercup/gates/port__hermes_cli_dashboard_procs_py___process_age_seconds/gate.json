@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\dashboard_procs.c"
+    "src\\hermes_cli\\dashboard_procs.c",
+    "src/hermes_cli/dashboard_procs.c"
   ],
   "cflags": [
     "-I",
@@ -32,5 +33,8 @@
   ],
   "classification": "STUB_GATE",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (measured PORT BLIND 2026-12-08): returns wall-clock process age -- twin and C query at different instants, so %.17g cups can essentially never agree except on error arms. Needs a create_time seam (inject both clocks) before it can be counted."
+  "relabel_note": "STUB_GATE (measured PORT BLIND 2026-12-08): returns wall-clock process age -- twin and C query at different instants, so %.17g cups can essentially never agree except on error arms. Needs a create_time seam (inject both clocks) before it can be counted.",
+  "notes": [
+    "extra_src += src/hermes_cli/dashboard_procs.c (defines c_fn dashboard_procs_process_age_seconds; the harness never linked it) 2026-12-13"
+  ]
 }

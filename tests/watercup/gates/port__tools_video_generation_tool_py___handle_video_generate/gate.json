@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\tools\\video_generation_tool.c"
+    "src\\tools\\video_generation_tool.c",
+    "src/tools/video_generation_tool.c"
   ],
   "cflags": [
     "-I",
@@ -35,5 +36,8 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "supersedes": [
     "tools_video_generation_tool_py___handle_video_generate"
+  ],
+  "notes": [
+    "extra_src += src/tools/video_generation_tool.c (defines c_fn tools_video_generation_tool_u_handle_video_generate; the harness never linked it) 2026-12-13"
   ]
 }

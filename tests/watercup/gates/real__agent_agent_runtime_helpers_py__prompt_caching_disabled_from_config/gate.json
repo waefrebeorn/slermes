@@ -22,7 +22,8 @@
     "{\"config\":{\"other\":1}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/agent_runtime_pure.c"
   ],
   "cflags": [
     "-I",
@@ -39,5 +40,8 @@
   "note": "PORTED (measured shape). Prompt caching disabled from config off arm (seam primed, probe-adjusted).",
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/agent_runtime_pure.c (defines c_fn prompt_caching_disabled_from_config; the harness never linked it) 2026-12-13"
+  ]
 }

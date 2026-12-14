@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/browser_control_broker.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +34,8 @@
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_ws_tickets_py__consume_ticket"
+  ],
+  "notes": [
+    "extra_src += src/gateway/browser_control_broker.c (defines c_fn bcb_broker_consume_ticket; the harness never linked it) 2026-12-13"
   ]
 }

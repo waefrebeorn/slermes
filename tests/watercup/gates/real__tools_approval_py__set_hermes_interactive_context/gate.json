@@ -11,7 +11,8 @@
     false
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/approval.c"
   ],
   "cflags": [
     "-I",
@@ -28,7 +29,8 @@
   "previous_classification": "UNMEASURED",
   "moved_from": "tools/approval_context.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/approval_context.py -> approval/context.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/approval_context.py -> approval/context.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/approval.c (defines c_fn set_hermes_interactive_context; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "ERROR: <Token var=<ContextVar name='hermes_interactive' default=None at 0x0000025989989E90> at 0x000002598ABE6EC0>"
 }

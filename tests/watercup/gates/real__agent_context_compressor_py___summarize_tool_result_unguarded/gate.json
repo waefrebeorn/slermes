@@ -11,7 +11,8 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/compression_facade.c",
+    "src/gateway/port_gateway_run.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,8 @@
   ],
   "note": "PORTED (measured shape). Generic tool-result summary line (no summarizer entry).",
   "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured.",
+  "notes": [
+    "extra_src += src/gateway/port_gateway_run.c (defines c_fn gw_restart_pending_core; the harness never linked it) 2026-12-13"
+  ]
 }

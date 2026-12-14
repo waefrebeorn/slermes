@@ -7,7 +7,8 @@
   "py_module": "agent/model_metadata.py",
   "py_fn": "_load_model_metadata_disk_cache",
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/model_metadata.c"
   ],
   "cflags": [
     "-I",
@@ -28,5 +29,8 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: mm_load_model_metadata_disk_cache never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/model_metadata.c (defines c_fn mm_load_model_metadata_disk_cache; the harness never linked it) 2026-12-13"
+  ]
 }

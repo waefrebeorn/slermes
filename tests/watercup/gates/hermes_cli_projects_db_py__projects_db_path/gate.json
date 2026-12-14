@@ -10,7 +10,8 @@
     "{\"home\": \"C:/Users/tester/.slermes\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/projects_db.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +32,8 @@
     "port__hermes_cli_projects_db_py__projects_db_path"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/projects_db.c (defines c_fn pdb_projects_db_path_json; the harness never linked it) 2026-12-13"
+  ]
 }

@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/mcp_oauth_wrappers.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +33,8 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "moved_from": "tools/mcp_oauth.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/mcp_oauth.py -> tools/mcp/auth/storage.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/mcp_oauth.py -> tools/mcp/auth/storage.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/mcp_oauth_wrappers.c (defines c_fn mcpo_save_oauth_metadata; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'model_dump' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

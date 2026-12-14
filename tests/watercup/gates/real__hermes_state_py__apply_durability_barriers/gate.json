@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/persistence/sqlite/_state/hermes_state_journal.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +32,8 @@
   "previous_classification": "UNMEASURED",
   "supersedes": [
     "hermes_state_py__apply_durability_barriers"
+  ],
+  "notes": [
+    "extra_src += src/persistence/sqlite/_state/hermes_state_journal.c (defines c_fn apply_durability_barriers; the harness never linked it) 2026-12-13"
   ]
 }

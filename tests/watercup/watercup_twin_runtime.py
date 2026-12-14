@@ -13,6 +13,7 @@ import importlib.util as ilu
 import json
 import re
 import inspect
+import asyncio
 import os
 import sys
 import types
@@ -329,6 +330,23 @@ def _coerce_param(p, v):
     return v
 
 
+def _resolve_coroutine(value, timeout=10.0):
+    """Drive a coroutine to completion.
+
+    Half of the quarry's helpers are `async def`. A twin that hands a coroutine back to the
+    comparison layer renders it as `<coroutine object ... at 0x...>`, which the cup rejects as an
+    unstable render -- so every fixture reports ERROR and the gate measures nothing at all. The
+    reference's own callers await these, so awaiting here is what "call the function" means; the
+    timeout keeps an endless loop (`_idle_reaper_loop`) from hanging the whole sweep.
+    """
+    if not inspect.iscoroutine(value):
+        return value
+
+    async def _drive():
+        return await asyncio.wait_for(value, timeout)
+    return asyncio.run(_drive())
+
+
 def call_fn(fn, inp, inputs, idx=0):
     """Call the LIVE fn with as many inputs as its signature accepts.
 
@@ -356,11 +374,11 @@ def call_fn(fn, inp, inputs, idx=0):
         vals = [inp] + [inputs[(idx + j) % n] for j in range(1, np)]
         args = [_coerce_param(pos[j], vals[j]) for j in range(len(pos))]
         kwargs = {p.name: _coerce_param(p, vals[len(pos) + i]) for i, p in enumerate(kw)}
-        return fn(*args, **kwargs)
+        return _resolve_coroutine(fn(*args, **kwargs))
     try:
-        return fn(inp)
+        return _resolve_coroutine(fn(inp))
     except TypeError:
-        return fn()
+        return _resolve_coroutine(fn())
 
 
 def stable_render(text: str) -> str:

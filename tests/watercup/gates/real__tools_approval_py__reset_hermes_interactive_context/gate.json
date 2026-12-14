@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/approval.c"
   ],
   "cflags": [
     "-I",
@@ -31,7 +32,8 @@
   "previous_classification": "UNMEASURED",
   "moved_from": "tools/approval_context.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/approval_context.py -> approval/context.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/approval_context.py -> approval/context.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/approval.c (defines c_fn reset_hermes_interactive_context; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: expected an instance of Token, got 'hello' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

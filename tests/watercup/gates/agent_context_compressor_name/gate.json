@@ -21,7 +21,8 @@
     "src/hermes_cli"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/context_compressor_ports.c"
   ],
   "ldflags": [
     "-lpcre2-8",
@@ -39,5 +40,8 @@
   "classification": "STUB_GATE",
   "relabel_note": "Withdrawn 2026-12-13: cc_name never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/agent/context_compressor_ports.c (defines c_fn cc_name; the harness never linked it) 2026-12-13"
+  ]
 }

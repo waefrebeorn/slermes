@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/agent_runtime_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -28,5 +29,8 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NON-DISCRIMINATING (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "notes": [
+    "extra_src += src/agent/agent_runtime_helpers.c (defines c_fn cleanup_dead_connections; the harness never linked it) 2026-12-13"
+  ]
 }

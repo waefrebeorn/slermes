@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/curses_ui.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +32,8 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
   "supersedes": [
     "port__hermes_cli_curses_ui_py___run_curses_menu"
+  ],
+  "notes": [
+    "extra_src += src/hermes_cli/curses_ui.c (defines c_fn hermes_cli_curses_ui_u_run_curses_menu; the harness never linked it) 2026-12-13"
   ]
 }

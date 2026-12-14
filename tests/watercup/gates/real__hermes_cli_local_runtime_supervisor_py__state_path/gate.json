@@ -10,7 +10,8 @@
     "{\"expected\": \"server.json\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/curator.c"
   ],
   "cflags": [
     "-I",
@@ -24,5 +25,8 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). State path name arm (probe-adjusted)."
+  "note": "PORTED (measured shape). State path name arm (probe-adjusted).",
+  "notes": [
+    "extra_src += src/agent/curator.c (defines c_fn state_path; the harness never linked it) 2026-12-13"
+  ]
 }

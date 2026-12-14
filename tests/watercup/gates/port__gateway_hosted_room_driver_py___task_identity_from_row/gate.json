@@ -14,7 +14,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/gateway/hosted_room_driver_gaps.c"
+    "src/gateway/hosted_room_driver_gaps.c",
+    "src/persistence/sqlite/gateway/hosted_room_driver.c"
   ],
   "cflags": [
     "-I",
@@ -34,5 +35,8 @@
   "previous_classification": "PORTED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/persistence/sqlite/gateway/hosted_room_driver.c (defines c_fn dr_task_identity_json; the harness never linked it) 2026-12-13"
+  ]
 }

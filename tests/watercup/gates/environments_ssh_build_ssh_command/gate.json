@@ -4,7 +4,9 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_environments_ssh__build_ssh_command",
-  "extra_src": [],
+  "extra_src": [
+    "src/tools/environments/environments_ssh.c"
+  ],
   "py_module": "terminal_backends/ssh.py",
   "py_fn": "SSHEnvironment._build_ssh_command",
   "inputs": [
@@ -16,7 +18,8 @@
   ],
   "notes": [
     "Traced copy of the port body (hermes_log stubbed out). The twin instantiates SSHEnvironment via object.__new__ because the real constructor dials SSH. Inputs pass extra_args=None on the LIVE side (the C port has no extra_args parameter); _SSH_MULTIPLEX is True on Linux so B1 agrees by construction.",
-    "py_module re-pointed 2026-12-13: tools/environments/ssh.py -> terminal_backends/ssh.py (module moved; function present there)"
+    "py_module re-pointed 2026-12-13: tools/environments/ssh.py -> terminal_backends/ssh.py (module moved; function present there)",
+    "extra_src += src/tools/environments/environments_ssh.c (defines c_fn cli_tools_environments_ssh__build_ssh_command; the harness never linked it) 2026-12-13"
   ],
   "py_fn_repaired_from": "_build_ssh_command",
   "previous_classification": null,

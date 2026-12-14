@@ -10,7 +10,8 @@
     "{}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/main_wrappers.c"
   ],
   "cflags": [
     "-I",
@@ -30,5 +31,8 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/main_wrappers.c (defines c_fn main_u_write_web_ui_build_stamp; the harness never linked it) 2026-12-13"
+  ]
 }

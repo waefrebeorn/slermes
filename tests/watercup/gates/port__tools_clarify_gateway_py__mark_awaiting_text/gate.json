@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\tools\\clarify_gateway.c"
+    "src\\tools\\clarify_gateway.c",
+    "src/tools/clarify_gateway.c"
   ],
   "cflags": [
     "-I",
@@ -38,7 +39,8 @@
   ],
   "moved_from": "tools/clarify_gateway.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/clarify_gateway.py -> approval/clarify_gateway.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/clarify_gateway.py -> approval/clarify_gateway.py (upstream split: the module exists, the function moved)",
+    "extra_src += src/tools/clarify_gateway.c (defines c_fn cli_tools_clarify_gateway_mark_awaiting_text; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=11eefa93fb97eefa Py=11eefa93fb97eefa) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

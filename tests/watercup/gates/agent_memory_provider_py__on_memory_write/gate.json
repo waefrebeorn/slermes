@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/memory_provider.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,8 @@
   "py_fn_repaired_from": "on_memory_write",
   "previous_classification": null,
   "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "notes": [
+    "extra_src += src/agent/memory_provider.c (defines c_fn agent_memory_provider_on_memory_write; the harness never linked it) 2026-12-13"
+  ]
 }

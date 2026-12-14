@@ -19,7 +19,8 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src/tools/environments/vercel_sandbox_env.c",
-    "src/tools/environments/vercel_sandbox_helpers.c"
+    "src/tools/environments/vercel_sandbox_helpers.c",
+    "src/tools/environments/vercel_sandbox.c"
   ],
   "cflags": [
     "-I",
@@ -37,7 +38,8 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "moved_from": "tools/environments/vercel_sandbox.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
+    "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)",
+    "extra_src += src/tools/environments/vercel_sandbox.c (defines c_fn ve_env_before_execute; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "ERROR: BUILD FAIL (compile vercel_sandbox_env.c) for port__tools_environments_vercel_sandbox_py___before_execute [cmd: C:/winlibs/mingw64/bin/gcc.exe -I C:\\Users\\eman5\\slermes\\tests\\watercup -include hermes_win32.h -D_GNU_SOURCE -I C:\\Users\\eman5\\slermes\\include\\compat -I C:\\Users\\eman5\\slermes\\include -I C:\\Users\\eman5\\slermes\\lib -I C:\\Users\\eman5\\slermes\\src -I C:\\Users\\eman5\\slermes\\lib\\c11_whisper -I C:\\Users\\eman5\\slermes\\lib\\libansi -I C:\\Users\\eman5\\slermes\\lib\\libasync_poll -I C:\\Users\\eman5\\slermes\\lib\\libbase64 -I C:\\Users\\eman5\\slermes\\lib\\libbinary -I C:\\Users\\eman5\\slermes\\lib\\li"
 }

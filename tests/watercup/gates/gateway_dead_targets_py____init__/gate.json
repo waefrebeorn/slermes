@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/plugins/platforms/weixin/util_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -32,5 +33,8 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__gateway_dead_targets_py____init__"
+  ],
+  "notes": [
+    "extra_src += src/plugins/platforms/weixin/util_helpers.c (defines c_fn gw_dead_targets_init; the harness never linked it) 2026-12-13"
   ]
 }

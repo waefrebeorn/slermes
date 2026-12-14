@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_content.c"
   ],
   "cflags": [
     "-I",
@@ -29,5 +30,8 @@
   "classification": "STUB_GATE",
   "previous_classification": "UNMEASURED",
   "dead_python_path": "agent/message_content.py",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict PORT BLIND (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity."
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict PORT BLIND (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
+  "notes": [
+    "extra_src += src/agent/message_content.c (defines c_fn flatten_message_text; the harness never linked it) 2026-12-13"
+  ]
 }

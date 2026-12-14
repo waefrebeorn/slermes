@@ -10,7 +10,8 @@
     "{}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/moa_config.c"
   ],
   "cflags": [
     "-I",
@@ -31,5 +32,8 @@
     "port__hermes_cli_moa_config_py___default_reference_models"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/moa_config.c (defines c_fn moc_default_reference_models_json; the harness never linked it) 2026-12-13"
+  ]
 }

@@ -13,7 +13,8 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/compression_facade.c",
+    "src/gateway/port_gateway_run.c"
   ],
   "cflags": [
     "-I",
@@ -30,5 +31,8 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: NOTE: the Python fn returns a TUPLE and the harness mixes a scalar, so these cups compare different",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/gateway/port_gateway_run.c (defines c_fn gw_restart_pending_core; the harness never linked it) 2026-12-13"
+  ]
 }

@@ -14,7 +14,9 @@
     "-I",
     "lib/libjson"
   ],
-  "extra_src": [],
+  "extra_src": [
+    "src/agent/prompt_cache_scope.c"
+  ],
   "inputs": [
     "hello",
     "world",
@@ -22,7 +24,10 @@
     "test123",
     "NULL"
   ],
-  "notes": "Rotation-stable cache scope (issue #79017): empty sid, memo hit on repeat, lineage root found, no-lineage fallback, persist_disabled memoization, unmemoized failed walk. Probes are 'sid|lineage_json|persist_disabled|repeat'. Links the REAL src/agent/prompt_cache_scope.c.",
+  "notes": [
+    "Rotation-stable cache scope (issue #79017): empty sid, memo hit on repeat, lineage root found, no-lineage fallback, persist_disabled memoization, unmemoized failed walk. Probes are 'sid|lineage_json|persist_disabled|repeat'. Links the REAL src/agent/prompt_cache_scope.c.",
+    "extra_src += src/agent/prompt_cache_scope.c (defines c_fn resolve_prompt_cache_scope; the harness never linked it) 2026-12-13"
+  ],
   "previous_classification": "UNMEASURED",
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0). Was DUPLICATE with a missing keeper; Python target import-verified to exist.",

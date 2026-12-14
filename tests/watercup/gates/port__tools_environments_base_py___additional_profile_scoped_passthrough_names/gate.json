@@ -15,7 +15,8 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src/tools/environments/environments_base_ports.c",
-    "src/tools/environments/env_local_ports.c"
+    "src/tools/environments/env_local_ports.c",
+    "src/tools/environments/base.c"
   ],
   "cflags": [
     "-I",
@@ -35,5 +36,8 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/tools/environments/base.c (defines c_fn be42_additional_profile_scoped_passthrough_names_json; the harness never linked it) 2026-12-13"
+  ]
 }

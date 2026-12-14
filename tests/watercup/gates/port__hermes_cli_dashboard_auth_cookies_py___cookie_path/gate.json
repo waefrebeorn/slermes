@@ -18,7 +18,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\dashboard_auth\\dashboard_auth_cookies.c"
+    "src\\hermes_cli\\dashboard_auth\\dashboard_auth_cookies.c",
+    "src/hermes_cli/dashboard_auth/dashboard_auth_cookies.c"
   ],
   "cflags": [
     "-I",
@@ -35,5 +36,8 @@
   "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
   "measured": "MATCH",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/dashboard_auth/dashboard_auth_cookies.c (defines c_fn dash_cookie_path; the harness never linked it) 2026-12-13"
+  ]
 }

@@ -10,7 +10,8 @@
     "{\"pids\": [111, 222], \"force\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/gateway.c"
   ],
   "cflags": [
     "-I",
@@ -30,5 +31,8 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "extra_src += src/hermes_cli/gateway.c (defines c_fn kill_gateway_processes; the harness never linked it) 2026-12-13"
+  ]
 }

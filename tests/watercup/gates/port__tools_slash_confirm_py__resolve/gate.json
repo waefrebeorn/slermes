@@ -19,7 +19,8 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src/agent/port_conversation_compression_flow.c",
-    "src/agent/port_conversation_compression.c"
+    "src/agent/port_conversation_compression.c",
+    "src/tools/delegate_tool_toolsets.c"
   ],
   "cflags": [
     "-I",
@@ -36,5 +37,8 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "supersedes": [
     "slashconfirm_ladder"
+  ],
+  "notes": [
+    "extra_src += src/tools/delegate_tool_toolsets.c (defines c_fn resolve; the harness never linked it) 2026-12-13"
   ]
 }

@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/web_server_themes.c"
   ],
   "cflags": [
     "-I",
@@ -32,5 +33,8 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "supersedes": [
     "web_server_normalise_theme_definition"
+  ],
+  "notes": [
+    "extra_src += src/hermes_cli/web_server_themes.c (defines c_fn ws_theme_normalise_definition; the harness never linked it) 2026-12-13"
   ]
 }
