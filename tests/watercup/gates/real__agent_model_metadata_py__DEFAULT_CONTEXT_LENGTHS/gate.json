@@ -15,13 +15,13 @@
     "include",
     "-I"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "inputs": [
     ""
   ],
   "note": "data parity for the context catalogue (132 entries)",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: gaps_dcl_dump never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [

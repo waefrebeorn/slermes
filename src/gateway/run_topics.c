@@ -19,7 +19,11 @@
 #include <string.h>
 #include "noc_w6_runtopics_d5aa88.h"
 
-#define DEFAULT_TITLE "DEFAULT_TITLE"
+/* The live value of t("gateway.topic.default_title") is "Hermes Chat" (measured: importing
+ * gateway.run_topics and calling t() returns it). The port emitted the literal "DEFAULT_TITLE" -- the
+ * KEY, not the string -- so every blank-title fixture answered DEFAULT_TITLE where Python answers
+ * "Hermes Chat". */
+#define DEFAULT_TITLE "Hermes Chat"
 
 static char *dupstr(const char *s) { return slermes_strdup(s); }
 static int nonempty(const char *s) { return s && s[0]; }

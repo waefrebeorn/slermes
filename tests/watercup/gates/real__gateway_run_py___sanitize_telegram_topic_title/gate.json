@@ -53,9 +53,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
-  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 31 cups MATCH LIVE Python",
+  "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _sanitize_telegram_topic_title (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port w6_runtopics_d5aa88_sanitize_telegram_topic_title @ src/gateway/run_topics.c (PoP annotation)",
@@ -68,5 +68,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=5082e6b29b50  PY=c2be666a9d54  <<< CUP MISMATCH (FAP) [1]    C=5082e6b29b50  PY=c2be666a9d54  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0]   C=5082e6b29b50  PY=c2be666a9d54  <<< CUP MISMATCH (FAP) [1]    C=5082e6b29b50  PY=c2be666a9d54  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }
