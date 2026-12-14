@@ -5318,6 +5318,91 @@ char *auxc_openai_http_client_kwargs_core(int builder_ok) {
     return auxc_xstrdup(builder_ok ? "{\"http_client\": \"client\"}" : "{}");
 }
 
+/* Python renders a float through repr(): shortest round-tripping digits and a trailing
+ * ".0" on an integral value (whatsnew/3.1, David Gay). json_dumps_default uses %.17g, so
+ * 0.7 came out "0.69999999999999996" and 30.0 came out "30". libjson ships json_float_repr
+ * for exactly this; rewrite the float-valued kwargs in place after dumping. */
+/* Rewrite every FLOAT-LOOKING number token (one carrying '.' or an exponent) with
+ * json_float_repr, outside string literals. Integer-looking tokens are left alone: the
+ * json type stores one double for both, so "3" may be an int and must stay "3", while a
+ * token with a decimal point is a float whose text must be Python's shortest repr. */
+static void auxc_fix_all_floats(char **pdumps) {
+    char *d = *pdumps;
+    size_t n = strlen(d);
+    char *out = (char *)malloc(n * 2 + 64);
+    if (!out) return;
+    size_t o = 0, i = 0;
+    int in_str = 0;
+    while (i < n) {
+        char c = d[i];
+        if (in_str) {
+            out[o++] = c;
+            if (c == '\\' && i + 1 < n) { out[o++] = d[++i]; }
+            else if (c == '"') in_str = 0;
+            i++;
+            continue;
+        }
+        if (c == '"') { in_str = 1; out[o++] = c; i++; continue; }
+        if ((c >= '0' && c <= '9') || (c == '-' && i + 1 < n && d[i + 1] >= '0' && d[i + 1] <= '9')) {
+            size_t j = i;
+            if (d[j] == '-') j++;
+            while (j < n && ((d[j] >= '0' && d[j] <= '9') || d[j] == '.' || d[j] == 'e' || d[j] == 'E' ||
+                             ((d[j] == '+' || d[j] == '-') && j > i && (d[j-1] == 'e' || d[j-1] == 'E'))))
+                j++;
+            size_t tl = j - i;
+            int is_float = 0;
+            for (size_t k = i; k < j; k++)
+                if (d[k] == '.' || d[k] == 'e' || d[k] == 'E') { is_float = 1; break; }
+            if (is_float) {
+                char tok[64];
+                size_t cl = tl < sizeof tok - 1 ? tl : sizeof tok - 1;
+                memcpy(tok, d + i, cl); tok[cl] = 0;
+                char repr[64];
+                if (json_float_repr(strtod(tok, NULL), repr, sizeof repr) > 0) {
+                    size_t rl = strlen(repr);
+                    memcpy(out + o, repr, rl); o += rl;
+                    i = j;
+                    continue;
+                }
+            }
+            memcpy(out + o, d + i, tl); o += tl; i = j;
+            continue;
+        }
+        out[o++] = c;
+        i++;
+    }
+    out[o] = 0;
+    free(d);
+    *pdumps = out;
+}
+
+static void auxc_fix_float_key(char **pdumps, const json_t *obj, const char *key) {
+    const json_t *v = obj ? json_object_get(obj, key) : NULL;
+    if (!v || v->type != JSON_NUMBER) return;
+    char repr[64];
+    if (json_float_repr(v->num_val, repr, sizeof repr) <= 0) return;
+    char pat[64];
+    snprintf(pat, sizeof pat, "\"%s\": ", key);
+    char *dumps = *pdumps;
+    char *p = strstr(dumps, pat);
+    if (!p) return;
+    char *num = p + strlen(pat);
+    char *q = num;
+    if (*q == '-') q++;
+    while ((*q >= '0' && *q <= '9') || *q == '.' || *q == 'e' || *q == 'E' || *q == '+' || *q == '-') q++;
+    size_t off_num = (size_t)(num - dumps), off_end = (size_t)(q - dumps);
+    size_t total = strlen(dumps), newlen = strlen(repr), taillen = total - off_end;
+    /* build the new buffer; realloc() may drop the tail when it SHRINKS, and the old
+     * pointer is invalid after the move -- a single malloc/copy keeps both ends intact */
+    char *nd = (char *)malloc(off_num + newlen + taillen + 1);
+    if (!nd) return;
+    memcpy(nd, dumps, off_num);
+    memcpy(nd + off_num, repr, newlen);
+    memcpy(nd + off_num + newlen, dumps + off_end, taillen + 1);
+    free(dumps);
+    *pdumps = nd;
+}
+
 char *auxc_build_call_kwargs_core(
     const char *model, const json_t *messages,
     const json_t *temperature_node, const json_t *max_tokens_node,
@@ -5414,6 +5499,11 @@ char *auxc_build_call_kwargs_core(
     else
         json_free(extra_body);
     char *d = json_dumps_default(kwargs);
+    if (d) {
+        auxc_fix_float_key(&d, kwargs, "temperature");
+        auxc_fix_float_key(&d, kwargs, "timeout");
+        auxc_fix_all_floats(&d);
+    }
     json_free(kwargs);
     if (reasoning_owned) json_free(reasoning_config);
     return d;
