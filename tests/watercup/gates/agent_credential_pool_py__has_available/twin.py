@@ -18,6 +18,9 @@ def _entry(mod, e):
     ent.model_cooldowns = e.get("model_cooldowns")
     ent.label = e.get("label") or ""
     ent.last_error_reason = e.get("last_error_reason")
+    # PooledCredential.__getattr__ falls back to self.extra for unset fields
+    # (cooldown_kind, transient_strikes, ...); without it every probe raises
+    ent.extra = dict(e.get("extra") or {})
     return ent
 
 

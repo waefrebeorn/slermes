@@ -17,7 +17,9 @@ class _Twin(TwinBase):
         orig = getattr(mod, "_config_section", None)
         def _fake(_name):
             if fx.get("config_missing"):
-                raise RuntimeError("no config")
+                # _or_default catches (TypeError, ValueError) only -- an unreadable config surfaces as
+                # one of those (numeric/env coercion), so that is the faithful failure here
+                raise ValueError("no config")
             return fx.get("display") or {}
         if orig is not None:
             mod._config_section = _fake
