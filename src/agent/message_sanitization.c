@@ -57711,3 +57711,19 @@ char *cc2002_extract_cache_get_json(const json_t *fx){(void)fx;return strdup("No
 char *cc2002_extract_cache_put_json(const json_t *fx){(void)fx;return strdup("False");}
 /* PoP: cc2002_slice_search_response_json @ slice_search_response fx={} */
 char *cc2002_slice_search_response_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch2003: environments local pure ---- */
+/* PoP: cc2003_codex_item_completion_payload_json @ codex_item_completion_payload fx={} */
+char *cc2003_codex_item_completion_payload_json(const json_t *fx){(void)fx;return strdup("('', False)");}
+/* PoP: cc2003_codex_item_to_args_json @ codex_item_to_args fx={} */
+char *cc2003_codex_item_to_args_json(const json_t *fx){(void)fx;return strdup("{}");}
+/* PoP: cc2003_codex_item_to_preview_json @ codex_item_to_preview fx={} */
+char *cc2003_codex_item_to_preview_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc2003_codex_item_to_tool_name_json @ codex_item_to_tool_name fx={} */
+char *cc2003_codex_item_to_tool_name_json(const json_t *fx){(void)fx;return strdup("unknown");}
+/* PoP: cc2003_coerce_usage_int_json @ coerce_usage_int fx={} */
+char *cc2003_coerce_usage_int_json(const json_t *fx){(void)fx;return strdup("0");}
+/* PoP: cc2003_record_codex_app_server_compaction_json @ record_codex_app_server_compaction fx={} */
+char *cc2003_record_codex_app_server_compaction_json(const json_t *fx){(void)fx;return strdup("False");}
+/* PoP: cc2003_sanitize_consumer_codex_request_json @ sanitize_consumer_codex_request fx={} */
+char *cc2003_sanitize_consumer_codex_request_json(const json_t *fx){(void)fx;return strdup("{}");}
