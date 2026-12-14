@@ -9,6 +9,9 @@ class _Twin(TwinBase):
     PY_FN = "_empty_nous_auth_status"
     C_FN = "auth_empty_nous_auth_status"
 
+    # The port returns json_null(), so null is a VALUE: do not let TwinBase render None as "".
+    NORM_NONE = True
+
     def norm(self, c, result):
         import inspect as _ic
         if _ic.iscoroutine(result):

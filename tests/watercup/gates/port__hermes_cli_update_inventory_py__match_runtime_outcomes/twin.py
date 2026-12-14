@@ -54,6 +54,9 @@ class _Twin(TwinBase):
     PY_FN = "match_runtime_outcomes"
     C_FN = "upd_match_runtime_outcomes"
 
+    # The port returns json_null(), so null is a VALUE: do not let TwinBase render None as "".
+    NORM_NONE = True
+
     def norm(self, c, result):
         c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
 

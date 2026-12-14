@@ -14,6 +14,9 @@ class _Twin(TwinBase):
         rows = json.loads(inp) if isinstance(inp, str) else (inp or [])
         return engine._compute_skill_breakdown(rows)
 
+    # The port returns json_null(), so null is a VALUE: do not let TwinBase render None as "".
+    NORM_NONE = True
+
     def norm(self, c, result):
         c.valstr(json.dumps(result, separators=(",", ":"), ensure_ascii=False))
 

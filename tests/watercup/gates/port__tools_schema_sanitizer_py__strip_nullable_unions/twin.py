@@ -54,6 +54,9 @@ class _Twin(TwinBase):
     PY_FN = "strip_nullable_unions"
     C_FN = "strip_nullable_walk"
 
+    # The port returns json_null(), so null is a VALUE: do not let TwinBase render None as "".
+    NORM_NONE = True
+
     def norm(self, c, result):
         c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
 

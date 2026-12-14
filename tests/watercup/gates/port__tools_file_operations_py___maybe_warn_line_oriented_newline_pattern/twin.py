@@ -54,6 +54,9 @@ class _Twin(TwinBase):
     PY_FN = "_maybe_warn_line_oriented_newline_pattern"
     C_FN = "file_pagination_ops_maybe_warn_line_oriented_newline_pattern"
 
+    # The port returns json_null(), so null is a VALUE: do not let TwinBase render None as "".
+    NORM_NONE = True
+
     def norm(self, c, result):
         import inspect as _ic
         if _ic.iscoroutine(result):

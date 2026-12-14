@@ -54,6 +54,9 @@ class _Twin(TwinBase):
     PY_FN = "get_session_messages"
     C_FN = "ws_sess_messages_endpoint"
 
+    # The port returns json_null(), so null is a VALUE: do not let TwinBase render None as "".
+    NORM_NONE = True
+
     def norm(self, c, result):
         c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
 
