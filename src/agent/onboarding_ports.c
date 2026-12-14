@@ -96,18 +96,21 @@ bool obd_is_seen(const char *config_yaml, const char *flag) {
 
 /* PoP: obd_mark_seen @ agent/onboarding.py:mark_seen */
 int obd_mark_seen(const char *config_path, const char *flag) {
-    /* Python: persist onboarding.seen.<flag>=True atomically. */
-    if (!config_path || !flag) return -1;
+    /* Python: persist onboarding.seen.<flag>=True atomically; returns True on success
+     * (even when the flag was already set) and False on ANY error -- never an error
+     * code. The C used to return -1 on failure, which is TRUTHY in C and inverted the
+     * reference contract; nothing in src/ called it, so the return is now 1/0. */
+    if (!config_path || !flag) return 0;
     char *tmp = NULL;
     asprintf(&tmp, "%s.tmp.%ld", config_path, (long)getpid());
     FILE *w = fopen(tmp, "a");
-    if (!w) { free(tmp); return -1; }
+    if (!w) { free(tmp); return 0; }
     fprintf(w, "\nonboarding:\n  seen:\n    %s: true\n", flag);
     fclose(w);
     int rc = util_rename_replace(tmp, config_path);
     if (rc != 0) unlink(tmp);
     free(tmp);
-    return rc == 0 ? 0 : -1;
+    return rc == 0 ? 1 : 0;
 }
 
 /* PoP: obd_is_seen_json @ agent/onboarding.py:is_seen */
