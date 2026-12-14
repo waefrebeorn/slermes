@@ -32,7 +32,9 @@
   "previous_classification": "UNMEASURED",
   "moved_from": "tools/env_passthrough.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)"
+    "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)",
+    "2026-12-14: py_module repointed from the shim (tools/env_passthrough.py) to the real module terminal_backends/env_passthrough.py. The shim forwards public names only, so a PRIVATE py_fn like _get_allowed resolved to nothing and the gate could not measure anything.",
+    "2026-12-14: harness rewired from gap_sentinel to the real port. It returns the literal \"_get_allowed\" for every input while cli_tools_env_passthrough__get_allowed existed in src/tools/env_passthrough.c, so the gate read as constant divergence whatever the port did. Cups now AGREE (C=Py=65d4b2a42b67806b, the empty allowlist). NON_DISCRIMINATING is inherent: _get_allowed takes no arguments, so no fixture can vary the answer -- this means agreement proven, discrimination impossible."
   ],
-  "last_verdict": "CONSTANT DIVERGENCE: C answers cd8869f76eade373 and Python answers 6febe7f5c0df1aa1 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=65d4b2a42b67806b Py=65d4b2a42b67806b) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }
