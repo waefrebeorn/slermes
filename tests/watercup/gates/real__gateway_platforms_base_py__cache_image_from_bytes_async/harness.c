@@ -14,7 +14,7 @@ int main(int argc, char **argv) {
         char *err = NULL;
         json_t *fx = json_parse(argv[i], &err);
         char ci[1024];
-        gw_cache_image_core(0, 10, 1000000000, "image", 1, (json_obj_get(fx, "ext") && json_obj_get(fx, "ext")->type == JSON_STRING ? json_obj_get(fx, "ext")->str_val : NULL), "0123456789ab", "ROOT", "", ci, sizeof(ci));
+        gw_cache_image_core(0, 10, 1000000000, "image", 1, (json_obj_get(fx, "ext") && json_obj_get(fx, "ext")->type == JSON_STRING ? json_obj_get(fx, "ext")->str_val : ".jpg"), "0123456789ab", "ROOT/images", "", ci, sizeof(ci));   /* the reference writes INTO get_image_cache_dir(), which the twin patches to <root>/images and normalises to ROOT/images */
         char pack[1024];
         snprintf(pack, sizeof(pack), "%s", ci);
         WCUP_VALSTR(pack);

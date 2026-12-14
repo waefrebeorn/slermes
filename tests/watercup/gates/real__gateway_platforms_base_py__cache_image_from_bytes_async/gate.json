@@ -7,7 +7,11 @@
   "py_module": "gateway/platforms/base.py",
   "py_fn": "cache_image_from_bytes_async",
   "inputs": [
-    "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \".png\"}"
+    "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \".png\"}",
+    "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \".jpg\"}",
+    "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \".webp\"}",
+    "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \"\"}",
+    "{\"data_hex\": \"89504e470d0a1a0a0000\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -23,11 +27,14 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Async delegate to sync cache fn.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 5 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "[0] {\"data_hex\": \"89504e470d  C=36f88b76fdc4  PY=05584a1e573b  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] {\"data_hex\": \"89504e470d  C=36f88b76fdc4  PY=05584a1e573b  <<< CUP MISMATCH (FAP)",
+  "notes": [
+    "2026-12-14: harness passed dir_token \"ROOT\" but the reference writes INTO get_image_cache_dir(), which the twin patches to <root>/images and normalises to ROOT/images -- so the C was missing the /images segment. Aligned. Fixtures now vary ext (.png/.jpg/.webp/empty/absent). KNOWN LIMITATION: the harness hardcodes too_large=0 and magic_ok=1, so the two raise paths (non-image ValueError, inbound size limit) are not covered by this gate."
+  ]
 }

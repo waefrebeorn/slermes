@@ -32,7 +32,11 @@ class _Twin(TwinBase):
             _uuid.uuid4 = lambda: _uuid.UUID(int=0x0123456789ab0123456789ab01234567)
             _patch_dir("get_image_cache_dir", "images")
             import asyncio as _aio
-            r = _aio.run(self._fn(bytes.fromhex(fx.get("data_hex") or ""), fx.get("ext") or ".jpg"))
+            # The signature default is ext=".jpg"; an EXPLICIT empty string is not the default, so
+            # `or ".jpg"` was unfaithful -- it turned a deliberate "" into ".jpg" and the port (which
+            # honours the empty ext) disagreed on exactly those fixtures.
+            ext = fx["ext"] if "ext" in fx else ".jpg"
+            r = _aio.run(self._fn(bytes.fromhex(fx.get("data_hex") or ""), ext))
             return r.replace("\\", "/").replace(str(root).replace("\\", "/"), "ROOT")
         finally:
             mod.get_inbound_media_max_bytes, _uuid.uuid4 = saved
