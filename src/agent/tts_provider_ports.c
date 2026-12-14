@@ -105,13 +105,27 @@ bool ttp_voice_compatible(void) {
 
 /* PoP: ttp_resolve_output_format @ agent/tts_provider.py:resolve_output_format */
 char *ttp_resolve_output_format(const char *value) {
-    /* Python: clamp to valid set. */
-    if (!value) return strdup("wav");
+    /* Python: v = value.strip().lower() if isinstance(value, str) else None;
+     *         return v if v in VALID_OUTPUT_FORMATS else DEFAULT_OUTPUT_FORMAT
+     * with DEFAULT_OUTPUT_FORMAT = "mp3" and VALID = {mp3, wav, ogg, opus, flac}.
+     *
+     * The port defaulted to "wav", accepted "pcm" (which Python rejects) and rejected "flac" (which
+     * Python accepts) -- every fixture answered wav where live Python answers mp3, found by decoding the
+     * cups rather than by reading either side.
+     */
+    if (!value) return strdup("mp3");
     char *l = lowerdup(value);
-    if (!l) return strdup("wav");
-    static const char *valid[] = {"wav", "mp3", "ogg", "opus", "pcm", NULL};
+    if (!l) return strdup("mp3");
+    /* strip: Python's six-character set, both ends */
+    char *b = l;
+    while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\f' || *b == '\v') b++;
+    char *e = b + strlen(b);
+    while (e > b && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r' ||
+                     e[-1] == '\f' || e[-1] == '\v')) e--;
+    *e = '\0';
+    static const char *valid[] = {"mp3", "wav", "ogg", "opus", "flac", NULL};
     for (int i = 0; valid[i]; i++)
-        if (strcmp(l, valid[i]) == 0) { free(l); return strdup(valid[i]); }
+        if (strcmp(b, valid[i]) == 0) { char *out = strdup(valid[i]); free(l); return out; }
     free(l);
-    return strdup("wav");
+    return strdup("mp3");
 }

@@ -7,37 +7,18 @@
   "py_module": "agent/tts_provider.py",
   "py_fn": "resolve_output_format",
   "inputs": [
+    "mp3",
+    "wav",
+    "OGG",
+    "  opus  ",
+    "flac",
+    "pcm",
+    "invalid",
     "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "MP3",
+    "Wav",
+    "ogg\t",
+    " flac "
   ],
   "extra_src": [
     "src/agent/tts_provider_ports.c",
@@ -53,13 +34,14 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/tts_provider.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 12 cups MATCH LIVE Python",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port ttp_resolve_output_format @ src/agent/tts_provider_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
+    "fixtures 2026-12-14: blind (hello/world/test123) -> every valid format in both cases, padded values, invalid values, and the two that distinguish the sets: \"pcm\" is NOT valid in Python (coerces to mp3) while \"flac\" IS valid (the port had them backwards)."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +50,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "CONSTANT DIVERGENCE: C answers 6f99337b0dfcc7b3 and Python answers 4fbcb07b8ca33a57 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 6f99337b0dfcc7b3 and Python answers 4fbcb07b8ca33a57 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong",
+  "relabeled_at": "2026-12-13"
 }
