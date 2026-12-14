@@ -46,5 +46,6 @@
   "previous_classification": "UNMEASURED",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__tools_voice_mode_py___normalize_for_echo_compare:"
 }

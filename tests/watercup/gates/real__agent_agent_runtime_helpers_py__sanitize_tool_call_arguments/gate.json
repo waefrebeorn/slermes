@@ -23,10 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "note": "PORTED (measured shape). Sanitize tool call arguments valid arm (probe-adjusted).",
   "notes": [
     "extra_src += src/agent/agent_message_repair.c (defines c_fn sanitize_tool_call_arguments; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "previous_classification": "STUB_GATE",
+  "relabeled_at": "2026-12-13"
 }

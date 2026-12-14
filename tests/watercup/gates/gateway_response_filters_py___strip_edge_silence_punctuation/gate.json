@@ -57,5 +57,6 @@
   "evidence_level": "unclassified_form",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "C=6c9672f1a20b  PY=ce5f0fdd3ec1  <<< CUP MISMATCH (FAP) C=6c9673f1a20b  PY=ce5f0fdd3ec1  <<< CUP MISMATCH (FAP) C=6c966cf1a20b  PY=ce5f0fdd3ec1  <<< CUP MISMATCH (FAP)"
 }

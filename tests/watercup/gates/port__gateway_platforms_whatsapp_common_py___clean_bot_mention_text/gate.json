@@ -48,5 +48,6 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "[0] hello  C=32dcbdbe9934  PY=deb0ee931d05  <<< CUP MISMATCH (FAP) [1] world  C=cb9356e246dc  PY=deb0ee931d05  <<< CUP MISMATCH (FAP) [3] test123  C=33ab53995599  PY=deb0ee931d05  <<< CUP MISMATCH (FAP) [4] NULL  C=ff5a52483b7b  PY=0bd993a45fd0  <<< CUP MISMATCH (FAP) [5] abc   C=2cea446c3144  PY=deb0ee931d05  <<< CUP MISMATCH (FAP) [6]  abc  C=7b3bee783d39  PY=deb0ee931d05  <<< CUP MISMATCH (FAP) [7] abc\t  C=2cea5d6c3144  PY=deb0ee931d05  <<< CUP MISMATCH (FAP) C=2cea5e6c3144  PY=deb0ee931d05  <<< CUP MISMATCH (FAP) C=9a7ebcf29b0d  PY=deb0ee931d05  <<< CUP MISMATCH (FAP) C=2cea616c3144  PY=de"
 }

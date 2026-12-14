@@ -42,5 +42,6 @@
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
     "extra_src += src/hermes_cli/skills_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "[12] abc   C=626f1123a2a5  PY=8d92d3c3bee7  <<< CUP MISMATCH (FAP) [13]  abc  C=626f1123a2a5  PY=8d92d3c3bee7  <<< CUP MISMATCH (FAP) [14] abc\t  C=626f1123a2a5  PY=8d92d3c3bee7  <<< CUP MISMATCH (FAP) C=626f1123a2a5  PY=8d92d3c3bee7  <<< CUP MISMATCH (FAP) C=626f1123a2a5  PY=8d92d3c3bee7  <<< CUP MISMATCH (FAP) C=626f1123a2a5  PY=8d92d3c3bee7  <<< CUP MISMATCH (FAP) [18] abc\f  C=626f1123a2a5  PY=8d92d3c3bee7  <<< CUP MISMATCH (FAP) [19] abc\u000b  C=626f1123a2a5  PY=8d92d3c3bee7  <<< CUP MISMATCH (FAP)"
 }

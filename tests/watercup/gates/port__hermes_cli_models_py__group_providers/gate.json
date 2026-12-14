@@ -35,12 +35,13 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict RETURN SHAPE (mismatches 4). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "REAL_GAP",
+  "relabel_note": "| PORT BLIND: the twin answered 6 distinct cups but the C side answered ONE (6130390bf8f9) for all 13 inputs -- the port ignores its argument or the fixture never",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/hermes_cli/provider_meta.c (defines c_fn group_providers; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

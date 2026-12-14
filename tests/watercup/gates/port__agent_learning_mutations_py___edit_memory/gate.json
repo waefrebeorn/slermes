@@ -40,5 +40,6 @@
   "measured": "FIXTURE UNFIT",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 13 input(s) -- ValueError: bad memory node id: 'hello' -- so the fixture does not fit the signature and this gate c"
 }

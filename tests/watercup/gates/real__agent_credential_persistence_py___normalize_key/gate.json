@@ -22,7 +22,7 @@
     "-I",
     "lib/libcrypto"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "inputs": [
     "hello",
     "world",
@@ -48,9 +48,10 @@
     "abc\f",
     "abc\u000b"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 23 cups MATCH LIVE Python",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "relabeled_at": "2026-12-13"
 }

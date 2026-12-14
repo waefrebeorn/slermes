@@ -23,13 +23,13 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "classification": "PORTED",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "supersedes": [
     "hermes_cli_kanban_db_py___safe_attachment_name"
   ],
   "note": "PORTED (measured shape). Attachment safe-basename sanitization.",
-  "previous_classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13"
 }

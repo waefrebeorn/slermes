@@ -37,5 +37,6 @@
   ],
   "notes": [
     "fixtures generated 2026-12-13 from the live signature (raw style)"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 3 input(s) -- AttributeError: 'str' object has no attribute 'get' -- so the fixture does not fit the signature and"
 }

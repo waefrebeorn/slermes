@@ -46,5 +46,6 @@
   "previous_classification": "UNMEASURED",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "[0] hello  C=0484818ee91d  PY=30696356c448  <<< CUP MISMATCH (FAP) [1] world  C=110ba933a62f  PY=89ca49ad3cc4  <<< CUP MISMATCH (FAP) [2]   C=ae4243217ae6  PY=495ce1202e71  <<< CUP MISMATCH (FAP) [3] test123  C=069c290fe7a6  PY=16380006f51e  <<< CUP MISMATCH (FAP) [4] NULL  C=caa2a02e29eb  PY=495ce1202e71  <<< CUP MISMATCH (FAP) [5] abc   C=b6c16d063695  PY=5a28d5e615df  <<< CUP MISMATCH (FAP) [6]  abc  C=b6c16d063695  PY=5a28d5e615df  <<< CUP MISMATCH (FAP) [7] abc\t  C=203f598ec028  PY=5a28d5e615df  <<< CUP MISMATCH (FAP) C=203f5c8ec028  PY=5a28d5e615df  <<< CUP MISMATCH (FAP) C=203f5c8ec028 "
 }

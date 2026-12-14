@@ -54,5 +54,6 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 13 input(s) -- AttributeError: 'str' object has no attribute 'binary_path' -- so the fixture does not fit the signa"
 }

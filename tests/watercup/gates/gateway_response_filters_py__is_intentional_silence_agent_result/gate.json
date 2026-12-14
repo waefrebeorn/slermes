@@ -44,5 +44,6 @@
   "notes": [
     "extra_src += src/gateway/response_filters.c (defines c_fn cli_gateway_response_filters_is_intentional_silence_agent_result; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=f1c051038b128269 Py=f1c051038b128269) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

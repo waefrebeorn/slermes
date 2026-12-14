@@ -41,5 +41,6 @@
   "notes": [
     "extra_src += src/persistence/sqlite/_state/hermes_state_gaps.c (defines c_fn publish_session_git_metadata; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers e602c44ee6cc9dc3 and Python answers 8d662c4056832d22 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

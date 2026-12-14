@@ -46,5 +46,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "C=8abbe8cce2aa  PY=49394733151e  <<< CUP MISMATCH (FAP) C=8abbe5cce2aa  PY=49394733151e  <<< CUP MISMATCH (FAP)"
 }

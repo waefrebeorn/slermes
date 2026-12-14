@@ -46,5 +46,6 @@
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
     "extra_src += src/tools/account_usage.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "[11] abc\f  C=a7d1cb86a678  PY=b2fe9f6f8981  <<< CUP MISMATCH (FAP) [12] abc\u000b  C=a7d1d086a678  PY=b2fe9f6f8981  <<< CUP MISMATCH (FAP)"
 }

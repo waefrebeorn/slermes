@@ -40,5 +40,6 @@
   "previous_classification": "UNMEASURED",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers d7812e569771bba9 and Python answers 5e6b5700f50aed26 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

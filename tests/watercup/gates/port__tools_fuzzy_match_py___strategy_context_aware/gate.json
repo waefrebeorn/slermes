@@ -40,5 +40,6 @@
   "previous_classification": "UNMEASURED",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 13 input(s) -- TypeError: int() argument must be a string, a bytes-like object or a real number, not 'list' -- so t"
 }

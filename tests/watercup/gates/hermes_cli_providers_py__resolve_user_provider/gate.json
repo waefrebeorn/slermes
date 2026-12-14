@@ -44,5 +44,6 @@
   "notes": [
     "extra_src += src/hermes_cli/providers.c (defines c_fn hermes_cli_providers_resolve_user_provider; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers ef52c7f3a8426fc8 and Python answers 40027a39a52b1d28 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

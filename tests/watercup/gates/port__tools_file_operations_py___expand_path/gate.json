@@ -44,5 +44,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/tools/file_operations.c (defines c_fn fo43_expand_path_json; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 7 input(s) -- ModuleNotFoundError: No module named 'tools.terminal_tool_config' -- so the fixture does not fit the"
 }
