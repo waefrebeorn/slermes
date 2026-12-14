@@ -7,14 +7,14 @@
   "py_module": "tools/skills_hub_models.py",
   "py_fn": "_validate_bundle_rel_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"bundles/x.py\"",
+    "\" a b \"",
+    "\"a//b/./c\"",
+    "\"dir/sub/file.txt\""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/skills_hub.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +26,14 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _validate_bundle_rel_path has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "New port 2026-12-13: _validate_bundle_rel_path had no C symbol. It is a thin delegate to _normalize_bundle_path(field_name=\"bundle file path\", allow_nested=True), so the C wrapper calls the faithful normalizer. 4/4 MATCH on valid path values; the reference raises ValueError on rejected paths, which a C port cannot reproduce.",
+  "previous_classification": "REAL_GAP",
   "supersedes": [
     "tools_skills_hub_py___validate_bundle_rel_path"
-  ]
+  ],
+  "notes": [
+    "Fixtures given normalize-able path values (12/13 blind before); harness calls the port."
+  ],
+  "relabeled_at": "2026-12-13"
 }

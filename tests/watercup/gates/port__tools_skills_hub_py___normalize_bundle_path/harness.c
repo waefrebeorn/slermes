@@ -1,31 +1,30 @@
-/* gate: port__tools_skills_hub_py___normalize_bundle_path — traced copy of hub_normalize_bundle_path (scalar_multi) */
+/* gate: port__tools_skills_hub_py___normalize_bundle_path
+ * WIRED TO THE PORT. The old harness called a different symbol (hub_normalize_bundle_path,
+ * a bool + out-buffer shape) and cupped its true/false, so the port never ran. */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-
-extern bool hub_normalize_bundle_path(const char *path_value, const char *field_name,
-                               bool allow_nested, char *out, size_t out_len);
+extern char *skills_hub_normalize_bundle_path(const char *path_value);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s hub_normalize_bundle_path <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("hub_normalize_bundle_path");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    bool result = hub_normalize_bundle_path(argv[i], argv[2 + (i - 2 + 1) % 5], (int)strtol(argv[2 + (i - 2 + 2) % 5], NULL, 10), argv[2 + (i - 2 + 3) % 5], (long)strtol(argv[2 + (i - 2 + 4) % 5], NULL, 10));
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? "true" : "false");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        const char *v = json_node_is_string(fx) ? json_node_get_string(fx) : "";
+        WCUP_BEGIN("normalize_bundle_path");
+        char *r = skills_hub_normalize_bundle_path(v);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("hub_normalize_bundle_path");
+        fputs(cup, stdout);
+        fputc(10, stdout);
+        WCUP_END("normalize_bundle_path");
+        if (fx) json_free(fx);
+        free(err);
     }
     return 0;
 }

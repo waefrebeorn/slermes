@@ -812,30 +812,62 @@ char *skills_hub_validate_skill_name(const char *name) {
 
 /* ── _normalize_bundle_path (L195) ── */
 /* PoP: skills_hub_normalize_bundle_path @ tools/skills_hub_models.py:_normalize_bundle_path */
-char *skills_hub_normalize_bundle_path(const char *path_value) {
-    if (!path_value || !*path_value) return NULL;
-    /* Strip whitespace */
-    while (*path_value == ' ' || *path_value == '\t') path_value++;
-    if (!*path_value) return NULL;
-    /* Replace backslashes with forward slashes */
-    char *result = xstrdup(path_value);
-    if (!result) return NULL;
-    for (char *p = result; *p; p++) {
-        if (*p == '\\') *p = '/';
+/* Faithful _normalize_bundle_path: strip BOTH ends, backslashes->slashes, split into parts,
+ * drop "" and ".", reject an absolute path, a ".." PART (the old strstr let a bare ".."
+ * through), any ':' in a component (Windows drive or NTFS ADS), an empty result, or nesting when
+ * allow_nested is false; join with '/'. Returns NULL where Python raises ValueError.
+ * Whitespace and the backslash are compared NUMERICALLY: a quoted backslash literal in this
+ * file has already been mangled twice by tooling that eats escapes. */
+static int sh_is_ws(char c) { return c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12; }
+static char *skills_hub_normalize_ex(const char *value, int allow_nested) {
+    if (!value) return NULL;
+    const char *b = value;
+    while (*b && sh_is_ws(*b)) b++;
+    size_t n = strlen(b);
+    while (n > 0 && sh_is_ws(b[n - 1])) n--;
+    if (n == 0) return NULL;
+    char *work = (char *)malloc(n + 1);
+    if (!work) return NULL;
+    for (size_t i = 0; i < n; i++) work[i] = (b[i] == 92) ? 47 : b[i];
+    work[n] = 0;
+    if (work[0] == 47) { free(work); return NULL; }
+    char *out = (char *)malloc(n + 1);
+    if (!out) { free(work); return NULL; }
+    size_t o = 0;
+    int count = 0;
+    char *p = work;
+    while (p && *p) {
+        char *slash = strchr(p, 47);
+        if (slash) *slash = 0;
+        if (*p && strcmp(p, ".") != 0) {
+            if (strcmp(p, "..") == 0 || strchr(p, 58)) { free(work); free(out); return NULL; }
+            if (o) out[o++] = 47;
+            size_t pl = strlen(p);
+            memcpy(out + o, p, pl);
+            o += pl;
+            count++;
+        }
+        p = slash ? slash + 1 : NULL;
     }
-    /* Reject absolute paths */
-    if (result[0] == '/') {
-        free(result);
-        return NULL;
-    }
-    /* Reject path traversal */
-    if (strstr(result, "../") || strstr(result, "/..")) {
-        free(result);
-        return NULL;
-    }
-    return result;
+    free(work);
+    if (count == 0 || (!allow_nested && count != 1)) { free(out); return NULL; }
+    out[o] = 0;
+    return out;
 }
 
+char *skills_hub_normalize_bundle_path(const char *path_value) {
+    return skills_hub_normalize_ex(path_value, 1);
+}
+
+/* _validate_bundle_rel_path / _validate_install_parent_path -- both delegate with
+ * allow_nested=True and differ only in the ValueError message, which a C port cannot raise. */
+char *_validate_bundle_rel_path(const char *rel_path) {
+    return skills_hub_normalize_ex(rel_path, 1);
+}
+
+char *_validate_install_parent_path(const char *category) {
+    return skills_hub_normalize_ex(category, 1);
+}
 /* ── _is_path_redirect (L261) ── */
 /* PoP: skills_hub_is_path_redirect @ tools/skills_hub.py:_is_path_redirect */
 bool skills_hub_is_path_redirect(const char *path) {

@@ -1,25 +1,28 @@
-/* gate: real__tools_skills_hub_py___validate_bundle_rel_path — GAP sentinel for _validate_bundle_rel_path */
+/* gate: real__tools_skills_hub_py___validate_bundle_rel_path -- calls the port with the fixture's JSON string value. */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_validate_bundle_rel_path";
-}
+extern char *_validate_bundle_rel_path(const char *value);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _validate_bundle_rel_path <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        const char *v = json_node_is_string(fx) ? json_node_get_string(fx) : "";
         WCUP_BEGIN("_validate_bundle_rel_path");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = _validate_bundle_rel_path(v);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_validate_bundle_rel_path");
+        if (fx) json_free(fx);
+        free(err);
     }
     return 0;
 }

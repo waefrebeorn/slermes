@@ -7,18 +7,15 @@
   "py_module": "tools/skills_hub_models.py",
   "py_fn": "_normalize_bundle_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"bundles/x.py\"",
+    "\" a b \"",
+    "\"a//b/./c\"",
+    "\"dir/sub/file.txt\"",
+    "\"x\""
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/skills_hub.c"
+    "src/tools/skills_hub.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: the gate was a fake harness -- it externd hub_normalize_bundle_path (bool + out-buffer) and cupped its true/false, so the port never ran. Meanwhile the port itself was WEAKER than the reference: it stripped only the leading end, kept \"//\" and \".\" parts, and its strstr(\"../\") check let a bare \"..\" through. Rewritten to strip both ends, drop \"\"/\".\" parts, reject an absolute path, a \"..\" PART, any \":\" component and an empty result, then join with \"/\". 5/5 MATCH.",
+  "previous_classification": "STUB_GATE",
+  "relabeled_at": "2026-12-13"
 }

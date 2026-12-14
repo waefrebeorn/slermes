@@ -7,14 +7,14 @@
   "py_module": "tools/skills_hub_models.py",
   "py_fn": "_validate_install_parent_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"bundles/x.py\"",
+    "\" a b \"",
+    "\"a//b/./c\"",
+    "\"dir/sub/file.txt\""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/skills_hub.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _validate_install_parent_path has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "New port 2026-12-13: same shape as the bundle validator (delegate with allow_nested=True, different message only). 4/4 MATCH.",
+  "previous_classification": "REAL_GAP",
+  "notes": [
+    "Fixtures given normalize-able path values (12/13 blind before); harness calls the port."
+  ],
+  "relabeled_at": "2026-12-13"
 }
