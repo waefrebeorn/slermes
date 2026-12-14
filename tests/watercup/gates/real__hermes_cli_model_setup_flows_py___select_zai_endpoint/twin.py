@@ -3,7 +3,7 @@ import json as _j
 from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/model_setup_flows.py"; PY_FN = "_select_zai_endpoint"
-    C_FN = "w16_modelsetup_5e0304_select_zai_endpoint"
+    C_FN = '_select_zai_endpoint'
     def call(self, inp, inputs, idx=0):
         d = _j.loads(inp)
         import hermes_cli.main_provider_setup as _MPS

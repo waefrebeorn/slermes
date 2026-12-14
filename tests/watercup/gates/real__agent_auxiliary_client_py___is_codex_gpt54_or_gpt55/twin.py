@@ -12,7 +12,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE = "agent/auxiliary_client.py"
     PY_FN = "_is_codex_gpt54_or_gpt55"
-    C_FN = "aux__is_codex_gpt54_or_gpt55"
+    C_FN = '_is_codex_gpt54_or_gpt55'
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)

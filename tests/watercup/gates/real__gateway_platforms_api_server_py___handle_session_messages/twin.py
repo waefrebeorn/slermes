@@ -12,7 +12,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/api_server.py"
     PY_FN = "_handle_session_messages"
-    C_FN = "gw_restart_pending_core"
+    C_FN = '_handle_session_messages'
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)

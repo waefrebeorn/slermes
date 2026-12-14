@@ -13,7 +13,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE = "agent/auxiliary_client.py"
     PY_FN = "scoped_runtime_main"
-    C_FN = "aux__scoped_runtime_main"
+    C_FN = 'scoped_runtime_main'
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)

@@ -1274,29 +1274,45 @@ const char *const *get_provider_chain(void) {
 
 /* Port of Python: _normalize_main_runtime() (line 2153) */
 json_node_t *auxiliary_normalize_main_runtime(json_node_t *main_runtime) {
+    /* Python: for field in _MAIN_RUNTIME_CONTEXT_FIELDS: value = main_runtime.get(field);
+       if isinstance(value, str) and value.strip(): normalized[field] = value.strip()
+     then provider/requested_provider are lowercased. STRIP MATTERS (" Nous " -> "nous"):
+     the port kept surrounding whitespace and only lowercased. */
+    static const char *fields[] = {
+        "provider", "model", "base_url", "api_key", "api_mode", "auth_mode",
+        "requested_provider", "session_id", "cache_scope", NULL
+    };
     json_t *normalized = json_object();
     if (!normalized) return NULL;
-    if (!main_runtime || main_runtime->type != JSON_OBJECT) {
-        return normalized;
-    }
-    static const char *fields[] = {
-        "provider", "model", "base_url", "api_key", "api_mode", NULL
-    };
+    if (!main_runtime || main_runtime->type != JSON_OBJECT) return normalized;
     for (int i = 0; fields[i]; i++) {
-        const char *val = json_get_str(main_runtime, fields[i], "");
-        if (val[0]) {
-            json_set(normalized, fields[i], json_string(val));
+        const json_t *v = json_obj_get(main_runtime, fields[i]);
+        if (!v || v->type != JSON_STRING || !v->str_val) continue;
+        const char *p2 = v->str_val;
+        while (*p2 == '\040' || *p2 == '\011' || *p2 == '\012' || *p2 == '\015' || *p2 == '\013' || *p2 == '\014') p2++;
+        size_t len = strlen(p2);
+        while (len > 0) {
+            char c = p2[len - 1];
+            if (c == '\040' || c == '\011' || c == '\012' || c == '\015' || c == '\013' || c == '\014') len--; else break;
         }
+        if (!len) continue;
+        char *stripped = (char *)malloc(len + 1);
+        if (!stripped) continue;
+        memcpy(stripped, p2, len);
+        stripped[len] = 0;
+        json_set(normalized, fields[i], json_string(stripped));
+        free(stripped);
     }
-    /* Lowercase provider */
-    const char *prov = json_get_str(normalized, "provider", "");
-    if (prov[0]) {
+    const char *const lower_keys[] = {"provider", "requested_provider", NULL};
+    for (int k = 0; lower_keys[k]; k++) {
+        const char *prov = json_get_str(normalized, lower_keys[k], "");
+        if (!prov[0]) continue;
         char lower[256];
         size_t j = 0;
         for (; prov[j] && j < sizeof(lower) - 1; j++)
             lower[j] = (char)tolower((unsigned char)prov[j]);
-        lower[j] = '\0';
-        json_set(normalized, "provider", json_string(lower));
+        lower[j] = 0;
+        json_set(normalized, lower_keys[k], json_string(lower));
     }
     return normalized;
 }

@@ -156,7 +156,14 @@ int aux__is_codex_gpt54_or_gpt55(const char *model, const char *provider)
         }
         bare[j] = '\0';
     }
-    if (aux__is_codex_900k_variant(bare)) return 0;
+    /* Python: bare.endswith(CODEX_CONTEXT_VARIANT_SUFFIX) -- SYNTACTIC. Using
+     * is_codex_900k_variant here also demanded allowlist eligibility, so an
+     * ineligible -900k alias (gpt-5.5-900k) matched the gpt-5.5 family and the
+     * function said True where the reference says False. */
+    {
+        size_t bl = strlen(bare), sl = strlen("-900k");
+        if (bl >= sl && strcmp(bare + bl - sl, "-900k") == 0) return 0;
+    }
     if (strstr(bare, "astra") != NULL)
         return strstr(bare, "900k") == NULL;
     if (strcmp(bare, "gpt-daybreak-blue-latest") == 0) return 1;

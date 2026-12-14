@@ -13,7 +13,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE = "agent/auxiliary_client.py"
     PY_FN = "_runtime_cache_discriminator"
-    C_FN = "*auxc_runtime_cache_discriminator_core"
+    C_FN = '_runtime_cache_discriminator'
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
@@ -25,6 +25,16 @@ class _Twin(TwinBase):
             return "digest"
         if type(r).__name__ == "_CallableCacheDiscriminator":
             return "callable"
+        # the port renders the RAW value: a plain string is the string itself, not its JSON
+        # encoding (json.dumps added the quotes and every non-digest fixture diffed by two chars)
+        if r is None:
+            return ""
+        if isinstance(r, str):
+            return r
+        if r is True:
+            return "True"
+        if r is False:
+            return "False"
         return json.dumps(r)
 
     def norm(self, c, result):

@@ -8,7 +8,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE = "agent/coding_context.py"
     PY_FN = "system_prompt_parts"
-    C_FN = "coding_context_build_brief"
+    C_FN = 'gate'
     def call(self, inp, inputs, idx=0):
         model, _, todo_s = inp.partition("|")
         has_todo = int(todo_s)
