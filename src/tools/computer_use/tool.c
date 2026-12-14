@@ -35,8 +35,10 @@ char *tools_computer_use_tool_u_canon_key_combo(const char *keys) {
         const char *e=p;
         while (*e && *e!='+' && *e!='-') e++;
         char *seg=strndup(p,(size_t)(e-p));
-        char *q=seg; while(*q==' '||*q=='\t'||*q=='\n'||*q=='\r') q++;
-        size_t L=strlen(q); while(L>0&&(q[L-1]==' '||q[L-1]=='\t'||q[L-1]=='\n'||q[L-1]=='\r')) q[--L]=0;
+        /* Python: .strip() removes all six whitespace characters, so \f and \v count too;
+         * the old loops stopped at CR and "abc\f"/"abc\v" kept their edge whitespace. */
+        char *q=seg; while(*q==32||*q==9||*q==10||*q==13||*q==12||*q==11) q++;
+        size_t L=strlen(q); while(L>0&&(q[L-1]==32||q[L-1]==9||q[L-1]==10||q[L-1]==13||q[L-1]==12||q[L-1]==11)) q[--L]=0;
         if(*q){ for(char*c=q;*c;c++) *c=(char)tolower((unsigned char)*c); }
         if(*q){
             const char *al=_ck_alias(q);
