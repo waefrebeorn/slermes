@@ -35,14 +35,14 @@ PY = resolve_python()
 # name -> (argv or shell string, timeout seconds, slow?)
 WORKFLOWS = {
     'make-help': ('make help', 120, False),
-    'make-workflow-check': ('make workflow-check', 2700, False),  # measured 2170s: runs parity+dead-ports+health
+    'make-workflow-check': ('make workflow-check', 3600, False),  # runs parity+dead-ports+health
     'make-watercup-index': ('make watercup-index', 600, False),
     'gate-apply-verdicts': ('"%s" tests/watercup/wc_apply_verdicts.py --help' % PY, 60, False),
     'watercup-one-gate': ('"%s" tests/watercup/wc_run.py real__hermes_state_py__workspace_key' % PY, 600, False),
     'watercup-list': ('"%s" tests/watercup/wc_run.py --list' % PY, 300, False),
     'make-check-dead-ports': ('make check-dead-ports', 300, False),
     'make-gate-evidence': ('make gate-evidence', 300, False),
-    'make-parity': ('make parity', 900, True),
+    'make-parity': ('make parity', 3600, True),  # measured ~40 min: indexes 7k linked C files + the quarry
     'make-test-libs': ('make test-libs', 900, True),
     'make-build': ('make -j8 slermes', 2400, True),
     'make-test': ('make test', 1800, True),

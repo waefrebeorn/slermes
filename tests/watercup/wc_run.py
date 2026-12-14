@@ -1143,7 +1143,11 @@ def _watercup_object_archive():
     import glob as _glob_a
     if _ARCHIVE_CACHE:
         return _ARCHIVE_CACHE[0]
-    path = os.path.join(BUILD, "_all_objects.a")
+    # The prebuilt archive is SHARED and read-only: it is ~10k objects (tens of GB) and rebuilding it
+    # per shard is not an option. It lives in the canonical build dir even when WATERCUP_BUILD_DIR
+    # points a shard at its own object tree -- pointing at the shard dir instead is why every gate in
+    # a fleet run reported "BUILD FAIL (link)": the archive simply was not there.
+    path = os.path.join(HERE, "build", "_all_objects.a")
     objs = sorted(_glob_a.glob(os.path.join(REPO, "src", "**", "*.o"), recursive=True)
                   + _glob_a.glob(os.path.join(REPO, "lib", "**", "*.o"), recursive=True))
     objs = [o for o in objs if os.path.basename(o) != "main.o"]
