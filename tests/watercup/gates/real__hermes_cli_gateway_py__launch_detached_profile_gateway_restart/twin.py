@@ -21,7 +21,10 @@ class _Twin(TwinBase):
         saved_args = mod._gateway_run_args_for_profile
         seen = {}
         try:
-            mod._gateway_run_args_for_profile = lambda profile: list(fx.get("argv") or [])
+            # the reference now passes idle_exit=/sessions_only= (and takes argv from
+            # _capture_gateway_argv), so pin both seams instead of guessing a live process table
+            mod._gateway_run_args_for_profile = lambda profile, *a, **kw: list(fx.get("argv") or [])
+            mod._capture_gateway_argv = lambda pid: list(fx.get("argv") or [])
             def _fake_spawn(pid, argv, home=None, **kw):
                 seen.update(pid=pid, argv=list(argv))
                 return bool(fx.get("spawn_ok"))

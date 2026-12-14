@@ -34,7 +34,8 @@ class _Twin(TwinBase):
             return _p
         _completions = _types.SimpleNamespace(rebase_prepared_request=_rebase if fx.get('has_rebase') else None)
         _agent = _types.SimpleNamespace(
-            provider=fx.get('provider'), _use_prompt_caching=bool(fx.get('use_caching')),
+            provider=fx.get('provider'), model=fx.get('model'),
+            _use_prompt_caching=bool(fx.get('use_caching')),
             _use_native_cache_layout=False, _cache_ttl='5m', _cache_ttl_auto=False,
             _cached_system_prompt_static=fx.get('cached_static'), _cached_system_prompt=fx.get('cached_prompt'),
             base_url='https://x', tools=fx.get('agent_tools') or [],

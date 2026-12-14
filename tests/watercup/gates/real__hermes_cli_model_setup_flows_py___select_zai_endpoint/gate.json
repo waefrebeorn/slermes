@@ -27,13 +27,13 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___select_zai_endpoint"
   ],
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 2 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: the port's ZAI table was in a stale order (generic endpoints first). auth_zai_kimi.ZAI_ENDPOINTS lists the Coding Plan endpoints FIRST, then Global before China, and the picker indexes that list, so choice=1 resolved to plain cn instead of coding-cn (the cups were literally swapped between fixtures 0 and 4). Table reordered with the upstream rationale; 6/6 MATCH.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13"
 }

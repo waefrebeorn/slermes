@@ -69,13 +69,17 @@ struct json_t *w16_modelsetup_5e0304_nous_login_args(const struct json_t *args) 
 
 /* (label, url) pairs from hermes_cli.auth.ZAI_ENDPOINTS, in declared order. */
 static const char *const ZAI_LABELS[4] = {
-    "Global", "China", "Global (Coding Plan)", "China (Coding Plan)"
+    "Global (Coding Plan)", "China (Coding Plan)", "Global", "China"
 };
+/* ORDER IS THE CONTRACT: auth_zai_kimi.ZAI_ENDPOINTS lists the Coding Plan endpoints FIRST
+ * ("one key authenticates on both, and the generic endpoint bills the wallet even while plan
+ * quota remains"), then Global before China. A stale list that put the generic endpoints first
+ * made choice=1 resolve to the plain cn endpoint instead of coding-cn. */
 static const char *const ZAI_URLS[4] = {
-    "https://api.z.ai/api/paas/v4",
-    "https://open.bigmodel.cn/api/paas/v4",
     "https://api.z.ai/api/coding/paas/v4",
-    "https://open.bigmodel.cn/api/coding/paas/v4"
+    "https://open.bigmodel.cn/api/coding/paas/v4",
+    "https://api.z.ai/api/paas/v4",
+    "https://open.bigmodel.cn/api/paas/v4"
 };
 #define ZAI_COUNT 4
 

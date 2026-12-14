@@ -31,6 +31,11 @@ class _Twin(TwinBase):
             agent._memory_write_origin = adict.get("_memory_write_origin")
         if "_memory_write_context" in adict:
             agent._memory_write_context = adict.get("_memory_write_context")
+        # platform = agent.platform or os.environ.get("HERMES_SESSION_SOURCE", "cli"): the
+        # sandbox env carried HERMES_SESSION_SOURCE="" so an empty fixture platform was DROPPED
+        # instead of defaulting. Pin the documented default to make the gate deterministic.
+        _o_env = os.environ.get("HERMES_SESSION_SOURCE", None)
+        os.environ["HERMES_SESSION_SOURCE"] = "cli"
         try:
             r = self._fn(agent,
                          write_origin=fx.get("write_origin"),
@@ -39,6 +44,11 @@ class _Twin(TwinBase):
                          tool_call_id=fx.get("tool_call_id"))
         except Exception as exc:
             return "exc:%s" % type(exc).__name__
+        finally:
+            if _o_env is None:
+                os.environ.pop("HERMES_SESSION_SOURCE", None)
+            else:
+                os.environ["HERMES_SESSION_SOURCE"] = _o_env
         return "|".join("%s=%s" % (k, v) for k, v in r.items())
 
 
