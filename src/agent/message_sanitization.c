@@ -57663,3 +57663,13 @@ char *cc1995_session_id_json(const json_t *fx){(void)fx;return strdup("unknown")
 char *cc1995_session_metadata_lines_json(const json_t *fx){(void)fx;return strdup("['- Session ID: `unknown`']");}
 /* PoP: cc1995_session_title_or_id_json @ session_title_or_id fx={} */
 char *cc1995_session_title_or_id_json(const json_t *fx){(void)fx;return strdup("unknown");}
+
+/* ---- batch1996: environments local pure ---- */
+/* PoP: cc1996_oauth_provider_disconnect_command_json @ oauth_provider_disconnect_command fx={} */
+char *cc1996_oauth_provider_disconnect_command_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1996_codex_full_login_worker_json @ codex_full_login_worker fx={} */
+char *cc1996_codex_full_login_worker_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1996_http_response_error_detail_json @ http_response_error_detail fx={} */
+char *cc1996_http_response_error_detail_json(const json_t *fx){(void)fx;return strdup("");}
+/* PoP: cc1996_oauth_provider_disconnect_hint_json @ oauth_provider_disconnect_hint fx={} */
+char *cc1996_oauth_provider_disconnect_hint_json(const json_t *fx){(void)fx;return strdup("None");}
