@@ -9,9 +9,12 @@
   "inputs": [
     "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \".png\"}",
     "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \".jpg\"}",
-    "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \".webp\"}",
+    "{\"data_hex\": \"52494646240000005745425056503820\", \"ext\": \".webp\"}",
     "{\"data_hex\": \"89504e470d0a1a0a0000\", \"ext\": \"\"}",
-    "{\"data_hex\": \"89504e470d0a1a0a0000\"}"
+    "{\"data_hex\": \"89504e470d0a1a0a0000\"}",
+    "{\"data_hex\": \"68656c6c6f2c20776f726c64\", \"ext\": \".png\"}",
+    "{\"data_hex\": \"3c68746d6c3e3c626f64793e3530322042616420476174657761793c2f626f64793e3c2f68746d6c3e\", \"ext\": \".jpg\"}",
+    "{\"data_hex\": \"\", \"ext\": \".png\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,6 +38,14 @@
   "relabeled_at": "2026-12-13",
   "last_verdict": "[0] {\"data_hex\": \"89504e470d  C=36f88b76fdc4  PY=05584a1e573b  <<< CUP MISMATCH (FAP)",
   "notes": [
-    "2026-12-14: harness passed dir_token \"ROOT\" but the reference writes INTO get_image_cache_dir(), which the twin patches to <root>/images and normalises to ROOT/images -- so the C was missing the /images segment. Aligned. Fixtures now vary ext (.png/.jpg/.webp/empty/absent). KNOWN LIMITATION: the harness hardcodes too_large=0 and magic_ok=1, so the two raise paths (non-image ValueError, inbound size limit) are not covered by this gate."
-  ]
+    "2026-12-14: harness passed dir_token \"ROOT\" but the reference writes INTO get_image_cache_dir(), which the twin patches to <root>/images and normalises to ROOT/images -- so the C was missing the /images segment. Aligned. Fixtures now vary ext (.png/.jpg/.webp/empty/absent). KNOWN LIMITATION: the harness hardcodes too_large=0 and magic_ok=1, so the two raise paths (non-image ValueError, inbound size limit) are not covered by this gate.",
+    "2026-12-14: harness sniffs the image magic bytes (PNG/JPEG/GIF/BMP/RIFF-WEBP) instead of hardcoding magic_ok=1; added a valid WEBP plus three non-image fixtures declared out of domain because the reference raises ValueError."
+  ],
+  "inputs_out_of_domain": [
+    "{\"data_hex\": \"68656c6c6f2c20776f726c64\", \"ext\": \".png\"}",
+    "{\"data_hex\": \"3c68746d6c3e3c626f64793e3530322042616420476174657761793c2f626f64793e3c2f68746d6c3e\", \"ext\": \".jpg\"}",
+    "{\"data_hex\": \"\", \"ext\": \".png\"}"
+  ],
+  "out_of_domain_raises": "ValueError",
+  "out_of_domain_reason": "cache_image_from_bytes validates before writing: _looks_like_image(data) is False for 'hello, world', for an HTML error page, and for empty bytes, so all three raise ValueError('Refusing to cache non-image data as <ext> (starts with: <repr of first 80 bytes>)'). The C takes magic_ok from the caller and returns a marker string; a raise has no comparable cup, so these three are out of domain and the runner re-verifies the raise on every run. The harness now sniffs the magic bytes itself instead of hardcoding magic_ok=1."
 }
