@@ -2181,6 +2181,13 @@ def _run_each_isolated(selected, args):
             verdicts["BUILD"] = verdicts.get("BUILD", 0) + 1
         elif "MISMATCH" in out:
             verdicts["MISMATCH"] = verdicts.get("MISMATCH", 0) + 1
+        elif "has no " in out or "is gone from the quarry" in out:
+            # The reference module no longer has this function: the C implementation is dead code.
+            # This used to fall through to OTHER ("no recognisable status"), which is how 535 gates
+            # ended up with no measurement at all while the runner had already printed the reason.
+            verdicts["DEAD_PATH"] = verdicts.get("DEAD_PATH", 0) + 1
+        elif "ERROR:" in out:
+            verdicts["GATE_DEFECT"] = verdicts.get("GATE_DEFECT", 0) + 1
         elif "CRASH" in out or "exit" in out:
             verdicts["CRASH"] = verdicts.get("CRASH", 0) + 1
         else:

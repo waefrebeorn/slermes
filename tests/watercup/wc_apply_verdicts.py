@@ -60,7 +60,8 @@ def classify(gate, verdict):
         # the twin answered N distinct cups and the C answered ONE for every input: a
         # function-level fake port (constant return), not a harness defect
         new = 'REAL_GAP'
-    elif 'is gone from the quarry' in verdict:
+    elif 'is gone from the quarry' in verdict or re.search(r'ERROR: \S+ has no \w+', verdict):
+        # The live module no longer defines the function this gate claims to measure.
         new = 'DEAD_PATH'
         if m.get('moved_from'):
             note = 'py_module re-point reverted: the relocated module is gone too'
