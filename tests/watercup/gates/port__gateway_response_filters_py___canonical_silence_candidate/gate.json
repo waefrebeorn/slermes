@@ -19,7 +19,10 @@
     "\tabc\n",
     "abc\r",
     "abc\f",
-    "abc\u000b"
+    "abc\u000b",
+    "\"\\u00a0NO_REPLY\\u00a0\"",
+    "\"\\u3000[SILENT]\\u3000\"",
+    "\"abc\\u00a0\\u00a0def\""
   ],
   "extra_src": [
     "lib/libjson/json.c",

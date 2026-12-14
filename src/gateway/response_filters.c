@@ -1,3 +1,4 @@
+#include "py_whitespace.h"
 /*
  * port_gateway_response_filters.c — C port of gateway/response_filters.py
  */
@@ -27,40 +28,36 @@ static const char *SILENT_MARKERS[] = {
 /* Canonicalize a silence candidate: strip, uppercase, collapse whitespace. */
 char *cli_gateway_response_filters__canonical_silence_candidate(const char *text)
 {
+    /* Python: " ".join(_strip_format_characters(text).strip().upper().split())
+     *
+     * str.split() breaks on RUNS of any of the 29 whitespace code points and join puts one space back, so a
+     * port that knew only ' ' and '\t' kept \r, \f, \v and every Unicode space (include/py_whitespace.h).
+     */
     if (!text) return strdup("");
 
-    /* Python: " ".join(text.strip().upper().split())
-     *
-     * str.split() splits on RUNS of any whitespace -- space, \t, \n, \r, \f, \v -- and join puts a single
-     * space back. The port only knew space and tab, so "abc\r" and "\tabc\n" kept their control
-     * characters and every such fixture disagreed. */
-    /* Skip leading whitespace */
-    while (*text == ' ' || *text == '\t' || *text == '\n' || *text == '\r' ||
-           *text == '\f' || *text == '\v') text++;
+    const char *b = NULL, *e = NULL;
+    py_strip_bounds(text, &b, &e);
 
-    /* Build canonical form: uppercase, single spaces */
-    size_t len = strlen(text);
-    char *result = (char *)malloc(len + 1);
+    size_t cap = (size_t)(e - b) + 1;
+    char *result = (char *)malloc(cap);
     if (!result) return NULL;
 
-    int j = 0;
+    size_t j = 0;
     int in_space = 0;
-    for (const char *p = text; *p; p++) {
-        if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') {
-            if (!in_space && j > 0) {
-                result[j++] = ' ';
-                in_space = 1;
-            }
-        } else {
-            result[j++] = (char)toupper((unsigned char)*p);
-            in_space = 0;
+    for (const char *p = b; p < e; ) {
+        int n = py_ws_len(p);
+        if (n > 0 && p + n <= e) {
+            if (!in_space && j > 0) { result[j++] = ' '; in_space = 1; }
+            p += n;
+            continue;
         }
+        unsigned char c = (unsigned char)*p;
+        result[j++] = (c < 0x80) ? (char)toupper(c) : (char)c;   /* ASCII upper(); UTF-8 bytes pass through */
+        in_space = 0;
+        p++;
     }
-
-    /* Trim trailing space */
     if (j > 0 && result[j - 1] == ' ') j--;
     result[j] = '\0';
-
     return result;
 }
 
