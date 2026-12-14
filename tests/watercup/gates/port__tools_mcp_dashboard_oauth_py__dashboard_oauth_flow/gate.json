@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_mcp_dashboard_oauth_dashboard_oauth_flow",
-  "py_module": "tools/mcp/dashboard_oauth.py",
+  "py_module": "tools/mcp/auth/flows.py",
   "py_fn": "dashboard_oauth_flow",
   "inputs": [
     "hello",
@@ -35,5 +35,9 @@
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
   "supersedes": [
     "tools_mcp_dashboard_oauth_py__dashboard_oauth_flow"
+  ],
+  "moved_from": "tools/mcp/dashboard_oauth.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/mcp/dashboard_oauth.py -> tools/mcp/auth/flows.py (quarry git rename record)"
   ]
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/bluebubbles.py"
+    PY_MODULE = "plugins/platforms/bluebubbles/adapter.py"
     PY_FN = "mark_read"
     C_FN = "bb_mark_read"
 

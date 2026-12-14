@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "apr2_mask_quoted_newlines",
-  "py_module": "tools/approval_quoted_newlines.py",
+  "py_module": "approval/detection/quoted_newlines.py",
   "py_fn": "_mask_quoted_newlines",
   "inputs": [
     "git commit -m \"line1\nline2\"",
@@ -39,5 +39,9 @@
   "previous_classification": "PORTED",
   "previous_relabel_note": "duplicate binding: this directory and approval_mask_quoted_newlines both point at tools/approval.py:_mask_quoted_newlines. Only one claim per function may be counted, and approval_mask_quoted_newlines is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "superseded_by": "approval_mask_quoted_newlines",
-  "note": "PORTED 8/8 with real multi-line commands (see approval_mask_quoted_newlines). The old fixture contained no newline at all, so the gate could not fail."
+  "note": "PORTED 8/8 with real multi-line commands (see approval_mask_quoted_newlines). The old fixture contained no newline at all, so the gate could not fail.",
+  "moved_from": "tools/approval_quoted_newlines.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval_quoted_newlines.py -> approval/detection/quoted_newlines.py (quarry git rename record)"
+  ]
 }

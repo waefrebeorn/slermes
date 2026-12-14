@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_is_transient_vercel_error",
-  "py_module": "tools/environments/vercel_sandbox.py",
+  "py_module": "terminal_backends/vercel_sandbox.py",
   "py_fn": "_is_transient_vercel_error",
   "inputs": [
     "{\"expected\": \"False:True:True:True\"}"
@@ -27,5 +27,9 @@
   "supersedes": [
     "tools_environments_vercel_sandbox_py___is_transient_vercel_error"
   ],
-  "note": "PORTED (measured shape). Is transient vercel error arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Is transient vercel error arm (probe-adjusted).",
+  "moved_from": "tools/environments/vercel_sandbox.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
+  ]
 }

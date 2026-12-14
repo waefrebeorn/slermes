@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/env_probe.py"
+    PY_MODULE = "agent/environment_probe.py"
     PY_FN = "warm_environment_probe_async"
     C_FN = "tools_env_probe_warm_environment_probe_async"
 

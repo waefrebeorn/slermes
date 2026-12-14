@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/env_probe.py"
+    PY_MODULE = "agent/environment_probe.py"
     PY_FN = "_pip_python_version"
     C_FN = "cli_tools_env_probe__pip_python_version"
 

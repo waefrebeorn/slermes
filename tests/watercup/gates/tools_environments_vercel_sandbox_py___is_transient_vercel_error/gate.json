@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ve_is_transient_vercel_error",
-  "py_module": "tools/environments/vercel_sandbox.py",
+  "py_module": "terminal_backends/vercel_sandbox.py",
   "py_fn": "_is_transient_vercel_error",
   "inputs": [
     "hello",
@@ -30,5 +30,9 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_environments_vercel_sandbox_py___is_transient_vercel_error both point at tools/environments/vercel_sandbox.py:_is_transient_vercel_error. Only one claim per function may be counted, and real__tools_environments_vercel_sandbox_py___is_transient_vercel_error is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__tools_environments_vercel_sandbox_py___is_transient_vercel_error"
+  "superseded_by": "real__tools_environments_vercel_sandbox_py___is_transient_vercel_error",
+  "moved_from": "tools/environments/vercel_sandbox.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
+  ]
 }

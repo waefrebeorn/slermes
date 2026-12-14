@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "dll_thinking",
-  "py_module": "tools/delegation_live_log.py",
+  "py_module": "agent/subagents/live_log.py",
   "py_fn": "LiveTranscriptWriter.thinking",
   "inputs": [
     "hello",
@@ -31,5 +31,9 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and port__tools_delegation_live_log_py__thinking both point at tools/delegation_live_log.py:LiveTranscriptWriter.thinking. Only one claim per function may be counted, and port__tools_delegation_live_log_py__thinking is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "port__tools_delegation_live_log_py__thinking"
+  "superseded_by": "port__tools_delegation_live_log_py__thinking",
+  "moved_from": "tools/delegation_live_log.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/delegation_live_log.py -> agent/subagents/live_log.py (quarry git rename record)"
+  ]
 }

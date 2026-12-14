@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "bb_u_compile_mention_patterns",
-  "py_module": "gateway/platforms/bluebubbles.py",
+  "py_module": "plugins/platforms/bluebubbles/adapter.py",
   "py_fn": "_compile_mention_patterns",
   "inputs": [
     "hello",
@@ -36,5 +36,9 @@
   "dead_python_path": "gateway/platforms/bluebubbles.py",
   "relabel_note": "duplicate binding: this directory and gateway_platforms_bluebubbles_py___compile_mention_patterns both point at gateway/platforms/bluebubbles.py:_compile_mention_patterns. Only one claim per function may be counted, and gateway_platforms_bluebubbles_py___compile_mention_patterns is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "python module gateway/platforms/bluebubbles.py does not import, so _compile_mention_patterns can never be reached; the gate is a dead path, not a port gap",
-  "superseded_by": "gateway_platforms_bluebubbles_py___compile_mention_patterns"
+  "superseded_by": "gateway_platforms_bluebubbles_py___compile_mention_patterns",
+  "moved_from": "gateway/platforms/bluebubbles.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)"
+  ]
 }

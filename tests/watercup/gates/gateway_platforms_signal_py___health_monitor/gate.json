@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gateway_platforms_signal_u_health_monitor",
-  "py_module": "gateway/platforms/signal.py",
+  "py_module": "plugins/platforms/signal/adapter.py",
   "py_fn": "_health_monitor",
   "inputs": [
     "hello",
@@ -31,5 +31,9 @@
   "dead_python_path": "gateway/platforms/signal.py",
   "relabel_note": "duplicate binding: this directory and real__gateway_platforms_signal_py___health_monitor both point at gateway/platforms/signal.py:_health_monitor. Only one claim per function may be counted, and real__gateway_platforms_signal_py___health_monitor is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "python module gateway/platforms/signal.py does not import, so _health_monitor can never be reached; the gate is a dead path, not a port gap",
-  "superseded_by": "real__gateway_platforms_signal_py___health_monitor"
+  "superseded_by": "real__gateway_platforms_signal_py___health_monitor",
+  "moved_from": "gateway/platforms/signal.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/platforms/signal.py -> plugins/platforms/signal/adapter.py (quarry git rename record)"
+  ]
 }

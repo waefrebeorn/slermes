@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_parse_env_var",
-  "py_module": "tools/terminal_tool_config.py",
+  "py_module": "terminal_backends/config.py",
   "py_fn": "_parse_env_var",
   "inputs": [
     "hello",
@@ -32,5 +32,9 @@
   ],
   "note": "py_module re-pointed to tools/terminal_tool_config.py: the gate named a module that does not def _parse_env_var (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it."
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
+  "moved_from": "tools/terminal_tool_config.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/terminal_tool_config.py -> terminal_backends/config.py (quarry git rename record)"
+  ]
 }

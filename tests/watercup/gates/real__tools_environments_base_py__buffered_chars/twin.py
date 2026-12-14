@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/base_output.py"
+    PY_MODULE = "terminal_backends/environment_output.py"
     PY_FN = "buffered_chars"
     C_FN = "envb_buffered_chars"
 

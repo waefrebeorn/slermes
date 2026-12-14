@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/ssh.py"
+    PY_MODULE = "terminal_backends/ssh.py"
     PY_FN = "__init__"
     C_FN = "esh_init"
 

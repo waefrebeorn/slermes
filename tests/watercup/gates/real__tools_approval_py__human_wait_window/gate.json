@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "human_wait_window",
-  "py_module": "tools/approval_human_wait.py",
+  "py_module": "approval/human_wait.py",
   "py_fn": "human_wait_window",
   "inputs": [
     "hello",
@@ -28,5 +28,9 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "moved_from": "tools/approval_human_wait.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval_human_wait.py -> approval/human_wait.py (quarry git rename record)"
+  ]
 }

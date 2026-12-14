@@ -16,7 +16,7 @@ from pathlib import Path
 from watercup_twin_runtime import TwinBase
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/vercel_sandbox.py"
+    PY_MODULE = "terminal_backends/vercel_sandbox.py"
     PY_FN = "_delete_snapshot"
     C_FN = "_delete_snapshot"
 

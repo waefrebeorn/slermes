@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "approval/smart.py"
     PY_FN = "_strip_line_comment"
     C_FN = "as40_strip_line_comment_json"
 

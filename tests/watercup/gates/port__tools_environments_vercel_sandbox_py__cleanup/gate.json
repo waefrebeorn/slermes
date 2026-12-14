@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ve_env_cleanup",
-  "py_module": "tools/environments/vercel_sandbox.py",
+  "py_module": "terminal_backends/vercel_sandbox.py",
   "py_fn": "VercelSandboxEnvironment.cleanup",
   "inputs": [
     "hello",
@@ -34,5 +34,9 @@
   "classification": "STUB_GATE",
   "py_fn_repaired_from": "cleanup",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "moved_from": "tools/environments/vercel_sandbox.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
+  ]
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/vercel_sandbox.py"
+    PY_MODULE = "terminal_backends/vercel_sandbox.py"
     PY_FN = "_ensure_sandbox_ready"
     C_FN = "ve_env_ensure_sandbox_ready"
 

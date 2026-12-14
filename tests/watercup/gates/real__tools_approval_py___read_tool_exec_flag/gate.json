@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_read_tool_exec_flag",
-  "py_module": "tools/approval_detection.py",
+  "py_module": "approval/detection/patterns.py",
   "py_fn": "_read_tool_exec_flag",
   "inputs": [
     "hello",
@@ -32,5 +32,9 @@
   "supersedes": [
     "approval_read_tool_exec_flag",
     "tools_approval_py___read_tool_exec_flag"
+  ],
+  "moved_from": "tools/approval_detection.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval_detection.py -> approval/detection/patterns.py (quarry git rename record)"
   ]
 }

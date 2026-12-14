@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_get_plugin_env_provider",
-  "py_module": "tools/terminal_tool_config.py",
+  "py_module": "terminal_backends/config.py",
   "py_fn": "_get_plugin_env_provider",
   "inputs": [
     "hello",
@@ -28,5 +28,9 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "moved_from": "tools/terminal_tool_config.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/terminal_tool_config.py -> terminal_backends/config.py (quarry git rename record)"
+  ]
 }

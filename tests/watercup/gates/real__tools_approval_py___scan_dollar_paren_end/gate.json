@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_scan_dollar_paren_end",
-  "py_module": "tools/approval_parser_budget.py",
+  "py_module": "approval/detection/parser_budget.py",
   "py_fn": "_scan_dollar_paren_end",
   "inputs": [
     "hello",
@@ -31,5 +31,9 @@
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "approval_scan_dollar_paren_end"
+  ],
+  "moved_from": "tools/approval_parser_budget.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval_parser_budget.py -> approval/detection/parser_budget.py (quarry git rename record)"
   ]
 }

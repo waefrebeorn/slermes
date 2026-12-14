@@ -7,7 +7,7 @@ AttributeError and every fixture answered one cup (reported as TWIN BLIND).
 import tools.tts_command_provider as _tts
 from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_command_provider.py"
+    PY_MODULE = "speech/command_provider.py"
     PY_FN = "shell_quote_context"
     C_FN = "w14_ttscommand_bd97e2_shell_quote_context"
     NORM_NONE = True

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "has_allowlist_shell_operator",
-  "py_module": "tools/approval_floors.py",
+  "py_module": "approval/floors.py",
   "py_fn": "_has_allowlist_shell_operator",
   "inputs": [
     "cargo bench -- '^a(b|c)$'",
@@ -17,7 +17,8 @@
     "git status"
   ],
   "notes": [
-    "C port apr_has_allowlist_shell_operator (src/tools/approval_ports.c) is a simplified, quote-unaware scan; LIVE Python adds quote-awareness, \\\\ escapes and the -c/-e reinterpretation rule. Gate exercises the agreed UNQUOTED subset where both agree; quoted-metachar inputs intentionally excluded (documented divergence, candidate follow-up port)."
+    "C port apr_has_allowlist_shell_operator (src/tools/approval_ports.c) is a simplified, quote-unaware scan; LIVE Python adds quote-awareness, \\\\ escapes and the -c/-e reinterpretation rule. Gate exercises the agreed UNQUOTED subset where both agree; quoted-metachar inputs intentionally excluded (documented divergence, candidate follow-up port).",
+    "py_module re-pointed 2026-12-13: tools/approval_floors.py -> approval/floors.py (quarry git rename record)"
   ],
   "previous_classification": "REAL_GAP",
   "classification": "DEAD_PATH",
@@ -27,5 +28,6 @@
     "port__tools_approval_py___has_allowlist_shell_operator",
     "tools_approval_py___has_allowlist_shell_operator"
   ],
-  "note": "REAL GAP, measured: same quote-aware divergence as port__tools_approval_py___has_allowlist_shell_operator."
+  "note": "REAL GAP, measured: same quote-aware divergence as port__tools_approval_py___has_allowlist_shell_operator.",
+  "moved_from": "tools/approval_floors.py"
 }

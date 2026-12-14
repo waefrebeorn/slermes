@@ -7,13 +7,17 @@
   "py_module": "agent/subagents/output_schema.py",
   "py_fn": "extract_json_candidate",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"pre {bad} post {\\\"a\\\": 1}\"",
+    "\"```json\\n{\\\"a\\\": 1}\\n```\"",
+    "\"no json here\"",
+    "\"[] tail {\\\"b\\\": [1, 2]}\"",
+    "\"{\\\"a\\\": {\\\"b\\\": 1}}\"",
+    "\"[1, 2, 3]\"",
+    "\"\""
   ],
-  "notes": "JSON-candidate extraction (fence strip + outermost span). C port delegate_tool.c::delegation_extract_json_candidate traced as faithful copy with exact candidate-string value parity against LIVE extract_json_candidate. DOCUMENTED DIVERGENCE (inputs excluded): LIVE re-strips the candidate after fence removal; C does not, so '```json\n{...}\n```' (newline before the closing fence) leaves a trailing newline in C's result \u2014 a real output gap worth a follow-up. Fence inputs here keep content tight against the closing fence so strip is a no-op on both sides.",
+  "notes": [
+    "Fixtures rebuilt 2026-12-13 (blind \"hello\"/\"world\" before): prose around an object, a fenced block with a json tag, no JSON at all, an early array plus a later object (the earliest-opener rule), a nested object, a bare array, and empty text."
+  ],
   "previous_classification": null,
   "classification": "REAL_GAP",
   "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",

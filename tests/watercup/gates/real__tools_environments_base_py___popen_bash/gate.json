@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_popen_bash",
-  "py_module": "tools/environments/base_output.py",
+  "py_module": "terminal_backends/environment_output.py",
   "py_fn": "_popen_bash",
   "inputs": [
     "hello",
@@ -31,5 +31,9 @@
   "previous_classification": "UNMEASURED",
   "supersedes": [
     "tools_environments_base_py___popen_bash"
+  ],
+  "moved_from": "tools/environments/base_output.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/base_output.py -> terminal_backends/environment_output.py (quarry git rename record)"
   ]
 }

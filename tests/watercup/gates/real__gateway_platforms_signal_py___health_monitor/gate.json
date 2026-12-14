@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_health_monitor",
-  "py_module": "gateway/platforms/signal.py",
+  "py_module": "plugins/platforms/signal/adapter.py",
   "py_fn": "_health_monitor",
   "inputs": [
     "hello",
@@ -33,5 +33,9 @@
   "previous_relabel_note": "python module gateway/platforms/signal.py does not import, so _health_monitor can never be reached; the gate is a dead path, not a port gap",
   "supersedes": [
     "gateway_platforms_signal_py___health_monitor"
+  ],
+  "moved_from": "gateway/platforms/signal.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/platforms/signal.py -> plugins/platforms/signal/adapter.py (quarry git rename record)"
   ]
 }

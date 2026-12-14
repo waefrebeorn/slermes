@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_api_post",
-  "py_module": "gateway/platforms/bluebubbles.py",
+  "py_module": "plugins/platforms/bluebubbles/adapter.py",
   "py_fn": "_api_post",
   "inputs": [
     "hello",
@@ -33,5 +33,9 @@
   "previous_relabel_note": "python module gateway/platforms/bluebubbles.py does not import, so _api_post can never be reached; the gate is a dead path, not a port gap",
   "supersedes": [
     "gateway_platforms_bluebubbles_py___api_post"
+  ],
+  "moved_from": "gateway/platforms/bluebubbles.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)"
   ]
 }

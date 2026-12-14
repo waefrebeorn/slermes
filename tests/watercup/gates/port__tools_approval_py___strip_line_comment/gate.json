@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "as40_strip_line_comment_json",
-  "py_module": "tools/approval_smart.py",
+  "py_module": "approval/smart.py",
   "py_fn": "_strip_line_comment",
   "inputs": [
     "{\"line\": \"rm -rf / # comment\", \"start\": 9}",
@@ -34,5 +34,9 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new as40_strip_line_comment_json. wc_fast MATCH, 3 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/approval_smart.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval_smart.py -> approval/smart.py (quarry git rename record)"
+  ]
 }

@@ -7,14 +7,18 @@
   "py_module": "hermes_cli/session_export.py",
   "py_fn": "_heading_text",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"\"",
+    "\"Title\"",
+    "\"line1\\nline2\"",
+    "\"a\\r\\nb\"",
+    "\"  padded  \"",
+    "\"\\n\\n\"",
+    "\"a\\n\\nb\"",
+    "\"tab\\there\""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/session_export_bits.c"
   ],
   "cflags": [
     "-I",
@@ -26,11 +30,22 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_session_export_py___heading_text"
   ],
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/session_export.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "New port 2026-12-13: only a printing wrapper (sexp_u_heading_text) existed; the value-returning _heading_text did not. Ported to src/hermes_cli/session_export_bits.c (self-contained, no logger/json deps so a gate can link just it): join splitlines() with one space per break, strip the ends, empty -> \"unknown\". 8/8 MATCH.",
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "notes": [
+    "Fixtures rebuilt 2026-12-13 with real values for the signature (blind \"hello\"/\"world\" before); harness now calls the port."
+  ],
+  "relabeled_at": "2026-12-13"
 }

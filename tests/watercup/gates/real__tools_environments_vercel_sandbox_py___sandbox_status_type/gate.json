@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_sandbox_status_type",
-  "py_module": "tools/environments/vercel_sandbox.py",
+  "py_module": "terminal_backends/vercel_sandbox.py",
   "py_fn": "_sandbox_status_type",
   "inputs": [
     "{\"expected\": \"_FakeStatus:True\"}"
@@ -24,5 +24,9 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Sandbox status type arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Sandbox status type arm (probe-adjusted).",
+  "moved_from": "tools/environments/vercel_sandbox.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/vercel_sandbox.py -> terminal_backends/vercel_sandbox.py (quarry git rename record)"
+  ]
 }

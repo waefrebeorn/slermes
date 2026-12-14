@@ -7,11 +7,9 @@
   "py_module": "agent/learning_graph.py",
   "py_fn": "_related",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{}",
+    "{}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -29,5 +27,15 @@
   ],
   "classification": "REAL_GAP",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "FIXTURE UNFIT"
+  "measured": "FIXTURE UNFIT",
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "notes": [
+    "fixtures generated 2026-12-13 from the live signature (raw style)"
+  ]
 }

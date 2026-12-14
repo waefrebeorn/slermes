@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "agent_x_search_tool_u_extract_response_text",
-  "py_module": "tools/x_search_tool.py",
+  "py_module": "plugins/web/xai/x_search.py",
   "py_fn": "_extract_response_text",
   "inputs": [
     "{\"output_text\": \"  hi  \"}",
@@ -38,5 +38,9 @@
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/x_search_tool.py is gone from the quarry",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/x_search_tool.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/x_search_tool.py -> plugins/web/xai/x_search.py (quarry git rename record)"
+  ]
 }

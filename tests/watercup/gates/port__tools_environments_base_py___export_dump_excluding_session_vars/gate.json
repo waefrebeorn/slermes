@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "envb_export_dump_excluding_session_vars",
-  "py_module": "tools/environments/base_session_env.py",
+  "py_module": "terminal_backends/environment_session_env.py",
   "py_fn": "_export_dump_excluding_session_vars",
   "inputs": [
     "hello",
@@ -29,5 +29,9 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "moved_from": "tools/environments/base_session_env.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/base_session_env.py -> terminal_backends/environment_session_env.py (quarry git rename record)"
+  ]
 }

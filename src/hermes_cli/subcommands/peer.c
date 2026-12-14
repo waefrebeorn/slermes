@@ -734,3 +734,29 @@ int peer_build_parser(const char *arg) {
     (void)arg;
     return 0;
 }
+
+
+/* _peer_key_env -- hermes_cli/subcommands/peer.py:
+ *   return f"HERMES_PEER_{name.upper().replace('-', '_')}_KEY"
+ * upper() then '-' -> '_' (order matters: a lowercase letter run through either first is the
+ * same here, but the reference upper-cases BEFORE replacing). */
+char *_peer_key_env(const char *name) {
+    static const char PREFIX[] = "HERMES_PEER_";
+    static const char SUFFIX[] = "_KEY";
+    const char *v = name ? name : "";
+    size_t n = strlen(v);
+    char *upper = (char *)malloc(n + 1);
+    if (!upper) return NULL;
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)v[i];
+        if (c == '-') c = '_';
+        upper[i] = (char)toupper(c);
+    }
+    upper[n] = 0;
+    size_t total = sizeof PREFIX - 1 + n + sizeof SUFFIX - 1 + 1;
+    char *out = (char *)malloc(total);
+    if (!out) { free(upper); return NULL; }
+    snprintf(out, total, "%s%s%s", PREFIX, upper, SUFFIX);
+    free(upper);
+    return out;
+}

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval_detection.py"
+    PY_MODULE = "approval/detection/patterns.py"
     PY_FN = "_hardline_rm_path"
     C_FN = "_hardline_rm_path"
 

@@ -16,7 +16,7 @@ from pathlib import Path
 from watercup_twin_runtime import TwinBase
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/vercel_sandbox.py"
+    PY_MODULE = "terminal_backends/vercel_sandbox.py"
     PY_FN = "_detect_remote_home"
     C_FN = "_detect_remote_home"
 

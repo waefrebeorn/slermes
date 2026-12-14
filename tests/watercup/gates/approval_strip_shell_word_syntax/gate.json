@@ -15,7 +15,7 @@
     "src"
   ],
   "extra_src": [],
-  "py_module": "tools/approval_detection.py",
+  "py_module": "approval/detection/patterns.py",
   "py_fn": "_strip_shell_word_syntax",
   "inputs": [
     "\\rm",
@@ -25,7 +25,10 @@
     "\\\"rm\\\"",
     "r\\m"
   ],
-  "notes": "Shell-word syntax stripping. Harness links the REAL C port (approval.o::strip_shell_word_syntax); twin imports LIVE tools/approval.py::_strip_shell_word_syntax and traces the identical quote-state-machine ladder. PORT FIX APPLIED: approval.c::strip_shell_word_syntax previously stripped all quote/$/`/{} chars unconditionally (no quote state), diverging from LIVE on quoted content containing specials (e.g. \"a'b\"). Rewritten as the faithful quote-aware state machine (single-quote: nothing special; double-quote: backslash escapes; bare backslash escapes next char); approval.o rebuilt. Covers: plain words, apostrophes in prose, single/double-quoted spans, embedded escaped quotes, backslash escapes, unterminated quote, $/`/{} preservation (LIVE keeps them outside quotes), empty input, adjacent quotes, concatenated quoted+unquoted, trailing backslash.",
+  "notes": [
+    "Shell-word syntax stripping. Harness links the REAL C port (approval.o::strip_shell_word_syntax); twin imports LIVE tools/approval.py::_strip_shell_word_syntax and traces the identical quote-state-machine ladder. PORT FIX APPLIED: approval.c::strip_shell_word_syntax previously stripped all quote/$/`/{} chars unconditionally (no quote state), diverging from LIVE on quoted content containing specials (e.g. \"a'b\"). Rewritten as the faithful quote-aware state machine (single-quote: nothing special; double-quote: backslash escapes; bare backslash escapes next char); approval.o rebuilt. Covers: plain words, apostrophes in prose, single/double-quoted spans, embedded escaped quotes, backslash escapes, unterminated quote, $/`/{} preservation (LIVE keeps them outside quotes), empty input, adjacent quotes, concatenated quoted+unquoted, trailing backslash.",
+    "py_module re-pointed 2026-12-13: tools/approval_detection.py -> approval/detection/patterns.py (quarry git rename record)"
+  ],
   "previous_classification": "PORTED",
   "classification": "DEAD_PATH",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/approval_detection.py is gone from the quarry",
@@ -35,5 +38,6 @@
     "real__tools_approval_py___strip_shell_word_syntax"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/approval_detection.py"
 }

@@ -743,3 +743,25 @@ int tools_config_post_setup_no_window_flags(bool streams_to_console) {
     return 0;
 #endif
 }
+
+
+/* _ps_single_quote -- hermes_cli/tools_config_cua.py:
+ *   return "'" + value.replace("'", "''") + "'"
+ * PowerShell single-quoted literal: wrap in ' and double every ' inside. Char 39 is written
+ * numerically so no editor can turn the escape into a stray quote. */
+char *_ps_single_quote(const char *value) {
+    const char *v = value ? value : "";
+    size_t n = strlen(v), quotes = 0;
+    for (size_t i = 0; i < n; i++) if (v[i] == 39) quotes++;
+    char *out = (char *)malloc(n + quotes + 3);
+    if (!out) return NULL;
+    size_t o = 0;
+    out[o++] = 39;
+    for (size_t i = 0; i < n; i++) {
+        out[o++] = v[i];
+        if (v[i] == 39) out[o++] = 39;
+    }
+    out[o++] = 39;
+    out[o] = 0;
+    return out;
+}

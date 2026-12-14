@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "appr_u_shell_tokens_with_spans",
-  "py_module": "tools/approval_shell_tokens.py",
+  "py_module": "approval/detection/shell_tokens.py",
   "py_fn": "_shell_tokens_with_spans",
   "inputs": [
     "hello",
@@ -30,5 +30,9 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_approval_py___shell_tokens_with_spans both point at tools/approval.py:_shell_tokens_with_spans. Only one claim per function may be counted, and real__tools_approval_py___shell_tokens_with_spans is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _shell_tokens_with_spans (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__tools_approval_py___shell_tokens_with_spans"
+  "superseded_by": "real__tools_approval_py___shell_tokens_with_spans",
+  "moved_from": "tools/approval_shell_tokens.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval_shell_tokens.py -> approval/detection/shell_tokens.py (quarry git rename record)"
+  ]
 }

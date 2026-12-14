@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "as40_get_smart_policy_json",
-  "py_module": "tools/approval_smart.py",
+  "py_module": "approval/smart.py",
   "py_fn": "_get_smart_policy",
   "inputs": [
     "{\"policy\": \"  be careful  \"}",
@@ -35,5 +35,9 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new as40_get_smart_policy_json. wc_fast MATCH, 4 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/approval_smart.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval_smart.py -> approval/smart.py (quarry git rename record)"
+  ]
 }

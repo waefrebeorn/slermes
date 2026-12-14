@@ -7,14 +7,15 @@
   "py_module": "hermes_cli/subcommands/peer.py",
   "py_fn": "_peer_key_env",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"\"",
+    "\"coding\"",
+    "\"my-peer\"",
+    "\"A-B-c\"",
+    "\"with_underscore\""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/subcommands/peer.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +27,19 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/subcommands/peer.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "New port 2026-12-13: _peer_key_env was never implemented (no symbol in src). Ported to src/hermes_cli/subcommands/peer.c -- HERMES_PEER_<upper, - -> _>_KEY, upper-casing before the dash swap as the reference does. 5/5 MATCH.",
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "notes": [
+    "Fixtures rebuilt 2026-12-13 with real values for the signature (blind \"hello\"/\"world\" before); harness now calls the port."
+  ],
+  "relabeled_at": "2026-12-13"
 }

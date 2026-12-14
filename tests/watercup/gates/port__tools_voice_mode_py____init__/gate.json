@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "vmd_recorder_init",
-  "py_module": "tools/voice_mode.py",
+  "py_module": "speech/voice/mode.py",
   "py_fn": "__init__",
   "inputs": [
     "hello",
@@ -35,5 +35,9 @@
   ],
   "classification": "STUB_GATE",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "moved_from": "tools/voice_mode.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/voice_mode.py -> speech/voice/mode.py (quarry git rename record)"
+  ]
 }

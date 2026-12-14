@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_quoted_grep_pattern_spans",
-  "py_module": "tools/approval_grep_spans.py",
+  "py_module": "approval/detection/grep_spans.py",
   "py_fn": "_quoted_grep_pattern_spans",
   "inputs": [
     "hello",
@@ -31,5 +31,9 @@
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "tools_approval_py___quoted_grep_pattern_spans"
+  ],
+  "moved_from": "tools/approval_grep_spans.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval_grep_spans.py -> approval/detection/grep_spans.py (quarry git rename record)"
   ]
 }

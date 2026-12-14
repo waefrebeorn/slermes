@@ -7,14 +7,16 @@
   "py_module": "hermes_cli/tools_config_cua.py",
   "py_fn": "_ps_single_quote",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"\"",
+    "\"plain\"",
+    "\"It's\"",
+    "\"a'b'c\"",
+    "\"'\"",
+    "\"two words 'x'\""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/tools_config_cua.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +28,18 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _ps_single_quote has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "New port 2026-12-13: _ps_single_quote was never implemented in C (no symbol anywhere in src). Ported to src/hermes_cli/tools_config_cua.c as the reference reads (wrap in ' and double every ' inside), harness wired to the port, fixtures given real PowerShell-quoting values. 6/6 MATCH.",
+  "previous_classification": "REAL_GAP",
+  "previous_inputs": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
+  ],
+  "notes": [
+    "Fixtures rebuilt 2026-12-13 with real values for the signature (blind \"hello\"/\"world\" before); harness now calls the port."
+  ],
+  "relabeled_at": "2026-12-13"
 }

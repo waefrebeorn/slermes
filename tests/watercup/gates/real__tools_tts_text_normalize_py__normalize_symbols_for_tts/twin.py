@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_text_normalize.py"
+    PY_MODULE = "speech/synthesis/text_normalize.py"
     PY_FN = "normalize_symbols_for_tts"
     C_FN = "normalize_symbols_for_tts"
 
