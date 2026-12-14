@@ -353,10 +353,26 @@ char *he_read_gateway_snapshot(const char *config_json) {
 
 /* PoP: he_read_cron_snapshot @ agent/monitoring/gateway_health_export.py:_read_cron_snapshot */
 char *he_read_cron_snapshot(void) {
-    /* Python: build_cron_health_snapshot() from agent.monitoring.cron_health.
-     * Not yet ported to C; degrade gracefully (same as Python's
-     * except Exception → returns {}). */
-    return strdup("{}");
+    /* Python: build_cron_health_snapshot() from agent.monitoring.cron_health -- NOT an exception path.
+     *
+     * The previous body returned "{}" with a comment claiming build_cron_health_snapshot was "not yet ported
+     * to C". It IS ported: src/agent/monitoring/cron_health.c::cron_build_health_snapshot already emits
+     * hermes.cron.scheduler.{heartbeat_age_seconds,last_success_age_seconds,catch_up_occurrences} and
+     * hermes.cron.jobs.{enabled,overdue,running}. So the health export was publishing ZERO cron metrics while
+     * the code that produces six of them sat one call away.
+     *
+     * Still missing relative to the reference: hermes.cron.store.writable and hermes.cron.store.skipped_runs,
+     * whose source (store_health.degraded_records) has no C reader yet. Those two stay absent, which is what
+     * Python does when the store is unreadable -- but here it is permanent, so the gate for this function stays
+     * red until they exist. */
+    extern json_t *cron_build_health_snapshot(void);
+    extern char *json_dumps_default(const json_t *node);
+    extern void json_free(json_t *node);
+    json_t *snap = cron_build_health_snapshot();
+    if (!snap) return strdup("{}");
+    char *out = json_dumps_default(snap);
+    json_free(snap);
+    return out ? out : strdup("{}");
 }
 
 /* PoP: he_read_background_work_count @ agent/monitoring/gateway_health_export.py:_read_background_work_count */
