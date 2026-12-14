@@ -128,11 +128,91 @@ char *coerce_provider_id(const char *value) {
     return out;
 }
 
-/* PoP: stringify_provider_map @ hermes_cli/config_providers.py:stringify_provider_map */
-char *stringify_provider_map(void) { return strdup("{}"); }
+/* PoP: stringify_provider_map @ hermes_cli/config_providers.py:stringify_provider_map
+ *
+ * Both this and find_provider_entry below returned a CONSTANT ("{}"), so every providers: mapping became
+ * empty. The reference copies the mapping with coerce_provider_id() on each KEY and DROPS keys that coerce
+ * to blank:
+ *
+ *     if not isinstance(providers, dict): return {}
+ *     out = {}
+ *     for stored, value in providers.items():
+ *         key = coerce_provider_id(stored)
+ *         if key: out[key] = value
+ *     return out
+ *
+ * Unquoted YAML is why this exists: "2070:" loads as an int key, and coerce_provider_id turns it into
+ * "2070" so lookups by string work. */
+char *stringify_provider_map(const char *providers_json) {
+    extern json_t *json_parse(const char *input, char **error_msg);
+    extern char *json_dumps_default(const json_t *node);
+    extern json_t *json_object(void);
+    extern void json_set(json_t *obj, const char *key, json_t *val);
+    extern json_t *json_copy(const json_t *node);
+    extern void json_free(json_t *node);
 
-/* PoP: find_provider_entry @ hermes_cli/config_providers.py:find_provider_entry */
-char *find_provider_entry(const char *id) { return strdup("{}"); }
+    json_t *p = providers_json ? json_parse(providers_json, NULL) : NULL;
+    if (!p || p->type != JSON_OBJECT) { if (p) json_free(p); return strdup("{}"); }
+    json_t *out = json_object();
+    for (size_t i = 0; i < p->c.count; i++) {
+        char *key = coerce_provider_id(p->c.keys[i]);
+        if (key && *key) json_set(out, key, json_copy(p->c.items[i]));
+        free(key);
+    }
+    char *res = json_dumps_default(out);
+    json_free(out);
+    json_free(p);
+    return res ? res : strdup("{}");
+}
+
+/* PoP: find_provider_entry @ hermes_cli/config_providers.py:find_provider_entry
+ *
+ * Reference: coerce the wanted key, take an EXACT dict hit first, then scan by coerced key; only dict
+ * entries count. Returns (stored_key, entry) or (None, None) -- rendered here as a JSON array
+ * ["stored_key", {...}] or null. */
+char *find_provider_entry(const char *providers_json, const char *key) {
+    extern json_t *json_parse(const char *input, char **error_msg);
+    extern json_t *json_obj_get(const json_t *obj, const char *key);
+    extern char *json_dumps_default(const json_t *node);
+    extern json_t *json_array(void);
+    extern void json_append(json_t *arr, json_t *item);
+    extern json_t *json_string(const char *val);
+    extern json_t *json_copy(const json_t *node);
+    extern void json_free(json_t *node);
+
+    json_t *p = providers_json ? json_parse(providers_json, NULL) : NULL;
+    if (!p || p->type != JSON_OBJECT) { if (p) json_free(p); return strdup("null"); }
+    char *want = coerce_provider_id(key);
+    if (!want || !*want) { free(want); json_free(p); return strdup("null"); }
+
+    const char *stored = NULL;
+    const json_t *entry = NULL;
+    json_t *exact = json_obj_get(p, want);
+    if (exact && exact->type == JSON_OBJECT) { stored = want; entry = exact; }
+    if (!entry) {
+        for (size_t i = 0; i < p->c.count; i++) {
+            char *k = coerce_provider_id(p->c.keys[i]);
+            int match = (k && strcmp(k, want) == 0);
+            free(k);
+            if (match && p->c.items[i] && p->c.items[i]->type == JSON_OBJECT) {
+                stored = p->c.keys[i];
+                entry = p->c.items[i];
+                break;
+            }
+        }
+    }
+    char *res = NULL;
+    if (entry) {
+        json_t *arr = json_array();
+        json_append(arr, json_string(stored));
+        json_append(arr, json_copy(entry));
+        res = json_dumps_default(arr);
+        json_free(arr);
+    }
+    free(want);
+    json_free(p);
+    return res ? res : strdup("null");
+}
 
 /* superseded by flow port (PoP credit moved there; wave13 DUP fix) */
 char *env_ref_lookup(const char *ref) { return strdup(""); }

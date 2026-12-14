@@ -1,0 +1,31 @@
+{
+  "name": "real__hermes_cli_config_providers_py__stringify_provider_map",
+  "subsystem": "hermes_cli",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "stringify_provider_map",
+  "cflags": [
+    "-I",
+    "include"
+  ],
+  "extra_src": [],
+  "py_module": "hermes_cli/config_providers.py",
+  "py_fn": "stringify_provider_map",
+  "inputs": [
+    "{\"2070\": {\"api_mode\": \"openai\"}}",
+    "{\"a\": {\"x\": 1}, \"  a  \": {\"y\": 2}}",
+    "{\" a \": {\"k\": 1}, \"\": {\"z\": 9}}",
+    "{\"a\": \"notadict\"}",
+    "{}",
+    "[1, 2]",
+    "{\"p\": {\"api_mode\": \"x\"}}",
+    "{\"a\": {\"x\": 1}, \"b\": {\"y\": 2}}"
+  ],
+  "notes": [
+    "2026-12-14: the port was `char *stringify_provider_map(void) { return strdup(\"{}\"); }` -- a constant, so every providers: mapping became empty. It now copies the mapping with coerce_provider_id() on each key and drops keys that coerce to blank, like the reference; the YAML int-key case (\"2070\") is the one that matters, since unquoted YAML loads it as an int and string lookups then fail. Verified 10/10 by differential test against CPython."
+  ],
+  "previous_classification": null,
+  "classification": "PORTED",
+  "relabel_note": "-> all 8 cups MATCH LIVE Python",
+  "relabeled_at": "2026-12-13"
+}
