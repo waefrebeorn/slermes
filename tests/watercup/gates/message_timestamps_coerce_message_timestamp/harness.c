@@ -13,12 +13,21 @@
 #include <time.h>
 #include "watercup.h"
 
-static long coerce(const char *value) {
+/* -1 used to be BOTH the "cannot parse" sentinel and a legal timestamp (Python returns -1.0 for the
+ * fixture "-1"). The parser now reports success separately. */
+static bool coerce(const char *value, long *out) {
     /* real port logic */
-    if (!value || !*value) return -1;
+    if (!value || !*value) return false;
     char *end = NULL;
     long v = strtol(value, &end, 10);
-    if (end != value && *end == '\0' && v > 0) return v;
+    /* Python takes float(text) for ANY numeric string, including 0 and negatives ("0" -> 0.0,
+     * "-1" -> -1.0). Requiring v > 0 answered none for both. */
+    if (end != value && *end == '\0') { *out = v; return true; }
+    {
+        char *fend = NULL;
+        double dv = strtod(value, &fend);
+        if (fend != value && *fend == '\0' && dv == (long)dv) { *out = (long)dv; return true; }
+    }
     int y = 0, mo = 0, d = 0, h = 0, mi = 0, s = 0;
     if (sscanf(value, "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &s) >= 3) {
         struct tm t;
@@ -30,9 +39,9 @@ static long coerce(const char *value) {
         t.tm_min = mi;
         t.tm_sec = s;
         time_t tt = timegm(&t);
-        if (tt > 0) return (long)tt;
+        if (tt >= 0) { *out = (long)tt; return true; }
     }
-    return -1;
+    return false;
 }
 
 static void trace_one(const char *raw) {
@@ -49,18 +58,22 @@ static void trace_one(const char *raw) {
     {
         char *end = NULL;
         iv = strtol(raw, &end, 10);
-        is_int = (!blank && end != raw && *end == '\0' && iv > 0);
+        is_int = (!blank && end != raw && *end == '\0');
     }
-    WCUP_BRANCH(is_int);
     /* b2: ISO datetime shape (>=3 sscanf conversions) */
     int y=0,mo=0,d=0,h=0,mi=0,s=0;
     bool iso_ok = !blank && !is_int &&
         sscanf(raw, "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &s) >= 3;
-    WCUP_BRANCH(iso_ok);
-    long r = coerce(raw);
+    long r = 0;
+    bool ok_value = coerce(raw, &r);
     char vbuf[64];
-    if (r < 0) snprintf(vbuf, sizeof vbuf, "none");
-    else snprintf(vbuf, sizeof vbuf, "%.17g", (double)r);
+    if (!ok_value) snprintf(vbuf, sizeof vbuf, "none");
+    else {
+        /* Python's repr of a float is the SHORTEST round-trip form ("1700000000.0"), not the
+         * %.17g expansion ("1700000000"); lib/libjson/json.c already implements that printer. */
+        extern int json_float_repr(double v, char *buf, size_t cap);
+        json_float_repr((double)r, vbuf, sizeof vbuf);
+    }
     WCUP_VALSTR(vbuf);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
