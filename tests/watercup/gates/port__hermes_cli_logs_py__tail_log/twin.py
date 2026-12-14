@@ -90,7 +90,23 @@ class _Twin(TwinBase):
                 _os.environ["HERMES_HOME"] = old_home
             if old_shome is not None:
                 _os.environ["SLERMES_HOME"] = old_shome
-        return buf.getvalue().replace(str(home), "<HOME>")
+        out = buf.getvalue()
+        # log_file_path() renders the path with the user home compacted to "~", so the
+        # temp home appears as "~/AppData/Local/Temp/wc_tail_x/logs/agent.log" and a plain
+        # replace(str(home)) never matched (the harness normalises to <HOME>).
+        home_s = str(home)
+        variants = {home_s, home_s.replace(_os.sep, "/")}
+        try:
+            uh = str(_P.home()).replace(_os.sep, "/")
+            hs = home_s.replace(_os.sep, "/")
+            if hs.startswith(uh):
+                variants.add("~" + hs[len(uh):])
+        except Exception:
+            pass
+        for v in sorted(variants, key=len, reverse=True):
+            if v:
+                out = out.replace(v, "<HOME>")
+        return out
 
     def norm(self, c, result):
         c.valstr(result)
