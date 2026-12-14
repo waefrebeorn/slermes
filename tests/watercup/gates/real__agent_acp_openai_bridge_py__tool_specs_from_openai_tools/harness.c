@@ -1,54 +1,44 @@
-/* gate: wired */
+/* gate: real__agent_acp_openai_bridge_py__tool_specs_from_openai_tools
+ * links the REAL C port: src/agent/acp_openai_bridge.c::tool_specs_from_openai_tools
+ *   (was `return strdup("[]")` -- a constant -- before this gate existed).
+ * LIVE twin: agent/acp_openai_bridge.py::tool_specs_from_openai_tools
+ *
+ * Input argv: one fixture per arg, each a JSON object {"tools": <any>, "allowlist": <array|null>}.
+ * The port takes the tools payload as JSON TEXT, so the harness re-serialises the "tools" member and
+ * passes the allowlist as text too (or NULL when the member is absent/null).
+ * Cup: the returned JSON text, exactly as the twin folds json.dumps of its list.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "json.h"
 
-
-extern char *cc1820_tool_specs_from_openai_tools_json(const json_t *fx);
-
-static int hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
-static char *hex_decode(const char *hex) {
-    size_t n = strlen(hex);
-    char *out = malloc(n / 2 + 1);
-    size_t pos = 0;
-    for (size_t i = 0; i + 1 < n; i += 2) {
-        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
-        if (a < 0 || b < 0) break;
-        out[pos++] = (char)((a << 4) | b);
-    }
-    out[pos] = '\0';
-    return out;
-}
-
-static void run_one(const char *arg) {
-    WCUP_BEGIN("cc1820_tool_specs_from_openai_tools_json");
-    char *err = NULL;
-    json_t *rawfx = json_parse(arg, &err);
-    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
-    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
-    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
-    free(decoded);
-    if (fx != rawfx && rawfx) json_free(rawfx);
-    free(err);
-    char *r = cc1820_tool_specs_from_openai_tools_json(fx);
-    WCUP_VALSTR(r ? r : "null");
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    free(r);
-    if (fx && fx != rawfx) json_free(fx);
-}
+char *tool_specs_from_openai_tools(const char *tools_json, const char *allowlist_json);
 
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) run_one(argv[i]);
+    for (int i = 2; i < argc; i++) {
+        WCUP_BEGIN("tool_specs_from_openai_tools");
+        json_t *fx = json_parse(argv[i], NULL);
+        char *tools_text = NULL;
+        char *allow_text = NULL;
+        if (fx && fx->type == JSON_OBJECT) {
+            json_t *t = json_obj_get(fx, "tools");
+            if (t) tools_text = json_dumps_default(t);
+            json_t *a = json_obj_get(fx, "allowlist");
+            if (a && a->type == JSON_ARRAY) allow_text = json_dumps_default(a);
+        }
+        char *r = tool_specs_from_openai_tools(tools_text, allow_text);
+        WCUP_VALSTR(r ? r : "");
+        if (r) free(r);
+        if (tools_text) free(tools_text);
+        if (allow_text) free(allow_text);
+        if (fx) json_free(fx);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("tool_specs_from_openai_tools");
+    }
     return 0;
 }

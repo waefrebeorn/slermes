@@ -1,31 +1,36 @@
 {
   "name": "real__agent_acp_openai_bridge_py__tool_specs_from_openai_tools",
-  "subsystem": "auto",
+  "subsystem": "agent",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc1820_tool_specs_from_openai_tools_json",
+  "c_fn": "tool_specs_from_openai_tools",
+  "cflags": [
+    "-I",
+    "include"
+  ],
+  "extra_src": [],
   "py_module": "agent/acp_openai_bridge.py",
   "py_fn": "tool_specs_from_openai_tools",
   "inputs": [
-    "{\"fx_hex\": \"7b7d\"}"
+    "{\"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"read\", \"description\": \"d\", \"parameters\": {\"type\": \"object\"}}}]}",
+    "{\"tools\": [{\"function\": {\"name\": \"  spaced  \"}}]}",
+    "{\"tools\": [{\"function\": {\"name\": \"\"}}, {\"function\": {\"name\": \"ok\"}}]}",
+    "{\"tools\": []}",
+    "{\"tools\": null}",
+    "{\"tools\": [{\"function\": null}, {\"function\": \"str\"}, {\"nofunction\": 1}]}",
+    "{\"tools\": [{\"function\": {\"name\": 123}}]}",
+    "{\"tools\": [{\"function\": {\"name\": \"a\", \"description\": null}}]}",
+    "{\"tools\": [{\"function\": {\"name\": \"a\", \"parameters\": [1, 2]}}]}",
+    "{\"tools\": [{\"function\": {\"name\": \"alpha\"}}, {\"function\": {\"name\": \"beta\"}}], \"allowlist\": [\"alpha\"]}",
+    "{\"tools\": [{\"function\": {\"name\": \"alpha\"}}, {\"function\": {\"name\": \"beta\"}}], \"allowlist\": []}",
+    "{\"tools\": [{\"function\": {\"name\": \" alpha \"}}], \"allowlist\": [\"alpha\"]}",
+    "{\"tools\": [{\"function\": {\"name\": \"a\"}}, {\"function\": {\"name\": \"b\"}}], \"allowlist\": [\"b\", \"a\"]}"
   ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/message_sanitization.c"
+  "notes": [
+    "2026-12-14: the port was `char *tool_specs_from_openai_tools(void) { return strdup(\"[]\"); }` -- a constant that answered an empty list for every payload. It now flattens OpenAI tools into {name, description, parameters} and skips malformed entries, exactly like the reference. Verified first by differential test against CPython (13/13 cases: nested function dicts, blank and whitespace names, non-str names, null descriptions, array parameters, allowlist filtering, stripped allowlist match)."
   ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"[]\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": null,
+  "classification": "PORTED",
+  "relabel_note": "-> all 13 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }
