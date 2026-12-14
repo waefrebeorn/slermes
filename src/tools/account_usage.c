@@ -92,13 +92,17 @@ static unsigned ac_cp_lower(unsigned cp) {
 
 const char *account_usage_title_case_slug(const char *value) {
     if (!value) return NULL;
-    // Python: s = str(value or "").strip()
-    while (*value == ' ' || *value == '\t' || *value == '\n' || *value == '\r')
+    /* Python: s = str(value or "").strip(); all six whitespace characters count, so \f and \v
+     * must be stripped too -- the old loops tested only space/tab/newline/CR, and "abc\f"/"abc\v"
+     * kept their edge whitespace where Python returned "Abc". */
+    while (*value == 32 || *value == 9 || *value == 10 || *value == 13 || *value == 12 || *value == 11)
         value++;
     size_t len = strlen(value);
-    while (len > 0 && (value[len-1] == ' ' || value[len-1] == '\t' ||
-                        value[len-1] == '\n' || value[len-1] == '\r'))
-        len--;
+    while (len > 0) {
+        unsigned char c = (unsigned char)value[len-1];
+        if (c == 32 || c == 9 || c == 10 || c == 13 || c == 12 || c == 11) len--;
+        else break;
+    }
     if (len == 0) return NULL;  // whitespace-only -> None
     static char buf[256];
     size_t pos = 0;
