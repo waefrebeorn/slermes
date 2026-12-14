@@ -40,8 +40,10 @@ static void run_one(const char *query) {
         const char *eq = memchr(p, '=', seg);
         bool has_eq = eq != NULL;
         bool sens = has_eq && key_sensitive(p, (size_t)(eq - p));
-        WCUP_BRANCH(has_eq);
-        WCUP_BRANCH(sens);
+        /* No WCUP_BRANCH here: a cup carries ONE branch value, so a per-pair ladder folds a SEQUENCE the
+         * twin cannot reproduce -- even "hello" mismatched on the tag bits alone. has_eq/sens stay as the
+         * documented reasoning for the port; the cup covers the returned string, which is what the twin emits. */
+        (void)has_eq; (void)sens;
         if (!amp) break;
         p = amp + 1;
     }

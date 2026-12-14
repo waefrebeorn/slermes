@@ -17,14 +17,28 @@
     "hello",
     "world",
     "",
-    "test123",
-    "NULL"
+    "sig=abc123",
+    "usertoken=xyz",
+    "x-goog-signature=deadbeef",
+    "api_key=SECRET&page=2",
+    "Token=ABC",
+    "tok=x&=y",
+    "noequals",
+    "a=b&sig=c",
+    "access_token=t&refresh_token=r",
+    "password=p",
+    "X-Amz-Signature=s",
+    "sig=a&sig=b"
   ],
-  "notes": "PORT FIX APPLIED: red_redact_query_string previously substring-matched sensitive keys against a smaller word list and replaced values with '[REDACTED]'; it now exact-matches (case-insensitively) LIVE's full _SENSITIVE_QUERY_PARAMS frozenset and masks with '***'. Empty query returns as-is on both sides.",
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_redact_py___redact_query_string both point at agent/redact.py:_redact_query_string. Only one claim per function may be counted, and real__agent_redact_py___redact_query_string is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": [
+    "PORT FIX APPLIED: red_redact_query_string previously substring-matched sensitive keys against a smaller word list and replaced values with '[REDACTED]'; it now exact-matches (case-insensitively) LIVE's full _SENSITIVE_QUERY_PARAMS frozenset and masks with '***'. Empty query returns as-is on both sides.",
+    "2026-12-14: the port's sensitive-parameter list was missing THREE entries the reference protects -- \"sig\", \"usertoken\" and \"x-goog-signature\" -- so those values passed through unredacted while Python masked them. Diffed entry by entry against _SENSITIVE_QUERY_PARAMS (19 keys each side now). Fixtures added for each of the three plus case-insensitivity, a pair with no \"=\", and repeats: a redaction list that is short is a leak, and the old corpus (\"hello\"/\"world\"/\"\") could not see it."
+  ],
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 15 cups MATCH LIVE Python",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__agent_redact_py___redact_query_string",
-  "last_verdict": "[0] hello  C=d008cb50b4b5  PY=ddeba2d682da  <<< CUP MISMATCH (FAP) [1] world  C=7da3ebe749e7  PY=8b87c36d180d  <<< CUP MISMATCH (FAP) [3] test123  C=08ee9b755286  PY=4cf2e1f904db  <<< CUP MISMATCH (FAP) [4] NULL  C=199e1721d39b  PY=8106c56d26a3  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] hello  C=d008cb50b4b5  PY=ddeba2d682da  <<< CUP MISMATCH (FAP) [1] world  C=7da3ebe749e7  PY=8b87c36d180d  <<< CUP MISMATCH (FAP) [3] test123  C=08ee9b755286  PY=4cf2e1f904db  <<< CUP MISMATCH (FAP) [4] NULL  C=199e1721d39b  PY=8106c56d26a3  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

@@ -55,9 +55,14 @@ char *red_redact_query_string(const char *query) {
     /* Python: redact sensitive param values k=v&k=v. */
     if (!query) return strdup("");
     /* LIVE _SENSITIVE_QUERY_PARAMS — exact (case-insensitive) key match */
+    /* LIVE _SENSITIVE_QUERY_PARAMS, diffed entry by entry against the reference (19 keys).
+     * Three were missing here, so those query parameters passed through UNREDACTED while Python
+     * masked them: "sig" (S3/CloudFront presigned URLs), "usertoken" and "x-goog-signature"
+     * (GCS signed URLs). A redaction list that is short is a leak, not a style issue. */
     static const char *sensitive[] = {"access_token", "refresh_token", "id_token",
         "token", "api_key", "apikey", "client_secret", "password", "auth",
         "jwt", "session", "secret", "key", "code", "signature",
+        "sig", "usertoken", "x-goog-signature",
         "x-amz-signature", NULL};
     size_t cap = strlen(query) + 64;
     char *out = malloc(cap);
