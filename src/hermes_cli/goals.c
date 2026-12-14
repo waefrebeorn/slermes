@@ -1669,12 +1669,19 @@ static char *gl27_float_fix(char *dumps) {
     return dumps;
 }
 
+static json_t *gl27_build_state(const json_t *data);
+
 /* PoP: gl27_state_json @ hermes_cli/goals.py:GoalManager.state (property) */
-/* fx = {"state": {...}|null} → dumps or "null" */
+/* fx = {"state": {...}|null} → dumps or "null".
+ * The reference returns a GoalState, not the raw dict: asdict() emits every dataclass
+ * field (frozen, contract defaults, ...), so the port normalises through the same
+ * builder to_json uses instead of dumping the fixture verbatim. */
 char *gl27_state_json(const json_t *fx) {
     const json_t *st = gl27_state(fx);
     if (!st) return strdup("null");
-    char *d = json_dumps_default(st);
+    json_t *built = gl27_build_state(st);
+    char *d = json_dumps_default(built);
+    json_free(built);
     return d ? gl27_float_fix(d) : strdup("null");
 }
 
@@ -1806,6 +1813,11 @@ static json_t *gl27_build_state(const json_t *data) {
                     const json_t *ot = json_obj_get(g, "last_output_tail");
                     json_object_set(go, "last_output_tail",
                         json_string((ot && ot->type == JSON_STRING && ot->str_val) ? ot->str_val : ""));
+                    /* GoalGate.frozen: dict[str,str] with default_factory=dict -- asdict()
+                     * always emits it, so the port must too (copy, never share the node) */
+                    const json_t *fz = json_obj_get(g, "frozen");
+                    json_object_set(go, "frozen",
+                        (fz && fz->type == JSON_OBJECT) ? json_copy(fz) : json_object());
                 } else {
                     json_object_set(go, "command", json_string(""));
                     json_object_set(go, "timeout_seconds", json_int(300));
@@ -1813,6 +1825,7 @@ static json_t *gl27_build_state(const json_t *data) {
                     json_object_set(go, "attempts", json_int(0));
                     json_object_set(go, "last_exit_code", json_null());
                     json_object_set(go, "last_output_tail", json_string(""));
+                    json_object_set(go, "frozen", json_object());
                 }
                 json_array_append(arr, go);
             }

@@ -30,13 +30,13 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "supersedes": [
     "agent_onboarding_py__mark_seen"
   ],
   "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 5 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: obd_mark_seen returned an rc (-1 failure / 0 success) while the reference returns a bool (True on success, False on any error); -1 is truthy in C, inverting the contract. Nothing in src called it. Now returns 1/0; 5/5 MATCH.",
   "relabeled_at": "2026-12-13"
 }

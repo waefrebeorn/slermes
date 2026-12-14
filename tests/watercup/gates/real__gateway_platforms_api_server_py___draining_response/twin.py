@@ -12,6 +12,21 @@ class _Twin(TwinBase):
         import json as _json
         fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
+        # aiohttp is optional in the gate sandbox: api_server sets `web = None` when the
+        # import fails, and _error_response then dies with
+        # "'NoneType' object has no attribute 'json_response'". aiohttp's json_response
+        # is json.dumps(body) + status + headers, which is exactly what the port emits.
+        if getattr(mod, "web", "missing") is None:
+            import types as _types
+
+            class _Resp:
+                def __init__(self, payload, status, headers):
+                    self.status = status
+                    self.text = _json.dumps(payload)
+                    self.headers = dict(headers or {})
+
+            mod.web = _types.SimpleNamespace(
+                json_response=lambda payload, status=200, headers=None: _Resp(payload, status, headers))
         _cls = mod.APIServerAdapter
         _T = type('T79', (_cls,), {m: (lambda *a, **k: None) for m in getattr(_cls, '__abstractmethods__', ())})
         obj = object.__new__(_T)

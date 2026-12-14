@@ -15,7 +15,9 @@ class _Twin(TwinBase):
         import threading as _threading
         if not fx.get('vars_ok'):
             class _Slotted:
-                __slots__ = ()
+                # slots must LIST the attribute the fixture sets: __slots__=() makes
+                # object.__setattr__ raise AttributeError, which reads as a port divergence
+                __slots__ = ('_last_compression_timed_out',)
             _agent = _Slotted()
             object.__setattr__(_agent, '_last_compression_timed_out', fx.get('attr'))
         else:

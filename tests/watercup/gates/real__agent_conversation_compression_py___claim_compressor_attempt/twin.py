@@ -14,7 +14,11 @@ class _Twin(TwinBase):
         import types as _types
         if fx.get('frozen'):
             class _Frozen:
-                __slots__ = ()
+                # a frozen compressor accepts its initial value but RAISES on the
+                # later assignment, which is what makes the reference return 0
+                __slots__ = ('_compression_attempt_generation',)
+                def __setattr__(self, _k, _v):
+                    raise AttributeError(_k)
             _comp = _Frozen()
             object.__setattr__(_comp, '_compression_attempt_generation', fx.get('current'))
         else:

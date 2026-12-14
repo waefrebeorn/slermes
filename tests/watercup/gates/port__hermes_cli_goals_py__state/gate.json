@@ -23,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). State property identity arm (owner located, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: the port dumped the fixture dict verbatim; the reference returns a GoalState whose asdict() emits every dataclass field (frozen={}, contract defaults). GoalGate.frozen was missing from the C builder entirely. Added it (json_copy, never a shared node) and routed state through gl27_build_state like to_json. 2/2 MATCH.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13"
 }

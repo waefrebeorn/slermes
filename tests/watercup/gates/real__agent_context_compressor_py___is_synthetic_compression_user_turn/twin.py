@@ -12,7 +12,7 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_is_synthetic_compression_user_turn"
-    C_FN = "_is_synthetic_compression_user_turn"
+    C_FN = "cc_is_synthetic_compression_user_turn"
 
     def call(self, inp, inputs, idx=0):
         import json as _json
