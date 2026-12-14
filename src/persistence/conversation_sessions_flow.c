@@ -940,3 +940,18 @@ static json_t *cs_replace_session_config_post_init(const json_t *self) {
         return cs_make_raise("ValueError", "ReplaceSessionConfig.model must be None or non-empty");
     return json_null();
 }
+/* Gate entry point for workspace_key.
+ *
+ * The implementation above is `static`: correct, tested by nothing, and unreachable from any
+ * water-cup harness because the symbol never leaves this translation unit. This wrapper exposes the
+ * same function as JSON-in/JSON-out so the gate can measure it. */
+char *cs_workspace_key_json(const char *row_json) {
+    if (!row_json) return strdup("null");
+    json_t *row = json_parse(row_json, NULL);
+    if (!row) return strdup("null");
+    json_t *out = cs_workspace_key(row);
+    char *s = out ? json_serialize(out) : strdup("null");
+    if (out) json_free(out);
+    json_free(row);
+    return s ? s : strdup("null");
+}

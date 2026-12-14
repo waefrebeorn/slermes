@@ -3,15 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc1069_workspace_key_json",
+  "c_fn": "cs_workspace_key_json",
   "py_module": "persistence/conversation/sessions.py",
   "py_fn": "workspace_key",
   "inputs": [
-    "{\"fx_hex\": \"7b7d\"}"
+    "{\"git_repo_root\": \"/repo\", \"cwd\": \"/cwd\"}",
+    "{\"git_repo_root\": \"  /repo  \", \"cwd\": \"/cwd\"}",
+    "{\"git_repo_root\": \"\", \"cwd\": \"/cwd\"}",
+    "{\"git_repo_root\": null, \"cwd\": \"/cwd\"}",
+    "{\"cwd\": \"  \"}",
+    "{}",
+    "{\"git_repo_root\": \"  \", \"cwd\": \" /x \"}",
+    "{\"git_repo_root\": 0, \"cwd\": \"/cwd\"}",
+    "{\"git_repo_root\": \"a\\\\tb\", \"cwd\": \"/cwd\"}",
+    "{\"git_repo_root\": \"\\\\n\", \"cwd\": \"\\\\tc\\\\t\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/message_sanitization.c"
+    "src/persistence/conversation_sessions_flow.c",
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -23,15 +32,16 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: hermes_state.py does not expose workspace_key (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "evidence_level": "exception_echo",
   "relabeled_at": "2026-12-13",
   "py_fn_previous": "SessionDB.get_session",
   "py_module_previous": "hermes_state.py",
   "notes": [
-    "py_fn/py_module repaired 2026-12-13 from the gate name: get_session -> persistence/conversation/sessions.py:workspace_key"
+    "py_fn/py_module repaired 2026-12-13 from the gate name: get_session -> persistence/conversation/sessions.py:workspace_key",
+    "rewired 2026-12-13: the port existed as a static cs_workspace_key (unreachable from any harness); a JSON-in/JSON-out wrapper was added"
   ]
 }
