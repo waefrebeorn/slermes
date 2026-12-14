@@ -38,10 +38,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured). Existing auxc port (aliases aligned to LIVE).",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 1 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: harness cupped the literal \"none\" for a NULL return while the reference returns \"\" (if not provider: return \"\"). Harness now cups \"\"; twin C_FN de-starred. 6/6 MATCH.",
   "relabeled_at": "2026-12-13"
 }
