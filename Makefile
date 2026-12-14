@@ -152,13 +152,25 @@ watercup-index:
 # harness binary, the oracle source and the fixture, the same content-key model Bazel uses for cached test results --
 # and defers any area whose key moved to the Python ledger. Record once, then sweep natively.
 wc-sweep-build:
-	@gcc -std=c11 -O2 -Wall -o .testbin/sweep.exe tests/watercup/sweep.c
+	@mkdir -p .testbin && $(CC) -std=c11 -O2 -Wall -o .testbin/sweep.exe tests/watercup/sweep.c
 
 wc-record:
 	@$(PYTHON) tests/watercup/record_expected.py --jobs 8
 
 wc-sweep: wc-sweep-build
 	@./.testbin/sweep.exe --jobs 8
+
+# Parallel gate sweep. Each shard gets its OWN build tree: shards sharing tests/watercup/build race
+# on object files (one deletes what another is linking), and the resulting failures read as port
+# divergences. Usage: make wc-fleet SHARDS=8 GATES="--classification PORTED"
+wc-fleet:
+	@shards=$${SHARDS:-8}; i=0; pids=""; \
+	while [ $$i -lt $$shards ]; do \
+	    WATERCUP_BUILD_DIR=build/shard$$i $(PYTHON) tests/watercup/wc_run.py --shard $$((i+1))/$$shards $(GATES) \
+	        > build/shard$$i.log 2>&1 & pids="$$pids $$!"; i=$$((i+1)); \
+	done; \
+	rc=0; for p in $$pids; do wait $$p || rc=1; done; \
+	echo "fleet: $$shards shard(s); logs in build/shard*.log"; exit $$rc
 
 watercup-gates: watercup-index
 	@$(PYTHON) tests/watercup/fix_all_gates.py

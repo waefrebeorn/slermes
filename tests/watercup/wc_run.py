@@ -69,7 +69,11 @@ os.environ.setdefault("HOME", "C:/Users/eman5")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GATES = os.path.join(HERE, "gates")
-BUILD = os.path.join(HERE, "build")
+# Objects, binaries and per-gate scratch CWDs live here. A fleet of shards sharing one directory
+# races: two shards compile the same gate, one deletes the object the other is linking, and the
+# failures look like port divergences. WATERCUP_BUILD_DIR lets each shard own its tree
+# (`WATERCUP_BUILD_DIR=build/shard$K`), which is what makes a parallel sweep's verdicts trustworthy.
+BUILD = os.environ.get("WATERCUP_BUILD_DIR") or os.path.join(HERE, "build")
 # gc-sections: compile with -ffunction-sections/-fdata-sections and link with
 # --gc-sections so the linker drops code unreachable from main. A gate whose
 # port file has heavy-dep siblings links using only the traced fn's call graph.
