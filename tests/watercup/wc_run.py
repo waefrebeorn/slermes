@@ -1779,6 +1779,15 @@ def run_cup_gate(gd, g, verbose=False):
     note = _evidence_note(g.get("name") or gd.name)
 
     if len(g["inputs"]) >= 2 and len(set(c_cups)) == 1 and len(set(py_cups)) == 1:
+        if c_cups[0] != py_cups[0]:
+            # Both sides answer exactly one value for every input, and those values differ:
+            # the port disagrees with the reference on EVERY fixture. Labelling that
+            # NON-DISCRIMINATING would dress a real divergence up as a fixture problem --
+            # the cups prove the port is wrong even though they cannot localise where.
+            return 1, ["  CONSTANT DIVERGENCE: C answers %s and Python answers %s on every "
+                       "input -- the port disagrees outright; the fixtures do not vary the "
+                       "answer, so they cannot show which branch is wrong"
+                       % (c_cups[0], py_cups[0])] + ([note] if note else [])
         return 1, ["  NON-DISCRIMINATING: every input produced one cup (C=%s Py=%s) -- the "
                    "fixtures do not vary the answer, so this gate cannot prove parity"
                    % (c_cups[0], py_cups[0])] + ([note] if note else [])
@@ -2012,7 +2021,8 @@ def _run_each_isolated(selected, args):
         print("-- %s --" % name)
         for line in out.splitlines():
             if ("  ->" in line or "ERROR:" in line or "untraceable" in line or "MISMATCH" in line
-                    or "NON-DISCRIMINATING" in line or "TIMEOUT" in line):
+                    or "NON-DISCRIMINATING" in line or "TIMEOUT" in line
+                    or "CONSTANT DIVERGENCE" in line):
                 print(line)
         if "cups MATCH LIVE Python" in out:
             green += 1; verdicts["GREEN"] += 1
@@ -2021,6 +2031,10 @@ def _run_each_isolated(selected, args):
             # Counting it as OTHER made it invisible; counting it as a mismatch would be wrong. It is its own
             # honest bucket, and it is reported so the exclusion stays visible.
             verdicts["NON_DISCRIMINATING"] = verdicts.get("NON_DISCRIMINATING", 0) + 1
+        elif "CONSTANT DIVERGENCE" in out:
+            # Both sides constant AND different: a real divergence wearing blind fixtures.
+            # It must not be filed under NON_DISCRIMINATING, which reads as "no signal".
+            verdicts["DIVERGENT"] = verdicts.get("DIVERGENT", 0) + 1
         elif "NON-DISCRIMINATING" in out:
             verdicts["NON_DISCRIMINATING"] += 1
         elif "BUILD FAIL" in out:
