@@ -7,13 +7,23 @@
   "py_module": "agent/error_surface.py",
   "py_fn": "build_error_surface_from_result",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"error\":\"No space left on device\"}",
+    "{\"failure_reason\":\"billing\"}",
+    "{\"error\":\"ECONNRESET\",\"failure_reason\":\"transport\"}",
+    "{\"error\":\"read timeout\",\"failure_reason\":\"upstream_timeout\"}",
+    "{}",
+    "{\"error\":\"\"}",
+    "\"hello\"",
+    "{\"error\":\"x\",\"billing_block\":true,\"usage_window_message\":\"weekly limit reached\"}",
+    "{\"error\":\"x\",\"failure_reason\":\"billing\",\"failure_resets_at\":1700000000}",
+    "{\"error\":\"ENOSPC\"}",
+    "{\"error\":\"boom\",\"failure_reason\":\"unknown_thing\"}",
+    "{\"error\":\"stream drop mid-response\",\"failure_reason\":\"\"}"
   ],
-  "notes": "Error-surface descriptor ladder (traced copy of src/agent/error_surface.c::es_build_error_surface_from_result vs LIVE agent/error_surface.py::build_error_surface_from_result; twin uses LIVE hermes_state.is_disk_full_error + LIVE sets). Provider/model fixed to \"\" on both sides (they only decorate the output dict, not the ladder). KNOWN divergence avoided: C's custom-endpoint strip only trims spaces/tabs while Python .strip() also strips newlines \u2014 providers with padded newlines would diverge.",
+  "notes": [
+    "Error-surface descriptor ladder (traced copy of src/agent/error_surface.c::es_build_error_surface_from_result vs LIVE agent/error_surface.py::build_error_surface_from_result; twin uses LIVE hermes_state.is_disk_full_error + LIVE sets). Provider/model fixed to \"\" on both sides (they only decorate the output dict, not the ladder). KNOWN divergence avoided: C's custom-endpoint strip only trims spaces/tabs while Python .strip() also strips newlines \u2014 providers with padded newlines would diverge.",
+    "fixtures 2026-12-14: were blind strings (hello/world/test123); now disk-full, billing, billing window, transport, timeout, empty, non-dict, resets_at and unknown-reason surfaces"
+  ],
   "cflags": [
     "-I",
     "lib/libjson"
@@ -26,5 +36,5 @@
   "relabel_note": "duplicate binding: this directory and real__agent_error_surface_py__build_error_surface_from_result both point at agent/error_surface.py:build_error_surface_from_result. Only one claim per function may be counted, and real__agent_error_surface_py__build_error_surface_from_result is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__agent_error_surface_py__build_error_surface_from_result",
-  "last_verdict": "CONSTANT DIVERGENCE: C answers f0c483d1a1d41218 and Python answers af6645c0ca942f62 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
+  "last_verdict": "[0] {\"error\":\"No space left   C=52b34f4b4209  PY=1ec6b0dd5ecb  <<< CUP MISMATCH (FAP) [1] {\"failure_reason\":\"billi  C=755974bef549  PY=f0ad5cd65db1  <<< CUP MISMATCH (FAP) [2] {\"error\":\"ECONNRESET\",\"f  C=093ed64bf04b  PY=8e29fc24784c  <<< CUP MISMATCH (FAP) [3] {\"error\":\"read timeout\",  C=eb4ba27a8d5d  PY=5e1eaf68c734  <<< CUP MISMATCH (FAP) [4] {}  C=d2c1647a6269  PY=e1971ec70253  <<< CUP MISMATCH (FAP) [5] {\"error\":\"\"}  C=d2c1647a6269  PY=e1971ec70253  <<< CUP MISMATCH (FAP) [6] \"hello\"  C=f0c483d1a1d4  PY=e1971ec70253  <<< CUP MISMATCH (FAP) [7] {\"error\":\"x\",\"billing_bl  C=0d25ed10dac9  PY="
 }
