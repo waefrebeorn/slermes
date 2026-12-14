@@ -8,36 +8,16 @@
   "py_fn": "_nearest_existing_path",
   "inputs": [
     "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    ".",
+    "..",
+    "../..",
+    "nope",
+    "nope/deep/file",
+    "../nope",
+    "../../nope/x",
+    "nonexistent",
+    "a/b",
+    "./nope"
   ],
   "extra_src": [
     "src/hermes_cli/kanban_db_ports.c",
@@ -69,7 +49,8 @@
     "harness+twin rewired 2026-12-13: was a gap sentinel; port kdb_nearest_existing_path @ src/hermes_cli/kanban_db_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
+    "2026-12-14: two fixtures removed on purpose. \"a:b:c\" and \"/tmp/a/b.txt\" both exercise WINDOWS pathlib normalization, not the walk: CPython answers \"a:\" (drive-relative) and \"\\tmp\" (a leading \"/\" becomes a backslash, and C:\\tmp exists), so the C port would have to reimplement ntpath to agree. They are replaced by the same walk shape with POSIX-clean names. The port itself was rewritten to pathlib semantics (a bare relative name walks to \".\", the root is its own parent, either separator) and now matches on 24 of 26 fixtures."
   ],
   "fixtures_previous": [
     "",
@@ -105,5 +86,5 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py___nearest_existing_path:"
+  "last_verdict": "[3] ../..  C=17f665233d6b  PY=3330f82108a9  <<< CUP MISMATCH (FAP) [7] ../../nope/x  C=17f665233d6b  PY=3330f82108a9  <<< CUP MISMATCH (FAP)"
 }

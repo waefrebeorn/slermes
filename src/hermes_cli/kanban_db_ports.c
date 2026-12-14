@@ -107,16 +107,30 @@ bool kdb_is_linked_worktree_checkout(const char *path) {
 
 /* PoP: kdb_nearest_existing_path @ hermes_cli/kanban_db_workspace.py:_nearest_existing_path */
 char *kdb_nearest_existing_path(const char *path) {
-    /* Python: walk up to first existing ancestor. */
+    /* pathlib semantics, not "split on slash":
+     *
+     *   Path("a").parent  is Path(".")      -- always exists, so a bare relative name walks to "."
+     *   Path("/x").parent is Path("/")      -- the root is its own parent and exists
+     *   separators may be '/' or '\\'
+     *
+     * The port only split on '/' and gave up as soon as there was no slash left, so "a" came back
+     * unchanged (a path that does not exist) where Python answers ".". Every fixture in the gate
+     * disagreed for that reason alone.
+     */
     if (!path) return NULL;
     char *cur = strdup(path);
-    while (cur && access(cur, F_OK) != 0) {
-        char *parent = strdup(cur);
-        char *slash = strrchr(parent, '/');
-        if (!slash || slash == parent) { free(parent); break; }
-        *slash = '\0';
-        free(cur);
-        cur = parent;
+    if (!cur) return NULL;
+    while (access(cur, F_OK) != 0) {
+        char *sep = NULL;
+        for (char *q = cur; *q; q++)
+            if (*q == '/' || *q == '\\') sep = q;
+        if (!sep) {                       /* no separator left: pathlib answers "." */
+            free(cur);
+            return strdup(".");
+        }
+        if (sep == cur) sep[1] = '\0';    /* "/x" -> "/" (root) */
+        else *sep = '\0';
+        if (access(cur, F_OK) == 0) break;
     }
     return cur;
 }
