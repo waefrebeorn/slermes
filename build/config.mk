@@ -51,7 +51,16 @@ ifeq ($(origin CXX),default)
     endif
 endif
 ifeq ($(origin AR),default)
-    AR := $(shell command -v ar 2>/dev/null || echo ar)
+    # Probe the archiver next to the COMPILER first: on Windows PATH rarely has `ar`, and the
+    # winlibs binutils that ships beside gcc.exe is the one that matches its object format.
+    # `command -v ar || echo ar` produced the literal word "ar", so `make libs` died with
+    # "ar: No such file or directory" while the compiler worked fine.
+    AR := $(shell \
+        ccdir=$$(dirname "$$(command -v $(firstword $(CC)) 2>/dev/null)" 2>/dev/null); \
+        for cand in "$$ccdir/ar.exe" "$$ccdir/ar" $$(command -v ar 2>/dev/null) \
+                    $$(command -v llvm-ar 2>/dev/null) $$(command -v gcc-ar 2>/dev/null); do \
+            [ -n "$$cand" ] && [ -x "$$cand" ] && { printf '%s\n' "$$cand"; exit 0; }; \
+        done; echo ar)
 endif
 
 # Platform detection
