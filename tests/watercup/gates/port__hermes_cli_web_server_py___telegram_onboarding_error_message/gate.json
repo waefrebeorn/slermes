@@ -34,9 +34,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness already wired to the real port (web_telegram_onboarding_error_message); wc_fast MATCH on the 5 generic fixtures. DEAD_PATH label was wrong (target import-verified in hermes_cli/web_server_messaging.py).",
-  "previous_classification": "UNMEASURED",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
+  "previous_classification": "PORTED",
   "measured": "PY TARGET GONE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

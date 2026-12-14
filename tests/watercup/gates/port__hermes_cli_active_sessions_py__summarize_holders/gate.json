@@ -30,10 +30,11 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
   "measured": "MATCH",
   "measured_note": "6/6 cases: empty, one surface, x4+x1 ordering, unknown surfaces (missing/\"\"/null all \"unknown\"), age from started_at, and oldest across two entries.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

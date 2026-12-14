@@ -27,8 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "measured": "MATCH",
   "measured_note": "4/4 cups identical after the port landed in src/gateway/hosted_rooms_rows.c. The gate held a GAP sentinel before, so nothing measured this function. The fixtures exercise both conditionals: a row without disbanded_at/next_seq produces neither key, disbanded_at: null produces nothing while next_seq: 8 adds latest_seq 7.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
+  "relabeled_at": "2026-12-13"
 }

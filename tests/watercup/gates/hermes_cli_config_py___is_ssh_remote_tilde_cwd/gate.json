@@ -31,11 +31,12 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): ssh port fixed to exact strip/lower equality. wc_fast MATCH REFUSED1, 10 fixtures.",
+  "previous_classification": "PORTED",
+  "classification": "DIVERGENT",
+  "relabel_note": "Fresh-rebuilt gate measured a cup mismatch on fixture 9 ({\"backend\":\"ssh\",\"cwd\":...}): C=fe30e11ef736 vs PY=646fb7b3fdc2. The C port of is_ssh_remote_tilde_cwd diverges; withdraw the PORTED claim until the body is fixed.",
   "supersedes": [
     "port__hermes_cli_config_py___is_ssh_remote_tilde_cwd"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

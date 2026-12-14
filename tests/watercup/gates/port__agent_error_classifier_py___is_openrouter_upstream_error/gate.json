@@ -30,14 +30,15 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "duplicate binding: this directory and agent_error_classifier_py___is_openrouter_upstream_error both point at agent/error_classifier.py:_is_openrouter_upstream_error. Only one claim per function may be counted, and agent_error_classifier_py___is_openrouter_upstream_error is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with agent_error_classifier_py___is_openrouter_upstream_error; this gate is the keeper",
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "measured": "MATCH",
   "measured_note": "8 cases: provider name, metadata.provider_name, metadata.raw, stripped+case-folded message and provider, near-miss message, error not a dict, uppercase message with empty metadata.",
   "supersedes": [
     "agent_error_classifier_py___is_openrouter_upstream_error"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

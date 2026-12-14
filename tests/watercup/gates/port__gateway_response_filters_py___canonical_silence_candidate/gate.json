@@ -27,8 +27,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "classification": "STUB_GATE",
+  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
   "measured": "MATCH REFUSED1",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "previous_classification": "PORTED",
+  "relabeled_at": "2026-12-13"
 }

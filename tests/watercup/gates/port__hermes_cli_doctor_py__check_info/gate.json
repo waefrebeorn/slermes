@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL) and the twin rendered a constant \"void\". Both now capture the printed line. Port fix: DC_RESET emitted the ANSI reset unconditionally; now gated by doctor_use_color() like the cyan code (Python color() emits nothing when color is off). Sibling check_ok/warn/fail share the macro. wc_fast MATCH, 4 fixtures; color-on arm unmeasured.",
-  "evidence_level": "unclassified_form"
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
+  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

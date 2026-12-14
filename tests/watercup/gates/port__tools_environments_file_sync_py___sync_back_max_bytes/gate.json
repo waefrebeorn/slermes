@@ -20,7 +20,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DEAD_PATH",
   "inputs": [
     "null",
     "5",
@@ -40,6 +40,7 @@
     "2147483648"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python",
-  "evidence_level": "unclassified_form"
+  "relabel_note": "Fresh run: tools/environments/file_sync.py is gone from the quarry (upstream removal). Nothing left to port.",
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }
