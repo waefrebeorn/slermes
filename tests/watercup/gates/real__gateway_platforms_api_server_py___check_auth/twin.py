@@ -13,6 +13,16 @@ class _Twin(TwinBase):
         fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
         from types import SimpleNamespace as _NS
+        # aiohttp is optional in the sandbox: api_server sets web=None and _auth_failed_response
+        # dies with 'NoneType' has no attribute 'json_response'. Stub the seam (json.dumps body,
+        # status, headers) so the reference produces the response the port describes.
+        if getattr(mod, "web", "missing") is None:
+            class _Resp:
+                def __init__(self, payload, status, headers):
+                    self.status = status
+                    self.text = _json.dumps(payload)
+                    self.headers = dict(headers or {})
+            mod.web = _NS(json_response=lambda payload, status=200, headers=None: _Resp(payload, status, headers))
         _cls = mod.APIServerAdapter
         _T = type('T79', (_cls,), {m: (lambda *a, **k: None) for m in getattr(_cls, '__abstractmethods__', ())})
         obj = object.__new__(_T)
