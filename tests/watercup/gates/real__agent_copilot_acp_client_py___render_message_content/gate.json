@@ -37,7 +37,10 @@
     "https://example.com/a/b?c=1",
     "a@b.co",
     "provider/model",
-    "  Mixed Case Name  "
+    "  Mixed Case Name  ",
+    "\"\\u00a0padded\\u00a0\"",
+    "\"\\u3000wide\\u3000\"",
+    "{\"text\": \"\\u00a0t\\u00a0\"}"
   ],
   "extra_src": [
     "src/agent/copilot_acp_client_ports.c",

@@ -1,3 +1,4 @@
+#include "py_whitespace.h"
 #include "json.h"   /* lib/libjson is on the include path; json_dumps_default() is json.dumps() default flavour */
 /*
  * port_copilot_acp_client_remaining.c — Port of agent/copilot_acp_client.py
@@ -264,14 +265,10 @@ char *cac_render_message_content(const char *content_json) {
     /* Python: None→""; str→strip; list→join text parts. */
     if (!content_json) return strdup("");
     if (content_json[0] != '[' && content_json[0] != '{') {
-        /* Python: str(content).strip() -- BOTH ends, and the strip set is six characters. The port only
-         * trimmed trailing space/tab/newline, so "  padded" kept its leading spaces and "abc\f" kept its
-         * form feed; those were exactly the failing fixtures. */
-        const char *b = content_json;
-        while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\f' || *b == '\v') b++;
-        const char *e = b + strlen(b);
-        while (e > b && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r' ||
-                         e[-1] == '\f' || e[-1] == '\v')) e--;
+        /* Python: str(content).strip() -- BOTH ends, over all 29 whitespace code points
+         * (include/py_whitespace.h); the port originally trimmed only trailing space/tab/newline. */
+        const char *b = NULL, *e = NULL;
+        py_strip_bounds(content_json, &b, &e);
         size_t n = (size_t)(e - b);
         char *out = malloc(n + 1);
         if (!out) return NULL;
@@ -281,43 +278,39 @@ char *cac_render_message_content(const char *content_json) {
     }
     if (content_json[0] == '{') {
         /* Python: a dict with "text" renders strip(text); with a string "content" renders strip(content);
-         * otherwise json.dumps(content). The port had no dict branch at all -- it echoed the JSON back, so
-         * every dict fixture disagreed. */
-        const char *tk = strstr(content_json, "\"text\"");
-        if (tk && strchr(tk, ':')) {
-            const char *v = strchr(tk, ':') + 1;
-            while (*v == ' ' || *v == '\t') v++;
-            if (*v == '"') {
-                const char *e = v + 1;
-                while (*e && *e != '"') { if (*e == '\\' && e[1]) e++; e++; }
-                const char *pb = v + 1, *pe = e;
-                while (pb < pe && (*pb == ' ' || *pb == '\t' || *pb == '\n' || *pb == '\r' || *pb == '\f' || *pb == '\v')) pb++;
-                while (pe > pb && (pe[-1] == ' ' || pe[-1] == '\t' || pe[-1] == '\n' || pe[-1] == '\r' || pe[-1] == '\f' || pe[-1] == '\v')) pe--;
+         * otherwise json.dumps(content).
+         *
+         * Parsed with libjson rather than scanned for the literal key: a hand-rolled scan reads the RAW
+         * value bytes, so a JSON string carrying \u00a0 (which is how a non-ASCII fixture must travel) came
+         * back as the six characters \u00a0t\u00a0 instead of the NBSP-padded text.
+         */
+        json_t *doc = json_parse(content_json, NULL);
+        if (doc && doc->type == JSON_OBJECT) {
+            json_t *tv = json_object_get(doc, "text");
+            if (tv && tv->type == JSON_STRING && tv->str_val) {
+                const char *pb = NULL, *pe = NULL;
+                py_strip_bounds(tv->str_val, &pb, &pe);
                 size_t n = (size_t)(pe - pb);
                 char *out = malloc(n + 1);
-                if (!out) return NULL;
+                if (!out) { json_free(doc); return NULL; }
                 memcpy(out, pb, n);
                 out[n] = '\0';
+                json_free(doc);
                 return out;
             }
-        }
-        const char *ck = strstr(content_json, "\"content\"");
-        if (ck && strchr(ck, ':') && strchr(ck, ':')) {
-            const char *v = strchr(ck, ':') + 1;
-            while (*v == ' ' || *v == '\t') v++;
-            if (*v == '"') {
-                const char *e = v + 1;
-                while (*e && *e != '"') { if (*e == '\\' && e[1]) e++; e++; }
-                const char *pb = v + 1, *pe = e;
-                while (pb < pe && (*pb == ' ' || *pb == '\t' || *pb == '\n' || *pb == '\r' || *pb == '\f' || *pb == '\v')) pb++;
-                while (pe > pb && (pe[-1] == ' ' || pe[-1] == '\t' || pe[-1] == '\n' || pe[-1] == '\r' || pe[-1] == '\f' || pe[-1] == '\v')) pe--;
+            json_t *cv = json_object_get(doc, "content");
+            if (cv && cv->type == JSON_STRING && cv->str_val) {
+                const char *pb = NULL, *pe = NULL;
+                py_strip_bounds(cv->str_val, &pb, &pe);
                 size_t n = (size_t)(pe - pb);
                 char *out = malloc(n + 1);
-                if (!out) return NULL;
+                if (!out) { json_free(doc); return NULL; }
                 memcpy(out, pb, n);
                 out[n] = '\0';
+                json_free(doc);
                 return out;
             }
+            json_free(doc);
         }
         /* No text/content key: Python returns json.dumps(content) -- separators ", " and ": ", and
          * ensure_ascii escapes. Echoing the input text gave '{"a":1}' where Python gives '{"a": 1}';
@@ -357,11 +350,16 @@ char *cac_render_message_content(const char *content_json) {
                 /* Python joins the stripped parts with "\n", not " ". */
                 if (*out) strcat(out, "\n");
                 {
-                    const char *pb = v, *pe = e;
-                    while (pb < pe && (*pb == ' ' || *pb == '\t' || *pb == '\n' || *pb == '\r' ||
-                                        *pb == '\f' || *pb == '\v')) pb++;
-                    while (pe > pb && (pe[-1] == ' ' || pe[-1] == '\t' || pe[-1] == '\n' || pe[-1] == '\r' ||
-                                       pe[-1] == '\f' || pe[-1] == '\v')) pe--;
+                    const char *pb = NULL, *pe = NULL;
+                    { char *__t = strndup(v, (size_t)(e - v));
+                      py_strip_bounds(__t, &pb, &pe);
+                      size_t __n = (size_t)(pe - pb);
+                      if (__n) {
+                          size_t need = strlen(out) + __n + 4;
+                          if (need > cap) { cap = need * 2; char *nb = realloc(out, cap); if (nb) out = nb; }
+                          strncat(out, pb, __n);
+                      }
+                      free(__t); }
                     if (pe > pb) strncat(out, pb, (size_t)(pe - pb));
                 }
             }

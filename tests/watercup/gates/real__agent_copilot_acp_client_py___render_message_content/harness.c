@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "json.h"
 
 extern char * cac_render_message_content(const char *x);
 
@@ -15,6 +16,13 @@ static int g_calls = 0;
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
+        /* JSON-quoted fixtures are decoded so \uXXXX escapes survive Windows argv. */
+        json_t *hold = NULL;
+        if (argv[i][0] == '"') {
+            json_t *j = json_parse(argv[i], NULL);
+            if (j && j->type == JSON_STRING && j->str_val) { hold = j; argv[i] = (char *)j->str_val; }
+            else if (j) json_free(j);
+        }
         WCUP_BEGIN("_render_message_content");
         /* "null"/"NULL" are the corpus sentinels for a None value: passing the four letters made the port
          * answer "null" (a string) where live Python answers "" for None. */
