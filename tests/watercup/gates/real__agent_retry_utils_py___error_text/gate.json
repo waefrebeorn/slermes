@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/retry_utils.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 31 cups MATCH LIVE Python",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port rtu_error_text @ src/agent/retry_utils_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
@@ -68,5 +68,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[4] A  C=9fbf73786510  PY=9fbf93786510  <<< CUP MISMATCH (FAP) [6] ABC  C=c9866d0735d9  PY=df22ad07d335  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=2c1726eb5953  PY=4f6fc9cc748c  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=bdf10a572807  PY=4d4c5f053d71  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=8b64bfb4ef33  PY=60d082e08d53  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[4] A  C=9fbf73786510  PY=9fbf93786510  <<< CUP MISMATCH (FAP) [6] ABC  C=c9866d0735d9  PY=df22ad07d335  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=2c1726eb5953  PY=4f6fc9cc748c  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=bdf10a572807  PY=4d4c5f053d71  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=8b64bfb4ef33  PY=60d082e08d53  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

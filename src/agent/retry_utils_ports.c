@@ -37,8 +37,18 @@ double rtu_jittered_backoff(long attempt, double base_delay, double max_delay) {
 }
 
 /* PoP: rtu_error_text @ agent/retry_utils.py:_error_text */
+static char *rtu_lower(const char *s) {
+    char *o = strdup(s ? s : "");
+    if (!o) return NULL;
+    for (char *q = o; *q; q++) *q = (char)tolower((unsigned char)*q);
+    return o;
+}
+
 char *rtu_error_text(const char *error_json) {
-    /* Python: flattened provider error text. */
+    /* Python: " ".join(str(p) for p in [error, error.message, error.body, error.response] if p is not None)
+     * then .lower(). The port extracted the JSON "message" and returned it VERBATIM -- no lowercase -- so
+     * every fixture with uppercase text disagreed. For a plain string the answer is simply the string
+     * lowered (the three getattr parts are None). */
     if (!error_json) return strdup("");
     const char *m = strstr(error_json, "\"message\"");
     if (m) {
@@ -48,10 +58,10 @@ char *rtu_error_text(const char *error_json) {
             while (*v == ' ' || *v == '"') v++;
             const char *e = v;
             while (*e && *e != '"') e++;
-            if (e > v) return strndup(v, (size_t)(e - v));
+            if (e > v) { char *raw = strndup(v, (size_t)(e - v)); char *low = rtu_lower(raw); free(raw); return low; }
         }
     }
-    return strdup(error_json);
+    return rtu_lower(error_json);
 }
 
 /* PoP: rtu_is_zai_coding_overload_error @ agent/retry_utils.py:is_zai_coding_overload_error */

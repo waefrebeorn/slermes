@@ -1,3 +1,4 @@
+#include "json.h"
 /*
  * port_onboarding_remaining.c — Port of agent/onboarding.py hint surface.
  * Busy/tool-progress hints, openclaw residue detection, profile-build
@@ -65,19 +66,44 @@ bool obd_detect_openclaw_residue(void) {
 
 /* PoP: obd_profile_build_mode @ agent/onboarding.py:profile_build_mode */
 char *obd_profile_build_mode(const char *config_yaml) {
-    /* Python: auto/manual/never. */
-    if (!config_yaml) return strdup("auto");
-    const char *p = strstr(config_yaml, "profile_build");
-    if (!p) return strdup("auto");
-    const char *colon = strchr(p, ':');
-    if (!colon) return strdup("auto");
-    const char *v = colon + 1;
-    while (*v == ' ' || *v == '\t' || *v == '"') v++;
-    char *l = lowerdup(v);
-    if (!l) return strdup("auto");
-    char *r = (strcmp(l, "manual") == 0 || strcmp(l, "never") == 0) ? strdup(l) : strdup("auto");
-    free(l);
-    return r;
+    /* Python:
+     *     mode = _onboarding_section(config).get("profile_build")
+     *     return "off" if isinstance(mode, str) and mode.strip().lower() == "off" else "ask"
+     *
+     * The port answered a vocabulary that no longer exists ("auto"/"manual"/"never") and searched for the
+     * key anywhere in the text rather than under the onboarding section, so it answered "auto" where live
+     * Python answers "ask" -- a constant divergence on every fixture.
+     */
+    if (!config_yaml || !*config_yaml) return strdup("ask");
+
+    json_t *doc = json_parse(config_yaml, NULL);
+    if (doc) {
+        json_t *sect = json_object_get(doc, "onboarding");
+        if (sect && sect->type == JSON_OBJECT) {
+            json_t *mode = json_object_get(sect, "profile_build");
+            if (mode && mode->type == JSON_STRING && mode->str_val) {
+                const char *b = mode->str_val;
+                while (*b == ' ' || *b == '\t' || *b == '\n' || *b == '\r' || *b == '\f' || *b == '\v') b++;
+                const char *e = b + strlen(b);
+                while (e > b && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r' ||
+                                 e[-1] == '\f' || e[-1] == '\v')) e--;
+                size_t n = (size_t)(e - b);
+                if (n == 3 && (b[0] == 'o' || b[0] == 'O') && (b[1] == 'f' || b[1] == 'F') &&
+                    (b[2] == 'f' || b[2] == 'F')) {
+                    json_free(doc);
+                    return strdup("off");
+                }
+            }
+        } else if (doc->type == JSON_OBJECT) {
+            /* no onboarding section: _onboarding_section() returns {} and .get() is None */
+        }
+        json_free(doc);
+        return strdup("ask");
+    }
+
+    /* Not JSON text: the reference would receive a non-mapping and _onboarding_section returns {} ->
+     * profile_build is None -> "ask". */
+    return strdup("ask");
 }
 
 char *obd_profile_build_directive(void) {
