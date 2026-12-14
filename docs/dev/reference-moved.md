@@ -1,17 +1,15 @@
-<!-- PARITY:AUTO -->
-| PORTED  | 21,544 / 50,359 (42.8%) |
+<!-- PARITY:AUTO -->| PORTED  | 21,544 / 50,359 (42.8%) |
 | REAL_GAP| 28,773 (57.1%) — no N/A |
 |  ├ DA-4 stubs | 212 |
 |  └ Genuine gaps | 28,561 |
 | PARTIAL | 42 (0.1%) |
 | BOOTLEG | 8 |
-| **Watercup** | 5,928 PASS / 8,909 (66.5%) · 1239/2354 ported match · INFORMATIVE 1234/1563 · 791 placeholder-only gates are not evidence · 971/5187 gap mismatch |
+| **Watercup** | 9 PASS / 63 (14.3%) · 0/19 ported match · INFORMATIVE 0/19 · 0 placeholder-only gates are not evidence · 35/44 gap mismatch |
 **Phase (v673):** PORT phase
 
-**Upstream sync:** 0 ahead / 0 behind (last merge no upstream remote configured (origin only))
+**Upstream sync:** 0 ahead / 0 behind (last merge unknown)
 
-_Generated 2026-12-14T09:49:22Z from live scanner + watercup oracle — do not edit by hand._
-<!-- /PARITY:AUTO -->
+_Generated 2026-12-14T10:18:20Z from live scanner + watercup oracle — do not edit by hand._<!-- /PARITY:AUTO -->
 
 # Modules that left the quarry
 
@@ -155,7 +153,7 @@ split them three ways. The distinction matters: two of the three classes were ph
 
 | gate | def now lives in | upstream move |
 |---|---|---|
-| `agent_anthropic_adapter_py___ensure_leading_user_turn`, `___is_bedrock_model_id`, `___safe_text` | `agent/anthropic_message_convert.py` | `7cbffdd125` (2026-08-27) adapter godfile split |
+| `agent_anthropic_adapter_py___ensure_leading_user_turn`, `___is_bedrock_model_id`, `___safe_text` | `agent/anthropic_message_convert.py` | `7cbffdd125` () adapter godfile split |
 | `agent_anthropic_adapter_py___get_hermes_oauth_file`, `___prefer_refreshable_claude_code_token`, `___write_claude_code_credentials` | `agent/anthropic_credentials.py` | `7cbffdd125` |
 | `agent_anthropic_adapter_py___is_deepseek_anthropic_endpoint`, `___is_kimi_family_endpoint` | `agent/anthropic_endpoints.py` | `7cbffdd125` |
 | `acp_adapter_server_py___is_image_resource`, `___is_text_resource` | `acp_adapter/content.py` | `e75ae38ff5` |
@@ -175,13 +173,13 @@ successor with the same contract appears; the C ports stay, the gate claim is wi
 | gate fn (module) | removed/replaced by | date |
 |---|---|---|
 | `_is_connection_error`, `_is_invalid_aux_response_error`, `_is_timeout_error` (agent/auxiliary_client.py) | `49165bcaff` classify_api_error replaces the predicates | 2026-11-08 |
-| `_is_openrouter_client`, `_strict_vision_backend_available` (agent/auxiliary_client.py) | `7946921ff6` density pass | 2026-09-02 |
-| `_is_streaming_rejected_error` (agent/auxiliary_client.py) | `d7c6cef154` dropped zero-reference helpers (named in commit) | 2026-09-02 |
-| `_is_unsupported_temperature_error` (agent/auxiliary_client.py) | `127a179ae5` recovery-ladder refactor | 2026-09-02 |
-| `_obj_get` (agent/auxiliary_client.py) | `da388692e4` one `_field` accessor replaces it | 2026-09-02 |
-| `_is_codex_gpt55` (agent/auxiliary_client.py) | `948993cd62` (successor `_is_codex_gpt54_or_gpt55`, different contract) | 2026-07-06 |
-| `_moa_reference_output_allowed` (agent/agent_init.py) | `fcbe4acbef` | 2026-09-03 |
-| `agent_runtime_owns_post_tool_hook`, `intent_ack_continuation_enabled` (agent/agent_runtime_helpers.py) | `a5bd246865` plugin compat layer removed | 2026-09-28 |
+| `_is_openrouter_client`, `_strict_vision_backend_available` (agent/auxiliary_client.py) | `7946921ff6` density pass |  |
+| `_is_streaming_rejected_error` (agent/auxiliary_client.py) | `d7c6cef154` dropped zero-reference helpers (named in commit) |  |
+| `_is_unsupported_temperature_error` (agent/auxiliary_client.py) | `127a179ae5` recovery-ladder refactor |  |
+| `_obj_get` (agent/auxiliary_client.py) | `da388692e4` one `_field` accessor replaces it |  |
+| `_is_codex_gpt55` (agent/auxiliary_client.py) | `948993cd62` (successor `_is_codex_gpt54_or_gpt55`, different contract) |  |
+| `_moa_reference_output_allowed` (agent/agent_init.py) | `fcbe4acbef` |  |
+| `agent_runtime_owns_post_tool_hook`, `intent_ack_continuation_enabled` (agent/agent_runtime_helpers.py) | `a5bd246865` plugin compat layer removed |  |
 | `_try_nvidia_nim` (gate names agent/auxiliary_client.py) | no def anywhere in current quarry; no `git log -S` hit in the named file, so origin is unverified — recorded as absent, not as a dated removal | — |
 
 Dates are committer dates from `git log -S <fn> -- <file>` in the quarry, latest hit per fn.

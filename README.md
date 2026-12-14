@@ -20,18 +20,18 @@ dependency front and [Roadmap](ROADMAP.md) for the battle order.
 
 ## Where the port stands (live)
 
-<!-- PARITY:AUTO -->| PORTED  | 21,129 / 49,699 (42.5%) |
-| REAL_GAP| 28,532 (57.4%) — no N/A |
-|  ├ DA-4 stubs | 26 |
-|  └ Genuine gaps | 28,506 |
-| PARTIAL | 38 (0.1%) |
-| BOOTLEG | 4 |
-| **Watercup** | unavailable — partial sweep only: 24 of ~1685 port gates completed before the pipeline's 120s stage timeout; a full watercup sweep is required to refresh this number (results.jsonl is untracked build output) |
+<!-- PARITY:AUTO -->| PORTED  | 21,544 / 50,359 (42.8%) |
+| REAL_GAP| 28,773 (57.1%) — no N/A |
+|  ├ DA-4 stubs | 212 |
+|  └ Genuine gaps | 28,561 |
+| PARTIAL | 42 (0.1%) |
+| BOOTLEG | 8 |
+| **Watercup** | 9 PASS / 63 (14.3%) · 0/19 ported match · INFORMATIVE 0/19 · 0 placeholder-only gates are not evidence · 35/44 gap mismatch |
 **Phase (v673):** PORT phase
 
 **Upstream sync:** 0 ahead / 0 behind (last merge unknown)
 
-_Generated 2026-11-21T21:16:55Z from live scanner + watercup oracle — do not edit by hand._<!-- /PARITY:AUTO -->
+_Generated 2026-12-14T10:18:20Z from live scanner + watercup oracle — do not edit by hand._<!-- /PARITY:AUTO -->
 
 The block above is generator-owned: `make parity` recomputes it from the live
 scanner and the watercup oracle and stamps every copy in the repo. Never

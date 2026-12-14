@@ -4,12 +4,12 @@
 |  └ Genuine gaps | 28,561 |
 | PARTIAL | 42 (0.1%) |
 | BOOTLEG | 8 |
-| **Watercup** | 5,928 PASS / 8,909 (66.5%) · 1239/2354 ported match · INFORMATIVE 1234/1563 · 791 placeholder-only gates are not evidence · 971/5187 gap mismatch |
+| **Watercup** | 9 PASS / 63 (14.3%) · 0/19 ported match · INFORMATIVE 0/19 · 0 placeholder-only gates are not evidence · 35/44 gap mismatch |
 **Phase (v673):** PORT phase
 
-**Upstream sync:** 0 ahead / 0 behind (last merge no upstream remote configured (origin only))
+**Upstream sync:** 0 ahead / 0 behind (last merge unknown)
 
-_Generated 2026-12-14T09:49:22Z from live scanner + watercup oracle — do not edit by hand._<!-- /PARITY:AUTO -->
+_Generated 2026-12-14T10:18:20Z from live scanner + watercup oracle — do not edit by hand._<!-- /PARITY:AUTO -->
 
 # Hermes C Translation — Credits
 
