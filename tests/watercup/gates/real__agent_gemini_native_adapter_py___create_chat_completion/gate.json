@@ -7,11 +7,37 @@
   "py_module": "agent/gemini_native_adapter.py",
   "py_fn": "_create_chat_completion",
   "inputs": [
-    "hello",
-    "world",
     "",
-    "test123",
-    "NULL"
+    " ",
+    "  padded  ",
+    "a",
+    "A",
+    "abc",
+    "ABC",
+    "a b c",
+    "a/b/c",
+    "a:b:c",
+    "a,b,,c",
+    "null",
+    "true",
+    "false",
+    "0",
+    "-1",
+    "42",
+    "1.5",
+    "{}",
+    "{\"a\":1}",
+    "[1,2]",
+    "x\ty",
+    "line1\nline2",
+    "2026-01-01 12:00:00 INFO gateway.run: started",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
+    "/tmp/a/b.txt",
+    "./rel/path",
+    "https://example.com/a/b?c=1",
+    "a@b.co",
+    "provider/model",
+    "  Mixed Case Name  "
   ],
   "extra_src": [
     "src/agent/gemini_native_helpers2.c",
@@ -33,6 +59,14 @@
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_relabel_note": "DEAD_PATH (measured 2026-12-08): wc_fast verdict PY TARGET GONE; py_module agent/gemini_native_adapter.py does not exist in the quarry (verified by file check + twin run). Python target absent; C port may exist but there is nothing to measure against.",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port gna2_create_chat_completion @ src/agent/gemini_native_helpers2.c (PoP annotation)"
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port gna2_create_chat_completion @ src/agent/gemini_native_helpers2.c (PoP annotation)",
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+  ],
+  "fixtures_previous": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
   ]
 }

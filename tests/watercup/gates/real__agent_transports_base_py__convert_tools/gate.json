@@ -7,11 +7,37 @@
   "py_module": "agent/transports/base.py",
   "py_fn": "convert_tools",
   "inputs": [
-    "hello",
-    "world",
     "",
-    "test123",
-    "NULL"
+    " ",
+    "  padded  ",
+    "a",
+    "A",
+    "abc",
+    "ABC",
+    "a b c",
+    "a/b/c",
+    "a:b:c",
+    "a,b,,c",
+    "null",
+    "true",
+    "false",
+    "0",
+    "-1",
+    "42",
+    "1.5",
+    "{}",
+    "{\"a\":1}",
+    "[1,2]",
+    "x\ty",
+    "line1\nline2",
+    "2026-01-01 12:00:00 INFO gateway.run: started",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
+    "/tmp/a/b.txt",
+    "./rel/path",
+    "https://example.com/a/b?c=1",
+    "a@b.co",
+    "provider/model",
+    "  Mixed Case Name  "
   ],
   "extra_src": [
     "src/agent/transports/transports_base_ports.c",
@@ -33,6 +59,14 @@
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
   "previous_relabel_note": "DEAD_PATH (2026-12-08): convert_tools is a phantom \u2014 hasattr(agent.transports.base, 'convert_tools') is False (verified by import during the UNMEASURED bulk triage).",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port trb_convert_tools @ src/agent/transports/transports_base_ports.c (PoP annotation)"
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port trb_convert_tools @ src/agent/transports/transports_base_ports.c (PoP annotation)",
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+  ],
+  "fixtures_previous": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
   ]
 }

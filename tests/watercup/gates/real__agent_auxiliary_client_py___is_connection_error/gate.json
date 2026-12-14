@@ -7,11 +7,37 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_is_connection_error",
   "inputs": [
-    "hello",
-    "world",
     "",
-    "test123",
-    "NULL"
+    " ",
+    "  padded  ",
+    "a",
+    "A",
+    "abc",
+    "ABC",
+    "a b c",
+    "a/b/c",
+    "a:b:c",
+    "a,b,,c",
+    "null",
+    "true",
+    "false",
+    "0",
+    "-1",
+    "42",
+    "1.5",
+    "{}",
+    "{\"a\":1}",
+    "[1,2]",
+    "x\ty",
+    "line1\nline2",
+    "2026-01-01 12:00:00 INFO gateway.run: started",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
+    "/tmp/a/b.txt",
+    "./rel/path",
+    "https://example.com/a/b?c=1",
+    "a@b.co",
+    "provider/model",
+    "  Mixed Case Name  "
   ],
   "extra_src": [
     "src/agent/auxiliary_client.c",
@@ -36,6 +62,14 @@
   "note": "DEAD_PATH: no such function exists in LIVE agent/auxiliary_client.py (verified by grep; the auxc_is_* C ports have no LIVE counterpart under these names). Port code remains for internal callers; gate cannot measure.",
   "previous_relabel_note": "phantom py_fn: agent/auxiliary_client.py does not expose _is_connection_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port auxc_is_connection_error @ src/agent/auxiliary_client.c (PoP annotation)"
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port auxc_is_connection_error @ src/agent/auxiliary_client.c (PoP annotation)",
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+  ],
+  "fixtures_previous": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
   ]
 }

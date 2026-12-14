@@ -7,11 +7,37 @@
   "py_module": "gateway/message_timestamps.py",
   "py_fn": "_parse_timestamp_prefix",
   "inputs": [
-    "hello",
-    "world",
     "",
-    "test123",
-    "NULL"
+    " ",
+    "  padded  ",
+    "a",
+    "A",
+    "abc",
+    "ABC",
+    "a b c",
+    "a/b/c",
+    "a:b:c",
+    "a,b,,c",
+    "null",
+    "true",
+    "false",
+    "0",
+    "-1",
+    "42",
+    "1.5",
+    "{}",
+    "{\"a\":1}",
+    "[1,2]",
+    "x\ty",
+    "line1\nline2",
+    "2026-01-01 12:00:00 INFO gateway.run: started",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
+    "/tmp/a/b.txt",
+    "./rel/path",
+    "https://example.com/a/b?c=1",
+    "a@b.co",
+    "provider/model",
+    "  Mixed Case Name  "
   ],
   "extra_src": [
     "src/gateway/message_timestamps_ports.c",
@@ -32,6 +58,14 @@
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: gateway/message_timestamps.py does not expose _parse_timestamp_prefix (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port mts_parse_timestamp_prefix @ src/gateway/message_timestamps_ports.c (PoP annotation)"
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port mts_parse_timestamp_prefix @ src/gateway/message_timestamps_ports.c (PoP annotation)",
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+  ],
+  "fixtures_previous": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
   ]
 }

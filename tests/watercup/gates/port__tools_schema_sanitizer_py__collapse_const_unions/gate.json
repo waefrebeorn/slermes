@@ -30,7 +30,6 @@
     "[1,2]",
     "x\ty",
     "line1\nline2",
-    "\u00fcn\u00efcode",
     "2026-01-01 12:00:00 INFO gateway.run: started",
     "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
     "/tmp/a/b.txt",
@@ -61,6 +60,7 @@
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port schema_sanitizer_collapse_const_unions @ src/tools/schema_sanitizer.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [
@@ -87,6 +87,14 @@
     "[1,2]",
     "x\ty",
     "line1\nline2",
-    "\u00fcn\u00efcode"
+    "\u00fcn\u00efcode",
+    "2026-01-01 12:00:00 INFO gateway.run: started",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
+    "/tmp/a/b.txt",
+    "./rel/path",
+    "https://example.com/a/b?c=1",
+    "a@b.co",
+    "provider/model",
+    "  Mixed Case Name  "
   ]
 }

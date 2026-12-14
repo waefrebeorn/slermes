@@ -7,11 +7,37 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "_looks_structured_value",
   "inputs": [
-    "hello",
-    "world",
     "",
-    "test123",
-    "NULL"
+    " ",
+    "  padded  ",
+    "a",
+    "A",
+    "abc",
+    "ABC",
+    "a b c",
+    "a/b/c",
+    "a:b:c",
+    "a,b,,c",
+    "null",
+    "true",
+    "false",
+    "0",
+    "-1",
+    "42",
+    "1.5",
+    "{}",
+    "{\"a\":1}",
+    "[1,2]",
+    "x\ty",
+    "line1\nline2",
+    "2026-01-01 12:00:00 INFO gateway.run: started",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
+    "/tmp/a/b.txt",
+    "./rel/path",
+    "https://example.com/a/b?c=1",
+    "a@b.co",
+    "provider/model",
+    "  Mixed Case Name  "
   ],
   "extra_src": [
     "src/hermes_cli/config_py_pure.c",
@@ -36,6 +62,14 @@
   "superseded_by": "hermes_cli_config_py___looks_structured_value",
   "relabel_note": "duplicate binding: this directory and hermes_cli_config_py___looks_structured_value both point at hermes_cli/config.py:_looks_structured_value. Only one claim per function may be counted, and hermes_cli_config_py___looks_structured_value is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port config_py_looks_structured_value @ src/hermes_cli/config_py_pure.c (PoP annotation)"
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port config_py_looks_structured_value @ src/hermes_cli/config_py_pure.c (PoP annotation)",
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+  ],
+  "fixtures_previous": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
   ]
 }

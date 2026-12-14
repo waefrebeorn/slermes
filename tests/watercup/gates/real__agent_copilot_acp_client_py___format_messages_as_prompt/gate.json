@@ -7,11 +7,37 @@
   "py_module": "agent/acp_client.py",
   "py_fn": "_format_messages_as_prompt",
   "inputs": [
-    "hello",
-    "world",
     "",
-    "test123",
-    "NULL"
+    " ",
+    "  padded  ",
+    "a",
+    "A",
+    "abc",
+    "ABC",
+    "a b c",
+    "a/b/c",
+    "a:b:c",
+    "a,b,,c",
+    "null",
+    "true",
+    "false",
+    "0",
+    "-1",
+    "42",
+    "1.5",
+    "{}",
+    "{\"a\":1}",
+    "[1,2]",
+    "x\ty",
+    "line1\nline2",
+    "2026-01-01 12:00:00 INFO gateway.run: started",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
+    "/tmp/a/b.txt",
+    "./rel/path",
+    "https://example.com/a/b?c=1",
+    "a@b.co",
+    "provider/model",
+    "  Mixed Case Name  "
   ],
   "extra_src": [
     "src/agent/copilot_acp_client_ports.c",
@@ -32,6 +58,14 @@
   "previous_classification": "UNMEASURED",
   "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/acp_client.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port cac_format_messages_as_prompt @ src/agent/copilot_acp_client_ports.c (PoP annotation)"
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port cac_format_messages_as_prompt @ src/agent/copilot_acp_client_ports.c (PoP annotation)",
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+  ],
+  "fixtures_previous": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
   ]
 }

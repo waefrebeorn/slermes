@@ -7,11 +7,37 @@
   "py_module": "tools/feishu_drive_tool.py",
   "py_fn": "_handle_reply_comment",
   "inputs": [
-    "hello",
-    "world",
     "",
-    "test123",
-    "NULL"
+    " ",
+    "  padded  ",
+    "a",
+    "A",
+    "abc",
+    "ABC",
+    "a b c",
+    "a/b/c",
+    "a:b:c",
+    "a,b,,c",
+    "null",
+    "true",
+    "false",
+    "0",
+    "-1",
+    "42",
+    "1.5",
+    "{}",
+    "{\"a\":1}",
+    "[1,2]",
+    "x\ty",
+    "line1\nline2",
+    "2026-01-01 12:00:00 INFO gateway.run: started",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
+    "/tmp/a/b.txt",
+    "./rel/path",
+    "https://example.com/a/b?c=1",
+    "a@b.co",
+    "provider/model",
+    "  Mixed Case Name  "
   ],
   "extra_src": [
     "src/tools/feishu_drive_tool_ports.c",
@@ -33,6 +59,14 @@
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_relabel_note": "DEAD_PATH (verified 2026-12-08): py_module tools/feishu_drive_tool.py does not exist in the reference quarry and no `def _handle_reply_comment` exists anywhere in the quarry (rg over hermes-agent, import-verified). The Python target is gone; nothing to port against.",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port fdt_handle_reply_comment @ src/tools/feishu_drive_tool_ports.c (PoP annotation)"
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port fdt_handle_reply_comment @ src/tools/feishu_drive_tool_ports.c (PoP annotation)",
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+  ],
+  "fixtures_previous": [
+    "hello",
+    "world",
+    "",
+    "test123",
+    "NULL"
   ]
 }
