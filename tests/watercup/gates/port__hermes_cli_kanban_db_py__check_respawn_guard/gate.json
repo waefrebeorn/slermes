@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/hermes_cli/kanban_workers.c (defines c_fn kdb_check_respawn_guard; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py__check_respawn_guard"
 }

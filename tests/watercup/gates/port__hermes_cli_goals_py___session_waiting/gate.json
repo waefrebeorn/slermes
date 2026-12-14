@@ -34,5 +34,6 @@
   "relabel_note": "duplicate binding: this directory and hermes_cli_goals_py___session_waiting both point at hermes_cli/goals.py:_session_waiting. Only one claim per function may be counted, and hermes_cli_goals_py___session_waiting is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "superseded_by": "hermes_cli_goals_py___session_waiting"
+  "superseded_by": "hermes_cli_goals_py___session_waiting",
+  "last_verdict": "CONSTANT DIVERGENCE: C answers b67ece8b6546d32b and Python answers 2c2fc4cc329f60ec on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

@@ -46,5 +46,6 @@
   "moved_from": "agent/auxiliary_client.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/auxiliary_client.py -> agent/auxiliary_openai_url.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___is_anthropic_compatible_host"
 }

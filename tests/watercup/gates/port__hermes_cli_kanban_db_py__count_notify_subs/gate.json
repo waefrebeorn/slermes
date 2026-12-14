@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/hermes_cli/kanban_notify.c (defines c_fn kdb_count_notify_subs; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 2082fbf0f9b843cd and Python answers 1c1eb8caa1a7d6ec on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

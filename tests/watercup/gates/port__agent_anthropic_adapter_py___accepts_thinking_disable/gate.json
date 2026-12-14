@@ -32,5 +32,6 @@
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "superseded_by": "agent_anthropic_adapter_aa_accepts_thinking_disable",
-  "measured": "NON-DISCRIMINATING"
+  "measured": "NON-DISCRIMINATING",
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=ef440d4d10beaaa3 Py=ef440d4d10beaaa3) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

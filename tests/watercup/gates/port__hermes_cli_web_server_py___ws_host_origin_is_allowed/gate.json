@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/hermes_cli/web_server_ws_auth.c (defines c_fn ws_auth_host_origin_is_allowed; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers e1677ffe818ee3ff and Python answers 20678717691565b1 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

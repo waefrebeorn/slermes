@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/hermes_cli/kanban_util.c (defines c_fn kdb_table_has_drifted; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py___table_has_drifted"
 }

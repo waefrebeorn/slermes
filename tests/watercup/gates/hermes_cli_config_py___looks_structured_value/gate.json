@@ -27,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "PORTED",
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
+  "previous_classification": "STUB_GATE",
+  "classification": "REAL_GAP",
+  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (4623594d2e53) for all 5 inputs -- the port ignores its argument or the fixture never",
   "previous_relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
   "measured": "MATCH",
   "supersedes": [

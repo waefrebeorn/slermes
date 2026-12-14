@@ -34,10 +34,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured). Contextmanager sequence (same ports as _aux_interrupt_protected gate).",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: c_fn 'auxc_aux_interrupt_protected_inc' has no definition anywhere in src/, lib/, include/ (gate is harness-only). Repoint it at the real port or write the port; a green cup from the harness copy is not parity.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

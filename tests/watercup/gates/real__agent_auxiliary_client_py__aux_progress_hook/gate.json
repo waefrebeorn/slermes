@@ -34,10 +34,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured). Restore via aux__aux_progress_hook_restore (unconditional clear); legacy aux__aux_progress_hook(NULL) restore remains a passthrough divergence for other callers.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

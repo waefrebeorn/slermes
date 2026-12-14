@@ -41,5 +41,6 @@
   ],
   "note": "Platform-invariant on Windows: _preserve_file_ownership returns immediately when os.name != posix, so every fixture packs the same cup (verified C==PY). POSIX chown path is core-implemented but untestable on this host; counted as duplicate/self-superseded rather than a measured port.",
   "previous_classification": "NON_DISCRIMINATING",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: wc_fast NON-DISCRIMINATING (live twin loads); superseded_by pointed at itself -> STUB_GATE (live target, port unproven, fixtures weak)"
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: wc_fast NON-DISCRIMINATING (live twin loads); superseded_by pointed at itself -> STUB_GATE (live target, port unproven, fixtures weak)",
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=8c701db8f70ffd7b Py=8c701db8f70ffd7b) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

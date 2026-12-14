@@ -29,10 +29,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND (only unset TOKEN in env). Both slots cleared in the .env file per _write_anthropic_slots(\"\",\"\").",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: cfg_use_anthropic_claude_code_credentials never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "-> all 2 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

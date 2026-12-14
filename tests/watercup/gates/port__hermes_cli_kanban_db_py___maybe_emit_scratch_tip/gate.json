@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/hermes_cli/kanban_util.c (defines c_fn kdb_maybe_emit_scratch_tip; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 63a43b54a4204ccf and Python answers cb7029fd9629d539 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

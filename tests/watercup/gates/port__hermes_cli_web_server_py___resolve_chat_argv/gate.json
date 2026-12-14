@@ -33,5 +33,6 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "extra_src += src/hermes_cli/web_server_chat_argv.c (defines c_fn ws_chat_build_env; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- HTTPException: 503: Session store is not initialized. Start this profile's gateway to initialize it."
 }

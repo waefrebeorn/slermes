@@ -35,5 +35,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: GATE DEFECT: the LIVE function raised on all 7 input(s) -- AttributeError: module 'hermes_cli.config",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 7 input(s) -- AttributeError: module 'hermes_cli.config' has no attribute '_merge_partial_save' -- so the fixture d"
 }

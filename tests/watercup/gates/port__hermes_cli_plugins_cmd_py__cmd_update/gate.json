@@ -28,9 +28,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): unknown-plugin arm only, same popen-self pattern as cmd_remove. Port fix: unknown arm printed an ANSI stderr 'not installed' message; Python _fail prints the downloaded_only unknown-plugin text to stdout + exit(1) -- port now mirrors it. Pinned/no-git/pull/scan arms unmeasured. wc_fast MATCH, 2 fixtures.",
+  "classification": "REAL_GAP",
+  "previous_classification": "PORTED",
+  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (d43a8bbde550) for all 2 inputs -- the port ignores its argument or the fixture never",
   "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_update function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "relabeled_at": "2026-12-13"
 }

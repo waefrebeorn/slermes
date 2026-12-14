@@ -39,5 +39,6 @@
   "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
   "measured": "MATCH",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "ERROR: hermes_cli/auth.py has no _resolve_kimi_base_url | ERROR: hermes_cli/auth.py has no _resolve_kimi_base_url"
 }

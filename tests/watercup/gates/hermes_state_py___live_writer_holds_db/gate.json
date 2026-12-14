@@ -53,9 +53,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__hermes_state_py___live_writer_holds_db both point at hermes_state.py:_live_writer_holds_db. Only one claim per function may be counted, and real__hermes_state_py___live_writer_holds_db is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "classification": "REAL_GAP",
+  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (63d020613a49) for all 31 inputs -- the port ignores its argument or the fixture never",
   "previous_relabel_note": "phantom py_fn: hermes_state.py does not expose _live_writer_holds_db (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__hermes_state_py___live_writer_holds_db",
   "notes": [
@@ -98,5 +98,6 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "last_verdict": ""
+  "last_verdict": "",
+  "relabeled_at": "2026-12-13"
 }

@@ -43,5 +43,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/agent/context_compressor_ports.c (defines c_fn cc_name; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=0c4f65c375d8b36a Py=0c4f65c375d8b36a) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }
