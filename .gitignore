@@ -306,3 +306,16 @@ parity/_renamed.json
 
 /src/plugins/*.so
 build/python.path
+
+# Build/run artifacts and runtime state that must not be committed:
+# - slermes.link.rsp is the generated link response file
+# - wc_cnt_*/build/shard* are water-cup scratch (gate fixtures create directories)
+# - cron/executions.db(-shm|-wal) and trajectory_samples.jsonl are the RUNNING agent's state;
+#   tracking them dirties the tree on every execution and makes every diff noisy
+slermes.link.rsp
+wc_cnt_*
+build/shard*
+cron/executions.db
+cron/executions.db-shm
+cron/executions.db-wal
+trajectory_samples.jsonl

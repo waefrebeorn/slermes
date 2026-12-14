@@ -193,13 +193,33 @@ def _twin_prefix(python_file: str) -> str:
     return "real__" + stem.replace("/", "_") + "_py___"
 
 
+_GATE_NAMES_SORTED = None
+
+
+def _gate_names():
+    """Every gate directory name, sorted once.
+
+    The old body ran `_GATES.iterdir()` -- 22k directory entries, each a stat -- for EVERY module it
+    was asked about, and the scanner asks about thousands, so `make parity` never finished (still no
+    output after 40 minutes; faulthandler showed it stuck here). Listing once and binary-searching the
+    prefix keeps the answer and drops the cost to O(log n) per query.
+    """
+    global _GATE_NAMES_SORTED
+    if _GATE_NAMES_SORTED is None:
+        _GATE_NAMES_SORTED = sorted(p.name for p in _GATES.iterdir() if p.is_dir()) if _GATES.is_dir() else []
+    return _GATE_NAMES_SORTED
+
+
 def _twin_exists(python_file: str) -> bool:
     if not _GATES.is_dir():
         return False
     key = _twin_prefix(python_file)
     if key in _TWIN_CACHE:
         return _TWIN_CACHE[key]
-    ok = any(p.name.startswith(key) for p in _GATES.iterdir() if p.is_dir())
+    import bisect
+    names = _gate_names()
+    i = bisect.bisect_left(names, key)
+    ok = i < len(names) and names[i].startswith(key)
     _TWIN_CACHE[key] = ok
     return ok
 
@@ -422,6 +442,11 @@ class CIndexer:
                     # "linked, or it does not count".
                     if self._build_files and rel_str not in self._build_files:
                         continue
+                    _n = getattr(self, "_scan_n", 0) + 1
+                    self._scan_n = _n
+                    if _n % 500 == 0:  # progress: a scan that prints nothing is indistinguishable from a hang
+                        import sys as _s
+                        print("[scan] %d linked C files indexed" % _n, file=_s.stderr, flush=True)
                     try:
                         st = fpath.stat()
                     except Exception:
@@ -459,8 +484,13 @@ class CIndexer:
                         # the signature line or a nearby forward declaration,
                         # so an 8 KiB line-anchored window preserves the same
                         # match at O(1) per function.
-                        wstart = content.rfind("\n", 0, max(0, m.start() - 8192))
-                        window = content[max(0, wstart):m.start()]
+                        # The return type is on the signature line, before the name. Searching an
+                        # 8 KiB window for every one of ~100k function matches, with a pattern built
+                        # per name (and a 512-entry re cache that thrashes), is what kept this scan
+                        # from finishing: faulthandler caught it in re.search here after 60 s.
+                        # Line start -> match start is O(line) and finds the same type.
+                        wstart = content.rfind("\n", 0, m.start())
+                        window = content[wstart + 1:m.start()]
                         return_match = re.search(r'(?:^|\n)([a-zA-Z_]\w*(?:\s*\\*)?)\s+' + re.escape(name) + r'\s*\(', window, re.MULTILINE)
                         return_type = return_match.group(1) if return_match else ""
                         self.functions[name].append(CFunction(name=name, file=rel_str, line=line, is_static=is_static, return_type=return_type))

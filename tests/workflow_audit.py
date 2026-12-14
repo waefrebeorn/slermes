@@ -35,7 +35,7 @@ PY = resolve_python()
 # name -> (argv or shell string, timeout seconds, slow?)
 WORKFLOWS = {
     'make-help': ('make help', 120, False),
-    'make-workflow-check': ('make workflow-check', 300, False),
+    'make-workflow-check': ('make workflow-check', 2700, False),  # measured 2170s: runs parity+dead-ports+health
     'make-watercup-index': ('make watercup-index', 600, False),
     'gate-apply-verdicts': ('"%s" tests/watercup/wc_apply_verdicts.py --help' % PY, 60, False),
     'watercup-one-gate': ('"%s" tests/watercup/wc_run.py real__hermes_state_py__workspace_key' % PY, 600, False),
