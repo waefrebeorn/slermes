@@ -62,7 +62,9 @@
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)",
     "harness+twin rewired 2026-12-13: was a gap sentinel; port bb_format_message @ src/plugins/platforms/bluebubbles/bluebubbles_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
+    "2026-12-14: py_module repointed from the stale gateway/platforms/bluebubbles.py to plugins/platforms/bluebubbles/adapter.py, where the adapter (and its format_message) actually lives.",
+    "2026-12-14 MEASURED DIVERGENCE, not a fixture problem: format_message delegates to strip_markdown(content, keep_link_targets=True), a regex-based stripper, while bb_format_message is a hand-written character loop and therefore a different algorithm. Concrete difference on fixture 24 (\"2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom\"): Python returns it UNCHANGED, the C drops the underscores inside identifiers (sess_abc -> sessabc, terminal_tool -> terminaltool) because its loop removes any \"_\" followed by a different character. Closing this needs the real strip_markdown ported (or a shared C implementation), not another fixture or twin change."
   ],
   "relabeled_at": "2026-12-13",
   "fixtures_previous": [

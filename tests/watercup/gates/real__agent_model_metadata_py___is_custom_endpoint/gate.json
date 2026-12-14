@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
-  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "previous_classification": "DUPLICATE",
   "superseded_by": "agent_model_metadata_py___is_custom_endpoint",
-  "relabel_note": "duplicate binding: this directory and agent_model_metadata_py___is_custom_endpoint both point at agent/model_metadata.py:_is_custom_endpoint. Only one claim per function may be counted, and agent_model_metadata_py___is_custom_endpoint is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "-> 2 input(s) out of domain (_is_custom_endpoint passes the text through _normalize_base_url -> urlsplit/ipad); 29 cup(s) compared -> 29/31 cups MATCH LIVE Python",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port is_custom_endpoint @ src/agent/provider_metadata.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
@@ -68,5 +68,12 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[20] [1,2]  C=4a5ca3f2df1c  PY=015a41d02b5e  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=4a5ca3f2df1c  PY=015a41d02b5e  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[20] [1,2]  C=4a5ca3f2df1c  PY=015a41d02b5e  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=4a5ca3f2df1c  PY=015a41d02b5e  <<< CUP MISMATCH (FAP)",
+  "inputs_out_of_domain": [
+    "[1,2]",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom"
+  ],
+  "out_of_domain_raises": "ValueError",
+  "out_of_domain_reason": "_is_custom_endpoint passes the text through _normalize_base_url -> urlsplit/ipaddress, which raises ValueError on these two fixtures: '[1,2]' -> \"'1,2' does not appear to be an IPv4 or IPv6 address\" and the log line -> \"Invalid IPv6 URL\". Measured by calling the reference directly; in-domain answers were recorded too ('https://api.x.com' -> True, '' -> False). A raise has no comparable cup, so both inputs are out of domain and the runner re-verifies the raise on every run.",
+  "relabeled_at": "2026-12-13"
 }
