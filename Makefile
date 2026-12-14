@@ -15,6 +15,7 @@
 
 # ── Load modular build system ───────────────────────────────────────
 include build/python.mk
+include build/guard.mk
 include build/config.mk
 include build/libs-config.mk
 include build/objects.mk

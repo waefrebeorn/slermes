@@ -16,6 +16,7 @@ docs:
 
 # Static analysis — cppcheck on src/ agent/ tools/ gateway/ cron/
 static-analysis:
+	$(call require_tool,cppcheck,static-analysis)
 	@echo "=== Static analysis: cppcheck ==="
 	@cppcheck --enable=warning,performance,portability \
 		--suppress=missingIncludeSystem \

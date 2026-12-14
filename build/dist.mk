@@ -9,6 +9,7 @@ dist-appimage:
 	bash packaging/appimage/build-appimage.sh
 
 dist-docker:
+	$(call require_tool,docker,dist-docker)
 	@echo "Building Docker image..."
 	docker build -t slermes:latest -f packaging/docker/Dockerfile .
 

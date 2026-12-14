@@ -412,7 +412,11 @@ asan-test: asan
 	@echo "=== ASan: Test run complete ==="
 
 # Valgrind leak check
-valgrind: slermes
+# No `slermes` prerequisite: a prerequisite is built BEFORE the recipe, so the guard would only run
+# after a ten-minute link. Guard first, then build.
+valgrind:
+	$(call require_tool,valgrind,valgrind)
+	@$(MAKE) slermes
 	@echo "=== Valgrind: Basic memory check ==="
 	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
 		--error-exitcode=1 --errors-for-leak-kinds=all \
@@ -422,6 +426,7 @@ valgrind: slermes
 
 # Code coverage — build with gcov flags, run tests, generate lcov report
 coverage:
+	$(call require_tool,gcov,coverage)
 	$(MAKE) CFLAGS="-O0 -g --coverage -Wall -Wextra -Wpedantic -I include $(LIB_INCS) $(SSL_CFLAGS)" \
 		LDFLAGS="--coverage $(SSL_LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS)" \
 		clean all
