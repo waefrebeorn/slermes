@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Stand-ins for host-blocked heavy imports, shared by differential oracles.
 
 This host's application-control policy refuses pydantic's compiled extension:

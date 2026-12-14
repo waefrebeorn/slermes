@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Model the slice of `os` that Windows lacks, for twins of posix-only helpers.
 
 WHY THIS EXISTS

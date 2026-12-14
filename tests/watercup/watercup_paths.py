@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """watercup_paths — single cross-OS path resolver for the watercup fleet.
 
 Every watercup component (twins, runner, driver, generators) refers to THESE

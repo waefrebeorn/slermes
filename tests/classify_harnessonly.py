@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """classify_harnessonly.py -- for every NOORACLE area, does the harness ask any questions at all?
 
 243 areas carry a harness and no fixture and no oracle. bake.discover() is fixtures & harnesses, so nothing ever

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `skill_provenance` area: tools/skill_provenance.py vs lib/libskillusage/skill_provenance.c.
 
 The harness reads {"ops":[...]} from a fixture path and prints one compact JSON array of answers: null for

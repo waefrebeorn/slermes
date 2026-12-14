@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 Oracle for relay_descriptor_flow4.c — standalone FLOW differential check of the
 gateway/relay/descriptor.py REMAINDER beyond flow3.

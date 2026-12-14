@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """The conftest WAL gate must agree with hermes_state, and must not import it.
 
 ``tests/conftest.py::_wal_is_usable`` duplicates the SQLite WAL-reset version

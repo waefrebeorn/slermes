@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Hermetic tests for the iron-proxy egress integration.
 
 Covers the pure-function surface (token mint, mapping discovery, config build,

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """DEBT, not policy: oracle references that no longer resolve.
 
 Generated from tests/verify_oracle_drift.py. Each entry is a name, a

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle: hermes_cli/mcp_security.py vs LIVE Python."""

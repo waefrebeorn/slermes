@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for agent/context_breakdown.py renderers."""
 import os
 import json, os, sys

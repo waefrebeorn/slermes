@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """POSIX advisory locks must survive Hermes' own database inspection.
 
 close() on ANY file descriptor for a SQLite database cancels every POSIX

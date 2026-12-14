@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for cron/blueprint_plugins.py pure validators: _text, _strings,

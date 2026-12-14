@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """test_yuanbao_reconnect_set_active.py - Verify _do_reconnect restores the active singleton.
 
 Regression test for #58363: after a WS disconnect/reconnect cycle,

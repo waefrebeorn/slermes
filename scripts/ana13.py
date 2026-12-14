@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import json
 d=json.load(open('/tmp/scan60.json'))
 rows=[]

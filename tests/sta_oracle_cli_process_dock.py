@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for hermes_cli/cli_process_dock.py pure helpers: _last_output_line,

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for `_sanitize_tool_error` in model_tools.
 
 Ported from ironclaw#1639 — defense-in-depth on tool exception strings before

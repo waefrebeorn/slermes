@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests that handle_function_call forwards session_id into registry.dispatch."""
 
 import json

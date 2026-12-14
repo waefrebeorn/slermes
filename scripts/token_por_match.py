@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import sys, os, re, json
 from pathlib import Path
 sys.path.insert(0, 'tests')

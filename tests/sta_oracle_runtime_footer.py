@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for gateway/runtime_footer.py port.
 
 Loads the LIVE upstream module and evaluates the fixture cases, printing a

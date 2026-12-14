@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle: agent/display build_tool_preview / build_tool_label /

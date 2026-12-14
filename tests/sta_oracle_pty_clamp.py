@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 sta_oracle_pty_clamp.py — oracle for pty bridge clamps.
 Mirrors the Python int() coercion: non-int -> _MIN_DIMENSION(1), else clamp.

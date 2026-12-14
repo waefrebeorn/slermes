@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for model_tools.py — function call dispatch, agent-loop interception, legacy toolsets."""
 
 import json

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `config_nested` area: hermes_cli/config.py dotted-path helpers vs the C port.
 
 The harness runs a fixed scenario table (set/get/unset/locate over JSON trees) and prints one line per

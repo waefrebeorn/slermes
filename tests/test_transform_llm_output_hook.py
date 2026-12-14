@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the ``transform_llm_output`` plugin hook.
 
 The hook fires inside ``AIAgent.run_conversation`` once the tool-calling

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_terminal_breadcrumbs_pure.py — oracle twin for terminal_breadcrumbs_pure.c."""

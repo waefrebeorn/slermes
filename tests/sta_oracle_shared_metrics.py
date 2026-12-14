@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for hermes_cli/observability/shared_metrics.py pure helpers.
 
 Reads JSON array fixture from argv[1]; each element {"op":<fn>, ...}.

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: installer/bootstrap must recover from diverged managed clones.
 
 When ``~/.hermes/hermes-agent`` has local-only commits (or diverged history),

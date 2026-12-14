@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Decide, by symbol, which objects must stay linked when two objects collide.
 
 The blunt rule "drop the orphan copy of a duplicated pair" removed 104 objects and left 34

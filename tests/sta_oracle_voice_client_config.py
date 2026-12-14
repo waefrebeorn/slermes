@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_voice_client_config.py — LIVE-Python oracle for the

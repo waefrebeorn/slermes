@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """AUTO-GENERATED oracle for tools_mcp_oauth_manager (gen_oracle.py)."""
 import os
 import sys, json, os

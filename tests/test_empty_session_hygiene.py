@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for empty-session hygiene — gemini-cli#27770 port.
 
 Starting the CLI and immediately quitting (or rotating sessions with /new)

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for gateway/restart_loop_guard.py port.
 
 Loads the LIVE upstream module and replays the fixture's cases against the same

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for GitHub #16743 — atomic writes must preserve symlinks.
 
 ``os.replace(tmp, target)`` replaces whatever exists at ``target`` — including

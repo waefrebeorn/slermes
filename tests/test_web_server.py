@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Test that start_server configures ws-ping keepalive.
 
 The server now uses uvicorn.Server directly (not uvicorn.run) so we stub

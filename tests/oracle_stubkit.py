@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """oracle_stubkit.py -- stubs that do not turn a renamed upstream name into a dead area.
 
 Oracles install fake modules for the collaborators a reference module imports, so a port can be driven without the whole

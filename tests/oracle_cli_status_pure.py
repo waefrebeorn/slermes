@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `cli_status_pure` area: the two pure status helpers.
 
   cli_status_goal_segment   <- CLIStatusBarMixin._status_bar_goal_segment

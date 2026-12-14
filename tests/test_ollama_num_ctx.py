@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for Ollama num_ctx context length detection and injection.
 
 Covers:

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for network.force_ipv4 — the socket.getaddrinfo monkey-patch."""
 
 import importlib

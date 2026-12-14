@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the session-search slow-query log (salvaged from PR #65544)."""
 
 import logging

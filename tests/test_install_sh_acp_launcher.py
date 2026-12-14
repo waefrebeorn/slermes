@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """`setup_path()` must also install a `hermes-acp` launcher.
 
 ACP hosts (Zed, JetBrains, Buzz Desktop) spawn the agent by resolving a command

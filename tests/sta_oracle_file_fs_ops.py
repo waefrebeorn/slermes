@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for the byte-layer binary helpers of tools/file_operations.py ported

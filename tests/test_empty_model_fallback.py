@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for empty model fallback — when provider is configured but model is missing."""
 
 from unittest.mock import patch

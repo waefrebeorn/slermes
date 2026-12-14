@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_skills_sync_manifest.py — oracle twin for

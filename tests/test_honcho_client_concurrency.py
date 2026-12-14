@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Concurrency test for get_honcho_client() — the TOCTOU race fix (#24759).
 
 Proves the Honcho client is constructed exactly once even when many threads

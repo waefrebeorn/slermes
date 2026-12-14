@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Workflow audit: run every workflow this repo claims to have, and say which ones are broken.
 
 The point is not to re-implement the workflows -- it is to stop discovering breakage one tool at a

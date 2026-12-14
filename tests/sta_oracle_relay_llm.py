@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for agent/relay_llm.py pure helpers.
 
 Reads a JSON array fixture from argv[1]; each element is {"op":<fn>, ...args}.

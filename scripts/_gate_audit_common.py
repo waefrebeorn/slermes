@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Shared instrument for the gate-audit scripts: the PORT's symbol set.
 
 The symbol set is read from EVERY built object, not from

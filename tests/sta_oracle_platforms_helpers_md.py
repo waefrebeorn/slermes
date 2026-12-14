@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for gateway/platforms/helpers.py markdown chunking pure functions."""
 import os
 import json, os, sys

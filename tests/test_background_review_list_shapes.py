@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for the list-shape AttributeError guards in
 ``agent.background_review.summarize_background_review_actions`` (#59437).
 

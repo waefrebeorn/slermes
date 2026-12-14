@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for ``SessionDB`` compression-lock primitives.
 
 These cover the atomic per-session lock that prevents two compression

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `markdown_tables` area: agent/markdown_tables.py vs the C port.
 
 Each fixture line is one case {"md": "...", "width": n}. The harness realigns and answers one row per case;

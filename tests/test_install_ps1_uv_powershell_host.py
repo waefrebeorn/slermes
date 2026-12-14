@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: the Windows installer must not spawn a bare ``powershell``.
 
 A user on Windows reported the installer getting stuck; running

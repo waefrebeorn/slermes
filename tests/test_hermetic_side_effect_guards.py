@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for hermetic guards around local desktop side effects."""
 
 from __future__ import annotations

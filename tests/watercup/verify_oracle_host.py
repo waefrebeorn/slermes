@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Prove oracle_host gives the same verdict as a fresh interpreter before anyone trusts it.
 
 The rule this enforces: a verdict that changes between batch and standalone is not a verdict. Every oracle is run

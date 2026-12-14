@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """#68474 hardening: zeroed state.db detection + quarantine."""
 
 from __future__ import annotations

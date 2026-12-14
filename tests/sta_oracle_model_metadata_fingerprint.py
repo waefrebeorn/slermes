@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for agent/model_metadata.py _msg_fingerprint."""
 import os
 import json, os, sys

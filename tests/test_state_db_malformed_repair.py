@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Recovery from a malformed state.db schema (duplicate sqlite_master rows).
 
 This is the corruption class behind the user-reported symptom where Desktop /

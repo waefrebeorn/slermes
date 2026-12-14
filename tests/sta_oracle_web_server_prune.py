@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_web_server_prune.py — LIVE-Python oracle for the prune engine.

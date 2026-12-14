@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the read-only DB preflight (port of Kilo-Org/kilocode#12508).
 
 A stray read-only ``state.db`` / ``-wal`` / ``-shm`` (sudo run, restored

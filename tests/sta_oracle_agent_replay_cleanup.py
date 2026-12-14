@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """sta_oracle_agent_replay_cleanup.py — oracle for
 agent/replay_cleanup.is_interrupted_tool_result. Replays each harness input
 through the live Python function and compares the boolean exactly."""

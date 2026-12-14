@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Restore global binding for symbols that lost it during deduplication.
 
 Background: duplicates are resolved with `objcopy --localize-symbol`, which makes the losing

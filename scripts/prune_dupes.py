@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Prune objects from objects.mk that collide with code already in the product.
 
 After wiring 877 orphans the link was clean, but a rebuild produced 566 `multiple definition`

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_spill_safety.py — Python twin for tools/spill_safety.py,

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_computer_use_tool.py — Python twin for src/tools/computer_use_tool.c.

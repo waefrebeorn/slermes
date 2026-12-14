@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Session previews must never surface a /skill's own body.
 
 `preview` is the head of the first user message, and it is the TITLE FALLBACK on

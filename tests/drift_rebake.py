@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Re-bake and re-record the areas whose fixtures the reference moved under us.
 
 The live reference checkout (<quarry>) is not frozen: between sessions it gained

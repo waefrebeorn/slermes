@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Reproduction tests for #18370 fallout: lazy session creation regressions.
 
 Tests cover:

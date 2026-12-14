@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for issue #31999.
 
 All YAML config write paths must produce 2-space-indented list items

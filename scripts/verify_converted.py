@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Apply the unprint conversion to a batch, verify each gate, keep only the greens.
 
 Converting a print-and-return-0 function is only worth anything if the gate still

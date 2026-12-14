@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for the pure title helpers of agent/title_generator.py ported to C.

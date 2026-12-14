@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_session_lost_and_found_pure.py — oracle twin for session_lost_and_found_pure.c.

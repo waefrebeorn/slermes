@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for hermes_cli/profile_describer.py _sample_skills. The function is

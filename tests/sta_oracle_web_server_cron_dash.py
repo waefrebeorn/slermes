@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_web_server_cron_dash.py — LIVE-Python oracle for the dashboard

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `errors` area: agent/errors.py domain exception classes vs the C port's codes.
 
 The harness (tests/t_port_errors.c) emits one line per domain error with the canonical name and the tag of

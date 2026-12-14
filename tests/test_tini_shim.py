@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Unit tests for docker/tini-shim.sh argument stripping (#66679).
 
 These run without Docker: the shim's HERMES_TINI_SHIM_TARGET /

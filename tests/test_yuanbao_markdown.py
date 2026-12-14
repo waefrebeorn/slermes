@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 test_yuanbao_markdown.py - Unit tests for yuanbao_markdown.py
 

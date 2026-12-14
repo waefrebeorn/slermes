@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """audit_harness_symbols.py -- does a harness drive something the reference actually still has?
 
 The 243 harness-only areas split three ways and the difference decides everything:

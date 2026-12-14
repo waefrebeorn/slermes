@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """oracle_gateway_launcher_viability.py -- recompute the launcher-viability decisions from the reference.
 
 The reference module reaches into hermes_cli.gateway, hermes_cli._launchers, pm.environments,

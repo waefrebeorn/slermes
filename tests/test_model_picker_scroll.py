@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the scrolling viewport logic in _curses_prompt_choice (issue #5755).
 
 The "More providers" submenu has 13 entries (11 extended + custom + cancel).

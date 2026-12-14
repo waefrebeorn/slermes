@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `inline_source` area: gateway/status_inline_source.py vs the C port.
 
   st_inline_source_flag_index  <- inline_source_flag_index

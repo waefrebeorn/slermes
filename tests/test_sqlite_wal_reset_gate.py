@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """SQLite WAL-reset vulnerability gate (issue #69784).
 
 Hermes must not *enable* multi-process WAL on SQLite builds that still contain

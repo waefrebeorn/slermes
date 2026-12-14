@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for cron/suggestion_catalog.py port.
 
 Loads the LIVE upstream module and replays the fixture op with a mock add_fn

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Run a real Hermes CLI turn and validate the Relay shared-metrics output."""
 
 from __future__ import annotations

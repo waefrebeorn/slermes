@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 test_yuanbao_integration.py - Yuanbao 模块集成测试
 

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Hermetic tests for the Bitwarden Secrets Manager integration.
 
 We never hit GitHub or Bitwarden in tests — subprocess + urllib are

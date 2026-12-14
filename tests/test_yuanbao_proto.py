@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 test_yuanbao_proto.py - yuanbao_proto 单元测试
 

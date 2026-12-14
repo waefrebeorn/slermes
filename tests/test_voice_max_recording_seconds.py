@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression test: voice.max_recording_seconds is actually enforced.
 
 Before this fix, ``voice.max_recording_seconds`` was defined in the default

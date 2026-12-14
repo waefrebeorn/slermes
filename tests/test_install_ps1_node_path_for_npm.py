@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for #48130: Windows npm lifecycle scripts need node on PATH.
 
 The desktop installer can resolve ``npm.cmd`` while postinstall hooks fail with

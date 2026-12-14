@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `cua_backend_helpers` area:
 tools/computer_use/cua_backend_driver.py:_wsl_windows_path_to_posix vs the C port.
 

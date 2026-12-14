@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle: tools/file_operations.py search-diagnostics helpers vs LIVE Python.

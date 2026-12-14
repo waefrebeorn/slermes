@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_web_git_base.py — LIVE Python web_git oracle (imports the real

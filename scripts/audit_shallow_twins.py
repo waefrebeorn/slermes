@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 
 """Measure gates whose twin cannot be parity evidence, whatever the cup says.
 

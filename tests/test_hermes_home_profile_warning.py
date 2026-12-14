@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for get_hermes_home() profile-mode fallback warning.
 
 Regression test for https://github.com/NousResearch/hermes-agent/issues/18594.

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for Honcho startup fail-open behavior."""
 
 from __future__ import annotations

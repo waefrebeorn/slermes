@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_plugin_packs_pure.py — oracle twin for plugin_packs_pure.c.

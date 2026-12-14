@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for hermes_logging — centralized logging setup."""
 import io
 import logging

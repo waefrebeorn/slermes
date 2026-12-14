@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Genuine reuse finder v2: precompute token sets for every Python function once,
 then match REAL_GAP functions against already-credited (PORTED) functions by
 token Jaccard >= 0.8 or token-subset. Avoids name-collision false matches."""

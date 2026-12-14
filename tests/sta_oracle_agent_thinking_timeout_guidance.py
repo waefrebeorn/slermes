@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """sta_oracle_agent_thinking_timeout_guidance.py — oracle for
 agent/thinking_timeout_guidance.is_thinking_timeout. Replays each harness
 input through the live Python function and compares the boolean exactly."""

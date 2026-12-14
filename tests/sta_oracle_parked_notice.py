@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for gateway/parked_route_refusal.py _notice_due. The function is

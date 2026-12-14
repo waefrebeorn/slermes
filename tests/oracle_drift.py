@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """oracle_drift.py -- which green areas are green against a reference that has since moved.
 
 The sweep compares a harness's stdout with `.testbin/expected/<area>.expected`. That is a real comparison, but it

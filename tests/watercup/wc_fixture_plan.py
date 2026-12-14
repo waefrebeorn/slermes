@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """wc_fixture_plan.py -- propose signature-fitting fixtures for a water-cup gate.
 
 Why: 2,999 of the 3,138 REAL_GAP gates carry blind fixtures ("hello", "world", "test123",

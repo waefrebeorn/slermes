@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests that verify SQL injection mitigations in insights and state modules."""
 
 import re

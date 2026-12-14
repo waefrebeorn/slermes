@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """tests/watercup/watercup_py.py — Python trace-cup tracer.
 
 Mirrors tests/watercup/watercup.h EXACTLY: same event alphabet

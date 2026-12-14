@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for hermes_cli/approvals_suggest.py parse_apply_indices.
 
 Tests the parsing logic in isolation — imports the function and calls it

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for #40597: _APPLIED_HOMES must be marked AFTER a real
 fetch attempt, so early failures (malformed config, disabled sources) stay
 retryable within the process instead of being permanently skipped."""

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Classify every .c file that carries no proven behaviour claim.
 
 The audit reports 570 "pending headers" (a STATUS: PENDING / port_pending admission) and

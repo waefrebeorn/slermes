@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_yuanbao_map_entry.py — oracle twin for the map-entry codec

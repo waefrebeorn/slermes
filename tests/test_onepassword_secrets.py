@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Hermetic tests for the 1Password (`op` CLI) secret source.
 
 We never invoke the real ``op`` binary: ``subprocess.run`` is mocked so the

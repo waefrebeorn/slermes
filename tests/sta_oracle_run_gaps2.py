@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_run_gaps2.py — live-Python twin for the run_gaps2 oracle.

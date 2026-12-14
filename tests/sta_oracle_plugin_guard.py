@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_plugin_guard.py — Python twin for tools/plugin_guard.py,

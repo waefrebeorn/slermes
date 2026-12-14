@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """AUTO-GENERATED integration oracle for port_tools_url_safety (gen_integration_oracle.py)."""
 import os
 import os, sys, json, importlib.util

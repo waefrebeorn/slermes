@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests: the stdio TUI consults the shared MCP discovery owner.
 
 The stdio ``hermes --tui`` path used to spawn its own discovery thread and

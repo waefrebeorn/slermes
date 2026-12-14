@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Index of C function bodies, and the placeholder detector.
 
 Measured on this tree (3,483 port symbols with a definition):

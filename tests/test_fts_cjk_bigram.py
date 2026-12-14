@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the messages_fts_cjk CJK-bigram index (salvaged from PR #65544).
 
 Builds the loadable tokenizer from native/fts5_cjk/fts5_cjk.c on the fly;

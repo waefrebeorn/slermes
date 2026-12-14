@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Shared fixtures for the hermes-agent test suite.
 
 Hermetic-test invariants enforced here (see AGENTS.md for rationale):

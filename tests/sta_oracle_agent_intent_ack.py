@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """sta_oracle_agent_intent_ack.py — oracle for
 agent/agent_runtime_helpers.intent_ack_continuation_mode. The Python helper
 takes an agent object; we emulate it with a tiny object carrying the three

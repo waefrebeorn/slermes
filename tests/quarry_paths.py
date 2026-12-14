@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Resolve a quarry (upstream Python) source file that has moved, been renamed, or become a package.
 
 Oracles used to hardcode `SRC = PYROOT + "/tools/mcp_tool_common.py"`. When upstream moves a module into a

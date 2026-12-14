@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: installer fails when the existing checkout has an unmerged index.
 
 A previously interrupted update can leave ``$INSTALL_DIR`` with unmerged index

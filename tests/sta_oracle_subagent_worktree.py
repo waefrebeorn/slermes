@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_subagent_worktree.py — Python twin for tools/subagent_worktree.py.

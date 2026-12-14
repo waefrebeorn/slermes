@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_bot_mode_probe.py — oracle twin for tools/bot_mode_probe.py.

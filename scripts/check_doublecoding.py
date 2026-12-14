@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import re
 extracted_modules = {
  'skills_sync_fs':'src/tools/skills_sync_fs.c',

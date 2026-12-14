@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """End-to-end smoke test for the iron-proxy egress integration.
 
 Spins up the REAL iron-proxy binary (auto-installed if not present), routes

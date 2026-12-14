@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression for #40998: installer fails on an interrupted prior clone.
 
 A previous clone that died before its first commit leaves ``$INSTALL_DIR/.git``

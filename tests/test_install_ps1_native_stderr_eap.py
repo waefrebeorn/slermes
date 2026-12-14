@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for #48352: Windows PowerShell 5.1 native stderr.
 
 PowerShell 5.1 turns stderr from native commands into ``NativeCommandError``

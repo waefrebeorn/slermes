@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for batch_runner checkpoint behavior — incremental writes, resume, atomicity."""
 
 import json

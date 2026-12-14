@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for hermes_cli/approvals_suggest.py build_proposals + add_example."""
 import os
 import json, sys

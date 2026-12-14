@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for toolsets.py — toolset resolution, validation, and composition."""
 
 from tools.registry import ToolRegistry

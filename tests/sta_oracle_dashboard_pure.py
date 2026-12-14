@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for the pure helpers of hermes_cli/dashboard_procs.py ported to C."""

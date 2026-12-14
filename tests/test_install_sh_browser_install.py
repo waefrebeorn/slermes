@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for install.sh browser setup.
 
 Browser automation is optional. The installer should not leave Hermes

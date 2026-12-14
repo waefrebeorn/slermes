@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """oracle_host.py -- run MANY oracle scripts inside ONE interpreter.
 
 Why this exists: a warm ledger wave costs ~0.13 s per area and the oracle subprocess alone is ~0.10-0.12 s of it,

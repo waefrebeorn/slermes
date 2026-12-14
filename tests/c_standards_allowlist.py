@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """DEBT, not policy: files still violating docs/dev/c-standards.md.
 
 Regenerate with scripts/gen_c_standards_allowlist.py -- do not hand-edit.

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression for #21454: re-running install.sh on a symlinked prior install.
 
 Older versions of ``install.sh`` created ``$command_link_dir/hermes`` as a

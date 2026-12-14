@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Loopback OpenAI-compatible stub for verifying the slermes conversation loop.
 
 Returns a fixed completion, then a tool_call on request, so the whole turn --

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_read_preview_tool.py — Python twin for src/tools/read_preview_tool.c."""

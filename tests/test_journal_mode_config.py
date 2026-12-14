@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Behavioral coverage for #68545's centralized journal-mode setting."""
 
 from __future__ import annotations

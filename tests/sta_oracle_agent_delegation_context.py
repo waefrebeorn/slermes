@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """AUTO-GENERATED oracle for agent_delegation_context (gen_oracle.py)."""
 import os
 import sys, json, os

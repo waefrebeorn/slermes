@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 
 
 # ISOLATED_ENV -- tests/bake_all_oracles.py reads this marker and runs the harness AND this oracle under one

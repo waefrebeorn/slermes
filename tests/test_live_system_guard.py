@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for the conftest live-system guard's argv handling.
 
 The guard must treat only argv[0] of a list/tuple command as the executable

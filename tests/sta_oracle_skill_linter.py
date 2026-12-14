@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle: tools/skill_linter.py lint_content vs LIVE Python.

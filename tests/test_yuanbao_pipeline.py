@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 test_yuanbao_pipeline.py - Unit tests for the inbound middleware pipeline.
 

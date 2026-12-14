@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_kanban_db_pure.py — oracle twin for kanban_db_pure.c.

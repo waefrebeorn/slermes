@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """AUTO-GENERATED oracle for hermes_cli_dingtalk_auth (gen_oracle.py)."""
 import os
 import sys, json, os

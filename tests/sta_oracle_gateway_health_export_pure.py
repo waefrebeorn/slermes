@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import load_dev_module as _ldm
 from pathlib import Path
 """Oracle for agent/monitoring/gateway_health_export.py pure helpers."""

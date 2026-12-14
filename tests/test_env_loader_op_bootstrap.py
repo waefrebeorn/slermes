@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the 1Password bootstrap-token reliability patches.
 
 Two behaviours are covered:

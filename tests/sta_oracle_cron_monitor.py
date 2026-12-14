@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 sta_oracle_cron_monitor.py — oracle for cron/monitor.py pure functions.
 

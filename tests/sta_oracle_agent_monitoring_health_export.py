@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for agent/monitoring/gateway_health_export.py pure helpers."""
 import os
 import json, os, sys

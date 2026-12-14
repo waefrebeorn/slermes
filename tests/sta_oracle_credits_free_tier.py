@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for credits_free_tier: C port vs LIVE quarry Python.
 
 Replays the harness's pricing-cache seeds in order (both sides accumulate

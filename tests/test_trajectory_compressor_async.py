@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for trajectory_compressor AsyncOpenAI event loop binding.
 
 The AsyncOpenAI client was created once at __init__ time and stored as an

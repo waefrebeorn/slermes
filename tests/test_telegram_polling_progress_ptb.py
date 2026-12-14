@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Integration coverage for polling progress against the installed PTB runtime."""
 
 import asyncio

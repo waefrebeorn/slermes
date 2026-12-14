@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `path_security` area: tools/path_security.py vs the C port.
 
 Three helpers, all pure apart from the realpath the reference does itself:

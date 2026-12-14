@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import json, re, os
 
 with open('/tmp/planned_token.json') as f:

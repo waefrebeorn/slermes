@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression for #16746: install.sh /dev/tty gates must actually open /dev/tty.
 
 In a Docker build, ``/dev/tty`` exists as a device node (so a bare ``-e``

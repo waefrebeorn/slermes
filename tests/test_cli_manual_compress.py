@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from contextlib import nullcontext
 
 from agent.conversation_compression import (

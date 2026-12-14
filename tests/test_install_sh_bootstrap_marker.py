@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """install.sh must stamp the desktop bootstrap-complete marker.
 
 The marker at ``$INSTALL_DIR/.hermes-bootstrap-complete`` is what the desktop

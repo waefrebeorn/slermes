@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `auth_qwen` area: hermes_cli/auth_qwen.py file/env behaviour vs the C port.
 
 The harness exercises the four things in that module that are not HTTP: the credential path, the base-URL

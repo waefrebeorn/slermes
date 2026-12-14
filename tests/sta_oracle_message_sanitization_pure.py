@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for agent/message_sanitization.py pure helpers."""
 import os
 import json, os, sys

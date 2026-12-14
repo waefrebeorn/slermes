@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Run a gate list through water-cup and record what each one actually proves.
 
 The evidence ratchet counts gates that COULD discriminate. This sweep answers the

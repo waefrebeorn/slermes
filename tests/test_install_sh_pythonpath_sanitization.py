@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for install.sh Python environment sanitization.
 
 When install.sh is launched from another Python-driven tool session, inherited

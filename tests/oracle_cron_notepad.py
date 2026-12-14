@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `cron_notepad` area: cron/notepad.py vs the C port.
 
 The harness walks a fixed script (set/get/update/other-job, list, delete twice, render for a populated and an

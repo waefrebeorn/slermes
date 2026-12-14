@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Wire orphans by link closure: add candidates, link, drop whoever broke it, repeat.
 
 `orphan_audit.py` finds candidates (not in objects.mk) and `wire_orphans.py` drops the ones

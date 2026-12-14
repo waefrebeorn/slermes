@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for trajectory_compressor.py — config, metrics, and compression logic."""
 
 import importlib

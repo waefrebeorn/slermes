@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Find REAL_GAP features where a matching C function EXISTS (so the port is
 done) but no PoP annotation credits it. Uses the battleground's own
 classify_feature + C-discovery so results are real, not guessed.

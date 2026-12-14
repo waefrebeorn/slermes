@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for packaging metadata in pyproject.toml."""
 
 from pathlib import Path

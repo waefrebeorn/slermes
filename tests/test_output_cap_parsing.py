@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import pytest
 from agent.model_metadata import (
     is_output_cap_error,

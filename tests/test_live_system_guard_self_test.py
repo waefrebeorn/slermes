@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Self-test for the live-system guard fixture in tests/conftest.py.
 
 This file is the canary. If anyone removes a guard or weakens it, these

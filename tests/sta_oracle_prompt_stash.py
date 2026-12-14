@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Differential oracle for hermes_cli/prompt_stash.py.
 
 Reads the C driver's JSON lines from stdin and compares each against the expected

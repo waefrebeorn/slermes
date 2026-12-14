@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for gateway/platforms/access_policy_mixin.py: _is_dm_allowed,

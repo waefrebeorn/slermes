@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Behavioral regression coverage for the wheel/sdist distribution guard."""
 
 import os

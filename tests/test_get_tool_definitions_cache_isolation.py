@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for issue #17335.
 
 The ``quiet_mode=True`` fast path in :func:`model_tools.get_tool_definitions`

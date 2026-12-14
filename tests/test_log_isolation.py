@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """The test suite must never write into the operator's real Hermes logs.
 
 `hermes_cli/main.py` calls `setup_logging()` at module scope, which resolves

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_repetition_guard.py — Python twin for src/agent/repetition_guard.c.

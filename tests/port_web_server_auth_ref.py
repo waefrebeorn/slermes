@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Python reference for web_server auth helpers (port of port_web_server_auth.c).
 
 This module mirrors the C port exactly so the oracle runner can verify

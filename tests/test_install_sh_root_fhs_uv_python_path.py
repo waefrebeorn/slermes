@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression test for install.sh root-mode uv Python install path.
 
 When installing as root with the FHS layout (INSTALL_DIR=/usr/local/lib/...),

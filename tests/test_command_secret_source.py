@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """E2E tests for the ``command`` secret source.
 
 These exercise the REAL resolution path: real helper shell scripts written

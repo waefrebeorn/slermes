@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """apply_verdicts.py -- turn a wc_run log into gate.json classifications.
 
 Rules (no inference, only what the runner printed):

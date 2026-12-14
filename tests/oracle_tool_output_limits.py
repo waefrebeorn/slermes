@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `tool_output_limits` area: tools/results.py vs the C port.
 
 tools/tool_output_limits.py is a shim that forwards to tools.results, so the reference is imported from

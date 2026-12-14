@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_web_server_sessions_admin.py — LIVE-Python oracle using the

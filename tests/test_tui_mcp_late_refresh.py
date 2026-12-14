@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the TUI gateway's late MCP tool-snapshot refresh.
 
 When an MCP server connects slower than the bounded wait in ``_make_agent``,

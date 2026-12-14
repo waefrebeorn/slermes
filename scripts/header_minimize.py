@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Empirically determine minimal focused includes for each header that
 currently pulls in hermes.h.
 

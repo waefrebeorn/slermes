@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Resolve duplicate symbol definitions by namespacing the losing copy -- never by dropping a file.
 
 The requirement for this tree is absolute: every ported translation unit must be linked into the

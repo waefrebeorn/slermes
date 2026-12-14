@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `banner_update` area: hermes_cli/banner.py:_format_update_notice vs the C port.
 
 Fixture: one case per line, {"behind": N}.

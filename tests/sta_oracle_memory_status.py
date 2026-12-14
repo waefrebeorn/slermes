@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_memory_status.py — Python twin for src/gateway/memory_status.c.

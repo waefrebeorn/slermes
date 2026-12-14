@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for hermes_constants module."""
 
 import os

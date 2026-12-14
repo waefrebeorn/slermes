@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Wire orphans that are genuinely missing, and refuse the ones that are duplicates.
 
 `orphan_audit.py` found 903 `.c` files absent from `build/objects.mk`. Compiling the first

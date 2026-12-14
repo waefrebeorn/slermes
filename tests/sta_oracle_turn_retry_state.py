@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for agent/turn_retry_state.py port.
 
 Loads the LIVE upstream module and replays the fixture ops against a real

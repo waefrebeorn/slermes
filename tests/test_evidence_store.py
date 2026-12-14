@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import pytest
 from pathlib import Path
 import importlib.util

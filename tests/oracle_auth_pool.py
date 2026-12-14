@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """oracle_auth_pool.py -- recompute the credential-pool answers from hermes_cli/auth.py.
 
 The harness drives five ports; each has a live counterpart, so every line it emits is answerable:

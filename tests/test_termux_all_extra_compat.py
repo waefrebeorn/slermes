@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression coverage for the Termux broad install profile."""
 
 from pathlib import Path

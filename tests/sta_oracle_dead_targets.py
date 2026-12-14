@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for gateway/dead_targets.py port.
 
 Loads the LIVE upstream module, runs the fixture ops against a real

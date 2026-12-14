@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: a stale ``--commit`` pin must not roll an install backwards.
 
 ``hermes-setup.exe`` bakes its build-time commit into the binary

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for Termux network prerequisite handling in install.sh."""
 
 from pathlib import Path

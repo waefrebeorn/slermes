@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression for the stale-``utils``-module ImportError after a hot ``git pull``.
 
 Real incident (gateway session 1518671026962174144)::

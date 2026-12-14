@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """A prompt that lands mid-turn is redirected or queued, never dropped.
 
 Before this, ``prompt.submit`` on a running session returned ``session busy``,

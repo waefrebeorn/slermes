@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 Tests for timezone support (hermes_time module + integration points).
 

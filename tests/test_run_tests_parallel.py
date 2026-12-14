@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Verify scripts/run_tests_parallel.py kills test-spawned grandchildren.
 
 Setup

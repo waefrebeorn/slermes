@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for the _run_async() event-loop lifecycle.
 
 These tests verify the fix for GitHub issue #2104:

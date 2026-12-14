@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Comprehensive watercup runner guard.
 
 Blocks ALL interactive-flow paths so the trace-cup oracle can run project-wide

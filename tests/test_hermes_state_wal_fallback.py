@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the WAL→DELETE journal-mode fallback on NFS / SMB / FUSE.
 
 When ``PRAGMA journal_mode=WAL`` raises ``OperationalError("locking protocol")``

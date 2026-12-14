@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for the Hermes-managed Node's npm global prefix.
 
 When the installer falls back to a bundled Node under ``$HERMES_HOME/node``,

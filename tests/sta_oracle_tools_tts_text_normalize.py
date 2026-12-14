@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Faithfulness oracle for tests/t_port_tools_tts_text_normalize.c.

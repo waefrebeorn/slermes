@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for hermes_bootstrap — Windows UTF-8 stdio shim.
 
 The bootstrap module is imported at the top of every Hermes entry point

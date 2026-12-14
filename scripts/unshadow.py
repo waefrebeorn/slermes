@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Wire orphans while retiring the stubs they replace -- as one atomic unit.
 
 `wire_closure.py` wires candidates and drops whichever object the linker names. That loop

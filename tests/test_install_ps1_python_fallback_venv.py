@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: the Windows installer must honor its Python fallback at venv time.
 
 A user on Windows 11 reported (#50769) that the installer correctly detected a

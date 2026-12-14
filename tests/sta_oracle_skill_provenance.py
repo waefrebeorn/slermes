@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for tools/skill_provenance.py port.
 
 Loads the LIVE upstream module and replays the fixture ops with the REAL Python

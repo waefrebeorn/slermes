@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for cli.py _status_bar_goal_segment + _fmt_stash_age."""
 import os
 import json, sys

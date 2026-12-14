@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Turn "print the answer and return 0" ports into functions that RETURN the answer.
 
 The dominant defect in this tree is a convention, not a stub body: the C function

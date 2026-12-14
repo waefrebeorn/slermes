@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `command_priority` area: the pure Telegram menu prioritisation.
 
   commands_telegram_effective_priority  <- hermes_cli/commands_platforms.py:_telegram_command_menu_config

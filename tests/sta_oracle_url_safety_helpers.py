@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Curated integration oracle for tools/url_safety.py.
 
 Recomputes each case from the LIVE tools/url_safety.py and emits one JSON line

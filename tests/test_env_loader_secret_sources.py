@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the secret-source tracking in ``hermes_cli.env_loader``.
 
 These cover the small public surface that lets `hermes model` / `hermes setup`

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for per-turn Copilot x-initiator header injection (issue #3040).
 
 Copilot bills "premium requests" only when a request is marked as

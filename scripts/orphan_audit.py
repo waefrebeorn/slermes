@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Find ported .c files that are not in the product.
 
 `build/objects.mk` is the link manifest: a translation unit absent from it contributes

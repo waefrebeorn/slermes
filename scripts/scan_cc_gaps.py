@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # --- repo/quarry roots (was a hard-coded /home/wubu/... path) ---
 import os as _os
 REPO = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """The runner's status glyphs must not crash narrow console encodings.
 
 On native Windows, piped or legacy-console stdio defaults to cp1252, which

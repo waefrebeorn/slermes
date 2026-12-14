@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Targeted tests for ``utils.model_forces_max_completion_tokens``.
 
 This helper decides whether a given model name requires the newer

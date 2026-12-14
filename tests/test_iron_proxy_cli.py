@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Unit tests for ``hermes_cli.proxy_cli`` command handlers.
 
 These tests cover the user-facing CLI surface that was previously

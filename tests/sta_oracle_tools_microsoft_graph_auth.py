@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """AUTO-GENERATED oracle for tools_microsoft_graph_auth (gen_oracle.py)."""
 import os
 import sys, json, os

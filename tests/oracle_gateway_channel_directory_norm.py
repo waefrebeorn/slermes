@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `gateway_channel_directory_norm` area:
 gateway/channel_directory.py:_normalize_adapter_channels vs the C port.
 

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Classify the orphan translation units by symbol overlap with what is already linked.
 
 Why this exists: linking all 903 orphans at once produced 604 duplicate definitions across 134

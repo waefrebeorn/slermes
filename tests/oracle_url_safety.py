@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `url_safety` area: the pure helpers of utils/url_safety.py vs the C port.
 
 The harness reads the same op table from stdin (tests/fixtures/url_safety.txt) and prints one JSON line per

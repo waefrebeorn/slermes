@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Replace the junk fixture battery with an adversarial corpus.
 
 Every generated gate ships the same five inputs -- "hello", "world", "", "test123",

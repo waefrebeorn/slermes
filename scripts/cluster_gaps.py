@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Cluster REAL_GAP functions by identical/near-identical normalized body.
 Goal: find helper logic duplicated across MANY modules = the swaths a shared
 mechanism can capture. Only reports clusters with >=3 members (real reuse).

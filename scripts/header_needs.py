@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """For each header that includes hermes.h, determine the minimal set of
 focused hermes_*.h (and lib/*.h) headers it actually references, so we can
 replace the umbrella include with specific ones (No god headers mandate)."""

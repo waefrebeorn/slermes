@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from _quarry import quarry, quarry_python, portable_git, REPO
 
 """Authoritative check using the scanner's own C index + classification:

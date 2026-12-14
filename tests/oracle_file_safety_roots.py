@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `file_safety_roots` area: agent/file_safety.py:get_safe_write_roots vs the C port.
 
 Each fixture line is `roots <value>`: the harness exports HERMES_WRITE_SAFE_ROOT=<value>, calls the port and

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the SessionDB read-path split (per-thread read-only connections).
 
 The gateway shares ONE SessionDB across every agent, so recall/browse reads

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for tools/managed_tool_gateway.py pure helpers.
 
 Tests managed_vendor_base_path, managed_vendor_upload_path,

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Audit PoP comments against the live reference: does the cited Python symbol still exist?
 
 Every ported function carries a comment like

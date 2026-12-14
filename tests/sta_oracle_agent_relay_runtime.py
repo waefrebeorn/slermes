@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """sta_oracle_agent_relay_runtime.py — oracle for agent/relay_runtime.py.
 
 Replays every case the C harness emitted against the LIVE Python module.

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for the pure trust/identity-header helpers of tools/mcp_tool.py ported to C.

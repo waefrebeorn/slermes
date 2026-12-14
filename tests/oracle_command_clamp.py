@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `command_clamp` area: hermes_cli/commands_platforms.py:_clamp_command_names vs the C port
 (commands_clamp_names in src/cli/gateway_command_sanitize.c).
 

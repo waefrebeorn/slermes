@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: installer autostash restore conflicts must not abort the run.
 
 An interrupted/repeated managed install can leave local tracked edits in the

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for Honcho session context peer resolution."""
 
 from types import SimpleNamespace

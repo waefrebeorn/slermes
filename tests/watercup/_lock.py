@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Single-writer guard for the measurement pipeline.
 
 The mutation probe rewrites a port source in place and rebuilds that area's harness. If a parallel bake is running at

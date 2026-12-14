@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Profile-isolation regression tests for single-process multi-profile runtimes.
 
 In runtimes that serve every profile from one OS process (the desktop

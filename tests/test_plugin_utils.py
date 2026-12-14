@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for plugins/plugin_utils.py — thread-safe lazy singleton helpers.
 
 These exercise the actual concurrency guarantee with real threads (not mocks):

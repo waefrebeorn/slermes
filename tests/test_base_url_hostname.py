@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Targeted tests for ``utils.base_url_hostname`` and ``base_url_host_matches``.
 
 These helpers are used across provider routing, auxiliary client, setup

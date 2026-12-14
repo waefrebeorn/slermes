@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # ISOLATED_ENV: this area's cases carry $HOME/$SLERMES_HOME paths, so the bake must run the harness and this oracle
 # under one fresh temp dir. Without it the C expands the isolated path and Python expands the parent's (or ""), and the
 # two cases read as port defects when they are the same directory question asked of two different environments.

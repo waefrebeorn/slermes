@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: install.ps1 must stay pure ASCII.
 
 Issues #66994 / #67000 reported the Windows GUI installer (Hermes-Setup.exe)

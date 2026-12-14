@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for hermes_cli.agent_import pure helpers."""
 import os
 import json, sys, os, importlib.util

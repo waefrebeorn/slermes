@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """sta_oracle_agent_estop.py — oracle for the agent/estop.py emergency-stop port.
 
 Mirrors the C harness t_port_agent_estop.c state-machine transitions, driven by

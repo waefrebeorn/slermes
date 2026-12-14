@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for shared truthy-value helpers."""
 
 from utils import env_var_enabled, is_truthy_value

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_stderr_timestamp_pure.py — oracle twin for stderr_timestamp_pure.c.

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for toolset_distributions.py — distribution CRUD, sampling, validation."""
 
 import pytest

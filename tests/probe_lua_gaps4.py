@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import glob, os, subprocess, tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS = os.path.join(tempfile.gettempdir(), "slv_probe4.exe")

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle: agent/ssl_verify.py vs LIVE Python (newline-delimited JSON)."""

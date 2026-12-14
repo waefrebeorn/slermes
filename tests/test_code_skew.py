@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for gateway code-skew detection (stale-checkout guard).
 
 Companion to ``tests/test_stale_utils_module_import.py``: that test proves the

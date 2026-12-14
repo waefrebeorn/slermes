@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Resolve duplicate definitions by making the losing copy local to its own object.
 
 The requirement for this tree: every ported translation unit is linked, no exclusions. So a

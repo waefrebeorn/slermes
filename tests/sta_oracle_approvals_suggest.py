@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for hermes_cli/approvals_suggest.py is_unsafe_class + derive_glob."""
 import os
 import json, os, sys

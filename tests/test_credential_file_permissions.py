@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Read-time permission warnings for on-disk credential/token files.
 
 ``utils.warn_if_credential_file_broadly_readable`` is the shared helper for

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """sta_oracle_gateway_cgroup_cleanup.py — oracle for the _own_cgroup_path
 parser rule (^0::(.+)$). Replays each harness input through the equivalent
 Python extraction and compares the extracted path (or None)."""

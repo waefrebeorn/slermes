@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """AUTO-GENERATED oracle for tools_credential_files (gen_oracle.py)."""
 import os
 import sys, json, os

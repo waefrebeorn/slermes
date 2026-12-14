@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for tools/computer_use/cua_backend.py _wsl_windows_path_to_posix."""
 import os
 import json, os, sys, re

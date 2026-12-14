@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import re, os
 from pathlib import Path
 from collections import Counter

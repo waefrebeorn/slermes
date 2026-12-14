@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: install.ps1 must syntax-check the dashboard backend source.
 
 Issue #59004 reported a fresh Windows desktop install crashing on launch

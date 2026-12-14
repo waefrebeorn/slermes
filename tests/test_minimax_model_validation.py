@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for MiniMax model validation via static catalog (issues #12611, #12460, #12399, #12547).
 
 MiniMax and MiniMax-CN providers don't expose /v1/models, so validate_requested_model()

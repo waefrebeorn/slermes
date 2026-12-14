@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """watercup_twin_runtime — shared live-Python twin engine.
 
 Thin twins declare only their identity (py_module, py_fn, c_fn) and a result

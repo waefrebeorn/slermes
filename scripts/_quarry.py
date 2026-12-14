@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Shared quarry locator for repo scripts.
 
 No box paths: $SLERMES_QUARRY, then legacy $HERMES_QUARRY, then the

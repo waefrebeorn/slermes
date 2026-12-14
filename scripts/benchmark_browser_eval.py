@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Quick benchmark: subprocess eval vs supervisor-WS eval.
 
 Runs both paths against the same live Chrome and prints a comparison table.

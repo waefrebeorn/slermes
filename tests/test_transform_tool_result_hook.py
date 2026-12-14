@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the ``transform_tool_result`` plugin hook wired into
 ``model_tools.handle_function_call``.
 

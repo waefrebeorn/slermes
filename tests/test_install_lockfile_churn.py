@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression: installer update should discard pure npm lockfile churn.
 
 Desktop/bootstrap installs update an existing managed checkout in place. Local

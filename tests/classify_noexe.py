@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Classify the NOEXE areas: does the harness build at all?
 
 bake.discover() is fixtures ∩ harnesses, so an area with a harness and no fixture never

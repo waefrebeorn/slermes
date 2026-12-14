@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # coverage-targets: get_plugin_commands, get_plugin_auxiliary_tasks, get_plugin_toolsets
 #!/usr/bin/env python3
 """LIVE oracle for hermes_cli/plugins.py:get_plugin_commands facade."""

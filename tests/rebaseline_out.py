@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Rewrite a fixture's ``out`` field from the live oracle.
 
 Why this exists

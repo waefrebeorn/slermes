@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for gateway/channel_directory.py _normalize_adapter_channels."""
 import os
 import json, os, sys

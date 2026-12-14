@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for hermes_state.py — SessionDB SQLite CRUD, FTS5 search, export."""
 
 import sqlite3

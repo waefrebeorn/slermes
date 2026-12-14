@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import inspect
 
 from tui_gateway import slash_worker

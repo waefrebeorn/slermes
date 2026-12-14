@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 sta_oracle_fuzzy_match.py — oracle for tools/fuzzy_match._map_normalized_positions.
 """

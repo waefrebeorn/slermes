@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import re, json
 from collections import defaultdict
 src=open('src/hermes_cli/commands.c').read()

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from pathlib import Path
 import load_dev_module as _ldm
 """sta_oracle_plugins_toolsets.py — oracle for the hermes_cli/plugins.py and

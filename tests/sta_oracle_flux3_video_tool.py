@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for tools/flux3_video_tool.py.
 Tests _still_generating, _resolve_destination, _free_path against Python.
 """

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for the test-suite audio-playback guard.
 
 The incident: a plain test run spoke the words "partial answer complete" out

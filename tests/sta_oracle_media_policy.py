@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_media_policy.py — Python twin for src/gateway/media_policy.c."""

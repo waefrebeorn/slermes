@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """Oracle for the Actual base-URL helpers of hermes_cli/auth.py ported to C.

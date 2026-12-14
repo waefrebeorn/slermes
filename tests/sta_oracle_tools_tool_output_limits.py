@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """AUTO-GENERATED oracle for tools_tool_output_limits (gen_oracle.py)."""
 import os
 import sys, json, os

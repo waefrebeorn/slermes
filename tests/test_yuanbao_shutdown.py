@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """test_yuanbao_shutdown.py - Yuanbao adapter shutdown teardown timing.
 
 Regression coverage for #40383: a non-responsive Yuanbao WS server must not

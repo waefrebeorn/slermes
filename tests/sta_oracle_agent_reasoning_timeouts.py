@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """sta_oracle_agent_reasoning_timeouts.py — oracle for
 agent/reasoning_timeouts.get_reasoning_stale_timeout_floor.
 

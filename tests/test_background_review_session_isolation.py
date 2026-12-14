@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for background-review session-store isolation (hermes_state).
 
 The background skill/memory review fork shares the parent's ``session_id`` for

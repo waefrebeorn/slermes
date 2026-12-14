@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Contract test: install.sh stamps the install method next to the code tree
 ($INSTALL_DIR), not into the shared $HERMES_HOME.
 

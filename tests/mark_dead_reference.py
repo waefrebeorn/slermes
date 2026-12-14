@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Mark the areas whose Python is not in the reference, so the census stops calling them NOORACLE.
 
 `tests/audit_phantom_pop.py` already knows, for every `PoP: <c_symbol> @ <module>.py:<python_symbol>` comment,

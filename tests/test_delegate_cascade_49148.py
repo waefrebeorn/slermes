@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Regression tests for delegate-child cascade collection (#49148).
 
 `_collect_delegate_child_ids` walks the ``_delegate_from`` marker chain to

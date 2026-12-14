@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Session <-> workspace grouping key (hermes_state.workspace_key).
 
 The key is what `hermes sessions list --workspace` groups/filters on. It is a

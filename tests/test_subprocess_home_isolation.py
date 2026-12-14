@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for subprocess HOME handling in profile mode.
 
 Hermes state stays profile-scoped through HERMES_HOME. Host subprocesses should

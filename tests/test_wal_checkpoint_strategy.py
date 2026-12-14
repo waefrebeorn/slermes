@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for SessionDB WAL checkpoint strategy (issue #45383).
 
 Verifies that periodic checkpoints use PASSIVE mode (safe for large DBs)

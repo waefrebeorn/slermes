@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Oracle for the `gateway_command_errors` area: hermes_cli/gateway_command_errors.py vs the C port.
 
 The harness prints one line per case with the verb it extracted or the guidance lines it produced. This

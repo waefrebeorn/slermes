@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Invariants for utils.fast_safe_load.
 
 fast_safe_load is a drop-in for yaml.safe_load that prefers the libyaml

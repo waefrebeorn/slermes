@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import os
 #!/usr/bin/env python3
 """sta_oracle_disk_status.py — Python twin for src/gateway/disk_status.c.
