@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "json.h"
+#include "py_whitespace.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include "hermes_json.h"
@@ -93,11 +94,39 @@ char *greedy_literal_match(const char *container_json, const char *parts_json) {
 
 int phantom_sibling(const char *key) { return 0; }
 
-/* PoP: canonical_api_mode @ hermes_cli/config_providers.py:_canonical_api_mode */
-char *canonical_api_mode(void) { return strdup("openai"); }
+/* PoP: canonical_api_mode @ hermes_cli/config_providers.py:_canonical_api_mode
+ *
+ * The previous body took NO argument and returned the constant "openai" -- so every transport spelling
+ * collapsed to one value, and it was not even a canonical one. The reference is:
+ *
+ *     cleaned = api_mode.strip()
+ *     return _API_MODE_ALIASES.get(cleaned.lower(), cleaned)
+ *
+ * i.e. aliases map to {anthropic_messages, bedrock_converse, chat_completions, codex_responses} and an
+ * unknown spelling passes through CLEANED, not dropped. "openai" is an ALIAS for chat_completions, not a
+ * canonical name. */
+char *canonical_api_mode(const char *api_mode) {
+    /* ONE implementation: src/agent/auxiliary_client.c::auxc_canonical_api_mode_core ports the same
+     * reference (all 13 aliases, strip + lower for the lookup, cleaned spelling on pass-through). This
+     * name used to be a no-argument stub returning "openai" for every input. */
+    extern char *auxc_canonical_api_mode_core(const char *api_mode);
+    return auxc_canonical_api_mode_core(api_mode);
+}
 
 /* PoP: coerce_provider_id @ hermes_cli/config_providers.py:coerce_provider_id */
-char *coerce_provider_id(const char *id) { return id ? strdup(id) : strdup(""); }
+/* PoP: coerce_provider_id @ hermes_cli/config_providers.py:coerce_provider_id
+ * Reference: None -> ""; else str(value).strip(). The old body returned the text unstripped, so
+ * "  myprov  " stayed padded and never matched the provider map key it was looked up against. */
+char *coerce_provider_id(const char *value) {
+    if (!value) return strdup("");
+    const char *b = NULL, *e = NULL;
+    py_strip_bounds(value, &b, &e);
+    size_t n = (size_t)(e - b);
+    char *out = malloc(n + 1);
+    if (!out) return strdup("");
+    memcpy(out, b, n); out[n] = '\0';
+    return out;
+}
 
 /* PoP: stringify_provider_map @ hermes_cli/config_providers.py:stringify_provider_map */
 char *stringify_provider_map(void) { return strdup("{}"); }

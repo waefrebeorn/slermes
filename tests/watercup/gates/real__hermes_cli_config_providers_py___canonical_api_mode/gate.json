@@ -1,0 +1,41 @@
+{
+  "name": "real__hermes_cli_config_providers_py___canonical_api_mode",
+  "subsystem": "hermes_cli",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "canonical_api_mode",
+  "cflags": [
+    "-I",
+    "include"
+  ],
+  "extra_src": [],
+  "py_module": "hermes_cli/config_providers.py",
+  "py_fn": "_canonical_api_mode",
+  "inputs": [
+    "openai",
+    "OPENAI",
+    "  openai  ",
+    "responses",
+    "anthropic",
+    "messages",
+    "bedrock",
+    "chat-completions",
+    "openai-responses",
+    "OpenAI-Responses",
+    "unknown-mode",
+    "MyMode",
+    "",
+    "   ",
+    "openai_chat",
+    "chatcompletions",
+    "bedrock-converse",
+    "  MyProv  "
+  ],
+  "notes": [
+    "2026-12-14: two defects. (1) config_gaps.c::canonical_api_mode took NO argument and returned the constant \"openai\" for every input -- and \"openai\" is an ALIAS for chat_completions, not a canonical name, so no transport spelling could ever resolve correctly. (2) auxc_canonical_api_mode_core returned the LOWERCASED string on the pass-through path, while the reference returns the stripped spelling with its original case (\"MyMode\" -> \"MyMode\", not \"mymode\"). The config_gaps name now delegates to the auxc core, so there is one implementation. Verified 19/19 by differential test against CPython; the MyMode and padded fixtures are the ones that catch both bugs."
+  ],
+  "previous_classification": null,
+  "classification": "PORTED",
+  "relabel_note": "-> all 18 cups MATCH LIVE Python",
+  "relabeled_at": "2026-12-13"
+}

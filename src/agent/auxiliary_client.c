@@ -4059,8 +4059,11 @@ char *auxc_canonical_api_mode_core(const char *api_mode) {
     char *cleaned = auxc_strip_dup(api_mode ? api_mode : "");
     if (!cleaned) return auxc_xstrdup("");
     char *lower = lowerdup(cleaned);
-    free(cleaned);
-    if (!lower) return auxc_xstrdup("");
+    /* NOTE: `cleaned` is kept, not freed here. The reference is
+     *   cleaned = api_mode.strip(); return _API_MODE_ALIASES.get(cleaned.lower(), cleaned)
+     * so an UNKNOWN spelling passes through CLEANED -- original case preserved. Returning `lower` made
+     * "MyMode" answer "mymode", which is not the reference's answer. */
+    if (!lower) { free(cleaned); return auxc_xstrdup(""); }
     static const struct { const char *from, *to; } aliases[] = {
         {"openai", "chat_completions"}, {"openai_chat", "chat_completions"},
         {"openai-chat", "chat_completions"}, {"chat-completions", "chat_completions"},
@@ -4073,10 +4076,12 @@ char *auxc_canonical_api_mode_core(const char *api_mode) {
         if (strcmp(lower, aliases[i].from) == 0) {
             char *r = auxc_xstrdup(aliases[i].to);
             free(lower);
+            free(cleaned);
             return r;
         }
     }
-    return lower;
+    free(lower);
+    return cleaned;   /* unknown alias -> the stripped spelling, original case */
 }
 
 static char *auxc_alias_lookup(const char *normalized, const json_t *alias_extra) {
