@@ -16,7 +16,12 @@
 
 /* Values of the two final-response constants the oracle injects from
  * agent.conversation_loop. */
-#define TIMEOUT_FINAL  "TIMEOUT_FINAL"
+/* The reference (_COMPRESSION_TIMEOUT_FINAL_RESPONSE in agent/conversation_loop.py) is the user-facing
+ * sentence below, not the constant's own name. The port emitted the placeholder "TIMEOUT_FINAL", so the
+ * forced-final reply would have been that word instead of the explanation. */
+#define TIMEOUT_FINAL  "Context compression timed out without reducing this conversation. No messages were "\
+                       "dropped. Start a fresh session with /new, or check auxiliary.compression before "\
+                       "retrying /compress."
 #define HANDOFF_FINAL  "HANDOFF_SKIP_FINAL"
 #define PRESSURE_TOKENS 5000
 
