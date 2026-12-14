@@ -1,25 +1,25 @@
-/* gate: real__agent_message_content_py___text_from_part — GAP sentinel for _text_from_part */
+/* gate: real__agent_message_content_py___text_from_part
+ * Calls the JSON-in/JSON-out port in src/persistence/session_turns.c.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_text_from_part";
-}
+extern char *st_text_from_part_json(const char *arg);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _text_from_part <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_text_from_part");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        WCUP_BEGIN("p1");
+        char *r = st_text_from_part_json(argv[i]);
+        WCUP_VALSTR(r ? r : "null");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_text_from_part");
+        fputs(cup, stdout);
+        fputc(10, stdout);
+        WCUP_END("p1");
     }
     return 0;
 }

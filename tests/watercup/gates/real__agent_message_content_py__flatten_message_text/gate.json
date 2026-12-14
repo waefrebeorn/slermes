@@ -3,19 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "flatten_message_text",
+  "c_fn": "st_flatten_message_text_json",
   "py_module": "session_rules/turns.py",
   "py_fn": "flatten_message_text",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "null",
+    "\"hi\"",
+    "[]",
+    "[{\"type\":\"text\",\"text\":\"a\"},{\"type\":\"text\",\"text\":\"b\"}]",
+    "[{\"text\":\"a\"},{\"type\":\"image_url\",\"text\":\"b\"},{\"text\":\"c\"}]",
+    "[{\"type\":\"text\",\"text\":\"\"}]",
+    "{\"type\":\"text\",\"text\":\"solo\"}",
+    "[{\"text\":\"x\"},{\"content\":\"y\"}]",
+    "{}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/message_content.c"
+    "src/persistence/session_turns.c",
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -27,11 +31,13 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "dead_python_path": "agent/message_content.py",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict PORT BLIND (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
+  "relabel_note": "-> all 9 cups MATCH LIVE Python",
   "notes": [
-    "extra_src += src/agent/message_content.c (defines c_fn flatten_message_text; the harness never linked it) 2026-12-13"
-  ]
+    "extra_src += src/agent/message_content.c (defines c_fn flatten_message_text; the harness never linked it) 2026-12-13",
+    "ported 2026-12-13: JSON-in/JSON-out port in src/persistence/session_turns.c"
+  ],
+  "relabeled_at": "2026-12-13"
 }
