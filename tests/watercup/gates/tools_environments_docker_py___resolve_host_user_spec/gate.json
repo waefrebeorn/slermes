@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "envd_u_resolve_host_user_spec",
-  "py_module": "tools/environments/docker.py",
+  "py_module": "terminal_backends/docker.py",
   "py_fn": "_resolve_host_user_spec",
   "inputs": [
     "hello",
@@ -32,5 +32,10 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_environments_docker_py___resolve_host_user_spec both point at tools/environments/docker.py:_resolve_host_user_spec. Only one claim per function may be counted, and real__tools_environments_docker_py___resolve_host_user_spec is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__tools_environments_docker_py___resolve_host_user_spec"
+  "superseded_by": "real__tools_environments_docker_py___resolve_host_user_spec",
+  "moved_from": "tools/environments/docker.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/docker.py -> terminal_backends/docker.py (module moved; function present there)"
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=84ccf281190b5720 Py=3a9f14ef3ae87c50) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

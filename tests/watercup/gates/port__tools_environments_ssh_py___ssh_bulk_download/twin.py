@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/ssh.py"
+    PY_MODULE = "terminal_backends/ssh.py"
     PY_FN = "_ssh_bulk_download"
     C_FN = "cli_tools_environments_ssh__ssh_bulk_download"
 

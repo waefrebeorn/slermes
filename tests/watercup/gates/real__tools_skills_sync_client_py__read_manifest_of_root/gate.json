@@ -29,5 +29,9 @@
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "py_module re-pointed 2026-12-13: slermes/tools/skills_sync_client.py -> slermes/slermes/tools/skills_sync_client.py (module moved; function present there)",
+    "py_module re-point reverted 2026-12-13: not present in the quarry git rename records"
+  ]
 }

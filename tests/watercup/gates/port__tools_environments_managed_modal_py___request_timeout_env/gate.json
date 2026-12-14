@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mm42_request_timeout_env_json",
-  "py_module": "tools/environments/managed_modal.py",
+  "py_module": "terminal_backends/managed_modal.py",
   "py_fn": "_request_timeout_env",
   "inputs": [
     "{\"env\": \"30\", \"coerced\": 30.0, \"default\": 10.0}",
@@ -34,5 +34,10 @@
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/environments/managed_modal.py is gone from the quarry",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/environments/managed_modal.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/managed_modal.py -> terminal_backends/managed_modal.py (module moved; function present there)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 4 input(s) -- AttributeError: 'NoneType' object has no attribute '_request_timeout_env' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

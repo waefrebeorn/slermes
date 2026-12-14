@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/file_sync.py"
+    PY_MODULE = "terminal_backends/file_sync.py"
     PY_FN = "iter_sync_files"
     C_FN = "cli_tools_environments_file_sync_iter_sync_files"
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/managed_modal.py"
+    PY_MODULE = "terminal_backends/managed_modal.py"
     PY_FN = "_request_timeout_env"
     C_FN = "mm42_request_timeout_env_json"
 

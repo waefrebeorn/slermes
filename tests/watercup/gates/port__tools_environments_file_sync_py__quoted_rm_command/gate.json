@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_environments_file_sync_quoted_rm_command",
-  "py_module": "tools/environments/file_sync.py",
+  "py_module": "terminal_backends/file_sync.py",
   "py_fn": "quoted_rm_command",
   "inputs": [
     "hello",
@@ -35,9 +35,13 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/environments/file_sync.py is gone from the quarry",
+  "classification": "PORTED",
+  "previous_classification": "DEAD_PATH",
+  "relabel_note": "-> all 14 cups MATCH LIVE Python",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/environments/file_sync.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
+  ]
 }

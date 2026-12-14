@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_environments_file_sync__sha256_file",
-  "py_module": "tools/environments/file_sync.py",
+  "py_module": "terminal_backends/file_sync.py",
   "py_fn": "_sha256_file",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_dqzt78xo.txt",
@@ -32,5 +32,10 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "measured": "PY TARGET GONE",
-  "previous_py_module": "agent/secret_sources/bitwarden.py"
+  "previous_py_module": "agent/secret_sources/bitwarden.py",
+  "moved_from": "tools/environments/file_sync.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- FileNotFoundError: [Errno 2] No such file or directory: '/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_dqzt78xo.txt' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

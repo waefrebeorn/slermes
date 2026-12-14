@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/docker.py"
+    PY_MODULE = "terminal_backends/docker.py"
     PY_FN = "find_docker"
     C_FN = "envd_find_docker"
 

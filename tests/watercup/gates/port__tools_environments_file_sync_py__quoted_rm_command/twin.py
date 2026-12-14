@@ -5,7 +5,7 @@ single fixture can carry several paths.
 """
 from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/file_sync.py"
+    PY_MODULE = "terminal_backends/file_sync.py"
     PY_FN = "quoted_rm_command"
     C_FN = "cli_tools_environments_file_sync_quoted_rm_command"
     def call(self, inp, inputs, idx=0):

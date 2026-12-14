@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/environments/docker.py'
+    PY_MODULE = 'terminal_backends/docker.py'
     PY_FN = '_storage_opt_supported'
     C_FN = 'dk48_storage_opt_supported_json'
 

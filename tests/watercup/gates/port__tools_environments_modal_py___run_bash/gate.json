@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mdl_run_bash",
-  "py_module": "tools/environments/modal.py",
+  "py_module": "terminal_backends/modal.py",
   "py_fn": "ModalEnvironment._run_bash",
   "inputs": [
     "hello",
@@ -34,5 +34,10 @@
   "classification": "STUB_GATE",
   "py_fn_repaired_from": "_run_bash",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "moved_from": "tools/environments/modal.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/modal.py -> terminal_backends/modal.py (module moved; function present there)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- NotImplementedError: _DummySelf must implement _run_bash() -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

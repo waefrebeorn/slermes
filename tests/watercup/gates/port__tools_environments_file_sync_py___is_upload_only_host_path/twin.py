@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/file_sync.py"
+    PY_MODULE = "terminal_backends/file_sync.py"
     PY_FN = "_is_upload_only_host_path"
     C_FN = "fs42_is_upload_only_host_path_json"
 

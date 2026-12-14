@@ -2,17 +2,17 @@
   "name": "port__tools_environments_docker_py___storage_opt_supported",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "DEAD_PATH",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "previous_classification": "DEAD_PATH",
   "c_fn": "dk48_storage_opt_supported_json",
   "c_src": "harness.c",
   "cflags": [],
   "extra_src": [
     "src/tools/environments/docker.c"
   ],
-  "py_module": "tools/environments/docker.py",
+  "py_module": "terminal_backends/docker.py",
   "py_fn": "_storage_opt_supported",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/environments/docker.py is gone from the quarry",
+  "relabel_note": "-> all 7 cups MATCH LIVE Python",
   "inputs": [
     "{\"cached\": true}",
     "{\"cached\": false}",
@@ -23,5 +23,9 @@
     "{\"cached\": null, \"raises\": true}"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/environments/docker.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/docker.py -> terminal_backends/docker.py (module moved; function present there)"
+  ]
 }

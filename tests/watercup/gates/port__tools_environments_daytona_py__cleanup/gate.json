@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "daytona_delete_sandbox",
-  "py_module": "tools/environments/daytona.py",
+  "py_module": "terminal_backends/daytona.py",
   "py_fn": "DaytonaEnvironment.cleanup",
   "inputs": [
     "hello",
@@ -36,5 +36,10 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "supersedes": [
     "tools_environments_daytona_py__cleanup"
-  ]
+  ],
+  "moved_from": "tools/environments/daytona.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/daytona.py -> terminal_backends/daytona.py (module moved; function present there)"
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=df513e12113987ed Py=c4317973637f3fef) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

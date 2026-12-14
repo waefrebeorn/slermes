@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/modal.py"
+    PY_MODULE = "terminal_backends/modal.py"
     PY_FN = "_resolve_modal_image"
     C_FN = "tools_environments_modal_u_resolve_modal_image"
 

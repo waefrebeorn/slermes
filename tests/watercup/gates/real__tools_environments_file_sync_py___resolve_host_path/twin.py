@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/file_sync.py"
+    PY_MODULE = "terminal_backends/file_sync.py"
     PY_FN = "_resolve_host_path"
     C_FN = "tools_environments_file_sync_u_resolve_host_path"
 

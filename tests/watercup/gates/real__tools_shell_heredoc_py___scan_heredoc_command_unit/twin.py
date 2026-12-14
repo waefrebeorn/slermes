@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/shell_heredoc.py"
+    PY_MODULE = "approval/detection/shell_heredoc.py"
     PY_FN = "_scan_heredoc_command_unit"
     C_FN = "scan_heredoc_command_unit"
 

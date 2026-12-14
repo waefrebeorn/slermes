@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_environments_modal_u_run_loop",
-  "py_module": "tools/environments/modal.py",
+  "py_module": "terminal_backends/modal.py",
   "py_fn": "_AsyncWorker._run_loop",
   "inputs": [
     "hello",
@@ -29,5 +29,10 @@
   "py_fn_repaired_from": "_run_loop",
   "previous_classification": "STUB_GATE",
   "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move."
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "moved_from": "tools/environments/modal.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/modal.py -> terminal_backends/modal.py (module moved; function present there)"
+  ],
+  "last_verdict": "ERROR: terminal_backends/modal.py has no _run_loop"
 }

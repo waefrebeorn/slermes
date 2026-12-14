@@ -30,5 +30,9 @@
   "previous_classification": "REAL_GAP",
   "dead_python_path": "tools/skills_sync_client.py",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "notes": [
+    "py_module re-pointed 2026-12-13: slermes/tools/skills_sync_client.py -> slermes/slermes/tools/skills_sync_client.py (module moved; function present there)",
+    "py_module re-point reverted 2026-12-13: not present in the quarry git rename records"
+  ]
 }

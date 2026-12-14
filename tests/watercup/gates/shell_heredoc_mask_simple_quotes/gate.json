@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mask_simple_quotes",
-  "py_module": "tools/shell_heredoc.py",
+  "py_module": "approval/detection/shell_heredoc.py",
   "py_fn": "_mask_simple_quotes",
   "cflags": [
     "-I",
@@ -17,10 +17,15 @@
     "test123",
     "NULL"
   ],
-  "notes": "Quote-masking for heredoc scoping. mask_simple_quotes is static in src/tools/shell_heredoc.c, so the harness #includes the REAL shipped source directly and the actual C function computes every V value; twin imports LIVE tools/shell_heredoc.py::_mask_simple_quotes. Ladder pins quote-class presence; output parity across terminated/unterminated/escaped/executable-substitution spans enforces deep agreement.",
+  "notes": [
+    "Quote-masking for heredoc scoping. mask_simple_quotes is static in src/tools/shell_heredoc.c, so the harness #includes the REAL shipped source directly and the actual C function computes every V value; twin imports LIVE tools/shell_heredoc.py::_mask_simple_quotes. Ladder pins quote-class presence; output parity across terminated/unterminated/escaped/executable-substitution spans enforces deep agreement.",
+    "py_module re-pointed 2026-12-13: tools/shell_heredoc.py -> approval/detection/shell_heredoc.py (module moved; function present there)"
+  ],
   "previous_classification": "STUB_GATE",
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_shell_heredoc_py___mask_simple_quotes both point at tools/shell_heredoc.py:_mask_simple_quotes. Only one claim per function may be counted, and real__tools_shell_heredoc_py___mask_simple_quotes is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__tools_shell_heredoc_py___mask_simple_quotes"
+  "superseded_by": "real__tools_shell_heredoc_py___mask_simple_quotes",
+  "moved_from": "tools/shell_heredoc.py",
+  "last_verdict": "[0] hello  C=5fadd59b2505  PY=186c2fa89f4a  <<< CUP MISMATCH (FAP) [1] world  C=9a6a57e2f821  PY=c05a085bc527  <<< CUP MISMATCH (FAP) [2]   C=793f12fe70f2  PY=428013734e5b  <<< CUP MISMATCH (FAP) [3] test123  C=583141f5fcfa  PY=769c93fd9dc9  <<< CUP MISMATCH (FAP) [4] NULL  C=aa5ec8d75a4c  PY=18d1b764cee5  <<< CUP MISMATCH (FAP)"
 }

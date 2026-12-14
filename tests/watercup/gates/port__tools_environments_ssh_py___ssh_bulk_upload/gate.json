@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_environments_ssh__ssh_bulk_upload",
-  "py_module": "tools/environments/ssh.py",
+  "py_module": "terminal_backends/ssh.py",
   "py_fn": "_ssh_bulk_upload",
   "inputs": [
     "hello",
@@ -30,5 +30,10 @@
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "DEAD_PATH (2026-12-08): _ssh_bulk_upload is a phantom \u2014 hasattr(tools.environments.ssh, '_ssh_bulk_upload') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): _ssh_bulk_upload is a phantom \u2014 hasattr(tools.environments.ssh, '_ssh_bulk_upload') is False (verified by import during the UNMEASURED bulk triage).",
+  "moved_from": "tools/environments/ssh.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/ssh.py -> terminal_backends/ssh.py (module moved; function present there)"
+  ],
+  "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=15cf4498d5929937 Py=7278a5494607afcd) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

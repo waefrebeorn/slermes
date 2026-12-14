@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_audio_container_sniff_container",
-  "py_module": "tools/audio_container.py",
+  "py_module": "speech/audio_container.py",
   "py_fn": "sniff_container",
   "inputs": [
     "hello",
@@ -27,7 +27,12 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
-  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies sniff_container is FILEMISSING in tools/audio_container.py."
+  "classification": "REAL_GAP",
+  "relabel_note": "PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (05fb3cdf0ad9) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies sniff_container is FILEMISSING in tools/audio_container.py.",
+  "moved_from": "tools/audio_container.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/audio_container.py -> speech/audio_container.py (module moved; function present there)"
+  ],
+  "relabeled_at": "2026-12-13"
 }

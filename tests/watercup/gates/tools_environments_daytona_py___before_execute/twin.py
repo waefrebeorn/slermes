@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/daytona.py"
+    PY_MODULE = "terminal_backends/daytona.py"
     PY_FN = "_before_execute"
     C_FN = "cli_tools_environments_daytona__before_execute"
 

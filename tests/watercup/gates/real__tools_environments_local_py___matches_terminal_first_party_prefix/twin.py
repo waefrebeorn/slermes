@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local_env_policy.py"
+    PY_MODULE = "terminal_backends/local_env_policy.py"
     PY_FN = "_matches_terminal_first_party_prefix"
     C_FN = "_matches_terminal_first_party_prefix"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_scan_heredoc_command_unit",
-  "py_module": "tools/shell_heredoc.py",
+  "py_module": "approval/detection/shell_heredoc.py",
   "py_fn": "_scan_heredoc_command_unit",
   "inputs": [
     "hello",
@@ -13,10 +13,15 @@
     "test123",
     "NULL"
   ],
-  "notes": "Single-command-unit heredoc scan (start=0): traced copy of src/tools/shell_heredoc.c::scan_heredoc_command_unit + parse_heredoc_operator vs LIVE tools/shell_heredoc.py::_scan_heredoc_command_unit (with _parse_heredoc_operator driving the B10 rung). Ladder covers comment mode, quote contexts ('/\"/` with backslash escapes), line-continuation escapes, '#' comment detection, here-string skip, unparseable openers, strip-tabs/quoted delimiters and list operators. V event encodes the REAL LIVE fn result canonically (end|specs|unknown|has_list). Inputs are single-line argv-safe; multi-line probes use literal \\n escapes only inside quoted JSON.",
+  "notes": [
+    "Single-command-unit heredoc scan (start=0): traced copy of src/tools/shell_heredoc.c::scan_heredoc_command_unit + parse_heredoc_operator vs LIVE tools/shell_heredoc.py::_scan_heredoc_command_unit (with _parse_heredoc_operator driving the B10 rung). Ladder covers comment mode, quote contexts ('/\"/` with backslash escapes), line-continuation escapes, '#' comment detection, here-string skip, unparseable openers, strip-tabs/quoted delimiters and list operators. V event encodes the REAL LIVE fn result canonically (end|specs|unknown|has_list). Inputs are single-line argv-safe; multi-line probes use literal \\n escapes only inside quoted JSON.",
+    "py_module re-pointed 2026-12-13: tools/shell_heredoc.py -> approval/detection/shell_heredoc.py (module moved; function present there)"
+  ],
   "previous_classification": "REAL_GAP",
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_shell_heredoc_py___scan_heredoc_command_unit both point at tools/shell_heredoc.py:_scan_heredoc_command_unit. Only one claim per function may be counted, and real__tools_shell_heredoc_py___scan_heredoc_command_unit is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "superseded_by": "real__tools_shell_heredoc_py___scan_heredoc_command_unit"
+  "superseded_by": "real__tools_shell_heredoc_py___scan_heredoc_command_unit",
+  "moved_from": "tools/shell_heredoc.py",
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: int() argument must be a string, a bytes-like object or a real number, not 'list' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

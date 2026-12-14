@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/managed_modal.py"
+    PY_MODULE = "terminal_backends/managed_modal.py"
     PY_FN = "_create_sandbox"
     C_FN = "cli_tools_environments_managed_modal__create_sandbox"
 

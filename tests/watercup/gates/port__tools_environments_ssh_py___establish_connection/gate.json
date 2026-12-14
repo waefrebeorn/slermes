@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_environments_ssh__establish_connection",
-  "py_module": "tools/environments/ssh.py",
+  "py_module": "terminal_backends/ssh.py",
   "py_fn": "SSHEnvironment._establish_connection",
   "inputs": [
     "hello",
@@ -33,5 +33,10 @@
   "classification": "STUB_GATE",
   "py_fn_repaired_from": "_establish_connection",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "moved_from": "tools/environments/ssh.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/ssh.py -> terminal_backends/ssh.py (module moved; function present there)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- EnvironmentConnectionError: SSH connection failed: <watercup_twin_runtime._DummySelf object at 0x0000016A22202800> -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

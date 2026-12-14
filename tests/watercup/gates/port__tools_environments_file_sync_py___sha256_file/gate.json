@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_environments_file_sync__sha256_file",
-  "py_module": "tools/environments/file_sync.py",
+  "py_module": "terminal_backends/file_sync.py",
   "py_fn": "_sha256_file",
   "inputs": [
     "hello",
@@ -34,7 +34,12 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "REAL_GAP",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORT BLIND: the twin answered 4 distinct cups but the C side answered ONE (32a06a259d12) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "moved_from": "tools/environments/file_sync.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
+  ],
+  "relabeled_at": "2026-12-13"
 }

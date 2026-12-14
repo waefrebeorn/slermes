@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/working_diff.py"
+    PY_MODULE = "hermes_cli/working_diff.py"
     PY_FN = "collect_working_diff"
     C_FN = "wd_collect_working_diff"
 

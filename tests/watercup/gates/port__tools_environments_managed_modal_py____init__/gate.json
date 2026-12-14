@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "emm_init",
-  "py_module": "tools/environments/managed_modal.py",
+  "py_module": "terminal_backends/managed_modal.py",
   "py_fn": "ManagedModalEnvironment.__init__",
   "inputs": [
     "hello",
@@ -36,5 +36,10 @@
   "classification": "STUB_GATE",
   "py_fn_repaired_from": "__init__",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "moved_from": "tools/environments/managed_modal.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/managed_modal.py -> terminal_backends/managed_modal.py (module moved; function present there)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: module() missing required argument 'name' (pos 1) -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

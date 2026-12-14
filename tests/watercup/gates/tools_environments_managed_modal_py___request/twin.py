@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/managed_modal.py"
+    PY_MODULE = "terminal_backends/managed_modal.py"
     PY_FN = "_request"
     C_FN = "tools_environments_managed_mod_u_request"
 

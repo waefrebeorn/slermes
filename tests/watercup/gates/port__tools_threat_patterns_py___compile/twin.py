@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/threat_patterns.py"
+    PY_MODULE = "approval/threat_patterns.py"
     PY_FN = "_compile"
     C_FN = "cli_tools_threat_patterns__compile"
 

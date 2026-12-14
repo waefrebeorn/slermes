@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/spill_safety.py"
+    PY_MODULE = "utils/spill_safety.py"
     PY_FN = "ensure_spill_dir"
     C_FN = "ensure_spill_dir"
 

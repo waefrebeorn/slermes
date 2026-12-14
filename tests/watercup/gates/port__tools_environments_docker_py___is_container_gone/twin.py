@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/environments/docker.py'
+    PY_MODULE = 'terminal_backends/docker.py'
     PY_FN = '_is_container_gone'
     C_FN = 'dk48_is_container_gone_json'
 

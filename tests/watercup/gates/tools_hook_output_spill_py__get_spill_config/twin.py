@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/hook_output_spill.py"
+    PY_MODULE = "agent/hook_output_spill.py"
     PY_FN = "get_spill_config"
     C_FN = "tools_hook_output_spill_get_spill_config"
 

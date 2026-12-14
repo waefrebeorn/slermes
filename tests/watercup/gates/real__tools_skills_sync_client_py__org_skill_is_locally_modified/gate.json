@@ -32,5 +32,9 @@
     "tools_skills_sync_client_py__org_skill_is_locally_modified"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "notes": [
+    "py_module re-pointed 2026-12-13: slermes/tools/skills_sync_client.py -> slermes/slermes/tools/skills_sync_client.py (module moved; function present there)",
+    "py_module re-point reverted 2026-12-13: not present in the quarry git rename records"
+  ]
 }

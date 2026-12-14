@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_extra_args_egress_collisions",
-  "py_module": "tools/environments/docker_egress.py",
+  "py_module": "terminal_backends/docker_egress.py",
   "py_fn": "_extra_args_egress_collisions",
   "inputs": [
     "hello",
@@ -31,5 +31,10 @@
   "previous_classification": "UNMEASURED",
   "supersedes": [
     "tools_environments_docker_py___extra_args_egress_collisions"
-  ]
+  ],
+  "moved_from": "tools/environments/docker_egress.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/docker_egress.py -> terminal_backends/docker_egress.py (module moved; function present there)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- TypeError: 'NoneType' object is not iterable -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

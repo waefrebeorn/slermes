@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/threat_patterns.py'
+    PY_MODULE = 'approval/threat_patterns.py'
     PY_FN = 'first_threat_message'
     C_FN = 'tp45_first_threat_message_json'
 

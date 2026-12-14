@@ -9,7 +9,7 @@ import hermes_cli.config as _cfg
 import tools.environments.file_sync as _fs
 from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/file_sync.py"
+    PY_MODULE = "terminal_backends/file_sync.py"
     PY_FN = "_sync_back_max_bytes"
     C_FN = "cli_tools_environments_file_sync_sync_back_max_bytes_resolve"
     def call(self, inp, inputs, idx=0):

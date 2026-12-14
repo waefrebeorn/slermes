@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/path_utils.py"
+    PY_MODULE = "terminal_backends/path_utils.py"
     PY_FN = "sanitize_task_id_for_path"
     C_FN = "sanitize_task_id_for_path"
 

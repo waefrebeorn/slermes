@@ -2,21 +2,25 @@
   "name": "port__tools_environments_docker_py___is_container_gone",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "DEAD_PATH",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "previous_classification": "DEAD_PATH",
   "c_fn": "dk48_is_container_gone_json",
   "c_src": "harness.c",
   "cflags": [],
   "extra_src": [
     "src/tools/environments/docker.c"
   ],
-  "py_module": "tools/environments/docker.py",
+  "py_module": "terminal_backends/docker.py",
   "py_fn": "_is_container_gone",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/environments/docker.py is gone from the quarry",
+  "relabel_note": "-> all 2 cups MATCH LIVE Python",
   "inputs": [
     "{\"output\": \"Error: No such container: abc\", \"patterns\": [\"No such container\"]}",
     "{\"output\": \"running fine\", \"patterns\": [\"No such container\"]}"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/environments/docker.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/docker.py -> terminal_backends/docker.py (module moved; function present there)"
+  ]
 }

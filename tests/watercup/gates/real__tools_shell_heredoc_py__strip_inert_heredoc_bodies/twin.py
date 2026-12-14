@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/shell_heredoc.py"
+    PY_MODULE = "approval/detection/shell_heredoc.py"
     PY_FN = "strip_inert_heredoc_bodies"
     C_FN = "strip_inert_heredoc_bodies"
 

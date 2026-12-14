@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "envd_u_build_security_args",
-  "py_module": "tools/environments/docker.py",
+  "py_module": "terminal_backends/docker.py",
   "py_fn": "_build_security_args",
   "inputs": [
     true,
@@ -23,9 +23,14 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__tools_environments_docker_py___build_security_args both point at tools/environments/docker.py:_build_security_args. Only one claim per function may be counted, and real__tools_environments_docker_py___build_security_args is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_classification": "REAL_GAP",
+  "classification": "REAL_GAP",
+  "relabel_note": "PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (4887c7def283) for all 2 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "previous_classification": "DUPLICATE",
   "previous_relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body.",
-  "superseded_by": "real__tools_environments_docker_py___build_security_args"
+  "superseded_by": "real__tools_environments_docker_py___build_security_args",
+  "moved_from": "tools/environments/docker.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/environments/docker.py -> terminal_backends/docker.py (module moved; function present there)"
+  ],
+  "relabeled_at": "2026-12-13"
 }

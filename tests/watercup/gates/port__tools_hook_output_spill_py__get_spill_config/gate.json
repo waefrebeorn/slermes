@@ -10,7 +10,7 @@
   "extra_src": [
     "src/tools/hook_output_spill.c"
   ],
-  "py_module": "tools/hook_output_spill.py",
+  "py_module": "agent/hook_output_spill.py",
   "py_fn": "get_spill_config",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/hook_output_spill.py is gone from the quarry",
   "inputs": [
@@ -21,5 +21,10 @@
     "{\"has_section\": true, \"enabled\": null, \"max_chars\": \"300\", \"preview_head\": 0, \"preview_tail\": 0, \"directory\": 42}"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/hook_output_spill.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/hook_output_spill.py -> agent/hook_output_spill.py (module moved; function present there)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'NoneType' object has no attribute 'get_spill_config' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }
