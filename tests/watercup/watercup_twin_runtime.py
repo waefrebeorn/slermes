@@ -454,6 +454,28 @@ class TwinBase:
                         return fn(**{x.name: obj[x.name] for x in params})
             except (TypeError, ValueError):
                 pass
+        # A fixture that is a JSON STRING is still JSON: gate.json stores every fixture as a
+        # serialised value, so the value the harness feeds is the string INSIDE the quotes.
+        # Passing the raw text made f(session_id) see the quoted form and the twin answered
+        # __HERMES_CWD_"sess-1"__ -- a systematic two-character divergence. Raw text still
+        # falls through unchanged.
+        if isinstance(inp, str) and inp[:1] == chr(34):
+            try:
+                import json as _json2
+                _v2 = _json2.loads(inp)
+            except ValueError:
+                _v2 = None
+            if isinstance(_v2, str):
+                import inspect as _ic2
+                try:
+                    _s2 = _ic2.signature(self._fn)
+                    _p2 = [x for x in _s2.parameters.values()
+                           if x.kind in (_ic2.Parameter.POSITIONAL_ONLY,
+                                         _ic2.Parameter.POSITIONAL_OR_KEYWORD)]
+                except (TypeError, ValueError):
+                    _p2 = []
+                if len(_p2) == 1:
+                    return call_fn(self._fn, _v2, [_v2], 0)
         return call_fn(self._fn, inp, inputs, idx)
 
     def trace(self, inp, inputs, idx=0):
