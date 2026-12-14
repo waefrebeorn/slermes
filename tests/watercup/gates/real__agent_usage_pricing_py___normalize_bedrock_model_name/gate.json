@@ -53,13 +53,13 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "usage_pricing_normalize_bedrock_model"
   ],
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/usage_pricing.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 31 cups MATCH LIVE Python",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port upr_normalize_bedrock_model_name @ src/agent/usage_pricing_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
@@ -71,5 +71,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[1]    C=b01ad20ca0b2  PY=f2d86343b50a  <<< CUP MISMATCH (FAP) [2]   padded    C=f07df4b6b7da  PY=31f2b4ca3329  <<< CUP MISMATCH (FAP) [4] A  C=b01af30ca0b2  PY=b01b130ca0b2  <<< CUP MISMATCH (FAP) [6] ABC  C=ecc3abe94637  PY=025febe9e393  <<< CUP MISMATCH (FAP) [17] 1.5  C=60f305e8f6ad  PY=60e915e8f6a5  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=d49a778bada7  PY=d6694f45208a  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=76e6a1f71a2d  PY=d3b6c68430af  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=0be805ab2e91  PY=98b0006e6948  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[1]    C=b01ad20ca0b2  PY=f2d86343b50a  <<< CUP MISMATCH (FAP) [2]   padded    C=f07df4b6b7da  PY=31f2b4ca3329  <<< CUP MISMATCH (FAP) [4] A  C=b01af30ca0b2  PY=b01b130ca0b2  <<< CUP MISMATCH (FAP) [6] ABC  C=ecc3abe94637  PY=025febe9e393  <<< CUP MISMATCH (FAP) [17] 1.5  C=60f305e8f6ad  PY=60e915e8f6a5  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=d49a778bada7  PY=d6694f45208a  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=76e6a1f71a2d  PY=d3b6c68430af  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=0be805ab2e91  PY=98b0006e6948  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

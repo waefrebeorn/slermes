@@ -15,6 +15,7 @@
 #include <strings.h>
 #include <math.h>
 #include <ctype.h>
+#include "py_whitespace.h"
 
 /* Mirror of Python _NOUS_DEFAULT_BASE_URL (agent/usage_pricing.py). */
 static const char *_NOUS_DEFAULT_BASE_URL = "https://inference-api.nousresearch.com/v1";
@@ -720,10 +721,15 @@ void usage_pricing_normalize_bedrock_model(const char *model, char *out, size_t 
     if (!model) { out[0] = '\0'; return; }
     char lower[256];
     size_t i = 0;
-    while (model[i] && i < sizeof(lower) - 1) {
-        lower[i] = (char)tolower((unsigned char)model[i]); i++;
+    /* The reference is _strip_prefix(model.lower().strip(), ...) -- the STRIP comes first, so a padded id
+     * ("  us.anthropic.claude-4.7  ") is trimmed before the region-prefix test. Without it the prefix check
+     * never matched and the padding survived into the answer. */
+    {
+        const char *b = NULL, *e = NULL;
+        py_strip_bounds(model, &b, &e);
+        for (const char *q = b; q < e && i < sizeof(lower) - 1; q++) lower[i++] = (char)tolower((unsigned char)*q);
+        lower[i] = '\0';
     }
-    lower[i] = '\0';
     const char *prefixes[] = {"global.", "us.", "eu.", "apac.", "ap.",
                                "au.", "jp.", "ca.", "sa.", "me.", "af."};
     for (int k = 0; k < 11; k++) {
@@ -744,11 +750,14 @@ void usage_pricing_normalize_bedrock_model(const char *model, char *out, size_t 
         for (; *p; p++) if (!isdigit((unsigned char)*p)) { all_digit = 0; break; }
         if (all_digit) { *colon = '\0'; len = colon - out; }
     }
+    /* -v\d+$ : the reference is a regex, so the version may have MANY digits ("-v12"). The old check only
+     * looked at one trailing digit, so "claude-opus-4-7-v12" kept "-v1" and reported "...-v12" as the
+     * normalized id. Walk backwards over the whole digit run. */
     char *vdash = NULL;
-    if (len >= 2 && out[len-2] == '-' && out[len-3] == 'v' && isdigit((unsigned char)out[len-1])) {
-        vdash = out + len - 3;
-    } else if (len >= 3 && out[len-3] == '-' && out[len-2] == 'v' && isdigit((unsigned char)out[len-1])) {
-        vdash = out + len - 3;
+    if (len >= 3 && isdigit((unsigned char)out[len-1])) {
+        size_t d = len - 1;
+        while (d > 0 && isdigit((unsigned char)out[d-1])) d--;
+        if (d >= 2 && out[d-1] == 'v' && out[d-2] == '-') vdash = out + d - 2;
     }
     if (vdash) { *vdash = '\0'; len = vdash - out; }
     if (len >= 9 && out[len-9] == '-') {

@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "usage_pricing.h"
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
@@ -71,11 +72,21 @@ char *upr_resolve_billing_route(const char *model_name, const char *provider, co
 
 /* PoP: upr_normalize_bedrock_model_name @ agent/usage_pricing.py:_normalize_bedrock_model_name */
 char *upr_normalize_bedrock_model_name(const char *model) {
-    /* Python: bare foundation-model form. */
+    /* DELEGATES to the faithful implementation. This used to be a stub that only looked for
+     * "foundation-model/" and returned the tail -- none of the reference's work: no lowercasing, no
+     * region-prefix strip (global./us./eu./apac./...), no dotted-version mapping (4.7 -> 4-7), no
+     * :N / -vN / -YYYYMMDD trailer removal. Two implementations of one reference is how a gate ends up
+     * measuring the stub while the real port sits next to it: "A" answered "A" here and "a" in Python.
+     *
+     * The reference is a pure string transform, so the foundation-model/ tail is handled by the same
+     * code path (prefixes, versions and trailers all still apply after it). */
     if (!model) return NULL;
     const char *p = strstr(model, "foundation-model/");
-    if (!p) return strdup(model);
-    return strdup(p + strlen("foundation-model/"));
+    if (p) p += strlen("foundation-model/");
+    else p = model;
+    char out[512];
+    usage_pricing_normalize_bedrock_model(p, out, sizeof out);
+    return strdup(out);
 }
 
 /* PoP: upr_openrouter_pricing_entry @ agent/usage_pricing.py:_openrouter_pricing_entry */
