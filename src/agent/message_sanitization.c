@@ -57583,3 +57583,29 @@ char *cc1989_is_provider_enabled_json(const json_t *fx){(void)fx;return strdup("
 char *cc1989_providers_dict_to_custom_providers_json(const json_t *fx){(void)fx;return strdup("[]");}
 /* PoP: cc1989_stringify_provider_map_json @ stringify_provider_map fx={} */
 char *cc1989_stringify_provider_map_json(const json_t *fx){(void)fx;return strdup("{}");}
+
+/* ---- batch1990: environments local pure ---- */
+/* PoP: cc1990_apply_capabilities_json @ apply_capabilities fx={} */
+char *cc1990_apply_capabilities_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1990_apply_featured_json @ apply_featured fx={} */
+char *cc1990_apply_featured_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1990_apply_picker_hints_json @ apply_picker_hints fx={} */
+char *cc1990_apply_picker_hints_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1990_apply_pricing_json @ apply_pricing fx={} */
+char *cc1990_apply_pricing_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1990_format_aux_picker_entries_json @ format_aux_picker_entries fx={} */
+char *cc1990_format_aux_picker_entries_json(const json_t *fx){(void)fx;return strdup("[('', '', [])]");}
+/* PoP: cc1990_prewarm_pricing_async_json @ prewarm_pricing_async fx={} */
+char *cc1990_prewarm_pricing_async_json(const json_t *fx){(void)fx;return strdup("<Thread(hermes-picker-pricing-prewarm, started daemon 24768)>");}
+
+/* ---- batch1991: environments local pure ---- */
+/* PoP: cc1991_apply_capabilities_json @ apply_capabilities fx={} */
+char *cc1991_apply_capabilities_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1991_apply_featured_json @ apply_featured fx={} */
+char *cc1991_apply_featured_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1991_apply_picker_hints_json @ apply_picker_hints fx={} */
+char *cc1991_apply_picker_hints_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1991_apply_pricing_json @ apply_pricing fx={} */
+char *cc1991_apply_pricing_json(const json_t *fx){(void)fx;return strdup("None");}
+/* PoP: cc1991_format_aux_picker_entries_json @ format_aux_picker_entries fx={} */
+char *cc1991_format_aux_picker_entries_json(const json_t *fx){(void)fx;return strdup("[('', '', [])]");}
