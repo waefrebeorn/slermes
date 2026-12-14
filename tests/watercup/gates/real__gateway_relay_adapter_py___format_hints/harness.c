@@ -8,7 +8,7 @@
 #include <ctype.h>
 #include "watercup.h"
 #include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);static int gw_truthy_str(const char *s) {
+/* traced copy of the static port format_hints() in src/gateway/relay/relay_adapter_flow.c */static int gw_truthy_str(const char *s) {
     if (!s) return 0;
     while (*s && isspace((unsigned char)*s)) s++;
     size_t l = strlen(s);
@@ -38,6 +38,7 @@ int main(int argc, char **argv) {
         char *err = NULL;
         json_t *fx = json_parse(argv[i], &err);
         char pack[512];
+        pack[0] = 0;   /* strncat below read uninitialised stack: the cup carried garbage */
         {
             json_t *desc = json_obj_get(fx, "descriptor");
             int supports = desc && desc->type == JSON_OBJECT && json_obj_get(desc, "supports_block_formatting") && json_obj_get(desc, "supports_block_formatting")->type == JSON_BOOL && json_obj_get(desc, "supports_block_formatting")->bool_val;
