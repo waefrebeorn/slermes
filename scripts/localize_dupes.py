@@ -18,7 +18,9 @@ Usage:
   python scripts/localize_dupes.py            # report
   python scripts/localize_dupes.py --write    # apply objcopy
 """
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -60,6 +62,56 @@ import atexit as _atexit
 _atexit.register(_flush_cache)
 
 
+_NM = None
+
+
+def _nm():
+    """The toolchain's nm, resolved once.
+
+    `nm` is not on PATH on Windows; the binutils that ships beside the compiler is. Ask the compiler
+    where its nm is (`gcc -print-prog-name=nm`) before falling back to names on PATH, and treat a
+    missing nm as a hard error: with no symbols the duplicate scan reports "0 duplicated symbols",
+    nothing gets localized, and the link dies with dozens of "multiple definition" errors that read
+    like a source conflict.
+    """
+    global _NM
+    if _NM:
+        return _NM
+    compilers = []
+    cc = os.environ.get("CC", "")
+    if cc:
+        compilers.append(cc.split()[0])
+    compilers += ["gcc", "cc", "clang"]
+    for comp in compilers:
+        try:
+            r = subprocess.run([comp, "-print-prog-name=nm"], capture_output=True, text=True, timeout=20)
+            cand = (r.stdout or "").strip()
+            if r.returncode == 0 and cand and os.path.exists(cand):
+                _NM = cand
+                return _NM
+        except Exception:
+            continue
+        try:
+            which = shutil.which(comp)
+        except Exception:
+            which = None
+        if which:
+            d = os.path.dirname(which)
+            for c in (os.path.join(d, "nm.exe"), os.path.join(d, "nm")):
+                if os.path.exists(c):
+                    _NM = c
+                    return _NM
+    for c in ("nm", "llvm-nm", "gcc-nm"):
+        try:
+            r = subprocess.run([c, "--version"], capture_output=True, text=True, timeout=20)
+            if r.returncode == 0:
+                _NM = c
+                return _NM
+        except Exception:
+            continue
+    raise SystemExit("localize_dupes: no nm found (set CC so its binutils can be located, or put nm on PATH)")
+
+
 def _fingerprint(obj: str):
     """(mtime_ns, size) -- enough to know an object has not been rescanned for nothing.
 
@@ -79,16 +131,19 @@ def scan(obj):
         return _CACHE[obj]
     fp = _fingerprint(obj)
     cached = _DISK.get(obj)
-    if fp is not None and cached and cached.get("fp") == fp:
+    if fp is not None and cached and cached.get("fp") == fp and cached.get("d"):
         d = {k: v for k, v in cached["d"]}
         u = set(cached["u"])
         _CACHE[obj] = (d, u)
         return _CACHE[obj]
     try:
-        out = subprocess.run(["nm", "-g", obj], cwd=str(REPO),
+        out = subprocess.run([_nm(), "-g", obj], cwd=str(REPO),
                              capture_output=True, text=True, errors="replace").stdout
-    except Exception:
-        out = ""
+    except Exception as e:
+        # Silence here is what broke the whole build: with no `nm` on PATH this returned "" for
+        # every object, the duplicate scan found NOTHING, nothing was localized, and the link died
+        # with 70 "multiple definition" errors that look like a source conflict.
+        raise SystemExit("localize_dupes: cannot read symbols from %s: %s" % (obj, e))
     d, u = {}, set()
     for line in out.splitlines():
         p = line.split()

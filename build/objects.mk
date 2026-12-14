@@ -519,6 +519,7 @@ CUPBOARD_ORPHANS = src/port_missing_impl.o src/acp/acp_protocol.o \
     src/persistence/core/identity.o \
     src/persistence/gateway/__init__.o \
     src/persistence/housekeeping/__init__.o \
+    src/persistence/session_turns.o \
     src/persistence/housekeeping/state_meta.o \
     src/persistence/sqlite/__init__.o \
     src/persistence/sqlite/_registry.o \
@@ -1472,7 +1473,7 @@ CUPBOARD_HERMES_CLI = src/hermes_cli/partial_compress.o \
  src/hermes_cli/skin_cmd.o src/hermes_cli/skills_hub.o \
  src/hermes_cli/setup_whatsapp_cloud.o src/hermes_cli/setup_hidden_env.o \
  src/hermes_cli/sessions_cmd.o src/hermes_cli/session_filters.o \
- src/hermes_cli/session_export_html.o src/hermes_cli/send_cmd.o \
+ src/hermes_cli/session_export_bits.o src/hermes_cli/session_export_html.o src/hermes_cli/send_cmd.o \
  src/hermes_cli/security_audit_startup.o src/hermes_cli/secrets_cli.o \
  src/hermes_cli/secret_prompt.o src/hermes_cli/route_identity.o \
  src/hermes_cli/relaunch.o src/hermes_cli/pty_session.o \
