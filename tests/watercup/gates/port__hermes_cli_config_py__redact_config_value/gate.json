@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "config_redact_config_value_json",
-  "py_module": "hermes_cli/config.py",
+  "py_module": "hermes_cli/config_secret_display.py",
   "py_fn": "redact_config_value",
   "inputs": [
     "{\"api_key\":\"sk-1234567890abcdef\",\"model\":\"gpt\"}",
@@ -43,5 +43,9 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured). Was BUILD FAIL over an invented first4+**** stub. Implemented recursive structural masking per LIVE: secret-key classification (env-set/suffixes/folded leaf), maskable text (bool/number/string), ${VAR} placeholder exemption, mask_secret semantics (control strip, <12 -> ***, head4...tail4), depth>20 passthrough.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/config.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/config.py -> hermes_cli/config_secret_display.py (upstream split: the module exists, the function moved)"
+  ]
 }

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/tts_tool.py'
+    PY_MODULE = 'speech/synthesis/delivery.py'
     PY_FN = '_resolve_max_text_length'
     C_FN = 'tts47_resolve_max_text_length_json'
 

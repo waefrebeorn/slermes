@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='cli.py'
+    PY_MODULE='hermes_cli/cli_status_bar_mixin.py'
     PY_FN='_pet_start_anim'
     C_FN='cc1239_pet_start_anim_json'
 

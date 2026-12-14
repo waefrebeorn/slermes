@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/daemon_pool.py"
+    PY_MODULE = "agent/daemon_pool.py"
     PY_FN = "_adjust_thread_count"
     C_FN = "tools_daemon_pool_u_adjust_thread_count"
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/models.py'
+    PY_MODULE='hermes_cli/models_pricing.py'
     PY_FN='nous_policy_allowed_ids'
     C_FN='cc1342_nous_policy_allowed_ids_json'
 

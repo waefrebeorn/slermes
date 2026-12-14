@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_qwen.py"
     PY_FN = "_qwen_access_token_is_expiring"
     C_FN = "au_qwen_expiring_json"
 
@@ -12,7 +12,7 @@ class _Twin(TwinBase):
         import sys as _sys
         import time as _time
         fx = _json.loads(inp)
-        mod = _sys.modules.get("hermes_cli.auth")
+        mod = self._mod
         _orig = mod.time.time
         mod.time.time = lambda: fx.get("now") or 0.0
         try:

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "antr_base_url_needs_context_1m_beta",
-  "py_module": "agent/anthropic_adapter.py",
+  "py_module": "agent/anthropic_endpoints.py",
   "py_fn": "_base_url_needs_context_1m_beta",
   "inputs": [
     "https://api.anthropic.com",
@@ -32,5 +32,9 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "fixtures were degenerate; inputs now include an azure.com URL (true) and non-azure negatives. 5/5 MATCH.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "agent/anthropic_adapter.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: agent/anthropic_adapter.py -> agent/anthropic_endpoints.py (upstream split: the module exists, the function moved)"
+  ]
 }

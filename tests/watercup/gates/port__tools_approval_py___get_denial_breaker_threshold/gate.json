@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ap40_get_denial_breaker_threshold_json",
-  "py_module": "tools/approval.py",
+  "py_module": "approval/gate.py",
   "py_fn": "_get_denial_breaker_threshold",
   "inputs": [
     "{\"config\": {\"denial_breaker_threshold\": 5}}",
@@ -39,5 +39,9 @@
   "na_class": "zero-params",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new ap40_get_denial_breaker_threshold_json. wc_fast MATCH, 6 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/approval.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval.py -> approval/gate.py (upstream split; the module still exists, the function moved)"
+  ]
 }

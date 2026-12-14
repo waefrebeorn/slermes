@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/relay/adapter.py'
+    PY_MODULE='gateway/relay/adapter_discord_interaction.py'
     PY_FN='_render_interaction_options'
     C_FN='cc737_render_interaction_options_json'
 

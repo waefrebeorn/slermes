@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ug77_get_origin_url_json",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/update_cmd_git.py",
   "py_fn": "_get_origin_url",
   "inputs": [
     "{\"fx_hex\": \"7b227374646f7574223a202268747470733a2f2f6769746875622e636f6d2f4e6f757352657365617263682f6865726d65732d6167656e742e676974227d\"}",
@@ -30,5 +30,9 @@
   "classification": "PORTED",
   "relabel_note": "Re-verified 2026-12-13: the twin patched _git_stdout (the wrapper) and raised, bypassing the real `with suppress(Exception)`; a failed git run must surface as subprocess.CalledProcessError from the INNER _git_run so the wrapper returns None, and a null stdout must reach .strip() to raise inside the same suppression. Twin patched at the inner runner; 4/4 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/main.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/main.py -> hermes_cli/update_cmd_git.py (upstream split: the module exists, the function moved)"
+  ]
 }

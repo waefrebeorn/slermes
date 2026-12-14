@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_search.py"
+    PY_MODULE = "tools/deferral.py"
     PY_FN = "_core_tool_names"
     C_FN = "cli_tools_tool_search__core_tool_names"
 

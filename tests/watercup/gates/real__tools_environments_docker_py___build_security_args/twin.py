@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/managed_uv.py'
+    PY_MODULE='terminal_backends/docker.py'
     PY_FN='_build_security_args'
     C_FN='cc1437_build_security_args_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/approval.py'
+    PY_MODULE='approval/prompt.py'
     PY_FN='prompt_dangerous_approval'
     C_FN='cc1320_prompt_dangerous_approval_json'
 

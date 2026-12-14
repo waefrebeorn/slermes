@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/env_passthrough.py"
+    PY_MODULE = "terminal_backends/env_passthrough.py"
     PY_FN = "_is_hermes_provider_credential"
     C_FN = "_is_hermes_provider_credential"
 

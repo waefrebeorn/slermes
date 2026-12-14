@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/env_passthrough.py"
+    PY_MODULE = "terminal_backends/env_passthrough.py"
     PY_FN = "_get_allowed"
     C_FN = "cli_tools_env_passthrough__get_allowed"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_credential_files__safe_skills_path",
-  "py_module": "tools/credential_files.py",
+  "py_module": "terminal_backends/credential_files.py",
   "py_fn": "_safe_skills_path",
   "inputs": [
     "/skills/main",
@@ -35,5 +35,9 @@
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
   "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy of the WRONG function (clear_credential_files void, constant cup). Rewired to the real cli_tools_credential_files__safe_skills_path. Windows Path.__str__ backslashes normalized in twin call (platform rendering). Symlink arm unmeasured: Python returns a random mkdtemp copy path and the C port does not scan for symlinks. wc_fast MATCH, 4 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/credential_files.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)"
+  ]
 }

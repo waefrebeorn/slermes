@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/run.py'
+    PY_MODULE='gateway/run_notifications_ownership.py'
     PY_FN='GatewayRunner._resolve_async_delegation_session'
     C_FN='cc1029_resolve_async_delegation_session_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/main.py'
+    PY_MODULE='hermes_cli/main_dashboard.py'
     PY_FN='_finalize_update_output'
     C_FN='cc641_finalize_update_output_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/code_execution_tool.py"
+    PY_MODULE = "tools/code_execution_env.py"
     PY_FN = "_resolve_child_cwd"
     C_FN = "cet41_resolve_child_cwd_json"
 
@@ -15,7 +15,7 @@ class _Twin(TwinBase):
         import tools.terminal_tool as _tt
         import tools.file_tools_paths as _ftp
         import agent.runtime_cwd as _rc
-        mod = _sys.modules.get("tools.code_execution_tool")
+        mod = self._mod
         _o1 = getattr(_tt, "get_session_cwd", None)
         _o2 = getattr(_ftp, "_registered_task_cwd_override", None)
         _o3 = getattr(_rc, "scope_terminal_cwd", None)

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/config.py'
+    PY_MODULE='hermes_constants.py'
     PY_FN='get_managed_system'
     C_FN='cc1128_get_managed_system_json'
 

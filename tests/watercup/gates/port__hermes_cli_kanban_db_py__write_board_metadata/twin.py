@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/kanban_db.py'
+    PY_MODULE='hermes_cli/kanban_db_boards.py'
     PY_FN='write_board_metadata'
     C_FN='cc1311_write_board_metadata_json'
 

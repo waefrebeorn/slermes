@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc900_host_pid_is_ours_json",
-  "py_module": "tools/process_registry.py",
+  "py_module": "terminal_backends/process_registry.py",
   "py_fn": "_host_pid_is_ours",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -28,5 +28,9 @@
   "note": "PORTED (measured shape). Host pid is ours dead-pid arm (seam primed).",
   "previous_classification": "PORTED",
   "evidence_level": "fixture_constant",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/process_registry.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/process_registry.py -> terminal_backends/process_registry.py (upstream split: the module exists, the function moved)"
+  ]
 }

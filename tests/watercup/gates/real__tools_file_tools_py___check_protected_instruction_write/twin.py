@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/file_tools.py'
+    PY_MODULE='tools/file_tools_write_guards.py'
     PY_FN='_check_protected_instruction_write'
     C_FN='cc1363_check_protected_instruction_write_json'
 

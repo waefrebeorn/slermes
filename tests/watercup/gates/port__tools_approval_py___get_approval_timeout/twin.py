@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "approval/context.py"
     PY_FN = "_get_approval_timeout"
     C_FN = "ac40_get_approval_timeout_json"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool_sudo.py"
+    PY_MODULE = "terminal_backends/sudo.py"
     PY_FN = "_read_shell_token"
     C_FN = "_read_shell_token"
 

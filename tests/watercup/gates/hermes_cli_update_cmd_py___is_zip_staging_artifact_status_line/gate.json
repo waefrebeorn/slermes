@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "uc_is_zip_staging_line_json",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_zip.py",
   "py_fn": "_is_zip_staging_artifact_status_line",
   "inputs": [
     "{\"line\": \"?? .hermes-update-zip-swap\"}",
@@ -35,5 +35,9 @@
     "port__hermes_cli_update_cmd_py___is_zip_staging_artifact_status_line"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/update_cmd.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/update_cmd.py -> hermes_cli/update_cmd_zip.py (upstream split: the module exists, the function moved)"
+  ]
 }

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/approval.py'
+    PY_MODULE='approval/gate.py'
     PY_FN='has_blocking_approval'
     C_FN='cc1320_has_blocking_approval_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/session.py'
+    PY_MODULE='gateway/session_transcript.py'
     PY_FN='_rebuild_fts_once'
     C_FN='cc1221_rebuild_fts_once_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_common.py"
     PY_FN = "_detect_line_ending"
     C_FN = "fo43_detect_line_ending_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("tools.file_operations")
+        mod = self._mod
         _r = mod._detect_line_ending(fx.get("sample") or "")
         return "null" if _r is None else _r
 

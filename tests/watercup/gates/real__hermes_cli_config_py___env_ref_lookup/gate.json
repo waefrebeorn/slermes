@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "config_py_env_ref_lookup",
-  "py_module": "hermes_cli/config.py",
+  "py_module": "hermes_cli/config_env_refs.py",
   "py_fn": "_env_ref_lookup",
   "inputs": [
     "WC_LOOKUP_VAR",
@@ -29,5 +29,9 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Core = plain env lookup (LIVE secret-scope branch has no C-core equivalent; documented).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/config.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/config.py -> hermes_cli/config_env_refs.py (upstream split: the module exists, the function moved)"
+  ]
 }

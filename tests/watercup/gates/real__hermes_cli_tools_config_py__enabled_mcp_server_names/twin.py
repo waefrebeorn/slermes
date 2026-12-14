@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/tools_config.py'
+    PY_MODULE='tools/toolsets.py'
     PY_FN='enabled_mcp_server_names'
     C_FN='cc1247_enabled_mcp_server_names_json'
 

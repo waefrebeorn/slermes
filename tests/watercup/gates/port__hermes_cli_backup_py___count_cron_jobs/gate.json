@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "backup_count_cron_jobs",
-  "py_module": "hermes_cli/backup.py",
+  "py_module": "hermes_cli/backup_restore.py",
   "py_fn": "_count_cron_jobs",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_9b2oxi0x.txt",
@@ -37,5 +37,9 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: NON-DISCRIMINATING: every input produced one cup (C=3fadeb8613667589 Py=a66fe622c3b56dbb) -- the fix",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/backup.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/backup.py -> hermes_cli/backup_restore.py (upstream split: the module exists, the function moved)"
+  ]
 }

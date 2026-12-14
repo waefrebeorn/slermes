@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/stream_consumer.py"
+    PY_MODULE = "gateway/stream_consumer_fences.py"
     PY_FN = "ensure_closed_code_fences"
     C_FN = "sc_ensure_closed_fences_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("gateway.stream_consumer")
+        mod = self._mod
         return mod.ensure_closed_code_fences(fx.get("text") or "")
 
     def norm(self, c, result):

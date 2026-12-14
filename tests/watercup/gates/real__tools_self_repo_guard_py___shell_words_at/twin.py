@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/self_repo_guard.py'
+    PY_MODULE='approval/detection/self_repo_guard.py'
     PY_FN='_shell_words_at'
     C_FN='cc1449_shell_words_at_json'
 

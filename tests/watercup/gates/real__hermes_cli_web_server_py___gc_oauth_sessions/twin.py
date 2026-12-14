@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/web_routers/oauth.py'
+    PY_MODULE='hermes_cli/web_server_oauth.py'
     PY_FN='_gc_oauth_sessions'
     C_FN='cc1797_gc_oauth_sessions_json'
 

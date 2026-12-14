@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/session.py'
+    PY_MODULE='tests/gateway/test_cache_expiry_release.py'
     PY_FN='_db_for_key'
     C_FN='cc1219_db_for_key_json'
 

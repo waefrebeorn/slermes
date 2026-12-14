@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/update_cmd.py'
+    PY_MODULE='hermes_cli/update_cmd_maint.py'
     PY_FN='_post_update_sqlite_runtime_status'
     C_FN='cc802_post_update_sqlite_runtime_status_json'
 

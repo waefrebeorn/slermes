@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "uc74_branch_head_label_json",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_git.py",
   "py_fn": "_branch_head_label",
   "inputs": [
     "{\"fx_hex\": \"7b226272616e6368223a20226d61696e5c6e222c20226272616e63685f7263223a20302c2022736861223a2022616263313233345c6e222c20227368615f7263223a20307d\"}",
@@ -35,5 +35,9 @@
   "previous_classification": "PORTED",
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR (untraceable): hermes_cli/update_cmd.py:_branch_head_label \u2014 excluded from tracing (executes d",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/update_cmd.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/update_cmd.py -> hermes_cli/update_cmd_git.py (upstream split: the module exists, the function moved)"
+  ]
 }

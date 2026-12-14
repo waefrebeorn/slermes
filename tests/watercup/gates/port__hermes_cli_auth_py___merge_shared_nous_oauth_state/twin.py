@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'hermes_cli/auth.py'
+    PY_MODULE = 'hermes_cli/auth_nous.py'
     PY_FN = '_merge_shared_nous_oauth_state'
     C_FN = 'auth69_merge_shared_json'
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auth53_migrate_stale_nous_portal_url_json",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_migrate_stale_nous_portal_url",
   "inputs": [
     "{\"fx_hex\": \"7b2270726f766964657273223a207b226e6f7573223a207b22706f7274616c5f626173655f75726c223a202268747470733a2f2f6170692e6e6f757372657365617263682e636f6d222c20226170695f6b6579223a2022736b2d78227d7d7d\"}",
@@ -37,5 +37,9 @@
   "relabel_note": "PORTED (measured 2026-12-10): new auth53_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Migrate stale nous portal url (seams primed).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/auth.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)"
+  ]
 }

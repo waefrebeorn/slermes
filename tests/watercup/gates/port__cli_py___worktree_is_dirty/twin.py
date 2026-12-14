@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'cli.py'
+    PY_MODULE = 'hermes_cli/worktree_ops.py'
     PY_FN = '_worktree_is_dirty'
     C_FN = 'cc426_worktree_is_dirty_json'
 

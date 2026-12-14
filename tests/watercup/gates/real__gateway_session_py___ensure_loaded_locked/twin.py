@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/session.py'
+    PY_MODULE='gateway/session_persistence.py'
     PY_FN='_ensure_loaded_locked'
     C_FN='cc1219_ensure_loaded_locked_json'
 

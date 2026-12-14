@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'hermes_cli/update_cmd.py'
+    PY_MODULE = 'hermes_cli/update_cmd_fleet.py'
     PY_FN = '_for_each_systemd_gateway_unit'
     C_FN = 'cc440_for_each_unit_json'
 

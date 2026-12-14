@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/environments/base.py'
+    PY_MODULE='terminal_backends/environment.py'
     PY_FN='BaseEnvironment._wrap_command'
     C_FN='cc1330_wrap_command2_json'
 

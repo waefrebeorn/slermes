@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/main.py'
+    PY_MODULE='hermes_cli/update_cmd_git.py'
     PY_FN='_sync_with_upstream_if_needed'
     C_FN='cc569_sync_upstream_json'
 

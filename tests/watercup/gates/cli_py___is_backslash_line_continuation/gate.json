@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc317_backslash_cont_json",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_terminal_input.py",
   "py_fn": "_is_backslash_line_continuation",
   "inputs": [
     "{\"fx_hex\": \"7b2274657874223a20226563686f206869205c5c222c20226566666f7274223a202268696768222c2022726177223a202266617374227d\"}"
@@ -30,5 +30,9 @@
     "port__cli_py___is_backslash_line_continuation"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "cli.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/cli_terminal_input.py (upstream split: the module exists, the function moved)"
+  ]
 }

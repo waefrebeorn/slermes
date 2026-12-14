@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/run.py'
+    PY_MODULE='gateway/run_adapters.py'
     PY_FN='GatewayRunner._adapter_disconnect_timeout_secs'
     C_FN='cc1002_adapter_disconnect_timeout_secs_json'
 

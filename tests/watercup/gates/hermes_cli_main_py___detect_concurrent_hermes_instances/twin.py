@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/main.py'
+    PY_MODULE='hermes_cli/dashboard_procs.py'
     PY_FN='_detect_concurrent_hermes_instances'
     C_FN='cc482_detect_concurrent_json'
 

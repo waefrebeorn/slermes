@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool_sudo.py"
+    PY_MODULE = "terminal_backends/sudo.py"
     PY_FN = "_rewrite_real_sudo_invocations"
     C_FN = "_rewrite_real_sudo_invocations"
 

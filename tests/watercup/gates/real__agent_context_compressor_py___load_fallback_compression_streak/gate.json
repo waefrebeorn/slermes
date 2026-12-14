@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc_flow_load_fallback_compression_streak",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "agent/context_compressor_durable.py",
   "py_fn": "_load_fallback_compression_streak",
   "inputs": [
     "{\"session_id\": \"s1\", \"stored\": 5, \"initial\": 9}",
@@ -37,5 +37,10 @@
   "supersedes": [
     "agent_context_compressor_py___load_fallback_compression_streak"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "agent/context_compressor.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: agent/context_compressor.py -> agent/context_compressor_durable.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 10 input(s) -- AttributeError: module 'agent.context_compressor_durable' has no attribute 'ContextCompressor' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

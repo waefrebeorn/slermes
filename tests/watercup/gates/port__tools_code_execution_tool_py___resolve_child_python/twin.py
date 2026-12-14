@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/code_execution_tool.py"
+    PY_MODULE = "tools/code_execution_env.py"
     PY_FN = "_resolve_child_python"
     C_FN = "code_exec_resolve_child_python"
 

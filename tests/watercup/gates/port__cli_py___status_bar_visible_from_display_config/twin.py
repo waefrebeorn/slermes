@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_terminal_input.py"
     PY_FN = "_status_bar_visible_from_display_config"
     C_FN = "cli_status_bar_visible_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("cli")
+        mod = self._mod
         return "true" if mod._status_bar_visible_from_display_config(fx.get("display_config")) else "false"
 
     def norm(self, c, result):

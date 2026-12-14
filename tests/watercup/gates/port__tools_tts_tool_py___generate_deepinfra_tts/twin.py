@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/tts_tool.py'
+    PY_MODULE='speech/synthesis/openai_compatible.py'
     PY_FN='_generate_deepinfra_tts'
     C_FN='cc1210_generate_deepinfra_tts_json'
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_mask_heredocs",
-  "py_module": "tools/self_repo_guard.py",
+  "py_module": "approval/detection/self_repo_guard.py",
   "py_fn": "_mask_heredocs",
   "inputs": [
     "{\"command\": \"git status\", \"expected\": \"('git status', [])\"}"
@@ -24,5 +24,9 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Mask heredocs no-heredoc arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Mask heredocs no-heredoc arm (probe-adjusted).",
+  "moved_from": "tools/self_repo_guard.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/self_repo_guard.py -> approval/detection/self_repo_guard.py (upstream split: the module exists, the function moved)"
+  ]
 }

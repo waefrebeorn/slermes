@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'hermes_cli/auth.py'
+    PY_MODULE = 'hermes_cli/auth_nous.py'
     PY_FN = '_nous_inference_env_override'
     C_FN = 'auth52_nous_inference_env_override_json'
     NORM_NONE = True

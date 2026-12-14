@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_luminance_json",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_render.py",
   "py_fn": "_luminance_from_hex",
   "inputs": [
     "{\"hex_str\": \"#FF8800\"}",
@@ -43,5 +43,10 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new cli_luminance_json. wc_fast MATCH, 6 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "cli.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/cli_render.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 6 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

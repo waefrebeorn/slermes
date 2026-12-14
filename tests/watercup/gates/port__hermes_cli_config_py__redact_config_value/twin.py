@@ -8,7 +8,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "hermes_cli/config_secret_display.py"
     PY_FN = "redact_config_value"
     C_FN = "config_redact_config_value_json"
 

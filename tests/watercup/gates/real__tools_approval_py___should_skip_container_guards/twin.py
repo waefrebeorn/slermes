@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/approval.py'
+    PY_MODULE='approval/gate.py'
     PY_FN='_should_skip_container_guards'
     C_FN='cc1322_should_skip_container_guards_json'
 

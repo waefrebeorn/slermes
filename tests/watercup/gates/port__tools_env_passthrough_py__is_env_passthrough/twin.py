@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/env_passthrough.py"
+    PY_MODULE = "terminal_backends/env_passthrough.py"
     PY_FN = "is_env_passthrough"
     C_FN = "ep42_is_env_passthrough_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("tools.env_passthrough")
+        mod = self._mod
         _o1 = getattr(mod, "_get_allowed", None)
         _o2 = getattr(mod, "_load_config_passthrough", None)
         _o3 = getattr(mod, "_is_hermes_provider_credential", None)

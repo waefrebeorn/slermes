@@ -10,7 +10,7 @@ from pathlib import Path
 from watercup_twin_runtime import TwinBase
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
+    PY_MODULE = "gateway/platforms/base_image_sniff.py"
     PY_FN = "_looks_like_image"
     C_FN = "gw_looks_image_core"
 

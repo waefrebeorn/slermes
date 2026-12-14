@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gw_busy_profile_core",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_config_loaders.py",
   "py_fn": "_busy_profile_name_for_source",
   "inputs": [
     "{\"multiplex\": true, \"source_profile\": \"work\", \"resolver_raises\": false, \"resolved\": \"other\"}",
@@ -31,5 +31,10 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "note": "PORTED (measured core). Resolver seam fed.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "gateway/run.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/run.py -> gateway/run_config_loaders.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 4 input(s) -- AttributeError: module 'gateway.run_config_loaders' has no attribute 'GatewayRunner' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

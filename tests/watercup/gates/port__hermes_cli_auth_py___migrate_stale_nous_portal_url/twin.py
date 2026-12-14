@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'hermes_cli/auth.py'
+    PY_MODULE = 'hermes_cli/auth_nous.py'
     PY_FN = '_migrate_stale_nous_portal_url'
     C_FN = 'auth53_migrate_stale_nous_portal_url_json'
     NORM_NONE = True

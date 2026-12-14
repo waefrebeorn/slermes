@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/environments/local.py'
+    PY_MODULE='terminal_backends/local.py'
     PY_FN='_prepend_hermes_bin_dir'
     C_FN='cc1334_prepend_hermes_bin_dir_json'
 

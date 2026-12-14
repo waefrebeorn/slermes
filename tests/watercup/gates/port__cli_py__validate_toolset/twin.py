@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='cli.py'
+    PY_MODULE='tools/toolsets.py'
     PY_FN='validate_toolset'
     C_FN='cc787_validate_toolset_json'
 

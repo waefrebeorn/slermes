@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='cli.py'
+    PY_MODULE='hermes_cli/cli_render.py'
     PY_FN='_query_osc11_background'
     C_FN='cc776_query_osc11_background_json'
 

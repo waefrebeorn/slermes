@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/session.py'
+    PY_MODULE='gateway/session_recovery.py'
     PY_FN='_query_recoverable_session'
     C_FN='cc1221_query_recoverable_session_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/main.py'
+    PY_MODULE='hermes_cli/backup.py'
     PY_FN='cmd_backup'
     C_FN='cc635_cmd_backup_json'
 

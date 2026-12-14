@@ -12,7 +12,7 @@ class _Twin(TwinBase):
         import sys as _sys
         fx = _json.loads(inp)
         import os as _os
-        mod = _sys.modules.get("tools.environments.managed_modal")
+        mod = self._mod
         _orig_env = _os.environ.get("MM_TIMEOUT_TEST")
         if fx.get("env") is None:
             _os.environ.pop("MM_TIMEOUT_TEST", None)

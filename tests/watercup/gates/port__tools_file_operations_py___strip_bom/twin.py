@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_common.py"
     PY_FN = "_strip_bom"
     C_FN = "fo43_strip_bom_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("tools.file_operations")
+        mod = self._mod
         _t, _had = mod._strip_bom(fx.get("text") or "")
         return "%s|%s" % (_t, str(_had).lower())
 

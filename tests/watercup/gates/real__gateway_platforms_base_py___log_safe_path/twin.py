@@ -10,7 +10,7 @@ from pathlib import Path
 from watercup_twin_runtime import TwinBase
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
+    PY_MODULE = "gateway/platforms/base_log_safety.py"
     PY_FN = "_log_safe_path"
     C_FN = "gw_log_safe_core"
 

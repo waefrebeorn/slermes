@@ -10,7 +10,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "hermes_constants.py"
     PY_FN = "_chown_to_hermes_uid"
     C_FN = "config_py_chown_to_hermes_uid"
 

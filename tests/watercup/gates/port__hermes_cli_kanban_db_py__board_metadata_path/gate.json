@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc368_board_metadata_json",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_boards.py",
   "py_fn": "board_metadata_path",
   "inputs": [
     "{\"fx_hex\": \"7b22626f617264223a2022776f726b222c2022736c7567223a2022776f726b222c2022626f6172645f646972223a2022433a2f55736572732f782f2e6865726d65732f6b616e62616e2f626f617264732f776f726b222c2022686f6d65223a2022433a2f55736572732f782f2e6865726d6573227d\"}"
@@ -30,5 +30,9 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/kanban_db.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/kanban_db.py -> hermes_cli/kanban_db_boards.py (upstream split: the module exists, the function moved)"
+  ]
 }

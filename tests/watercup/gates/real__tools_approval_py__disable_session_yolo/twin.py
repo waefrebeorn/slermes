@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/approval.py'
+    PY_MODULE='approval/gate.py'
     PY_FN='disable_session_yolo'
     C_FN='cc1323_disable_session_yolo_json'
 

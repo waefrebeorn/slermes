@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/credential_files.py"
+    PY_MODULE = "terminal_backends/credential_files.py"
     PY_FN = "map_cache_path_to_container"
     C_FN = "cli_tools_credential_files_map_cache_path_to_container"
 

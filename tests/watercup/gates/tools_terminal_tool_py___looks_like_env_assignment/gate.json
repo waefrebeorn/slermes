@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "looks_like_env_assignment",
-  "py_module": "tools/terminal_tool_sudo.py",
+  "py_module": "terminal_backends/sudo.py",
   "py_fn": "_looks_like_env_assignment",
   "inputs": [
     "hello",
@@ -29,5 +29,9 @@
   "previous_classification": "DUPLICATE",
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
-  "previous_relabel_note": "phantom py_fn: tools/terminal_tool.py does not expose _looks_like_env_assignment (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: tools/terminal_tool.py does not expose _looks_like_env_assignment (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "moved_from": "tools/terminal_tool_sudo.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/terminal_tool_sudo.py -> terminal_backends/sudo.py (upstream split: the module exists, the function moved)"
+  ]
 }

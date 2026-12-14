@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_mode_dm.py"
+    PY_MODULE = "bots/dm_delivery.py"
     PY_FN = "_dm_dir"
     C_FN = "bot_mode_dm_dm_dir"
 

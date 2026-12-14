@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "approval/gate.py"
     PY_FN = "_get_denial_breaker_threshold"
     C_FN = "ap40_get_denial_breaker_threshold_json"
 
@@ -12,7 +12,7 @@ class _Twin(TwinBase):
         import sys as _sys
         fx = _json.loads(inp)
         import tools.approval_context as _ctx
-        mod = _sys.modules.get("tools.approval")
+        mod = self._mod   # the module under test is approval/gate.py now; sys.modules["tools.approval"] is not loaded
         _orig = getattr(_ctx, "_get_approval_config", None)
         if _orig is not None:
             _ctx._get_approval_config = lambda: fx.get("config") or {}

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hermes_cli_backup_u_atomic_output_path",
-  "py_module": "hermes_cli/backup.py",
+  "py_module": "hermes_cli/backup_atomic.py",
   "py_fn": "_atomic_output_path",
   "inputs": [
     "hello",
@@ -31,5 +31,9 @@
   "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_backup_py___atomic_output_path"
+  ],
+  "moved_from": "hermes_cli/backup.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/backup.py -> hermes_cli/backup_atomic.py (upstream split: the module exists, the function moved)"
   ]
 }

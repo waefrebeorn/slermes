@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_mode_probe.py"
+    PY_MODULE = "bots/roster_probe.py"
     PY_FN = "get_bot_mode_protocol_section"
     C_FN = "get_bot_mode_protocol_section"
 

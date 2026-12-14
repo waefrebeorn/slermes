@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_scope_keys",
-  "py_module": "tools/self_repo_guard.py",
+  "py_module": "approval/detection/self_repo_guard.py",
   "py_fn": "_scope_keys",
   "inputs": [
     "{\"command\": \"a && b\", \"starts\": [0, 5], \"expected\": \"{0: (), 5: ()}\"}"
@@ -27,5 +27,9 @@
   "supersedes": [
     "self_repo_guard_scope_keys"
   ],
-  "note": "PORTED (measured shape). Scope keys root arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Scope keys root arm (probe-adjusted).",
+  "moved_from": "tools/self_repo_guard.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/self_repo_guard.py -> approval/detection/self_repo_guard.py (upstream split: the module exists, the function moved)"
+  ]
 }

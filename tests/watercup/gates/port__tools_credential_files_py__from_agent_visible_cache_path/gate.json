@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cf41_from_agent_visible_cache_path_json",
-  "py_module": "tools/credential_files.py",
+  "py_module": "terminal_backends/credential_files.py",
   "py_fn": "from_agent_visible_cache_path",
   "inputs": [
     "{\"container_path\": \"/root/.hermes/cache/x\", \"backend\": \"docker\", \"mapped\": \"C:/host/cache/x\"}",
@@ -34,5 +34,10 @@
   "supersedes": [
     "tools_credential_files_py__from_agent_visible_cache_path"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/credential_files.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

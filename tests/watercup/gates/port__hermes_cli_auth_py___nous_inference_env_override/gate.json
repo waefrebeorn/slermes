@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auth52_nous_inference_env_override_json",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_nous_inference_env_override",
   "inputs": [
     "{\"fx_hex\": \"7b22656e76223a207b224e4f55535f494e464552454e43455f424153455f55524c223a202268747470733a2f2f73746167696e672e6578616d706c652e636f6d2f227d7d\"}",
@@ -34,5 +34,9 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-10): new auth52_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (env-override gates: MATCH REFUSED1 - all cups identical incl. the ERROR:UnscopedSecretError raise-spec case, verified via wc_run -v).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/auth.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)"
+  ]
 }

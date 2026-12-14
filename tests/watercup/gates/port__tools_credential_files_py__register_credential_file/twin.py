@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/credential_files.py"
+    PY_MODULE = "terminal_backends/credential_files.py"
     PY_FN = "register_credential_file"
     C_FN = "tools_credential_files_register_credential_file"
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/slash_confirm.py'
+    PY_MODULE = 'approval/slash_confirm.py'
     PY_FN = 'clear_if_stale'
     C_FN = 'sc45_clear_if_stale_json'
 

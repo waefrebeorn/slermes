@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc914_read_log_json",
-  "py_module": "tools/process_registry.py",
+  "py_module": "terminal_backends/process_registry.py",
   "py_fn": "read_log",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -28,5 +28,9 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"?\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "evidence_level": "fixture_constant",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/process_registry.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/process_registry.py -> terminal_backends/process_registry.py (upstream split: the module exists, the function moved)"
+  ]
 }

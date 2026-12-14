@@ -17,7 +17,7 @@ from pathlib import Path
 from watercup_twin_runtime import TwinBase
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_relay.py"
+    PY_MODULE = "bots/relay.py"
     PY_FN = "cleanup_bot_relay_artifacts"
     C_FN = "cleanup_bot_relay_artifacts"
 

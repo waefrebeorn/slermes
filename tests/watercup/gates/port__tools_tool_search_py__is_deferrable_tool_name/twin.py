@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/tool_search.py'
+    PY_MODULE = 'tools/deferral.py'
     PY_FN = 'is_deferrable_tool_name'
     C_FN = 'ts45_is_deferrable_tool_name_json'
 

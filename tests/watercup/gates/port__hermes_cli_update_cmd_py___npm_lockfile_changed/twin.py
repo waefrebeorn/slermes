@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'hermes_cli/update_cmd.py'
+    PY_MODULE = 'hermes_cli/old_updater_deps.py'
     PY_FN = '_npm_lockfile_changed'
     C_FN = 'cc425_npm_lockfile_changed_json'
 

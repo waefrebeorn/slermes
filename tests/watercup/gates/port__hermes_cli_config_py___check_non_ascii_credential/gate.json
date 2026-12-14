@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cfg25_check_non_ascii_json",
-  "py_module": "hermes_cli/config.py",
+  "py_module": "hermes_cli/config_credential_values.py",
   "py_fn": "_check_non_ascii_credential",
   "inputs": [
     "{\"key\": \"OPENAI_API_KEY\", \"value\": \"plain-ascii-key\"}",
@@ -35,5 +35,10 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new cfg25_check_non_ascii_json (stderr warning render). wc_fast MATCH, 4 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/config.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/config.py -> hermes_cli/config_credential_values.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 4 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

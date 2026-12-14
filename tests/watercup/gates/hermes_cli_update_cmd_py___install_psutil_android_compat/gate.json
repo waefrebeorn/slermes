@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc1355_install_psutil_android_compat_json",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "tests/compat/old_updater_dependencies.py",
   "py_fn": "_install_psutil_android_compat",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -31,5 +31,9 @@
     "port__hermes_cli_update_cmd_py___install_psutil_android_compat"
   ],
   "evidence_level": "exception_echo",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/update_cmd.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/update_cmd.py -> tests/compat/old_updater_dependencies.py (upstream split: the module exists, the function moved)"
+  ]
 }

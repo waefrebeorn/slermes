@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'hermes_cli/auth.py'
+    PY_MODULE = 'hermes_cli/auth_minimax.py'
     PY_FN = '_minimax_post_form'
     C_FN = 'auth54_minimax_post_form_json'
 

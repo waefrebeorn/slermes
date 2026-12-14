@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_credential_files_clear_credential_files",
-  "py_module": "tools/credential_files.py",
+  "py_module": "terminal_backends/credential_files.py",
   "py_fn": "clear_credential_files",
   "inputs": [
     "hello",
@@ -34,5 +34,9 @@
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured NON-DISCRIMINATING during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin."
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured NON-DISCRIMINATING during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin.",
+  "moved_from": "tools/credential_files.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)"
+  ]
 }

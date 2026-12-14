@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/tools_config.py'
+    PY_MODULE='tools/toolsets.py'
     PY_FN='_enable_recently_shipped_toolsets'
     C_FN='cc1243_enable_recently_shipped_toolsets_json'
 

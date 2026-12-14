@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/update_cmd.py'
+    PY_MODULE='hermes_cli/update_cmd_windows.py'
     PY_FN='_venv_launcher_ancestors'
     C_FN='cc801_venv_launcher_ancestors_json'
 

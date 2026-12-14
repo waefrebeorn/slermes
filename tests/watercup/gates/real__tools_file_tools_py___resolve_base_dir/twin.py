@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/file_tools.py'
+    PY_MODULE='terminal_backends/workspace_paths.py'
     PY_FN='_resolve_base_dir'
     C_FN='cc1365_resolve_base_dir_json'
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ws40_should_require_auth_json",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_boundary.py",
   "py_fn": "should_require_auth",
   "inputs": [
     "{\"host\": \"127.0.0.1\", \"allow_public\": false, \"loopback_hosts\": [\"127.0.0.1\", \"localhost\"]}",
@@ -32,5 +32,10 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new ws40_should_require_auth_json. wc_fast MATCH, 4 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/web_server.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/web_server.py -> hermes_cli/web_server_boundary.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 4 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

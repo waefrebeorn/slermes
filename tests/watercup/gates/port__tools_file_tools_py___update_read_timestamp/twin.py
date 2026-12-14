@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/file_tools.py'
+    PY_MODULE='tools/file_tools_read_tracking.py'
     PY_FN='_update_read_timestamp'
     C_FN='cc1362_update_read_timestamp_json'
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/path_security.py"
+    PY_MODULE = "utils/path_safety.py"
     PY_FN = "has_traversal_component"
     C_FN = "cli_tools_path_security_has_traversal_component"
 

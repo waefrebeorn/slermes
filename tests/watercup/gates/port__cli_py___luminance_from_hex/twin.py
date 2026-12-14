@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_render.py"
     PY_FN = "_luminance_from_hex"
     C_FN = "cli_luminance_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("cli")
+        mod = self._mod
         r = mod._luminance_from_hex(fx.get("hex_str"))
         return "null" if r is None else repr(r)
 

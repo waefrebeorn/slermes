@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/skills_hub.py'
+    PY_MODULE='tests/tools/test_patch_v4a_gate.py'
     PY_FN='_override'
     C_FN='cc1260_override_json'
 

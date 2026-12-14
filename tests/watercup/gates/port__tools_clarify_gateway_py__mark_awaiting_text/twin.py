@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/clarify_gateway.py"
+    PY_MODULE = "approval/clarify_gateway.py"
     PY_FN = "mark_awaiting_text"
     C_FN = "cli_tools_clarify_gateway_mark_awaiting_text"
 

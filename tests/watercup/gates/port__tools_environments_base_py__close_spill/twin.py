@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/environments/base.py'
+    PY_MODULE='terminal_backends/environment_output.py'
     PY_FN='close_spill'
     C_FN='cc1325_close_spill_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/setup.py'
+    PY_MODULE='hermes_cli/setup_quick.py'
     PY_FN='_run_first_time_quick_setup'
     C_FN='cc1431_run_first_time_quick_setup_json'
 

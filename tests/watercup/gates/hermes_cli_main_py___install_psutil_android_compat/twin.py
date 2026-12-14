@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/main.py'
+    PY_MODULE='tests/compat/old_updater_dependencies.py'
     PY_FN='_install_psutil_android_compat'
     C_FN='cc1190_install_psutil_android_compat_json'
 

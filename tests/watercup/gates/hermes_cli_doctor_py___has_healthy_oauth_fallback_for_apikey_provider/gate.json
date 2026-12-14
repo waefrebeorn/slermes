@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc1681_has_healthy_oauth_fallback_for_apikey_provider_json",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_connectivity.py",
   "py_fn": "_has_healthy_oauth_fallback_for_apikey_provider",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -29,5 +29,9 @@
   "supersedes": [
     "port__hermes_cli_doctor_py___has_healthy_oauth_fallback_for_apikey_provider"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/doctor.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/doctor.py -> hermes_cli/doctor_connectivity.py (upstream split: the module exists, the function moved)"
+  ]
 }

@@ -6,7 +6,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/clarify_gateway.py"
+    PY_MODULE = "approval/clarify_gateway.py"
     PY_FN = "resolve_clarify_timeout"
     C_FN = "wc_clarify_timeout"
 

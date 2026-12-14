@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/managed_uv.py'
+    PY_MODULE='terminal_backends/docker.py'
     PY_FN='_normalize_env_dict'
     C_FN='cc1438_normalize_env_dict_json'
 

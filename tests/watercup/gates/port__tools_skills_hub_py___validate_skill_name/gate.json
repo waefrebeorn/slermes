@@ -10,7 +10,7 @@
   "extra_src": [
     "src/tools/skills_hub.c"
   ],
-  "py_module": "tools/skills_hub.py",
+  "py_module": "tools/skills_hub_models.py",
   "py_fn": "_validate_skill_name",
   "relabel_note": "PORTED (measured 2026-12-09): new sh45_validate_skill_name_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
@@ -18,5 +18,10 @@
     "{\"name\": \"Bad Name\", \"exc\": \"invalid skill name\"}",
     "{\"name\": \"a/b\", \"normalized\": \"a/b\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/skills_hub.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/skills_hub.py -> tools/skills_hub_models.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- AttributeError: 'NoneType' object has no attribute '_validate_skill_name' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

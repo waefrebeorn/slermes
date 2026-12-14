@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='cli.py'
+    PY_MODULE='hermes_cli/cli_shutdown.py'
     PY_FN='_wait_for_oneshot_background_completions'
     C_FN='cc785_wait_for_oneshot_background_completions_json'
 

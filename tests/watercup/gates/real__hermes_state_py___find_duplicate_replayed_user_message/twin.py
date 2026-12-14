@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='persistence/sqlite/conversation/_store/messages.py'
+    PY_MODULE='persistence/sqlite/conversation/_store/replayed_user.py'
     PY_FN='_find_duplicate_replayed_user_message'
     C_FN='cc1892_find_duplicate_replayed_user_message_json'
 

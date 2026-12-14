@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc1238_open_command_palette_json",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_modal_mixin.py",
   "py_fn": "_open_command_palette",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -28,5 +28,9 @@
   "previous_classification": "PORTED",
   "previous_relabel_note": "phantom py_fn: cli.py does not expose _open_command_palette (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "evidence_level": "exception_echo",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "cli.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/cli_modal_mixin.py (upstream split: the module exists, the function moved)"
+  ]
 }

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/main.py'
+    PY_MODULE='hermes_cli/main_web_build.py'
     PY_FN='_sweep_stale_bytecode_if_checkout_changed'
     C_FN='cc568_sweep_bytecode_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_local.py"
     PY_FN = "_ollama_probe_cache_key"
     C_FN = "ms33_ollama_probe_cache_key_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("hermes_cli.models")
+        mod = self._mod
         return mod._ollama_probe_cache_key(fx.get("root") or "", fx.get("headers"))
 
     def norm(self, c, result):

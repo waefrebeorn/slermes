@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gw_turn_key_core",
-  "py_module": "gateway/platforms/base.py",
+  "py_module": "gateway/platforms/base_streaming_tts.py",
   "py_fn": "streaming_tts_turn_key",
   "inputs": [
     "{\"session_key\": \"agent:main\", \"marker_present\": true, \"marker\": \"gen7\", \"event_message_id\": null, \"event_update_id\": null}",
@@ -27,5 +27,9 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Turn-scoped suppression key composition.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "gateway/platforms/base.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/platforms/base.py -> gateway/platforms/base_streaming_tts.py (upstream split: the module exists, the function moved)"
+  ]
 }

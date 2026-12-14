@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool_agent.py"
+    PY_MODULE = "agent/tool_snapshot.py"
     PY_FN = "restore_agent_tool_prefix"
     C_FN = "restore_agent_tool_prefix"
 

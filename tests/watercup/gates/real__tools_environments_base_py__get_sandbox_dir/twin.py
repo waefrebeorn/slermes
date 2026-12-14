@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/environments/base.py'
+    PY_MODULE='terminal_backends/environment.py'
     PY_FN='get_sandbox_dir'
     C_FN='cc1328_get_sandbox_dir_json'
 

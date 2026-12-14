@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "antr_is_oauth_token",
-  "py_module": "agent/anthropic_adapter.py",
+  "py_module": "agent/anthropic_credentials.py",
   "py_fn": "_is_oauth_token",
   "inputs": [
     "sk-ant-oat01-abc123",
@@ -34,5 +34,9 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "port bug: the C only accepted sk-ant-/eyJ and excluded just sk-ant-api, so sk-ant-usr/svc/admin were misclassified as OAuth and cc- tokens were missed. Rewritten to the reference order (exclude the four Console families, then accept sk-ant-/eyJ/cc-). 7/7 MATCH.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "agent/anthropic_adapter.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: agent/anthropic_adapter.py -> agent/anthropic_credentials.py (upstream split: the module exists, the function moved)"
+  ]
 }

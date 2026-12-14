@@ -10,7 +10,7 @@
   "extra_src": [
     "src/tools/write_approval.c"
   ],
-  "py_module": "tools/write_approval.py",
+  "py_module": "approval/write_approval.py",
   "py_fn": "current_origin",
   "relabel_note": "PORTED (measured 2026-12-09): new wa47_current_origin_json. wc_fast MATCH, 4 fixtures.",
   "inputs": [
@@ -19,5 +19,9 @@
     "{\"raises\": true}",
     "{\"origin\": null}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/write_approval.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/write_approval.py -> approval/write_approval.py (upstream split: the module exists, the function moved)"
+  ]
 }

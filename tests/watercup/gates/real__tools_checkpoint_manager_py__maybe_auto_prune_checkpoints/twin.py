@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='agent/checkpoints/manager.py'
+    PY_MODULE='agent/checkpoints/maintenance.py'
     PY_FN='maybe_auto_prune_checkpoints'
     C_FN='cc1283_maybe_auto_prune_checkpoints_json'
 

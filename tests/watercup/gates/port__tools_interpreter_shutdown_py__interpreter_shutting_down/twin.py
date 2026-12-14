@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/interpreter_shutdown.py"
+    PY_MODULE = "agent/interpreter_shutdown.py"
     PY_FN = "interpreter_shutting_down"
     C_FN = "interpreter_shutting_down"
 

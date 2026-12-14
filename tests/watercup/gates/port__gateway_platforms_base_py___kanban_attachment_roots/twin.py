@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'gateway/platforms/base.py'
+    PY_MODULE = 'gateway/platforms/base_kanban_media.py'
     PY_FN = '_kanban_attachment_roots'
     C_FN = 'cc232_kanban_roots_json'
 

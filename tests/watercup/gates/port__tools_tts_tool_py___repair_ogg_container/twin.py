@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/tts_tool.py'
+    PY_MODULE='speech/synthesis/delivery.py'
     PY_FN='_repair_ogg_container'
     C_FN='cc1213_repair_ogg_container_json'
 

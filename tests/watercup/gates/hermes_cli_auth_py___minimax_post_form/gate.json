@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auth54_minimax_post_form_json",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_minimax.py",
   "py_fn": "_minimax_post_form",
   "inputs": [
     "{\"fx_hex\": \"7b227374617475735f636f6465223a203230302c202275726c223a202268747470733a2f2f6170692e6d696e696d61782e746573742f6f617574682f746f6b656e222c202264617461223a207b226772616e745f74797065223a2022617574686f72697a6174696f6e5f636f6465222c2022636f6465223a2022616263227d2c202268656164657273223a207b22436f6e74656e742d54797065223a20226170706c69636174696f6e2f782d7777772d666f726d2d75726c656e636f646564227d7d\"}",
@@ -31,5 +31,9 @@
   "supersedes": [
     "port__hermes_cli_auth_py___minimax_post_form"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/auth.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_minimax.py (upstream split: the module exists, the function moved)"
+  ]
 }

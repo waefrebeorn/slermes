@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/credential_files.py"
+    PY_MODULE = "terminal_backends/credential_files.py"
     PY_FN = "from_agent_visible_cache_path"
     C_FN = "cf41_from_agent_visible_cache_path_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("tools.credential_files")
+        mod = self._mod
         _o1 = getattr(mod, "_terminal_backend", None)
         _o2 = getattr(mod, "_remap_cache_path", None)
         if _o1 is not None: mod._terminal_backend = lambda: fx.get("backend") or ""

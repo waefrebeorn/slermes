@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/web_server.py'
+    PY_MODULE='hermes_cli/web_server_gateway.py'
     PY_FN='_terminate_desktop_managed_gateway'
     C_FN='cc1159_terminate_desktop_managed_gateway_json'
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ep42_is_env_passthrough_json",
-  "py_module": "tools/env_passthrough.py",
+  "py_module": "terminal_backends/env_passthrough.py",
   "py_fn": "is_env_passthrough",
   "inputs": [
     "{\"var_name\": \"MY_VAR\", \"allowed\": [\"MY_VAR\"], \"config_list\": [], \"is_cred\": false}",
@@ -36,5 +36,10 @@
   "supersedes": [
     "tools_env_passthrough_py__is_env_passthrough"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/env_passthrough.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 4 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

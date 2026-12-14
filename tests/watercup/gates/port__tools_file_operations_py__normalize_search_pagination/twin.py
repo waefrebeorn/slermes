@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_common.py"
     PY_FN = "normalize_search_pagination"
     C_FN = "foc43_normalize_search_pagination_json"
 

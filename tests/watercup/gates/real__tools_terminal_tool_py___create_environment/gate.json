@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_create_environment",
-  "py_module": "tools/terminal_tool_backends.py",
+  "py_module": "terminal_backends/backends.py",
   "py_fn": "_create_environment",
   "inputs": [
     "hello",
@@ -28,5 +28,9 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict FIXTURE UNFIT (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "moved_from": "tools/terminal_tool_backends.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/terminal_tool_backends.py -> terminal_backends/backends.py (upstream split: the module exists, the function moved)"
+  ]
 }

@@ -10,7 +10,7 @@
   "extra_src": [
     "src/tools/tts_tool.c"
   ],
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/delivery.py",
   "py_fn": "_resolve_max_text_length",
   "relabel_note": "PORTED (measured 2026-12-09): new tts47_resolve_max_text_length_json. wc_fast MATCH, 7 fixtures.",
   "inputs": [
@@ -22,5 +22,9 @@
     "{\"provider\": \"mycmd\", \"prov_cfg\": {}, \"provider_table\": {}, \"builtin\": [\"openai\"], \"named_kind\": \"command\", \"named_max\": \"x\", \"fallback\": 1500, \"default_command\": 900}",
     "{\"provider\": \"other\", \"prov_cfg\": {\"max_text_length\": -5}, \"provider_table\": {}, \"builtin\": [], \"named_kind\": \"other\", \"fallback\": 1500, \"default_command\": 900}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/tts_tool.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/tts_tool.py -> speech/synthesis/delivery.py (upstream split: the module exists, the function moved)"
+  ]
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "fo43_strip_bom_json",
-  "py_module": "tools/file_operations.py",
+  "py_module": "tools/file_operations_common.py",
   "py_fn": "_strip_bom",
   "inputs": [
     "{\"text\": \"\\ufeffhello\"}",
@@ -34,5 +34,10 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new fo43_strip_bom_json. wc_fast MATCH, 3 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/file_operations.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/file_operations.py -> tools/file_operations_common.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/profiles.py'
+    PY_MODULE='hermes_cli/profiles_config.py'
     PY_FN='_migrate_profile_config_if_outdated'
     C_FN='cc973_migrate_profile_config_if_outdated_json'
 

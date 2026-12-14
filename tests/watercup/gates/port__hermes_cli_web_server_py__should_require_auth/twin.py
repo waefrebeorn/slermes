@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_boundary.py"
     PY_FN = "should_require_auth"
     C_FN = "ws40_should_require_auth_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("hermes_cli.web_server")
+        mod = self._mod
         _orig = getattr(mod, "_LOOPBACK_HOST_VALUES", None)
         if _orig is not None:
             mod._LOOPBACK_HOST_VALUES = frozenset(fx.get("loopback_hosts") or [])

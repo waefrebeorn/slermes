@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/anthropic_adapter.py"
+    PY_MODULE = "agent/anthropic_endpoints.py"
     PY_FN = "_model_name_is_kimi_family"
     C_FN = "antr_model_name_is_kimi_family"
 

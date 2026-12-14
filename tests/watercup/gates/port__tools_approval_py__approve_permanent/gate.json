@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "wc_permanent",
-  "py_module": "tools/approval.py",
+  "py_module": "approval/gate.py",
   "py_fn": "approve_permanent",
   "inputs": [
     "approve|rm -rf /tmp/x",
@@ -40,12 +40,16 @@
   ],
   "classification": "STUB_GATE",
   "hand_written": true,
-  "notes": "'Always allow' behaviour: approve a pattern key, then ask whether it is remembered. The port printed 'permanent approval added' and stored nothing; now it writes the real allowlist cache and the gate compares membership against Python's _permanent_set on the same sequence.",
+  "notes": [
+    "'Always allow' behaviour: approve a pattern key, then ask whether it is remembered. The port printed 'permanent approval added' and stored nothing; now it writes the real allowlist cache and the gate compares membership against Python's _permanent_set on the same sequence.",
+    "py_module re-pointed 2026-12-13: tools/approval.py -> approval/gate.py (upstream split: the module exists, the function moved)"
+  ],
   "supersedes": [
     "tools_approval_py__approve_permanent"
   ],
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: c_fn 'wc_permanent' has no definition anywhere in src/, lib/, include/ (gate is harness-only). Repoint it at the real port or write the port; a green cup from the harness copy is not parity.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/approval.py"
 }

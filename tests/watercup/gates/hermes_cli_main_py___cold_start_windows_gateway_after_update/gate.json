@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc570_cold_start_gateway_json",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/update_cmd_windows.py",
   "py_fn": "_cold_start_windows_gateway_after_update",
   "inputs": [
     "{\"fx_hex\": \"7b2269735f77696e646f7773223a2066616c73652c202270696473223a205b5d7d\"}"
@@ -27,5 +27,9 @@
   "classification": "STUB_GATE",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/main.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/main.py -> hermes_cli/update_cmd_windows.py (upstream split: the module exists, the function moved)"
+  ]
 }

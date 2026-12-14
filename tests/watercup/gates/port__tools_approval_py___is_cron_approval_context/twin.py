@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval_context.py"
+    PY_MODULE = "approval/context.py"
     PY_FN = "_is_cron_approval_context"
     C_FN = "ap40_is_cron_approval_context_json"
 
@@ -17,7 +17,7 @@ class _Twin(TwinBase):
                 mod = _m
                 break
         if mod is None:
-            mod = _sys.modules.get("tools.approval_context")
+            mod = self._mod
         _orig = getattr(mod, "_session_env", None)
         if _orig is not None:
             mod._session_env = lambda k: fx.get("env")

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/approval.py'
+    PY_MODULE='approval/gateway_wait.py'
     PY_FN='_await_gateway_decision'
     C_FN='cc1319_await_gateway_decision_json'
 

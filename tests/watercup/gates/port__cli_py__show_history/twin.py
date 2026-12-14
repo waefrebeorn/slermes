@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='cli.py'
+    PY_MODULE='hermes_cli/cli_session_mixin.py'
     PY_FN='show_history'
     C_FN='cc1238_show_history_json'
 

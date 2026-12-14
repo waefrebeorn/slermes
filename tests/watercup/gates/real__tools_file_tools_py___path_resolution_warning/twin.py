@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/file_tools.py'
+    PY_MODULE='terminal_backends/workspace_paths.py'
     PY_FN='_path_resolution_warning'
     C_FN='cc1364_path_resolution_warning_json'
 

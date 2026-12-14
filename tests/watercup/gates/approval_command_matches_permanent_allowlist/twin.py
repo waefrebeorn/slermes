@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/approval.py'
+    PY_MODULE='approval/floors.py'
     PY_FN='_command_matches_permanent_allowlist'
     C_FN='cc1319_command_matches_permanent_allowlist_json'
 

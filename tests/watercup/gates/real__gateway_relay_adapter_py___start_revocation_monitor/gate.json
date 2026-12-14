@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc739_start_revocation_monitor_json",
-  "py_module": "gateway/relay/adapter.py",
+  "py_module": "gateway/relay/adapter_auth.py",
   "py_fn": "_start_revocation_monitor",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -29,5 +29,9 @@
   "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"done\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "previous_relabel_note": "DEAD_PATH (2026-12-08): _start_revocation_monitor is a phantom \u2014 hasattr(gateway.relay.adapter_auth, '_start_revocation_monitor') is False (verified by import during the UNMEASURED bulk triage).",
   "evidence_level": "fixture_constant",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "gateway/relay/adapter.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/relay/adapter.py -> gateway/relay/adapter_auth.py (upstream split: the module exists, the function moved)"
+  ]
 }

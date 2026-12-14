@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'hermes_cli/auth.py'
+    PY_MODULE = 'hermes_cli/auth_device_flow.py'
     PY_FN = '_resolve_verify'
     C_FN = 'auth53_resolve_verify_json'
 

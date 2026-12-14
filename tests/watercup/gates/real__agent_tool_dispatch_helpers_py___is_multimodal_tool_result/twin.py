@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='agent/tool_dispatch_helpers.py'
+    PY_MODULE='session_rules/turns.py'
     PY_FN='_is_multimodal_tool_result'
     C_FN='cc1927_is_multimodal_tool_result_json'
 

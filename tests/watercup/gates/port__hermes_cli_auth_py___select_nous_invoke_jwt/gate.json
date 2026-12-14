@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auth63_select_jwt_json",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_select_nous_invoke_jwt",
   "inputs": [
     "{\"fx_hex\": \"7b227374617465223a207b7d2c20226163636573735f746f6b656e223a202265794a68624763694f694a756232356c4969776964486c77496a6f69536c6455496e302e65794a6c654841694f6941794d4441774d4441774e54417766512e63326c6e222c20226e6f77223a20313730303030303030302c20226e6f775f69736f223a2022323032362d31322d31305430303a30303a30302b30303a3030227d\"}",
@@ -34,5 +34,9 @@
   "relabel_note": "PORTED (measured 2026-12-10): new auth63_*_json fixture ports in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Select nous invoke jwt access-token capture (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/auth.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)"
+  ]
 }

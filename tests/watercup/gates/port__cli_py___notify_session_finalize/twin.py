@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='cli.py'
+    PY_MODULE='hermes_cli/cli_shutdown.py'
     PY_FN='_notify_session_finalize'
     C_FN='cc778_notify_session_finalize_json'
 

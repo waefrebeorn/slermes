@@ -10,7 +10,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "agent/auxiliary_openai_url.py"
     PY_FN = "_is_anthropic_compatible_host"
     C_FN = "auxc_is_anthropic_compatible_host_url"
 

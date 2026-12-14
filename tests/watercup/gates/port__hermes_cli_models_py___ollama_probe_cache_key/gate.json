@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ms33_ollama_probe_cache_key_json",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_local.py",
   "py_fn": "_ollama_probe_cache_key",
   "inputs": [
     "{\"root\": \"http://localhost:11434/api\", \"headers\": null}",
@@ -38,5 +38,10 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new ms33_ollama_probe_cache_key_json (own blake2b-8). wc_fast MATCH, 4 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/models.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/models.py -> hermes_cli/models_local.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 4 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

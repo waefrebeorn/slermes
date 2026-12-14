@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc1220_persist_routing_data_json",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_persistence.py",
   "py_fn": "_persist_routing_data",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -28,5 +28,9 @@
   "previous_classification": "PORTED",
   "previous_relabel_note": "phantom py_fn: gateway/session.py does not expose _persist_routing_data (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "evidence_level": "exception_echo",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "gateway/session.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/session.py -> gateway/session_persistence.py (upstream split: the module exists, the function moved)"
+  ]
 }

@@ -10,7 +10,7 @@
   "extra_src": [
     "src/tools/toolsets.c"
   ],
-  "py_module": "toolsets.py",
+  "py_module": "tools/toolsets.py",
   "py_fn": "validate_toolset",
   "relabel_note": "PORTED (measured 2026-12-09): new ts48_validate_toolset_json. wc_fast MATCH, 6 fixtures.",
   "inputs": [
@@ -21,5 +21,9 @@
     "{\"name\": \"hermes-foo\", \"hermes_found\": false}",
     "{\"name\": \"nope\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "toolsets.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: toolsets.py -> tools/toolsets.py (upstream split: the module exists, the function moved)"
+  ]
 }

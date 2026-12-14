@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/auth.py'
+    PY_MODULE='hermes_cli/auth_nous.py'
     PY_FN='step_up_nous_billing_scope'
     C_FN='cc760_step_up_nous_billing_scope_json'
 

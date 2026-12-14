@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_failure_reasons.py"
+    PY_MODULE = "bots/failure_reasons.py"
     PY_FN = "classify_agent_error"
     C_FN = "classify_agent_error"
 

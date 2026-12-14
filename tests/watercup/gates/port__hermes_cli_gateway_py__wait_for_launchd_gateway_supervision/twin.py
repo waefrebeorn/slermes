@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/gateway.py'
+    PY_MODULE='hermes_cli/gateway_launchd.py'
     PY_FN='wait_for_launchd_gateway_supervision'
     C_FN='cc620_wait_launchd_supervision_json'
 

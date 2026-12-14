@@ -10,7 +10,7 @@
   "extra_src": [
     "src/tools/slash_confirm.c"
   ],
-  "py_module": "tools/slash_confirm.py",
+  "py_module": "approval/slash_confirm.py",
   "py_fn": "clear_if_stale",
   "relabel_note": "PORTED (measured 2026-12-09): new sc45_clear_if_stale_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
@@ -18,5 +18,9 @@
     "{\"present\": true, \"age_seconds\": 10.0, \"timeout\": 60.0}",
     "{\"present\": false, \"age_seconds\": 999.0, \"timeout\": 60.0}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/slash_confirm.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/slash_confirm.py -> approval/slash_confirm.py (upstream split: the module exists, the function moved)"
+  ]
 }

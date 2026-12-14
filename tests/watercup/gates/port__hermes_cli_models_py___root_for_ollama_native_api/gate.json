@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc404_root_ollama_json",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_local.py",
   "py_fn": "_root_for_ollama_native_api",
   "inputs": [
     "{\"fx_hex\": \"7b22626173655f75726c223a2022687474703a2f2f3132372e302e302e313a31313433342f7631222c20226d6f64656c5f6e616d65223a20226f6c6c616d612f7177656e332e353a3462222c2022636f6e66696775726564223a205b226f6c6c616d61225d2c2022616c6961736573223a207b226f6c6c616d61223a2022637573746f6d227d2c20226b6579223a2022686f6d656b6579313233227d\"}"
@@ -30,5 +30,9 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/models.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/models.py -> hermes_cli/models_local.py (upstream split: the module exists, the function moved)"
+  ]
 }

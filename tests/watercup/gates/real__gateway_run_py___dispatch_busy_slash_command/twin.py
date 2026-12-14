@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/run.py'
+    PY_MODULE='gateway/run_busy.py'
     PY_FN='GatewayRunner._dispatch_busy_slash_command'
     C_FN='cc1008_dispatch_busy_slash_command_json'
 

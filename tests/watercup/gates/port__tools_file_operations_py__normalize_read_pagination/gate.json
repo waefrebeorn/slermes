@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "foc43_normalize_read_pagination_json",
-  "py_module": "tools/file_operations.py",
+  "py_module": "tools/file_operations_common.py",
   "py_fn": "normalize_read_pagination",
   "inputs": [
     "{\"offset\": 5, \"limit\": 10, \"max_lines\": 500}",
@@ -36,5 +36,9 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new foc43_normalize_read_pagination_json. wc_fast MATCH, 5 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "tools/file_operations.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/file_operations.py -> tools/file_operations_common.py (upstream split: the module exists, the function moved)"
+  ]
 }

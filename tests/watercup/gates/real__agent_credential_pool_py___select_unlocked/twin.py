@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='agent/credential_pool.py'
+    PY_MODULE='agent/credential_pool_selection.py'
     PY_FN='CredentialPool._select_unlocked'
     C_FN='cc1117_CredentialPool_select_unlocked_json'
 

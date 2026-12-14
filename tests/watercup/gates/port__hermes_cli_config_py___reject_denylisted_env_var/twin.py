@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/config.py'
+    PY_MODULE='hermes_cli/config_providers.py'
     PY_FN='_normalize_custom_provider_entry'
     C_FN='cc1128_reject_denylisted_env_var_json'
 

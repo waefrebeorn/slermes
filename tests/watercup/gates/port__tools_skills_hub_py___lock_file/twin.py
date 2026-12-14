@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/skills_hub.py'
+    PY_MODULE='tests/persistence_sqlite/core/test_fts_rebuild_admission.py'
     PY_FN='_lock_file'
     C_FN='cc1258_lock_file_json'
 

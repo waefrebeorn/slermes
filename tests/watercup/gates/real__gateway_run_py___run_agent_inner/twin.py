@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/run.py'
+    PY_MODULE='gateway/run_turn.py'
     PY_FN='GatewayRunner._run_agent_inner'
     C_FN='cc1034_run_agent_inner_json'
 

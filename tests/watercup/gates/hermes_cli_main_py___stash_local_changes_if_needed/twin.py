@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/main.py'
+    PY_MODULE='hermes_cli/update_cmd_stash.py'
     PY_FN='_stash_local_changes_if_needed'
     C_FN='cc567_stash_if_needed_json'
 

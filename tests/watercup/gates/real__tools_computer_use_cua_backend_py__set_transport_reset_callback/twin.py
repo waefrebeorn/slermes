@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/computer_use/cua_backend.py'
+    PY_MODULE='tools/computer_use/cua_backend_session.py'
     PY_FN='set_transport_reset_callback'
     C_FN='cc1206_set_transport_reset_callback_json'
 

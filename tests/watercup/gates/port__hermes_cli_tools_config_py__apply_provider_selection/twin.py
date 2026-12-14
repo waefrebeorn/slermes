@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/tools_config.py'
+    PY_MODULE='hermes_cli/tools_config_providers.py'
     PY_FN='apply_provider_selection'
     C_FN='cc1241_apply_provider_selection_json'
 

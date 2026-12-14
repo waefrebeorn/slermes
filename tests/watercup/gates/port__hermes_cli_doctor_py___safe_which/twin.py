@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/doctor.py'
+    PY_MODULE='hermes_cli/doctor_tools.py'
     PY_FN='_safe_which'
     C_FN='cc1681_safe_which_json'
 

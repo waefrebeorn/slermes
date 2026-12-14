@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/environments/base.py'
+    PY_MODULE='terminal_backends/environment_output.py'
     PY_FN='_finalize_wait_result'
     C_FN='cc1325_finalize_wait_result_json'
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc377_nous_shared_path_json",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_nous_shared_store_path",
   "inputs": [
     "{\"fx_hex\": \"7b22686f6d65223a2022433a2f55736572732f782f2e6865726d6573222c2022707974657374223a2066616c73652c2022757365725f686f6d65223a2022433a2f55736572732f78222c202273616d65223a2066616c73652c2022726f6f74223a2022433a2f55736572732f782f2e6865726d6573222c2022726f6f745f726169736573223a2066616c73652c20227368617265645f646972223a2022433a2f746d702f736861726564222c202266696c656e616d65223a20226e6f75735f7368617265642e6a736f6e222c20227265736f6c766564223a2022433a2f746d702f7368617265642f6e6f75735f7368617265642e6a736f6e222c20227265736f6c76655f726169736573223a2066616c73657d\"}"
@@ -30,5 +30,9 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/auth.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)"
+  ]
 }

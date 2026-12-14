@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cet41_resolve_child_cwd_json",
-  "py_module": "tools/code_execution_tool.py",
+  "py_module": "tools/code_execution_env.py",
   "py_fn": "_resolve_child_cwd",
   "inputs": [
     "{\"mode\": \"strict\", \"staging_dir\": \"C:/stage\", \"task_id\": \"t1\"}",
@@ -38,5 +38,10 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the twin rebound get_session_cwd/_registered_task_cwd_override/scope_terminal_cwd on their SOURCE modules, but code_execution_env imported those names, so the ladder kept calling the originals and every fixture fell through to staging_dir. Patched where the names are bound (tools.code_execution_env) plus process_cwd; 6/6 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/code_execution_tool.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/code_execution_tool.py -> tools/code_execution_env.py (upstream split: the module exists, the function moved)"
+  ],
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 6 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

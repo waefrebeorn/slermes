@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/approval.py'
+    PY_MODULE='approval/context.py'
     PY_FN='_get_approval_config'
     C_FN='cc1321_get_approval_config_json'
 

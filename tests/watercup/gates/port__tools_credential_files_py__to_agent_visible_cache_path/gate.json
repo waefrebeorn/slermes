@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_credential_files_clear_credential_files",
-  "py_module": "tools/credential_files.py",
+  "py_module": "terminal_backends/credential_files.py",
   "py_fn": "to_agent_visible_cache_path",
   "inputs": [
     "/elsewhere/x.png",
@@ -36,5 +36,9 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: cli_tools_credential_files_clear_credential_files never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/credential_files.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)"
+  ]
 }

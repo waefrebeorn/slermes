@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/backup.py"
+    PY_MODULE = "hermes_cli/backup_restore.py"
     PY_FN = "_count_cron_jobs"
     C_FN = "backup_count_cron_jobs"
 

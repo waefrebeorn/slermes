@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/managed_uv.py'
+    PY_MODULE='terminal_backends/docker.py'
     PY_FN='DockerEnvironment._find_reusable_container'
     C_FN='cc1438_find_reusable_container_json'
 

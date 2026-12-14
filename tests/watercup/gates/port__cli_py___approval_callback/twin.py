@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='cli.py'
+    PY_MODULE='hermes_cli/cli_modal_mixin.py'
     PY_FN='_approval_callback'
     C_FN='cc779_approval_callback_json'
 

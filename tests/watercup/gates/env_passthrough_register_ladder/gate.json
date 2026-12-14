@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "wc_env_register",
-  "py_module": "tools/env_passthrough.py",
+  "py_module": "terminal_backends/env_passthrough.py",
   "py_fn": "register_env_passthrough",
   "cflags": [
     "-I",
@@ -20,11 +20,15 @@
     "test123",
     "NULL"
   ],
-  "notes": "Env passthrough allowlist ladder (lib/libenvpassthrough vs LIVE tools/env_passthrough.py): empty -> provider-credential blocklist (static + dynamic AUXILIARY_*_API_KEY/BASE_URL and GATEWAY_RELAY_*_SECRET/KEY/TOKEN) -> already-registered -> registered. Probe order matters (allowlist accumulates identically on both sides).",
+  "notes": [
+    "Env passthrough allowlist ladder (lib/libenvpassthrough vs LIVE tools/env_passthrough.py): empty -> provider-credential blocklist (static + dynamic AUXILIARY_*_API_KEY/BASE_URL and GATEWAY_RELAY_*_SECRET/KEY/TOKEN) -> already-registered -> registered. Probe order matters (allowlist accumulates identically on both sides).",
+    "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)"
+  ],
   "previous_classification": null,
   "classification": "REAL_GAP",
   "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "supersedes": [
     "port__tools_env_passthrough_py__register_env_passthrough"
-  ]
+  ],
+  "moved_from": "tools/env_passthrough.py"
 }

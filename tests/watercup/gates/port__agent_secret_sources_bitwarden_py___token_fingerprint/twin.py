@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/secret_sources/bitwarden.py"
+    PY_MODULE = "hermes_cli/auth_nous.py"
     PY_FN = "fingerprint"
     C_FN = "bw_fingerprint_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("agent.secret_sources.bitwarden")
+        mod = self._mod
         return mod._token_fingerprint(fx.get("material") or "")
 
     def norm(self, c, result):

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/tts_tool.py'
+    PY_MODULE='speech/synthesis/plugins.py'
     PY_FN='_plugin_provider_is_voice_compatible'
     C_FN='cc1212_plugin_provider_is_voice_compatible_json'
 

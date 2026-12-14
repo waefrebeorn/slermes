@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
+    PY_MODULE = "hermes_cli/update_cmd_zip.py"
     PY_FN = "_is_zip_staging_artifact_status_line"
     C_FN = "uc_is_zip_staging_line_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("hermes_cli.update_cmd")
+        mod = self._mod
         return "true" if mod._is_zip_staging_artifact_status_line(fx.get("line") or "", fx.get("staged") or ()) else "false"
 
     def norm(self, c, result):

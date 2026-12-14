@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "hermes_cli/config_env_refs.py"
     PY_FN = "_env_ref_lookup"
     C_FN = "config_py_env_ref_lookup"
 

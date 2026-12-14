@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/credential_files.py"
+    PY_MODULE = "terminal_backends/credential_files.py"
     PY_FN = "get_credential_file_mounts"
     C_FN = "cli_tools_credential_files_get_credential_file_mounts"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc1209_generate_command_tts_json",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/command_provider.py",
   "py_fn": "_generate_command_tts",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -30,5 +30,9 @@
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:ValueError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "evidence_level": "exception_echo",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/tts_tool.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/tts_tool.py -> speech/command_provider.py (upstream split: the module exists, the function moved)"
+  ]
 }

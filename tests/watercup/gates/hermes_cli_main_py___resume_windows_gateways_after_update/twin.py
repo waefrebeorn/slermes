@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/main.py'
+    PY_MODULE='hermes_cli/update_cmd_windows.py'
     PY_FN='_resume_windows_gateways_after_update'
     C_FN='cc571_resume_gateways_json'
 

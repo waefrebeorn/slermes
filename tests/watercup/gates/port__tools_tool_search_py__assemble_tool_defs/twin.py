@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_search.py"
+    PY_MODULE = "tools/deferral.py"
     PY_FN = "assemble_tool_defs"
     C_FN = "ts_assemble_tool_defs"
 

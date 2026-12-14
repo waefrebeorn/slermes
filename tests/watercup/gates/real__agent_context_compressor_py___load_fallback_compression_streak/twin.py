@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
+    PY_MODULE = "agent/context_compressor_durable.py"
     PY_FN = "_load_fallback_compression_streak"
     C_FN = "cc_flow_load_fallback_compression_streak"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("agent.context_compressor")
+        mod = self._mod
         obj = mod.ContextCompressor.__new__(mod.ContextCompressor)
         obj._session_id = fx.get("session_id") or ""
         obj._persistence = None

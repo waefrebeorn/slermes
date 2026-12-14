@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/update_cmd.py'
+    PY_MODULE='hermes_cli/update_cmd_git.py'
     PY_FN='_print_parked_branch_skip_warning'
     C_FN='cc792_print_parked_branch_skip_warning_json'
 

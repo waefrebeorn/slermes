@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'hermes_cli/update_cmd.py'
+    PY_MODULE = 'hermes_cli/update_cmd_config.py'
     PY_FN = '_print_items'
     C_FN = 'cc392_print_items_json'
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gw_log_safe_core",
-  "py_module": "gateway/platforms/base.py",
+  "py_module": "gateway/platforms/base_log_safety.py",
   "py_fn": "_log_safe_path",
   "inputs": [
     "{\"path\": \"/tmp/a\\nb\\tc.txt\"}",
@@ -26,5 +26,9 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Control/line-separator scrub + 200-char bound.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "gateway/platforms/base.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: gateway/platforms/base.py -> gateway/platforms/base_log_safety.py (upstream split: the module exists, the function moved)"
+  ]
 }

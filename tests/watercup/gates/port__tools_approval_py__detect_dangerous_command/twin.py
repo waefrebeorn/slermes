@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/approval.py'
+    PY_MODULE='approval/detection/patterns.py'
     PY_FN='detect_dangerous_command'
     C_FN='cc1320_detect_dangerous_command_json'
 

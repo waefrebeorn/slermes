@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc482_detect_concurrent_json",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/dashboard_procs.py",
   "py_fn": "_detect_concurrent_hermes_instances",
   "inputs": [
     "{\"fx_hex\": \"7b226670223a2022616263313233222c202277726974655f726169736573223a2066616c73652c2022686f6f6b5f726169736573223a2066616c73657d\"}"
@@ -27,5 +27,9 @@
   "classification": "STUB_GATE",
   "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "hermes_cli/main.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/main.py -> hermes_cli/dashboard_procs.py (upstream split: the module exists, the function moved)"
+  ]
 }

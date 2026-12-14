@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/secrets_cli.py"
+    PY_MODULE = "hermes_cli/proxy_cli.py"
     PY_FN = "_yn"
     C_FN = "hermes_cli_secrets_cli_u_yn"
 

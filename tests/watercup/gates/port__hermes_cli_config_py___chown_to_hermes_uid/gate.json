@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "config_py_chown_to_hermes_uid",
-  "py_module": "hermes_cli/config.py",
+  "py_module": "hermes_constants.py",
   "py_fn": "_chown_to_hermes_uid",
   "inputs": [
     "exists",
@@ -31,5 +31,9 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured, win32 no-op contract). Was BUILD FAIL (harness called 0-arg) + STUB_GATE. LIVE resolver short-circuits (None,None) on win32 and C mirrors via #ifdef _WIN32; the chown syscall path is unmeasurable on a Windows host, so cups pin the observable contract (target existence unchanged).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/config.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/config.py -> hermes_constants.py (upstream split: the module exists, the function moved)"
+  ]
 }

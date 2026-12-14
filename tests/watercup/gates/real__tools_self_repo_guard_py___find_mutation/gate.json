@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_find_mutation",
-  "py_module": "tools/self_repo_guard.py",
+  "py_module": "approval/detection/self_repo_guard.py",
   "py_fn": "_find_mutation",
   "inputs": [
     "{\"command\": \"git status\", \"cwd\": \".\", \"root\": \"repo\", \"expected\": \"None\"}"
@@ -27,5 +27,9 @@
   "supersedes": [
     "tools_self_repo_guard_find_mutation"
   ],
-  "note": "PORTED (measured shape). Find mutation status None arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Find mutation status None arm (probe-adjusted).",
+  "moved_from": "tools/self_repo_guard.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/self_repo_guard.py -> approval/detection/self_repo_guard.py (upstream split: the module exists, the function moved)"
+  ]
 }

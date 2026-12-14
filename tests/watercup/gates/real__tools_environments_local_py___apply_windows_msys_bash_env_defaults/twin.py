@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/environments/local.py'
+    PY_MODULE='terminal_backends/local.py'
     PY_FN='_apply_windows_msys_bash_env_defaults'
     C_FN='cc1331_apply_windows_msys_bash_env_defaults_json'
 

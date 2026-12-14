@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/auth.py'
+    PY_MODULE='hermes_cli/auth_nous.py'
     PY_FN='_validate_nous_inference_url_from_network'
     C_FN='cc759_validate_nous_inference_url_json'
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_nous.py"
     PY_FN = "_token_fingerprint"
     C_FN = "au_token_fingerprint_json"
 
@@ -12,7 +12,7 @@ class _Twin(TwinBase):
         import sys as _sys
         import time as _time
         fx = _json.loads(inp)
-        mod = _sys.modules.get("hermes_cli.auth")
+        mod = self._mod
         r = mod._token_fingerprint(fx.get("token"))
         return "null" if r is None else r
 

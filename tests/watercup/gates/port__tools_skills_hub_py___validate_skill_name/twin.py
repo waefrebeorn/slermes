@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/skills_hub.py'
+    PY_MODULE = 'tools/skills_hub_models.py'
     PY_FN = '_validate_skill_name'
     C_FN = 'sh45_validate_skill_name_json'
 

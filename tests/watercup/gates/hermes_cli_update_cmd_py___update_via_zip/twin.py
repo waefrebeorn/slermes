@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/update_cmd.py'
+    PY_MODULE='hermes_cli/update_cmd_zip.py'
     PY_FN='_update_via_zip'
     C_FN='cc808_update_via_zip_json'
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_scope.py"
+    PY_MODULE = "terminal_backends/terminal_scope.py"
     PY_FN = "set_terminal_scope"
     C_FN = "set_terminal_scope"
 

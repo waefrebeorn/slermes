@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/managed_uv.py'
+    PY_MODULE='tests/e2e/core/windows_update/_machine.py'
     PY_FN='_remove_tree'
     C_FN='cc1435_remove_tree_json'
 

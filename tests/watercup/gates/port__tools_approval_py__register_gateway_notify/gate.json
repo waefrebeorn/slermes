@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cc1320_register_gateway_notify_json",
-  "py_module": "tools/approval.py",
+  "py_module": "approval/gate.py",
   "py_fn": "register_gateway_notify",
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
@@ -33,5 +33,9 @@
     "tools_approval_py__register_gateway_notify"
   ],
   "evidence_level": "exception_echo",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/approval.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: tools/approval.py -> approval/gate.py (upstream split: the module exists, the function moved)"
+  ]
 }

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_common.py"
     PY_FN = "_has_bom"
     C_FN = "fo43_has_bom_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("tools.file_operations")
+        mod = self._mod
         return "true" if mod._has_bom(fx.get("text")) else "false"
 
     def norm(self, c, result):

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auth_nous_device_auth_timeout_message_json",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_device_flow.py",
   "py_fn": "_nous_device_auth_timeout_message",
   "inputs": [
     "{\"portal_base_url\": \"https://portal.example.com\"}",
@@ -31,5 +31,9 @@
   "supersedes": [
     "port__hermes_cli_auth_py___nous_device_auth_timeout_message"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/auth.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_device_flow.py (upstream split: the module exists, the function moved)"
+  ]
 }

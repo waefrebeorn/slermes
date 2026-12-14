@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'cli.py'
+    PY_MODULE = 'hermes_cli/cli_config_load.py'
     PY_FN = '_resolve_prefill_messages_file'
     C_FN = 'cc393_resolve_prefill_file_json'
 

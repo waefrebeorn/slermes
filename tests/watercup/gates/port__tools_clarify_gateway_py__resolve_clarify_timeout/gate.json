@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "wc_clarify_timeout",
-  "py_module": "tools/clarify_gateway.py",
+  "py_module": "approval/clarify_gateway.py",
   "py_fn": "resolve_clarify_timeout",
   "inputs": [
     "{}",
@@ -37,12 +37,16 @@
   ],
   "classification": "STUB_GATE",
   "hand_written": true,
-  "notes": "The clarify timeout that every surface reads. Python: clarify.timeout -> agent.clarify_timeout -> 90, non-numeric -> 90, <=0 verbatim. The port printed and returned 0 with a 3600 default, so a bad config held the agent for an hour instead of 90 s, and no caller ever got the number.",
+  "notes": [
+    "The clarify timeout that every surface reads. Python: clarify.timeout -> agent.clarify_timeout -> 90, non-numeric -> 90, <=0 verbatim. The port printed and returned 0 with a 3600 default, so a bad config held the agent for an hour instead of 90 s, and no caller ever got the number.",
+    "py_module re-pointed 2026-12-13: tools/clarify_gateway.py -> approval/clarify_gateway.py (upstream split: the module exists, the function moved)"
+  ],
   "supersedes": [
     "tools_clarify_gateway_py__resolve_clarify_timeout"
   ],
   "previous_classification": "PORTED",
   "relabel_note": "Withdrawn 2026-12-13: c_fn 'wc_clarify_timeout' has no definition anywhere in src/, lib/, include/ (gate is harness-only). Repoint it at the real port or write the port; a green cup from the harness copy is not parity.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "moved_from": "tools/clarify_gateway.py"
 }

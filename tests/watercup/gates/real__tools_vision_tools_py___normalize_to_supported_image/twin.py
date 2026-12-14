@@ -12,7 +12,7 @@ from pathlib import Path
 from watercup_twin_runtime import TwinBase
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/vision_tools.py"
+    PY_MODULE = "tools/vision_tools_image_prep.py"
     PY_FN = "_normalize_to_supported_image"
     C_FN = "_normalize_to_supported_image"
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/write_approval.py'
+    PY_MODULE = 'approval/write_approval.py'
     PY_FN = 'current_origin'
     C_FN = 'wa47_current_origin_json'
 

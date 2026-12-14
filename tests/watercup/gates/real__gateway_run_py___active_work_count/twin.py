@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='gateway/run.py'
+    PY_MODULE='gateway/run_shutdown.py'
     PY_FN='GatewayRunner._active_work_count'
     C_FN='cc1002_active_work_count_json'
 

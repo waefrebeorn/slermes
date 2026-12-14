@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_terminal_input.py"
     PY_FN = "_apply_backslash_line_continuation"
     C_FN = "cli_apply_backslash_cont_json"
 
@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        mod = _sys.modules.get("cli")
+        mod = self._mod
         return mod._apply_backslash_line_continuation(bytes.fromhex(fx["text_hex"]).decode("utf-8") if "text_hex" in fx else fx.get("text"))
 
     def norm(self, c, result):

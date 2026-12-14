@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='cli.py'
+    PY_MODULE='tests/hermes_cli/test_cli_terminal_response_sanitizer.py'
     PY_FN='_strip_leaked_terminal_responses'
     C_FN='cc1237_strip_leaked_terminal_responses_json'
 

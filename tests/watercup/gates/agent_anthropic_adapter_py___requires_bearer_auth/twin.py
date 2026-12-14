@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/anthropic_adapter.py"
+    PY_MODULE = "agent/anthropic_endpoints.py"
     PY_FN = "_requires_bearer_auth"
     C_FN = "antr_requires_bearer_auth"
 

@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='tools/tts_tool.py'
+    PY_MODULE='hermes_cli/plugins_context.py'
     PY_FN='register_tts_provider'
     C_FN='cc1216_register_tts_provider_json'
 
