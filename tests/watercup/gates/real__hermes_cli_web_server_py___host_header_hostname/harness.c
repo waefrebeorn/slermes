@@ -1,25 +1,29 @@
-/* gate: real__hermes_cli_web_server_py___host_header_hostname — GAP sentinel for _host_header_hostname */
+/* gate: real__hermes_cli_web_server_py___host_header_hostname
+ *
+ * Was a GAP SENTINEL: it returned the literal "_host_header_hostname" for every input, so the gate read as a gap
+ * whatever src/ held. The port is w18_webserver_e8a789_host_header_hostname (src/hermes_cli/web_server_boundary.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_host_header_hostname";
-}
+extern const char * w18_webserver_e8a789_host_header_hostname(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _host_header_hostname <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_host_header_hostname");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *r = w18_webserver_e8a789_host_header_hostname(argv[i]);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_host_header_hostname");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

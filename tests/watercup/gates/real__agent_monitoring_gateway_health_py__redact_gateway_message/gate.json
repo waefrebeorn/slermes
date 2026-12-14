@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "redact_gateway_message",
+  "c_fn": "gw_redact_gateway_message",
   "py_module": "agent/monitoring/gateway_health.py",
   "py_fn": "redact_gateway_message",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/monitoring/health.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: agent/monitoring/gateway_health.py does not expose redact_gateway_message (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: agent/monitoring/gateway_health.py does not expose redact_gateway_message (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port gw_redact_gateway_message @ src/agent/monitoring/health.c (PoP annotation)"
+  ]
 }

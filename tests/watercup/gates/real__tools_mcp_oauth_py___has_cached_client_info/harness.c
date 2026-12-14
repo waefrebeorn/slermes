@@ -1,25 +1,29 @@
-/* gate: real__tools_mcp_oauth_py___has_cached_client_info — GAP sentinel for _has_cached_client_info */
+/* gate: real__tools_mcp_oauth_py___has_cached_client_info
+ *
+ * Was a GAP SENTINEL: it returned the literal "_has_cached_client_info" for every input, so the gate read as a gap
+ * whatever src/ held. The port is mcpo_has_cached_client_info (src/tools/mcp_oauth_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_has_cached_client_info";
-}
+extern bool mcpo_has_cached_client_info(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _has_cached_client_info <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_has_cached_client_info");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = mcpo_has_cached_client_info(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_has_cached_client_info");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

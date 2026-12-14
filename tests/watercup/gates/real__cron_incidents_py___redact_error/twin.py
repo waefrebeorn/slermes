@@ -1,15 +1,14 @@
-"""twin for cron/incidents.py:_redact_error (thin: shared runtime, cross-OS)."""
+"""twin for cron/incidents.py:_redact_error -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/incidents.py"
     PY_FN = "_redact_error"
-    C_FN = "_redact_error"
+    C_FN = "redact_error"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

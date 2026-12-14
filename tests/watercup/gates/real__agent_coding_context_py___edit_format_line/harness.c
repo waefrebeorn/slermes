@@ -1,25 +1,29 @@
-/* gate: real__agent_coding_context_py___edit_format_line — GAP sentinel for _edit_format_line */
+/* gate: real__agent_coding_context_py___edit_format_line
+ *
+ * Was a GAP SENTINEL: it returned the literal "_edit_format_line" for every input, so the gate read as a gap
+ * whatever src/ held. The port is coding_ctx_edit_format_line (src/agent/coding_context.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_edit_format_line";
-}
+extern const char * coding_ctx_edit_format_line(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _edit_format_line <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_edit_format_line");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *r = coding_ctx_edit_format_line(argv[i]);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_edit_format_line");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

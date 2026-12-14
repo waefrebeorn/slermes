@@ -7,14 +7,17 @@
   "py_module": "agent/agent_init.py",
   "py_fn": "_normalize_custom_provider_name",
   "inputs": [
-    "hello",
-    "world",
+    " My Provider ",
+    "UPPER",
+    "a b c",
     "",
-    "test123",
-    "NULL"
+    "   ",
+    "a\tb",
+    "MiXeD  SpAcE",
+    "already-normal"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "src/agent/agent_init.c"
   ],
   "cflags": [
     "-I",

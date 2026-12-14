@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "create",
+  "c_fn": "cac2_create",
   "py_module": "agent/copilot_acp_client.py",
   "py_fn": "create",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/copilot_acp_client_helpers2.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
+  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port cac2_create @ src/agent/copilot_acp_client_helpers2.c (PoP annotation)"
+  ]
 }

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_repo_root_for_worktree_target",
+  "c_fn": "kdb_repo_root_for_worktree_target",
   "py_module": "hermes_cli/kanban_db_workspace.py",
   "py_fn": "_repo_root_for_worktree_target",
   "inputs": [
@@ -14,6 +14,7 @@
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_3kxocr9f.txt"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_db_ports.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -37,5 +38,8 @@
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
   "previous_classification": "UNMEASURED",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port kdb_repo_root_for_worktree_target @ src/hermes_cli/kanban_db_ports.c (PoP annotation)"
+  ]
 }

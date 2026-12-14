@@ -1,25 +1,30 @@
-/* gate: real__agent_monitoring_gateway_health_py__redact_gateway_message — GAP sentinel for redact_gateway_message */
+/* gate: real__agent_monitoring_gateway_health_py__redact_gateway_message
+ *
+ * Was a GAP SENTINEL: it returned the literal "redact_gateway_message" for every input, so the gate read as a gap
+ * whatever src/ held. The port is gw_redact_gateway_message (src/agent/monitoring/health.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "redact_gateway_message";
-}
+extern char * gw_redact_gateway_message(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s redact_gateway_message <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("redact_gateway_message");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = gw_redact_gateway_message(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("redact_gateway_message");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

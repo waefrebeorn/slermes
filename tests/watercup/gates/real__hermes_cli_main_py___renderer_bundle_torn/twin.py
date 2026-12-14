@@ -1,6 +1,5 @@
-"""twin for hermes_cli/main.py:_renderer_bundle_torn (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/main_desktop.py:_renderer_bundle_torn -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

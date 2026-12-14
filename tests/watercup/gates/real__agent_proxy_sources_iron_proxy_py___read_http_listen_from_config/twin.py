@@ -1,6 +1,5 @@
-"""twin for agent/proxy_sources/iron_proxy.py:_read_http_listen_from_config (thin: shared runtime, cross-OS)."""
+"""twin for agent/proxy_sources/iron_proxy.py:_read_http_listen_from_config -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -9,11 +8,7 @@ class _Twin(TwinBase):
     C_FN = "ipx_read_http_listen_from_config"
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

@@ -1,25 +1,29 @@
-/* gate: real__utils_py__env_bool — GAP sentinel for env_bool */
+/* gate: real__utils_py__env_bool
+ *
+ * Was a GAP SENTINEL: it returned the literal "env_bool" for every input, so the gate read as a gap
+ * whatever src/ held. The port is util_env_bool (src/utils/utils.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "env_bool";
-}
+extern bool util_env_bool(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s env_bool <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("env_bool");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = util_env_bool(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("env_bool");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

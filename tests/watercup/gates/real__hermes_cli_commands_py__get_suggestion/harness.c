@@ -1,25 +1,29 @@
-/* gate: real__hermes_cli_commands_py__get_suggestion — GAP sentinel for get_suggestion */
+/* gate: real__hermes_cli_commands_py__get_suggestion
+ *
+ * Was a GAP SENTINEL: it returned the literal "get_suggestion" for every input, so the gate read as a gap
+ * whatever src/ held. The port is cmd_get_suggestion (src/hermes_cli/commands_wrappers.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "get_suggestion";
-}
+extern const char * cmd_get_suggestion(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s get_suggestion <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("get_suggestion");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *r = cmd_get_suggestion(argv[i]);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("get_suggestion");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

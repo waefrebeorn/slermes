@@ -1,6 +1,5 @@
-"""twin for hermes_state.py:_is_fts_write_corruption_error (thin: shared runtime, cross-OS)."""
+"""twin for persistence/sqlite/_schema.py:_is_fts_write_corruption_error -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

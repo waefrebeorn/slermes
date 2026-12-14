@@ -1,25 +1,30 @@
-/* gate: real__agent_auxiliary_client_py___read_main_api_key_if_same_host — GAP sentinel for _read_main_api_key_if_same_host */
+/* gate: real__agent_auxiliary_client_py___read_main_api_key_if_same_host
+ *
+ * Was a GAP SENTINEL: it returned the literal "_read_main_api_key_if_same_host" for every input, so the gate read as a gap
+ * whatever src/ held. The port is aux__read_main_api_key_if_same_host (src/agent/auxiliary_client_runtime.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_read_main_api_key_if_same_host";
-}
+extern char * aux__read_main_api_key_if_same_host(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _read_main_api_key_if_same_host <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_read_main_api_key_if_same_host");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = aux__read_main_api_key_if_same_host(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_read_main_api_key_if_same_host");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

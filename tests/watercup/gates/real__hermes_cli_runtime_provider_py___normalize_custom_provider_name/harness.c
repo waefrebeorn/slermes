@@ -1,25 +1,30 @@
-/* gate: real__hermes_cli_runtime_provider_py___normalize_custom_provider_name — GAP sentinel for _normalize_custom_provider_name */
+/* gate: real__hermes_cli_runtime_provider_py___normalize_custom_provider_name
+ *
+ * Was a GAP SENTINEL: it returned the literal "_normalize_custom_provider_name" for every input, so the gate read as a gap
+ * whatever src/ held. The port is provider_normalize_custom_name (src/hermes_cli/provider_registry.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_normalize_custom_provider_name";
-}
+extern char * provider_normalize_custom_name(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _normalize_custom_provider_name <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_normalize_custom_provider_name");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = provider_normalize_custom_name(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_normalize_custom_provider_name");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

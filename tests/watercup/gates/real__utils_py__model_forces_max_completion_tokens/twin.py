@@ -1,6 +1,5 @@
-"""twin for utils.py:model_forces_max_completion_tokens (thin: shared runtime, cross-OS)."""
+"""twin for utils/files.py:model_forces_max_completion_tokens -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

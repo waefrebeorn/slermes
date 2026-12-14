@@ -1,6 +1,5 @@
-"""twin for hermes_cli/pty_session.py:snapshot (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/pty_session.py:snapshot -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -9,7 +8,7 @@ class _Twin(TwinBase):
     C_FN = "pty_snapshot"
 
     def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

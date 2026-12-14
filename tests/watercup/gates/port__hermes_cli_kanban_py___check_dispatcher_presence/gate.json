@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_check_dispatcher_presence",
+  "c_fn": "check_dispatcher_presence",
   "py_module": "hermes_cli/kanban.py",
   "py_fn": "_check_dispatcher_presence",
   "inputs": [
@@ -14,6 +14,7 @@
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_l76z5tnu.txt"
   ],
   "extra_src": [
+    "src/hermes_cli/kanban_cmd_gaps.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -30,5 +31,8 @@
   "relabel_note": "duplicate binding: this directory and hermes_cli_kanban_py___check_dispatcher_presence both point at hermes_cli/kanban.py:_check_dispatcher_presence. Only one claim per function may be counted, and hermes_cli_kanban_py___check_dispatcher_presence is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "superseded_by": "hermes_cli_kanban_py___check_dispatcher_presence"
+  "superseded_by": "hermes_cli_kanban_py___check_dispatcher_presence",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port check_dispatcher_presence @ src/hermes_cli/kanban_cmd_gaps.c (PoP annotation)"
+  ]
 }

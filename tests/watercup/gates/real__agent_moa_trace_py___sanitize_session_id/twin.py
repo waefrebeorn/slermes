@@ -1,15 +1,14 @@
-"""twin for agent/moa_trace.py:_sanitize_session_id (thin: shared runtime, cross-OS)."""
+"""twin for agent/moa_trace.py:_sanitize_session_id -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/moa_trace.py"
     PY_FN = "_sanitize_session_id"
-    C_FN = "_sanitize_session_id"
+    C_FN = "moa_trace_sanitize_session_id"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

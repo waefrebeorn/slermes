@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_pick_zip_member",
+  "c_fn": "bw_pick_zip_member",
   "py_module": "agent/secret_sources/bitwarden.py",
   "py_fn": "_pick_zip_member",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/secret_sources/bitwarden_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: agent/secret_sources/bitwarden.py does not expose _pick_zip_member (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: agent/secret_sources/bitwarden.py does not expose _pick_zip_member (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port bw_pick_zip_member @ src/agent/secret_sources/bitwarden_ports.c (PoP annotation)"
+  ]
 }

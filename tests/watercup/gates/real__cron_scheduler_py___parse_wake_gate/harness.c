@@ -1,25 +1,29 @@
-/* gate: real__cron_scheduler_py___parse_wake_gate — GAP sentinel for _parse_wake_gate */
+/* gate: real__cron_scheduler_py___parse_wake_gate
+ *
+ * Was a GAP SENTINEL: it returned the literal "_parse_wake_gate" for every input, so the gate read as a gap
+ * whatever src/ held. The port is scheduler_parse_wake_gate (src/cron/scheduler_script.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_parse_wake_gate";
-}
+extern bool scheduler_parse_wake_gate(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _parse_wake_gate <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_parse_wake_gate");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = scheduler_parse_wake_gate(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_parse_wake_gate");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_forward_cron_fire_to_gateway",
+  "c_fn": "forward_cron_fire_to_gateway",
   "py_module": "hermes_cli/web_server_cron.py",
   "py_fn": "_forward_cron_fire_to_gateway",
   "inputs": [
@@ -36,5 +36,8 @@
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict GATE DEFECT (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
   "previous_classification": "UNMEASURED",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port forward_cron_fire_to_gateway @ src/hermes_cli/web_server_gaps.c (PoP annotation)"
+  ]
 }

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_safe_resource_attributes",
+  "c_fn": "ghe_safe_resource_attributes",
   "py_module": "agent/monitoring/otlp_exporter.py",
   "py_fn": "_safe_resource_attributes",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/monitoring/monitoring_health_export_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,5 +29,8 @@
   ],
   "classification": "REAL_GAP",
   "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _safe_resource_attributes has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port ghe_safe_resource_attributes @ src/agent/monitoring/monitoring_health_export_pure.c (PoP annotation)"
+  ]
 }

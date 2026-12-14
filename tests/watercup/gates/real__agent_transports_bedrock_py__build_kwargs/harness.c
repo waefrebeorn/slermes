@@ -1,25 +1,30 @@
-/* gate: real__agent_transports_bedrock_py__build_kwargs — GAP sentinel for build_kwargs */
+/* gate: real__agent_transports_bedrock_py__build_kwargs
+ *
+ * Was a GAP SENTINEL: it returned the literal "build_kwargs" for every input, so the gate read as a gap
+ * whatever src/ held. The port is brt_build_kwargs (src/agent/transports/bedrock.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "build_kwargs";
-}
+extern char * brt_build_kwargs(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s build_kwargs <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("build_kwargs");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = brt_build_kwargs(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("build_kwargs");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

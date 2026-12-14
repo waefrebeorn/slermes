@@ -1,25 +1,29 @@
-/* gate: real__agent_secret_sources_base_py__is_enabled — GAP sentinel for is_enabled */
+/* gate: real__agent_secret_sources_base_py__is_enabled
+ *
+ * Was a GAP SENTINEL: it returned the literal "is_enabled" for every input, so the gate read as a gap
+ * whatever src/ held. The port is otlp_exporter_is_enabled (src/agent/monitoring/otlp_exporter.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "is_enabled";
-}
+extern bool otlp_exporter_is_enabled(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s is_enabled <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("is_enabled");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = otlp_exporter_is_enabled(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("is_enabled");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

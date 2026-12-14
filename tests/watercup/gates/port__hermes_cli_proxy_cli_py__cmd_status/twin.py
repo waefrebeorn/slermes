@@ -1,15 +1,14 @@
-"""twin for hermes_cli/proxy_cli.py:cmd_status (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/proxy_cli.py:cmd_status -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/proxy_cli.py"
     PY_FN = "cmd_status"
-    C_FN = "cmd_status"
+    C_FN = "pxc_cmd_status"
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

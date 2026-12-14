@@ -1,25 +1,29 @@
-/* gate: real__gateway_platforms_yuanbao_py__is_table_atom — GAP sentinel for is_table_atom */
+/* gate: real__gateway_platforms_yuanbao_py__is_table_atom
+ *
+ * Was a GAP SENTINEL: it returned the literal "is_table_atom" for every input, so the gate read as a gap
+ * whatever src/ held. The port is helpers_md_is_table_atom (src/gateway/platforms/platforms_helpers_md.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "is_table_atom";
-}
+extern bool helpers_md_is_table_atom(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s is_table_atom <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("is_table_atom");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = helpers_md_is_table_atom(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("is_table_atom");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

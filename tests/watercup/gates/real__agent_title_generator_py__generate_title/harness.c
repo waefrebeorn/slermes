@@ -1,25 +1,30 @@
-/* gate: real__agent_title_generator_py__generate_title — GAP sentinel for generate_title */
+/* gate: real__agent_title_generator_py__generate_title
+ *
+ * Was a GAP SENTINEL: it returned the literal "generate_title" for every input, so the gate read as a gap
+ * whatever src/ held. The port is tig_generate_title (src/agent/title_generator_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "generate_title";
-}
+extern char * tig_generate_title(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s generate_title <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("generate_title");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = tig_generate_title(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("generate_title");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

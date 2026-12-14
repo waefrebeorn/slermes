@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_headers",
+  "c_fn": "he_resolve_headers",
   "py_module": "agent/monitoring/otlp_exporter.py",
   "py_fn": "_resolve_headers",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/monitoring/monitoring_health_export.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
     "real__agent_monitoring_otlp_exporter_py___resolve_headers"
   ],
   "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/monitoring/otlp_exporter.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/monitoring/otlp_exporter.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port he_resolve_headers @ src/agent/monitoring/monitoring_health_export.c (PoP annotation)"
+  ]
 }

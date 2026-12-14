@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_validate_image_url",
+  "c_fn": "vision_validate_image_url",
   "py_module": "tools/vision_tools.py",
   "py_fn": "_validate_image_url",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/tools/vision_tools.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "tools_vision_tools_py___validate_image_url"
   ],
-  "previous_relabel_note": "phantom py_fn: tools/vision_tools.py does not expose _validate_image_url (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: tools/vision_tools.py does not expose _validate_image_url (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port vision_validate_image_url @ src/tools/vision_tools.c (PoP annotation)"
+  ]
 }

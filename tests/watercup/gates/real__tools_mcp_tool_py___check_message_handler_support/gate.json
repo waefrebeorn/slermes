@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_check_message_handler_support",
+  "c_fn": "mcp_tool_check_message_handler_support",
   "py_module": "tools/mcp_tool.py",
   "py_fn": "_check_message_handler_support",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/tools/mcp_tool.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "tools_mcp_tool_py___check_message_handler_support"
   ],
-  "previous_relabel_note": "phantom py_fn: tools/mcp_tool.py does not expose _check_message_handler_support (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: tools/mcp_tool.py does not expose _check_message_handler_support (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port mcp_tool_check_message_handler_support @ src/tools/mcp_tool.c (PoP annotation)"
+  ]
 }

@@ -1,38 +1,30 @@
-/* gate: port__hermes_cli_web_server_py___fs_find_git_root — GAP sentinel for hermes_cli/web_server.py:_fs_find_git_root */
+/* gate: port__hermes_cli_web_server_py___fs_find_git_root
+ *
+ * Was a GAP SENTINEL: it returned the literal "_fs_find_git_root" for every input, so the gate read as a gap
+ * whatever src/ held. The port is fs_find_git_root (src/hermes_cli/web_server.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
+extern char * fs_find_git_root(const char *x);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("_fs_find_git_root");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_fs_find_git_root");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("_fs_find_git_root");
-}
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _fs_find_git_root <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("_fs_find_git_root");
+        char *r = fs_find_git_root(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
+        WCUP_END("_fs_find_git_root");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

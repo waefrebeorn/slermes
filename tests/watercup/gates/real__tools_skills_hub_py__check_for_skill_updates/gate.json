@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "check_for_skill_updates",
+  "c_fn": "skills_hub_check_updates",
   "py_module": "tools/skills_hub_install.py",
   "py_fn": "check_for_skill_updates",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/skills_hub.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -31,5 +32,8 @@
   "previous_classification": "UNMEASURED",
   "supersedes": [
     "tools_skills_hub_py__check_for_skill_updates"
+  ],
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port skills_hub_check_updates @ src/skills_hub.c (PoP annotation)"
   ]
 }

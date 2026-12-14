@@ -1,25 +1,30 @@
-/* gate: real__agent_transports_codex_app_server_session_py___apply_token_usage_notification — GAP sentinel for _apply_token_usage_notification */
+/* gate: real__agent_transports_codex_app_server_session_py___apply_token_usage_notification
+ *
+ * Was a GAP SENTINEL: it returned the literal "_apply_token_usage_notification" for every input, so the gate read as a gap
+ * whatever src/ held. The port is cas2_apply_token_usage_notification (src/agent/transports/codex_app_server_session_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_apply_token_usage_notification";
-}
+extern char * cas2_apply_token_usage_notification(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _apply_token_usage_notification <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_apply_token_usage_notification");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = cas2_apply_token_usage_notification(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_apply_token_usage_notification");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

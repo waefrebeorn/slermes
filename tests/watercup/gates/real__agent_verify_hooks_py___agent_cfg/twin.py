@@ -1,15 +1,14 @@
-"""twin for agent/verify_hooks.py:_agent_cfg (thin: shared runtime, cross-OS)."""
+"""twin for agent/verify_hooks.py:_agent_cfg -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/verify_hooks.py"
     PY_FN = "_agent_cfg"
-    C_FN = "_agent_cfg"
+    C_FN = "agent_verify_hooks__agent_cfg"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

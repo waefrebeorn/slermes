@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "format_message",
+  "c_fn": "bb_format_message",
   "py_module": "plugins/platforms/bluebubbles/adapter.py",
   "py_fn": "format_message",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/plugins/platforms/bluebubbles/bluebubbles_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,7 +34,8 @@
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "moved_from": "gateway/platforms/bluebubbles.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)"
+    "py_module re-pointed 2026-12-13: gateway/platforms/bluebubbles.py -> plugins/platforms/bluebubbles/adapter.py (quarry git rename record)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port bb_format_message @ src/plugins/platforms/bluebubbles/bluebubbles_ports.c (PoP annotation)"
   ],
   "relabeled_at": "2026-12-13"
 }

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_table_atom",
+  "c_fn": "helpers_md_is_table_atom",
   "py_module": "gateway/platforms/helpers.py",
   "py_fn": "is_table_atom",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/gateway/platforms/platforms_helpers_md.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,5 +35,8 @@
   "supersedes": [
     "gateway_platforms_yuanbao_py__is_table_atom"
   ],
-  "superseded_by": "real__gateway_platforms_helpers_py__is_table_atom"
+  "superseded_by": "real__gateway_platforms_helpers_py__is_table_atom",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port helpers_md_is_table_atom @ src/gateway/platforms/platforms_helpers_md.c (PoP annotation)"
+  ]
 }

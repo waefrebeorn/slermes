@@ -1,25 +1,30 @@
-/* gate: real__agent_transports_codex_py___rename_client_web_search_for_xai — GAP sentinel for _rename_client_web_search_for_xai */
+/* gate: real__agent_transports_codex_py___rename_client_web_search_for_xai
+ *
+ * Was a GAP SENTINEL: it returned the literal "_rename_client_web_search_for_xai" for every input, so the gate read as a gap
+ * whatever src/ held. The port is codex_rename_client_web_search_for_xai (src/agent/transports/transports_codex_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_rename_client_web_search_for_xai";
-}
+extern char * codex_rename_client_web_search_for_xai(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _rename_client_web_search_for_xai <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_rename_client_web_search_for_xai");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = codex_rename_client_web_search_for_xai(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_rename_client_web_search_for_xai");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

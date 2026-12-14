@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_ebadengine",
+  "c_fn": "ne_is_ebadengine",
   "py_module": "hermes_cli/npm_engine.py",
   "py_fn": "is_ebadengine",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/hermes_cli/npm_engine.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "hermes_cli_npm_engine_py__is_ebadengine"
   ],
-  "previous_relabel_note": "phantom py_fn: hermes_cli/npm_engine.py does not expose is_ebadengine (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: hermes_cli/npm_engine.py does not expose is_ebadengine (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port ne_is_ebadengine @ src/hermes_cli/npm_engine.c (PoP annotation)"
+  ]
 }

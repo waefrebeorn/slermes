@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_read_cache",
+  "c_fn": "skills_hub_read_cache",
   "py_module": "agent/image_token_cost.py",
   "py_fn": "_read_cache",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/tools/skills_hub.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "port__tools_skills_hub_py___read_cache"
+  ],
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port skills_hub_read_cache @ src/tools/skills_hub.c (PoP annotation)"
   ]
 }

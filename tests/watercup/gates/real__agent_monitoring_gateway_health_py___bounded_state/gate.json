@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_bounded_state",
+  "c_fn": "gw_bounded_state",
   "py_module": "agent/monitoring/gateway_health.py",
   "py_fn": "_bounded_state",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/monitoring/health.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "REAL_GAP",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/monitoring/gateway_health.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/monitoring/gateway_health.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port gw_bounded_state @ src/agent/monitoring/health.c (PoP annotation)"
+  ]
 }

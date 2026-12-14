@@ -1,15 +1,14 @@
-"""twin for agent/replay_cleanup.py:is_dangerous_confirmation (thin: shared runtime, cross-OS)."""
+"""twin for agent/replay_cleanup.py:is_dangerous_confirmation -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/replay_cleanup.py"
     PY_FN = "is_dangerous_confirmation"
-    C_FN = "is_dangerous_confirmation"
+    C_FN = "agent_replay_cleanup_is_dangerous_confirmation"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("true" if result else "false")
 
 
 _t = _Twin()

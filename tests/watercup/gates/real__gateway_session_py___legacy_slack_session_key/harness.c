@@ -1,25 +1,30 @@
-/* gate: real__gateway_session_py___legacy_slack_session_key — GAP sentinel for _legacy_slack_session_key */
+/* gate: real__gateway_session_py___legacy_slack_session_key
+ *
+ * Was a GAP SENTINEL: it returned the literal "_legacy_slack_session_key" for every input, so the gate read as a gap
+ * whatever src/ held. The port is legacy_slack_session_key (src/gateway/gw_session.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_legacy_slack_session_key";
-}
+extern char * legacy_slack_session_key(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _legacy_slack_session_key <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_legacy_slack_session_key");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = legacy_slack_session_key(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_legacy_slack_session_key");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

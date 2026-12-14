@@ -1,6 +1,5 @@
-"""twin for hermes_cli/main.py:_reexec_dependency_sync_off_windows_shim (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/main_install_repair.py:_reexec_dependency_sync_off_windows_shim -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

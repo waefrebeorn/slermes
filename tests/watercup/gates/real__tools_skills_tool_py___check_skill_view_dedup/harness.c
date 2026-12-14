@@ -1,25 +1,30 @@
-/* gate: real__tools_skills_tool_py___check_skill_view_dedup — GAP sentinel for _check_skill_view_dedup */
+/* gate: real__tools_skills_tool_py___check_skill_view_dedup
+ *
+ * Was a GAP SENTINEL: it returned the literal "_check_skill_view_dedup" for every input, so the gate read as a gap
+ * whatever src/ held. The port is skillstool_check_skill_view_dedup (src/tools/skills_tool_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_check_skill_view_dedup";
-}
+extern char * skillstool_check_skill_view_dedup(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _check_skill_view_dedup <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_check_skill_view_dedup");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = skillstool_check_skill_view_dedup(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_check_skill_view_dedup");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

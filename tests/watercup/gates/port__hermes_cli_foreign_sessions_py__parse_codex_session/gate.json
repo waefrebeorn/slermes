@@ -14,6 +14,7 @@
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_qqxir_e4.txt"
   ],
   "extra_src": [
+    "src/hermes_cli/foreign_sessions_pure.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
@@ -37,5 +38,8 @@
   "relabel_note": "duplicate binding: this directory and foreign_sessions_parse_codex_session both point at hermes_cli/foreign_sessions.py:parse_codex_session. Only one claim per function may be counted, and foreign_sessions_parse_codex_session is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "superseded_by": "foreign_sessions_parse_codex_session"
+  "superseded_by": "foreign_sessions_parse_codex_session",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port foreign_sessions_parse_codex_session @ src/hermes_cli/foreign_sessions_pure.c (PoP annotation)"
+  ]
 }

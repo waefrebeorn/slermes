@@ -1,6 +1,5 @@
-"""twin for gateway/drain_control.py:clear_drain_request (thin: shared runtime, cross-OS)."""
+"""twin for gateway/drain_control.py:clear_drain_request -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

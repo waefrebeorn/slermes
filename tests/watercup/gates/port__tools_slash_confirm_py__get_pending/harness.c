@@ -1,38 +1,30 @@
-/* gate: port__tools_slash_confirm_py__get_pending — GAP sentinel for tools/slash_confirm.py:get_pending */
+/* gate: port__tools_slash_confirm_py__get_pending
+ *
+ * Was a GAP SENTINEL: it returned the literal "get_pending" for every input, so the gate read as a gap
+ * whatever src/ held. The port is tools_slash_confirm_get_pending (src/tools/slash_confirm.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
+extern char * tools_slash_confirm_get_pending(const char *x);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("get_pending");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "get_pending");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("get_pending");
-}
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s get_pending <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("get_pending");
+        char *r = tools_slash_confirm_get_pending(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
+        WCUP_END("get_pending");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

@@ -1,6 +1,5 @@
-"""twin for agent/model_metadata.py:_model_name_suggests_kimi (thin: shared runtime, cross-OS)."""
+"""twin for agent/model_metadata.py:_model_name_suggests_kimi -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

@@ -1,6 +1,5 @@
-"""twin for gateway/delivery.py:_is_thread_not_found_delivery_error (thin: shared runtime, cross-OS)."""
+"""twin for gateway/delivery.py:_is_thread_not_found_delivery_error -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

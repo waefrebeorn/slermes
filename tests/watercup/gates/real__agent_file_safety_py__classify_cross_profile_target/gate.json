@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "classify_cross_profile_target",
+  "c_fn": "fsf_classify_cross_profile_target",
   "py_module": "agent/file_safety.py",
   "py_fn": "classify_cross_profile_target",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/file_safety_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "agent_file_safety_py__classify_cross_profile_target"
   ],
-  "previous_relabel_note": "phantom py_fn: agent/file_safety.py does not expose classify_cross_profile_target (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: agent/file_safety.py does not expose classify_cross_profile_target (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port fsf_classify_cross_profile_target @ src/agent/file_safety_ports.c (PoP annotation)"
+  ]
 }

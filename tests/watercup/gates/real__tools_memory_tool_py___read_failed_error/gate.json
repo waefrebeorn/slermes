@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_read_failed_error",
+  "c_fn": "memory_tool_read_failed_error",
   "py_module": "tools/memory_tool_store.py",
   "py_fn": "_read_failed_error",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/tools/memory_tool_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,5 +29,8 @@
   ],
   "classification": "REAL_GAP",
   "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _read_failed_error has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port memory_tool_read_failed_error @ src/tools/memory_tool_pure.c (PoP annotation)"
+  ]
 }

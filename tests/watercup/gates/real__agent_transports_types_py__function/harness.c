@@ -1,25 +1,30 @@
-/* gate: real__agent_transports_types_py__function — GAP sentinel for function */
+/* gate: real__agent_transports_types_py__function
+ *
+ * Was a GAP SENTINEL: it returned the literal "function" for every input, so the gate read as a gap
+ * whatever src/ held. The port is tpt_function (src/agent/transports/transports_types_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "function";
-}
+extern char * tpt_function(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s function <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("function");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = tpt_function(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("function");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

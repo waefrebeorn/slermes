@@ -1,25 +1,29 @@
-/* gate: real__agent_transcription_provider_py__default_model — GAP sentinel for default_model */
+/* gate: real__agent_transcription_provider_py__default_model
+ *
+ * Was a GAP SENTINEL: it returned the literal "default_model" for every input, so the gate read as a gap
+ * whatever src/ held. The port is cli_agent_transcription_provider_default_model (src/agent/transcription_provider.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "default_model";
-}
+extern const char * cli_agent_transcription_provider_default_model(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s default_model <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("default_model");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *r = cli_agent_transcription_provider_default_model(argv[i]);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("default_model");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

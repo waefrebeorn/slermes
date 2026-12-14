@@ -1,25 +1,30 @@
-/* gate: real__agent_stream_diag_py__flatten_exception_chain — GAP sentinel for flatten_exception_chain */
+/* gate: real__agent_stream_diag_py__flatten_exception_chain
+ *
+ * Was a GAP SENTINEL: it returned the literal "flatten_exception_chain" for every input, so the gate read as a gap
+ * whatever src/ held. The port is sdi_flatten_exception_chain (src/agent/stream_diag_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "flatten_exception_chain";
-}
+extern char * sdi_flatten_exception_chain(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s flatten_exception_chain <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("flatten_exception_chain");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = sdi_flatten_exception_chain(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("flatten_exception_chain");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

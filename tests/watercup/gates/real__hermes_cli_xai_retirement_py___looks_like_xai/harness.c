@@ -1,25 +1,29 @@
-/* gate: real__hermes_cli_xai_retirement_py___looks_like_xai — GAP sentinel for _looks_like_xai */
+/* gate: real__hermes_cli_xai_retirement_py___looks_like_xai
+ *
+ * Was a GAP SENTINEL: it returned the literal "_looks_like_xai" for every input, so the gate read as a gap
+ * whatever src/ held. The port is hermes_xai_normalize (src/hermes_cli/xai_retirement.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_looks_like_xai";
-}
+extern const char * hermes_xai_normalize(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _looks_like_xai <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_looks_like_xai");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *r = hermes_xai_normalize(argv[i]);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_looks_like_xai");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

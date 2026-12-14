@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_cap_content",
+  "c_fn": "todo_tool__cap_content",
   "py_module": "tools/todo_tool.py",
   "py_fn": "_cap_content",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/tools/todo_tool.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "DEAD_PATH (2026-12-08): _cap_content is a phantom \u2014 hasattr(tools.todo_tool, '_cap_content') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): _cap_content is a phantom \u2014 hasattr(tools.todo_tool, '_cap_content') is False (verified by import during the UNMEASURED bulk triage).",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port todo_tool__cap_content @ src/tools/todo_tool.c (PoP annotation)"
+  ]
 }

@@ -1,10 +1,9 @@
-"""twin for utils.py:env_bool (thin: shared runtime, cross-OS)."""
+"""twin for utils/files.py:env_bool -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "utils.py"
+    PY_MODULE = "utils/files.py"
     PY_FN = "env_bool"
     C_FN = "util_env_bool"
 

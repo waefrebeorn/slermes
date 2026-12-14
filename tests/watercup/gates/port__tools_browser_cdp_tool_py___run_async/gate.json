@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_run_async",
+  "c_fn": "browser_cdp_tool__run_async",
   "py_module": "tools/browser_cdp_tool.py",
   "py_fn": "_run_async",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/tools/browser_cdp_tool.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "port__tools_homeassistant_tool_py___run_async"
   ],
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port browser_cdp_tool__run_async @ src/tools/browser_cdp_tool.c (PoP annotation)"
+  ]
 }

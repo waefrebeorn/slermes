@@ -1,25 +1,29 @@
-/* gate: real__agent_monitoring_gateway_health_py__source_logger_for_export — GAP sentinel for source_logger_for_export */
+/* gate: real__agent_monitoring_gateway_health_py__source_logger_for_export
+ *
+ * Was a GAP SENTINEL: it returned the literal "source_logger_for_export" for every input, so the gate read as a gap
+ * whatever src/ held. The port is gw_source_logger_for_export (src/agent/monitoring/health.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "source_logger_for_export";
-}
+extern const char * gw_source_logger_for_export(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s source_logger_for_export <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("source_logger_for_export");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *r = gw_source_logger_for_export(argv[i]);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("source_logger_for_export");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

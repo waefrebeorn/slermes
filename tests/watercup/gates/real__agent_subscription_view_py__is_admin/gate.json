@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_admin",
+  "c_fn": "subview_is_admin",
   "py_module": "agent/subscription_view.py",
   "py_fn": "is_admin",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/core_helpers.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "agent_subscription_view_py__is_admin"
   ],
-  "previous_relabel_note": "phantom py_fn: agent/subscription_view.py does not expose is_admin (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: agent/subscription_view.py does not expose is_admin (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port subview_is_admin @ src/agent/core_helpers.c (PoP annotation)"
+  ]
 }

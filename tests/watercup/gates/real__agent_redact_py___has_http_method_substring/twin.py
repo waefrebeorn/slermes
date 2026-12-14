@@ -1,6 +1,5 @@
-"""twin for agent/redact.py:_has_http_method_substring (thin: shared runtime, cross-OS)."""
+"""twin for agent/redact.py:_has_http_method_substring -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

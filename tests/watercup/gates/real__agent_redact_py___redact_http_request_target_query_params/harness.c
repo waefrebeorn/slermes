@@ -1,25 +1,30 @@
-/* gate: real__agent_redact_py___redact_http_request_target_query_params — GAP sentinel for _redact_http_request_target_query_params */
+/* gate: real__agent_redact_py___redact_http_request_target_query_params
+ *
+ * Was a GAP SENTINEL: it returned the literal "_redact_http_request_target_query_params" for every input, so the gate read as a gap
+ * whatever src/ held. The port is red_redact_http_request_target_query_params (src/agent/redact_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_redact_http_request_target_query_params";
-}
+extern char * red_redact_http_request_target_query_params(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _redact_http_request_target_query_params <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_redact_http_request_target_query_params");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = red_redact_http_request_target_query_params(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_redact_http_request_target_query_params");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

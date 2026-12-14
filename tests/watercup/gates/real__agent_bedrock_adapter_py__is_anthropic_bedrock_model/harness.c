@@ -1,25 +1,29 @@
-/* gate: real__agent_bedrock_adapter_py__is_anthropic_bedrock_model — GAP sentinel for is_anthropic_bedrock_model */
+/* gate: real__agent_bedrock_adapter_py__is_anthropic_bedrock_model
+ *
+ * Was a GAP SENTINEL: it returned the literal "is_anthropic_bedrock_model" for every input, so the gate read as a gap
+ * whatever src/ held. The port is brd_is_anthropic_bedrock_model (src/agent/bedrock_adapter_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "is_anthropic_bedrock_model";
-}
+extern bool brd_is_anthropic_bedrock_model(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s is_anthropic_bedrock_model <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("is_anthropic_bedrock_model");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = brd_is_anthropic_bedrock_model(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("is_anthropic_bedrock_model");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

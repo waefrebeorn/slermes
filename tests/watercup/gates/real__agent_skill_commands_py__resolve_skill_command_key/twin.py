@@ -1,15 +1,14 @@
-"""twin for agent/skill_commands.py:resolve_skill_command_key (thin: shared runtime, cross-OS)."""
+"""twin for agent/skill_commands.py:resolve_skill_command_key -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/skill_commands.py"
     PY_FN = "resolve_skill_command_key"
-    C_FN = "resolve_skill_command_key"
+    C_FN = "skc_resolve_skill_command_key"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

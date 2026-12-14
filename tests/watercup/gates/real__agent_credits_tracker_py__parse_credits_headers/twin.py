@@ -1,15 +1,14 @@
-"""twin for agent/credits_tracker.py:parse_credits_headers (thin: shared runtime, cross-OS)."""
+"""twin for agent/credits_tracker.py:parse_credits_headers -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/credits_tracker.py"
     PY_FN = "parse_credits_headers"
-    C_FN = "parse_credits_headers"
+    C_FN = "crt_parse_credits_headers"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

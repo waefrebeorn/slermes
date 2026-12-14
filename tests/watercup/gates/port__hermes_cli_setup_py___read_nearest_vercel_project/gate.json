@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_read_nearest_vercel_project",
+  "c_fn": "read_nearest_vercel_project",
   "py_module": "hermes_cli/setup_terminal.py",
   "py_fn": "_read_nearest_vercel_project",
   "inputs": [
@@ -33,5 +33,8 @@
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict RETURN SHAPE (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
   "previous_classification": "UNMEASURED",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port read_nearest_vercel_project @ src/hermes_cli/setup_gaps.c (PoP annotation)"
+  ]
 }

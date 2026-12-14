@@ -1,25 +1,30 @@
-/* gate: real__utils_py__normalize_proxy_env_vars — GAP sentinel for normalize_proxy_env_vars */
+/* gate: real__utils_py__normalize_proxy_env_vars
+ *
+ * Was a GAP SENTINEL: it returned the literal "normalize_proxy_env_vars" for every input, so the gate read as a gap
+ * whatever src/ held. The port is util_normalize_proxy_env_vars (src/utils/utils.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "normalize_proxy_env_vars";
-}
+extern char * util_normalize_proxy_env_vars(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s normalize_proxy_env_vars <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("normalize_proxy_env_vars");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = util_normalize_proxy_env_vars(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("normalize_proxy_env_vars");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

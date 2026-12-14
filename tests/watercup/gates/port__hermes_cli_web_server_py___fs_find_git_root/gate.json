@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_fs_find_git_root",
+  "c_fn": "fs_find_git_root",
   "py_module": "hermes_cli/web_routers/files.py",
   "py_fn": "_fs_find_git_root",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/hermes_cli/web_server.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "REAL_GAP",
   "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _fs_find_git_root has no symbol in _all_objects.a -- no C port exists yet.",
   "previous_classification": "UNMEASURED",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port fs_find_git_root @ src/hermes_cli/web_server.c (PoP annotation)"
+  ]
 }

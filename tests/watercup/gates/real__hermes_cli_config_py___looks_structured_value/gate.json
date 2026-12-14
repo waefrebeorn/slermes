@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_looks_structured_value",
+  "c_fn": "config_py_looks_structured_value",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_looks_structured_value",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/hermes_cli/config_py_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,5 +34,8 @@
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "UNMEASURED",
   "superseded_by": "hermes_cli_config_py___looks_structured_value",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_config_py___looks_structured_value both point at hermes_cli/config.py:_looks_structured_value. Only one claim per function may be counted, and hermes_cli_config_py___looks_structured_value is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
+  "relabel_note": "duplicate binding: this directory and hermes_cli_config_py___looks_structured_value both point at hermes_cli/config.py:_looks_structured_value. Only one claim per function may be counted, and hermes_cli_config_py___looks_structured_value is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port config_py_looks_structured_value @ src/hermes_cli/config_py_pure.c (PoP annotation)"
+  ]
 }

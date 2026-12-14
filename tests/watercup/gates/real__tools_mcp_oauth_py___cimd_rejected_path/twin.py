@@ -1,15 +1,14 @@
-"""twin for tools/mcp_oauth.py:_cimd_rejected_path (thin: shared runtime, cross-OS)."""
+"""twin for tools/mcp_oauth.py:_cimd_rejected_path -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/mcp_oauth.py"
     PY_FN = "_cimd_rejected_path"
-    C_FN = "_cimd_rejected_path"
+    C_FN = "mcpo_cimd_rejected_path"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

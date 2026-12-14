@@ -1,25 +1,29 @@
-/* gate: {'name': 'port__hermes_cli_models_py___ai_gateway_model_is_free', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_ai_gateway_model_is_free', 'py_module': 'hermes_cli/models.py', 'py_fn': '_ai_gateway_model_is_free', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/hermes_cli/models_helpers.c', 'src/hermes_cli/model_normalize.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src', '-DHERMES_VERSION="0.21.0"', '-DHERMES_RELEASE_DATE="2026-10-15"', '-DATADIR="/usr/share/hermes"'], 'classification': 'PORTED'} — GAP sentinel for _ai_gateway_model_is_free */
+/* gate: port__hermes_cli_models_py___ai_gateway_model_is_free
+ *
+ * Was a GAP SENTINEL: it returned the literal "_ai_gateway_model_is_free" for every input, so the gate read as a gap
+ * whatever src/ held. The port is ai_gateway_model_is_free (src/hermes_cli/models_helpers.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_ai_gateway_model_is_free";
-}
+extern bool ai_gateway_model_is_free(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _ai_gateway_model_is_free <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_ai_gateway_model_is_free");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = ai_gateway_model_is_free(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_ai_gateway_model_is_free");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

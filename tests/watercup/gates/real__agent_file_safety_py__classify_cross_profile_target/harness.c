@@ -1,25 +1,29 @@
-/* gate: real__agent_file_safety_py__classify_cross_profile_target — GAP sentinel for classify_cross_profile_target */
+/* gate: real__agent_file_safety_py__classify_cross_profile_target
+ *
+ * Was a GAP SENTINEL: it returned the literal "classify_cross_profile_target" for every input, so the gate read as a gap
+ * whatever src/ held. The port is fsf_classify_cross_profile_target (src/agent/file_safety_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "classify_cross_profile_target";
-}
+extern bool fsf_classify_cross_profile_target(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s classify_cross_profile_target <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("classify_cross_profile_target");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = fsf_classify_cross_profile_target(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("classify_cross_profile_target");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

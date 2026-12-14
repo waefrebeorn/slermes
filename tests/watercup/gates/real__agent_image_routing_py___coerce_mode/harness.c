@@ -1,25 +1,30 @@
-/* gate: real__agent_image_routing_py___coerce_mode — GAP sentinel for _coerce_mode */
+/* gate: real__agent_image_routing_py___coerce_mode
+ *
+ * Was a GAP SENTINEL: it returned the literal "_coerce_mode" for every input, so the gate read as a gap
+ * whatever src/ held. The port is imgr_coerce_mode (src/agent/image_routing_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_coerce_mode";
-}
+extern char * imgr_coerce_mode(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _coerce_mode <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_coerce_mode");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = imgr_coerce_mode(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_coerce_mode");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

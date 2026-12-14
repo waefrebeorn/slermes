@@ -1,25 +1,29 @@
-/* gate: real__cron_jobs_py__mark_drift_alerted — GAP sentinel for mark_drift_alerted */
+/* gate: real__cron_jobs_py__mark_drift_alerted
+ *
+ * Was a GAP SENTINEL: it returned the literal "mark_drift_alerted" for every input, so the gate read as a gap
+ * whatever src/ held. The port is cronjobs_mark_drift_alerted (src/cron/jobs.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "mark_drift_alerted";
-}
+extern bool cronjobs_mark_drift_alerted(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s mark_drift_alerted <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("mark_drift_alerted");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = cronjobs_mark_drift_alerted(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("mark_drift_alerted");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

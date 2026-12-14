@@ -1,25 +1,30 @@
-/* gate: real__hermes_cli_approvals_suggest_py__derive_glob — GAP sentinel for derive_glob */
+/* gate: real__hermes_cli_approvals_suggest_py__derive_glob
+ *
+ * Was a GAP SENTINEL: it returned the literal "derive_glob" for every input, so the gate read as a gap
+ * whatever src/ held. The port is approval_derive_glob (src/tools/approval.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "derive_glob";
-}
+extern char * approval_derive_glob(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s derive_glob <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("derive_glob");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = approval_derive_glob(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("derive_glob");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

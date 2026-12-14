@@ -1,6 +1,5 @@
-"""twin for agent/replay_cleanup.py:is_interrupted_tool_result (thin: shared runtime, cross-OS)."""
+"""twin for agent/replay_cleanup.py:is_interrupted_tool_result -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

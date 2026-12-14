@@ -1,6 +1,5 @@
-"""twin for agent/secret_sources/base.py:fetch (thin: shared runtime, cross-OS)."""
+"""twin for agent/secret_sources/base.py:fetch -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -9,11 +8,7 @@ class _Twin(TwinBase):
     C_FN = "ssb_fetch"
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

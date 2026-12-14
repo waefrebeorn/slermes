@@ -1,25 +1,29 @@
-/* gate: real__hermes_cli_commands_py___build_description — GAP sentinel for _build_description */
+/* gate: real__hermes_cli_commands_py___build_description
+ *
+ * Was a GAP SENTINEL: it returned the literal "_build_description" for every input, so the gate read as a gap
+ * whatever src/ held. The port is cmd_build_description (src/hermes_cli/commands_wrappers.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_build_description";
-}
+extern const char * cmd_build_description(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _build_description <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_build_description");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *r = cmd_build_description(argv[i]);
+        WCUP_VALSTR(r ? r : "");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_build_description");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

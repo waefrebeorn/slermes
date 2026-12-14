@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_renderer_bundle_torn",
+  "c_fn": "mn_renderer_bundle_torn",
   "py_module": "hermes_cli/main_desktop.py",
   "py_fn": "_renderer_bundle_torn",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/hermes_cli/main_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -31,5 +32,8 @@
   "previous_classification": "UNMEASURED",
   "supersedes": [
     "hermes_cli_main_py___renderer_bundle_torn"
+  ],
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port mn_renderer_bundle_torn @ src/hermes_cli/main_ports.c (PoP annotation)"
   ]
 }

@@ -1,6 +1,5 @@
-"""twin for tools/skills_hub.py:check_for_skill_updates (thin: shared runtime, cross-OS)."""
+"""twin for tools/skills_hub_install.py:check_for_skill_updates -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

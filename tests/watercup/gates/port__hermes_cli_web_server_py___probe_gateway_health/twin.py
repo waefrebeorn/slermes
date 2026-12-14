@@ -1,6 +1,5 @@
-"""twin for hermes_cli/web_server.py:_probe_gateway_health (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/web_server_gateway.py:_probe_gateway_health -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

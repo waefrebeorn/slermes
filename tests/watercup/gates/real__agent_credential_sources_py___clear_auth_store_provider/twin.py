@@ -1,6 +1,5 @@
-"""twin for agent/credential_sources.py:_clear_auth_store_provider (thin: shared runtime, cross-OS)."""
+"""twin for agent/credential_sources.py:_clear_auth_store_provider -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

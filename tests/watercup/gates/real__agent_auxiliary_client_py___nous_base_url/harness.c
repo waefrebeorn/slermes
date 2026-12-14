@@ -1,25 +1,30 @@
-/* gate: real__agent_auxiliary_client_py___nous_base_url — GAP sentinel for _nous_base_url */
+/* gate: real__agent_auxiliary_client_py___nous_base_url
+ *
+ * Was a GAP SENTINEL: it returned the literal "_nous_base_url" for every input, so the gate read as a gap
+ * whatever src/ held. The port is auxc_nous_base_url (src/agent/auxiliary_client.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_nous_base_url";
-}
+extern char * auxc_nous_base_url(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _nous_base_url <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_nous_base_url");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = auxc_nous_base_url(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_nous_base_url");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

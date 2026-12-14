@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_has_http_method_substring",
+  "c_fn": "red_has_http_method_substring",
   "py_module": "agent/redact.py",
   "py_fn": "_has_http_method_substring",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/redact_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "agent_redact_py___has_http_method_substring"
   ],
-  "previous_relabel_note": "phantom py_fn: agent/redact.py does not expose _has_http_method_substring (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: agent/redact.py does not expose _has_http_method_substring (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port red_has_http_method_substring @ src/agent/redact_ports.c (PoP annotation)"
+  ]
 }

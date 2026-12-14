@@ -1,25 +1,30 @@
-/* gate: real__agent_runtime_cwd_py__set_session_cwd — GAP sentinel for set_session_cwd */
+/* gate: real__agent_runtime_cwd_py__set_session_cwd
+ *
+ * Was a GAP SENTINEL: it returned the literal "set_session_cwd" for every input, so the gate read as a gap
+ * whatever src/ held. The port is rcw_set_session_cwd (src/agent/runtime_cwd_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "set_session_cwd";
-}
+extern char * rcw_set_session_cwd(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s set_session_cwd <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("set_session_cwd");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = rcw_set_session_cwd(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("set_session_cwd");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_handle_webhook",
+  "c_fn": "wac_handle_webhook",
   "py_module": "plugins/platforms/whatsapp_cloud/adapter.py",
   "py_fn": "_handle_webhook",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/plugins/platforms/whatsapp_cloud/whatsapp_cloud.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,7 +34,8 @@
   "previous_relabel_note": "python module gateway/platforms/whatsapp_cloud.py does not import, so _handle_webhook can never be reached; the gate is a dead path, not a port gap",
   "moved_from": "gateway/platforms/whatsapp_cloud.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: gateway/platforms/whatsapp_cloud.py -> plugins/platforms/whatsapp_cloud/adapter.py (quarry git rename record)"
+    "py_module re-pointed 2026-12-13: gateway/platforms/whatsapp_cloud.py -> plugins/platforms/whatsapp_cloud/adapter.py (quarry git rename record)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port wac_handle_webhook @ src/plugins/platforms/whatsapp_cloud/whatsapp_cloud.c (PoP annotation)"
   ],
   "last_verdict": "lines = [\"  ERROR: %s\" % e] ERROR: <coroutine object WhatsAppCloudAdapter._handle_webhook at 0x00000127C5582680>"
 }

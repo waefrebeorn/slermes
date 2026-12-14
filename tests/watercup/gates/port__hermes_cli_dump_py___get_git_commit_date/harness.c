@@ -1,25 +1,30 @@
-/* gate: port__hermes_cli_dump_py___get_git_commit_date — GAP sentinel for _get_git_commit_date */
+/* gate: port__hermes_cli_dump_py___get_git_commit_date
+ *
+ * Was a GAP SENTINEL: it returned the literal "_get_git_commit_date" for every input, so the gate read as a gap
+ * whatever src/ held. The port is dmp_get_git_commit_date (src/hermes_cli/dump_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_get_git_commit_date";
-}
+extern char * dmp_get_git_commit_date(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _get_git_commit_date <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_get_git_commit_date");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = dmp_get_git_commit_date(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_get_git_commit_date");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

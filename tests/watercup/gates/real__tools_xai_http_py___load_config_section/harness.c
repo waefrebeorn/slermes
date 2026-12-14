@@ -1,25 +1,30 @@
-/* gate: real__tools_xai_http_py___load_config_section — GAP sentinel for _load_config_section */
+/* gate: real__tools_xai_http_py___load_config_section
+ *
+ * Was a GAP SENTINEL: it returned the literal "_load_config_section" for every input, so the gate read as a gap
+ * whatever src/ held. The port is cli_tools_xai_http__load_config_section (src/tools/port_tools_xai_http.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_load_config_section";
-}
+extern char * cli_tools_xai_http__load_config_section(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _load_config_section <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_load_config_section");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = cli_tools_xai_http__load_config_section(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_load_config_section");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

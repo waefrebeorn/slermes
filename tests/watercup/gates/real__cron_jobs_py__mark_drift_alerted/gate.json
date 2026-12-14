@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mark_drift_alerted",
+  "c_fn": "cronjobs_mark_drift_alerted",
   "py_module": "cron/jobs.py",
   "py_fn": "mark_drift_alerted",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/cron/jobs.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "cron_jobs_py__mark_drift_alerted"
   ],
-  "previous_relabel_note": "phantom py_fn: cron/jobs.py does not expose mark_drift_alerted (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: cron/jobs.py does not expose mark_drift_alerted (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port cronjobs_mark_drift_alerted @ src/cron/jobs.c (PoP annotation)"
+  ]
 }

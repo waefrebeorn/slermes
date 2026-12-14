@@ -1,6 +1,5 @@
-"""twin for agent/credits_tracker.py:_validate_usd (thin: shared runtime, cross-OS)."""
+"""twin for agent/credits_tracker.py:_validate_usd -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

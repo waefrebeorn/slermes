@@ -1,25 +1,30 @@
-/* gate: real__agent_agent_init_py___merge_custom_provider_extra_body — GAP sentinel for _merge_custom_provider_extra_body */
+/* gate: real__agent_agent_init_py___merge_custom_provider_extra_body
+ *
+ * Was a GAP SENTINEL: it returned the literal "_merge_custom_provider_extra_body" for every input, so the gate read as a gap
+ * whatever src/ held. The port is agi_merge_custom_provider_extra_body (src/agent/init_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_merge_custom_provider_extra_body";
-}
+extern char * agi_merge_custom_provider_extra_body(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _merge_custom_provider_extra_body <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_merge_custom_provider_extra_body");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = agi_merge_custom_provider_extra_body(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_merge_custom_provider_extra_body");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

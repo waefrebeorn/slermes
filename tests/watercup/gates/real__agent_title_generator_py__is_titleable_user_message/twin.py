@@ -1,6 +1,5 @@
-"""twin for agent/title_generator.py:is_titleable_user_message (thin: shared runtime, cross-OS)."""
+"""twin for agent/title_generator.py:is_titleable_user_message -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

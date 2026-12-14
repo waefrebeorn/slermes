@@ -1,25 +1,29 @@
-/* gate: real__tools_react_to_message_tool_py__check_react_requirements — GAP sentinel for check_react_requirements */
+/* gate: real__tools_react_to_message_tool_py__check_react_requirements
+ *
+ * Was a GAP SENTINEL: it returned the literal "check_react_requirements" for every input, so the gate read as a gap
+ * whatever src/ held. The port is react_check_requirements (src/hermes_cli/util_helpers.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "check_react_requirements";
-}
+extern bool react_check_requirements(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s check_react_requirements <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("check_react_requirements");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = react_check_requirements(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("check_react_requirements");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

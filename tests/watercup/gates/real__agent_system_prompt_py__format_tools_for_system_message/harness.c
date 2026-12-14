@@ -1,25 +1,30 @@
-/* gate: real__agent_system_prompt_py__format_tools_for_system_message — GAP sentinel for format_tools_for_system_message */
+/* gate: real__agent_system_prompt_py__format_tools_for_system_message
+ *
+ * Was a GAP SENTINEL: it returned the literal "format_tools_for_system_message" for every input, so the gate read as a gap
+ * whatever src/ held. The port is syp_format_tools_for_system_message (src/agent/system_prompt_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "format_tools_for_system_message";
-}
+extern char * syp_format_tools_for_system_message(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s format_tools_for_system_message <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("format_tools_for_system_message");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = syp_format_tools_for_system_message(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("format_tools_for_system_message");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

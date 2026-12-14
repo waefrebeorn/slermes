@@ -1,6 +1,5 @@
-"""twin for hermes_cli/approvals_suggest.py:_unsafe_root_binary (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/approvals_suggest.py:_unsafe_root_binary -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

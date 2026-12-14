@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_thread_not_found_delivery_error",
+  "c_fn": "is_thread_not_found_delivery_error",
   "py_module": "gateway/delivery.py",
   "py_fn": "_is_thread_not_found_delivery_error",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/gateway/delivery.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "gateway_delivery_py___is_thread_not_found_delivery_error"
   ],
-  "previous_relabel_note": "phantom py_fn: gateway/delivery.py does not expose _is_thread_not_found_delivery_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: gateway/delivery.py does not expose _is_thread_not_found_delivery_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port is_thread_not_found_delivery_error @ src/gateway/delivery.c (PoP annotation)"
+  ]
 }

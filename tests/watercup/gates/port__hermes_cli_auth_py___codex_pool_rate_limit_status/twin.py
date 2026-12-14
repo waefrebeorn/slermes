@@ -1,20 +1,14 @@
-"""twin for hermes_cli/auth.py:_codex_pool_rate_limit_status (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/auth_codex.py:_codex_pool_rate_limit_status -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-import json as _j
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/auth_codex.py"
     PY_FN = "_codex_pool_rate_limit_status"
-    C_FN = "_codex_pool_rate_limit_status"
+    C_FN = "ath_codex_pool_rate_limit_status"
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

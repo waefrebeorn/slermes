@@ -1,25 +1,29 @@
-/* gate: {'name': 'gateway_session_py____getattr__', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_session_dunder_getattr', 'py_module': 'gateway/session.py', 'py_fn': '__getattr__', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src']} — GAP sentinel for __getattr__ */
+/* gate: gateway_session_py____getattr__
+ *
+ * Was a GAP SENTINEL: it returned the literal "__getattr__" for every input, so the gate read as a gap
+ * whatever src/ held. The port is session_dunder_getattr (src/gateway/gw_session.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "__getattr__";
-}
+extern bool session_dunder_getattr(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s __getattr__ <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("__getattr__");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool r = session_dunder_getattr(argv[i]);
+        WCUP_VALSTR(r ? "true" : "false");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("__getattr__");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

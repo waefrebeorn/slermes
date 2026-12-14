@@ -1,25 +1,30 @@
-/* gate: real__hermes_state_py___connect_tracked_db — GAP sentinel for _connect_tracked_db */
+/* gate: real__hermes_state_py___connect_tracked_db
+ *
+ * Was a GAP SENTINEL: it returned the literal "_connect_tracked_db" for every input, so the gate read as a gap
+ * whatever src/ held. The port is hermes_state_connect_tracked_db (src/persistence/sqlite/_state/hermes_state_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_connect_tracked_db";
-}
+extern char * hermes_state_connect_tracked_db(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _connect_tracked_db <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_connect_tracked_db");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = hermes_state_connect_tracked_db(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_connect_tracked_db");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

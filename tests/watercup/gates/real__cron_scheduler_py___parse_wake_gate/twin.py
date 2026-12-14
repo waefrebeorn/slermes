@@ -1,6 +1,5 @@
-"""twin for cron/scheduler.py:_parse_wake_gate (thin: shared runtime, cross-OS)."""
+"""twin for cron/scheduler_prompt.py:_parse_wake_gate -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

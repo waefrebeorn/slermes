@@ -1,6 +1,5 @@
-"""twin for tools/mcp_tool.py:_check_message_handler_support (thin: shared runtime, cross-OS)."""
+"""twin for tools/mcp_tool.py:_check_message_handler_support -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

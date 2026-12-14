@@ -1,25 +1,30 @@
-/* gate: real__tools_tool_backend_helpers_py__coerce_modal_mode — GAP sentinel for coerce_modal_mode */
+/* gate: real__tools_tool_backend_helpers_py__coerce_modal_mode
+ *
+ * Was a GAP SENTINEL: it returned the literal "coerce_modal_mode" for every input, so the gate read as a gap
+ * whatever src/ held. The port is tools_tool_backend_helpers_coerce_modal_mode (src/tools/tool_backend_helpers.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "coerce_modal_mode";
-}
+extern char * tools_tool_backend_helpers_coerce_modal_mode(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s coerce_modal_mode <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("coerce_modal_mode");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = tools_tool_backend_helpers_coerce_modal_mode(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("coerce_modal_mode");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

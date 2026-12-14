@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "function",
+  "c_fn": "tpt_function",
   "py_module": "agent/transports/types.py",
   "py_fn": "function",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/transports/transports_types_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -30,5 +31,8 @@
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "STUB_GATE",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
-  "previous_relabel_note": "DEAD_PATH (2026-12-08): function is a phantom \u2014 hasattr(agent.transports.types, 'function') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): function is a phantom \u2014 hasattr(agent.transports.types, 'function') is False (verified by import during the UNMEASURED bulk triage).",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port tpt_function @ src/agent/transports/transports_types_ports.c (PoP annotation)"
+  ]
 }

@@ -1,6 +1,5 @@
-"""twin for cron/jobs.py:mark_drift_alerted (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:mark_drift_alerted -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_goal_still_active_for_session",
+  "c_fn": "gw_goal_still_active_for_session",
   "py_module": "gateway/run_busy.py",
   "py_fn": "_goal_still_active_for_session",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/gateway/run_deps.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "gateway_run_py___goal_still_active_for_session"
   ],
-  "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _goal_still_active_for_session (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _goal_still_active_for_session (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port gw_goal_still_active_for_session @ src/gateway/run_deps.c (PoP annotation)"
+  ]
 }

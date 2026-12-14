@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_gateway_session_origin_for_id",
+  "c_fn": "slash_session_origin_for_id",
   "py_module": "gateway/slash_commands_session.py",
   "py_fn": "_gateway_session_origin_for_id",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/gateway/slash_commands.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
   "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "phantom py_fn: gateway/slash_commands.py does not expose _gateway_session_origin_for_id (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: gateway/slash_commands.py does not expose _gateway_session_origin_for_id (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port slash_session_origin_for_id @ src/gateway/slash_commands.c (PoP annotation)"
+  ]
 }

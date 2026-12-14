@@ -1,6 +1,5 @@
-"""twin for hermes_state.py:_collect_delegate_child_ids (thin: shared runtime, cross-OS)."""
+"""twin for persistence/sqlite/conversation/_store/sessions.py:_collect_delegate_child_ids -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -9,7 +8,7 @@ class _Twin(TwinBase):
     C_FN = "hermes_state_collect_delegate_child_ids"
 
     def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

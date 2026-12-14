@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_coerce_turn_input_text",
+  "c_fn": "cas2_coerce_turn_input_text",
   "py_module": "agent/transports/codex_app_server_session.py",
   "py_fn": "_coerce_turn_input_text",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/transports/codex_app_server_session_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,5 +33,8 @@
   "supersedes": [
     "codex_app_server_coerce_turn_input_text"
   ],
-  "previous_relabel_note": "phantom py_fn: agent/transports/codex_app_server_session.py does not expose _coerce_turn_input_text (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: agent/transports/codex_app_server_session.py does not expose _coerce_turn_input_text (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port cas2_coerce_turn_input_text @ src/agent/transports/codex_app_server_session_ports.c (PoP annotation)"
+  ]
 }

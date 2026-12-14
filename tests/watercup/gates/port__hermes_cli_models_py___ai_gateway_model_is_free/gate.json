@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_ai_gateway_model_is_free",
+  "c_fn": "ai_gateway_model_is_free",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_ai_gateway_model_is_free",
   "inputs": [
@@ -38,5 +38,8 @@
   "relabel_note": "duplicate binding: this directory and hermes_cli_models_py___ai_gateway_model_is_free both point at hermes_cli/models.py:_ai_gateway_model_is_free. Only one claim per function may be counted, and hermes_cli_models_py___ai_gateway_model_is_free is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "superseded_by": "hermes_cli_models_py___ai_gateway_model_is_free"
+  "superseded_by": "hermes_cli_models_py___ai_gateway_model_is_free",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port ai_gateway_model_is_free @ src/hermes_cli/models_helpers.c (PoP annotation)"
+  ]
 }

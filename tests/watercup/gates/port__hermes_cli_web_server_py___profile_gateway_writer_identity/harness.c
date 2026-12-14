@@ -1,25 +1,30 @@
-/* gate: {'name': 'port__hermes_cli_web_server_py___profile_gateway_writer_identity', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_profile_gateway_writer_identity', 'py_module': 'hermes_cli/web_server.py', 'py_fn': '_profile_gateway_writer_identity', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/hermes_cli/web_server_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src', '-DHERMES_VERSION="0.21.0"', '-DHERMES_RELEASE_DATE="2026-10-15"', '-DATADIR="/usr/share/hermes"'], 'classification': 'PORTED'} — GAP sentinel for _profile_gateway_writer_identity */
+/* gate: port__hermes_cli_web_server_py___profile_gateway_writer_identity
+ *
+ * Was a GAP SENTINEL: it returned the literal "_profile_gateway_writer_identity" for every input, so the gate read as a gap
+ * whatever src/ held. The port is profile_gateway_writer_identity (src/hermes_cli/web_server_gaps.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_profile_gateway_writer_identity";
-}
+extern char * profile_gateway_writer_identity(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _profile_gateway_writer_identity <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_profile_gateway_writer_identity");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = profile_gateway_writer_identity(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_profile_gateway_writer_identity");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

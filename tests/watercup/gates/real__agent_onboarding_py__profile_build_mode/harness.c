@@ -1,25 +1,30 @@
-/* gate: real__agent_onboarding_py__profile_build_mode — GAP sentinel for profile_build_mode */
+/* gate: real__agent_onboarding_py__profile_build_mode
+ *
+ * Was a GAP SENTINEL: it returned the literal "profile_build_mode" for every input, so the gate read as a gap
+ * whatever src/ held. The port is obd_profile_build_mode (src/agent/onboarding_ports.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "profile_build_mode";
-}
+extern char * obd_profile_build_mode(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s profile_build_mode <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("profile_build_mode");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = obd_profile_build_mode(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("profile_build_mode");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

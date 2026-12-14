@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_profile_gateway_writer_identity",
+  "c_fn": "profile_gateway_writer_identity",
   "py_module": "hermes_cli/web_server_gateway.py",
   "py_fn": "_profile_gateway_writer_identity",
   "inputs": [
@@ -36,5 +36,8 @@
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NON-DISCRIMINATING (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
   "previous_classification": "UNMEASURED",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port profile_gateway_writer_identity @ src/hermes_cli/web_server_gaps.c (PoP annotation)"
+  ]
 }

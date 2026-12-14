@@ -1,6 +1,5 @@
-"""twin for tools/react_to_message_tool.py:react_to_message_tool (thin: shared runtime, cross-OS)."""
+"""twin for tools/react_to_message_tool.py:react_to_message_tool -- rewired 2026-12-13; the harness was a gap sentinel."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -9,7 +8,7 @@ class _Twin(TwinBase):
     C_FN = "react_to_message_tool"
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()

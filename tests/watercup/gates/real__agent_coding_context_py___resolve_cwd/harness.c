@@ -1,25 +1,30 @@
-/* gate: real__agent_coding_context_py___resolve_cwd — GAP sentinel for _resolve_cwd */
+/* gate: real__agent_coding_context_py___resolve_cwd
+ *
+ * Was a GAP SENTINEL: it returned the literal "_resolve_cwd" for every input, so the gate read as a gap
+ * whatever src/ held. The port is coding_ctx_resolve_cwd (src/agent/coding_context.c).
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_resolve_cwd";
-}
+extern char * coding_ctx_resolve_cwd(const char *x);
+
+static int g_calls = 0;
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _resolve_cwd <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_resolve_cwd");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = coding_ctx_resolve_cwd(argv[i]);
+        WCUP_VALSTR(r ? r : "");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
         WCUP_END("_resolve_cwd");
+        g_calls++;
     }
-    return 0;
+    return g_calls ? 0 : 2;
 }

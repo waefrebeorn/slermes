@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_extensionless_candidate",
+  "c_fn": "base_platform_resolve_extensionless_candidate",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_resolve_extensionless_candidate",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/gateway/platforms/platforms_base_media.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "DEAD_PATH",
   "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: gateway/platforms/base.py does not expose _resolve_extensionless_candidate (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_relabel_note": "phantom py_fn: gateway/platforms/base.py does not expose _resolve_extensionless_candidate (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port base_platform_resolve_extensionless_candidate @ src/gateway/platforms/platforms_base_media.c (PoP annotation)"
+  ]
 }

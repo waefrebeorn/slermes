@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_enabled",
+  "c_fn": "otlp_exporter_is_enabled",
   "py_module": "agent/monitoring/otlp_exporter.py",
   "py_fn": "is_enabled",
   "inputs": [
@@ -14,6 +14,7 @@
     "NULL"
   ],
   "extra_src": [
+    "src/agent/monitoring/otlp_exporter.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -29,5 +30,8 @@
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict PORT BLIND (mismatches 2) after PoP-provenance repoint to agent/monitoring/otlp_exporter.py (import-verified). Harness is a GAP sentinel/traced copy that does not render the real port's output (or build failed). Rewire harness to the real port to measure parity.",
   "previous_classification": "UNMEASURED",
-  "previous_py_module": "gateway/platforms/helpers.py"
+  "previous_py_module": "gateway/platforms/helpers.py",
+  "notes": [
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port otlp_exporter_is_enabled @ src/agent/monitoring/otlp_exporter.c (PoP annotation)"
+  ]
 }
