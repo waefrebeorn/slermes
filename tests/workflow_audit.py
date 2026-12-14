@@ -71,12 +71,17 @@ def main():
     a = ap.parse_args()
     only = set(x.strip() for x in a.only.split(',') if x.strip())
 
+    planned = [(n, w) for n, w in WORKFLOWS.items()
+               if (not only or n in only) and (a.all or only or not w[2])]
+    # A FULL run has been killed by an outer wrapper that was smaller than the sum of the per-workflow
+    # timeouts (the nine fast+slow entries alone budget ~1.7h, and make-parity really takes ~40min).
+    # Print the budget up front so whoever wraps this sizes the wrapper from measured numbers.
+    budget = sum(w[1] for _, w in planned)
+    print('workflow audit: %d workflow(s), declared timeout budget %ds (%.1fh)'
+          % (len(planned), budget, budget / 3600.0), flush=True)
+
     results = []
-    for name, (cmd, timeout, slow) in WORKFLOWS.items():
-        if only and name not in only:
-            continue
-        if slow and not a.all and not only:
-            continue
+    for name, (cmd, timeout, slow) in planned:
         res = run(name, cmd, timeout)
         results.append(res)
         status = 'PASS' if res['rc'] == 0 else ('SLOW/FAIL' if res['rc'] == 124 else 'FAIL')
