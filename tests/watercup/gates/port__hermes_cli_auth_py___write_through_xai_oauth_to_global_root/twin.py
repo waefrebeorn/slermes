@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_xai.py"
     PY_FN = "_write_through_xai_oauth_to_global_root"
     C_FN = "ath_write_through_xai_oauth_to_global_root"
 

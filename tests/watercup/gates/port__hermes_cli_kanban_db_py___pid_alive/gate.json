@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kbd30_pid_alive_json",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_pid_alive",
   "inputs": [
     "{\"pid\": 4242, \"exists\": true}",
@@ -30,5 +30,9 @@
   "note": "PORTED (measured shape). Degenerate pid aliveness guards.",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new kbd30_pid_alive_json (exists seam; linux zombie arm unmeasured). wc_fast MATCH, 5 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "moved_from": "hermes_cli/kanban_db.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/kanban_db.py -> hermes_cli/kanban_db_dispatch.py (per the port PoP annotation: the module exists, the function moved)"
+  ]
 }

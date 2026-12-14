@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ws_sessions_message_count",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/messages.py",
   "py_fn": "message_count",
   "inputs": [
     "hello",
@@ -34,5 +34,9 @@
   "relabel_note": "duplicate binding: this directory and hermes_state_py__message_count both point at hermes_state.py:message_count. Only one claim per function may be counted, and hermes_state_py__message_count is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: hermes_state.py does not expose message_count (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "hermes_state_py__message_count"
+  "superseded_by": "hermes_state_py__message_count",
+  "moved_from": "hermes_state.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_state.py -> persistence/sqlite/conversation/_store/messages.py (per the port PoP annotation: the module exists, the function moved)"
+  ]
 }

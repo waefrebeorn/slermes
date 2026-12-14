@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_install_repair.py"
     PY_FN = "_cleanup_quarantined_exes"
     C_FN = "main_u_cleanup_quarantined_exes"
 

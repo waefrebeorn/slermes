@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_minimax.py"
     PY_FN = "build_minimax_oauth_token_provider"
     C_FN = "auth_build_minimax_oauth_token_provider"
 

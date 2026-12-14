@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_tui_launch.py"
     PY_FN = "_sync_bundled_skills_quietly"
     C_FN = "main_u_sync_bundled_skills_quietly"
 

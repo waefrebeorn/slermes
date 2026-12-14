@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_device_flow.py"
     PY_FN = "_nous_device_auth_timeout_message"
     C_FN = "hermes_cli_auth_u_nous_device_auth_timeout_message"
 

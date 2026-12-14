@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/kanban_watchers.py"
+    PY_MODULE = "gateway/kanban_watchers_common.py"
     PY_FN = "_acquire_singleton_lock"
     C_FN = "gateway_kanban_watchers_u_acquire_singleton_lock"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_tool.py"
+    PY_MODULE = "tools/skills_tool_setup.py"
     PY_FN = "_is_env_var_persisted"
     C_FN = "skills_tool_is_env_var_persisted"
 

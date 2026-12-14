@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
+    PY_MODULE = "agent/credential_pool_timestamps.py"
     PY_FN = "_parse_absolute_timestamp"
     C_FN = "cpl_parse_absolute_timestamp"
 

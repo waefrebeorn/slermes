@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_tool.py"
+    PY_MODULE = "tools/skills_tool_setup.py"
     PY_FN = "_is_remote_env_backend"
     C_FN = "_is_remote_env_backend"
 

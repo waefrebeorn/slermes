@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/profiles.py"
+    PY_MODULE = "hermes_cli/profiles_remove.py"
     PY_FN = "_rmtree_with_retry"
     C_FN = "hermes_cli_profiles_u_rmtree_with_retry"
 

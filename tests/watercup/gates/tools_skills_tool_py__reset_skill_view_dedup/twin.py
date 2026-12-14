@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_tool.py"
+    PY_MODULE = "tools/skills_tool_dedup.py"
     PY_FN = "reset_skill_view_dedup"
     C_FN = "skillstool_reset_skill_view_dedup"
 

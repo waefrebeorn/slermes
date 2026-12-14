@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_mode_dm.py"
+    PY_MODULE = "hermes_cli/platform_actions.py"
     PY_FN = "_err"
     C_FN = "_err"
 

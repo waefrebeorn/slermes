@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/model_setup_flows.py"
+    PY_MODULE = "hermes_cli/model_setup_flows_azure.py"
     PY_FN = "_model_flow_azure_foundry"
     C_FN = "msf_u_model_flow_azure_foundry"
 

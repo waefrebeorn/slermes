@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_install_repair.py"
     PY_FN = "_clear_marker_file"
     C_FN = "main_u_clear_marker_file"
 

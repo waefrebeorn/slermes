@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hermes_cli_auth_u_nous_device_auth_timeout_message",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_device_flow.py",
   "py_fn": "_nous_device_auth_timeout_message",
   "inputs": [
     "hello",
@@ -34,5 +34,9 @@
   "previous_classification": "STUB_GATE",
   "relabel_note": "duplicate binding: this directory and hermes_cli_auth_py___nous_device_auth_timeout_message both point at hermes_cli/auth.py:_nous_device_auth_timeout_message. Only one claim per function may be counted, and hermes_cli_auth_py___nous_device_auth_timeout_message is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "superseded_by": "hermes_cli_auth_py___nous_device_auth_timeout_message"
+  "superseded_by": "hermes_cli_auth_py___nous_device_auth_timeout_message",
+  "moved_from": "hermes_cli/auth.py",
+  "notes": [
+    "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_device_flow.py (per the port PoP annotation: the module exists, the function moved)"
+  ]
 }

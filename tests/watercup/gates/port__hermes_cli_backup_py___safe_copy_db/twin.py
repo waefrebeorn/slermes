@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/backup.py"
+    PY_MODULE = "hermes_cli/backup_sqlite.py"
     PY_FN = "_safe_copy_db"
     C_FN = "backup_safe_copy_db"
 

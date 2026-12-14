@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/model_setup_flows.py"
+    PY_MODULE = "hermes_cli/model_setup_flows_common.py"
     PY_FN = "_prompt_auth_credentials_choice"
     C_FN = "msf_u_prompt_auth_credentials_choice"
 

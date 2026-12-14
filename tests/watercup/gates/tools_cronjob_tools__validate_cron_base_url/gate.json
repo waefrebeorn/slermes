@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cronjob_validate_cron_base_url",
-  "py_module": "tools/cronjob_tools.py",
+  "py_module": "cron/job_args.py",
   "py_fn": "_validate_cron_base_url",
   "inputs": [
     "hello",
@@ -13,10 +13,14 @@
     "test123",
     "NULL"
   ],
-  "notes": "Cron base_url exfiltration guard, agreement-zone gate (src/tools/cronjob_tools.c::cronjob_validate_cron_base_url vs LIVE tools/cronjob_tools.py::_validate_cron_base_url). The C port is a deliberately fail-closed simplification: it lacks LIVE's named-custom-provider host-match lane and the PROVIDER_REGISTRY inference_base_url host-match lane, so inputs where LIVE ALLOWS (a registry provider hit on its own host, e.g. openai+api.openai.com, or a configured named custom provider on its configured endpoint) and case variants like 'CUSTOM' are EXCLUDED from the input walk \u2014 those are KNOWN divergences worth a follow-up port fix. Cup hashes the branch ladder + outcome CLASS (allow/no_provider/blocked), not the message text, which intentionally differs.",
+  "notes": [
+    "Cron base_url exfiltration guard, agreement-zone gate (src/tools/cronjob_tools.c::cronjob_validate_cron_base_url vs LIVE tools/cronjob_tools.py::_validate_cron_base_url). The C port is a deliberately fail-closed simplification: it lacks LIVE's named-custom-provider host-match lane and the PROVIDER_REGISTRY inference_base_url host-match lane, so inputs where LIVE ALLOWS (a registry provider hit on its own host, e.g. openai+api.openai.com, or a configured named custom provider on its configured endpoint) and case variants like 'CUSTOM' are EXCLUDED from the input walk \u2014 those are KNOWN divergences worth a follow-up port fix. Cup hashes the branch ladder + outcome CLASS (allow/no_provider/blocked), not the message text, which intentionally differs.",
+    "py_module re-pointed 2026-12-13: tools/cronjob_tools.py -> cron/job_args.py (per the port PoP annotation: the module exists, the function moved)"
+  ],
   "previous_classification": "STUB_GATE",
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_cronjob_tools_py___validate_cron_base_url both point at tools/cronjob_tools.py:_validate_cron_base_url. Only one claim per function may be counted, and real__tools_cronjob_tools_py___validate_cron_base_url is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__tools_cronjob_tools_py___validate_cron_base_url"
+  "superseded_by": "real__tools_cronjob_tools_py___validate_cron_base_url",
+  "moved_from": "tools/cronjob_tools.py"
 }
