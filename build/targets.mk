@@ -196,10 +196,27 @@ desktop-gui: check-desktop-available $(DESKTOP_GUI_OBJ) $(PET_OBJ) $(WUBUZIP_OBJ
 # Standalone web server binary (src/web_server.c — its own main()).
 # Self-contained HTTP/WS implementation; pulls in sqlite3 + openssl + json +
 # http + crypto + base64 + skills libs, plus a few slermes core helpers.
-WEB_SERVER_OBJ := src/web_server.o src/slermes_home.o src/skills/skills_parser.o src/cli/paths.o
+# web_update.o defines web_update_check_json(), which web_server.c calls; it was in no object
+# list, so the target could never link.
+# web_server.c is a real socket server: select/recv/socket/htons resolve through ws2_32 on
+# Windows. The slermes link already carries it; this target did not, so it failed on the first
+# __imp_select.
+WS_LIBS := -lws2_32 -lbcrypt -lcrypt32 -lgdi32 -lcomctl32
+
+WEB_SERVER_OBJ := src/web_server.o src/slermes_home.o src/skills/skills_parser.o src/cli/paths.o \
+                  src/hermes_cli/web_update.o src/hermes_cli/web_server_paths.o \
+                  src/hermes_cli/web_server.o src/cli/hermes_home_override.o \
+                  src/plugins/platforms/yuanbao/web_git.o src/hermes_cli/web_server_schema_path.o \
+                  src/hermes_constants_scratch_stuck.o src/agent/logger.o
 web_server: $(WEB_SERVER_OBJ) $(filter-out lib/libtranscribe/transcribe.o, $(LIB_OBJ_FILTERED)) $(WHISPER_EXTRA_OBJ)
+	@# ENTRY_FIX above localizes `main` in src/web_server.o so the slermes binary owns the entry point,
+	@# and objcopy rewrites the FILE -- so after any `make slermes`, linking this target fails with
+	@# "undefined reference to WinMain" even though src/web_server.c does define main. Globalize it back
+	@# for this link; the next `make slermes` localizes it again.
+	@objcopy --globalize-symbol=main --globalize-symbol=WinMain src/web_server.o 2>/dev/null || true
 	$(CC) $(CFLAGS) -o web_server $^ $(LDFLAGS) $(PLATFORM_LDFLAGS) $(LIBS) \
 		-lssl -lcrypto -lz -lm -lpthread -lstdc++ \
+		$(WS_LIBS) \
 		$(if $(WHISPER_LIBS),$(WHISPER_LIBS))
 	@echo "web_server built — standalone Slermes web/dashboard server"
 

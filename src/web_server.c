@@ -3451,7 +3451,28 @@ int main(int argc, char **argv) {
     signal(SIGINT, handle_sigint);
     signal(SIGPIPE, SIG_IGN);
 
+#ifdef _WIN32
+    /* Winsock must be initialised before socket(). Without it socket() returns INVALID_SOCKET and
+     * every later call fails with an errno that was never set -- the server printed "bind: No error"
+     * and exited, which reads like a port clash and is really a missing WSAStartup. */
+    {
+        WSADATA _wsadata;
+        if (WSAStartup(MAKEWORD(2, 2), &_wsadata) != 0) {
+            fprintf(stderr, "web_server: WSAStartup failed\n");
+            return 1;
+        }
+    }
+#endif
+
     int sfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (sfd < 0) {
+#ifdef _WIN32
+        fprintf(stderr, "web_server: socket() failed (WSA error %d)\n", WSAGetLastError());
+#else
+        perror("socket");
+#endif
+        return 1;
+    }
     int opt = 1;
     setsockopt(sfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     struct sockaddr_in addr = {
