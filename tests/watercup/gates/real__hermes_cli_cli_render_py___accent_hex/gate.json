@@ -1,0 +1,24 @@
+{
+  "name": "real__hermes_cli_cli_render_py___accent_hex",
+  "subsystem": "hermes_cli",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "cl2_accent_hex",
+  "cflags": [
+    "-I",
+    "include"
+  ],
+  "extra_src": [],
+  "py_module": "hermes_cli/cli_render.py",
+  "py_fn": "_accent_hex",
+  "inputs": [
+    "default"
+  ],
+  "notes": [
+    "2026-12-14: the port returned the constant '#FFBF00', which is the FALLBACK the reference uses when the skin lookup fails -- not the accent. The nine built-in skins carry distinct accents (ares #DD4A3A, mono #aaaaaa, slate #7eb8f6, daylight #2563EB, warm-lightmode #D89B04, poseidon #5DB8F5, charizard #F29C38, sisyphus #8B4513, default #FFBF00), so 8 of 9 skins would have rendered the wrong CLI accent. The port now delegates to the faithful _accent_hex (skin_default() + 'ui_accent' lookup with the same fallback), so it follows whatever skin the C engine has active instead of hardcoding amber. This gate covers the default skin, which is what the C engine currently loads: both sides answer #FFBF00."
+  ],
+  "previous_classification": null,
+  "classification": "PORTED",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python",
+  "relabeled_at": "2026-12-13"
+}

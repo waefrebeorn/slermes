@@ -111,10 +111,17 @@ char *cl2_d(const char *s) {
 
 /* PoP: cl2_accent_hex @ hermes_cli/cli_render.py:_accent_hex */
 char *cl2_accent_hex(void) {
-    /* Python: active skin ui_accent, fallback "#FFBF00" on any failure.
-     * The C skin engine does not resolve skins here; the default-skin
-     * accent is the fallback color. */
-    return strdup("#FFBF00");
+    /* Python: get_active_skin().get_color("ui_accent", "#FFBF00"), fallback "#FFBF00" on any failure.
+     *
+     * Returning the constant "#FFBF00" is only right for the DEFAULT skin. The nine built-in skins have
+     * distinct accents -- ares #DD4A3A, mono #aaaaaa, slate #7eb8f6, daylight #2563EB, warm-lightmode
+     * #D89B04, poseidon #5DB8F5, charizard #F29C38 -- so 8 of 9 skins rendered the wrong CLI accent.
+     *
+     * The faithful reader already exists as cli_gaps_2026_08_25.c::_accent_hex (skin_default() + a
+     * "ui_accent" lookup with the same fallback), so this name delegates rather than duplicating it. */
+    extern char *_accent_hex(void);
+    char *v = _accent_hex();
+    return v ? v : strdup("#FFBF00");
 }
 
 /* PoP: cl2_get_skill_commands @ cli.py:get_skill_commands */
