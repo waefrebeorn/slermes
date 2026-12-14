@@ -781,6 +781,20 @@ json_t *w30_base_0c99d4_init_paths(const json_t *in) {
     return out;
 }
 
+/* _cwd_marker -- terminal_backends/environment_session_env.py (upstream
+ * tools/environments/base.py): f"__HERMES_CWD_{session_id}__". The same text is built inline
+ * by w30_base_0c99d4_session_markers below; this is the single-value entry the gate calls. */
+char *_cwd_marker(const char *session_id) {
+    const char *sid = session_id ? session_id : "";
+    size_t n = strlen(sid);
+    char *out = (char *)malloc(n + 15);   /* "__HERMES_CWD_" + sid + "__" + NUL */
+    if (!out) return NULL;
+    memcpy(out, "__HERMES_CWD_", 13);
+    memcpy(out + 13, sid, n);
+    memcpy(out + 13 + n, "__", 3);
+    return out;
+}
+
 json_t *w30_base_0c99d4_session_markers(const json_t *in) {
     const char *sid = jstr_or(in, "session_id", "");
     json_t *out = json_object();

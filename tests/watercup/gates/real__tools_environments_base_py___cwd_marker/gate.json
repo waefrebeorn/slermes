@@ -7,14 +7,15 @@
   "py_module": "terminal_backends/environment_session_env.py",
   "py_fn": "_cwd_marker",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"s1\"",
+    "\"\"",
+    "\"sess-abc-123\"",
+    "\"a b\"",
+    "\"UPPER_case-9\""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/environments/base.c"
   ],
   "cflags": [
     "-I",

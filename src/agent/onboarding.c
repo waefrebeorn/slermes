@@ -63,8 +63,8 @@ const char *busy_input_hint_cli(const char *mode) {
 /* Port of Python agent/onboarding.py:tool_progress_hint_gateway(). */
 const char *tool_progress_hint_gateway(void) {
     return "💡 First-time tip — that tool took a while and I'm streaming every step. "
-           "If the progress messages feel noisy, send /verbose to cycle modes "
-           "(all \u2192 new \u2192 off). This notice won't appear again.";
+           "If the progress messages feel noisy, send `/verbose` to cycle modes "
+           "(all → new → off). This notice won't appear again.";
 }
 
 /* Port of Python agent/onboarding.py:tool_progress_hint_cli(). */
