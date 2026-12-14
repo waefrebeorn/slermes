@@ -3,17 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_tool_dispatch_helpers_u_multimodal_text_summary",
-  "py_module": "agent/tool_dispatch_helpers.py",
+  "c_fn": "st_multimodal_text_summary_json",
+  "py_module": "session_rules/turns.py",
   "py_fn": "_multimodal_text_summary",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "null",
+    "\"plain\"",
+    "[]",
+    "{\"a\":1}",
+    "{\"_multimodal\":true,\"content\":[]}",
+    "{\"_multimodal\":true,\"content\":[{\"type\":\"text\",\"text\":\"a\"},{\"type\":\"text\",\"text\":\"b\"}]}",
+    "{\"_multimodal\":true,\"content\":[{\"type\":\"image\",\"text\":\"i\"},{\"type\":\"text\",\"text\":\"t\"}]}",
+    "{\"_multimodal\":true,\"content\":[{\"type\":\"text\"}],\"text_summary\":\"SUM\"}",
+    "{\"_multimodal\":true,\"content\":[],\"text_summary\":\"\"}",
+    "{\"_multimodal\":true,\"content\":[],\"text_summary\":null}",
+    "{\"_multimodal\":true,\"content\":[],\"text_summary\":{\"k\":1}}",
+    "{\"x\":[1,2],\"y\":null}",
+    "5",
+    "true"
   ],
   "extra_src": [
+    "src/persistence/session_turns.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -26,9 +36,13 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_tool_dispatch_helpers_py___multimodal_text_summary both point at agent/tool_dispatch_helpers.py:_multimodal_text_summary. Only one claim per function may be counted, and real__agent_tool_dispatch_helpers_py___multimodal_text_summary is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 14 cups MATCH LIVE Python",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__agent_tool_dispatch_helpers_py___multimodal_text_summary"
+  "superseded_by": "real__agent_tool_dispatch_helpers_py___multimodal_text_summary",
+  "notes": [
+    "ported 2026-12-13: JSON-in/JSON-out port in src/persistence/session_turns.c"
+  ],
+  "relabeled_at": "2026-12-13"
 }

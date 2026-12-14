@@ -1,25 +1,25 @@
-/* gate: agent_tool_dispatch_helpers_py___is_multimodal_tool_result — traced copy of agent_tool_dispatch_helpers_u_is_multimodal_tool_result */
+/* gate: agent_tool_dispatch_helpers_py___is_multimodal_tool_result
+ * Calls the JSON-in/JSON-out port in src/persistence/session_turns.c.
+ */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int agent_tool_dispatch_helpers_u_is_multimodal_tool_result(const char *input);
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("agent_tool_dispatch_helpers_u_is_multimodal_tool_result");
-    int result = agent_tool_dispatch_helpers_u_is_multimodal_tool_result(input);
-    WCUP_VALINT(result);
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("agent_tool_dispatch_helpers_u_is_multimodal_tool_result");
-}
+extern char *st_is_multimodal_tool_result_json(const char *arg);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s agent_tool_dispatch_helpers_u_is_multimodal_tool_result <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("mm1");
+        char *r = st_is_multimodal_tool_result_json(argv[i]);
+        WCUP_VALSTR(r ? r : "null");
+        free(r);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        fputs(cup, stdout);
+        fputc(10, stdout);
+        WCUP_END("mm1");
     }
     return 0;
 }

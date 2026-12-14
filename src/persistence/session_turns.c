@@ -187,3 +187,133 @@ char *st_is_content_blank_json(const char *content_json) {
     if (root) json_free(root);
     return strdup(blank ? "true" : "false");
 }
+
+/* ---- multimodal tool-result envelope ------------------------------------
+ *   _is_multimodal_tool_result(value) = isinstance(value, dict)
+ *       and value.get("_multimodal") is True and isinstance(value.get("content"), list)
+ *   _multimodal_text_summary(value):
+ *       str  -> value
+ *       multimodal envelope -> str(text_summary) when truthy,
+ *                              else "\n".join(str(p.get("text","")) for p in content if p.type=="text")
+ *                                   or "[multimodal tool result]"
+ *       else -> json.dumps(value, default=str)
+ *
+ * `is True` is identity, so only JSON `true` qualifies -- 1 and "true" do not.
+ */
+
+/* Python repr (str(dict) / str(list) / str(str)): single quotes, True/False/None spellings.
+ * _multimodal_text_summary answers str(value["text_summary"]) for a non-string summary, so a
+ * JSON object renders as {'k': 1} -- Python's repr -- not as {"k": 1}. */
+static void st_repr_into(const json_t *node, char **buf, size_t *len, size_t *cap);
+
+static void st_repr_str(const char *s, char **buf, size_t *len, size_t *cap) {
+    st_sb(buf, len, cap, "'");
+    for (const char *q = s ? s : ""; *q; q++) {
+        if (*q == 39 || *q == 92) { char esc[3] = {92, *q, 0}; st_sb(buf, len, cap, esc); }
+        else if (*q == 10) st_sb(buf, len, cap, "\\n");
+        else { char one[2] = {*q, 0}; st_sb(buf, len, cap, one); }
+    }
+    st_sb(buf, len, cap, "'");
+}
+
+static void st_repr_into(const json_t *node, char **buf, size_t *len, size_t *cap) {
+    if (!node || node->type == JSON_NULL) { st_sb(buf, len, cap, "None"); return; }
+    if (node->type == JSON_BOOL) { st_sb(buf, len, cap, node->bool_val ? "True" : "False"); return; }
+    if (node->type == JSON_STRING) { st_repr_str(json_node_get_string(node), buf, len, cap); return; }
+    if (node->type == JSON_NUMBER) { char *d = json_serialize(node); st_sb(buf, len, cap, d ? d : "0"); free(d); return; }
+    if (node->type == JSON_ARRAY) {
+        st_sb(buf, len, cap, "[");
+        size_t idx = 0; const json_t *it; bool first = true;
+        while ((it = json_array_get(node, idx++)) != NULL) {
+            if (!first) st_sb(buf, len, cap, ", ");
+            st_repr_into(it, buf, len, cap);
+            first = false;
+        }
+        st_sb(buf, len, cap, "]");
+        return;
+    }
+    /* object */
+    st_sb(buf, len, cap, "{");
+    size_t count = json_object_size(node);
+    for (size_t i = 0; i < count; i++) {
+        const char *key = json_object_get_key_at(node, i);
+        const json_t *val = json_object_get_at(node, i);
+        if (i) st_sb(buf, len, cap, ", ");
+        st_repr_str(key, buf, len, cap);
+        st_sb(buf, len, cap, ": ");
+        st_repr_into(val, buf, len, cap);
+    }
+    st_sb(buf, len, cap, "}");
+}
+
+static char *st_py_repr(const json_t *node) {
+    char *buf = NULL; size_t len = 0, cap = 0;
+    st_sb(&buf, &len, &cap, "");
+    st_repr_into(node, &buf, &len, &cap);
+    return buf ? buf : strdup("None");
+}
+
+static bool st_is_multimodal(const json_t *value) {
+    if (!value || value->type != JSON_OBJECT) return false;
+    const json_t *flag = json_obj_get(value, "_multimodal");
+    if (!flag || flag->type != JSON_BOOL || !flag->bool_val) return false;
+    const json_t *content = json_obj_get(value, "content");
+    return content && content->type == JSON_ARRAY;
+}
+
+char *st_is_multimodal_tool_result_json(const char *value_json) {
+    json_t *root = value_json ? json_parse(value_json, NULL) : NULL;
+    bool yes = st_is_multimodal(root);
+    if (root) json_free(root);
+    return strdup(yes ? "true" : "false");
+}
+
+char *st_multimodal_text_summary_json(const char *value_json) {
+    json_t *root = value_json ? json_parse(value_json, NULL) : NULL;
+    char *text = NULL;
+    if (root && root->type == JSON_STRING) {
+        const char *s = json_node_get_string(root);
+        text = strdup(s ? s : "");
+    } else if (st_is_multimodal(root)) {
+        const json_t *summary = json_obj_get(root, "text_summary");
+        bool truthy = summary && !(summary->type == JSON_STRING && (!summary->str_val || !*summary->str_val));
+        if (summary && summary->type == JSON_NULL) truthy = false;
+        if (truthy) {
+            if (summary->type == JSON_STRING) text = strdup(json_node_get_string(summary));
+            else { char *r = st_py_repr(summary); text = strdup(r ? r : ""); free(r); }
+        } else {
+            char *buf = NULL; size_t len = 0, cap = 0;
+            st_sb(&buf, &len, &cap, "");
+            const json_t *content = json_obj_get(root, "content");
+            size_t idx = 0; const json_t *p; bool first = true;
+            while (content && (p = json_array_get(content, idx++)) != NULL) {
+                if (p->type != JSON_OBJECT) continue;
+                const json_t *type_node = json_obj_get(p, "type");
+                if (!type_node || type_node->type != JSON_STRING) continue;
+                if (strcmp(json_node_get_string(type_node), "text") != 0) continue;
+                const json_t *t = json_obj_get(p, "text");
+                char *piece = NULL;
+                if (t && t->type == JSON_STRING) piece = strdup(json_node_get_string(t));
+                else { char *d = t ? json_dumps_default(t) : NULL; piece = strdup(d ? d : ""); free(d); }
+                if (!first) st_sb(&buf, &len, &cap, "\n");
+                st_sb(&buf, &len, &cap, piece ? piece : "");
+                first = false;
+                free(piece);
+            }
+            if (buf && *buf) text = buf;
+            else { free(buf); text = strdup("[multimodal tool result]"); }
+        }
+    } else if (root) {
+        char *d = json_dumps_default(root);
+        text = strdup(d ? d : "");
+        free(d);
+    } else {
+        text = strdup("");
+    }
+    json_t *out = json_string(text ? text : "");
+    char *s = out ? json_serialize(out) : strdup("\"\"");
+    if (out) json_free(out);
+    free(text);
+    if (root) json_free(root);
+    return s ? s : strdup("\"\"");
+}
