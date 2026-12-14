@@ -19,7 +19,12 @@
     "\tabc\n",
     "abc\r",
     "abc\f",
-    "abc\u000b"
+    "abc\u000b",
+    "\"\\u00a0abc\\u00a0\"",
+    "\"\\u3000pq\\u3000\"",
+    "\"\\u2003mid\"",
+    "\"\\u001cctl\\u001f\"",
+    "\"\\u2028x\\u2029\""
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -38,7 +43,8 @@
   "classification": "PORTED",
   "relabel_note": "-> all 13 cups MATCH LIVE Python",
   "notes": [
-    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
+    "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
+    "2026-12-14: added NON-ASCII Python whitespace fixtures (U+00A0, U+3000, U+2003, U+001C/1F, U+2028/9). Measured in CPython: (\"\\u00a0A\\u00a0\").strip() == \"A\" and split() breaks on all 29 isspace() code points, so an ASCII-six strip is wrong for any copied web text; the port now uses include/py_whitespace.h."
   ],
   "last_verdict": "C=28d5ec41fed4  PY=636e08934734  <<< CUP MISMATCH (FAP) C=28d5ef41fed4  PY=636e08934734  <<< CUP MISMATCH (FAP)",
   "previous_classification": "REAL_GAP",

@@ -9,8 +9,21 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
+#include "json.h"
 
 extern char * msgraph_string_or_none(const char *value);
+
+/* Fixtures travel through Windows argv, which mangles non-ASCII bytes; a JSON string with \uXXXX escapes
+ * arrives as pure ASCII and json_parse turns it into the real UTF-8, so Unicode whitespace can be tested. */
+static const char *fixture_text(const char *raw, json_t **hold) {
+    *hold = NULL;
+    if (!raw) return NULL;
+    if (raw[0] != '"') return raw;
+    json_t *j = json_parse(raw, NULL);
+    if (j && j->type == JSON_STRING && j->str_val) { *hold = j; return j->str_val; }
+    if (j) json_free(j);
+    return raw;
+}
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s _string_or_none <input>...\n", argv[0]); return 2; }
@@ -19,11 +32,13 @@ int main(int argc, char **argv) {
         int idx = i - 2;
         (void)idx;
         (void)n;
-        const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
+        json_t *hold = NULL;
+        const char *a0 = strcmp(argv[i], "NULL") ? fixture_text(argv[i], &hold) : NULL;
         WCUP_BEGIN("_string_or_none");
         char *r = msgraph_string_or_none(a0);
         WCUP_VALSTR(r ? r : "");
         free(r);
+        if (hold) json_free(hold);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
