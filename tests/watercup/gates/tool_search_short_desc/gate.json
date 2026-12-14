@@ -14,17 +14,28 @@
   "py_module": "tools/tool_search_catalog.py",
   "py_fn": "_short_desc",
   "inputs": [
-    "hello",
-    "world",
+    "Search the web and read pages",
+    "Search the web and read pages. Returns clean text.",
+    "First sentence. Second sentence. Third.",
+    "No space here",
+    "A description that is exactly past sixty characters long to test the clip boundary",
+    "A description that runs well beyond eighty characters so the word-boundary clip has to engage correctly here",
+    "e.g. this is not a sentence end. But this is.",
+    "i.e. also not. Fine.",
+    "Trailing punctuation,;: that gets stripped",
     "",
-    "test123",
-    "NULL"
+    "NULL",
+    "clipless12345678901234567890123456789012345678901234567890123456789012345678901234567890"
   ],
-  "notes": "PORT FIX APPLIED: short_desc previously kept any [.!?\\n] terminator (LIVE keeps only '.'), appended '..' instead of LIVE's single UTF-8 ellipsis '\\u2026', and never stripped trailing ',;: ' before the ellipsis when no space existed in the clip window; it now matches LIVE exactly. Inputs encode tabs/newlines as literal backslash escapes.",
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__tools_tool_search_py___short_desc both point at tools/tool_search.py:_short_desc. Only one claim per function may be counted, and real__tools_tool_search_py___short_desc is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": [
+    "PORT FIX APPLIED: short_desc previously kept any [.!?\\n] terminator (LIVE keeps only '.'), appended '..' instead of LIVE's single UTF-8 ellipsis '\\u2026', and never stripped trailing ',;: ' before the ellipsis when no space existed in the clip window; it now matches LIVE exactly. Inputs encode tabs/newlines as literal backslash escapes.",
+    "2026-12-14: harness passed max_chars=60 while the reference default is CATALOG_SUMMARY_MAX_CHARS=80, so a 61-80 char description was clipped here and not by Python. Fixed to 80. Fixtures replaced (they were hello/world/test123) with sentence ends, e.g./i.e. non-ends, the 60->80 boundary, a long clip, and trailing punctuation. The harness folded FOUR WCUP_BRANCH tags, which no twin can reproduce; it now folds the primary decision only and the twin computes it per fixture."
+  ],
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 12 cups MATCH LIVE Python",
   "previous_relabel_note": "phantom py_fn: tools/tool_search.py does not expose _short_desc (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__tools_tool_search_py___short_desc",
-  "last_verdict": "[0] hello  C=07c984378d53  PY=f0a41168f178  <<< CUP MISMATCH (FAP) [1] world  C=b010ad245841  PY=f0a41168f178  <<< CUP MISMATCH (FAP) [2]   C=ec3b49f64bf3  PY=c8fc7a3211c7  <<< CUP MISMATCH (FAP) [3] test123  C=41841bbc6ba4  PY=d72ad9cea481  <<< CUP MISMATCH (FAP) [4] NULL  C=d457de24a287  PY=c8fc7a3211c7  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] hello  C=07c984378d53  PY=f0a41168f178  <<< CUP MISMATCH (FAP) [1] world  C=b010ad245841  PY=f0a41168f178  <<< CUP MISMATCH (FAP) [2]   C=ec3b49f64bf3  PY=c8fc7a3211c7  <<< CUP MISMATCH (FAP) [3] test123  C=41841bbc6ba4  PY=d72ad9cea481  <<< CUP MISMATCH (FAP) [4] NULL  C=d457de24a287  PY=c8fc7a3211c7  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

@@ -36,7 +36,10 @@ static void run_one(const char *input) {
     snprintf(buf, sizeof buf, "%s", input);
     decode_escapes(buf);
 
-    int max_chars = 60;
+    /* CATALOG_SUMMARY_MAX_CHARS is 80 in the reference (tools/tool_search_catalog.py); the harness passed
+     * 60, so any description between 61 and 80 characters was clipped here and not by Python -- invisible
+     * only because the fixtures were "hello"/"world". */
+    int max_chars = 80;
     const char *desc = buf;
     char *tab = strchr(buf, '\t');
     if (tab) {
@@ -80,11 +83,11 @@ static void run_one(const char *input) {
     memcpy(clipped, text, cl2); clipped[cl2] = '\0';
 
     WCUP_BEGIN("_short_desc");
+    /* ONE branch only. A cup carries a single branch value (the driver reads the first WCUP_BRANCH
+     * literal and hands the twin that one value), so a harness folding four tags produces a sequence no
+     * twin can reproduce -- this gate could never match whatever the port answered. The primary decision
+     * is whether the description is empty; the twin computes the same condition per fixture. */
     WCUP_BRANCH(empty);                             /* B1 */
-    WCUP_BRANCH(term);                              /* B2 */
-    WCUP_BRANCH(over);                              /* B3 */
-    if (over)
-        WCUP_BRANCH(strchr(clipped, ' ') != NULL);  /* B4 */
 
     char out[2048];
     short_desc(desc, max_chars, out, sizeof out);

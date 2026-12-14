@@ -90,11 +90,46 @@ class _Twin(TwinBase):
     PY_FN = "_short_desc"
     C_FN = "_short_desc"
 
+    def call(self, inp, inputs, idx=0):
+        # _short_desc(description, max_chars=CATALOG_SUMMARY_MAX_CHARS) has TWO parameters; the shared
+        # walker pads the second one from neighbouring fixtures, so every description answered the same
+        # cup. Pass the fixture as the description and leave max_chars at the reference default.
+        raw = inp
+        if isinstance(raw, str):
+            try:
+                import json as _j3
+                raw = _j3.loads(raw)
+            except Exception:
+                raw = inp
+        if raw is None:
+            raw = ""
+        return self._fn(str(raw))
+
     def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        # _short_desc returns a str; the harness folds it with a plain WCUP_VALSTR, so the buffer scaffold
+        # (_SPECS/_enc_out) was rendering a different quantity and no fixture could ever agree.
+        c.valstr("" if result is None else str(result))
 
 
-_t = _Twin()
+class _TwinBranch(_Twin):
+    """Sets _branch BEFORE each cup is built: trace folds _branch and only then calls call()."""
+
+    def run(self, inputs):
+        out = []
+        for i, inp in enumerate(inputs):
+            raw = inp
+            if isinstance(raw, str):
+                try:
+                    import json as _j2
+                    raw = _j2.loads(raw)
+                except Exception:
+                    raw = inp
+            text = "" if raw is None else str(raw)
+            _t._branch = (text.strip() == "")
+            out.append(self.trace(inp, inputs, i))
+        return out
+
+
+_t = _TwinBranch()
 trace = _t.trace
 run = _t.run

@@ -782,19 +782,34 @@ void short_desc(const char *description, int max_chars,
     /* LIVE " ".join(text.split()) never leaves a trailing space */
     if (cl > 0 && collapsed[cl - 1] == ' ') collapsed[--cl] = '\0';
 
-    /* Find first sentence end [.!?\n] (LIVE _SENTENCE_END_RE). The ending
-     * char is kept only when it is '.', matching
-     * text[:m.start() + (1 if text[m.start()] == "." else 0)]. */
+    /* Find the first sentence end, mirroring
+     *     _SENTENCE_END_RE = r"(?<!\be\.g)(?<!\bi\.e)(?<!\betc)[.!?](?=\s|$)"
+     * and text[:m.end()] (the punctuation IS kept).
+     *
+     * The port broke on the first '.' '!' '?' or '\n' with no lookbehind and no lookahead, so
+     * "e.g. this is not a sentence end. But this is." truncated after "e.g." -- and it dropped '!' and '?'
+     * instead of keeping them. Both showed up the moment the fixtures stopped being "hello".
+     */
     char *sp = collapsed;
     while (*sp == ' ') sp++;
     char trunc[1024];
     size_t tl = 0;
     const char *src = sp;
     while (*src && tl < sizeof(trunc) - 1) {
-        if (*src == '.' || *src == '!' || *src == '?' || *src == '\n') {
-            if (*src == '.') trunc[tl++] = *src; /* keep only '.' */
-            src++;
-            break;
+        if (*src == '.' || *src == '!' || *src == '?') {
+            int next_ok = (src[1] == '\0') || isspace((unsigned char)src[1]);
+            int abbrev = 0;
+            size_t off = (size_t)(src - sp);
+            if (off >= 2) {
+                const char *q = src;                 /* literal lookbehind: e.g / i.e at this position */
+                if (off >= 3 && strncmp(q - 3, "e.g", 3) == 0) abbrev = 1;
+                if (off >= 3 && strncmp(q - 3, "i.e", 3) == 0) abbrev = 1;
+            }
+            if (off >= 3 && strncmp(src - 3, "etc", 3) == 0) abbrev = 1;
+            if (next_ok && !abbrev) {
+                trunc[tl++] = *src++;                 /* keep the punctuation, like text[:m.end()] */
+                break;
+            }
         }
         trunc[tl++] = *src++;
     }
