@@ -5,7 +5,7 @@
   "c_src": "harness.c",
   "c_fn": "gw_ctx_coerce_max_core",
   "py_module": "agent/context_compressor.py",
-  "py_fn": "_coerce_threshold_tokens_cap",
+  "py_fn": "ContextCompressor._coerce_threshold_tokens_cap",
   "inputs": [
     "{\"value\": 100000}",
     "{\"value\": null}"
@@ -26,5 +26,9 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Threshold cap alias of max-tokens coercion.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "py_fn_previous": "_coerce_threshold_tokens_cap",
+  "notes": [
+    "py_fn qualified 2026-12-13: _coerce_threshold_tokens_cap -> ContextCompressor._coerce_threshold_tokens_cap (the attribute is a class member; the bare name is not on the module)"
+  ]
 }

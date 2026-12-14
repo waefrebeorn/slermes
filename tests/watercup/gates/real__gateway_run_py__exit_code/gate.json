@@ -5,7 +5,7 @@
   "c_src": "harness.c",
   "c_fn": "gw_approval_outcome_core",
   "py_module": "gateway/run.py",
-  "py_fn": "exit_code",
+  "py_fn": "GatewayRunner.exit_code",
   "inputs": [
     "{\"value\": 3}",
     "{\"value\": null}"
@@ -28,5 +28,9 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Property getter over namespace self (fixture-carried value).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "py_fn_previous": "exit_code",
+  "notes": [
+    "py_fn qualified 2026-12-13: exit_code -> GatewayRunner.exit_code (the attribute is a class member; the bare name is not on the module)"
+  ]
 }

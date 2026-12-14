@@ -5,7 +5,7 @@
   "c_src": "harness.c",
   "c_fn": "gw_approval_outcome_core",
   "py_module": "gateway/run.py",
-  "py_fn": "should_exit_cleanly",
+  "py_fn": "GatewayRunner.should_exit_cleanly",
   "inputs": [
     "{\"value\": true}",
     "{\"value\": false}"
@@ -28,5 +28,9 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Property getter over namespace self (fixture-carried value).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "py_fn_previous": "should_exit_cleanly",
+  "notes": [
+    "py_fn qualified 2026-12-13: should_exit_cleanly -> GatewayRunner.should_exit_cleanly (the attribute is a class member; the bare name is not on the module)"
+  ]
 }
