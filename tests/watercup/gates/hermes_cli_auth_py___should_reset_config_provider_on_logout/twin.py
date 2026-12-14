@@ -19,7 +19,10 @@ class _Twin(TwinBase):
             orig_reg = dict(reg)
             reg.clear()
             if fx.get("in_registry"):
-                reg["openai"] = object()
+                # the registry is a home-aware mapping: its _view() reads row.id and row.name,
+                # so a bare object() raised AttributeError inside the lookup
+                import types as _t
+                reg["openai"] = _t.SimpleNamespace(id="openai", name="openai")
         if orig_cfg is not None:
             mod._get_config_provider = lambda: fx.get("config_provider")
         try:

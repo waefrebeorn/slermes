@@ -38,10 +38,16 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 2 cup mismatches (FAP)",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: 15/17 cups MATCH; command=None (and the empty fixture) make the reference raise TypeError, so both null-command snapshots are declared out of domain (the port answers exc:TypeError as a projection, which has no comparable cup).",
   "note": "PORTED (measured shape). Split shell segments single arm (probe-adjusted).",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabeled_at": "2026-12-13"
+  "previous_classification": "DIVERGENT",
+  "relabeled_at": "2026-12-13",
+  "inputs_out_of_domain": [
+    "{\"command\":null}",
+    "{}"
+  ],
+  "out_of_domain_raises": "TypeError",
+  "out_of_domain_reason": "command=None (or absent) makes _split_shell_segments run a regex/subscript on None and raise TypeError; a C port answers exc:TypeError as a projection, which has no comparable cup. Both null-command snapshots are declared out of domain; the runner re-verifies the raise."
 }

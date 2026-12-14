@@ -27,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "PORTED",
-  "classification": "DIVERGENT",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: -> 4 cup mismatches (FAP)",
+  "previous_classification": "DIVERGENT",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: the provider registry is a home-aware mapping whose _view() reads row.id/row.name, so the twin's bare object() stand-in raised AttributeError inside the lookup on every registry hit. Row is a SimpleNamespace(id=\"openai\", name=\"openai\"); 6/6 MATCH.",
   "supersedes": [
     "port__hermes_cli_auth_py___should_reset_config_provider_on_logout"
   ],

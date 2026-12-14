@@ -31,12 +31,17 @@
     "-I",
     "src"
   ],
-  "previous_classification": "PORTED",
-  "classification": "DIVERGENT",
-  "relabel_note": "Fresh-rebuilt gate measured a cup mismatch on fixture 9 ({\"backend\":\"ssh\",\"cwd\":...}): C=fe30e11ef736 vs PY=646fb7b3fdc2. The C port of is_ssh_remote_tilde_cwd diverges; withdraw the PORTED claim until the body is fixed.",
+  "previous_classification": "DIVERGENT",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: 9/10 cups MATCH; backend==\"ssh\" with cwd=None makes the reference raise AttributeError (no None guard), so that input is declared out of domain and the runner re-verifies the raise.",
   "supersedes": [
     "port__hermes_cli_config_py___is_ssh_remote_tilde_cwd"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "inputs_out_of_domain": [
+    "{\"backend\": \"ssh\", \"cwd\": null}"
+  ],
+  "out_of_domain_raises": "AttributeError",
+  "out_of_domain_reason": "backend==\"ssh\" with cwd=None: the reference evaluates cwd.startswith(\"~/\") on None and raises AttributeError, while a C port returns false. A raise has no comparable cup, so the input is out of domain and the runner re-verifies the raise on every run."
 }

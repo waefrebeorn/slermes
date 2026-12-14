@@ -21,9 +21,22 @@ class _Twin(TwinBase):
         _o3 = getattr(_rc, "scope_terminal_cwd", None)
         _o4 = _os.getcwd
         _o5 = _os.path.isdir
+        # PATCH WHERE THE NAME IS BOUND, not where it is defined: code_execution_env did
+        # `from ... import tool_session_cwd, _registered_task_cwd_override, scope_terminal_cwd`,
+        # so rebinding the source modules leaves the ladder calling the originals and every
+        # fixture silently fell through to the staging dir.
+        import tools.code_execution_env as _cee
+        _o6 = getattr(_cee, "tool_session_cwd", None)
+        _o7 = getattr(_cee, "_registered_task_cwd_override", None)
+        _o8 = getattr(_cee, "scope_terminal_cwd", None)
+        _o9 = getattr(_cee, "process_cwd", None)
         if _o1 is not None: _tt.get_session_cwd = lambda tid: fx.get("recorded")
         if _o2 is not None: _ftp._registered_task_cwd_override = lambda tid: fx.get("session_cwd")
         if _o3 is not None: _rc.scope_terminal_cwd = lambda: fx.get("scope_cwd") or ""
+        if _o6 is not None: _cee.tool_session_cwd = lambda tid: fx.get("recorded")
+        if _o7 is not None: _cee._registered_task_cwd_override = lambda tid: fx.get("session_cwd")
+        if _o8 is not None: _cee.scope_terminal_cwd = lambda: fx.get("scope_cwd") or ""
+        if _o9 is not None: _cee.process_cwd = lambda: fx.get("getcwd") or ""
         _os.getcwd = lambda: fx.get("getcwd") or ""
         _dirs = set()
         if fx.get("recorded_isdir"): _dirs.add(fx.get("recorded"))
@@ -43,6 +56,10 @@ class _Twin(TwinBase):
         finally:
             if _o1 is not None: _tt.get_session_cwd = _o1
             if _o2 is not None: _ftp._registered_task_cwd_override = _o2
+            if _o6 is not None: _cee.tool_session_cwd = _o6
+            if _o7 is not None: _cee._registered_task_cwd_override = _o7
+            if _o8 is not None: _cee.scope_terminal_cwd = _o8
+            if _o9 is not None: _cee.process_cwd = _o9
             if _o3 is not None: _rc.scope_terminal_cwd = _o3
             _os.getcwd = _o4
             _os.path.isdir = _o5
