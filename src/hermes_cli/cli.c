@@ -920,10 +920,13 @@ const char *cli_get_toolset_for_tool(const char *tool_name) {
 /* Serialize a static toolset def into {"name","description","tools","includes"}.
  * When `def` is NULL (plugin-registered name), resolves tools via the
  * registry-merged resolution so plugin toolsets still appear. */
-static json_t *cli_toolset_def_to_json(const char *name,
-                                       const toolset_def_t *def) {
+static json_t *cli_toolset_def_to_json_ex(const char *name,
+                                          const toolset_def_t *def, int want_name) {
     json_t *o = json_object();
-    json_set(o, "name", json_string(name));
+    /* The reference dicts carry exactly description/includes/tools: toolsets.get_all_toolsets()
+     * returns {"description","tools","includes"} per entry with NO name (the dict key is the name).
+     * The "name" field here made every get_all_toolsets cup differ from live Python by one key. */
+    if (want_name) json_set(o, "name", json_string(name));
     json_set(o, "description",
              json_string(def && def->description ? def->description : ""));
     json_t *tools = json_array();
@@ -956,7 +959,7 @@ char *cli_get_all_toolsets(void) {
     char **names = toolsets_get_names(&n);
     for (size_t i = 0; i < n; i++) {
         const toolset_def_t *def = toolsets_get_static(names[i]);
-        json_set(result, names[i], cli_toolset_def_to_json(names[i], def));
+        json_set(result, names[i], cli_toolset_def_to_json_ex(names[i], def, 0));
     }
     toolsets_free_list(names, n);
     char *s = json_serialize(result);
@@ -974,7 +977,7 @@ char *cli_get_toolset_info(const char *name) {
     if (!def) return NULL;
     size_t rn = 0;
     char **resolved = toolsets_resolve(name, true, &rn);
-    json_t *o = cli_toolset_def_to_json(name, def);
+    json_t *o = cli_toolset_def_to_json_ex(name, def, 1);
     json_t *rt = json_array();
     for (size_t i = 0; i < rn; i++) json_append(rt, json_string(resolved[i]));
     toolsets_free_list(resolved, rn);

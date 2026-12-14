@@ -38,5 +38,9 @@
   ],
   "classification": "STUB_GATE",
   "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "UNMEASURED",
+  "notes": [
+    "measured 2026-12-14: after dropping the stray \"name\" key the port still differs from live Python in two ways, both recorded rather than papered over: (1) the C static table returns 60 toolsets, Python 49 -- the extra 11 are plugin-registered names (hermes-feishu, hermes-qqbot, feishu_doc, ...) that Python discovers only when the plugins are installed in the twin env; (2) entries catalog/coding/onboarding carry a \"platforms\" frozenset in Python, which has no JSON form, so the port omits it. Neither is a fixture problem."
+  ],
+  "last_verdict": "CONSTANT DIVERGENCE: C answers 6baf5bd16441760d and Python answers c7af64770bfad24f on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }
