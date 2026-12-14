@@ -147,6 +147,11 @@ char *hermes_cli_skills_config_u_normalize_skill_names(const char *arg) {
     /* None -> empty set; str -> single item; else iterate, strip, drop blanks,
      * dedupe. Returns a SORTED JSON array so the set has a stable rendering. */
     json_t *j = (arg && *arg) ? json_parse(arg, NULL) : NULL;
+    /* A fixture that is not JSON text is a bare string ("abc  "), not an absent value: json_parse fails
+     * on it, and the port then answered [] while live Python strips the string into {"abc"}. Wrap it. */
+    if (!j && arg && *arg) {
+        j = json_string(arg);
+    }
     char **items = NULL; size_t n = 0, cap = 0;
     if (j && !json_is_null(j) && !json_is_string(j) && !json_is_array(j)) {
         /* python raises TypeError iterating a non-iterable -> empty set */
