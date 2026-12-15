@@ -58,14 +58,27 @@ char *csk_record_boot_fingerprint(const char *repo_dir) {
 }
 
 /* PoP: csk_short @ gateway/code_skew.py:_short */
+
+/* Faithful: sha = fingerprint.rsplit(":", 1)[-1]; return sha[:10] if sha and sha != "unresolved"
+ * and len(sha) > 10 else (sha or fingerprint).
+ *
+ * The previous body walked to the SECOND ':' and returned everything after it -- so a sha was never
+ * truncated to 10, "unresolved" was returned verbatim instead of the label, and a fingerprint with only one
+ * colon (or a bare sha) fell back to the whole string. This is the label a user sees in a code-skew warning,
+ * so the wrong value is visible. */
 char *csk_short(const char *fingerprint) {
-    /* Python: git:<ref>:<sha> → compact label. */
     if (!fingerprint) return strdup("");
-    const char *p = strstr(fingerprint, ":");
-    if (!p) return strdup(fingerprint);
-    p = strchr(p + 1, ':');
-    if (!p) return strdup(fingerprint);
-    return strdup(p + 1);
+    const char *c = strrchr(fingerprint, ':');
+    const char *sha = c ? c + 1 : fingerprint;
+    if (*sha && strcmp(sha, "unresolved") != 0 && strlen(sha) > 10) {
+        char *r = (char *)malloc(11);
+        if (!r) return strdup("");
+        memcpy(r, sha, 10);
+        r[10] = '\0';
+        return r;
+    }
+    if (*sha) return strdup(sha);
+    return strdup(fingerprint);
 }
 
 /* PoP: csk_detect_code_skew @ gateway/code_skew.py:detect_code_skew */

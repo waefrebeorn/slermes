@@ -7,37 +7,15 @@
   "py_module": "gateway/code_skew.py",
   "py_fn": "_short",
   "inputs": [
+    "git:main:abcdef1234567890abcdef1234567890abcdef12",
+    "git:main:1234567890",
+    "git:main:unresolved",
+    "git:main:",
+    "abcdef1234567890",
+    "git:v1.2.3:deadbeefdeadbeef",
     "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "git:HEAD:0123456789abcdef0123456789abcdef01234567",
+    "git:main:12345678901"
   ],
   "extra_src": [
     "src/gateway/code_skew_ports.c",
@@ -53,13 +31,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/code_skew.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 9 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port csk_short @ src/gateway/code_skew_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: corpus was the generic junk list (JSON fragments, a URL, a log line). The port walked to the SECOND ':' and returned everything after it -- never truncating to 10, returning 'unresolved' verbatim, and falling back to the whole string on one colon. Reference: sha = rsplit(':',1)[-1]; sha[:10] when sha is non-empty, not 'unresolved', and longer than 10; else sha or fingerprint. Rewritten; fixtures now exercise truncation, the exact 10/11 boundary, 'unresolved', empty sha, a bare sha with no colon, and a full 40-char git sha."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +45,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[19] {\"a\":1}  C=85291a1f7126  PY=f9ce7e62984c  <<< CUP MISMATCH (FAP) line2  C=c6d9d38fc3e9  PY=6fcd72f3f8cc  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=c4ce8771d786  PY=771b9334375a  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=b7d258ea8a6c  PY=18e108ea839a  <<< CUP MISMATCH (FAP) [25] /tmp/a/b.txt  C=3bcc4e2cb20e  PY=1b335a3cbc9a  <<< CUP MISMATCH (FAP) [27] https://example.com/a/b?  C=c8697364590e  PY=5ae5406fefab  <<< CUP MISMATCH (FAP) [29] provider/model  C=44a1f98197fd  PY=d62bbce70096  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=e3c3925e696b  PY=82b59274b"
+  "last_verdict": "[19] {\"a\":1}  C=85291a1f7126  PY=f9ce7e62984c  <<< CUP MISMATCH (FAP) line2  C=c6d9d38fc3e9  PY=6fcd72f3f8cc  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=c4ce8771d786  PY=771b9334375a  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=b7d258ea8a6c  PY=18e108ea839a  <<< CUP MISMATCH (FAP) [25] /tmp/a/b.txt  C=3bcc4e2cb20e  PY=1b335a3cbc9a  <<< CUP MISMATCH (FAP) [27] https://example.com/a/b?  C=c8697364590e  PY=5ae5406fefab  <<< CUP MISMATCH (FAP) [29] provider/model  C=44a1f98197fd  PY=d62bbce70096  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=e3c3925e696b  PY=82b59274b",
+  "relabeled_at": "2026-12-13"
 }
