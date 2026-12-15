@@ -25,30 +25,34 @@
  * 0 when the value should be treated as None. */
 static int moa_parse_reasoning_effort(const char *value,
                                       int *out_enabled, char **out_effort) {
+    /* Reference hermes_constants.parse_reasoning_effort (bare-string path):
+     *   effort = str(effort).strip().lower()
+     *   in {"none","false","disabled"}         -> {"enabled": False}
+     *   in VALID_REASONING_EFFORTS             -> {"enabled": True, "effort": effort}
+     *   anything else                          -> None
+     *   VALID_REASONING_EFFORTS = ("minimal","low","medium","high","xhigh","max","ultra")
+     * The previous version accepted "auto", "x-high" and ANY numeric string ("0", "-1", "42") as effort
+     * levels -- bare strings are STRICT in the reference so a typo never reaches the wire -- and it lacked
+     * "minimal"/"max"/"ultra". */
     *out_enabled = 0; *out_effort = NULL;
     if (!value) return 0;
     char buf[256];
     snprintf(buf, sizeof buf, "%s", value);
-    /* trim */
-    char *p = buf; while (*p == ' ' || *p == '\t') p++;
+    char *p = buf;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
     size_t L = strlen(p);
-    while (L > 0 && (p[L-1] == ' ' || p[L-1] == '\t')) p[--L] = '\0';
-    if (p[0] == '\0') return 0;
-    /* bool-ish strings */
-    if (strcasecmp(p, "true") == 0) return 0;        /* True -> None */
-    if (strcasecmp(p, "false") == 0) { *out_enabled = 0; *out_effort = strdup("none"); return 1; }
-    if (strcasecmp(p, "none") == 0) { *out_enabled = 0; *out_effort = strdup("none"); return 1; }
-    if (strcasecmp(p, "low") == 0)  { *out_enabled = 1; *out_effort = strdup("low");  return 1; }
-    if (strcasecmp(p, "medium") == 0) { *out_enabled = 1; *out_effort = strdup("medium"); return 1; }
-    if (strcasecmp(p, "high") == 0) { *out_enabled = 1; *out_effort = strdup("high"); return 1; }
-    if (strcasecmp(p, "xhigh") == 0 || strcasecmp(p, "x-high") == 0) { *out_enabled = 1; *out_effort = strdup("xhigh"); return 1; }
-    if (strcasecmp(p, "auto") == 0) { *out_enabled = 1; *out_effort = strdup("auto"); return 1; }
-    /* numeric: treat as a budget level */
-    char *end = NULL;
-    double n = strtod(p, &end);
-    if (end != p && *end == '\0') {
-        *out_enabled = 1; *out_effort = strdup(p); return 1;
+    while (L > 0 && (p[L-1] == ' ' || p[L-1] == '\t' || p[L-1] == '\n' || p[L-1] == '\r')) p[--L] = '\0';
+    for (char *q = p; *q; q++) *q = (char)tolower((unsigned char)*q);
+    if (!*p) return 0;
+    if (strcmp(p, "true") == 0) return 0;
+    if (strcmp(p, "none") == 0 || strcmp(p, "false") == 0 || strcmp(p, "disabled") == 0) {
+        *out_enabled = 0; *out_effort = strdup("none"); return 1;
     }
+    static const char *valid[] = {"minimal", "low", "medium", "high", "xhigh", "max", "ultra", NULL};
+    for (int i = 0; valid[i]; i++)
+        if (strcmp(p, valid[i]) == 0) {
+            *out_enabled = 1; *out_effort = strdup(valid[i]); return 1;
+        }
     return 0;
 }
 

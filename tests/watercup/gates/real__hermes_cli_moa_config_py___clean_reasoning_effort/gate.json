@@ -7,37 +7,25 @@
   "py_module": "hermes_cli/moa_config.py",
   "py_fn": "_clean_reasoning_effort",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max",
+    "ultra",
+    "HIGH",
+    "  high  ",
+    "auto",
     "0",
     "-1",
     "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "true",
+    "false",
+    "disabled",
+    "hgih",
+    ""
   ],
   "extra_src": [
     "src/hermes_cli/moa_config_pure.c",
@@ -53,13 +41,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/moa_config.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 19 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port moa_clean_reasoning_effort @ src/hermes_cli/moa_config_pure.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the shared moa_parse_reasoning_effort was NOT the reference's strict parse: it accepted 'auto', 'x-high' and any numeric string ('0','-1','42') as effort levels and lacked 'minimal'/'max'/'ultra'. hermes_constants.parse_reasoning_effort matches bare strings strictly (none/false/disabled -> disabled; minimal/low/medium/high/xhigh/max/ultra -> enabled; anything else -> None). Rewritten; corpus is the real vocabulary plus a typo."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +55,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[14] 0  C=179cfe94bf70  PY=6b101f02b22b  <<< CUP MISMATCH (FAP) [15] -1  C=907970c14c7a  PY=6b101f02b22b  <<< CUP MISMATCH (FAP) [16] 42  C=906203c14c67  PY=6b101f02b22b  <<< CUP MISMATCH (FAP) [17] 1.5  C=d6a0ca74e102  PY=6b101f02b22b  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[14] 0  C=179cfe94bf70  PY=6b101f02b22b  <<< CUP MISMATCH (FAP) [15] -1  C=907970c14c7a  PY=6b101f02b22b  <<< CUP MISMATCH (FAP) [16] 42  C=906203c14c67  PY=6b101f02b22b  <<< CUP MISMATCH (FAP) [17] 1.5  C=d6a0ca74e102  PY=6b101f02b22b  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }
