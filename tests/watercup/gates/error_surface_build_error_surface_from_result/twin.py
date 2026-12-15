@@ -1,9 +1,7 @@
-"""twin for agent/error_surface.py:build_error_surface_from_result.
+"""twin for agent/error_surface.py::build_error_surface_from_result.
 
-The C harness is a traced copy: it folds the raw error text, the stripped failure_reason and then the
-surface ("layer|code|retryable", or "none") into the cup, in that order. A twin that simply renders
-str(result) puts a Python dict repr in the cup and can never agree, whatever the port answers -- which
-is why this gate read CONSTANT DIVERGENCE on blind fixtures and TWIN BLIND on real ones.
+OBSERVABLE = "layer|code|retryable" or "none". The old twin mirrored a hand-written B1..B9 branch ladder of
+a traced C COPY and folded the raw error text and reason into the cup ahead of the surface.
 """
 import json as _j
 
@@ -13,32 +11,22 @@ from watercup_twin_runtime import TwinBase
 class _Twin(TwinBase):
     PY_MODULE = "agent/error_surface.py"
     PY_FN = "build_error_surface_from_result"
-    C_FN = "build_error_surface_from_result"
+    C_FN = "es_build_error_surface_from_result"
 
     def call(self, inp, inputs, idx=0):
-        raw = _j.loads(inp) if isinstance(inp, str) else inp
-        result = self._fn(raw)
-        # Mirror the harness's trace: error text and stripped reason are folded even when the
-        # function answers None.
-        if isinstance(raw, dict):
-            error_text = str(raw.get("error") or "")
-            reason = str(raw.get("failure_reason") or "").strip()
-        else:
-            error_text, reason = "", ""
-        return (error_text, reason, result)
+        raw = "" if inp in (None, "NULL") else inp
+        try:
+            obj = _j.loads(raw) if isinstance(raw, str) else raw
+        except Exception:
+            obj = None
+        s = self._fn(obj, "", "")
+        if not isinstance(s, dict):
+            return "none"
+        return "%s|%s|%s" % (s.get("layer", ""), s.get("code", ""),
+                             "True" if s.get("retryable") else "False")
 
     def norm(self, c, result):
-        error_text, reason, surface = result
-        c.valstr(error_text)
-        c.valstr(reason)
-        if surface is None:
-            c.valstr("none")
-            return
-        if isinstance(surface, dict):
-            c.valstr("%s|%s|%s" % (surface.get("layer", ""), surface.get("code", ""),
-                                   "True" if surface.get("retryable") else "False"))
-            return
-        c.valstr(str(surface))
+        c.valstr(result if isinstance(result, str) else "none")
 
 
 _t = _Twin()

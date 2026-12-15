@@ -210,6 +210,24 @@ json_t *es_build_error_surface_from_result(const json_t *result,
                         !(jbilling->type == JSON_BOOL && jbilling->bool_val == 0);
     if (billing_block || strcmp(reason, "billing") == 0 ||
         strcmp(reason, "billing_unverified") == 0) {
+        /* A window plan's limit is not an empty account: the reference returns code "usage_window" with
+         * retryable=TRUE, the stop-line sentence in message, an optional resets_at (int/float, not bool) and
+         * an optional usage_limit object. Without this the card told the user their billing was broken when
+         * they had simply hit a rolling window. */
+        json_t *jwm = json_obj_get((json_t *)result, "usage_window_message");
+        const char *winmsg = (jwm && jwm->type == JSON_STRING && jwm->str_val) ? jwm->str_val : "";
+        if (*winmsg) {
+            out = es_surface(ES_LAYER_BILLING, "usage_window", 1, provider, model);
+            json_set(out, "message", json_string(winmsg));
+            json_t *jra = json_obj_get((json_t *)result, "failure_resets_at");
+            if (jra && jra->type == JSON_NUMBER)
+                json_set(out, "resets_at", json_number(jra->num_val));
+            json_t *jul = json_obj_get((json_t *)result, "usage_limit");
+            if (jul && jul->type == JSON_OBJECT)
+                json_set(out, "usage_limit", json_copy(jul));
+            free(error_text);
+            return out;
+        }
         out = es_surface(ES_LAYER_BILLING, reason[0] ? reason : "billing", 0,
                          provider, model);
         free(error_text);
