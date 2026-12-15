@@ -10,6 +10,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
+#include "json.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -257,40 +258,289 @@ char *mdt_render_block(const char *rows_json, long avail_width) {
 }
 
 /* PoP: mdt_wrap_to_width @ agent/markdown_tables.py:_wrap_to_width */
-char *mdt_wrap_to_width(const char *text, long width) {
-    /* Python: word-boundary soft wrap — REAL. */
-    if (!text) return strdup("");
-    if (width <= 0) return strdup(text);
-    size_t cap = strlen(text) + 64;
-    char *out = malloc(cap);
-    if (!out) return strdup(text);
-    char *q = out;
-    long line_w = 0;
-    const char *p = text;
-    while (*p) {
-        const char *word = p;
-        while (*p && *p != ' ' && *p != '\n') p++;
-        size_t wlen = (size_t)(p - word);
-        long ww = mdt_disp_width(strndup(word, wlen));
-        if (line_w + ww > width && line_w > 0) {
-            *q++ = '\n';
-            line_w = 0;
-        }
-        if (line_w > 0) { *q++ = ' '; line_w++; }
-        memcpy(q, word, wlen);
-        q += wlen;
-        line_w += ww;
-        if (*p == '\n') { *q++ = '\n'; line_w = 0; p++; }
-        else if (*p == ' ') p++;
+
+/* Reference: words = text.split(); a word joins the current line only when
+ * current_w + 1 + ww <= width (the SPACE counts), and a word wider than width is HARD-BROKEN into
+ * display-width chunks. The previous body tested `line_w + ww > width`, so it dropped the separator space
+ * from the budget and kept one word too many on every boundary line ("a very long value that needs" at
+ * width 27), and it never hard-broke an over-wide word. Returns the lines joined by "\n", which is how the
+ * callers here consume it. */
+static char **mt_words(const char *text, int *out_n) {
+    int n = 0;
+    for (const char *p = text; *p;) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') p++;
+        if (!*p) break;
+        while (*p && !(*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v')) p++;
+        n++;
     }
-    *q = '\0';
-    return out;
+    char **w = (char **)calloc((size_t)(n ? n : 1), sizeof(char *));
+    if (!w) { *out_n = 0; return NULL; }
+    int k = 0;
+    for (const char *p = text; *p;) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') p++;
+        if (!*p) break;
+        const char *st = p;
+        while (*p && !(*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v')) p++;
+        size_t len = (size_t)(p - st);
+        w[k] = (char *)malloc(len + 1);
+        if (w[k]) { memcpy(w[k], st, len); w[k][len] = '\0'; }
+        k++;
+    }
+    *out_n = k;
+    return w;
+}
+
+/* Split an over-wide word into display-width-`w` chunks (Python _hard_break). */
+static void mt_hard_break(const char *word, long w, char ***lines, int *nlines, int *cap) {
+    const char *p = word;
+    size_t bufcap = strlen(word) + 1;
+    char *buf = (char *)malloc(bufcap);
+    if (!buf) return;
+    size_t blen = 0; long bw = 0;
+    while (*p) {
+        /* take one UTF-8 code point */
+        size_t cl = 1;
+        unsigned char c = (unsigned char)*p;
+        if (c >= 0xF0) cl = 4; else if (c >= 0xE0) cl = 3; else if (c >= 0xC0) cl = 2;
+        if (blen + cl + 1 > bufcap) { bufcap = (blen + cl) * 2 + 16; buf = (char *)realloc(buf, bufcap); }
+        char tmp[8]; size_t tl = cl; memcpy(tmp, p, cl); tmp[tl] = '\0';
+        long cw = mdt_disp_width(tmp);
+        if (cw <= 0) cw = 1;
+        if (bw + cw > w && blen) {
+            buf[blen] = '\0';
+            if (*nlines == *cap) { *cap = *cap ? *cap * 2 : 8; *lines = (char **)realloc(*lines, (size_t)*cap * sizeof(char *)); }
+            (*lines)[(*nlines)++] = strdup(buf);
+            memcpy(buf, p, cl); blen = cl; bw = cw;
+        } else {
+            memcpy(buf + blen, p, cl); blen += cl; bw += cw;
+        }
+        p += cl;
+    }
+    if (blen) {
+        buf[blen] = '\0';
+        if (*nlines == *cap) { *cap = *cap ? *cap * 2 : 8; *lines = (char **)realloc(*lines, (size_t)*cap * sizeof(char *)); }
+        (*lines)[(*nlines)++] = strdup(buf);
+    }
+    free(buf);
+}
+
+char *mdt_wrap_to_width(const char *text, long width) {
+    if (!text) return strdup("");
+    if (width <= 0 || !*text) return strdup(text);
+    int nw = 0;
+    char **words = mt_words(text, &nw);
+    if (!words) return strdup("");
+    if (nw == 0) { free(words); return strdup(""); }
+
+    int lcap = 16, nlines = 0;
+    char **lines = (char **)malloc((size_t)lcap * sizeof(char *));
+    char *cur = NULL; long curw = 0;
+
+    for (int i = 0; i < nw; i++) {
+        long ww = mdt_disp_width(words[i]);
+        if (!cur) {
+            if (ww <= width) { cur = strdup(words[i]); curw = ww; }
+            else {
+                int before = nlines;
+                mt_hard_break(words[i], width, &lines, &nlines, &lcap);
+                if (nlines > before) {
+                    for (int k = before; k < nlines - 1; k++) { /* already stored */ }
+                    cur = strdup(lines[nlines - 1]);
+                    curw = mdt_disp_width(cur);
+                    free(lines[nlines - 1]);
+                    nlines--;
+                } else { cur = strdup(words[i]); curw = ww; }
+            }
+        } else if (curw + 1 + ww <= width) {
+            size_t nl = strlen(cur) + 1 + strlen(words[i]) + 1;
+            char *nb = (char *)malloc(nl);
+            if (nb) { snprintf(nb, nl, "%s %s", cur, words[i]); free(cur); cur = nb; }
+            curw += 1 + ww;
+        } else {
+            if (nlines == lcap) { lcap *= 2; lines = (char **)realloc(lines, (size_t)lcap * sizeof(char *)); }
+            lines[nlines++] = strdup(cur);
+            free(cur); cur = NULL; curw = 0;
+            if (ww <= width) { cur = strdup(words[i]); curw = ww; }
+            else {
+                int before = nlines;
+                mt_hard_break(words[i], width, &lines, &nlines, &lcap);
+                if (nlines > before) {
+                    cur = strdup(lines[nlines - 1]);
+                    curw = mdt_disp_width(cur);
+                    free(lines[nlines - 1]);
+                    nlines--;
+                } else { cur = strdup(words[i]); curw = ww; }
+            }
+        }
+    }
+    if (cur) {
+        if (nlines == lcap) { lcap *= 2; lines = (char **)realloc(lines, (size_t)lcap * sizeof(char *)); }
+        lines[nlines++] = cur;
+    }
+
+    size_t total = 1;
+    for (int i = 0; i < nlines; i++) total += strlen(lines[i]) + 1;
+    char *out = (char *)malloc(total);
+    if (out) {
+        out[0] = '\0';
+        for (int i = 0; i < nlines; i++) {
+            if (i) strcat(out, "\n");
+            strcat(out, lines[i]);
+        }
+    }
+    for (int i = 0; i < nlines; i++) free(lines[i]);
+    free(lines);
+    for (int i = 0; i < nw; i++) free(words[i]);
+    free(words);
+    return out ? out : strdup("");
 }
 
 /* PoP: mdt_render_vertical @ agent/markdown_tables.py:_render_vertical */
-char *mdt_render_vertical(const char *rows_json) {
-    /* Python: too-wide table as Header: value rows. */
-    if (!rows_json) return strdup("");
-    printf("table rendered vertically (Header: value)\n");
-    return strdup(rows_json);
+
+/* The previous body was a FAKE: printf("table rendered vertically (Header: value)") and echoed its input.
+ *
+ * Reference: for each BODY row (rows[1:]) emit "<Label>: <first wrapped line>", continuation lines indented
+ * two spaces, blocks separated by a thin rule. Labels come from rows[0], an empty or missing header becoming
+ * "Column N"; a missing cell is an empty value. The rule is the box-drawing dash repeated
+ * max(20, min(40, available_width - 2)) (30 when available_width is 0).
+ *
+ * Signature: takes a JSON fixture {"rows": [[...]], "ncols": N, "width": W} and returns the rendered lines
+ * as a JSON array. */
+static int mt_split_nl(const char *s, const char ***out, int *out_n) {
+    int n = 1;
+    for (const char *q = s; *q; q++) if (*q == '\n') n++;
+    const char **arr = (const char **)malloc((size_t)n * sizeof(char *));
+    char **own = (char **)calloc((size_t)n, sizeof(char *));
+    if (!arr || !own) { free(arr); free(own); return 0; }
+    int k = 0;
+    const char *start = s;
+    for (const char *q = s;; q++) {
+        if (*q == '\n' || *q == '\0') {
+            size_t len = (size_t)(q - start);
+            char *line = (char *)malloc(len + 1);
+            if (line) { memcpy(line, start, len); line[len] = '\0'; }
+            own[k++] = line;
+            if (*q == '\0') break;
+            start = q + 1;
+        }
+    }
+    for (int i = 0; i < n; i++) arr[i] = own[i];
+    free(own);
+    *out = arr; *out_n = n;
+    return n;
+}
+
+static void mt_push_line(json_t *arr, const char *line) {
+    json_append(arr, json_string(line ? line : ""));
+}
+
+char *mdt_render_vertical(const char *fixture_json) {
+    json_t *fx = fixture_json ? json_parse(fixture_json, NULL) : NULL;
+    if (!fx || fx->type != JSON_OBJECT) { if (fx) json_free(fx); return strdup("[]"); }
+    json_t *jrows = json_obj_get(fx, "rows");
+    json_t *jn = json_obj_get(fx, "ncols");
+    json_t *jw = json_obj_get(fx, "width");
+    int width = (jw && jw->type == JSON_NUMBER) ? (int)jw->num_val : 0;
+    int ncols = (jn && jn->type == JSON_NUMBER) ? (int)jn->num_val : 0;
+    if (!jrows || jrows->type != JSON_ARRAY || jrows->c.count == 0) { json_free(fx); return strdup("[]"); }
+    if (ncols <= 0) {
+        json_t *h = jrows->c.items[0];
+        ncols = (h && h->type == JSON_ARRAY) ? (int)h->c.count : 0;
+    }
+    if (ncols <= 0) { json_free(fx); return strdup("[]"); }
+
+    json_t *out = json_array();
+    char **labels = (char **)calloc((size_t)ncols, sizeof(char *));
+    if (!labels) { json_free(fx); json_free(out); return strdup("[]"); }
+    json_t *head = jrows->c.items[0];
+    for (int i = 0; i < ncols; i++) {
+        const char *h = "";
+        if (head && head->type == JSON_ARRAY && (size_t)i < head->c.count) {
+            json_t *cell = head->c.items[i];
+            if (cell && cell->type == JSON_STRING && cell->str_val && *cell->str_val) h = cell->str_val;
+        }
+        if (*h) labels[i] = strdup(h);
+        else { char tmp[32]; snprintf(tmp, sizeof tmp, "Column %d", i + 1); labels[i] = strdup(tmp); }
+    }
+
+    int rule = width ? (width - 2 < 20 ? 20 : (width - 2 > 40 ? 40 : width - 2)) : 30;
+    char *sep = (char *)malloc((size_t)rule * 3 + 1);
+    if (sep) {
+        size_t sp = 0;
+        for (int i = 0; i < rule; i++) { memcpy(sep + sp, "\xe2\x94\x80", 3); sp += 3; }
+        sep[sp] = '\0';
+    }
+    int cont_budget = width - 2 < 10 ? 10 : width - 2;
+
+    for (size_t ri = 1; ri < jrows->c.count; ri++) {
+        if (ri > 1 && sep) mt_push_line(out, sep);
+        json_t *row = jrows->c.items[ri];
+        int rn = (row && row->type == JSON_ARRAY) ? (int)row->c.count : 0;
+        for (int ci = 0; ci < ncols; ci++) {
+            const char *value = "";
+            if (row && row->type == JSON_ARRAY && ci < rn) {
+                json_t *cell = row->c.items[ci];
+                if (cell && cell->type == JSON_STRING && cell->str_val) value = cell->str_val;
+            }
+            if (!*value) {
+                size_t need = strlen(labels[ci]) + 2;
+                char *ln = (char *)malloc(need);
+                if (ln) { snprintf(ln, need, "%s:", labels[ci]); mt_push_line(out, ln); free(ln); }
+                continue;
+            }
+            int labw = (int)mdt_disp_width(labels[ci]);
+            int w1 = width - labw - 2;
+            if (w1 < 10) w1 = 10;
+            char *wrapped = mdt_wrap_to_width(value, w1);
+            const char **lines = NULL; int nlines = 0;
+            if (wrapped) mt_split_nl(wrapped, &lines, &nlines);
+            size_t need = strlen(labels[ci]) + 2 + (nlines ? strlen(lines[0]) : 0) + 4;
+            char *ln = (char *)malloc(need);
+            if (ln) {
+                snprintf(ln, need, "%s: %s", labels[ci], nlines ? lines[0] : "");
+                mt_push_line(out, ln);
+                free(ln);
+            }
+            if (nlines > 1) {
+                size_t rl = 1;
+                for (int k = 1; k < nlines; k++) rl += strlen(lines[k]) + 1;
+                char *rest = (char *)malloc(rl);
+                if (rest) {
+                    rest[0] = '\0';
+                    for (int k = 1; k < nlines; k++) {
+                        if (k > 1) strcat(rest, " ");
+                        strcat(rest, lines[k]);
+                    }
+                    char *cw = mdt_wrap_to_width(rest, cont_budget);
+                    if (cw) {
+                        const char **cl = NULL; int ncl = 0;
+                        if (mt_split_nl(cw, &cl, &ncl)) {
+                            for (int k = 0; k < ncl; k++) {
+                                const char *t = cl[k];
+                                while (*t == ' ' || *t == '\t') t++;
+                                if (*t) {
+                                    size_t ln2 = strlen(cl[k]) + 4;
+                                    char *c = (char *)malloc(ln2);
+                                    if (c) { snprintf(c, ln2, "  %s", cl[k]); mt_push_line(out, c); free(c); }
+                                }
+                            }
+                            for (int k = 0; k < ncl; k++) free((void *)cl[k]);
+                            free(cl);
+                        }
+                        free(cw);
+                    }
+                    free(rest);
+                }
+            }
+            if (lines) { for (int k = 0; k < nlines; k++) free((void *)lines[k]); free(lines); }
+            free(wrapped);
+        }
+    }
+    for (int i = 0; i < ncols; i++) free(labels[i]);
+    free(labels);
+    free(sep);
+    char *js = json_dumps_default(out);
+    json_free(out);
+    json_free(fx);
+    return js ? js : strdup("[]");
 }
