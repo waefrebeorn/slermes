@@ -366,33 +366,24 @@ char *apr2_get_smart_policy(void) {
     return out ? out : strdup("");
 }
 
-/* PoP: apr2_mask_quoted_newlines @ tools/approval_detection.py:_mask_quoted_newlines */
+/* PoP: apr2_mask_quoted_newlines @ approval/detection/quoted_newlines.py:_mask_quoted_newlines */
+/* DELEGATES to the faithful port in src/tools/approval_quoted_newlines.c::appquote_mask_quoted_newlines.
+ *
+ * The body that used to live here was a naive quote loop and diverged from the reference in three ways:
+ *   1. the fast path tested only "\n", but the reference is `if "\n" not in command and "\r" not in
+ *      command` -- a command with only a CR and no LF skipped masking entirely;
+ *   2. inside a quote it masked only "\n", while the reference masks "\r" too ("a CR too: PowerShell
+ *      rules treat it as a break");
+ *   3. it treated any quoted newline as data, but the reference recurses into $(...) and backticks --
+ *      a substitution inside double quotes is EXECUTABLE, so `"$(grep x f\nreboot)"` must keep that
+ *      newline as a command boundary. Masking it turned the body into a single operand.
+ *
+ * The faithful implementation already existed (150 lines, sbuf + scan_backtick_end + scan_dollar_paren_end,
+ * subst="q", comments=True), so this name delegates rather than duplicating it a third time. */
 char *apr2_mask_quoted_newlines(const char *command) {
+    extern char *appquote_mask_quoted_newlines(const char *command);
     if (!command) return NULL;
-    if (!strchr(command, '\n')) return strdup(command);
-    size_t cap = strlen(command) + 1;
-    char *out = malloc(cap);
-    if (!out) return NULL;
-    size_t k = 0;
-    int quote = 0; /* 0 none, '\'' single, '"' double */
-    for (size_t i = 0; command[i]; ) {
-        char ch = command[i];
-        if (quote) {
-            if (quote == '"' && ch == '\\' && command[i+1]) {
-                out[k++] = ch; out[k++] = command[++i]; i++;
-                continue;
-            }
-            if (ch == quote) quote = 0;
-            out[k++] = (ch == '\n') ? ' ' : ch;
-            i++;
-            continue;
-        }
-        if (ch == '\'' || ch == '"') { quote = ch; out[k++] = ch; i++; continue; }
-        if (ch == '\\' && command[i+1]) { out[k++] = ch; out[k++] = command[++i]; i++; continue; }
-        out[k++] = ch; i++;
-    }
-    out[k] = '\0';
-    return out;
+    return appquote_mask_quoted_newlines(command);
 }
 
 /* PoP: path @ tools/approval_floors.py:_save_blocked_payload */
