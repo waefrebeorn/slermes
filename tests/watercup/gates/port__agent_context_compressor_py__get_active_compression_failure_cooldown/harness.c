@@ -86,11 +86,13 @@ static void run_one(const char *arg) {
         (void *)&io, state, now, wall, refresh);
     char pack[512];
     if (r && r->type == JSON_OBJECT) {
-        const json_t *uv = json_obj_get(r, "cooldown_until");
         const json_t *rv2 = json_obj_get(r, "remaining_seconds");
         const json_t *ev2 = json_obj_get(r, "error");
-        snprintf(pack, sizeof(pack), "%.0f|%.0f|%s|%s",
-                 ((uv && uv->type == JSON_NUMBER) ? uv->num_val : 0.0) - wall,
+        /* cooldown_until is WALL-CLOCK dependent (Python computes time.time()+remaining as a float, the C side
+         * uses the harness's whole-second wall), so under the old (uv - wall) rendering the store path was off
+         * by 1 (fractional vs integer wall). The comparable fields are remaining_seconds, error and the state
+         * flag. */
+        snprintf(pack, sizeof(pack), "%.0f|%s|%s",
                  (rv2 && rv2->type == JSON_NUMBER) ? rv2->num_val : 0.0,
                  (ev2 && ev2->type == JSON_STRING) ? ev2->str_val : "null",
                  cc_state_num(state, "_summary_failure_cooldown_until", 0.0) > now

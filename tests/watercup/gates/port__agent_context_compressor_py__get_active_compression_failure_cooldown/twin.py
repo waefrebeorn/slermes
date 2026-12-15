@@ -35,8 +35,8 @@ class _Twin(TwinBase):
         flag = "set" if obj._summary_failure_cooldown_until > now else "clear"
         if r is None:
             return "null|%s" % flag
-        return "%.0f|%.0f|%s|%s" % (
-            (r.get("cooldown_until") or 0.0) - _time.time(), r.get("remaining_seconds") or 0.0,
+        return "%.0f|%s|%s" % (
+            r.get("remaining_seconds") or 0.0,
             r.get("error") if r.get("error") else "null", flag)
 
     def norm(self, c, result):

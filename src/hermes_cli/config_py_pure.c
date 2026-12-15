@@ -873,16 +873,18 @@ char *config_py_prompt_text(const json_t *value) {
 char *config_py_env_ref_var_name(const char *ref) {
     if (!ref) return NULL;
     char *r = strdup(ref);
-    /* strip whitespace */
-    char *p = r; while (*p) { *p = *p; p++; }
-    /* trim */
+    /* Python str.strip() strips ALL SIX ASCII whitespace chars (space \t \n \r \f \v) at both ends.
+     * The previous trim only handled space and TAB, so "abc\f" kept its trailing form feed and "\tabc" its
+     * leading tab (5 cup mismatches measured). */
     size_t L = strlen(r);
-    while (L > 0 && (r[L-1] == ' ' || r[L-1] == '\t')) r[--L] = '\0';
-    size_t s = 0; while (r[s]==' '||r[s]=='\t') s++;
+    while (L > 0 && (r[L-1] == ' ' || r[L-1] == '\t' || r[L-1] == '\n' || r[L-1] == '\r' ||
+                     r[L-1] == '\f' || r[L-1] == '\v')) r[--L] = '\0';
+    size_t s = 0;
+    while (r[s]==' '||r[s]=='\t'||r[s]=='\n'||r[s]=='\r'||r[s]=='\f'||r[s]=='\v') s++;
     if (s > 0) memmove(r, r + s, L - s + 1);
     if (strncmp(r, "env:", 4) == 0) {
         char *name = r + 4;
-        while (*name == ' ' || *name == '\t') name++;
+        while (*name == ' ' || *name == '\t' || *name == '\n' || *name == '\r' || *name == '\f' || *name == '\v') name++;
         if (*name == '\0') { free(r); return NULL; }
         /* return name (caller frees) - shift */
         memmove(r, name, strlen(name) + 1);
