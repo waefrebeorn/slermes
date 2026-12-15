@@ -1151,17 +1151,19 @@ json_t *web_normalise_theme_definition(json_t *theme_def)
 }
 
 /* PoP: web_validate_plugin_name @ hermes_cli/web_routers/dashboard_ui.py:_validate_plugin_name */
-bool web_validate_plugin_name(const char *name)
-{
-    if (!name || !name[0]) return false;
-    if (strlen(name) > 64) return false;
-
-    for (const char *p = name; *p; p++) {
-        char c = *p;
-        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-              (c >= '0' && c <= '9') || c == '-' || c == '_')) {
-            return false;
-        }
+bool web_validate_plugin_name(const char *name) {
+    /* Python: strip leading/trailing '/', reject empty, '..' substring or '\'.
+     * The old port was an alnum/_- allowlist with a 64-char cap, which rejected
+     * valid names like "a.b" or "a/b" and had no pathlib strip semantics. */
+    if (!name) return false;
+    const char *p = name;
+    const char *end = name + strlen(name);
+    while (p < end && *p == '/') p++;
+    while (end > p && end[-1] == '/') end--;
+    if (p == end) return false;
+    for (const char *q = p; q < end; q++) {
+        if (q + 1 < end && q[0] == '.' && q[1] == '.') return false;
+        if (*q == '\\') return false;
     }
     return true;
 }

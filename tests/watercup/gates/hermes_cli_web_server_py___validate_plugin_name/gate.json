@@ -9,9 +9,13 @@
   "inputs": [
     "hello",
     "world",
-    "",
     "test123",
-    "NULL"
+    "",
+    "../evil",
+    "a..b",
+    "a.b",
+    "a/b",
+    "a b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -28,9 +32,10 @@
     "src"
   ],
   "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE (stale traced-copy note). Harness calls the real web_validate_plugin_name @ src/hermes_cli/web_server.c; the C port was an alnum/_- allowlist with a 64-char cap, replaced with the live strip('/') + reject empty/'..'/'\\' semantics; the twin maps HTTPException(400) to false. Fixtures now include valid dots/slashes/spaces and invalid '..'/empty. 9/9 cups match live Python.",
+  "last_verdict": "all 9 cups match live Python (2026-12-15)",
   "supersedes": [
     "port__hermes_cli_web_server_py___validate_plugin_name"
   ],
