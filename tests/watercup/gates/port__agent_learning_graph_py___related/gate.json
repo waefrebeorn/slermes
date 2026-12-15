@@ -8,8 +8,10 @@
   "py_fn": "_related",
   "inputs": [
     "{}",
-    "{}",
-    "{}"
+    "{\"related_skills\": \"alpha, beta\"}",
+    "{\"related_skills\": \" one , two , three \"}",
+    "{\"related_skills\": \"[]\"}",
+    "{\"related_skills\": [\"x\",\"y\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
