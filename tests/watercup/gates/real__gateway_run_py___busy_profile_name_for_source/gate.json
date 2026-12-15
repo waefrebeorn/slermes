@@ -36,5 +36,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/run.py -> gateway/run_config_loaders.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 4 input(s) -- AttributeError: module 'gateway.run_config_loaders' has no attribute 'GatewayRunner' -- so the fixtur"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

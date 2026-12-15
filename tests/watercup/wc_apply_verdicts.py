@@ -81,10 +81,11 @@ def classify(gate, verdict):
         m['relabel_note'] = verdict[:600]
         m['relabeled_at'] = TODAY
         return p, m
-    if not new:
-        m['last_verdict'] = verdict[:600]
-        return p, m
-    return None
+    # Measured but the classification did not change: refresh last_verdict so a stale GATE DEFECT /
+    # MISMATCH line cannot survive a later green run (it was left behind whenever the gate was already
+    # PORTED -- "gates seen 1 written 0").
+    m['last_verdict'] = verdict[:600]
+    return p, m
 
 
 def main(argv):
