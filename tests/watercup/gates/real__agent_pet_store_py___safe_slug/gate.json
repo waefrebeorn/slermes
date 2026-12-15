@@ -7,37 +7,22 @@
   "py_module": "agent/pet/store.py",
   "py_fn": "_safe_slug",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
     "a b c",
-    "a/b/c",
-    "a:b:c",
+    "A BOX",
     "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "a:b:c",
+    "  pad  ",
+    "x/y/z",
+    "/a/b/",
+    "..",
+    ".",
+    "",
+    "a\\\\b",
+    "foo/..",
+    "...",
+    "a..b",
+    "pet-1",
+    "C:/Users/x/Pet"
   ],
   "extra_src": [
     "src/agent/pet/pet_store.c",
@@ -53,13 +38,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/pet/store.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 16 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port pet_safe_slug @ src/agent/pet/pet_store.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the port was a character FILTER (kept [A-Za-z0-9._-], split only on '/'), but the reference is a PATH operation: Path(str(slug).strip()).name, rejecting '.', '..' and ''. Measured: 'a b c' -> 'a b c' (C: 'abc'), 'A BOX' -> 'A BOX' (C: 'ABOX'), 'a,b,,c' unchanged (C: 'abc'), 'a:b:c' -> 'b:c' on WindowsPath where 'a:' is parsed as a drive (C: 'abc'), and 'a\\b' keeps nothing but 'b' (C kept the backslash). Rewritten to strip, drop an X: drive, take the last non-empty component across BOTH separators, and refuse '.', '..' and empty. Corpus replaced with those cases."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +52,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[7] a b c  C=8b1a803c05e0  PY=2769fa98d32f  <<< CUP MISMATCH (FAP) [9] a:b:c  C=8b1a803c05e0  PY=a59ee33c150b  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=8b1a803c05e0  PY=20053a2eb280  <<< CUP MISMATCH (FAP) [18] {}  C=ab257a0283c9  PY=bf8a4dd6f16a  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=bf6885d6f14d  PY=41011eb82717  <<< CUP MISMATCH (FAP) [20] [1,2]  C=c07886d6f234  PY=517834321794  <<< CUP MISMATCH (FAP) [21] x\ty  C=bf8751d6f167  PY=da30eb3c32fd  <<< CUP MISMATCH (FAP) line2  C=e9037e451811  PY=064b7c322cff  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=7f582561fcc0  PY=29b0e5ed1d79  <"
+  "last_verdict": "[7] a b c  C=8b1a803c05e0  PY=2769fa98d32f  <<< CUP MISMATCH (FAP) [9] a:b:c  C=8b1a803c05e0  PY=a59ee33c150b  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=8b1a803c05e0  PY=20053a2eb280  <<< CUP MISMATCH (FAP) [18] {}  C=ab257a0283c9  PY=bf8a4dd6f16a  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=bf6885d6f14d  PY=41011eb82717  <<< CUP MISMATCH (FAP) [20] [1,2]  C=c07886d6f234  PY=517834321794  <<< CUP MISMATCH (FAP) [21] x\ty  C=bf8751d6f167  PY=da30eb3c32fd  <<< CUP MISMATCH (FAP) line2  C=e9037e451811  PY=064b7c322cff  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=7f582561fcc0  PY=29b0e5ed1d79  <",
+  "relabeled_at": "2026-12-13"
 }

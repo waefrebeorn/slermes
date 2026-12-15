@@ -24,29 +24,52 @@ extern void hermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* PoP: pet_safe_slug @ agent/pet/store.py:_safe_slug */
+
+/* Reference: `segment = Path(str(slug).strip()).name; return "" if segment in ("", ".", "..") else segment`
+ *
+ * It is a PATH operation, not a character filter. The previous body kept only [A-Za-z0-9._-], which silently
+ * mangled every slug that is legal as a directory name:
+ *     "a b c"   -> "a b c"  (C: "abc")
+ *     "A BOX"   -> "A BOX"  (C: "ABOX")
+ *     "a,b,,c"  -> "a,b,,c" (C: "abc")
+ *     "a:b:c"   -> "b:c"    (WindowsPath parses "a:" as a drive; C: "abc")
+ * and it split only on '/', so "a\b" (a Windows separator) kept the backslash.
+ *
+ * WindowsPath semantics, reproduced: strip, drop a leading "X:" drive if present, take the last non-empty
+ * path component across BOTH separators, and refuse "", "." and "..". */
 const char *pet_safe_slug(const char *slug) {
     static char safe[PET_MAX_SLUG];
-    if (!slug || !*slug) return "";
+    safe[0] = '\0';
+    if (!slug) return safe;
 
-    const char *p = strrchr(slug, '/');
-    if (p) p++;
-    else p = slug;
+    const char *a = slug;
+    const char *b = slug + strlen(slug);
+    while (a < b && (*a == ' ' || *a == '\t' || *a == '\n' || *a == '\r' || *a == '\f' || *a == '\v')) a++;
+    while (b > a && (b[-1] == ' ' || b[-1] == '\t' || b[-1] == '\n' || b[-1] == '\r' || b[-1] == '\f' || b[-1] == '\v')) b--;
+    if (a >= b) return safe;
 
-    int i = 0;
-    for (; *p && i < (int)sizeof(safe) - 1; p++) {
-        if ((*p >= 'a' && *p <= 'z') ||
-            (*p >= 'A' && *p <= 'Z') ||
-            (*p >= '0' && *p <= '9') ||
-            *p == '-' || *p == '_' || *p == '.') {
-            safe[i++] = *p;
-        }
+    /* WindowsPath: a two-character "X:" prefix is the drive, not part of the name. */
+    if (b - a >= 2 && a[1] == ':' && ((a[0] >= 'a' && a[0] <= 'z') || (a[0] >= 'A' && a[0] <= 'Z'))) a += 2;
+    if (a == b) return safe;
+
+    const char *name_start = a, *name_end = a;
+    const char *p;
+    /* Take the LAST non-empty component across both separators. */
+    p = a;
+    while (p < b) {
+        while (p < b && (*p == '/' || *p == '\\')) p++;
+        if (p >= b) break;
+        const char *cs = p;
+        while (p < b && *p != '/' && *p != '\\') p++;
+        name_start = cs; name_end = p;
     }
-    safe[i] = '\0';
-
-    if (strcmp(safe, ".") == 0 || strcmp(safe, "..") == 0)
-        return "";
-    if (safe[0] == '\0')
-        return "";
+    size_t len = (size_t)(name_end - name_start);
+    if (len == 0) return safe;
+    if ((len == 1 && name_start[0] == '.') ||
+        (len == 2 && name_start[0] == '.' && name_start[1] == '.')) return safe;
+    if (len >= sizeof safe) len = sizeof safe - 1;
+    memcpy(safe, name_start, len);
+    safe[len] = '\0';
     return safe;
 }
 
