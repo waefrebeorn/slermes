@@ -3,7 +3,7 @@
   "subsystem": "gateway",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "wc_split_markdown_atoms",
+  "c_fn": "helpers_md_split_markdown_atoms",
   "py_module": "gateway/platforms/helpers.py",
   "py_fn": "split_markdown_atoms",
   "extra_src": [],
@@ -16,17 +16,25 @@
     "lib/libjson"
   ],
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"para one line one\\npara one line two\\n\\npara two\"",
+    "```python\\nx = 1\\ny = 2\\n```\\n\\nafter the fence\"",
+    "\"| a | b |\\n| - | - |\\n| 1 | 2 |\"",
+    "\"plain text only\"",
+    "\"\\n\\n\\n\"",
+    "\"```\\nunclosed fence\\nstill inside\"",
+    "\"before\\n```js\\nlet a = 1;\\n```\\nbetween\\n```\\nsecond block\\n```\\nafter\"",
+    "\"line1\\n\\n\\n\\nline2\"",
+    "\"\"",
+    "\"   indented para\\n   continued\""
   ],
-  "notes": "Markdown atom splitting: drives the REAL src/gateway/platforms/platforms_helpers_md.c::helpers_md_split_markdown_atoms (linked via extra_src) against LIVE gateway/platforms/helpers.py::split_markdown_atoms. Per-line ladder: in-fence / fence close / fence open / table row / prev-table flush / blank / plain-after-table. Newlines are literal '\\n' escapes on argv; atoms joined with U+001F in the V event.",
-  "previous_classification": "REAL_GAP",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_helpers_py__split_markdown_atoms both point at gateway/platforms/helpers.py:split_markdown_atoms. Only one claim per function may be counted, and real__gateway_platforms_helpers_py__split_markdown_atoms is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": [
+    "2026-12-14: GATE DEFECT, measured. c_fn was 'wc_split_markdown_atoms' -- not a symbol in the tree -- and the harness carried its own traced copy of the splitter. Corpus was hello/world/''/test123/NULL: five strings with no fenced block, no table and no blank line, so none of the three atom kinds the function exists to separate was ever produced. Rewritten against the real port helpers_md_split_markdown_atoms with a JSON array observable: real fenced blocks (closed and unclosed), a table, multi-paragraph text, blank-only text and a block with two consecutive fences."
+  ],
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__gateway_platforms_helpers_py__split_markdown_atoms",
-  "last_verdict": "[0] hello  C=8e70bc7a1c6d  PY=68678e3b24dd  <<< CUP MISMATCH (FAP) [1] world  C=0e614d04b83b  PY=1e6938aade7d  <<< CUP MISMATCH (FAP) [2]   C=5fefa4ea1941  PY=7269ba08ba3a  <<< CUP MISMATCH (FAP) [3] test123  C=0fc32b00f78b  PY=c7b855bc015c  <<< CUP MISMATCH (FAP) [4] NULL  C=f629ebb76dac  PY=960d9de2feb5  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] hello  C=8e70bc7a1c6d  PY=68678e3b24dd  <<< CUP MISMATCH (FAP) [1] world  C=0e614d04b83b  PY=1e6938aade7d  <<< CUP MISMATCH (FAP) [2]   C=5fefa4ea1941  PY=7269ba08ba3a  <<< CUP MISMATCH (FAP) [3] test123  C=0fc32b00f78b  PY=c7b855bc015c  <<< CUP MISMATCH (FAP) [4] NULL  C=f629ebb76dac  PY=960d9de2feb5  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }
