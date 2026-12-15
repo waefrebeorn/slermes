@@ -1,6 +1,8 @@
 """twin for hermes_cli/loops.py:parse_loop_args (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+import json as _json
+import inspect as _ic
 
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
@@ -9,11 +11,13 @@ class _Twin(TwinBase):
     C_FN = "loops_parse_loop_args"
 
     def norm(self, c, result):
-        import inspect as _ic
         if _ic.iscoroutine(result):
             import asyncio as _aio
             result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        if isinstance(result, (dict, list)):
+            c.valstr(_json.dumps(result, separators=(",", ":")))
+        else:
+            c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
