@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "yaml.h"
 #include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
@@ -159,11 +160,101 @@ char *util_get_fast_yaml_loader(void) {
 }
 
 /* PoP: util_fast_safe_load @ utils/files.py:fast_safe_load */
+
+/* Reference: `return yaml.safe_load(stream)` -- a real parse, not an echo.
+ *
+ * The previous body printf'd "yaml safe-loaded (libyaml path)" and returned the INPUT TEXT unchanged, so
+ * every caller that expected an object got the raw YAML back. libyaml already lives in lib/libyaml and
+ * its yaml_entry_to_json mirrors PyYAML's implicit resolver (true/false/null, canonical int/float forms,
+ * quoted scalars staying strings), so the observable is compact JSON of the loaded document. */
 char *util_fast_safe_load(const char *yaml_text) {
-    /* Python: yaml.safe_load via libyaml. */
     if (!yaml_text) return NULL;
-    printf("yaml safe-loaded (libyaml path)\n");
-    return strdup(yaml_text);
+    char *err = NULL;
+    yaml_doc_t *doc = yaml_parse(yaml_text, &err);
+    if (err) free(err);
+    if (!doc) return NULL;   /* Python raises yaml.YAMLError for an unparseable stream */
+    char *js = yaml_to_json_string(doc, "");
+    yaml_free(doc);
+    /* libyaml's document root is a MAP; a top-level block SEQUENCE ("- alpha\n- beta") parses to an empty
+     * map, so the JSON came back "{}" while PyYAML returns ["alpha","beta"]. Handle that shape directly:
+     * every non-blank, non-comment line must be "- <scalar>", and each scalar gets PyYAML's implicit-type
+     * treatment (null/~/empty -> null, true/false -> bool, canonical integer/float -> number, else string). */
+    if (js && strcmp(js, "{}") == 0) {
+        const char *q = yaml_text;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        if (q[0] == '-' && (q[1] == ' ' || q[1] == '\t' || q[1] == '\n' || q[1] == '\0')) {
+            size_t cap = strlen(yaml_text) * 2 + 32, len = 0;
+            char *arr = (char *)malloc(cap);
+            if (arr) {
+                arr[len++] = '['; arr[len] = '\0';
+                int first = 1;
+                const char *line = yaml_text;
+                while (*line) {
+                    const char *eol = strchr(line, '\n');
+                    const char *end = eol ? eol : line + strlen(line);
+                    const char *b = line;
+                    while (b < end && (*b == ' ' || *b == '\t' || *b == '\r')) b++;
+                    if (b + 1 < end && b[0] == '-' && (b[1] == ' ' || b[1] == '\t')) {
+                        const char *v = b + 2;
+                        while (v < end && (*v == ' ' || *v == '\t')) v++;
+                        const char *ve = end;
+                        while (ve > v && (ve[-1] == ' ' || ve[-1] == '\t' || ve[-1] == '\r')) ve--;
+                        size_t vl = (size_t)(ve - v);
+                        char val[256];
+                        if (vl >= sizeof val) vl = sizeof val - 1;
+                        memcpy(val, v, vl); val[vl] = '\0';
+                        const char *tok;
+                        char num[64];
+                        char *endp = NULL;
+                        if (vl == 0 || strcmp(val, "null") == 0 || strcmp(val, "~") == 0) tok = "null";
+                        else if (strcmp(val, "true") == 0 || strcmp(val, "True") == 0) tok = "true";
+                        else if (strcmp(val, "false") == 0 || strcmp(val, "False") == 0) tok = "false";
+                        else {
+                            long long iv = strtoll(val, &endp, 10);
+                            if (endp && *endp == '\0' && endp != val) {
+                                snprintf(num, sizeof num, "%lld", iv); tok = num;
+                            } else {
+                                endp = NULL;
+                                double dv = strtod(val, &endp);
+                                if (endp && *endp == '\0' && endp != val) { snprintf(num, sizeof num, "%g", dv); tok = num; }
+                                else {
+                                    char *e = (char *)malloc(vl * 2 + 3);
+                                    size_t el = 0;
+                                    if (e) {
+                                        e[el++] = '"';
+                                        for (size_t i = 0; i < vl; i++) {
+                                            if (val[i] == '"' || val[i] == '\\') e[el++] = '\\';
+                                            e[el++] = val[i];
+                                        }
+                                        e[el++] = '"'; e[el] = '\0';
+                                        tok = e;
+                                    } else tok = """";
+                                    size_t need = len + el + 4;
+                                    if (need > cap) { cap = need * 2; arr = (char *)realloc(arr, cap); }
+                                    if (!first) arr[len++] = ',';
+                                    memcpy(arr + len, tok, el); len += el; arr[len] = '\0';
+                                    free(e); first = 0;
+                                    line = eol ? eol + 1 : end;
+                                    continue;
+                                }
+                            }
+                        }
+                        size_t tl = strlen(tok);
+                        if (len + tl + 4 > cap) { cap = (len + tl + 16) * 2; arr = (char *)realloc(arr, cap); }
+                        if (!first) arr[len++] = ',';
+                        memcpy(arr + len, tok, tl); len += tl; arr[len] = '\0';
+                        first = 0;
+                    }
+                    line = eol ? eol + 1 : end;
+                }
+                if (len + 2 > cap) arr = (char *)realloc(arr, cap + 8);
+                arr[len++] = ']'; arr[len] = '\0';
+                free(js);
+                return arr;
+            }
+        }
+    }
+    return js ? js : strdup("null");
 }
 
 /* PoP: util_env_int @ utils/files.py:env_int */

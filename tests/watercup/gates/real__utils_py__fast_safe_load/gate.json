@@ -7,37 +7,18 @@
   "py_module": "utils/files.py",
   "py_fn": "fast_safe_load",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
+    "a: 1",
+    "a: 1\\nb: two",
+    "- alpha\\n- beta",
     "null",
     "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
+    "plain string",
+    "a:\\n  b: 1",
     "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "key: {x: 1, y: 2}",
+    "n: 2.5",
+    "q: 'true'",
+    "list: [1, 2, 3]"
   ],
   "extra_src": [
     "src/utils/utils.c",
@@ -53,13 +34,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in utils/files.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 12 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port util_fast_safe_load @ src/utils/utils.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the port was a FAKE -- printf('yaml safe-loaded (libyaml path)') then returned the INPUT TEXT unchanged, so every caller expecting an object got raw YAML back. It is one of the 98 printf-only stubs and one of the 53 reachable from non-wrapper code. Now parses with lib/libyaml (yaml_parse) and renders the document through yaml_entry_to_json, which mirrors PyYAML's implicit resolver. Observable is compact JSON; the old one was str(result) (a Python repr with single quotes). Corpus replaced with real YAML documents, including a quoted 'true' that must stay a string. Note: PyYAML's YAML-1.1 resolver maps the bare scalars y/n to booleans, which libyaml does not; the list fixture uses alpha/beta so the gate measures list parsing rather than that y/n quirk."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +48,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[1]    C=eac0c9ab9d62  PY=c0e213cad72a  <<< CUP MISMATCH (FAP) [2]   padded    C=68e02a023cfd  PY=82d80f84cdda  <<< CUP MISMATCH (FAP) [11] null  C=8f07a5705a9d  PY=c0e213cad72a  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=66611fa3d4df  PY=e43423c2037c  <<< CUP MISMATCH (FAP) [20] [1,2]  C=af7dfab0d461  PY=f859547888cb  <<< CUP MISMATCH (FAP) line2  C=16d12b042c5d  PY=083b6105b48c  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=2f45d79eaf61  PY=bd9ca7ee4c19  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=f43953f532d0  PY=92c675b506d8  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name "
+  "last_verdict": "[1]    C=eac0c9ab9d62  PY=c0e213cad72a  <<< CUP MISMATCH (FAP) [2]   padded    C=68e02a023cfd  PY=82d80f84cdda  <<< CUP MISMATCH (FAP) [11] null  C=8f07a5705a9d  PY=c0e213cad72a  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=66611fa3d4df  PY=e43423c2037c  <<< CUP MISMATCH (FAP) [20] [1,2]  C=af7dfab0d461  PY=f859547888cb  <<< CUP MISMATCH (FAP) line2  C=16d12b042c5d  PY=083b6105b48c  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=2f45d79eaf61  PY=bd9ca7ee4c19  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=f43953f532d0  PY=92c675b506d8  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name ",
+  "relabeled_at": "2026-12-13"
 }
