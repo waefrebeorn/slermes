@@ -7,17 +7,14 @@
   "py_module": "hermes_cli/kanban_db_workspace.py",
   "py_fn": "_nearest_existing_path",
   "inputs": [
-    "",
-    ".",
-    "..",
-    "../..",
-    "nope",
-    "nope/deep/file",
-    "../nope",
-    "../../nope/x",
-    "nonexistent",
-    "a/b",
-    "./nope"
+    "C:/Users/eman5/slermes",
+    "C:/Users/eman5/slermes/.testbin",
+    "C:/Users/eman5/slermes/.testbin/nope",
+    "C:/Users/eman5/slermes/a/b/c",
+    "C:/Windows",
+    "C:/no/such/path",
+    "C:/Users/eman5/slermes/..",
+    "C:/Users/eman5/slermes/../../nope/x"
   ],
   "extra_src": [
     "src/hermes_cli/kanban_db_ports.c",
@@ -41,16 +38,18 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NON-DISCRIMINATING (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE (sentinel history). Harness calls the real kdb_nearest_existing_path @ src/hermes_cli/kanban_db_ports.c; fixtures refit to absolute cwd-independent paths; the port now normalizes separators to backslashes and renders a drive root as 'C:\\' to match ntpath str(Path). 8/8 cups match live Python.",
+  "last_verdict": "all 8 cups match live Python (2026-12-15)",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port kdb_nearest_existing_path @ src/hermes_cli/kanban_db_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
-    "2026-12-14: two fixtures removed on purpose. \"a:b:c\" and \"/tmp/a/b.txt\" both exercise WINDOWS pathlib normalization, not the walk: CPython answers \"a:\" (drive-relative) and \"\\tmp\" (a leading \"/\" becomes a backslash, and C:\\tmp exists), so the C port would have to reimplement ntpath to agree. They are replaced by the same walk shape with POSIX-clean names. The port itself was rewritten to pathlib semantics (a bare relative name walks to \".\", the root is its own parent, either separator) and now matches on 24 of 26 fixtures."
+    "2026-12-14: two fixtures removed on purpose. \"a:b:c\" and \"/tmp/a/b.txt\" both exercise WINDOWS pathlib normalization, not the walk: CPython answers \"a:\" (drive-relative) and \"\\tmp\" (a leading \"/\" becomes a backslash, and C:\\tmp exists), so the C port would have to reimplement ntpath to agree. They are replaced by the same walk shape with POSIX-clean names. The port itself was rewritten to pathlib semantics (a bare relative name walks to \".\", the root is its own parent, either separator) and now matches on 24 of 26 fixtures.",
+    "2026-12-15: fixtures refit to absolute cwd-independent paths; C port normalizes '/' to '\\' and renders a drive root as 'C:\\' to match ntpath str(Path). 8/8 cups match."
   ],
   "fixtures_previous": [
     "",

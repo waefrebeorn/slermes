@@ -111,11 +111,14 @@ char *kdb_nearest_existing_path(const char *path) {
      *
      *   Path("a").parent  is Path(".")      -- always exists, so a bare relative name walks to "."
      *   Path("/x").parent is Path("/")      -- the root is its own parent and exists
-     *   separators may be '/' or '\\'
+     *   separators may be '/' or '\'
+     *   str(Path) renders separators as backslashes and a drive root as "C:\"
      *
      * The port only split on '/' and gave up as soon as there was no slash left, so "a" came back
      * unchanged (a path that does not exist) where Python answers ".". Every fixture in the gate
-     * disagreed for that reason alone.
+     * disagreed for that reason alone. It also returned the input string verbatim, so a forward-slash
+     * path kept forward slashes while ntpath renders backslashes, and stopped at "C:" where Python
+     * answers "C:\". Normalize the result to ntpath's form before returning.
      */
     if (!path) return NULL;
     char *cur = strdup(path);
@@ -132,7 +135,15 @@ char *kdb_nearest_existing_path(const char *path) {
         else *sep = '\0';
         if (access(cur, F_OK) == 0) break;
     }
-    return cur;
+    size_t n = strlen(cur);
+    char *out = malloc(n * 2 + 4);
+    if (!out) { free(cur); return NULL; }
+    size_t j = 0;
+    for (char *q = cur; *q; q++) out[j++] = (*q == '/') ? '\\' : *q;
+    if (j == 2 && out[1] == ':') out[j++] = '\\';   /* "C:" -> "C:\" (drive root) */
+    out[j] = '\0';
+    free(cur);
+    return out;
 }
 
 /* PoP: kdb_repo_root_for_worktree_target @ hermes_cli/kanban_db_workspace.py:_repo_root_for_worktree_target */
