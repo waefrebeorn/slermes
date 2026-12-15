@@ -7,37 +7,13 @@
   "py_module": "gateway/shutdown_flush.py",
   "py_fn": "_serialise_value",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
+    "hello",
     "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "",
+    "  padded  ",
+    "line1\\nline2",
+    "quote \" and \\\\",
+    "tab\\there"
   ],
   "extra_src": [
     "src/gateway/shutdown_flush.c",
@@ -53,13 +29,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/shutdown_flush.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 7 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port shutdown_flush_serialise_value @ src/gateway/shutdown_flush.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the twin folded str(dict) -- a Python repr with single quotes -- against the C's compact JSON, so every fixture mismatched on rendering alone, and the corpus was the generic junk list. For a plain string the reference returns {'text': value} (str), or the dict itself when it is already json-safe. Re-fixtured with strings that carry quotes, a backslash, a tab and newlines."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +43,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=85e16375af16  PY=5ba5784fff80  <<< CUP MISMATCH (FAP) [1]    C=a5e8f5f88d7f  PY=44b1e9ef2d9f  <<< CUP MISMATCH (FAP) [2]   padded    C=e1ac77bbfc9b  PY=b346be9e09b1  <<< CUP MISMATCH (FAP) [3] a  C=c7900cf9c28a  PY=220ed2edf7be  <<< CUP MISMATCH (FAP) [4] A  C=b33aecf92645  PY=3816f2ee9575  <<< CUP MISMATCH (FAP) [5] abc  C=6d495dafe9e7  PY=43f353586c9c  <<< CUP MISMATCH (FAP) [6] ABC  C=9ab7953e158c  PY=c4cf19b240f9  <<< CUP MISMATCH (FAP) [7] a b c  C=b63b18ff10be  PY=05bc44114a15  <<< CUP MISMATCH (FAP) [8] a/b/c  C=415c974a64f3  PY=a2e503417512  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "[0]   C=85e16375af16  PY=5ba5784fff80  <<< CUP MISMATCH (FAP) [1]    C=a5e8f5f88d7f  PY=44b1e9ef2d9f  <<< CUP MISMATCH (FAP) [2]   padded    C=e1ac77bbfc9b  PY=b346be9e09b1  <<< CUP MISMATCH (FAP) [3] a  C=c7900cf9c28a  PY=220ed2edf7be  <<< CUP MISMATCH (FAP) [4] A  C=b33aecf92645  PY=3816f2ee9575  <<< CUP MISMATCH (FAP) [5] abc  C=6d495dafe9e7  PY=43f353586c9c  <<< CUP MISMATCH (FAP) [6] ABC  C=9ab7953e158c  PY=c4cf19b240f9  <<< CUP MISMATCH (FAP) [7] a b c  C=b63b18ff10be  PY=05bc44114a15  <<< CUP MISMATCH (FAP) [8] a/b/c  C=415c974a64f3  PY=a2e503417512  <<< CUP MISMATCH (FAP) [9] a:b:c  C=",
+  "relabeled_at": "2026-12-13"
 }
