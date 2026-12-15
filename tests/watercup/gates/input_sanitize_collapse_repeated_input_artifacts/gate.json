@@ -3,21 +3,30 @@
   "subsystem": "hermes_cli",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "collapse",
+  "c_fn": "input_sanitize_collapse_repeated_input_artifacts",
   "py_module": "hermes_cli/input_sanitize.py",
   "py_fn": "collapse_repeated_input_artifacts",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\":\"x~[[e\",\"min\":0}",
+    "{\"text\":\"x~[[e\",\"min\":1}",
+    "{\"text\":\"x~[[e\",\"min\":4}",
+    "{\"text\":\"x[e~[[e~[[e~[[e~[[e\",\"min\":4}",
+    "{\"text\":\"x~[[e~[[e~[[e\",\"min\":3}",
+    "{\"text\":\"x~[[e~[[e~[[e\",\"min\":4}",
+    "{\"text\":\"~[[e~[[e~[[e~[[e\",\"min\":4}",
+    "{\"text\":\"\",\"min\":4}",
+    "{\"text\":\"plain\",\"min\":4}",
+    "{\"text\":\"a~[[e~[[e~[[e~[[etrail\",\"min\":4}",
+    "{\"text\":\"x~[[e~[[e~[[e~[[e~[[e\",\"min\":4}"
   ],
-  "notes": "Trailing ~[[e corruption-signature collapse (#62557). Marker loop, min_repeats floor, and the [e / [ partial-prefix trim ladder all traced.",
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__hermes_cli_input_sanitize_py__collapse_repeated_input_artifacts both point at hermes_cli/input_sanitize.py:collapse_repeated_input_artifacts. Only one claim per function may be counted, and real__hermes_cli_input_sanitize_py__collapse_repeated_input_artifacts is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": [
+    "2026-12-14: GATE DEFECT, measured. c_fn was 'collapse' (no such symbol); the harness traced its own copy of the function against a hand-mirrored ladder; and the corpus hello/world/''/test123/NULL contains no '~[[e' desktop-paste artifact, so the trimming path the function exists for never executed. Rewritten against the linked port (port_input_sanitize.c) with the returned text as the observable and explicit min_repeats, including 0/1/3/4 boundaries. Also removed a real port bug found by those fixtures: the port coerced min_repeats <= 0 up to 4, but the reference's `repeat_count < min_repeats` is false for every count when min_repeats is 0, so collapse('x~[[e', 0) is 'x' in CPython and was 'x~[[e' in C."
+  ],
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 11 cups MATCH LIVE Python",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__hermes_cli_input_sanitize_py__collapse_repeated_input_artifacts",
-  "last_verdict": "[0] hello  C=42f7fde00d2e  PY=71bcaba60bad  <<< CUP MISMATCH (FAP) [1] world  C=44a624f31791  PY=1ce5d2bdfe0f  <<< CUP MISMATCH (FAP) [3] test123  C=eaaca9f14101  PY=d835fcaeb8f3  <<< CUP MISMATCH (FAP) [4] NULL  C=d406f571ae54  PY=5a5df8d03112  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] hello  C=42f7fde00d2e  PY=71bcaba60bad  <<< CUP MISMATCH (FAP) [1] world  C=44a624f31791  PY=1ce5d2bdfe0f  <<< CUP MISMATCH (FAP) [3] test123  C=eaaca9f14101  PY=d835fcaeb8f3  <<< CUP MISMATCH (FAP) [4] NULL  C=d406f571ae54  PY=5a5df8d03112  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

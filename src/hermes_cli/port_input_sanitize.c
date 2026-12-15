@@ -147,8 +147,10 @@ char *input_sanitize_strip_leaked_bracketed_paste_wrappers(const char *text)
 char *input_sanitize_collapse_repeated_input_artifacts(const char *text,
                                                        int min_repeats)
 {
-    /* Python default is min_repeats=4. */
-    if (min_repeats <= 0) min_repeats = 4;
+    /* Python default is min_repeats=4 -- but only when the argument is ABSENT. Coercing an explicit
+     * min_repeats <= 0 up to 4 is not what the reference does: `if repeat_count < min_repeats` with
+     * min_repeats=0 is false for every count, so a single trailing "~[[e" is trimmed there and was kept
+     * here. Measured: collapse("x~[[e"), min_repeats=0 -> "x" in CPython, "x~[[e" in C. */
     if (!text) return NULL;
 
     static const char MARKER[] = "~[[e";

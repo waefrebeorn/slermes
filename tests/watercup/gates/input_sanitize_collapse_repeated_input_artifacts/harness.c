@@ -1,80 +1,49 @@
-/* gate: input_sanitize_collapse_repeated_input_artifacts — traced C copy of
- * src/hermes_cli/input_sanitize.c::input_sanitize_collapse_repeated_input_artifacts
- * (LIVE twin: hermes_cli/input_sanitize.py::collapse_repeated_input_artifacts).
+/* gate: input_sanitize_collapse_repeated_input_artifacts
+ * links the REAL C port: src/hermes_cli/port_input_sanitize.c::input_sanitize_collapse_repeated_input_artifacts
+ * (the linked one -- src/hermes_cli/input_sanitize.c defines the same symbol but is excluded from the build)
+ * LIVE twin: hermes_cli/input_sanitize.py::collapse_repeated_input_artifacts
  *
- * Branch ladder (must match twin.py EXACTLY, same rung order):
- *   B1: empty text
- *   marker loop (L ticks): B2: text[index-mlen..] == marker?
- *   B3: repeat_count < min_repeats -> return unchanged
- *   B4: start>=2 and text[start-2:start] == "[e"
- *   B5: start>=1 and text[start-1] == '['
- *   V1: result prefix
+ * OBSERVABLE = the returned text as a JSON string.
+ *
+ * What this gate used to be: c_fn "collapse" (no such symbol), a harness with its own traced copy and a
+ * B-ladder the twin had to mirror, and the corpus hello/world/''/test123/NULL -- none of which contains the
+ * "~[[e" desktop-paste artifact the function exists to trim, so the trimming path never ran.
+ *
+ * Fixtures are JSON objects {"text": ..., "min": N} so min_repeats is exercised explicitly, including 0 (where
+ * the reference's `repeat_count < min_repeats` is false for every count and a single artifact IS trimmed).
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
+#include "json.h"
 
-static const char *MARKER = "~[[e";
+char *input_sanitize_collapse_repeated_input_artifacts(const char *text, int min_repeats);
+char *json_dumps_default(const json_t *n);
+void json_free(json_t *n);
 
-static void collapse(const char *text, int min_repeats) {
-    WCUP_BEGIN("collapse_repeated_input_artifacts");
-    char out[4096];
-    size_t mlen = strlen(MARKER);
-    if (!text || !*text || mlen == 0) {
-        WCUP_BRANCH(1);                                  /* B1 */
-        snprintf(out, sizeof out, "%s", text ? text : "");
-        WCUP_VALSTR(out);                                /* V1 */
-        goto fin;
-    }
-    WCUP_BRANCH(0);
-    {
-        long index = (long)strlen(text);
-        int repeat_count = 0;
-        while (index >= (long)mlen &&
-               strncmp(text + index - mlen, MARKER, mlen) == 0) {
-            WCUP_LOOP_TICK();
-            WCUP_BRANCH(1);                              /* B2 */
-            repeat_count++;
-            index -= (long)mlen;
-        }
-        WCUP_BRANCH(0);                                  /* B2 exit */
-        if (repeat_count < min_repeats) {
-            WCUP_BRANCH(1);                              /* B3 */
-            snprintf(out, sizeof out, "%s", text);
-            WCUP_VALSTR(out);                            /* V1 */
-            goto fin;
-        }
-        WCUP_BRANCH(0);
-        long start = index;
-        if (start >= 2 && strncmp(text + start - 2, "[e", 2) == 0) {
-            WCUP_BRANCH(1);                              /* B4 */
-            start -= 2;
-        } else {
-            WCUP_BRANCH(0);
-            if (start >= 1 && text[start - 1] == '[') {
-                WCUP_BRANCH(1);                          /* B5 */
-                start -= 1;
-            } else {
-                WCUP_BRANCH(0);
-            }
-        }
-        if (start < 0) start = 0;
-        memcpy(out, text, (size_t)start);
-        out[start] = '\0';
-        WCUP_VALSTR(out);                                /* V1 */
-    }
-fin:
-    {
+int main(int argc, char **argv) {
+    if (argc < 3) { fprintf(stderr, "usage: %s <gate> <json-object-fixture>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) {
+        WCUP_BEGIN("collapse_repeated_input_artifacts");
+        json_t *obj = json_parse(argv[i], NULL);
+        if (!obj || obj->type != JSON_OBJECT) { fprintf(stderr, "bad fixture: %s\n", argv[i]); return 2; }
+        json_t *jt = json_obj_get(obj, "text");
+        json_t *jm = json_obj_get(obj, "min");
+        const char *text = (jt && jt->type == JSON_STRING && jt->str_val) ? jt->str_val : "";
+        int minr = (jm && jm->type == JSON_NUMBER) ? (int)jm->num_val : 4;
+        char *out = input_sanitize_collapse_repeated_input_artifacts(text, minr);
+        json_t *s = json_string(out ? out : "");
+        char *js = json_dumps_default(s);
+        WCUP_VALSTR(js ? js : "\"\"");
+        if (js) free(js);
+        json_free(s);
+        if (out) free(out);
+        json_free(obj);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
         WCUP_END("collapse_repeated_input_artifacts");
     }
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s collapse <text>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) collapse(argv[i], 4 /* min_repeats */);
     return 0;
 }
