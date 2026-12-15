@@ -2,14 +2,27 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "watercup.h"
 
 extern int gateway_relay_command_manifest_u_opt(const char *input);
 
 static void trace_one(const char *input) {
     WCUP_BEGIN("gateway_relay_command_manifest_u_opt");
+    fflush(stdout);
+    FILE *tmp = tmpfile();
+    int saved = dup(fileno(stdout));
+    dup2(fileno(tmp), fileno(stdout));
     int result = gateway_relay_command_manifest_u_opt(input);
-    WCUP_VALINT(result);
+    fflush(stdout);
+    dup2(saved, fileno(stdout));
+    close(saved);
+    char buf[4096];
+    buf[0] = '\0';
+    if (tmp) { rewind(tmp); size_t n = fread(buf, 1, sizeof buf - 1, tmp); buf[n] = '\0'; fclose(tmp); }
+    size_t l = strlen(buf);
+    while (l && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) buf[--l] = '\0';
+    WCUP_VALSTR(buf);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
