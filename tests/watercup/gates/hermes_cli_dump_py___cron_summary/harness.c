@@ -2,14 +2,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "watercup.h"
 
 extern int hermes_cli_dump_u_cron_summary(const char *input);
 
 static void trace_one(const char *input) {
     WCUP_BEGIN("hermes_cli_dump_u_cron_summary");
+    fflush(stdout);
+    FILE *tmp = tmpfile();
+    int saved = dup(fileno(stdout));
+    dup2(fileno(tmp), fileno(stdout));
     int result = hermes_cli_dump_u_cron_summary(input);
-    WCUP_VALINT(result);
+    fflush(stdout);
+    dup2(saved, fileno(stdout));
+    close(saved);
+    char buf[4096];
+    buf[0] = '\0';
+    if (tmp) { rewind(tmp); size_t n = fread(buf, 1, sizeof buf - 1, tmp); buf[n] = '\0'; fclose(tmp); }
+    size_t l = strlen(buf);
+    while (l && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) buf[--l] = '\0';
+    if (buf[0]) WCUP_VALSTR(buf);
+    else { char num[32]; snprintf(num, sizeof num, "%d", result); WCUP_VALSTR(num); }
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);

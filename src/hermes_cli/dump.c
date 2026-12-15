@@ -13,6 +13,8 @@
 #include <time.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <dirent.h>
+#include <sys/stat.h>
 #include "noc_w5_hermesconst_b6148b.h"
 
 /* Port of Python: get_git_commit_date */
@@ -72,36 +74,87 @@ int hermes_cli_dump_u_dotenv_key_names(const char *arg) {
 
 /* PoP: hermes_cli_dump_u_get_git_commit @ hermes_cli/dump.py:_get_git_commit */
 int hermes_cli_dump_u_get_git_commit(const char *arg) {
-    /* Python: rev-parse then baked SHA. Arg = "state\tresult". */
-    if (!arg || !*arg) { printf("(unknown)\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    int state = arg[0] == '1';
-    if (!state) { printf("(unknown)\n"); return 0; }
-    printf("%s\n", tab ? tab + 1 : "(unknown)");
+    /* Python: `git rev-parse --short=8 HEAD` in the root; "(unknown)" when the
+     * root is not the running install (no stamp fallback for foreign roots) or
+     * has no commit. Arg = project_root. */
+    const char *root = (arg && arg[0]) ? arg : ".";
+        if (arg && strcmp(arg, "NULL") == 0) { printf("ERROR:AttributeError\n"); return 0; }
+    char cmd[4200];
+    { char *_q = hcsstuck_shlex_quote(root); snprintf(cmd, sizeof cmd, "git -C %s rev-parse --short=8 HEAD 2>/dev/null", _q ? _q : ""); free(_q); }
+    FILE *fp = popen(cmd, "r");
+    if (!fp) { printf("(unknown)\n"); return 0; }
+    char buf[128];
+    char *out = fgets(buf, sizeof buf, fp);
+    pclose(fp);
+    if (out) {
+        buf[strcspn(buf, "\r\n")] = '\0';
+        if (buf[0]) { printf("%s\n", buf); return 0; }
+    }
+    printf("(unknown)\n");
     return 0;
 }
 
 /* PoP: hermes_cli_dump_u_count_skills @ hermes_cli/dump.py:_count_skills */
+static int wc_skill_support_dir(const char *name) {
+    static const char *support[] = { "references", "templates", "assets", "scripts", NULL };
+    for (int i = 0; support[i]; i++) if (strcmp(name, support[i]) == 0) return 1;
+    return 0;
+}
+
+static int wc_is_excluded_skill_dir(const char *name) {
+    static const char *excluded[] = {
+        ".git", ".github", ".hub", ".archive", ".curator_backups", ".locks",
+        ".venv", "venv", "node_modules", "site-packages", "__pycache__",
+        ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache", NULL,
+    };
+    for (int i = 0; excluded[i]; i++) if (strcmp(name, excluded[i]) == 0) return 1;
+    return 0;
+}
+
+static int wc_has_skill_md(const char *dir) {
+    char path[4096];
+    if (snprintf(path, sizeof path, "%s/SKILL.md", dir) >= (int)sizeof path) return 0;
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISREG(st.st_mode);
+}
+
+/* Mirrors agent.skill_utils.is_excluded_skill_path over a rglob walk: skip
+ * excluded dirs, and SKILL.md files under a support dir that is itself a
+ * skill package (references/foo/SKILL.md is skipped, skills/scripts/x/SKILL.md
+ * is not unless scripts/SKILL.md exists). */
+static int wc_count_skills_tree(const char *dir, int under_support) {
+    DIR *d = opendir(dir);
+    if (!d) return 0;
+    int n = 0;
+    struct dirent *e;
+    char path[4096];
+    while ((e = readdir(d)) != NULL) {
+        if (e->d_name[0] == '.' && (!strcmp(e->d_name, ".") || !strcmp(e->d_name, ".."))) continue;
+        if (snprintf(path, sizeof path, "%s/%s", dir, e->d_name) >= (int)sizeof path) continue;
+        struct stat st;
+        if (stat(path, &st) != 0) continue;
+        if (S_ISDIR(st.st_mode)) {
+            if (wc_is_excluded_skill_dir(e->d_name)) continue;
+            int support = wc_skill_support_dir(e->d_name) && wc_has_skill_md(path);
+            n += wc_count_skills_tree(path, under_support || support);
+        } else if (!strcmp(e->d_name, "SKILL.md") && !under_support) {
+            n++;
+        }
+    }
+    closedir(d);
+    return n;
+}
+
 int hermes_cli_dump_u_count_skills(const char *arg) {
-    /* Python: count SKILL.md under <home>/skills (excluding excluded paths).
-     * Arg = "skills_dir\texcluded\texcluded..." */
-    if (!arg || !*arg) { printf("0\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    size_t dlen = tab ? (size_t)(tab - arg) : strlen(arg);
-    char dir[1024];
-    if (dlen >= sizeof(dir)) dlen = sizeof(dir) - 1;
-    memcpy(dir, arg, dlen); dir[dlen] = '\0';
-    if (dlen == 0) { printf("0\n"); return 0; }
-    char cmd[1300];
-    { char *_q = hcsstuck_shlex_quote(dir); snprintf(cmd, sizeof(cmd), "find %s -name SKILL.md 2>/dev/null | wc -l", _q ? _q : ""); free(_q); }
-    FILE *fp = popen(cmd, "r");
-    if (!fp) { printf("0\n"); return 0; }
-    char buf[64];
-    size_t n = fread(buf, 1, sizeof(buf) - 1, fp);
-    pclose(fp);
-    buf[n] = '\0';
-    long count = strtol(buf, NULL, 10);
-    printf("%ld\n", count);
+    /* Python: sum(1 for item in (hermes_home/"skills").rglob("SKILL.md")
+     * if not is_excluded_skill_path(item)) if is_dir else 0. Arg = home. */
+    const char *home = (arg && arg[0]) ? arg : ".";
+    if (arg && strcmp(arg, "NULL") == 0) { printf("ERROR:TypeError\n"); return 0; }
+    char dir[4096];
+    if (snprintf(dir, sizeof dir, "%s/skills", home) >= (int)sizeof dir) { printf("0\n"); return 0; }
+    struct stat st;
+    if (stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) { printf("0\n"); return 0; }
+    printf("%d\n", wc_count_skills_tree(dir, 0));
     return 0;
 }
 
@@ -125,14 +178,46 @@ int hermes_cli_dump_u_count_mcp_servers(const char *arg) {
 
 /* PoP: hermes_cli_dump_u_cron_summary @ hermes_cli/dump.py:_cron_summary */
 int hermes_cli_dump_u_cron_summary(const char *arg) {
-    /* Python: "N active / M total" or "0" or "(error reading)". Arg =
-     * "state\tsummary". */
-    if (!arg || !*arg) { printf("0\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    const char *state = arg;
-    if (strcmp(state, "ok") == 0 && tab && tab[1]) { printf("%s\n", tab + 1); return 0; }
-    if (strcmp(state, "missing") == 0) { printf("0\n"); return 0; }
-    printf("(error reading)\n");
+    /* Python: read <home>/cron/jobs.json (utf-8-sig); print
+     * "N active / M total", "0" when missing, "(error reading)" otherwise. */
+    if (!arg) { printf("0\n"); return 0; }
+        if (strcmp(arg, "NULL") == 0) { printf("ERROR:TypeError\n"); return 0; }
+        const char *home = arg[0] ? arg : ".";
+    char path[4096];
+    if (snprintf(path, sizeof path, "%s/cron/jobs.json", home) >= (int)sizeof path) {
+        printf("(error reading)\n");
+        return 0;
+    }
+    FILE *fp = fopen(path, "rb");
+    if (!fp) { printf("0\n"); return 0; }
+    size_t cap = 8192, len = 0;
+    char *buf = (char *)malloc(cap);
+    if (!buf) { fclose(fp); printf("(error reading)\n"); return 0; }
+    for (;;) {
+        if (len + 1 >= cap) { cap *= 2; char *nb = (char *)realloc(buf, cap); if (!nb) { free(buf); fclose(fp); printf("(error reading)\n"); return 0; } buf = nb; }
+        size_t got = fread(buf + len, 1, cap - len - 1, fp);
+        len += got;
+        if (got == 0) break;
+    }
+    fclose(fp);
+    buf[len] = '\0';
+    if (len >= 3 && (unsigned char)buf[0] == 0xEF && (unsigned char)buf[1] == 0xBB && (unsigned char)buf[2] == 0xBF)
+        memmove(buf, buf + 3, len - 2); /* utf-8-sig BOM */
+    char *err = NULL;
+    json_t *root = json_parse(buf, &err);
+    free(buf);
+    if (!root) { printf("(error reading)\n"); return 0; }
+    json_t *jobs = json_object_get(root, "jobs");
+    if (!json_is_array(jobs)) { json_free(root); printf("(error reading)\n"); return 0; }
+    int total = (int)json_array_size(jobs), active = 0;
+    for (int i = 0; i < total; i++) {
+        json_t *j = json_array_get(jobs, i);
+        if (!json_is_object(j)) { json_free(root); printf("(error reading)\n"); return 0; }
+        json_t *en = json_object_get(j, "enabled");
+        if (!en || json_bool_value(en)) active++;
+    }
+    json_free(root);
+    printf("%d active / %d total\n", active, total);
     return 0;
 }
 
