@@ -12,7 +12,10 @@ class _Twin(TwinBase):
         import sys as _sys
         fx = _json.loads(inp)
         mod = self._mod
-        obj = mod.ContextCompressor.__new__(mod.ContextCompressor)
+        # the method lives on DurableStateMixin in agent/context_compressor_durable.py; ContextCompressor is
+        # defined in agent/context_compressor.py and is not an attribute of this module (AttributeError on
+        # every input -> GATE DEFECT, one flat cup)
+        obj = mod.DurableStateMixin.__new__(mod.DurableStateMixin)
         obj._session_id = fx.get("session_id") or ""
         obj._persistence = None
         obj._ineffective_compression_count = fx.get("initial") or 0
