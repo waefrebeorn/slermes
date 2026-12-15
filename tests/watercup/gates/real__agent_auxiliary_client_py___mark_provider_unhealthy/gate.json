@@ -36,5 +36,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Label-only keying (base_url/model keys not cupped).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___mark_provider_unhealthy:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

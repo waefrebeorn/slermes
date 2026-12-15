@@ -39,5 +39,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Identity equality.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py____eq__:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

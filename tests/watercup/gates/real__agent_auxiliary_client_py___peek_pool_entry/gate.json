@@ -39,5 +39,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Pool object seam-fed (current/peek entry identity).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___peek_pool_entry:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

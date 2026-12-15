@@ -41,5 +41,5 @@
   ],
   "note": "PORTED (measured core). Best-effort unlink.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__clear_ticker_error:"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

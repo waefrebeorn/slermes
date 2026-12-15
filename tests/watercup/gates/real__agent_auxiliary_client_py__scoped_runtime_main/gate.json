@@ -41,5 +41,5 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the port kept surrounding whitespace. Python's _normalize_main_runtime does value.strip() per field (whitespace-only dropped) then lowercases provider/requested_provider; the C only lowercased. normalize now strips over the full 9-field list (auth_mode, requested_provider, session_id, cache_scope were missing too). \" Nous \" -> \" nous \" was the counterexample. 2/2 MATCH.",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py__scoped_runtime_main:"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

@@ -46,5 +46,5 @@
   ],
   "note": "PORTED (measured core). Wedged-diagnostic file side effect not packed (documented).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__claim_dispatch:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

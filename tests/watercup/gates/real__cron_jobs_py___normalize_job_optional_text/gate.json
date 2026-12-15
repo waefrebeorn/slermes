@@ -43,5 +43,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___normalize_job_optional_text:"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

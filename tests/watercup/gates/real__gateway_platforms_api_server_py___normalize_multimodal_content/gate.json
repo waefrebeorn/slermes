@@ -32,5 +32,5 @@
   ],
   "note": "PORTED (measured existing port). aps_normalize_multimodal_content via JSON-string interface.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___normalize_multimodal_content:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

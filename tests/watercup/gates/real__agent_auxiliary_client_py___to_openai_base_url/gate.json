@@ -49,7 +49,7 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[20] [1,2]  C=a4f86e409634  PY=ac1b6208c06a  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=c2ea78d4ee08  PY=ac1b6208c06a  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 13 cups MATCH LIVE Python",
   "inputs_out_of_domain": [
     "[1,2]",
     "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom"

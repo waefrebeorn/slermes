@@ -40,5 +40,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Named-profile parents=False fail-closed.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___ensure_cron_dir:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

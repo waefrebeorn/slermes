@@ -38,5 +38,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Was ERROR (generated harness: strings as dicts). Decision core: managed/key-managed exits, env branches via verdicts, redirect+legacy nested unsets (measured), terminal env side-removal. Stdout wording not cupped.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py__unset_config_value:"
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

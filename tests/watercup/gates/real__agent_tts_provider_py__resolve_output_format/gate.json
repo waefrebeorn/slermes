@@ -50,6 +50,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "CONSTANT DIVERGENCE: C answers 6f99337b0dfcc7b3 and Python answers 4fbcb07b8ca33a57 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

@@ -46,6 +46,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=4f1a9354f738  PY=57697ba28f5f  <<< CUP MISMATCH (FAP) [1]    C=4f1a9354f738  PY=27174817272c  <<< CUP MISMATCH (FAP) [2]   padded    C=fc877200e884  PY=a243865ba18b  <<< CUP MISMATCH (FAP) [3] a  C=a22b1c60142c  PY=27503c3d6892  <<< CUP MISMATCH (FAP) [4] A  C=a22b3c60142c  PY=57c0238d5680  <<< CUP MISMATCH (FAP) [5] abc  C=4e1f48a03ec5  PY=2dfe86ccf72d  <<< CUP MISMATCH (FAP) [6] ABC  C=649548a0dcdb  PY=8300c174e9cb  <<< CUP MISMATCH (FAP) [7] a b c  C=f86174e5713e  PY=e972c522102e  <<< CUP MISMATCH (FAP) [8] a/b/c  C=17caaacc6e0e  PY=95fbae435c98  <<< CUP MISMATCH (FAP) [9] a:b:c  C=",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

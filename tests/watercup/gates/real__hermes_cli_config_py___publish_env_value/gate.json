@@ -37,5 +37,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Was PORT_BLIND over a no-op stub. Decision core mirrors LIVE target selection (scope dict, routed/launch-only environ exclusion, None deletes).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___publish_env_value:"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

@@ -40,5 +40,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Decision state machine (call/begin ops).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py__begin_timeout_cleanup:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

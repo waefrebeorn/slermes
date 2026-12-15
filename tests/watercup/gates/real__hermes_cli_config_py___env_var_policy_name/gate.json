@@ -33,5 +33,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND over an identity stub in config_gaps.c. Implemented win32-upper / posix-identity with override param mirroring LIVE is_windows.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___env_var_policy_name:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

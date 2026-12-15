@@ -34,5 +34,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. JSON recursion core added; string expander delegates to measured _env_expand_match semantics (was shell-style ${VAR:-def}).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py___expand_env_vars:"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

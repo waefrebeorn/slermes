@@ -46,5 +46,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Event outcome decision (notify side effects fed).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__agent_auxiliary_client_py___anthropic_aux_stream_event_hook:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

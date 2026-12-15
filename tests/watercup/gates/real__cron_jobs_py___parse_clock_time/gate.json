@@ -47,5 +47,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Clock text to (hour, minute).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___parse_clock_time:"
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

@@ -36,7 +36,7 @@
   "previous_classification": "STUB_GATE",
   "relabel_note": "-> all 5 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "[0] {\"data_hex\": \"89504e470d  C=36f88b76fdc4  PY=05584a1e573b  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python",
   "notes": [
     "2026-12-14: harness passed dir_token \"ROOT\" but the reference writes INTO get_image_cache_dir(), which the twin patches to <root>/images and normalises to ROOT/images -- so the C was missing the /images segment. Aligned. Fixtures now vary ext (.png/.jpg/.webp/empty/absent). KNOWN LIMITATION: the harness hardcodes too_large=0 and magic_ok=1, so the two raise paths (non-image ValueError, inbound size limit) are not covered by this gate.",
     "2026-12-14: harness sniffs the image magic bytes (PNG/JPEG/GIF/BMP/RIFF-WEBP) instead of hardcoding magic_ok=1; added a valid WEBP plus three non-image fixtures declared out of domain because the reference raises ValueError."

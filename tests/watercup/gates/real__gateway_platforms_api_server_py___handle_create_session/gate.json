@@ -27,5 +27,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Session creation flow with store/bot-chat seams fed.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___handle_create_session:"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

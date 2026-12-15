@@ -43,5 +43,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Plugin alias table seam-fed via aliases param (empty in fixtures).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___normalize_aux_provider:"
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

@@ -25,6 +25,6 @@
   "relabel_note": "-> all 8 cups MATCH LIVE Python",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "hermes_cli_providers_py__custom_provider_aliases",
-  "last_verdict": "[0] hello  C=d513103651c5  PY=6e7e094ccc1d  <<< CUP MISMATCH (FAP) [1] world  C=79605e3b56a2  PY=ab4574ecb47c  <<< CUP MISMATCH (FAP) [2]   C=b478d755b844  PY=84afd052aed9  <<< CUP MISMATCH (FAP) [3] test123  C=81fb19f1f5de  PY=84afd052aed9  <<< CUP MISMATCH (FAP) [4] NULL  C=70ab7a181ef9  PY=c8991575c4cf  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

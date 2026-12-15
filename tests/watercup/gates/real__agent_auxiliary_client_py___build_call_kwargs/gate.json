@@ -43,5 +43,5 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: two real defects in the port's dump. (1) json_dumps_default renders doubles with %.17g, so temperature 0.7 became 0.69999999999999996 and timeout 30.0 became 30; the core now rewrites float-looking tokens with libjson's json_float_repr (CPython repr: shortest round-trip + \".0\"). (2) the first rewrite used realloc to SHRINK the buffer and then memmove'd the tail from beyond the new size, dropping the closing brace; it now builds a new buffer. 5/5 MATCH.",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___build_call_kwargs:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

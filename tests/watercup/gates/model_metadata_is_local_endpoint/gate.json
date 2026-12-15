@@ -30,6 +30,6 @@
   "relabel_note": "-> all 14 cups MATCH LIVE Python",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "agent_model_metadata_py__is_local_endpoint",
-  "last_verdict": "[0] hello  C=419a94088f6b  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [1] world  C=dde634818763  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [2]   C=6112d29d471f  PY=64ecca96d556  <<< CUP MISMATCH (FAP) [3] test123  C=ed3431127550  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [4] NULL  C=1f474c636902  PY=64ecca96d556  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 14 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

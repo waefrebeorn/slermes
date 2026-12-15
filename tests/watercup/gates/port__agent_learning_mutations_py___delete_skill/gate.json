@@ -29,7 +29,7 @@
   "classification": "PORTED",
   "relabel_note": "-> all 4 cups MATCH LIVE Python",
   "measured": "RETURN SHAPE",
-  "last_verdict": "[0] hello  C=d66711ed0d17  PY=0bbb04f76b72  <<< CUP MISMATCH (FAP) [1] world  C=195d141b4238  PY=16fe68a8af64  <<< CUP MISMATCH (FAP) [2]   C=d7189fce5a2e  PY=49c958ff9ada  <<< CUP MISMATCH (FAP) [3] test123  C=683b09c810b9  PY=fd285208034f  <<< CUP MISMATCH (FAP) [4] NULL  C=287f0c8ae81e  PY=cb63e6f5567d  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python",
   "notes": [
     "2026-12-14: the twin folded str(dict) -- a Python repr with single quotes -- against the C's JSON output, so every fixture mismatched on rendering alone. Corpus was the junk list; replaced with skill names. The C symbol learning_mutations_delete_node carries THREE PoP annotations (_delete_skill, _delete_memory, delete_node) and dispatches on the node-id kind, which is why the gate's c_fn is delete_node while its py_fn is _delete_skill -- the skill branch inside it is the code under test."
   ],

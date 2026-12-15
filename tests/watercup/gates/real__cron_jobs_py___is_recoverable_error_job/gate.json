@@ -41,5 +41,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___is_recoverable_error_job:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

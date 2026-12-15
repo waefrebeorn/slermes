@@ -52,5 +52,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Rewrote create flow over params core (paused guards, repeat/field normalizers, mode invariants, knobs, empty-payload, lifecycle subset, pinned model, next-run). Lifecycle guard is a documented subset (direct branches; heredoc masking/token-splice/referenced-script walk not reproduced). Fixed-offset tz only.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__create_job:"
+  "last_verdict": "-> all 18 cups MATCH LIVE Python"
 }

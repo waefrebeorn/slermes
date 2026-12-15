@@ -41,5 +41,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Relative/plain refs; trusted-root absolute relativization NOT cupped (env-dependent root).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___canonical_skill_ref:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

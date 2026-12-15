@@ -38,5 +38,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). First element of custom runtime resolution.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___current_custom_base_url:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

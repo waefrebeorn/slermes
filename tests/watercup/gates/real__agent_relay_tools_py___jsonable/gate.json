@@ -68,6 +68,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=20a74c4dbf0e  PY=85e580a422fa  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 31 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

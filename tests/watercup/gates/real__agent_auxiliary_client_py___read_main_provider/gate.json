@@ -40,5 +40,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Runtime override first, then config model section.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___read_main_provider:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

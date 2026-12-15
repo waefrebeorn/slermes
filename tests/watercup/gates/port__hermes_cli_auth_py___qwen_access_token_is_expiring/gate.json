@@ -47,5 +47,5 @@
     "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_qwen.py (upstream split: the module exists, the function moved)",
     "extra_src += src/hermes_cli/auth_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "GATE DEFECT: the LIVE function raised on all 6 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

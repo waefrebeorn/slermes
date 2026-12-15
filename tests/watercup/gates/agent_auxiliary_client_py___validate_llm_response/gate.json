@@ -51,5 +51,5 @@
   ],
   "relabel_note": "2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with real__agent_auxiliary_client_py___validate_llm_response; this gate is the keeper",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for agent_auxiliary_client_py___validate_llm_response:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

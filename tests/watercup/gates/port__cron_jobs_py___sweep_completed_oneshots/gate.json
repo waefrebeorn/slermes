@@ -49,5 +49,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Retention strict-cutoff prune; removed ids collected.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__cron_jobs_py___sweep_completed_oneshots:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

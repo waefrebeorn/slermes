@@ -41,5 +41,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). MoA unwrap + direct-alias + scoped-key seams fed; preserve-provider registry lookups approximated by builtin/named flags (fixtures chosen so LIVE registries agree).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___resolve_task_provider_model:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

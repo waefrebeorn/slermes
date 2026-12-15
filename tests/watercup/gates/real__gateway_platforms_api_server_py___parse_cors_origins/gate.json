@@ -29,5 +29,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). CSV/list origin normalization (falsy -> empty tuple).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___parse_cors_origins:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

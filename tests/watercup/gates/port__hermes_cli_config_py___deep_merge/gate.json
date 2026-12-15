@@ -32,5 +32,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was gap_sentinel harness; real port config_py_deep_merge -> config_deep_merge measured over BASE|OVERRIDE JSON fixtures incl. None-over-section (#58277). That cup exposed a missing None-guard in config_pure.c config_deep_merge -- fixed (None over dict ignored, matching LIVE).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py___deep_merge:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

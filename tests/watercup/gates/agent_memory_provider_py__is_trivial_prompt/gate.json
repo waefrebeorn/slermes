@@ -43,6 +43,6 @@
     "extra_src += src/agent/conversation_loop.c (defines c_fn is_trivial_prompt; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
-  "last_verdict": "[4] NULL  C=65ebbc3015ae  PY=65ebbd3015ae  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 13 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

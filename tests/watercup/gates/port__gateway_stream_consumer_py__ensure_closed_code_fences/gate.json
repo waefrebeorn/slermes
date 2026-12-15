@@ -41,5 +41,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/stream_consumer.py -> gateway/stream_consumer_fences.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "GATE DEFECT: the LIVE function raised on all 5 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

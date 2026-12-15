@@ -35,5 +35,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/update_cmd.py -> hermes_cli/update_cmd_stash.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "[0] {\"fx_hex\": \"7b226974656d  C=199d8f605fcb  PY=87973db5faf8  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

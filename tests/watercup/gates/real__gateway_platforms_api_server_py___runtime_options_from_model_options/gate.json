@@ -29,5 +29,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Reasoning/service-tier extraction (enabled/effort/fast seams).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___runtime_options_from_model_options:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

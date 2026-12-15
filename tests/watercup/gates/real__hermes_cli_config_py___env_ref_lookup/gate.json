@@ -34,5 +34,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/config.py -> hermes_cli/config_env_refs.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___env_ref_lookup:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

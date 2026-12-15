@@ -47,5 +47,5 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: Python excludes the -900k picker variant SYNTACTICALLY (bare.endswith(CODEX_CONTEXT_VARIANT_SUFFIX)); the port used is_codex_900k_variant, which also demands allowlist eligibility, so gpt-5.5-900k fell through to the gpt-5.5 family and returned True where the reference says False. Suffix test now syntactic. 8/8 MATCH.",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___is_codex_gpt54_or_gpt55:"
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

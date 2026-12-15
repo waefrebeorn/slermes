@@ -42,5 +42,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). int-cast config read with default 50.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___cron_output_keep:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

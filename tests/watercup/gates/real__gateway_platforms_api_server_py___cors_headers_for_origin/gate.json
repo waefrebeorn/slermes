@@ -28,5 +28,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Wildcard/exact origin CORS headers (sorted pack).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___cors_headers_for_origin:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

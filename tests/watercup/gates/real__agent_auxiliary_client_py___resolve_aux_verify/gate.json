@@ -40,5 +40,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). SSLContext identity packed as ctx.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___resolve_aux_verify:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

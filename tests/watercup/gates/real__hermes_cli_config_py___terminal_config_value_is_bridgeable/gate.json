@@ -37,5 +37,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed (static helper); exposed via public wrapper.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___terminal_config_value_is_bridgeable:"
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

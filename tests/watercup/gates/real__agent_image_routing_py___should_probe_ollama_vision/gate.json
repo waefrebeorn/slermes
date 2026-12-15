@@ -37,5 +37,5 @@
   "notes": [
     "extra_src += src/agent/image_routing.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_image_routing_py___should_probe_ollama_vision:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

@@ -30,7 +30,7 @@
   "relabel_note": "-> all 12 cups MATCH LIVE Python",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__tools_binary_extensions_py__has_binary_extension",
-  "last_verdict": "[0] hello  C=02cce9bdf54f  PY=b8f5896f99e2  <<< CUP MISMATCH (FAP) [1] world  C=02cce9bdf54f  PY=b8f5896f99e2  <<< CUP MISMATCH (FAP) [2]   C=f6e66c1b31e9  PY=b8f5896f99e2  <<< CUP MISMATCH (FAP) [3] test123  C=02cce9bdf54f  PY=b8f5896f99e2  <<< CUP MISMATCH (FAP) [4] NULL  C=02cce9bdf54f  PY=2e8aae035002  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python",
   "extra_src": [
     "src/tools/binary_extensions.c"
   ],

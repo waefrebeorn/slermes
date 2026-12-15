@@ -37,5 +37,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Registry seam-fed (empty in twin baseline).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___resolve_strict_vision_backend:"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

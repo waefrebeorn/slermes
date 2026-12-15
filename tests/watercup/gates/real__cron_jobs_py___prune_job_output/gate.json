@@ -38,5 +38,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Static port exposed via public wrapper; fixtures pin reverse-lexical keep-newest.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___prune_job_output:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

@@ -48,6 +48,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[1]    C=eac0c9ab9d62  PY=c0e213cad72a  <<< CUP MISMATCH (FAP) [2]   padded    C=68e02a023cfd  PY=82d80f84cdda  <<< CUP MISMATCH (FAP) [11] null  C=8f07a5705a9d  PY=c0e213cad72a  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=66611fa3d4df  PY=e43423c2037c  <<< CUP MISMATCH (FAP) [20] [1,2]  C=af7dfab0d461  PY=f859547888cb  <<< CUP MISMATCH (FAP) line2  C=16d12b042c5d  PY=083b6105b48c  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=2f45d79eaf61  PY=bd9ca7ee4c19  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=f43953f532d0  PY=92c675b506d8  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name ",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

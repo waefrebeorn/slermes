@@ -37,5 +37,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was NON_DISC. Delegates to measured config secure-file (managed-skip added).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___secure_file:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

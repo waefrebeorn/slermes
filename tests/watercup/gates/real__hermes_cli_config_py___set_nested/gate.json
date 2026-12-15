@@ -36,5 +36,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was gap_sentinel/generated harness (GATE DEFECT). C port rewritten faithfully: escape-aware split, greedy literal-key match, phantom-sibling refusal, LIVE setdefault semantics (scalar intermediate errors; greedy-matched scalar replaced per LIVE). Error kind collapses to err pack.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___set_nested:"
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

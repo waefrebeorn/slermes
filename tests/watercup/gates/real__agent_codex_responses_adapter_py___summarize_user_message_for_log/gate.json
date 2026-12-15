@@ -56,5 +56,5 @@
     "extra_src += src/agent/codex_responses_adapter_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source",
     "2026-12-14: added fixtures with a NEWLINE between the key and its value ({\"text\":\\n\"nl\"}), a tab, and padded value text. Python's json module skips space/\\t/\\n/\\r between tokens; the C scan only skipped space and tab."
   ],
-  "last_verdict": "[12] \"abc\\t\"  C=affd6bd3f36e  PY=0bd0d01de99b  <<< CUP MISMATCH (FAP) [13] \"abc\\n\"  C=affd85d3f36e  PY=0bd0d11de99b  <<< CUP MISMATCH (FAP) [14] \"\\tabc\\n\"  C=4cb8743ae385  PY=5333597fe250  <<< CUP MISMATCH (FAP) [15] \"abc\\r\"  C=affd71d3f36e  PY=0bd0d41de99b  <<< CUP MISMATCH (FAP) [16] \"abc\\f\"  C=affd7dd3f36e  PY=0bd0d31de99b  <<< CUP MISMATCH (FAP) [17] \"abc\\u000b\"  C=6b9369f025b7  PY=0bd0d21de99b  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all 23 cups MATCH LIVE Python"
 }

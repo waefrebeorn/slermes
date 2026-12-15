@@ -43,5 +43,5 @@
   ],
   "note": "PORTED (measured). Malformed-port rejection only (urlparse semantics).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___validate_base_url:"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

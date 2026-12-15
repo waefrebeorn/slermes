@@ -41,5 +41,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Naive either side -> False; else offset compare.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___timezone_offset_mismatch:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

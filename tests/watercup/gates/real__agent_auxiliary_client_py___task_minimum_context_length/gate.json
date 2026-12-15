@@ -41,5 +41,5 @@
   ],
   "note": "PORTED (measured core).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___task_minimum_context_length:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

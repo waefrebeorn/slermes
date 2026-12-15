@@ -38,5 +38,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). MoA unwrap seam-fed.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___read_main_model_for_aux:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

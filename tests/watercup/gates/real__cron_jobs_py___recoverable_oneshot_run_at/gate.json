@@ -42,5 +42,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Grace-window eligibility; last_run_at disqualifies.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___recoverable_oneshot_run_at:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

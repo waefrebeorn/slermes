@@ -37,5 +37,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Client identity packed as tag.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___openai_http_client_kwargs:"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

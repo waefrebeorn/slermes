@@ -50,5 +50,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core, same core as get_due_jobs).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___get_due_jobs_locked:"
+  "last_verdict": "-> all 14 cups MATCH LIVE Python"
 }

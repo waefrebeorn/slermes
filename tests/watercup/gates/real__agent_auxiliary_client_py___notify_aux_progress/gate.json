@@ -42,5 +42,5 @@
   "previous_classification": "STUB_GATE",
   "relabel_note": "-> all 3 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___notify_aux_progress:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

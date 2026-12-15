@@ -50,5 +50,5 @@
     "banner_format_context_length"
   ],
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_banner_py___format_context_length:"
+  "last_verdict": "-> all 19 cups MATCH LIVE Python"
 }

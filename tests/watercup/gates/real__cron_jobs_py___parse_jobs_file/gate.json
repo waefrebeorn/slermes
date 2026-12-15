@@ -39,5 +39,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Was GATE_DEFECT. Strict-then-fallback semantics: control chars in strings retry lenient with flag.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___parse_jobs_file:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

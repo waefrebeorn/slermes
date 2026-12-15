@@ -45,5 +45,5 @@
   "previous_classification": "PORTED",
   "note": "PORTED (measured core). Was BUILD_FAIL (0-arg harness over canned stub). Decision core over injected subcall verdicts (stamp/sanitize/migrations/warnings/missing lists/raw cfg); twin patches every subcall incl. lazy imports. Interactive prompts modelled as EOF-skips.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py__migrate_config:"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

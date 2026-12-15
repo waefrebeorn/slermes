@@ -27,5 +27,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). SHA-256 over Python-repr subset dict.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___make_request_fingerprint:"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

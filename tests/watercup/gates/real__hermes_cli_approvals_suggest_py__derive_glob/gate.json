@@ -69,5 +69,5 @@
     "NULL"
   ],
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_approvals_suggest_py__derive_glob:"
+  "last_verdict": "-> all 31 cups MATCH LIVE Python"
 }

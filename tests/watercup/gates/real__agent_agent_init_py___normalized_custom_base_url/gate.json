@@ -74,5 +74,5 @@
     "NULL"
   ],
   "relabeled_at": "2026-12-13",
-  "last_verdict": "[2]   padded    C=a389731531ce  PY=ecce4e9d7563  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=bd1a87682cff  PY=aa5e4eba9c69  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all 36 cups MATCH LIVE Python"
 }

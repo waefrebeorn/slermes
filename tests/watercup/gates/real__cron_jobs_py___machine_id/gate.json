@@ -40,5 +40,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Env wins stripped; else host:pid (pid normalized).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___machine_id:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

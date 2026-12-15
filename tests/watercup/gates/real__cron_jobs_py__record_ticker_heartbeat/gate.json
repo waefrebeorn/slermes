@@ -38,5 +38,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape; pid field added to match LIVE heartbeat marker). Epoch/pid normalized.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__record_ticker_heartbeat:"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

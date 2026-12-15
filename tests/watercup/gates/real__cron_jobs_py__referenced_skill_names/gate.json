@@ -39,5 +39,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Sorted unique canonical set (set order normalized by sort).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__referenced_skill_names:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

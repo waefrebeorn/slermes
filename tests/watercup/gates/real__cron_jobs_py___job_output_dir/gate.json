@@ -40,5 +40,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Drive-letter ids now rejected (Path.drive) like LIVE.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___job_output_dir:"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

@@ -51,5 +51,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was NON_DISCRIMINATING (constant differing packs). Implemented the schema walk core over a DEFAULT_CONFIG stand-in: underscore/platform-container/left-core accepts, known-top union (defaults+extra+open), open-subkey accept, populated-section walk with wrong-prefix structural check before fuzzy sibling, runtime-read fallback as a caller verdict. 20 cups MATCH.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_config_py___validate_config_key:"
+  "last_verdict": "-> all 20 cups MATCH LIVE Python"
 }

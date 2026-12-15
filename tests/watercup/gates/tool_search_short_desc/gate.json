@@ -36,6 +36,6 @@
   "relabel_note": "-> all 12 cups MATCH LIVE Python",
   "previous_relabel_note": "phantom py_fn: tools/tool_search.py does not expose _short_desc (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__tools_tool_search_py___short_desc",
-  "last_verdict": "[0] hello  C=07c984378d53  PY=f0a41168f178  <<< CUP MISMATCH (FAP) [1] world  C=b010ad245841  PY=f0a41168f178  <<< CUP MISMATCH (FAP) [2]   C=ec3b49f64bf3  PY=c8fc7a3211c7  <<< CUP MISMATCH (FAP) [3] test123  C=41841bbc6ba4  PY=d72ad9cea481  <<< CUP MISMATCH (FAP) [4] NULL  C=d457de24a287  PY=c8fc7a3211c7  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

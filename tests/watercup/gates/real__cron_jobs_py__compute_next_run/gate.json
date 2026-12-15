@@ -44,5 +44,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Named-zone pins beyond UTC fall back to hermes offset (documented).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__compute_next_run:"
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

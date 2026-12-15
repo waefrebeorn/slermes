@@ -35,6 +35,6 @@
   "relabel_note": "-> all 12 cups MATCH LIVE Python",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__agent_error_surface_py__build_error_surface_from_result",
-  "last_verdict": "[0] {\"error\":\"No space left   C=52b34f4b4209  PY=1ec6b0dd5ecb  <<< CUP MISMATCH (FAP) [1] {\"failure_reason\":\"billi  C=755974bef549  PY=f0ad5cd65db1  <<< CUP MISMATCH (FAP) [2] {\"error\":\"ECONNRESET\",\"f  C=093ed64bf04b  PY=8e29fc24784c  <<< CUP MISMATCH (FAP) [3] {\"error\":\"read timeout\",  C=eb4ba27a8d5d  PY=5e1eaf68c734  <<< CUP MISMATCH (FAP) [4] {}  C=d2c1647a6269  PY=e1971ec70253  <<< CUP MISMATCH (FAP) [5] {\"error\":\"\"}  C=d2c1647a6269  PY=e1971ec70253  <<< CUP MISMATCH (FAP) [6] \"hello\"  C=f0c483d1a1d4  PY=e1971ec70253  <<< CUP MISMATCH (FAP) [7] {\"error\":\"x\",\"billing_bl  C=0d25ed10dac9  PY=",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

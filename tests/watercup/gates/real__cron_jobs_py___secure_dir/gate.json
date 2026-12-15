@@ -38,5 +38,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND over bare-chmod stub. Now delegates to the measured config secure-dir policy.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___secure_dir:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

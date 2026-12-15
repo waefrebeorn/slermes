@@ -47,5 +47,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core; jobs_gaps.c string stub superseded by jobs.c core).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__normalize_repeat_value:"
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

@@ -38,5 +38,5 @@
     "echo \"$(printf 'a\\nb')\"",
     "ls -la"
   ],
-  "last_verdict": "[0] \"x\"  C=42c7180c822b  PY=65f19165c34b  <<< CUP MISMATCH (FAP) [1] \"\"  C=839299ead7b1  PY=c0532f284098  <<< CUP MISMATCH (FAP) [2] \"  padded  \"  C=ff4170d4d757  PY=651098829938  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

@@ -41,5 +41,5 @@
   ],
   "note": "PORTED (measured). Was PORT_BLIND. Port existed; fixtures pin template restore (equal/expanded/loaded), dict recursion, named-list matching, duplicate-name positional fallback.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___preserve_env_ref_templates:"
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

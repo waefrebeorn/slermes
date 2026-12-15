@@ -45,5 +45,5 @@
   ],
   "note": "PORTED (measured). Was PORT_BLIND. Exposed the measured cfg_is_env_config_key (config.c, shared with redact/get cores) via a public wrapper.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__hermes_cli_config_py___is_env_config_key:"
+  "last_verdict": "-> all 14 cups MATCH LIVE Python"
 }

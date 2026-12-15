@@ -39,5 +39,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___fallback_entry_timeout:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

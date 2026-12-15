@@ -46,7 +46,7 @@
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
     "2026-12-14: added NON-ASCII Python whitespace fixtures (U+00A0, U+3000, U+2003, U+001C/1F, U+2028/9). Measured in CPython: (\"\\u00a0A\\u00a0\").strip() == \"A\" and split() breaks on all 29 isspace() code points, so an ASCII-six strip is wrong for any copied web text; the port now uses include/py_whitespace.h."
   ],
-  "last_verdict": "C=28d5ec41fed4  PY=636e08934734  <<< CUP MISMATCH (FAP) C=28d5ef41fed4  PY=636e08934734  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 18 cups MATCH LIVE Python",
   "previous_classification": "REAL_GAP",
   "relabeled_at": "2026-12-13"
 }

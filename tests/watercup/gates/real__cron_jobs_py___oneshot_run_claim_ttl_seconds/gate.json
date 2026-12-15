@@ -49,5 +49,5 @@
   "previous_classification": "STUB_GATE",
   "relabel_note": "-> all 7 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___oneshot_run_claim_ttl_seconds:"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

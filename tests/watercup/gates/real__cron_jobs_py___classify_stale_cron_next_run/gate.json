@@ -40,5 +40,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). match/timezone_migration/expr_edit discriminator.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py___classify_stale_cron_next_run:"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

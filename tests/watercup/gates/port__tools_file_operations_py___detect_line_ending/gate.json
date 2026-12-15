@@ -42,5 +42,5 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/file_operations.py -> tools/file_operations_common.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "GATE DEFECT: the LIVE function raised on all 6 input(s) -- NameError: name '_self' is not defined -- so the fixture does not fit the signature and this gate cannot measure the port"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

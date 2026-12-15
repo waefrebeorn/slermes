@@ -50,6 +50,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=1abb0167ec08  PY=3951c1924499  <<< CUP MISMATCH (FAP) [8] a/b/c  C=7937b096f8be  PY=9785f80e1f8c  <<< CUP MISMATCH (FAP) [25] /tmp/a/b.txt  C=678c704b06d5  PY=4b3715601be9  <<< CUP MISMATCH (FAP) [26] ./rel/path  C=862422fede64  PY=8c9e0292cb2b  <<< CUP MISMATCH (FAP) [27] https://example.com/a/b?  C=3e19b59996cf  PY=036756d83e47  <<< CUP MISMATCH (FAP) [29] provider/model  C=4efc881e28c5  PY=7cb98db8e9be  <<< CUP MISMATCH (FAP)",
+  "last_verdict": "-> all 14 cups MATCH LIVE Python",
   "relabeled_at": "2026-12-13"
 }

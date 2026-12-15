@@ -40,5 +40,5 @@
   ],
   "note": "PORTED (measured core). Resolve-then-filter over records; side effects (output-dir prune, notepad, fence) are sandbox no-ops.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__remove_job:"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

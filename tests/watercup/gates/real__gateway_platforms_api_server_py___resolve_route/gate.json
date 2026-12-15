@@ -31,5 +31,5 @@
   "notes": [
     "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___resolve_route:"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

@@ -44,5 +44,5 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: harness cupped the literal \"none\" for a NULL return while the reference returns \"\" (if not provider: return \"\"). Harness now cups \"\"; twin C_FN de-starred. 6/6 MATCH.",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__agent_auxiliary_client_py___normalize_chain_label:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

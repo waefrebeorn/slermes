@@ -31,5 +31,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Explicit bool-ish scalars only; number coercion.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__gateway_platforms_api_server_py___coerce_request_bool:"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

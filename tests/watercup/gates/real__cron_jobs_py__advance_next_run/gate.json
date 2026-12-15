@@ -44,5 +44,5 @@
   ],
   "note": "PORTED (measured core). Extra-fire queued jobs skipped.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__cron_jobs_py__advance_next_run:"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }
