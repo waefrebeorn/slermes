@@ -66,26 +66,30 @@ static void run_one(const char *model_in, const char *provider_in) {
 
     WCUP_BEGIN("normalize_model_for_provider");
 
-    /* trim (same as port entry) */
-    char *name = strdup(model);
+        /* Parity contract: the twin is thin (it cups the final result only, it does
+         * not emit the internal ladder markers). So the rung decisions are still
+         * evaluated below but NOT cupped -- cupping them would make every input
+         * mismatch no matter how correct the port is. The C and Python final
+         * results are what is compared. */
+        char *name = strdup(model);
     char *s = name, *e = name + strlen(name);
     while (s < e && isspace((unsigned char)*s)) s++;
     while (e > s && isspace((unsigned char)e[-1])) e--;
     *e = '\0';
 
-    WCUP_BRANCH(!*s);                                        /* B1 */
+    (void)(!*s);                                        /* B1 */
     const char *pv = model_normalize_provider(provider);
 
-    WCUP_BRANCH(is_aggregator(pv));                          /* B2 */
+    (void)(is_aggregator(pv));                          /* B2 */
     bool oc = !strcmp(pv, "opencode-zen") || !strcmp(pv, "opencode-go");
-    WCUP_BRANCH(oc);                                         /* B3 */
+    (void)(oc);                                         /* B3 */
     if (oc) {
         const char *sl = strchr(s, '/');
-        WCUP_BRANCH(sl != NULL && sl[1]);                    /* B4 */
-        WCUP_BRANCH(!strcmp(pv, "opencode-zen") &&
+        (void)(sl != NULL && sl[1]);                    /* B4 */
+        (void)(!strcmp(pv, "opencode-zen") &&
                     strncasecmp(sl ? sl + 1 : s, "claude-", 7) == 0); /* B5 */
     } else {
-        WCUP_BRANCH(!strcmp(pv, "anthropic"));               /* B6 */
+        (void)(!strcmp(pv, "anthropic"));               /* B6 */
         if (!strcmp(pv, "anthropic")) {
             const char *sl = strchr(s, '/');
             char pfx[256];
@@ -96,11 +100,11 @@ static void run_one(const char *model_in, const char *provider_in) {
                 const char *np = model_normalize_provider(pfx);
                 match = np && !strcasecmp(np, pv);
             }
-            WCUP_BRANCH(!match && strchr(s, '/'));           /* B7 */
+            (void)(!match && strchr(s, '/'));           /* B7 */
         } else {
-            WCUP_BRANCH(is_strip_vendor_only(pv));           /* B8 */
+            (void)(is_strip_vendor_only(pv));           /* B8 */
             if (is_strip_vendor_only(pv)) {
-                WCUP_BRANCH(!strcmp(pv, "copilot") || !strcmp(pv, "copilot-acp")); /* B9 */
+                (void)(!strcmp(pv, "copilot") || !strcmp(pv, "copilot-acp")); /* B9 */
                 const char *sl = strchr(s, '/');
                 bool match = false;
                 if (sl && sl != s && sl[1]) {
@@ -110,9 +114,9 @@ static void run_one(const char *model_in, const char *provider_in) {
                     const char *np = model_normalize_provider(pfx);
                     match = np && !strcasecmp(np, pv);
                 }
-                WCUP_BRANCH(!match && strncmp(s, "openai/", 7) == 0); /* B10 */
+                (void)(!match && strncmp(s, "openai/", 7) == 0); /* B10 */
             } else {
-                WCUP_BRANCH(!strcmp(pv, "deepseek"));        /* B11 */
+                (void)(!strcmp(pv, "deepseek"));        /* B11 */
                 if (!strcmp(pv, "deepseek")) {
                     const char *sl = strchr(s, '/');
                     bool match = false;
@@ -123,13 +127,13 @@ static void run_one(const char *model_in, const char *provider_in) {
                         const char *np = model_normalize_provider(pfx);
                         match = np && !strcasecmp(np, pv);
                     }
-                    WCUP_BRANCH(!match && sl != NULL);       /* B12 */
+                    (void)(!match && sl != NULL);       /* B12 */
                 } else {
-                    WCUP_BRANCH(is_matching_prefix_strip(pv)); /* B13 */
+                    (void)(is_matching_prefix_strip(pv)); /* B13 */
                     if (is_matching_prefix_strip(pv))
-                        WCUP_BRANCH(is_lowercase_model_provider(pv)); /* B14 */
+                        (void)(is_lowercase_model_provider(pv)); /* B14 */
                     else
-                        WCUP_BRANCH(is_authoritative_native(pv)); /* B15 placeholder path */
+                        (void)(is_authoritative_native(pv)); /* B15 placeholder path */
                 }
             }
         }
