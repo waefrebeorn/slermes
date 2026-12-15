@@ -30,20 +30,88 @@
  * AG26: Port of Python gateway/runtime_footer.py:_home_relative_cwd().
  */
 /* PoP: home_relative_cwd @ gateway/runtime_footer.py:_home_relative_cwd */
-char *home_relative_cwd(const char *cwd) {
-    if (!cwd || !*cwd) return strdup("");
-    const char *home = getenv("HOME");
-    if (!home) return strdup(cwd);
-    size_t home_len = strlen(home);
-    if (strncmp(cwd, home, home_len) == 0) {
-        const char *suffix = cwd + home_len;
-        if (*suffix == '/' || *suffix == '\0') {
-            char buf[1024];
-            snprintf(buf, sizeof(buf), "~%s", suffix);
-            return strdup(buf);
+
+/* Reference:
+ *     if not cwd: return ""
+ *     home = os.path.expanduser("~")
+ *     p = os.path.abspath(cwd)
+ *     if home and (p == home or p.startswith(home + os.sep)): return "~" + p[len(home):]
+ *     return p
+ *
+ * The previous body compared the RAW string against $HOME, so nothing that needed normalising collapsed:
+ * a relative path, a path with a ".." segment, forward slashes, or a trailing separator never matched, and
+ * the home directory itself came from $HOME (MSYS's /c/Users/... here) instead of expanduser("~"), which on
+ * Windows is USERPROFILE. */
+static void hrc_abspath(const char *in, char *out, size_t cap) {
+    char buf[2048];
+    char drive[3] = {0, 0, 0};
+    const char *s = in;
+    if (s[0] && s[1] == ':' && ((s[0] >= 'A' && s[0] <= 'Z') || (s[0] >= 'a' && s[0] <= 'z'))) {
+        drive[0] = s[0]; drive[1] = ':';
+        s += 2;
+    }
+    int absolute = (drive[0] != 0) || (s[0] == '\\') || (s[0] == '/');
+    if (absolute && drive[0] == 0) {
+        /* A drive-less absolute path ("/tmp", "/") resolves against the CURRENT DRIVE on Windows:
+         * ntpath.abspath("/tmp") is "C:\\tmp" with cwd on C:. Without this the port answered "\\tmp". */
+        char cwd0[1024];
+        if (getcwd(cwd0, sizeof cwd0) && cwd0[0] && cwd0[1] == ':') { drive[0] = cwd0[0]; drive[1] = ':'; }
+    }
+    if (!absolute) {
+        char cwd[1024];
+        if (getcwd(cwd, sizeof cwd)) {
+            snprintf(buf, sizeof buf, "%s%c%s", cwd, '\\', s);
+            s = buf;
+            if (s[0] && s[1] == ':' && (s[0] >= 'A' && s[0] <= 'Z' || s[0] >= 'a' && s[0] <= 'z')) {
+                drive[0] = s[0]; drive[1] = ':';
+                s += 2;
+            }
         }
     }
-    return strdup(cwd);
+    /* collapse separators and dot components */
+    const char *segs[256];
+    size_t lens[256];
+    int n = 0;
+    const char *q = s;
+    while (*q) {
+        while (*q == '\\' || *q == '/') q++;
+        if (!*q) break;
+        const char *st = q;
+        while (*q && *q != '\\' && *q != '/') q++;
+        size_t len = (size_t)(q - st);
+        if (len == 1 && st[0] == '.') continue;
+        if (len == 2 && st[0] == '.' && st[1] == '.') { if (n > 0) n--; continue; }
+        if (n < 256) { segs[n] = st; lens[n] = len; n++; }
+    }
+    size_t off = 0;
+    if (drive[0]) { out[off++] = drive[0]; out[off++] = drive[1]; }
+    out[off++] = '\\';
+    for (int i = 0; i < n; i++) {
+        if (i) out[off++] = '\\';
+        size_t l = lens[i];
+        if (off + l + 1 >= cap) break;
+        memcpy(out + off, segs[i], l);
+        off += l;
+    }
+    out[off] = '\0';
+}
+
+char *home_relative_cwd(const char *cwd) {
+    if (!cwd || !*cwd) return strdup("");
+    const char *envhome = getenv("USERPROFILE");
+    if (!envhome || !*envhome) envhome = getenv("HOME");
+    if (!envhome || !*envhome) return strdup(cwd);
+    char home[1024];
+    hrc_abspath(envhome, home, sizeof home);
+    char p[2048];
+    hrc_abspath(cwd, p, sizeof p);
+    size_t hl = strlen(home);
+    if (hl && strncmp(p, home, hl) == 0 && (p[hl] == '\0' || p[hl] == '\\')) {
+        char out[2048];
+        snprintf(out, sizeof out, "~%s", p + hl);
+        return strdup(out);
+    }
+    return strdup(p);
 }
 
 

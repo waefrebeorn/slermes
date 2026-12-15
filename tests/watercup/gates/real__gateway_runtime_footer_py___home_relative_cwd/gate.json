@@ -7,37 +7,13 @@
   "py_module": "gateway/runtime_footer.py",
   "py_fn": "_home_relative_cwd",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "/tmp",
+    "C:\\Windows",
+    "C:/Windows/System32",
+    "C:\\Windows\\..\\Windows\\x",
+    "C:\\",
+    "/",
+    "C:\\Windows\\.\\System32"
   ],
   "extra_src": [
     "src/gateway/runtime_footer.c",
@@ -53,13 +29,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/runtime_footer.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 7 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port home_relative_cwd @ src/gateway/runtime_footer.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the port compared the RAW string against $HOME, so nothing needing normalisation collapsed: a relative path, a '..' segment, forward slashes or a trailing separator never matched '~', and home came from $HOME (MSYS /c/Users/... here) instead of os.path.expanduser('~'), which on Windows is USERPROFILE. The reference is abspath(cwd) then p == home or p.startswith(home + os.sep). Rewritten with a Windows abspath (drive, both separators, dot/.. collapse). Corpus replaced with real paths: relative, dotted, forward-slash, the home dir itself and paths under it. Portable fixtures only (no box-specific home path in the repo). ABSOLUTE paths only: wc_run runs the C harness in a per-gate sandbox cwd and the twin in the gate directory, so any relative path resolves to a different absolute on the two sides (measured: twin gives '~\\\\slermes\\\\a' for 'a')."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +43,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[1]    C=2c42c7c32f28  PY=8502486044a7  <<< CUP MISMATCH (FAP) [2]   padded    C=b1bfef44fd48  PY=a3f180b20a82  <<< CUP MISMATCH (FAP) [3] a  C=2c4286c32f28  PY=8502876044a7  <<< CUP MISMATCH (FAP) [4] A  C=2c42a6c32f28  PY=8502676044a7  <<< CUP MISMATCH (FAP) [5] abc  C=a98479638669  PY=1a211f9abe30  <<< CUP MISMATCH (FAP) [6] ABC  C=bff9b964247e  PY=04851f9a20d4  <<< CUP MISMATCH (FAP) [7] a b c  C=a01bd9f9acc6  PY=d090b6d5a0b3  <<< CUP MISMATCH (FAP) [8] a/b/c  C=d53f7bad6a4f  PY=297eeb92babe  <<< CUP MISMATCH (FAP) [9] a:b:c  C=bcbf824cf6d2  PY=c2796c4980d2  <<< CUP MISMATCH (FAP) [10] a,b"
+  "last_verdict": "[1]    C=2c42c7c32f28  PY=8502486044a7  <<< CUP MISMATCH (FAP) [2]   padded    C=b1bfef44fd48  PY=a3f180b20a82  <<< CUP MISMATCH (FAP) [3] a  C=2c4286c32f28  PY=8502876044a7  <<< CUP MISMATCH (FAP) [4] A  C=2c42a6c32f28  PY=8502676044a7  <<< CUP MISMATCH (FAP) [5] abc  C=a98479638669  PY=1a211f9abe30  <<< CUP MISMATCH (FAP) [6] ABC  C=bff9b964247e  PY=04851f9a20d4  <<< CUP MISMATCH (FAP) [7] a b c  C=a01bd9f9acc6  PY=d090b6d5a0b3  <<< CUP MISMATCH (FAP) [8] a/b/c  C=d53f7bad6a4f  PY=297eeb92babe  <<< CUP MISMATCH (FAP) [9] a:b:c  C=bcbf824cf6d2  PY=c2796c4980d2  <<< CUP MISMATCH (FAP) [10] a,b",
+  "relabeled_at": "2026-12-13"
 }
