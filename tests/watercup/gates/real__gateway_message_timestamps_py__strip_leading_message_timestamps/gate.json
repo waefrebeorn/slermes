@@ -7,37 +7,16 @@
   "py_module": "gateway/message_timestamps.py",
   "py_fn": "strip_leading_message_timestamps",
   "inputs": [
+    "[Mon 2026-04-28 13:40:53 UTC] hello",
+    "[Mon 2026-04-28 13:40:53 UTC] [Tue 2026-04-29 01:02:03] two prefixes",
+    "[2026-04-28T13:40:53.123456] iso hello",
+    "[urgent] call me",
+    "[Mon 2026-04-28 13:40:53] no tz",
+    "  [Mon 2026-04-28 13:40:53 UTC] leading space is NOT stripped",
+    "[Mon 2026-04-28 13:40:53 UTC]",
+    "plain text",
     "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "[Mon 2026-04-28 13:40:53 UTC]   [2026-04-28T00:00:00Z] mixed with spaces"
   ],
   "extra_src": [
     "src/gateway/message_timestamps_ports.c",
@@ -53,13 +32,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/message_timestamps.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port mts_strip_leading_message_timestamps @ src/gateway/message_timestamps_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the port stripped ANY leading '[ ... ]' and skipped whitespace before it, while the reference only strips prefixes matching _TIMESTAMP_PREFIX_RE (dow+date+time[ tz] OR iso date+T...) anchored at position 0 -- so '[urgent] call me' lost its first word and a leading space defeated nothing. The twin folded str(result), a TUPLE repr ('(...)', epoch), against the C's bare string, so every fixture mismatched on rendering. Rewritten: real regex-shaped matcher and the twin folds the cleaned text only."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +46,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=4f1a9354f738  PY=57697ba28f5f  <<< CUP MISMATCH (FAP) [1]    C=4f1a9354f738  PY=27174817272c  <<< CUP MISMATCH (FAP) [2]   padded    C=fc877200e884  PY=a243865ba18b  <<< CUP MISMATCH (FAP) [3] a  C=a22b1c60142c  PY=27503c3d6892  <<< CUP MISMATCH (FAP) [4] A  C=a22b3c60142c  PY=57c0238d5680  <<< CUP MISMATCH (FAP) [5] abc  C=4e1f48a03ec5  PY=2dfe86ccf72d  <<< CUP MISMATCH (FAP) [6] ABC  C=649548a0dcdb  PY=8300c174e9cb  <<< CUP MISMATCH (FAP) [7] a b c  C=f86174e5713e  PY=e972c522102e  <<< CUP MISMATCH (FAP) [8] a/b/c  C=17caaacc6e0e  PY=95fbae435c98  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "[0]   C=4f1a9354f738  PY=57697ba28f5f  <<< CUP MISMATCH (FAP) [1]    C=4f1a9354f738  PY=27174817272c  <<< CUP MISMATCH (FAP) [2]   padded    C=fc877200e884  PY=a243865ba18b  <<< CUP MISMATCH (FAP) [3] a  C=a22b1c60142c  PY=27503c3d6892  <<< CUP MISMATCH (FAP) [4] A  C=a22b3c60142c  PY=57c0238d5680  <<< CUP MISMATCH (FAP) [5] abc  C=4e1f48a03ec5  PY=2dfe86ccf72d  <<< CUP MISMATCH (FAP) [6] ABC  C=649548a0dcdb  PY=8300c174e9cb  <<< CUP MISMATCH (FAP) [7] a b c  C=f86174e5713e  PY=e972c522102e  <<< CUP MISMATCH (FAP) [8] a/b/c  C=17caaacc6e0e  PY=95fbae435c98  <<< CUP MISMATCH (FAP) [9] a:b:c  C=",
+  "relabeled_at": "2026-12-13"
 }

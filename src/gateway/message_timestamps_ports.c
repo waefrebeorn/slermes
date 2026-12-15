@@ -58,26 +58,69 @@ char *mts_format_message_timestamp(const char *value) {
 }
 
 /* PoP: mts_strip_leading_message_timestamps @ gateway/message_timestamps.py:strip_leading_message_timestamps */
+
+/* The reference strips only prefixes that MATCH _TIMESTAMP_PREFIX_RE:
+ *
+ *   ^\[( (?P<dow>[A-Z][a-z]{2}) (?P<date>\d{4}-\d{2}-\d{2}) (?P<time>\d{2}:\d{2}:\d{2})
+ *        (?: (?P<tz>[A-Za-z0-9_+\-/:]+))?  |  (?P<iso>\d{4}-\d{2}-\d{2}T[^\]]+) )\]\s*
+ *
+ * The previous body removed ANY "[...]" at the head of the message (and skipped leading whitespace before it),
+ * so a user message beginning with a bracketed word -- "[urgent] call me" -- lost its word. Leading whitespace
+ * is NOT skipped before a prefix in the reference either: the match is anchored at position 0.
+ *
+ * (The reference also returns the embedded epoch parsed from the matched stamp; this signature returns the
+ * cleaned text, which is what the callers use.) */
+static int mts_digit(char c) { return c >= '0' && c <= '9'; }
+
+static int mts_is_dow(const char *p) {
+    return p[0] >= 'A' && p[0] <= 'Z' && p[1] >= 'a' && p[1] <= 'z' && p[2] >= 'a' && p[2] <= 'z';
+}
+
+/* Returns the index just past the matched prefix (including the trailing \s*), or 0 for no match. */
+static size_t mts_prefix_match(const char *p) {
+    if (p[0] != '[') return 0;
+    const char *q = p + 1;
+    size_t m = 0;
+    if (mts_is_dow(q) && q[3] == ' ' && mts_digit(q[4]) && mts_digit(q[5]) && mts_digit(q[6]) && mts_digit(q[7])
+        && q[8] == '-' && mts_digit(q[9]) && mts_digit(q[10]) && q[11] == '-' && mts_digit(q[12])
+        && mts_digit(q[13]) && q[14] == ' ') {
+        const char *t = q + 15;
+        if (mts_digit(t[0]) && mts_digit(t[1]) && t[2] == ':' && mts_digit(t[3]) && mts_digit(t[4])
+            && t[5] == ':' && mts_digit(t[6]) && mts_digit(t[7])) {
+            const char *r = t + 8;
+            if (*r == ' ') {
+                const char *z = r + 1;
+                const char *zs = z;
+                while (*z && *z != ']' && ((*z >= 'A' && *z <= 'Z') || (*z >= 'a' && *z <= 'z')
+                       || mts_digit(*z) || *z == '_' || *z == '+' || *z == '-' || *z == '/' || *z == ':')) z++;
+                if (*z == ']' && z > zs) { m = (size_t)(z - p) + 1; }
+            }
+            if (!m && *r == ']') { m = (size_t)(r - p) + 1; }
+        }
+    }
+    if (!m) {
+        /* iso form: 4-2-2 T ... until ']' */
+        if (mts_digit(q[0]) && mts_digit(q[1]) && mts_digit(q[2]) && mts_digit(q[3]) && q[4] == '-'
+            && mts_digit(q[5]) && mts_digit(q[6]) && q[7] == '-' && mts_digit(q[8]) && mts_digit(q[9])
+            && q[10] == 'T') {
+            const char *z = q + 11;
+            while (*z && *z != ']') z++;
+            if (*z == ']' && z > q + 11) m = (size_t)(z - p) + 1;
+        }
+    }
+    if (!m) return 0;
+    size_t i = m;
+    while (p[i] == ' ' || p[i] == '\t' || p[i] == '\n' || p[i] == '\r' || p[i] == '\f' || p[i] == '\v') i++;
+    return i;
+}
+
 char *mts_strip_leading_message_timestamps(const char *content) {
-    /* Python: strip one or more leading prefixes. */
     if (!content) return strdup("");
     const char *p = content;
-    while (*p) {
-        while (*p == ' ' || *p == '\t' || *p == '\n') p++;
-        if (*p == '[') {
-            const char *close = strchr(p, ']');
-            if (!close) break;
-            p = close + 1;
-            continue;
-        }
-        /* iso prefix: 2026-04-28T13:40:53 followed by space */
-        int y, mo, d;
-        if (sscanf(p, "%d-%d-%d", &y, &mo, &d) == 3) {
-            const char *q = p;
-            while (*q && *q != ' ') q++;
-            if (*q == ' ') { p = q + 1; continue; }
-        }
-        break;
+    for (;;) {
+        size_t n = mts_prefix_match(p);
+        if (!n) break;
+        p += n;
     }
     return strdup(p);
 }
