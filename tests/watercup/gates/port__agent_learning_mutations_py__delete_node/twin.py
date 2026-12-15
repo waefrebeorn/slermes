@@ -1,6 +1,13 @@
-"""twin for agent/learning_mutations.py:delete_node (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for agent/learning_mutations.py:delete_node.
 
+delete_node returns a dict; the C port returns a compact JSON string. The twin
+renders dict/list results as compact JSON (not Python repr) so the cups align.
+"""
+import asyncio as _aio
+import inspect as _ic
+import json as _j
+
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
@@ -9,11 +16,14 @@ class _Twin(TwinBase):
     C_FN = "learning_mutations_delete_node"
 
     def norm(self, c, result):
-        import inspect as _ic
         if _ic.iscoroutine(result):
-            import asyncio as _aio
             result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        if isinstance(result, (dict, list)):
+            c.valstr(_j.dumps(result, separators=(",", ":"), ensure_ascii=False))
+        elif result is None:
+            c.valstr("")
+        else:
+            c.valstr(str(result))
 
 
 _t = _Twin()
