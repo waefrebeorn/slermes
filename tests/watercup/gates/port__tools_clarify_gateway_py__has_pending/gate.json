@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cg41_has_pending_json",
-  "py_module": "tools/clarify_gateway.py",
+  "py_module": "approval/clarify_gateway.py",
   "py_fn": "has_pending",
   "inputs": [
     "{\"session_key\": \"s1\", \"index\": {\"s1\": [\"c1\"]}, \"entries\": {\"c1\": {\"q\": \"hi\"}}}",
@@ -39,7 +39,8 @@
   ],
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/tools/clarify_gateway.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/tools/clarify_gateway.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source",
+    "2026-12-14: py_module re-pointed tools/clarify_gateway.py -> approval/clarify_gateway.py (module moved; has_pending lives there)."
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: module 'tools.clarify_gateway' has no attribute 'has_pending' -- so the fixture does"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

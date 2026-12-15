@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        import tools.approval_smart as _asm
+        import approval.smart as _asm  # moved: tools/approval_smart.py -> approval/smart.py
         _orig = getattr(_asm, "_next_comment", None)
         if _orig is not None:
             _asm._next_comment = lambda line: fx.get("start")

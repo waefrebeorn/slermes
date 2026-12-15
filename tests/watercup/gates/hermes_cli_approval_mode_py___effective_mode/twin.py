@@ -1,26 +1,31 @@
-'''twin for tools/approval_context.py:_get_approval_mode (seams patched).'''
+"""twin for hermes_cli/approval_mode.py::_effective_mode (-> approval.context._get_approval_mode).
+
+WAS: PY_MODULE tools/approval_context.py, which is a generated shim that forwards to approval.context and
+never regains the private _get_approval_mode attribute in sys.modules -> AttributeError on every input
+(GATE DEFECT, one flat cup). _effective_mode() does `from approval.context import _get_approval_mode` inside
+the call, so patching the seams on the REAL module is what the function reads.
+"""
+import importlib
+import json as _json
+import types as _types
+
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval_context.py"
+    PY_MODULE = "approval/context.py"
     PY_FN = "_get_approval_mode"
     C_FN = "hcm_effective_mode_json"
 
     def call(self, inp, inputs, idx=0):
-        import json as _json
-        import sys as _sys
-        import types as _types
         fx = _json.loads(inp)
-        mod = _sys.modules.get("tools.approval_context")
+        mod = self._mod
         orig_cfg = getattr(mod, "_get_approval_config", None)
-        if orig_cfg is not None:
-            mod._get_approval_config = lambda: {"mode": fx.get("config_mode")}
+        mod._get_approval_config = lambda: {"mode": fx.get("config_mode")}
         polmod = None
         orig_pol = orig_routed = None
         try:
-            import importlib as _il
-            polmod = _il.import_module("gateway.hosted_room_execution_policy")
+            polmod = importlib.import_module("gateway.hosted_room_execution_policy")
         except Exception:
             polmod = None
         if polmod is not None:
@@ -46,7 +51,7 @@ class _Twin(TwinBase):
                     polmod.profile_routed = orig_routed
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()
