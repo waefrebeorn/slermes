@@ -85,9 +85,34 @@ char *modified_rg_capability_error(const char *executable) {
 }
 
 /* PoP: quote_executable @ tools/file_operations_search.py:_quote_executable */
+
+/* Reference: if re.fullmatch(r"[A-Za-z0-9_.-]+", executable) return it bare; else (remote env -- the
+ * host-filesystem branch of the reference does the same shell quoting off Windows) return
+ * "'" + executable.replace("'", "'\"'\"'") + "'". The previous body was an echo, so "my tool" went in
+ * unquoted and the shell split it. */
 char *quote_executable(const char *executable) {
     if (!executable) return strdup("");
-    return strdup(executable);
+    int simple = *executable != '\0';
+    for (const char *q = executable; *q; q++) {
+        char c = *q;
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-')) {
+            simple = 0; break;
+        }
+    }
+    if (simple) return strdup(executable);
+    size_t need = 3; /* two quotes + NUL */
+    for (const char *q = executable; *q; q++) need += (*q == '\'') ? 5 : 1;
+    char *out = (char *)malloc(need);
+    if (!out) return strdup("");
+    char *o = out;
+    *o++ = '\'';
+    for (const char *q = executable; *q; q++) {
+        if (*q == '\'') { memcpy(o, "'\"'\"'", 5); o += 5; }
+        else *o++ = *q;
+    }
+    *o++ = '\'';
+    *o = '\0';
+    return out;
 }
 
 /* PoP: sample_file_bytes @ tools/file_operations.py:_sample_file_bytes */

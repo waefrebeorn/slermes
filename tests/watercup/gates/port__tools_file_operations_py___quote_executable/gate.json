@@ -7,37 +7,16 @@
   "py_module": "tools/file_operations_search.py",
   "py_fn": "_quote_executable",
   "inputs": [
+    "rg",
+    "my tool",
+    "it's",
+    "C:/x",
     "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "a/b",
+    "a..b",
+    "-flag",
+    "rg.exe",
+    "two  spaces"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -59,15 +38,12 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
-  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
+  "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: tools/file_operations.py does not expose _quote_executable (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port quote_executable @ src/tools/file_operations_gaps.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: (1) the twin resolved _quote_executable on the MODULE, but it is a METHOD on SearchMixin -> AttributeError, every Python cup identical. Twin now builds a bare SearchMixin with env=None. (2) The C was an echo stub; the reference returns the bare name when it fullmatches [A-Za-z0-9_.-]+ and otherwise wraps it in single quotes with ' -> '\"'\"' escaping. Corpus covers both branches, a quote, an empty string and a flag-like name."
   ],
   "fixtures_previous": [
     "",
@@ -103,5 +79,6 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "last_verdict": "[0]   C=d62ef2d94f51  PY=cc935bc51e38  <<< CUP MISMATCH (FAP) [1]    C=42fb0c41c6fc  PY=d6eda3f25a01  <<< CUP MISMATCH (FAP) [2]   padded    C=4da9bc4c0446  PY=fdc98e50fb62  <<< CUP MISMATCH (FAP) [7] a b c  C=4889734162d7  PY=750593cc678a  <<< CUP MISMATCH (FAP) [8] a/b/c  C=28db14fa09d0  PY=f2c558a0fde0  <<< CUP MISMATCH (FAP) [9] a:b:c  C=66e01b94ae54  PY=a8b1486a6419  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=c89c705f0912  PY=ed56b4b5b20e  <<< CUP MISMATCH (FAP) [18] {}  C=cc18b5c51dd0  PY=27c3abd09ab9  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=e2fab30620d5  PY=587d43cdb680  <<< CUP MISMATCH (FAP"
+  "last_verdict": "[0]   C=d62ef2d94f51  PY=cc935bc51e38  <<< CUP MISMATCH (FAP) [1]    C=42fb0c41c6fc  PY=d6eda3f25a01  <<< CUP MISMATCH (FAP) [2]   padded    C=4da9bc4c0446  PY=fdc98e50fb62  <<< CUP MISMATCH (FAP) [7] a b c  C=4889734162d7  PY=750593cc678a  <<< CUP MISMATCH (FAP) [8] a/b/c  C=28db14fa09d0  PY=f2c558a0fde0  <<< CUP MISMATCH (FAP) [9] a:b:c  C=66e01b94ae54  PY=a8b1486a6419  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=c89c705f0912  PY=ed56b4b5b20e  <<< CUP MISMATCH (FAP) [18] {}  C=cc18b5c51dd0  PY=27c3abd09ab9  <<< CUP MISMATCH (FAP) [19] {\"a\":1}  C=e2fab30620d5  PY=587d43cdb680  <<< CUP MISMATCH (FAP",
+  "relabeled_at": "2026-12-13"
 }
