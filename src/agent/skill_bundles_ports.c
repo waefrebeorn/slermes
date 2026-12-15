@@ -54,15 +54,17 @@ char *sbd_slugify(const char *name) {
     for (const char *p = name; *p; p++) {
         char c = tolower((unsigned char)*p);
         if (c == ' ' || c == '_') *q++ = '-';
-        else if (isalnum((unsigned char)c) || c == '-' || c == '.') *q++ = c;
+        else if (isalnum((unsigned char)c) || c == '-') *q++ = c;   /* Python [^\w-]: '.' is NOT kept */
     }
+    *q = '\0'; /* the old code never terminated the buffer, so the collapse loop read heap garbage */
     /* collapse duplicate dashes, strip leading/trailing */
     char *dst = out;
     bool prev_dash = false;
     for (char *s = out; *s; s++) {
         if (*s == '-') {
             if (prev_dash) continue;
-            if (s == out) continue;
+            if (dst == out) continue;   /* strip LEADING dashes too (Python .strip("-")); the old test
+                                         * compared the source pointer, so only the very first dash was skipped */
             prev_dash = true;
         } else {
             prev_dash = false;

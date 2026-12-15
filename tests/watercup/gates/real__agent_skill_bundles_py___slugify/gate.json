@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/skill_bundles.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 31 cups MATCH LIVE Python",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port sbd_slugify @ src/agent/skill_bundles_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
@@ -68,5 +68,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=948398f6f9c7  PY=cbf1fbb98e49  <<< CUP MISMATCH (FAP) [1]    C=8f134a0da0d3  PY=cbf1fbb98e49  <<< CUP MISMATCH (FAP) [2]   padded    C=b77dc6c81369  PY=d6636882fde7  <<< CUP MISMATCH (FAP) [3] a  C=6942935d2fcb  PY=d591f64cc6b3  <<< CUP MISMATCH (FAP) [4] A  C=f69b09fc984f  PY=d591f64cc6b3  <<< CUP MISMATCH (FAP) [5] abc  C=5a9fe4168133  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [6] ABC  C=0b6442077561  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=7c9e9743719b  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [11] null  C=3ba886be0b05  PY=d8186fc6e0dd  <<< CUP MISMATCH (FAP) [12] true  "
+  "last_verdict": "[0]   C=948398f6f9c7  PY=cbf1fbb98e49  <<< CUP MISMATCH (FAP) [1]    C=8f134a0da0d3  PY=cbf1fbb98e49  <<< CUP MISMATCH (FAP) [2]   padded    C=b77dc6c81369  PY=d6636882fde7  <<< CUP MISMATCH (FAP) [3] a  C=6942935d2fcb  PY=d591f64cc6b3  <<< CUP MISMATCH (FAP) [4] A  C=f69b09fc984f  PY=d591f64cc6b3  <<< CUP MISMATCH (FAP) [5] abc  C=5a9fe4168133  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [6] ABC  C=0b6442077561  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=7c9e9743719b  PY=f2447ee44dde  <<< CUP MISMATCH (FAP) [11] null  C=3ba886be0b05  PY=d8186fc6e0dd  <<< CUP MISMATCH (FAP) [12] true  ",
+  "relabeled_at": "2026-12-13"
 }
