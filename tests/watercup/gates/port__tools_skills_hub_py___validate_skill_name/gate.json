@@ -4,7 +4,7 @@
   "subsystem": "tools",
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "c_fn": "sh45_validate_skill_name_json",
+  "c_fn": "hub_normalize_skill_name",
   "c_src": "harness.c",
   "cflags": [],
   "extra_src": [
@@ -14,14 +14,29 @@
   "py_fn": "_validate_skill_name",
   "relabel_note": "PORTED (measured 2026-12-09): new sh45_validate_skill_name_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
-    "{\"name\": \"my-skill\", \"normalized\": \"my-skill\"}",
-    "{\"name\": \"Bad Name\", \"exc\": \"invalid skill name\"}",
-    "{\"name\": \"a/b\", \"normalized\": \"a/b\"}"
+    "my-skill",
+    "  my-skill  ",
+    "Bad Name",
+    "a/b",
+    "C:foo",
+    "file.py:payload",
+    "..",
+    "a/../b",
+    ".",
+    "",
+    "a\\\\b",
+    "nested/name",
+    "ok.name",
+    "a//b",
+    "./x",
+    "/abs/path",
+    "~",
+    "a\tb"
   ],
   "evidence_level": "unclassified_form",
   "moved_from": "tools/skills_hub.py",
   "notes": [
-    "py_module re-pointed 2026-12-13: tools/skills_hub.py -> tools/skills_hub_models.py (upstream split: the module exists, the function moved)"
+    "2026-12-14: GATE WAS SELF-FULFILLING. The C (sh45_validate_skill_name_json) read normalized/exc out of the fixture and echoed them; the twin monkeypatched _normalize_bundle_path with the same fake. Nobody measured the port. Rewired to the REAL port hub_normalize_skill_name (src/skills_hub.c) and the LIVE _validate_skill_name; fixtures are raw names. Also fixed hub_normalize_bundle_path: the reference rejects a ':' in ANY path component (drive letters and NTFS alternate data streams, 'file.py:payload'), the C only checked a leading drive letter. Corpus: plain, padded, space, path separator, colon, traversal, empty, dot, backslash, nested, doubled separator, ./ prefix, absolute, tilde, tab."
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- AttributeError: 'NoneType' object has no attribute '_validate_skill_name' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

@@ -1603,6 +1603,9 @@ bool hub_normalize_bundle_path(const char *path_value, const char *field_name,
     while (tok && nparts < 64) {
         if (tok[0] != '\0' && strcmp(tok, ".") != 0) {
             if (strcmp(tok, "..") == 0) { free(tmp); return false; }
+            /* the reference rejects a colon in ANY component: Windows drive ("C:foo") or an NTFS
+             * alternate data stream ("file.py:payload") -- not only at position 0 */
+            if (strchr(tok, ':')) { free(tmp); return false; }
             parts[nparts++] = tok;
         }
         tok = strtok(NULL, "/");

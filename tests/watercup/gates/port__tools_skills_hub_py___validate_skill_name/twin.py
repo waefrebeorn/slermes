@@ -1,37 +1,25 @@
-'''twin for tools/skills_hub.py:_validate_skill_name.'''
+"""twin for tools/skills_hub_models.py::_validate_skill_name -- LIVE, no monkeypatch.
+
+The old twin replaced _normalize_bundle_path with a fake that returned fx["normalized"] (or raised
+fx["exc"]) -- the fixture supplied the answer. Now it calls the real function and renders
+"exc:ValueError:<message>" on rejection, like the C harness.
+"""
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = 'tools/skills_hub_models.py'
-    PY_FN = '_validate_skill_name'
-    C_FN = 'sh45_validate_skill_name_json'
+    PY_MODULE = "tools/skills_hub_models.py"
+    PY_FN = "_validate_skill_name"
+    C_FN = "hub_normalize_skill_name"
 
     def call(self, inp, inputs, idx=0):
-        import json as _json
-        import sys as _sys
-        import os as _os
-        fx = _json.loads(inp)
-        mod = _sys.modules.get('tools.skills_hub')
-        def _nb(name, field_name=None, allow_nested=True):
-            if fx.get("exc"):
-                raise ValueError(fx.get("exc"))
-            return fx.get("normalized")
-        _g = mod._validate_skill_name.__globals__
-        _o = _g.get("_normalize_bundle_path")
-        if _o is not None:
-            _g["_normalize_bundle_path"] = _nb
         try:
-            r = mod._validate_skill_name(fx.get("name") or "")
-        except Exception as e:
-            return "exc:" + type(e).__name__ + ":" + str(e)
-        finally:
-            if _o is not None:
-                _g["_normalize_bundle_path"] = _o
-        return r if r is not None else "null"
+            return self._fn("" if inp is None else str(inp))
+        except ValueError as e:
+            return "exc:ValueError:%s" % (e,)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()
