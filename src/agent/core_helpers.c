@@ -158,18 +158,33 @@ bool trc_file_mutation_result_landed(const char *tool_name, const char *result)
 }
 
 /* PoP: mcf_describe_compression_lock_skip @ agent/manual_compression_feedback.py:describe_compression_lock_skip */
-/* User-facing text for a /compress skipped by the compression lock. */
+
+/* Exact reference wording:
+ *   isinstance(lock_signal, str) and lock_signal.strip()
+ *       -> "⏳ Compression already in progress for this session (holder: <lock_signal>). Please wait for it to finish."
+ *   else
+ *       -> "⏳ Compression skipped: could not acquire this session's compression lock. Another compression may
+ *           still be running, or the lock check failed — try again shortly."
+ * The holder is interpolated RAW (not stripped). The previous body paraphrased both texts and also treated the
+ * strings "1"/"true" as non-holder, which the reference does not: any non-blank string is a holder. */
 char *mcf_describe_compression_lock_skip(const char *lock_signal)
 {
-    if (lock_signal && *lock_signal && strcmp(lock_signal, "1") != 0 &&
-        strcasecmp(lock_signal, "true") != 0) {
-        /* a real holder string: another compressor confirmed the lock */
-        char *out = malloc(strlen(lock_signal) + 64);
+    int blank = 1;
+    if (lock_signal) {
+        for (const char *p = lock_signal; *p; p++)
+            if (!(*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v')) { blank = 0; break; }
+    }
+    if (!blank) {
+        static const char *pre = "\xe2\x8f\xb3 Compression already in progress for this session (holder: ";
+        static const char *post = "). Please wait for it to finish.";
+        size_t n = strlen(pre) + strlen(lock_signal) + strlen(post) + 1;
+        char *out = (char *)malloc(n);
         if (!out) return strdup("");
-        sprintf(out, "Compression skipped: another compression is already running (%s).", lock_signal);
+        snprintf(out, n, "%s%s%s", pre, lock_signal, post);
         return out;
     }
-    return strdup("Compression skipped: the compression lock could not be acquired right now.");
+    return strdup("\xe2\x8f\xb3 Compression skipped: could not acquire this session's compression lock. "
+                  "Another compression may still be running, or the lock check failed \xe2\x80\x94 try again shortly.");
 }
 
 /* PoP: mcf_summarize_manual_compression @ agent/manual_compression_feedback.py:summarize_manual_compression */

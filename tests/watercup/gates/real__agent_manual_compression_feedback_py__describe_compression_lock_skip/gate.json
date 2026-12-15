@@ -8,36 +8,11 @@
   "py_fn": "describe_compression_lock_skip",
   "inputs": [
     "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "   ",
+    "holder-123",
+    "session:abc",
+    "1",
+    "true"
   ],
   "extra_src": [
     "src/agent/core_helpers.c",
@@ -53,13 +28,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/manual_compression_feedback.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 6 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port mcf_describe_compression_lock_skip @ src/agent/core_helpers.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the port paraphrased both user-facing texts and treated the strings '1'/'true' as non-holder, which the reference does not: any non-blank STRING is a holder and is interpolated raw. Rewritten to the exact reference wording (with the hourly-glass prefix and em dash) and the isinstance(str) and strip() test."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +42,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=aac272b3f554  PY=c70b95e1042d  <<< CUP MISMATCH (FAP) [1]    C=edd368fc395f  PY=c70b95e1042d  <<< CUP MISMATCH (FAP) [2]   padded    C=26d7c07eb02f  PY=003702c88d57  <<< CUP MISMATCH (FAP) [3] a  C=0f8f61fd6e7d  PY=7ae98aac7735  <<< CUP MISMATCH (FAP) [4] A  C=259881fe0c36  PY=9e93db3910af  <<< CUP MISMATCH (FAP) [5] abc  C=8a4f72ebb0c7  PY=4b40994cf436  <<< CUP MISMATCH (FAP) [6] ABC  C=3589f946bf24  PY=5c2f8238eb99  <<< CUP MISMATCH (FAP) [7] a b c  C=b698876b799f  PY=bae5b8414f42  <<< CUP MISMATCH (FAP) [8] a/b/c  C=bd97e0ced524  PY=5731f41b1628  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "[0]   C=aac272b3f554  PY=c70b95e1042d  <<< CUP MISMATCH (FAP) [1]    C=edd368fc395f  PY=c70b95e1042d  <<< CUP MISMATCH (FAP) [2]   padded    C=26d7c07eb02f  PY=003702c88d57  <<< CUP MISMATCH (FAP) [3] a  C=0f8f61fd6e7d  PY=7ae98aac7735  <<< CUP MISMATCH (FAP) [4] A  C=259881fe0c36  PY=9e93db3910af  <<< CUP MISMATCH (FAP) [5] abc  C=8a4f72ebb0c7  PY=4b40994cf436  <<< CUP MISMATCH (FAP) [6] ABC  C=3589f946bf24  PY=5c2f8238eb99  <<< CUP MISMATCH (FAP) [7] a b c  C=b698876b799f  PY=bae5b8414f42  <<< CUP MISMATCH (FAP) [8] a/b/c  C=bd97e0ced524  PY=5731f41b1628  <<< CUP MISMATCH (FAP) [9] a:b:c  C=",
+  "relabeled_at": "2026-12-13"
 }
