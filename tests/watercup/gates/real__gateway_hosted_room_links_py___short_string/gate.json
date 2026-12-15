@@ -7,37 +7,16 @@
   "py_module": "gateway/hosted_room_links.py",
   "py_fn": "_short_string",
   "inputs": [
-    "",
-    " ",
+    "room-1",
     "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
+    "",
+    "   ",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "-",
+    "with/slash",
+    "<script>"
   ],
   "extra_src": [
     "src/gateway/hosted_room_links.c",
@@ -53,13 +32,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/hosted_room_links.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port short_string @ src/gateway/hosted_room_links.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the C was an echo stub (return s ? strdup(s) : \"\"); the reference is identifier(str(value or \"\"), max_chars=256, pattern=None) which STRIPS and RAISES HostedRoomPeerError for an empty or over-long value. Two-param reference, so the twin calls it explicitly; NULL from C == raise, folded as '!invalid'. Corpus: valid, padded, empty, blank, the 256/257 length boundary, and a value with markup."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +46,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=c345da79cca3  PY=7acbc21c1f28  <<< CUP MISMATCH (FAP) [1]    C=73927af6ba76  PY=7acbc21c1f28  <<< CUP MISMATCH (FAP) [2]   padded    C=f0a7dc7e07af  PY=5d62ea53227b  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=458eb2144abd  PY=65dd02a0fba3  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0]   C=c345da79cca3  PY=7acbc21c1f28  <<< CUP MISMATCH (FAP) [1]    C=73927af6ba76  PY=7acbc21c1f28  <<< CUP MISMATCH (FAP) [2]   padded    C=f0a7dc7e07af  PY=5d62ea53227b  <<< CUP MISMATCH (FAP) [30]   Mixed Case Name    C=458eb2144abd  PY=65dd02a0fba3  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

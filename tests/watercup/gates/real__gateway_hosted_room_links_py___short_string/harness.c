@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_short_string");
         char *r = short_string(argv[i]);
-        WCUP_VALSTR(r ? r : "");
+        WCUP_VALSTR(r ? r : "!invalid");  /* NULL = the reference raises HostedRoomPeerError */
         free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
