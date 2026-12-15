@@ -418,6 +418,37 @@ json_t *cron_build_health_snapshot(void) {
         }
     }
 
+    /* hermes.cron.store.writable / hermes.cron.store.skipped_runs
+     *
+     * The last two the reference emits. Nothing in the C tree produced them, which is why the health
+     * export was missing them entirely. The source is store_health.degraded_records(), fed by a
+     * writability PROBE rather than a constant: cron_store_probe() stages a file beside jobs.json the way
+     * a save would, so a read-only or full store is reported as unwritable instead of assumed healthy.
+     *
+     * skipped_runs is 0 until the scheduler's blocked-dispatch path increments it -- writable is a real
+     * probe, skipped_runs is a real counter that nothing feeds yet. Recorded here so the two are not
+     * confused. */
+    {
+        extern char *cronjobs_cron_dir(void);
+        extern int cron_store_probe(const char *cron_dir);
+        extern int cron_store_degraded_count(void);
+        extern long cron_store_skipped_runs(void);
+        char *dir = cronjobs_cron_dir();
+        if (dir) cron_store_probe(dir);
+        json_t *mw = json_object();
+        json_set(mw, "name", json_string("hermes.cron.store.writable"));
+        json_set(mw, "value", json_number(cron_store_degraded_count() == 0 ? 1.0 : 0.0));
+        json_set(mw, "attributes", json_object());
+        json_array_append(metrics, mw);
+
+        json_t *ms = json_object();
+        json_set(ms, "name", json_string("hermes.cron.store.skipped_runs"));
+        json_set(ms, "value", json_number((double)cron_store_skipped_runs()));
+        json_set(ms, "attributes", json_object());
+        json_array_append(metrics, ms);
+        free(dir);
+    }
+
     json_t *snapshot = json_object();
     json_set(snapshot, "metrics", metrics);
     json_set(snapshot, "events", json_array());

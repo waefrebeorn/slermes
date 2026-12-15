@@ -19,6 +19,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <errno.h>
 
 #define W6_PROBE_INTERVAL 60.0
 #define W6_FIX_HINT "free disk space, remount it read-write, or fix permissions on {store}"
@@ -162,3 +165,102 @@ int w6_storehealth_0f6948_skipped_runs(const struct json_t *skipped)
     return (int)count;
 }
 
+/* ── store writability probe + degraded registry ─────────────────────────────────────────────
+ * Port of cron/store_health.py::probe_store + degraded_records, which is what feeds
+ * hermes.cron.store.writable and hermes.cron.store.skipped_runs in the health snapshot.
+ *
+ * probe_store: a directory that is not a directory reports no error; a jobs.json or .tick.lock that
+ * exists but is not writable reports EACCES; otherwise stage a file BESIDE jobs.json (a full, over-quota
+ * or read-only target fails here the way a real save would) and remove it.
+ *
+ * The registry records the stores that failed. skipped_runs counts runs a blocked dispatch skipped --
+ * that counter is incremented only where the scheduler calls the blocked path, which is not wired in C
+ * yet, so it stays 0 while writability is a genuine probe rather than a constant.
+ */
+static char *g_degraded_dirs[16];
+static int   g_degraded_errno[16];
+static char *g_degraded_error[16];
+static long  g_degraded_skipped[16];
+static int   g_degraded_n = 0;
+
+static void record_degraded(const char *dir, int err, const char *text) {
+    for (int i = 0; i < g_degraded_n; i++)
+        if (g_degraded_dirs[i] && strcmp(g_degraded_dirs[i], dir) == 0) {
+            g_degraded_errno[i] = err;
+            free(g_degraded_error[i]);
+            g_degraded_error[i] = text ? strdup(text) : NULL;
+            return;
+        }
+    if (g_degraded_n >= (int)(sizeof g_degraded_dirs / sizeof g_degraded_dirs[0])) return;
+    g_degraded_dirs[g_degraded_n] = strdup(dir);
+    g_degraded_errno[g_degraded_n] = err;
+    g_degraded_error[g_degraded_n] = text ? strdup(text) : NULL;
+    g_degraded_skipped[g_degraded_n] = 0;
+    g_degraded_n++;
+}
+
+static void clear_degraded(const char *dir) {
+    for (int i = 0; i < g_degraded_n; i++)
+        if (g_degraded_dirs[i] && strcmp(g_degraded_dirs[i], dir) == 0) {
+            free(g_degraded_dirs[i]); g_degraded_dirs[i] = NULL;
+            free(g_degraded_error[i]); g_degraded_error[i] = NULL;
+            g_degraded_errno[i] = 0; g_degraded_skipped[i] = 0;
+        }
+}
+
+/* Returns 0 when a save would land (or the store does not exist yet), else an errno. */
+int cron_store_probe(const char *cron_dir) {
+    if (!cron_dir) return 0;
+    struct stat st;
+    if (stat(cron_dir, &st) != 0 || !S_ISDIR(st.st_mode)) return 0;
+    size_t n = strlen(cron_dir);
+    char *jobs = malloc(n + 16), *lock = malloc(n + 20);
+    if (!jobs || !lock) { free(jobs); free(lock); return 0; }
+    snprintf(jobs, n + 16, "%s%sjobs.json", cron_dir, (n && (cron_dir[n-1] == '/' || cron_dir[n-1] == '\\')) ? "" : "/");
+    snprintf(lock, n + 20, "%s%s.tick.lock", cron_dir, (n && (cron_dir[n-1] == '/' || cron_dir[n-1] == '\\')) ? "" : "/");
+    int err = 0;
+    for (int i = 0; i < 2 && !err; i++) {
+        const char *target = i == 0 ? jobs : lock;
+        if (access(target, F_OK) == 0 && access(target, W_OK) != 0) err = EACCES;
+    }
+    if (!err) {
+        char *tpl = malloc(n + 24);
+        if (tpl) {
+            snprintf(tpl, n + 24, "%s%s.probe_XXXXXX", cron_dir, (n && (cron_dir[n-1] == '/' || cron_dir[n-1] == '\\')) ? "" : "/");
+            int fd = mkstemp(tpl);
+            if (fd < 0) {
+                err = errno ? errno : EACCES;
+            } else {
+                /* stage about jobs.json + one page, like the reference, so a full target fails here */
+                long size = 4096;
+                struct stat js;
+                if (stat(jobs, &js) == 0) size = (long)js.st_size + 4096;
+                char chunk[65536];
+                memset(chunk, 0, sizeof chunk);
+                long left = size;
+                while (left > 0) {
+                    size_t want = (size_t)(left > (long)sizeof chunk ? (long)sizeof chunk : left);
+                    ssize_t w = write(fd, chunk, want);
+                    if (w <= 0) { err = errno ? errno : EIO; break; }
+                    left -= w;
+                }
+                close(fd);
+                unlink(tpl);
+            }
+            free(tpl);
+        }
+    }
+    free(jobs); free(lock);
+    if (err) record_degraded(cron_dir, err, strerror(err));
+    else clear_degraded(cron_dir);
+    return err;
+}
+
+int cron_store_degraded_count(void) { return g_degraded_n; }
+
+/* hermes.cron.store.skipped_runs: sum of runs a blocked dispatch skipped. */
+long cron_store_skipped_runs(void) {
+    long total = 0;
+    for (int i = 0; i < g_degraded_n; i++) total += g_degraded_skipped[i];
+    return total;
+}
