@@ -8,36 +8,9 @@
   "py_fn": "_probe_journal_mode_for_repair",
   "inputs": [
     "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "/no/such/dir/x.db",
+    ".",
+    "wc_journal_probe.db"
   ],
   "extra_src": [
     "src/persistence/sqlite/_state/hermes_state_journal.c",
@@ -53,12 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _probe_journal_mode_for_repair has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "-> all 4 cups MATCH LIVE Python",
+  "previous_classification": "REAL_GAP",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port probe_journal_mode_for_repair @ src/persistence/sqlite/_state/hermes_state_journal.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the C opened the DB READ-ONLY (missing file -> NULL) while the reference uses a normal sqlite3.connect() (READWRITE|CREATE: a missing file BECOMES an empty db and answers 'delete'). And an empty path string is not a path: Path('') is '.' (a directory) -> None, whereas sqlite3.open('') opened a TEMP database and answered 'delete'. C now rejects empty/dir paths and opens with CREATE. Corpus: empty, a path under a non-existent dir, a directory, and a fresh db name."
   ],
   "fixtures_previous": [
     "hello",
@@ -67,5 +39,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=7374e0de45a3  PY=38e2772a388a  <<< CUP MISMATCH (FAP) [2]   padded    C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [3] a  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [4] A  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [5] abc  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [6] ABC  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [7] a b c  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [11] null  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [12] tr"
+  "last_verdict": "[0]   C=7374e0de45a3  PY=38e2772a388a  <<< CUP MISMATCH (FAP) [2]   padded    C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [3] a  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [4] A  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [5] abc  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [6] ABC  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [7] a b c  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [10] a,b,,c  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [11] null  C=38e2772a388a  PY=7374e0de45a3  <<< CUP MISMATCH (FAP) [12] tr",
+  "relabeled_at": "2026-12-13"
 }

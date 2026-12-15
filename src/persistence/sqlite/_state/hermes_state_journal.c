@@ -87,9 +87,17 @@ bool apply_durability_barriers(sqlite3 *conn) {
 /* PoP: probe_journal_mode_for_repair @ persistence/sqlite/_state/repair.py:_probe_journal_mode_for_repair */
 const char *probe_journal_mode_for_repair(const char *db_path) {
     static char mode[32];
-    if (!db_path) return NULL;
+    /* Reference: _repair_conn(db_path) -- a sqlite3.connect() (READWRITE|CREATE), NOT read-only; a missing
+     * file is CREATED as an empty DB and reports journal_mode "delete". An empty path string is NOT a path:
+     * Path("") is "." (a directory), sqlite3.open("") would open a TEMP database and answer "delete".
+     * Measured: '' -> None, 'padded' (missing) -> 'delete'. */
+    if (!db_path || !*db_path) return NULL;
+    {
+        struct stat stbuf;
+        if (stat(db_path, &stbuf) == 0 && S_ISDIR(stbuf.st_mode)) return NULL;
+    }
     sqlite3 *conn = NULL;
-    if (sqlite3_open_v2(db_path, &conn, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK) {
+    if (sqlite3_open_v2(db_path, &conn, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL) != SQLITE_OK) {
         if (conn) sqlite3_close(conn);
         return NULL;
     }
