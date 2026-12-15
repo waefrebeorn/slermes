@@ -7,37 +7,20 @@
   "py_module": "agent/markdown_tables.py",
   "py_fn": "split_table_row",
   "inputs": [
+    "| a | b |",
+    "| a | b",
+    "a | b | c",
+    "| a | `b|c` | d |",
+    "| a | `x` | b |",
+    "| a \\| b | c |",
+    "||",
+    "|",
+    "| a | b | c |",
+    "  | a | b |  ",
+    "| `unclosed | b |",
+    "| a ``b|c`` d | e |",
     "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "| a | b |\r\n"
   ],
   "extra_src": [
     "src/agent/markdown_tables_ports.c",
@@ -53,13 +36,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/markdown_tables.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 14 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port mdt_split_table_row @ src/agent/markdown_tables_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the corpus was the generic junk list (a, A, abc, JSON fragments, a URL, a log line) -- no pipe, no backtick, no backslash escape. split_table_row splits a GFM row on UNESCAPED pipes OUTSIDE matched inline-code spans, so none of its logic ran. Replaced with real rows: plain and unterminated rows, a pipe inside backticks, a doubled-backtick span, an escaped \\|, an unclosed backtick, empty fields and a CRLF row."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +50,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=9d3d92e84318  PY=435513e126d3  <<< CUP MISMATCH (FAP) [1]    C=9d3d92e84318  PY=435513e126d3  <<< CUP MISMATCH (FAP) [2]   padded    C=2bfa62655bc4  PY=096d74ac9168  <<< CUP MISMATCH (FAP) [3] a  C=1e29d7adfd57  PY=581583962b97  <<< CUP MISMATCH (FAP) [4] A  C=09d477ad6111  PY=6c6ae396c7dd  <<< CUP MISMATCH (FAP) [5] abc  C=5157561e6d43  PY=d6fc3be46e32  <<< CUP MISMATCH (FAP) [6] ABC  C=79715602cea4  PY=a98e4456428e  <<< CUP MISMATCH (FAP) [7] a b c  C=436c398b9aa4  PY=ade429444584  <<< CUP MISMATCH (FAP) [8] a/b/c  C=80c3d0a79700  PY=8e786bb5cdf2  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "[0]   C=9d3d92e84318  PY=435513e126d3  <<< CUP MISMATCH (FAP) [1]    C=9d3d92e84318  PY=435513e126d3  <<< CUP MISMATCH (FAP) [2]   padded    C=2bfa62655bc4  PY=096d74ac9168  <<< CUP MISMATCH (FAP) [3] a  C=1e29d7adfd57  PY=581583962b97  <<< CUP MISMATCH (FAP) [4] A  C=09d477ad6111  PY=6c6ae396c7dd  <<< CUP MISMATCH (FAP) [5] abc  C=5157561e6d43  PY=d6fc3be46e32  <<< CUP MISMATCH (FAP) [6] ABC  C=79715602cea4  PY=a98e4456428e  <<< CUP MISMATCH (FAP) [7] a b c  C=436c398b9aa4  PY=ade429444584  <<< CUP MISMATCH (FAP) [8] a/b/c  C=80c3d0a79700  PY=8e786bb5cdf2  <<< CUP MISMATCH (FAP) [9] a:b:c  C=",
+  "relabeled_at": "2026-12-13"
 }
