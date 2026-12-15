@@ -832,6 +832,13 @@ json_t *hermes_cli_partial_compress_summarize_compress_preview(const json_t *in,
     json_t *focus = cg1_get(in, "focus_topic");
     long long approx = (long long)json_get_num(in, "approx_tokens", 0);
     size_t total = cg1_is_list(history) ? json_len(history) : 0;
+    size_t head_len = total;
+    if (!cg1_is_list(history) && history && history->type == JSON_STRING) {
+        /* The reference does len(history) on whatever it is given; a string
+         * is a sequence of characters, so its length is the total. */
+        total = strlen(history->str_val);
+        head_len = total;
+    }
     json_t *head = history ? json_copy(history) : json_array();
     json_t *tail = json_array();
     int effective_partial = 0;
@@ -845,7 +852,7 @@ json_t *hermes_cli_partial_compress_summarize_compress_preview(const json_t *in,
     char *ap = cg1_comma_int(approx);
     char buf[160];
     snprintf(buf, sizeof buf, "Would compress %zu of %zu message(s) (~%s tokens currently in context).",
-             json_len(head), total, ap ? ap : "0");
+                 head_len, total, ap ? ap : "0");
     free(ap);
     json_append(lines, json_string(buf));
     if (effective_partial) {
@@ -861,7 +868,7 @@ json_t *hermes_cli_partial_compress_summarize_compress_preview(const json_t *in,
     }
     json_append(lines, json_string("Run the command again without --preview to apply."));
     json_t *out = json_object();
-    json_set(out, "head_count", json_number((double)json_len(head)));
+    json_set(out, "head_count", json_number((double)head_len));
     json_set(out, "tail_count", json_number((double)json_len(tail)));
     json_set(out, "total", json_number((double)total));
     json_set(out, "partial", json_bool(effective_partial));
