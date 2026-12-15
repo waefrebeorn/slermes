@@ -2004,11 +2004,60 @@ bool coding_ctx_has_code_files(const char *root) {
 
 /* ── _resolve_cwd (L?) ── */
 /* PoP: coding_ctx_resolve_cwd @ agent/coding_context.py:_resolve_cwd */
+
+/* The reference is `return Path(cwd).expanduser()` -- a Path object, so the STRING it yields is already
+ * normalised:
+ *   - "~" / "~/x" expand to the home directory (measured on this box: "~/x" -> C:\\Users\\eman5\\x)
+ *   - separators collapse: "a//b" -> "a\\b", "./rel/path" -> "rel\\path", trailing "a/" -> "a"
+ *   - on Windows the separator is a BACKSLASH, so "a/b/c" -> "a\\b\\c" and "C:/x" -> "C:\\x"
+ * Returning the argument verbatim was right only for a bare name with no separator, no dot component and
+ * no tilde -- exactly the case the old corpus (a, A, abc, 'a b c') exercised. */
+static int pctx_is_sep(char c) { return c == '/' || c == '\\'; }
+
 char *coding_ctx_resolve_cwd(const char *cwd) {
-    if (cwd && *cwd) return xstrdup(cwd);
-    const char *env_cwd = getenv("PWD");
-    if (env_cwd) return xstrdup(env_cwd);
-    return xstrdup(".");
+    if (!cwd || !*cwd) {
+        const char *env_cwd = getenv("PWD");
+        if (env_cwd) return xstrdup(env_cwd);
+        return xstrdup(".");
+    }
+    char buf[4096];
+    size_t bn = 0;
+    const char *in = cwd;
+    if (cwd[0] == '~' && (cwd[1] == '\0' || pctx_is_sep(cwd[1]))) {
+        const char *home = getenv("USERPROFILE");
+        if (!home || !*home) home = getenv("HOME");
+        if (home && *home) {
+            size_t hl = strlen(home);
+            if (hl >= sizeof buf) hl = sizeof buf - 1;
+            memcpy(buf, home, hl);
+            bn = hl;
+            in = cwd + 1;
+        }
+    }
+#ifdef _WIN32
+    const char sep = '\\';
+#else
+    const char sep = '/';
+#endif
+    int rooted = (bn == 0 && pctx_is_sep(in[0]));
+    size_t cap = sizeof buf;
+    size_t out = bn;
+    const char *q = in;
+    if (rooted) { while (pctx_is_sep(*q)) q++; buf[out++] = sep; }
+    while (*q) {
+        while (pctx_is_sep(*q)) q++;
+        if (!*q) break;
+        const char *start = q;
+        while (*q && !pctx_is_sep(*q)) q++;
+        size_t len = (size_t)(q - start);
+        if (len == 1 && start[0] == '.') continue;      /* Path drops "." components */
+        if (out > 0 && buf[out - 1] != sep && out + 1 < cap) buf[out++] = sep;
+        if (out + len >= cap) len = cap - out - 1;
+        memcpy(buf + out, start, len);
+        out += len;
+    }
+    buf[out] = '\0';
+    return xstrdup(out ? buf : ".");
 }
 
 /* ── _git_root (L?) ── */
