@@ -35,21 +35,19 @@ int hermes_cli_web_models_validate_reference_timeout(const char *value, double *
 
 /* superseded by flow port (PoP credit moved there; wave13 DUP fix) */
 int hermes_cli_web_models_u_validate_reference_timeout(const char *arg) {
-    /* Python: reject JSON booleans / non-finite values before float coercion.
-     * Arg = "value_type\tvalue" (bool/int/float/str/null). */
-    if (!arg || !*arg) { printf("0\n"); return 0; }
-    const char *t1 = strchr(arg, '\t');
-    const char *type_str = arg;
-    const char *value_str = t1 ? t1+1 : "";
-    int type_len = t1 ? (int)(t1 - arg) : (int)strlen(arg);
-    if (strncmp(type_str, "bool", type_len) == 0) {
-        printf("ValueError: reference_timeout must be a finite positive number\n");
-        return 1;
-    }
-    if (strncmp(type_str, "null", type_len) == 0 || strncmp(value_str, "", sizeof("") - 1) == 0) {
-        printf("None (null or empty)\n");
+    /* Python _validate_reference_timeout(value): None/"" -> None; booleans and
+     * non-numeric / non-finite / <=0 -> ValueError; else the float. */
+    if (!arg || !strcmp(arg, "NULL") || !arg[0]) { printf("\n"); return 0; }
+    if (strcasecmp(arg, "true") == 0 || strcasecmp(arg, "false") == 0) {
+        printf("ERROR:ValueError\n");
         return 0;
     }
-    printf("%s\n", value_str);
+    char *end = NULL;
+    double v = strtod(arg, &end);
+    if (end == arg || *end != '\0' || !isfinite(v) || v <= 0.0) { printf("ERROR:ValueError\n"); return 0; }
+    char num[64];
+    snprintf(num, sizeof num, "%g", v);
+    if (!strpbrk(num, ".eE")) strncat(num, ".0", sizeof num - strlen(num) - 1);
+    printf("%s\n", num);
     return 0;
 }
