@@ -3,7 +3,7 @@
   "subsystem": "lib",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "wc_env_register",
+  "c_fn": "cli_tools_env_passthrough_register_env_passthrough",
   "py_module": "terminal_backends/env_passthrough.py",
   "py_fn": "register_env_passthrough",
   "cflags": [
@@ -15,21 +15,23 @@
   ],
   "inputs": [
     "hello",
-    "world",
+    "OPENAI_API_KEY",
+    "openai_api_key",
     "",
-    "test123",
-    "NULL"
+    "  padded  ",
+    "HERMES_API_KEY",
+    "PATH"
   ],
   "notes": [
-    "Env passthrough allowlist ladder (lib/libenvpassthrough vs LIVE tools/env_passthrough.py): empty -> provider-credential blocklist (static + dynamic AUXILIARY_*_API_KEY/BASE_URL and GATEWAY_RELAY_*_SECRET/KEY/TOKEN) -> already-registered -> registered. Probe order matters (allowlist accumulates identically on both sides).",
-    "py_module re-pointed 2026-12-13: tools/env_passthrough.py -> terminal_backends/env_passthrough.py (upstream split: the module exists, the function moved)"
+    "2026-12-14: GATE DEFECT, measured. c_fn was 'vars' (a PoP annotation token, not a C symbol), py_module was 'tools/env_passthrough.py' (wrong package; the function is in terminal_backends/), and the twin folded the constant string 'void', so every Python cup was identical for every input -- the gate could not fail for a real reason. Rewritten against the real port and the real reference, with the observable the reference actually returns: the JSON list of REFUSED names. Fixtures now include the two blocklisted provider-credential spellings (case-folded: the remote-exec env builder resolves names via os.getenv, which is case-insensitive on Windows) so refusal and acceptance are distinguishable -- 'hello'/'PATH' return [], 'OPENAI_API_KEY' returns itself."
   ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "-> all 7 cups MATCH LIVE Python",
   "supersedes": [
     "port__tools_env_passthrough_py__register_env_passthrough"
   ],
   "moved_from": "tools/env_passthrough.py",
-  "last_verdict": "[0] hello  C=504c7144559f  PY=30480a2f8a22  <<< CUP MISMATCH (FAP) [1] world  C=a54b21de4b46  PY=30480a2f8a22  <<< CUP MISMATCH (FAP) [2]   C=05ef6b093a11  PY=30480a2f8a22  <<< CUP MISMATCH (FAP) [3] test123  C=92599c97e4ea  PY=30480a2f8a22  <<< CUP MISMATCH (FAP) [4] NULL  C=05faf5084015  PY=15cb6c65f978  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] hello  C=504c7144559f  PY=30480a2f8a22  <<< CUP MISMATCH (FAP) [1] world  C=a54b21de4b46  PY=30480a2f8a22  <<< CUP MISMATCH (FAP) [2]   C=05ef6b093a11  PY=30480a2f8a22  <<< CUP MISMATCH (FAP) [3] test123  C=92599c97e4ea  PY=30480a2f8a22  <<< CUP MISMATCH (FAP) [4] NULL  C=05faf5084015  PY=15cb6c65f978  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

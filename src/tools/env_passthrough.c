@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "json.h"
 
 /* Secret-scope functions are declared in port_agent_secret_scope.c
  * (no shared header yet) — declare their signatures here. */
@@ -113,13 +114,25 @@ int cli_tools_env_passthrough__is_hermes_provider_credential(const char *name)
     return (int)env_passthrough_is_blocked(name);
 }
 
-/* PoP: vars @ tools/env_passthrough.py:register_env_passthrough */
+/* PoP: cli_tools_env_passthrough_register_env_passthrough @ tools/env_passthrough.py:register_env_passthrough */
 
-/* Port of Python tools/env_passthrough.py:register_env_passthrough */
-/* Register env var names as allowed. Blocked vars (Hermes provider creds) are skipped. */
-void cli_tools_env_passthrough_register_env_passthrough(const char **names, int count)
+/* Port of Python terminal_backends/env_passthrough.py:register_env_passthrough
+ *
+ * THE RETURN VALUE IS THE POINT. The reference ends with
+ *
+ *     return [n for n in names if n and n not in _get_allowed()]
+ *
+ * -- the names that were REFUSED, so the caller can tell the user rather than only log it. This port
+ * returned void, so a skill asking for a blocked provider credential got silence: the credential was
+ * correctly not registered, and nobody was told. Signature changed to return the refused list; the
+ * function had no callers, so nothing else moves.
+ *
+ * (The PoP name above was the annotation token "vars", which is what the gate builder turned into the
+ * symbol name `wc_env_register` -> `vars`; hence a gate that measured nothing.) */
+json_t *cli_tools_env_passthrough_register_env_passthrough(const char **names, int count)
 {
-    if (!names || count <= 0) return;
+    json_t *refused = json_array();
+    if (!names || count <= 0) return refused;
 
     for (int i = 0; i < count; i++) {
         if (!names[i] || !*names[i]) continue;
@@ -143,6 +156,23 @@ void cli_tools_env_passthrough_register_env_passthrough(const char **names, int 
         env_passthrough_register(trimmed);
         hermes_log(LOG_DEBUG, "env_passthrough", "Registered %s", trimmed);
     }
+    /* Names that did not end up in the allowed set: blocked credentials, and (matching the reference's
+     * `n not in _get_allowed()` filter) anything the registry itself declined. */
+    for (int i = 0; i < count; i++) {
+        if (!names[i] || !*names[i]) continue;
+        char trimmed2[256];
+        int st = 0, en = (int)strlen(names[i]) - 1;
+        while (names[i][st] == ' ' || names[i][st] == '\t') st++;
+        while (en >= st && (names[i][en] == ' ' || names[i][en] == '\t')) en--;
+        if (en < st) continue;
+        int ln = en - st + 1;
+        if (ln >= (int)sizeof(trimmed2)) ln = (int)sizeof(trimmed2) - 1;
+        memcpy(trimmed2, names[i] + st, (size_t)ln);
+        trimmed2[ln] = '\0';
+        if (!env_passthrough_is_allowed(trimmed2))
+            json_array_append(refused, json_string(trimmed2));
+    }
+    return refused;
 }
 
 

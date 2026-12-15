@@ -133,9 +133,26 @@ static int find_var(const char *name)
 bool env_passthrough_is_blocked(const char *name)
 {
     if (!name || !name[0]) return false;
-    for (int i = 0; PROVIDER_BLOCKLIST[i]; i++) {
-        if (strcmp(PROVIDER_BLOCKLIST[i], name) == 0)
-            return true;
+    /* EXACT PLUS CASE-FOLDED, because that is how the reference matches:
+     *
+     *     upper = name.upper()
+     *     return name in BLOCKLIST or upper in BLOCKLIST
+     *
+     * The reason is in the reference docstring and it is a security reason, not a style one: the remote-exec
+     * env builder resolves each registered name via os.getenv(), and on Windows the environment block is
+     * case-insensitive -- so registering ``openai_api_key`` tunnels the real ``OPENAI_API_KEY`` into the
+     * child. A plain strcmp let every lowercase spelling of a provider credential through (measured:
+     * blocked("OPENAI_API_KEY")=1, blocked("openai_api_key")=0, while CPython refuses both). */
+    char upper[256];
+    size_t i = 0;
+    for (; name[i] && i < sizeof upper - 1; i++) {
+        char ch = name[i];
+        upper[i] = (ch >= 'a' && ch <= 'z') ? (char)(ch - 'a' + 'A') : ch;
+    }
+    upper[i] = '\0';
+    for (int k = 0; PROVIDER_BLOCKLIST[k]; k++) {
+        if (strcmp(PROVIDER_BLOCKLIST[k], name) == 0) return true;
+        if (strcmp(PROVIDER_BLOCKLIST[k], upper) == 0) return true;
     }
     return false;
 }
