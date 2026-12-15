@@ -7,37 +7,12 @@
   "py_module": "agent/secret_sources/onepassword.py",
   "py_fn": "_refs_fingerprint",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
     "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "{\"a\":\"1\"}",
+    "{\"b\":\"2\",\"a\":\"1\"}",
+    "{\"item\":\"op://vault/x\"}",
+    "{\"z\":\"last\",\"a\":\"first\",\"m\":\"mid\"}",
+    "{\"same\":\"x\",\"other\":\"y\"}"
   ],
   "extra_src": [
     "src/agent/secret_sources_helpers.c",
@@ -53,13 +28,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/secret_sources/onepassword.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 6 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port op_refs_fingerprint @ src/agent/secret_sources_helpers.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: GATE DEFECT. The reference takes a dict; the harness passed the raw JSON text and the twin passed a string, so sorted(str) raised on every fixture and the Python cup was a constant ERROR. The harness now converts the JSON object into the C port's tab-separated 'name=reference' form and the twin passes a real dict. Corpus: empty, single, out-of-order keys, a secret reference, 3 keys."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +42,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=8b970403eec2  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [1]    C=51815f9dad2f  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [2]   padded    C=bf7660f7249c  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [3] a  C=751569c8c491  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [4] A  C=e37f1c3d83d0  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [5] abc  C=c1440db299e4  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [6] ABC  C=16811db400cb  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [7] a b c  C=75a21d773f85  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [8] a/b/c  C=a9e0cb0e8c3d  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "[0]   C=8b970403eec2  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [1]    C=51815f9dad2f  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [2]   padded    C=bf7660f7249c  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [3] a  C=751569c8c491  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [4] A  C=e37f1c3d83d0  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [5] abc  C=c1440db299e4  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [6] ABC  C=16811db400cb  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [7] a b c  C=75a21d773f85  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [8] a/b/c  C=a9e0cb0e8c3d  PY=7631e74d4a40  <<< CUP MISMATCH (FAP) [9] a:b:c  C=",
+  "relabeled_at": "2026-12-13"
 }

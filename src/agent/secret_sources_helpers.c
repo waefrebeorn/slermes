@@ -111,11 +111,20 @@ char *bw_token_fingerprint(const char *token) {
 /* ── 1Password helpers (agent/secret_sources/onepassword.py) ───────────── */
 
 static char *op_sha256_prefix(const char *material, int prefix_chars) {
+    /* Python fingerprint() is hashlib.sha256(...).hexdigest()[:16] -- 16 HEX CHARACTERS, i.e. 8 digest bytes.
+     * The previous loop produced prefix_chars BYTES (32 hex chars for 16), so every cache fingerprint the C
+     * computed was twice as long as the reference's. */
     unsigned char digest[SHA256_DIGEST_LENGTH];
     SHA256((const unsigned char *)material, strlen(material), digest);
-    char *out = malloc((size_t)prefix_chars * 2 + 1);
-    for (int i = 0; i < prefix_chars; i++) sprintf(out + i * 2, "%02x", digest[i]);
-    out[prefix_chars * 2] = '\0';
+    char full[SHA256_DIGEST_LENGTH * 2 + 1];
+    for (int i = 0; i < SHA256_DIGEST_LENGTH; i++) sprintf(full + i * 2, "%02x", digest[i]);
+    full[SHA256_DIGEST_LENGTH * 2] = '\0';
+    if (prefix_chars < 0) prefix_chars = 0;
+    if (prefix_chars > SHA256_DIGEST_LENGTH * 2) prefix_chars = SHA256_DIGEST_LENGTH * 2;
+    char *out = malloc((size_t)prefix_chars + 1);
+    if (!out) return strdup("");
+    memcpy(out, full, (size_t)prefix_chars);
+    out[prefix_chars] = '\0';
     return out;
 }
 
