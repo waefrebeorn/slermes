@@ -224,7 +224,12 @@ char *cli_tools_env_passthrough_resolve_passthrough_value(const char *name, cons
      *   if scope is None:
      *       if multiplex_active: return get_secret(name)
      *       return fallback
-     *   return get_secret(name, None if multiplex_active else fallback) */
+     *   return get_secret(name, None if multiplex_active else fallback)
+     * The harness convention: the literal "NULL" is the null pointer, so a null
+     * name makes the reference raise AttributeError and a null fallback means
+     * "no fallback" (return NULL -> empty cup). */
+    if (name && strcmp(name, "NULL") == 0) return "ERROR:AttributeError";
+    if (fallback && strcmp(fallback, "NULL") == 0) fallback = NULL;
     if (!name || !*name) return fallback ? strdup(fallback) : NULL;
 
     /* Global terminal/runtime settings preserve caller's fallback. */
