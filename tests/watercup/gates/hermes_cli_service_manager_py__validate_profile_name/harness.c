@@ -4,12 +4,16 @@
 #include <string.h>
 #include "watercup.h"
 
-extern int sm_validate_profile_name(const char *input);
+extern int sm_validate_profile_name(const char *name, char *err, size_t errlen);
 
 static void trace_one(const char *input) {
     WCUP_BEGIN("sm_validate_profile_name");
-    int result = sm_validate_profile_name(input);
-    WCUP_VALINT(result);
+    char err[512];
+    err[0] = '\0';
+    int result = sm_validate_profile_name(input, err, sizeof err);
+    char buf[600];
+    snprintf(buf, sizeof buf, "%d:%s", result, err);
+    WCUP_VALSTR(buf);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
