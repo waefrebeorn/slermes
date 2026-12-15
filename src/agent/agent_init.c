@@ -234,9 +234,33 @@ char *agent_agent_init_u_custom_provider_runtime_ids(const char *value) {
     /* sorted(): "custom:<name>" sorts before "<name>" only when the name's first char is > 'c' */
     const char *first = (strcmp(prefixed, norm) < 0) ? prefixed : norm;
     const char *second = (first == prefixed) ? norm : prefixed;
-    size_t need = strlen(first) + strlen(second) + 8;
-    char *out = malloc(need);
-    if (out) snprintf(out, need, "[\"%s\",\"%s\"]", first, second);
+    /* JSON-escape the identities: the reference returns them through repr of a set, so a name holding a
+     * quote, tab or newline ("x\ty", "{\"a\":1}") is escaped, not written raw into the JSON text. */
+    size_t cap = strlen(first) * 6 + strlen(second) * 6 + 16;
+    char *out = malloc(cap);
+    if (out) {
+        size_t o = 0;
+        out[o++] = '[';
+        for (int pass = 0; pass < 2; pass++) {
+            const char *str = pass ? second : first;
+            if (pass) out[o++] = ',';
+            out[o++] = '"';
+            for (const unsigned char *q = (const unsigned char *)str; *q; q++) {
+                unsigned char ch = *q;
+                if (ch == '"' || ch == '\\') { out[o++] = '\\'; out[o++] = (char)ch; }
+                else if (ch == '\n') { out[o++] = '\\'; out[o++] = 'n'; }
+                else if (ch == '\t') { out[o++] = '\\'; out[o++] = 't'; }
+                else if (ch == '\r') { out[o++] = '\\'; out[o++] = 'r'; }
+                else if (ch == '\b') { out[o++] = '\\'; out[o++] = 'b'; }
+                else if (ch == '\f') { out[o++] = '\\'; out[o++] = 'f'; }
+                else if (ch < 0x20) { o += (size_t)sprintf(out + o, "\\u%04x", ch); }
+                else out[o++] = (char)ch;
+            }
+            out[o++] = '"';
+        }
+        out[o++] = ']';
+        out[o] = '\0';
+    }
     free(norm); free(prefixed);
     return out ? out : strdup("[]");
 }
