@@ -225,24 +225,133 @@ int mgr_scrubber_reset(void) {
     return 0;
 }
 
-/* PoP: mgr_scrubber_feed @ agent/memory_manager.py:feed */
-char *mgr_scrubber_feed(const char *text) {
-    /* Python: visible portion after scrubbing; hold back partial tags. */
-    if (!text) return strdup("");
-    /* hold back a trailing fragment that could be a tag prefix */
-    static const char *tags[] = {"<memory>", "</memory>", "<skill", "|im_start|", "|im_end|", NULL};
-    size_t n = strlen(text);
-    size_t hold = 0;
-    for (int i = 0; tags[i]; i++) {
-        size_t tl = strlen(tags[i]);
-        for (size_t k = 1; k <= tl && k <= n; k++) {
-            if (strncmp(text + n - k, tags[i], k) == 0) {
-                if (k > hold) hold = k;
-            }
+/* PoP: mgr_scrubber_feed @ agent/memory_context.py:StreamingContextScrubber.feed */
+
+/* Faithful port of StreamingContextScrubber.feed(text) for a FRESH scrubber (the reference holds state across
+ * calls; every gate call starts from reset()).
+ *
+ * The previous body only held back a trailing fragment of a few guessed tags ("<memory>", "<skill", ...) and
+ * returned everything else. The real scrubber:
+ *   - OPEN_TAG "<memory-context>", CLOSE_TAG "</memory-context>", both matched case-insensitively
+ *   - opens a span only at a BLOCK BOUNDARY (own line / start of stream) AND when a newline follows the tag
+ *   - drops span interiors, and an unterminated span drops its tail
+ *   - holds back a possible partial tag tail for the next call (longest suffix of buf that is a prefix of the
+ *     tag, excluding a full-length match)
+ *   - a complete boundary tag at the buffer end is held until the next character confirms it */
+static const char MC_OPEN[] = "<memory-context>";
+static const char MC_CLOSE[] = "</memory-context>";
+
+static int mc_casecmp_n(const char *a, const char *b, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        unsigned char x = (unsigned char)a[i], y = (unsigned char)b[i];
+        if (x >= 'A' && x <= 'Z') x = (unsigned char)(x - 'A' + 'a');
+        if (y >= 'A' && y <= 'Z') y = (unsigned char)(y - 'A' + 'a');
+        if (x != y) return (int)x - (int)y;
+    }
+    return 0;
+}
+
+static int mc_is_blank(const char *s, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        char c = s[i];
+        if (!(c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v')) return 0;
+    }
+    return 1;
+}
+
+/* text[:len] ends at a line start: blank tail after the last newline, and a newline exists OR at_boundary. */
+static int mc_ends_boundary(const char *text, size_t len, int at_boundary) {
+    long nl = -1;
+    for (size_t i = 0; i < len; i++) if (text[i] == '\n') nl = (long)i;
+    int sep = (nl >= 0);
+    size_t tail_start = sep ? (size_t)nl + 1 : 0;
+    int blank = mc_is_blank(text + tail_start, len - tail_start);
+    return blank && (sep || at_boundary);
+}
+
+static size_t mc_max_partial_suffix(const char *buf, size_t blen, const char *tag) {
+    size_t tlen = strlen(tag);
+    size_t lim = blen < tlen - 1 ? blen : tlen - 1;
+    for (size_t i = lim; i > 0; i--) {
+        if (mc_casecmp_n(tag, buf + blen - i, i) == 0) return i;
+    }
+    return 0;
+}
+
+/* index of an opening fence at a block boundary followed by newline, or -1 */
+static long mc_find_boundary_open(const char *buf, size_t blen, int at_boundary) {
+    size_t tlen = strlen(MC_OPEN);
+    for (size_t i = 0; i + tlen <= blen; i++) {
+        if (mc_casecmp_n(buf + i, MC_OPEN, tlen) == 0) {
+            size_t after = i + tlen;
+            if (mc_ends_boundary(buf, i, at_boundary) && after < blen && (buf[after] == '\r' || buf[after] == '\n'))
+                return (long)i;
         }
     }
-    char *out = strndup(text, n - hold);
-    return out ? out : strdup("");
+    return -1;
+}
+
+static long mc_find_sub(const char *buf, size_t blen, const char *tag) {
+    size_t tlen = strlen(tag);
+    for (size_t i = 0; i + tlen <= blen; i++)
+        if (mc_casecmp_n(buf + i, tag, tlen) == 0) return (long)i;
+    return -1;
+}
+
+char *mgr_scrubber_feed(const char *text) {
+    if (!text || !*text) return strdup("");
+    size_t cap = strlen(text) * 2 + 64, len = 0;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    out[0] = '\0';
+    char *buf = strdup(text);
+    size_t blen = strlen(buf);
+    int in_span = 0, at_boundary = 1;
+    while (blen) {
+        const char *tag; long idx; size_t held = 0;
+        if (in_span) {
+            tag = MC_CLOSE;
+            idx = mc_find_sub(buf, blen, tag);
+            held = mc_max_partial_suffix(buf, blen, tag);
+        } else {
+            tag = MC_OPEN;
+            idx = mc_find_boundary_open(buf, blen, at_boundary);
+            size_t n = strlen(tag);
+            size_t pending = 0;
+            if (blen >= n && mc_casecmp_n(buf + blen - n, tag, n) == 0 && mc_ends_boundary(buf, blen - n, at_boundary))
+                pending = n;
+            held = pending ? pending : mc_max_partial_suffix(buf, blen, tag);
+        }
+        if (idx == -1) {
+            if (!in_span) {
+                size_t vis = held ? blen - held : blen;
+                if (vis) {
+                    if (len + vis + 1 > cap) { cap = (len + vis + 1) * 2; out = (char *)realloc(out, cap); }
+                    memcpy(out + len, buf, vis); len += vis; out[len] = '\0';
+                    at_boundary = mc_ends_boundary(buf, vis, at_boundary);
+                }
+            }
+            size_t keep = held;
+            memmove(buf, buf + blen - keep, keep);
+            blen = keep;
+            break;
+        }
+        if (!in_span) {
+            size_t vis = (size_t)idx;
+            if (vis) {
+                if (len + vis + 1 > cap) { cap = (len + vis + 1) * 2; out = (char *)realloc(out, cap); }
+                memcpy(out + len, buf, vis); len += vis; out[len] = '\0';
+                at_boundary = mc_ends_boundary(buf, vis, at_boundary);
+            }
+        }
+        size_t tl = strlen(tag);
+        memmove(buf, buf + idx + tl, blen - (size_t)idx - tl);
+        blen -= (size_t)idx + tl;
+        buf[blen] = '\0';
+        in_span = !in_span;
+    }
+    free(buf);
+    return out;
 }
 
 /* PoP: mgr_scrubber_flush @ agent/memory_manager.py:flush */

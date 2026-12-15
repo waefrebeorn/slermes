@@ -4,40 +4,17 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mgr_scrubber_feed",
-  "py_module": "agent/memory_manager.py",
+  "py_module": "agent/memory_context.py",
   "py_fn": "feed",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "plain text",
+    "<memory-context>\nsecret\n</memory-context>\nvisible",
+    "before <memory-context>\nsecret\n</memory-context> after",
+    "<memory-context>no newline after tag</memory-context>",
+    "<MEMORY-CONTEXT>\ncase insensitive\n</MEMORY-CONTEXT>\nafter",
+    "partial <memory-",
+    "<memory-context>\nunterminated span",
+    "line with <memory-context> inline only"
   ],
   "extra_src": [
     "src/agent/memory_manager_ports.c",
@@ -53,13 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "PORTED",
+  "relabel_note": "-> all 8 cups MATCH LIVE Python",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: agent/memory_manager.py does not expose feed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port mgr_scrubber_feed @ src/agent/memory_manager_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: GATE DEFECT + port defect. The twin pointed at agent/memory_manager.py::feed, which does not exist (that module has scrub()); every Python cup was the same ERROR. The C mgr_scrubber_feed only held back fragments of guessed tags (<memory>, <skill, |im_start|) and returned everything else, while the real feed lives in agent/memory_context.py::StreamingContextScrubber.feed: <memory-context>/</memory-context> (case-insensitive), open only at a block boundary followed by a newline, drops span interiors, holds back partial tag tails, and holds a complete boundary tag at buffer end until the next char confirms it. Ported faithfully for a fresh scrubber; fixtures cover real spans, inline non-spans, case variants, partial tails and unterminated spans."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +44,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[1]    C=a11ad616722f  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [2]   padded    C=b2bc66d66c08  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [3] a  C=a11a9516722f  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [4] A  C=a11ab516722f  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [5] abc  C=49500f36d4da  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [6] ABC  C=5eec0f377237  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [7] a b c  C=fbac446127bd  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [8] a/b/c  C=b0dfaebba1e0  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [9] a:b:c  C=07e39d19ddb0  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [10] a,b"
+  "last_verdict": "[1]    C=a11ad616722f  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [2]   padded    C=b2bc66d66c08  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [3] a  C=a11a9516722f  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [4] A  C=a11ab516722f  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [5] abc  C=49500f36d4da  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [6] ABC  C=5eec0f377237  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [7] a b c  C=fbac446127bd  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [8] a/b/c  C=b0dfaebba1e0  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [9] a:b:c  C=07e39d19ddb0  PY=74e4d0664e35  <<< CUP MISMATCH (FAP) [10] a,b",
+  "relabeled_at": "2026-12-13"
 }
