@@ -51,11 +51,41 @@ char *bw_disk_cache_path(const char *home_path) {
 }
 
 /* PoP: bw_encrypted_disk_cache_path @ agent/secret_sources/bitwarden.py:_encrypted_disk_cache_path */
+
+/* pathlib join on Windows: Path(home) / NAME. Path normalises separators to backslash, collapses repeats,
+ * strips trailing separators and drops a "." component -- Path("") is Path(".") so Path("")/NAME is just
+ * NAME. The old body hardcoded "<home>/cache/bws_cache.enc.json": a "cache" directory the reference does
+ * NOT use for this basename, and forward slashes. */
+static char *bw_join_win(const char *home, const char *name) {
+    char buf[1400];
+    snprintf(buf, sizeof buf, "%s", home ? home : "");
+    /* separators, collapse duplicates */
+    char norm[1400]; size_t o = 0;
+    for (size_t i = 0; buf[i] && o + 1 < sizeof norm; i++) {
+        char c = buf[i] == '/' ? '\\' : buf[i];
+        if (c == '\\' && o > 0 && norm[o-1] == '\\') continue;
+        norm[o++] = c;
+    }
+    norm[o] = '\0';
+    /* drop trailing separator (but keep a bare root) */
+    while (o > 1 && norm[o-1] == '\\') norm[--o] = '\0';
+    /* drop "./" prefix and a trailing "." component (Path(".") == Path("")) */
+    if (!strcmp(norm, ".")) norm[0] = '\0', o = 0;
+    else if (o >= 2 && norm[0] == '.' && norm[1] == '\\') { memmove(norm, norm + 2, o - 1); o -= 2; }
+    if (o >= 2 && norm[o-2] == '\\' && norm[o-1] == '.') { norm[o-2] = '\0'; o -= 2; }
+    char *out = (char *)malloc(o + strlen(name) + 2);
+    if (!out) return NULL;
+    if (!o) snprintf(out, strlen(name) + 1, "%s", name);
+    else snprintf(out, o + strlen(name) + 2, "%s\\%s", norm, name);
+    return out;
+}
+
 char *bw_encrypted_disk_cache_path(const char *home_path) {
-    /* resolve_cache_home(home)/cache/bws_cache.enc.json */
+    /* NULL (None) -> the resolved hermes home; a non-NULL EMPTY string is Path("") == Path(".") and joins
+     * to the bare basename -- the reference never falls back to HERMES_HOME for an explicit empty path. */
+    if (home_path && !*home_path) return bw_join_win("", "bws_cache.enc.json");
     char *home = ssh_resolve_cache_home(home_path);
-    char *out = malloc(strlen(home) + 40);
-    sprintf(out, "%s/cache/bws_cache.enc.json", home);
+    char *out = bw_join_win(home, "bws_cache.enc.json");
     free(home);
     return out;
 }
