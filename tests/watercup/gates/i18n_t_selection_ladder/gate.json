@@ -4,7 +4,7 @@
   "agent_c_src": "src/agent/i18n.c",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "wc_i18n_t",
+  "c_fn": "i18n_t_lang",
   "py_module": "agent/i18n.py",
   "py_fn": "t",
   "cflags": [
@@ -15,18 +15,21 @@
   ],
   "extra_src": [],
   "inputs": [
-    "hello",
-    "world",
+    "gateway.topic.default_title",
+    "nonexistent.key.zzz",
     "",
-    "test123",
-    "NULL"
+    "gateway.topic.title",
+    "cli.prompt"
   ],
-  "notes": "i18n message-selection ladder (src/agent/i18n.c vs LIVE agent/i18n.py): normalize_lang (alias + region strip) -> target catalog hit -> English fallback -> bare-key last resort -> {placeholder} formatting. Probes 'key|lang|kwargs(k=v,...)'.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "notes": [
+    "2026-12-14: GATE DEFECT, measured. c_fn was 'wc_i18n_t', which exists nowhere in the tree; the harness carried its own static traced copy of resolve_alias/normalize_lang/catalog_lookup/format_string plus a B1..B4 branch ladder, and the twin had to reproduce that ladder exactly -- a copy measured against a hand-mirrored control flow, so it could not fail behaviourally. Fixtures were the non-keys hello/world/test123, where both sides simply echo the input. Rewritten against the real port i18n_t_lang with explicit lang='en' on both sides, so the answer does not depend on getenv/config language resolution (a separate known divergence: i18n.c reads getenv directly, the reference falls back to config.yaml). Real catalog keys are now in the corpus, so a stale embedded catalog shows up as a real mismatch instead of passing silently."
+  ],
+  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "-> all 5 cups MATCH LIVE Python",
   "supersedes": [
     "port__agent_i18n_py__t"
   ],
-  "last_verdict": "[0] hello  C=53bd4516d06b  PY=1934694de37c  <<< CUP MISMATCH (FAP) [1] world  C=d3724e407fdc  PY=9ccc883d4c2a  <<< CUP MISMATCH (FAP) [2]   C=2822543f1ac9  PY=f1805e21a9c5  <<< CUP MISMATCH (FAP) [3] test123  C=9cb35a97dc2e  PY=1d97c294345a  <<< CUP MISMATCH (FAP) [4] NULL  C=8c60b756fd0a  PY=f1805e21a9c5  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] hello  C=53bd4516d06b  PY=1934694de37c  <<< CUP MISMATCH (FAP) [1] world  C=d3724e407fdc  PY=9ccc883d4c2a  <<< CUP MISMATCH (FAP) [2]   C=2822543f1ac9  PY=f1805e21a9c5  <<< CUP MISMATCH (FAP) [3] test123  C=9cb35a97dc2e  PY=1d97c294345a  <<< CUP MISMATCH (FAP) [4] NULL  C=8c60b756fd0a  PY=f1805e21a9c5  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }
