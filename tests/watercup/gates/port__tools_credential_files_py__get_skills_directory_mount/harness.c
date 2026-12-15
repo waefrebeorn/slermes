@@ -5,13 +5,12 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "json.h"
+#include "hermes_json.h"
 extern void json_free(json_t *);
 extern char *json_serialize(const json_t *);
 extern json_t *json_parse(const char *, char **);
 
-
-extern json_node_t* cli_tools_credential_files_get_skills_directory_mount(const char *container_base);
+extern json_t *cli_tools_credential_files_get_skills_directory_mount(const char *container_base);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s cli_tools_credential_files_get_skills_directory_mount <input>...\n", argv[0]); return 2; }
@@ -21,7 +20,7 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    json_node_t* result = cli_tools_credential_files_get_skills_directory_mount(argv[i]);
+    json_t* result = cli_tools_credential_files_get_skills_directory_mount(argv[i]);
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     char *_js = result ? json_serialize(result) : NULL;

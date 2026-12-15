@@ -11,13 +11,17 @@ extern void * discord_request(const char *method, const char *endpoint, const ch
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s discord_request <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
+    int n = argc - 2;
+    for (int i = 0; i < n; i++) {
+        const char *m = argv[2 + i];
+        const char *e = argv[2 + (i + 1) % n];
+        const char *b = argv[2 + (i + 2) % n];
         WCUP_BEGIN("discord_request");
     fflush(stdout);
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    discord_request();
+    discord_request(m, e, b);
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     WCUP_VALSTR("void");
