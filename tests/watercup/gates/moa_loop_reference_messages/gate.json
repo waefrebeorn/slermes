@@ -7,17 +7,25 @@
   "py_module": "agent/moa_loop.py",
   "py_fn": "_reference_messages",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"role\":\"user\",\"content\":\"hi\"}]",
+    "[{\"role\":\"system\",\"content\":\"sys\"},{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"assistant\",\"content\":\"hello\"}]",
+    "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"part1\"},{\"type\":\"text\",\"text\":\"part2\"}]}]",
+    "[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"x\"}}]}]",
+    "[{\"role\":\"user\",\"content\":\"   \"},{\"role\":\"user\",\"content\":\"real\"}]",
+    "[{\"role\":\"user\",\"content\":\"do it\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"ls\",\"arguments\":\"{\\\"p\\\":\\\".\\\"}\"}}]},{\"role\":\"tool\",\"content\":\"file.txt\"}]",
+    "[{\"role\":\"tool\",\"content\":\"orphan result\"}]",
+    "[{\"role\":\"assistant\",\"content\":\"thinking\"},{\"role\":\"tool\",\"content\":\"ok\",\"data_use\":[\"b\",\"a\"]}]",
+    "[]",
+    "[{\"role\":\"system\",\"content\":\"only system\"}]"
   ],
-  "notes": "Traced copy of moa_loop_wrappers.c::moa_u_reference_messages vs LIVE agent/moa_loop.py::_reference_messages. Inputs encode <scenario>\\t<state>\\t<result>; the twin maps the scenario to a synthetic conversation and derives both flags from LIVE behavior (asserting consistency, so an encoded flag that disagrees with LIVE fails loudly). The C wrapper models only two summary decisions (conversation present; trailing synthetic user appended) \u2014 its full advisory text is a fixed rendering and the per-message flattening ladder lives in the LIVE call.",
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_moa_loop_py___reference_messages both point at agent/moa_loop.py:_reference_messages. Only one claim per function may be counted, and real__agent_moa_loop_py___reference_messages is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": [
+    "2026-12-14: the C was a FAKE. moa_u_reference_messages(const char*) printf'd the docstring's description as a canned sentence ('advisory view (system dropped; tool_calls inline [called tool: ...] ...)') and returned 0 -- it never read a message, and both gates over it folded that int. Replaced with a real port of _reference_messages over JSON messages: user/assistant text flattening, image-only placeholder, skipped empty user turns, [called tool: name(args)] rendering, [tool result: ...] folding with the 4000-code-point head+tail preview, data_use merge, synthetic trailing advisory user turn, and the empty-result fallbacks."
+  ],
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__agent_moa_loop_py___reference_messages",
-  "last_verdict": "[0] hello  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [1] world  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [2]   C=b17b432b888a  PY=c5c65ac3571a  <<< CUP MISMATCH (FAP) [3] test123  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [4] NULL  C=138dc3789492  PY=628be7542d05  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] hello  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [1] world  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [2]   C=b17b432b888a  PY=c5c65ac3571a  <<< CUP MISMATCH (FAP) [3] test123  C=138dc3789492  PY=b1995f0f53b3  <<< CUP MISMATCH (FAP) [4] NULL  C=138dc3789492  PY=628be7542d05  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

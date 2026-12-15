@@ -7,11 +7,9 @@
   "py_module": "agent/moa_loop.py",
   "py_fn": "_reference_messages",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"role\":\"user\",\"content\":\"hi\"}]",
+    "[{\"role\":\"user\",\"content\":\"do it\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"ls\",\"arguments\":\"{}\"}}]},{\"role\":\"tool\",\"content\":\"a.txt\"}]",
+    "[{\"role\":\"assistant\",\"content\":\"tail\"}]"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,13 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_moa_loop_py___reference_messages both point at agent/moa_loop.py:_reference_messages. Only one claim per function may be counted, and real__agent_moa_loop_py___reference_messages is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 3 cups MATCH LIVE Python",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__agent_moa_loop_py___reference_messages"
+  "superseded_by": "real__agent_moa_loop_py___reference_messages",
+  "notes": [
+    "2026-12-14: mirrored from moa_loop_reference_messages. This gate folded the int return of the fake moa_u_reference_messages(const char*) -- always 0 -- and its fixtures were hello/world/''/test123/NULL, which are not message lists at all."
+  ],
+  "relabeled_at": "2026-12-13"
 }
