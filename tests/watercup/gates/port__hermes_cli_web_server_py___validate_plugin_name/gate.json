@@ -9,9 +9,13 @@
   "inputs": [
     "hello",
     "world",
-    "",
     "test123",
-    "NULL"
+    "",
+    "../evil",
+    "a..b",
+    "a.b",
+    "a/b",
+    "a b"
   ],
   "extra_src": [
     "lib/libjson/json.c",
