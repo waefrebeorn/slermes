@@ -405,41 +405,18 @@ void auxiliary_build_codex_headers(char *out, size_t out_size,
 /* Port of Python: _validate_base_url() (line 1852-1867)            */
 /* ================================================================== */
 
-void to_openai_base_url(char *out, size_t out_size,
-                                   const char *base_url) {
-    if (!base_url) {
-        out[0] = '\0';
-        return;
-    }
-    const char *url = base_url;
+/* _to_openai_base_url @ agent/auxiliary_openai_url.py (imported into auxiliary_client.py) */
 
-    size_t len = strlen(url);
-    char buf[512];
-    if (len >= sizeof(buf)) len = sizeof(buf) - 1;
-    memcpy(buf, url, len);
-    while (len > 0 && buf[len - 1] == '/') len--;
-    buf[len] = '\0';
-
-    static const char anthropic_suffix[] = "/anthropic";
-    size_t suffix_len = sizeof(anthropic_suffix) - 1;
-    if (len >= suffix_len &&
-        memcmp(buf + len - suffix_len, anthropic_suffix, suffix_len) == 0) {
-        if (strstr(buf, "open.bigmodel.cn") || strstr(buf, "bigmodel")) {
-            buf[len - suffix_len] = '\0';
-            snprintf(out, out_size, "%s/paas/v4", buf);
-            return;
-        }
-        buf[len - suffix_len] = '\0';
-        snprintf(out, out_size, "%s/v1", buf);
-        return;
-    }
-
-    if (strstr(buf, "api.kimi.com") && strstr(buf, "/coding")) {
-        snprintf(out, out_size, "%s/v1", buf);
-        return;
-    }
-
-    snprintf(out, out_size, "%s", buf);
+/* DELEGATES to the faithful implementation in src/agent/auxiliary_openai_url.c
+ * (w13_auxiliaryo_c4a08d_to_openai_base_url), which the gate for this function actually links. The body that
+ * used to live here was a strstr() substring match ("bigmodel", "api.kimi.com"), never stripped whitespace,
+ * wrote "/paas/v4" instead of "/coding/paas/v4" for ZAI, and rewrote every "/anthropic" URL to "/v1". */
+void to_openai_base_url(char *out, size_t out_size, const char *base_url) {
+    extern char *w13_auxiliaryo_c4a08d_to_openai_base_url(const char *base_url);
+    if (!out || out_size == 0) return;
+    char *r = w13_auxiliaryo_c4a08d_to_openai_base_url(base_url ? base_url : "");
+    snprintf(out, out_size, "%s", r ? r : "");
+    free(r);
 }
 /* Port of Python: _to_openai_base_url */
 

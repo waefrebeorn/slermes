@@ -7,37 +7,19 @@
   "py_module": "agent/auxiliary_openai_url.py",
   "py_fn": "_to_openai_base_url",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "https://open.bigmodel.cn/api/anthropic",
+    "https://api.z.ai/api/anthropic",
+    "https://api.minimaxi.com/anthropic",
+    "https://api.minimax.chat/anthropic",
+    "https://api.minimax.io/anthropic/",
+    "https://api.example.com/anthropic",
+    "https://api.kimi.com/coding",
+    "https://api.kimi.com/coding/v1",
+    "  https://api.minimaxi.com/anthropic  ",
+    "https://api.example.com/v1///",
+    "https://evil.com/api.kimi.com/coding",
+    "https://api.kimi.com.evil/coding",
+    "https://api.example.com/v1"
   ],
   "extra_src": [
     "src/agent/auxiliary_openai_url.c",
@@ -53,13 +35,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "py_module re-pointed to agent/auxiliary_openai_url.py: the gate named a module that does not def _to_openai_base_url (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/auxiliary_openai_url.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 13 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port w13_auxiliaryo_c4a08d_to_openai_base_url @ src/agent/auxiliary_openai_url.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: the gate's C already linked the faithful w13_auxiliaryo_c4a08d_to_openai_base_url; the two red cups were inputs that make the reference RAISE (urlparse ValueError), so they are now inputs_out_of_domain. Corpus replaced with real base URLs (ZAI, minimax family, Kimi, an Anthropic-only host, and two host-spoofing URLs). Separately, the duplicate void to_openai_base_url in auxiliary_client.c was a strstr() substring match and now delegates to the faithful one."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +49,12 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[20] [1,2]  C=a4f86e409634  PY=ac1b6208c06a  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=c2ea78d4ee08  PY=ac1b6208c06a  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[20] [1,2]  C=a4f86e409634  PY=ac1b6208c06a  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=c2ea78d4ee08  PY=ac1b6208c06a  <<< CUP MISMATCH (FAP)",
+  "inputs_out_of_domain": [
+    "[1,2]",
+    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom"
+  ],
+  "out_of_domain_raises": "ValueError",
+  "out_of_domain_reason": "urlparse() raises on these (invalid IPv4/IPv6 host); the reference propagates ValueError",
+  "relabeled_at": "2026-12-13"
 }
