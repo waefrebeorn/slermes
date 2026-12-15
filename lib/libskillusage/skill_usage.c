@@ -705,6 +705,16 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
                          char *out_msg) {
     out_msg[0] = '\0';
 
+    /* An EMPTY name builds src = "<home>/skills/" -- the skills ROOT -- whose stat() succeeds, so the
+     * archive proceeded to rename the entire skills directory into .archive/ (measured: "failed to
+     * archive: Permission denied", and on a permissive filesystem it would move every skill). The
+     * reference answers `skill '' not found` before touching the filesystem. Guard the empty name and
+     * refuse names carrying a path separator for the same reason. */
+    if (!skill_name || !*skill_name || strchr(skill_name, '/') || strchr(skill_name, '\\')) {
+        snprintf(out_msg, SKILL_USAGE_MAX_VALUE, "skill '%s' not found", skill_name ? skill_name : "");
+        return -1;
+    }
+
     /* Find the skill directory */
     char skills_dir[SKILL_USAGE_MAX_PATH];
     snprintf(skills_dir, sizeof(skills_dir), "%s/skills", hermes_home);
