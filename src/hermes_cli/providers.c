@@ -121,10 +121,10 @@ int hermes_cli_providers_nous_api_mode(const char *arg) {
 }
 
 /* PoP: hermes_cli_providers_custom_provider_aliases @ hermes_cli/providers.py:custom_provider_aliases */
-int hermes_cli_providers_custom_provider_aliases(const char *arg) {
+char *hermes_cli_providers_custom_provider_aliases(const char *arg) {
     /* Python: build a frozenset of {raw, normalized, custom:slug} plus
      * custom:suffix variants. Arg = "display_name\tprovider_key". */
-    if (!arg || !*arg) { printf("[]\n"); return 0; }
+    if (!arg || !*arg) return strdup("");
     char display[512] = "";
     char pkey[512] = "";
     const char *tab = strchr(arg, '\t');
@@ -207,17 +207,26 @@ int hermes_cli_providers_custom_provider_aliases(const char *arg) {
         }
     }
 
-    /* JSON array output */
-    printf("[");
-    for (size_t i = 0; i < n; i++) {
-        printf("\"%s\"", aliases[i]);
-        if (i + 1 < n) printf(",");
+    /* OBSERVABLE: the alias set as a sorted '|'-joined string. The reference returns a frozenset, so its
+     * iteration order is arbitrary -- folding str(frozenset) (what the twin used to do) compares two
+     * unordered reprs and can never be stable. Sorting makes the identity order-free on both sides.
+     * Printed before as a side effect of an int-returning function, which no caller could consume. */
+    for (size_t i = 0; i < n; i++)
+        for (size_t j = i + 1; j < n; j++)
+            if (strcmp(aliases[i], aliases[j]) > 0) { char *t = aliases[i]; aliases[i] = aliases[j]; aliases[j] = t; }
+    size_t total = 1;
+    for (size_t i = 0; i < n; i++) total += strlen(aliases[i]) + 1;
+    char *out = (char *)malloc(total);
+    if (out) {
+        out[0] = '\0';
+        for (size_t i = 0; i < n; i++) {
+            if (i) strcat(out, "|");
+            strcat(out, aliases[i]);
+        }
     }
-    printf("]\n");
-
     for (size_t i = 0; i < n; i++) free(aliases[i]);
     free(aliases);
-    return 0;
+    return out ? out : strdup("");
 }
 
 /* ── URL hostname helpers (mirrors utils.urls) ─────────────────────── */
