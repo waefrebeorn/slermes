@@ -568,8 +568,14 @@ int mm_is_local_endpoint(const char *base_url)
         if (parse_ipv4(host, &a, &b, &c, &d)) {
             (void)c;
             (void)d;
+            /* the reference is `addr.is_private or addr.is_loopback or addr.is_link_local or
+             * addr in _TAILSCALE_CGNAT`, and is_link_local is 169.254.0.0/16 -- it was the one range this
+             * ladder never had. Measured: is_local_endpoint("http://169.254.1.1/v1") is True in CPython and
+             * was False here, so an Ollama/LM-Studio box on a link-local address never got the local timeout
+             * auto-bump. 13 of 14 URL fixtures already matched, which is what made this the only red cup. */
             if (a == 10 || (a == 172 && b >= 16 && b <= 31)
                 || (a == 192 && b == 168) || (a == 100 && b >= 64 && b <= 127)
+                || (a == 169 && b == 254)
                 || a == 127 || a == 0)
                 return 1;
             return 0;

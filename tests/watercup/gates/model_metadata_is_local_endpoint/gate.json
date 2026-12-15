@@ -3,21 +3,33 @@
   "subsystem": "agent",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "wc_is_local_endpoint",
+  "c_fn": "mm_is_local_endpoint",
   "py_module": "agent/model_metadata.py",
   "py_fn": "is_local_endpoint",
   "inputs": [
-    "hello",
-    "world",
+    "http://127.0.0.1:11434/v1",
+    "http://10.0.0.5:8000/v1",
+    "http://172.16.4.9/v1",
+    "http://192.168.1.20:1234/v1",
+    "http://169.254.1.1/v1",
+    "http://100.64.0.7:11434/v1",
+    "http://localhost:11434/v1",
+    "http://ollama:11434/v1",
+    "http://host.docker.internal:11434/v1",
+    "http://[::1]:11434/v1",
+    "https://api.openai.com/v1",
+    "https://inference-api.nousresearch.com/v1",
     "",
-    "test123",
-    "NULL"
+    "not a url"
   ],
-  "notes": "Local-endpoint detection (LIVE agent/model_metadata.py::is_local_endpoint vs traced copy of src/agent/provider_metadata.c::is_local_endpoint). Ladder: empty guard, host V event, known-local hosts, container DNS suffixes, IPv4 parse + seven range rungs (loopback/RFC1918 x2/link-local/CGNAT/0-net), IPv6 parse guard. The twin decomposes LIVE semantics (urlparse hostname + ipaddress octets) in C rung order AND asserts equality with a direct LIVE call on every input. KNOWN DIVERGENCES (documented, avoided by inputs): LIVE treats dot-less hostnames as local and accepts broader suffix forms; C has neither rule \u2014 inputs use dotted/IP/localist hosts only. Bare IPv6 literals excluded from this gate.",
-  "previous_classification": "REAL_GAP",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and agent_model_metadata_py__is_local_endpoint both point at agent/model_metadata.py:is_local_endpoint. Only one claim per function may be counted, and agent_model_metadata_py__is_local_endpoint is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": [
+    "2026-12-14: GATE DEFECT, measured. It traced a SECOND implementation (provider_metadata.c::is_local_endpoint) that no caller uses -- process_transport.c calls mm_is_local_endpoint -- and required the twin to mirror a B1..B5 rung ladder branch-for-branch. Its fixtures were 'hello'/'world'/''/'test123'/'NULL', which are not endpoints, so it measured the ladder and nothing about endpoint classification (a crash here means Ollama/LM-Studio timeouts stop being auto-bumped over Tailscale, RFC-1918 or container DNS). Rewritten against the real port with base URLs covering loopback, 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10, an unqualified host, container-internal DNS, bracketed IPv6 loopback, and public hosts that must be false."
+  ],
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "-> all 14 cups MATCH LIVE Python",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "agent_model_metadata_py__is_local_endpoint",
-  "last_verdict": "[0] hello  C=419a94088f6b  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [1] world  C=dde634818763  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [2]   C=6112d29d471f  PY=64ecca96d556  <<< CUP MISMATCH (FAP) [3] test123  C=ed3431127550  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [4] NULL  C=1f474c636902  PY=64ecca96d556  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0] hello  C=419a94088f6b  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [1] world  C=dde634818763  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [2]   C=6112d29d471f  PY=64ecca96d556  <<< CUP MISMATCH (FAP) [3] test123  C=ed3431127550  PY=64ecc996d556  <<< CUP MISMATCH (FAP) [4] NULL  C=1f474c636902  PY=64ecca96d556  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }
