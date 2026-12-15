@@ -375,7 +375,26 @@ def call_fn(fn, inp, inputs, idx=0):
         vals = [inp] + [inputs[(idx + j) % n] for j in range(1, np)]
         args = [_coerce_param(pos[j], vals[j]) for j in range(len(pos))]
         kwargs = {p.name: _coerce_param(p, vals[len(pos) + i]) for i, p in enumerate(kw)}
-        return _resolve_coroutine(fn(*args, **kwargs))
+        try:
+            return _resolve_coroutine(fn(*args, **kwargs))
+        except TypeError as exc:
+            # A POSITIONAL parameter WITH a default (tz=None, limit=..., flags=...) is the function's own
+            # policy, not an input. Filling it from the walk hands the function the NEXT FIXTURE as that
+            # argument -- format_message_timestamp(ts, tz=None) received a str as tz and raised
+            # "tzinfo argument must be None or of a tzinfo subclass" on every input, so every Python cup
+            # was the same ERROR:TypeError and the gate measured nothing. If a required-only call succeeds,
+            # that IS the reference's behaviour for a 1-argument call (what the C harness makes).
+            _EMPTY = pos[0].empty
+            if any(q.default is not _EMPTY for q in pos):
+                k = 0
+                while k < len(pos) and pos[k].default is _EMPTY:
+                    k += 1
+                if k < len(pos):
+                    try:
+                        return _resolve_coroutine(fn(*args[:k], **kwargs))
+                    except TypeError:
+                        pass
+            raise exc
     try:
         return _resolve_coroutine(fn(inp))
     except TypeError:

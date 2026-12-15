@@ -21,25 +21,101 @@ static char *lowerdup(const char *s) {
 }
 
 /* PoP: mts_coerce_message_timestamp @ gateway/message_timestamps.py:coerce_message_timestamp */
+
+/* Reference:
+ *   text = ts_value.strip()
+ *   _TIMESTAMP_PREFIX_RE match -> _parse_timestamp_match (human "[Tue 2026-04-28 13:40:53 CEST]" or bracketed ISO)
+ *   else float(text)                       -> epoch (0 allowed, negatives allowed but ref format raises on Windows)
+ *   else _parse_iso(text, tz): datetime.fromisoformat(text) | strptime("%Y-%m-%dT%H:%M:%S%z")
+ *        naive dt (no offset)   -> dt.astimezone()  => interpret as LOCAL wall time
+ *        aware dt (Z or ±HH:MM) -> exact offset
+ *   anything else -> None.
+ * The previous body used strtol (v > 0) so "0"/"1.5"/negatives were refused, and sscanf() on the ISO text
+ * IGNORED the suffix entirely: a naive "2026-04-28T13:40:53" was treated as UTC instead of local, and
+ * "+02:00" was dropped. */
 long mts_coerce_message_timestamp(const char *value) {
-    /* Python: epoch number or iso parse; -1 on failure. */
-    if (!value || !*value) return -1;
+    if (!value) return -1;
+    char buf[256];
+    snprintf(buf, sizeof buf, "%s", value);
+    char *p = buf;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') p++;
+    size_t L = strlen(p);
+    while (L > 0 && (p[L-1] == ' ' || p[L-1] == '\t' || p[L-1] == '\n' || p[L-1] == '\r' || p[L-1] == '\f' || p[L-1] == '\v')) p[--L] = '\0';
+    if (!*p) return -1;
+    /* numeric (float) */
     char *end = NULL;
-    long v = strtol(value, &end, 10);
-    if (end != value && *end == '\0' && v > 0) return v;
-    /* try iso: YYYY-MM-DD... */
-    int y = 0, mo = 0, d = 0, h = 0, mi = 0, s = 0;
-    if (sscanf(value, "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &s) >= 3) {
+    double dv = strtod(p, &end);
+    if (end != p && *end == '\0') {
+        if (dv < 0) return -1;          /* fromtimestamp raises on Windows -> "" */
+        if (dv > 4102444800.0) return -1; /* 2100: outside platform localtime range */
+        return (long)dv;
+    }
+    /* "[Tue 2026-04-28 13:40:53 CEST]" (human) or "[2026-04-13T17:02:06+0200]" (old ISO): the reference runs
+     * _TIMESTAMP_PREFIX_RE first and parses the inner text. A human stamp is strptime'd WITHOUT its tz
+     * name, so it is a LOCAL wall time (measured: "[Tue 2026-04-28 13:40:53 CEST]" formats back as
+     * 13:40:53 Eastern Daylight Time, not as CEST). */
+    if (*p == '[') {
+        char inner[256];
+        snprintf(inner, sizeof inner, "%s", p + 1);
+        size_t il = strlen(inner);
+        while (il > 0 && (inner[il-1] == ']' || inner[il-1] == ' ' || inner[il-1] == '\t')) inner[--il] = '\0';
+        int y2 = 0, mo2 = 0, d2 = 0, h2 = 0, mi2 = 0, se2 = 0;
+        char dow[8];
+        if (sscanf(inner, "%3s %4d-%2d-%2d %2d:%2d:%2d", dow, &y2, &mo2, &d2, &h2, &mi2, &se2) == 7
+            && strlen(dow) == 3 && dow[0] >= 'A' && dow[0] <= 'Z') {
+            struct tm bt;
+            memset(&bt, 0, sizeof bt);
+            bt.tm_year = y2 - 1900; bt.tm_mon = mo2 - 1; bt.tm_mday = d2;
+            bt.tm_hour = h2; bt.tm_min = mi2; bt.tm_sec = se2; bt.tm_isdst = -1;
+            time_t btt = mktime(&bt);
+            return (btt == (time_t)-1) ? -1 : (long)btt;
+        }
+        /* bracketed ISO -> parse the inner text as ISO */
+        if (strchr(inner, 'T')) {
+            int y3 = 0, mo3 = 0, d3 = 0, h3 = 0, mi3 = 0, se3 = 0, n3 = 0;
+            if (sscanf(inner, "%4d-%2d-%2dT%2d:%2d:%2d%n", &y3, &mo3, &d3, &h3, &mi3, &se3, &n3) >= 6 && n3 > 0) {
+                const char *r3 = inner + n3;
+                int off3 = 0, aw3 = 0;
+                if (*r3 == 'Z' || *r3 == 'z') { aw3 = 1; off3 = 0; }
+                else if (*r3 == '+' || *r3 == '-') {
+                    int sg = (*r3 == '+') ? 1 : -1, oh = 0, om = 0;
+                    if (sscanf(r3 + 1, "%2d:%2d", &oh, &om) >= 1 || sscanf(r3 + 1, "%2d%2d", &oh, &om) >= 1)
+                        { aw3 = 1; off3 = sg * (oh * 3600 + om * 60); }
+                }
+                struct tm t3;
+                memset(&t3, 0, sizeof t3);
+                t3.tm_year = y3 - 1900; t3.tm_mon = mo3 - 1; t3.tm_mday = d3;
+                t3.tm_hour = h3; t3.tm_min = mi3; t3.tm_sec = se3;
+                time_t tt3 = aw3 ? (timegm(&t3) - off3) : (t3.tm_isdst = -1, mktime(&t3));
+                if (tt3 != (time_t)-1) return (long)tt3;
+            }
+        }
+        return -1;
+    }
+    /* ISO-8601: YYYY-MM-DDTHH:MM[:SS[.frac]][Z|±HH[:MM]] */
+    int y = 0, mo = 0, d = 0, h = 0, mi = 0, se = 0;
+    int n = 0;
+    if (sscanf(p, "%4d-%2d-%2dT%2d:%2d:%2d%n", &y, &mo, &d, &h, &mi, &se, &n) >= 6 && n > 0) {
+        const char *r = p + n;
+        /* fractional seconds */
+        if (*r == '.') { r++; while (*r >= '0' && *r <= '9') r++; }
+        int offset = 0, aware = 0;
+        if (*r == 'Z' || *r == 'z') { aware = 1; offset = 0; r++; }
+        else if (*r == '+' || *r == '-') {
+            int sign = (*r == '+') ? 1 : -1;
+            int oh = 0, om = 0;
+            if (sscanf(r + 1, "%2d:%2d", &oh, &om) >= 1 || sscanf(r + 1, "%2d%2d", &oh, &om) >= 1) {
+                aware = 1; offset = sign * (oh * 3600 + om * 60);
+            }
+        }
         struct tm t;
-        memset(&t, 0, sizeof(t));
-        t.tm_year = y - 1900;
-        t.tm_mon = mo - 1;
-        t.tm_mday = d;
-        t.tm_hour = h;
-        t.tm_min = mi;
-        t.tm_sec = s;
-        time_t tt = timegm(&t);
-        if (tt > 0) return (long)tt;
+        memset(&t, 0, sizeof t);
+        t.tm_year = y - 1900; t.tm_mon = mo - 1; t.tm_mday = d;
+        t.tm_hour = h; t.tm_min = mi; t.tm_sec = se;
+        time_t tt;
+        if (aware) { tt = timegm(&t) - offset; }
+        else { t.tm_isdst = -1; tt = mktime(&t); }
+        if (tt != (time_t)-1) return (long)tt;
     }
     return -1;
 }

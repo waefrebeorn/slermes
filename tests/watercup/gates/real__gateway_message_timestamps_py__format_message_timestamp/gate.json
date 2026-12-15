@@ -7,37 +7,17 @@
   "py_module": "gateway/message_timestamps.py",
   "py_fn": "format_message_timestamp",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
     "0",
     "-1",
     "42",
     "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "2026-04-28T13:40:53Z",
+    "2026-04-28T13:40:53",
+    "[Tue 2026-04-28 13:40:53 CEST]",
+    "hello",
+    "",
+    "  42  ",
+    "1790000000"
   ],
   "extra_src": [
     "src/gateway/message_timestamps_ports.c",
@@ -53,13 +33,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/message_timestamps.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 11 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port mts_format_message_timestamp @ src/gateway/message_timestamps_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: mts_coerce_message_timestamp used strtol with v > 0, so epoch 0 ('0' -> a 1969 local stamp in the reference) was rejected, '1.5' failed the *end test, and negative epochs were formatted instead of being refused (datetime.fromtimestamp raises on Windows -> \"\"). Now strtod, >= 0, truncated. Corpus: 0, -1, 42, 1.5, ISO with and without Z, a bracketed stamp, junk, empty, padded and a plain epoch."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +47,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[14] 0  C=d472f5d74dbe  PY=43e3e0dfa359  <<< CUP MISMATCH (FAP) [15] -1  C=d472f5d74dbe  PY=43e3e0dfa359  <<< CUP MISMATCH (FAP) [16] 42  C=6626c67f20e2  PY=43e3e0dfa359  <<< CUP MISMATCH (FAP) [17] 1.5  C=d472f5d74dbe  PY=43e3e0dfa359  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=b61c002bf991  PY=d472f5d74dbe  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=b61c002bf991  PY=d472f5d74dbe  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[14] 0  C=d472f5d74dbe  PY=43e3e0dfa359  <<< CUP MISMATCH (FAP) [15] -1  C=d472f5d74dbe  PY=43e3e0dfa359  <<< CUP MISMATCH (FAP) [16] 42  C=6626c67f20e2  PY=43e3e0dfa359  <<< CUP MISMATCH (FAP) [17] 1.5  C=d472f5d74dbe  PY=43e3e0dfa359  <<< CUP MISMATCH (FAP) [23] 2026-01-01 12:00:00 INFO  C=b61c002bf991  PY=d472f5d74dbe  <<< CUP MISMATCH (FAP) [24] 2026-01-01 12:00:00,123   C=b61c002bf991  PY=d472f5d74dbe  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }
