@@ -18,7 +18,9 @@ class _Twin(TwinBase):
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
         mod = self._mod
-        R = object.__new__(mod.GatewayRunner)
+        # the method lives on GatewayConfigLoadersMixin in gateway/run_config_loaders.py (the GatewayRunner
+        # class is in gateway/run.py, which this module does not define -> AttributeError, blind gate)
+        R = object.__new__(mod.GatewayConfigLoadersMixin)
         R.config = types.SimpleNamespace(multiplex_profiles=bool(fx.get("multiplex")))
         def _resolve(source):
             if fx.get("resolver_raises"):
