@@ -5,10 +5,12 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "watercup.h"
+#include "hermes_state_db.h"
 
-
-extern bool hermes_state_set_session_pinned(const char *db_path, const char *session_id,
+extern bool hermes_state_set_session_pinned(hermes_state_db_t *db, const char *session_id,
                         bool pinned);
+extern hermes_state_db_t *hermes_state_db_open(const char *path);
+extern void hermes_state_db_close(hermes_state_db_t *db);
 
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s hermes_state_set_session_pinned <input>...\n", argv[0]); return 2; }
@@ -18,7 +20,13 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    bool result = hermes_state_set_session_pinned(argv[i], argv[2 + (i - 2 + 1) % 5], (int)strtol(argv[2 + (i - 2 + 2) % 5], NULL, 10));
+    hermes_state_db_t *db = hermes_state_db_open(":memory:");
+    bool result = false;
+    if (db) {
+        result = hermes_state_set_session_pinned(db, argv[2 + (i - 2 + 1) % 5],
+                        (int)strtol(argv[2 + (i - 2 + 2) % 5], NULL, 10) != 0);
+        hermes_state_db_close(db);
+    }
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     WCUP_VALSTR(result ? "true" : "false");
