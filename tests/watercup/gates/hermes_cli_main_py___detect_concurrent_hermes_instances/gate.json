@@ -31,5 +31,6 @@
   "moved_from": "hermes_cli/main.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/main.py -> hermes_cli/dashboard_procs.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

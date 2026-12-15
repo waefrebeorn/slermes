@@ -29,5 +29,6 @@
   "note": "PORTED (measured shape). Redecorate prompt cache empty-messages arm (probe-adjusted).",
   "previous_classification": "DIVERGENT",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

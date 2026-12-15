@@ -33,5 +33,6 @@
   "py_fn_repaired_from": "_is_queue_text_debounce_candidate",
   "previous_classification": "PORTED",
   "note": "PORTED (measured core). Queue mode + text + non-command + non-blank gate.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -40,5 +40,6 @@
   ],
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured: 8/8 cups MATCH LIVE Python. Python is `_infer_provider_from_url(base_url) is not None`, so the C is the same one-liner over mm_infer_provider_from_url; the gate keeps a future \"optimisation\" from growing a second, divergent recogniser beside it.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

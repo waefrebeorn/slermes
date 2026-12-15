@@ -29,5 +29,6 @@
     "hermes_cli_gateway_py__remove_legacy_hermes_units"
   ],
   "note": "PORTED (measured shape). Legacy unit removal flows (seams fed; guidance normalized).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

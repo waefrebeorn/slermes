@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py___print_linger_enable_warning"
   ],
   "note": "PORTED (measured shape). Linger warning print block (cli-bits seam).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

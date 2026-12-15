@@ -19,5 +19,6 @@
     "{\"logged_in\": true, \"paid\": false, \"access\": {\"subscription_credits_remaining\": 0.0, \"purchased_credits_remaining\": 0.0}, \"subscription\": null, \"threshold\": 10.0, \"renews_display\": \"\"}",
     "{\"logged_in\": true, \"paid\": null, \"access\": {\"purchased_credits_remaining\": 3.0}, \"subscription\": null, \"threshold\": 10.0, \"renews_display\": \"\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

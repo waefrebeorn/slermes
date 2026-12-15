@@ -94,7 +94,7 @@
     "[1,2]",
     "x\ty",
     "line1\nline2",
-    "\u00fcn\u00efcode",
+    "ünïcode",
     "2026-01-01 12:00:00 INFO gateway.run: started",
     "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
     "/tmp/a/b.txt",
@@ -104,5 +104,6 @@
     "provider/model",
     "  Mixed Case Name  "
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 31 cups MATCH LIVE Python"
 }

@@ -27,5 +27,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to strip_cache_points (bedrock_adapter_gaps.c) rendering the twin same/changed identity projection; io NULL (strip path reaches no seam). 9 discriminating cases (messages/system/tools strip vs same, multi-key cachePoint dict kept, non-list messages, unknown placement, absent kwargs twin-default arm).",
   "note": "PORTED (measured shape). Strip cache points identity arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

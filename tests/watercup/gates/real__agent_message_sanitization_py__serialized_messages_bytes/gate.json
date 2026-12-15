@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new ms98_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; route/stale/drop seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Serialized messages bytes arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

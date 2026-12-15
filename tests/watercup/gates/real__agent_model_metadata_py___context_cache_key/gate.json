@@ -35,5 +35,6 @@
   ],
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured: 7/7 cups MATCH LIVE Python. Port replaced a body that PRINTED the key and returned 0 (a CLI transcription, not a function) whose slash loop indexed past the string so it never stripped anything. rstrip('/') only -- no whitespace strip, unlike _normalize_base_url.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

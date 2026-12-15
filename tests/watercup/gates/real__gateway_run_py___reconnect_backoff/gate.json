@@ -35,5 +35,6 @@
     "gateway_run_py___reconnect_backoff"
   ],
   "note": "PORTED (measured core).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

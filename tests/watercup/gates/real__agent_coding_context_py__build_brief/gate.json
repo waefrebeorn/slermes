@@ -34,7 +34,8 @@
     "real__agent_coding_context_py__system_prompt_parts"
   ],
   "previous_classification": "DIVERGENT",
-  "relabel_note": "Re-verified 2026-12-13: both edit-format guidance strings in the port had drifted from the quarry. PATCH family now says \"send `patch` a V4A diff in its `patch` argument\" (was \"use `patch` with mode='patch' (V4A diff)\"); REPLACE family now says \"prefer `patch` with `old_string`/`new_string` \u2014 match a unique snippet and swap it. Reach for a V4A diff in its `patch` argument only when an edit genuinely spans several files at once.\" (was mode='replace'/mode='patch' wording). 10/10 MATCH, byte-identical after hex decode.",
+  "relabel_note": "Re-verified 2026-12-13: both edit-format guidance strings in the port had drifted from the quarry. PATCH family now says \"send `patch` a V4A diff in its `patch` argument\" (was \"use `patch` with mode='patch' (V4A diff)\"); REPLACE family now says \"prefer `patch` with `old_string`/`new_string` — match a unique snippet and swap it. Reach for a V4A diff in its `patch` argument only when an edit genuinely spans several files at once.\" (was mode='replace'/mode='patch' wording). 10/10 MATCH, byte-identical after hex decode.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

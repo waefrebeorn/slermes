@@ -31,5 +31,6 @@
   "previous_classification": "DUPLICATE",
   "superseded_by": "real__gateway_platforms_base_py___reply_anchor_for_event",
   "relabel_note": "-> all 4 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

@@ -26,5 +26,6 @@
   "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "note": "PORTED (measured shape). Extract api error context reason arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

@@ -42,5 +42,6 @@
   ],
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
-  "moved_from": "tools/approval_detection.py"
+  "moved_from": "tools/approval_detection.py",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

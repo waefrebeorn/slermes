@@ -35,5 +35,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to cub_count_skill_files (curator_backup_ports.c, rewritten) with twin strengthened to build the fixture tree (the generated twin built one fixed tree for every input); 11 cases (empty, basic count, node_modules excluded, dot-dir counted, nested SKILL.md counted, support-dir under skill root excluded, support-dir at tree root counted, .git excluded, root SKILL.md, scripts support excluded, case-insensitive name match in separate dirs). Port fixes vs the previous cub_count_skill_files: it skipped all dot-dirs, stopped recursing under a dir containing SKILL.md, and applied none of the EXCLUDED_SKILL_DIRS/support-dir filtering -- all now mirror is_excluded_skill_path (full-path components, support prefix probe). Unmeasured: symlinked dirs, unreadable subdirs.",
   "note": "PORTED (measured shape). Count skill files arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 11 cups MATCH LIVE Python"
 }

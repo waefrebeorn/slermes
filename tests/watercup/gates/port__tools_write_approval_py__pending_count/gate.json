@@ -10,7 +10,7 @@
   "extra_src": [
     "src/tools/write_approval.c"
   ],
-  "py_module": "tools/write_approval.py",
+  "py_module": "approval/write_approval.py",
   "py_fn": "pending_count",
   "relabel_note": "PORTED (measured 2026-12-09): new wa47_pending_count_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
@@ -18,5 +18,9 @@
     "{\"exists\": false, \"count\": 5}",
     "{\"exists\": true, \"count\": 0}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "notes": [
+    "2026-12-14: py_module re-pointed tools/write_approval.py -> approval/write_approval.py (module moved; pending_count lives there)."
+  ],
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

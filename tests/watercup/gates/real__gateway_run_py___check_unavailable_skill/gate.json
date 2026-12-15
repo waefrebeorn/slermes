@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Catalog text packs (en.yaml gateway.skills.disabled/not_installed).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

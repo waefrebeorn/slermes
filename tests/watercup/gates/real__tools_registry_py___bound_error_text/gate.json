@@ -29,6 +29,7 @@
   ],
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "Real port moved to src/tools/registry_error_text.c so the gate links it alone. Old body had TWO invented constants: cap 4000 where _MAX_TOOL_ERROR_CHARS is 2048, and marker \"...[TRUNCATED]\" where Python appends \u2026 [truncated]. It also cut at 2048 BYTES, slicing multi-byte characters; the port walks UTF-8 code points. 8/8 against live Python including exact-cap, cap+1, 1500 'e-acute' and 600 emoji. Fixtures are ASCII on purpose: main() receives ANSI argv on Windows, so a multi-byte character arrives as a single 0x8x byte and the boundary arithmetic looks wrong when it is not. The UTF-8 paths (1500 'e-acute', 600 emoji) are covered by tests/test_bound_error_text_parity.py through a raw-byte file.",
-  "evidence_level": "unclassified_form"
+  "relabel_note": "Real port moved to src/tools/registry_error_text.c so the gate links it alone. Old body had TWO invented constants: cap 4000 where _MAX_TOOL_ERROR_CHARS is 2048, and marker \"...[TRUNCATED]\" where Python appends … [truncated]. It also cut at 2048 BYTES, slicing multi-byte characters; the port walks UTF-8 code points. 8/8 against live Python including exact-cap, cap+1, 1500 'e-acute' and 600 emoji. Fixtures are ASCII on purpose: main() receives ANSI argv on Windows, so a multi-byte character arrives as a single 0x8x byte and the boundary arithmetic looks wrong when it is not. The UTF-8 paths (1500 'e-acute', 600 emoji) are covered by tests/test_bound_error_text_parity.py through a raw-byte file.",
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

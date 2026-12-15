@@ -34,5 +34,6 @@
   "supersedes": [
     "port__hermes_cli_models_py__model_supports_fast_mode"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

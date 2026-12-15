@@ -19,5 +19,6 @@
     "{\"url\": \"http://x/y.png\", \"safe\": true, \"blocked\": {}}",
     "{\"url\": \"http://x/y.png\", \"safe\": true, \"blocked\": null}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

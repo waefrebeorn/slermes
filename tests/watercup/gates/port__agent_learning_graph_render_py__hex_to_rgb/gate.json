@@ -39,5 +39,6 @@
   "out_of_domain_raises": "AttributeError",
   "notes": "Fixtures now exercise the parse paths: 6-digit, 3-digit shorthand, double #, trailing whitespace, short string, and a non-hex string.",
   "previous_classification": "REAL_GAP",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

@@ -36,5 +36,6 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "relabel_note": "Real port moved to src/gateway/platforms/content_payload.c (apicp_content_has_visible_payload) so the gate and the adapter call identical code; the adapter's own copy was WRONG -- it returned 'non-empty' and had neither the strip nor the list branch, so a turn of spaces counted as visible and an image-only turn was rejected. 17/17 against live Python covering text, whitespace, empty, text parts with blank text, image parts with no text, type normalisation, non-dict parts, and a JSON object.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 11 cups MATCH LIVE Python"
 }

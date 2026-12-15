@@ -28,5 +28,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new mc92_*_json fixture ports in src/tools/mcp_tool_schema.c (hex-wrapped fixtures; name/strip/annotation seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "REAL_GAP",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

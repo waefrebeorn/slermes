@@ -50,5 +50,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Fixes on measured port: python digit-underscore parsing fitted, strtod hex-float guard (0x10 -> default per LIVE).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 24 cups MATCH LIVE Python"
 }

@@ -52,5 +52,6 @@
     "\"\\n\""
   ],
   "out_of_domain_raises": "ValueError",
-  "out_of_domain_reason": "whitespace-only path: the reference strips first, then raises ValueError(\"Unsafe ...: empty path\") while the C returns false. A raise has no comparable cup, so those inputs are out of domain and the runner re-verifies the raise on every run."
+  "out_of_domain_reason": "whitespace-only path: the reference strips first, then raises ValueError(\"Unsafe ...: empty path\") while the C returns false. A raise has no comparable cup, so those inputs are out of domain and the runner re-verifies the raise on every run.",
+  "last_verdict": "-> all 15 cups MATCH LIVE Python"
 }

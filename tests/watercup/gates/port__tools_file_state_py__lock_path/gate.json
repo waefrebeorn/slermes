@@ -17,5 +17,6 @@
     "{\"path\": \"C:/x/y.txt\", \"result\": \"C:/x/y.txt.lock\"}",
     "{\"path\": \"rel.md\", \"result\": \"rel.md.lock\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

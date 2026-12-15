@@ -27,7 +27,8 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). 503 drain response gated on runner state.",
   "previous_classification": "DIVERGENT",
-  "relabel_note": "Re-verified 2026-12-13: aiohttp is optional in the sandbox, so api_server sets web=None and _error_response dies with NoneType.json_response \u2014 the C was right. The twin now installs a web.json_response stub (json.dumps body + status + headers, exactly aiohttp behaviour). 2/2 MATCH.",
+  "relabel_note": "Re-verified 2026-12-13: aiohttp is optional in the sandbox, so api_server sets web=None and _error_response dies with NoneType.json_response — the C was right. The twin now installs a web.json_response stub (json.dumps body + status + headers, exactly aiohttp behaviour). 2/2 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

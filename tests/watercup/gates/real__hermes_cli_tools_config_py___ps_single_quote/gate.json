@@ -41,5 +41,6 @@
   "notes": [
     "Fixtures rebuilt 2026-12-13 with real values for the signature (blind \"hello\"/\"world\" before); harness now calls the port."
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

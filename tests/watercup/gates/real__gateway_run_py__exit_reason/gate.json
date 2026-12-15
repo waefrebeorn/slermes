@@ -32,5 +32,6 @@
   "py_fn_previous": "exit_reason",
   "notes": [
     "py_fn qualified 2026-12-13: exit_reason -> GatewayRunner.exit_reason (the attribute is a class member; the bare name is not on the module)"
-  ]
+  ],
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

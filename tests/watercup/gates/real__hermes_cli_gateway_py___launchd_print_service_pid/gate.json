@@ -29,5 +29,6 @@
     "hermes_cli_gateway_py___launchd_print_service_pid"
   ],
   "note": "PORTED (measured shape). Launchctl print service pid (subprocess seam).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

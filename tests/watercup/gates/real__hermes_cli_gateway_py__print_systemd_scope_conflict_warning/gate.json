@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py__print_systemd_scope_conflict_warning"
   ],
   "note": "PORTED (measured shape). Scope conflict warning prints (guidance normalized).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

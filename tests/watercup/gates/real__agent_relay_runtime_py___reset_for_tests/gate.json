@@ -28,12 +28,13 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Reset-for-tests coordinator+registry+config fan-out (seams primed).",
   "previous_classification": "DIVERGENT",
-  "relabel_note": "Re-verified 2026-12-13: the shutdown_raises fixture makes HOST_REGISTRY.shutdown_all raise and _reset_for_tests has no try/except, so the reference propagates \u2014 a C port cannot raise, so that fixture is declared out of domain (runner re-verifies). Added a second non-raising fixture so the compared surface is not a single case. 2/3 compared MATCH + 1 verified OOD.",
+  "relabel_note": "Re-verified 2026-12-13: the shutdown_raises fixture makes HOST_REGISTRY.shutdown_all raise and _reset_for_tests has no try/except, so the reference propagates — a C port cannot raise, so that fixture is declared out of domain (runner re-verifies). Added a second non-raising fixture so the compared surface is not a single case. 2/3 compared MATCH + 1 verified OOD.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "inputs_out_of_domain": [
     "{\"fx_hex\": \"7b227475726e73223a207b227331223a20317d2c20226361636865223a207b226b223a202276227d2c202273687574646f776e5f726169736573223a20747275657d\"}"
   ],
   "out_of_domain_raises": "RuntimeError",
-  "out_of_domain_reason": "the shutdown_raises fixture makes HOST_REGISTRY.shutdown_all raise and _reset_for_tests has no try/except, so the reference propagates; a C port cannot raise, so the exception path has no comparable answer (the port records ERROR:RuntimeError as a best-effort projection)"
+  "out_of_domain_reason": "the shutdown_raises fixture makes HOST_REGISTRY.shutdown_all raise and _reset_for_tests has no try/except, so the reference propagates; a C port cannot raise, so the exception path has no comparable answer (the port records ERROR:RuntimeError as a best-effort projection)",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -29,5 +29,6 @@
     "2026-12-14: this gate was a STUB_GATE -- c_fn was '_read_cron_snapshot', which is not a C symbol (the port is he_read_cron_snapshot), and its single fixture was the sentinel {\"expected\": \"cron-snap\"}. Repointed and given a real observable: the SORTED METRIC NAMES. Values cannot be cupped because heartbeat_age_seconds and last_success_age_seconds are live floats that move on every read. Measured divergence: Python builds 7 metric groups (scheduler heartbeat, last-success age, catch-up occurrences, job metrics, running jobs, and two cron-store metrics) and returns them; the C returns \"{}\" and states in its comment that build_cron_health_snapshot is not yet ported. So the health export emits ZERO cron metrics -- a live monitoring gap, not a cosmetic one. The gate stays red until those builders are ported."
   ],
   "previous_classification": "STUB_GATE",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

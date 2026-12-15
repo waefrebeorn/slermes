@@ -23,5 +23,6 @@
   "moved_from": "tools/write_approval.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/write_approval.py -> approval/write_approval.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

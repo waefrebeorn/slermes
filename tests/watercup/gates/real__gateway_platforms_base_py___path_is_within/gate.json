@@ -34,5 +34,6 @@
   ],
   "previous_classification": "REAL_GAP",
   "relabel_note": "Real port wired: src/gateway/path_within.c, two-argument harness using the runtime's\nargv[2 + ((i-2+1) % n)] convention. Verified separately at 16/16 component splits and 99/99 pairs against\nlive Python (tests/test_path_is_within_parity.py). The inputs are chosen to exercise the property that made\nthis function interesting: \"/a/bc\" is within \"/a\" component-wise, \"C:/x\" is a different drive than \"/\",\nand \"/a/..\" keeps its \"..\" because relative_to is lexical.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

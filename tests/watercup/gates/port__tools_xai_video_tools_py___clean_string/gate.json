@@ -49,5 +49,6 @@
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
     "extra_src += src/tools/xai_video_tools.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "-> all 18 cups MATCH LIVE Python"
 }

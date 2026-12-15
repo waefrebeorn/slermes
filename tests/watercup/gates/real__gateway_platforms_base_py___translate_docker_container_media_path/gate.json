@@ -27,5 +27,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Mount seams fed; _resolve_path identity (within-check string prefix).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

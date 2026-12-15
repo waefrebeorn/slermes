@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). reply_in_thread=True default path (port has no flag).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

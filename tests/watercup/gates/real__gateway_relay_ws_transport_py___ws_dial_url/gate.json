@@ -33,5 +33,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new wt80_*_json fixture ports in src/gateway/relay/relay_ws_transport_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Ws dial url http arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

@@ -31,5 +31,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/hermes_cli/backup_gaps.c (defines c_fn default_new_file_mode; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

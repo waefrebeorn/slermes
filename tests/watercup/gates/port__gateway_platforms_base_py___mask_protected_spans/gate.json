@@ -27,5 +27,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Blockquote masking unmeasured; inline-MEDIA exception via fed validate.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

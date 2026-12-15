@@ -49,5 +49,6 @@
     "{}"
   ],
   "out_of_domain_raises": "TypeError",
-  "out_of_domain_reason": "command=None (or absent) makes _split_shell_segments run a regex/subscript on None and raise TypeError; a C port answers exc:TypeError as a projection, which has no comparable cup. Both null-command snapshots are declared out of domain; the runner re-verifies the raise."
+  "out_of_domain_reason": "command=None (or absent) makes _split_shell_segments run a regex/subscript on None and raise TypeError; a C port answers exc:TypeError as a projection, which has no comparable cup. Both null-command snapshots are declared out of domain; the runner re-verifies the raise.",
+  "last_verdict": "-> all 17 cups MATCH LIVE Python"
 }

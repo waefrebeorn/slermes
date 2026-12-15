@@ -37,5 +37,6 @@
   "classification": "PORTED",
   "measured": "GATE DEFECT",
   "note": "PORTED (measured core). Async wrapper sequence (prepare seam + bind seams fed).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

@@ -35,5 +35,6 @@
     "agent_verification_evidence_py___is_temp_script_path"
   ],
   "note": "PORTED (measured shape). Is temp script path prefixed arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

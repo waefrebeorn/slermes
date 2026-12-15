@@ -39,5 +39,6 @@
     "send_message_parse_target_ref"
   ],
   "previous_py_module": "gateway/outbound/send.py",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

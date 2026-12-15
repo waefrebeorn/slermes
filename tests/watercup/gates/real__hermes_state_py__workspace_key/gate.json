@@ -43,5 +43,6 @@
   "notes": [
     "py_fn/py_module repaired 2026-12-13 from the gate name: get_session -> persistence/conversation/sessions.py:workspace_key",
     "rewired 2026-12-13: the port existed as a static cs_workspace_key (unreachable from any harness); a JSON-in/JSON-out wrapper was added"
-  ]
+  ],
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

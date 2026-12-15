@@ -38,5 +38,6 @@
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): new fv26_resolve_focus_arg_json. wc_fast MATCH, 7 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

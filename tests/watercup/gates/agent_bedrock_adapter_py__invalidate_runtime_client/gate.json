@@ -30,5 +30,6 @@
   "supersedes": [
     "port__agent_bedrock_adapter_py__invalidate_runtime_client"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

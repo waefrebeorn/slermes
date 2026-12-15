@@ -19,5 +19,6 @@
     "{\"has_hard\": true, \"accepts_msg\": true, \"accepts_kw\": false, \"message\": null, \"tool_reason\": \"user\"}",
     "{\"has_hard\": false, \"accepts_msg\": true, \"accepts_kw\": true, \"message\": \"x\", \"tool_reason\": \"user\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

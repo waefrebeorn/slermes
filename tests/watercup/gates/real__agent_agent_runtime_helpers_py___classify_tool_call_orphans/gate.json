@@ -34,5 +34,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to classify_tool_call_orphans (agent_runtime_helpers_gaps.c) rendering the twin len|len|len|len projection; 10 cases (absent/empty twin-default orphan fixture, paired call/result, composite a|b alias matched by part, split call_id+response_item_id aliases, result-before-call still paired (full surviving set), id-less tool_call filtered out, whitespace-padded id stripped, two calls one missing, result without tool_call_id). Port implemented from the gaps stub (was constant \"[]\"): variant expansion mirrors _expand_tool_id_variants (strip, whole value plus |-split parts), two-pass orphan classification mirroring Python (surviving set complete before results are judged). Sibling gaps gates re-measure MATCH.",
   "note": "PORTED (measured shape). Classify tool call orphans counts (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

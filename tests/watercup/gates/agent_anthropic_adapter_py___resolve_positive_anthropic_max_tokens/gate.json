@@ -43,5 +43,6 @@
   "supersedes": [
     "port__agent_anthropic_adapter_py___resolve_positive_anthropic_max_tokens"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 9 cups MATCH LIVE Python"
 }

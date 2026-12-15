@@ -31,5 +31,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): new sc_escape_fences_json. wc_fast MATCH, 3 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

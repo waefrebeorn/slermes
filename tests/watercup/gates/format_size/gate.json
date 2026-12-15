@@ -23,7 +23,7 @@
     "{\"n\": 1.5}"
   ],
   "notes": [
-    "Human-readable byte sizes (B/KB/MB/GB/TB, one decimal). C port (tools/curator_backup.c::format_size) extended to TB to match LIVE hermes_cli/sizefmt.py::format_bytes (previously capped at GB \u2014 real parity gap fixed). Cup-parity across 12 sizes.",
+    "Human-readable byte sizes (B/KB/MB/GB/TB, one decimal). C port (tools/curator_backup.c::format_size) extended to TB to match LIVE hermes_cli/sizefmt.py::format_bytes (previously capped at GB — real parity gap fixed). Cup-parity across 12 sizes.",
     "extra_src += src/hermes_cli/sizefmt.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "previous_classification": "STUB_GATE",
@@ -33,5 +33,6 @@
   "evidence_level": "unclassified_form",
   "extra_src": [
     "src/hermes_cli/sizefmt.c"
-  ]
+  ],
+  "last_verdict": "-> all 14 cups MATCH LIVE Python"
 }

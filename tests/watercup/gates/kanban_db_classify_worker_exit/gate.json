@@ -28,5 +28,6 @@
   "evidence_level": "unclassified_form",
   "extra_src": [
     "src/hermes_cli/kanban_db_dispatch.c"
-  ]
+  ],
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

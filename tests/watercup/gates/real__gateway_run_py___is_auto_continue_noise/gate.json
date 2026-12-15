@@ -33,5 +33,6 @@
     "gateway_run_py___is_auto_continue_noise"
   ],
   "note": "PORTED (measured).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

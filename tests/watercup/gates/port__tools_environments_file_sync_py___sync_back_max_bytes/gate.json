@@ -46,5 +46,6 @@
   "moved_from": "tools/environments/file_sync.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/file_sync.py -> terminal_backends/file_sync.py (module moved; function present there)"
-  ]
+  ],
+  "last_verdict": "-> all 16 cups MATCH LIVE Python"
 }

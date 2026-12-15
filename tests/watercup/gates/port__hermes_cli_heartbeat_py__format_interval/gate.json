@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "harness calls hb_format_interval() (was gap_sentinel)",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

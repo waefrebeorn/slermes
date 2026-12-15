@@ -35,5 +35,6 @@
     "agent_verification_evidence_py__record_terminal_result"
   ],
   "note": "PORTED (measured shape). Record terminal result empty None arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

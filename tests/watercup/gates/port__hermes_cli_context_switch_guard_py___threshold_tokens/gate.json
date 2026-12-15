@@ -34,5 +34,6 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13 after refixturing: the old fixture 3 set threshold_percent=null, which makes the reference raise TypeError (float(None)), so it could never match. Replaced with two valid ratios (0.8/50000 -> 64000 floor, 0.25/400000 -> 100000). C unchanged; wc_run 5/5 MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

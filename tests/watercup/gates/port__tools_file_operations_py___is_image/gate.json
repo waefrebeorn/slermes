@@ -19,5 +19,6 @@
     "{\"path\": \"noext\", \"exts\": [\".png\"]}",
     "{\"path\": \".hidden\", \"exts\": [\".hidden\"]}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

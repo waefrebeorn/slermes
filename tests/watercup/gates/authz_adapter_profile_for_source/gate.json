@@ -18,7 +18,7 @@
     "{\"fx_hex\": \"7b226f776e65725f70726f66696c65223a206e756c6c2c20226964656e74697479223a206e756c6c2c2022736f757263655f70726f66696c65223a202273726370726f66227d\"}",
     "{\"fx_hex\": \"7b226f776e65725f70726f66696c65223a206e756c6c2c20226964656e74697479223a206e756c6c2c2022736f757263655f70726f66696c65223a206e756c6c7d\"}"
   ],
-  "notes": "Faithful traced copy of the ports_wrappers.c body (translation unit too heavy to link). Inputs avoid the LIVE registered-transport identity arm returning None while the flat C encoding would print the source profile \u2014 that arm is represented only as matched=0 with an empty source profile (\"\"==None both sides).",
+  "notes": "Faithful traced copy of the ports_wrappers.c body (translation unit too heavy to link). Inputs avoid the LIVE registered-transport identity arm returning None while the flat C encoding would print the source profile — that arm is represented only as matched=0 with an empty source profile (\"\"==None both sides).",
   "py_fn_repaired_from": "_adapter_profile_for_source",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
@@ -27,5 +27,6 @@
     "gateway_authz_mixin_py___adapter_profile_for_source",
     "port__gateway_authz_mixin_py___adapter_profile_for_source"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

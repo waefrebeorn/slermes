@@ -34,5 +34,6 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to biv_is_admin. wc_fast MATCH, 8 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

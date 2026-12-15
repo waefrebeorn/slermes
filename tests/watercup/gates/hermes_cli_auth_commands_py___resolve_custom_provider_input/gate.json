@@ -36,5 +36,6 @@
   "supersedes": [
     "port__hermes_cli_auth_commands_py___resolve_custom_provider_input"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

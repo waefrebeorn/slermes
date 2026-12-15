@@ -41,5 +41,6 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/credential_files.py -> terminal_backends/credential_files.py (upstream split: the module exists, the function moved)",
     "extra_src += src/tools/credential_files.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

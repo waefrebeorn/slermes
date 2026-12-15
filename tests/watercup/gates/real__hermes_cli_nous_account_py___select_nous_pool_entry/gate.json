@@ -42,5 +42,6 @@
     "{\"fx_hex\": \"7b22706f6f6c5f70726573656e74223a20747275652c20226861735f63726564656e7469616c73223a20747275652c2022656e7472696573223a205b7b226964223a20226531222c20226167656e745f6b65795f657870697265735f6174223a2022323032372d30312d30315430303a30303a30305a222c2022657870697265735f6174223a2022323032362d30362d30315430303a30303a30305a222c20227072696f72697479223a20307d5d2c20226c6f61645f726169736573223a20747275657d\"}"
   ],
   "out_of_domain_raises": "RuntimeError",
-  "out_of_domain_reason": "the fixture models a credential-store load failure; _select_nous_pool_entry does not wrap load_pool(), so the reference propagates the exception and a C port (which returns NULL) has no defined answer to compare"
+  "out_of_domain_reason": "the fixture models a credential-store load failure; _select_nous_pool_entry does not wrap load_pool(), so the reference propagates the exception and a C port (which returns NULL) has no defined answer to compare",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

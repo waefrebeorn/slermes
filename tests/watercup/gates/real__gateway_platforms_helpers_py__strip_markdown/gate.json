@@ -30,5 +30,6 @@
     "extra_src += src/gateway/platforms/helpers.c (defines c_fn strip_markdown; the harness never linked it) 2026-12-13"
   ],
   "previous_classification": "STUB_GATE",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

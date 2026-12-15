@@ -17,5 +17,6 @@
     "{\"home\": \"C:/home/u\", \"subdir\": \"cache/spillover\"}",
     "{\"home\": \"D:/h\", \"subdir\": \"cache/spillover\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

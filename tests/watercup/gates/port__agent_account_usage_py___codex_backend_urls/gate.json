@@ -40,5 +40,6 @@
   "previous_classification": "DUPLICATE",
   "superseded_by": "agent_account_usage_py___codex_backend_urls",
   "relabel_note": "-> all 11 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 11 cups MATCH LIVE Python"
 }

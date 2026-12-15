@@ -37,5 +37,6 @@
   "supersedes": [
     "real__agent_side_question_py___msg_text"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

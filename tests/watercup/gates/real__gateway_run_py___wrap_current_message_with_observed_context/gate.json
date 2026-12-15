@@ -33,5 +33,6 @@
     "gateway_run_wrap_current_message_with_observed_context"
   ],
   "note": "PORTED (measured core).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

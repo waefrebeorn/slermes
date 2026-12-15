@@ -38,5 +38,6 @@
   "relabel_note": "PORTED (measured 2026-12-09): new ws39_audio_extension_for_mime_json. wc_fast MATCH, 5 fixtures.",
   "previous_classification": "STUB_GATE",
   "measured": "PY TARGET GONE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

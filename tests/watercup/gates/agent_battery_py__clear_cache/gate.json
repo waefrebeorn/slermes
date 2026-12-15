@@ -44,5 +44,6 @@
     "port__agent_battery_py__clear_cache"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 13 cups MATCH LIVE Python"
 }

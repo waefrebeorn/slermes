@@ -18,5 +18,6 @@
     "{\"content\": \"  foo bar\", \"matches\": [[2, 5]], \"new_string\": \"baz\", \"old_string\": \"foo\", \"has_plan\": false}",
     "{\"content\": \"x foo y\", \"matches\": [[2, 5]], \"new_string\": \"baz\", \"old_string\": \"foo\", \"has_plan\": true, \"norm_text\": \"foo\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

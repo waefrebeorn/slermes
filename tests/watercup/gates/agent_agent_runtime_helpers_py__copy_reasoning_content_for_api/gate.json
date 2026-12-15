@@ -17,5 +17,6 @@
     "{\"source\": {\"content\": \"hi\", \"reasoning_content\": \"pad\"}, \"api\": {\"content\": \"hi\"}, \"route\": [\"deepseek\", true]}",
     "{\"source\": {\"role\": \"assistant\"}, \"api\": {}, \"route\": []}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

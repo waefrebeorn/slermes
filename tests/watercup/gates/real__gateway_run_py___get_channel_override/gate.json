@@ -32,5 +32,6 @@
     "gateway_run_py___get_channel_override"
   ],
   "note": "PORTED (measured core). Override values packed as JSON (twin vars() vs fixture dict).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

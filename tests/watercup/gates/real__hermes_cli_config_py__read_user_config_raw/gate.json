@@ -34,5 +34,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Port existed via yaml_parse_file; fixtures cup JSON + block YAML + non-dict/missing -> {}.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

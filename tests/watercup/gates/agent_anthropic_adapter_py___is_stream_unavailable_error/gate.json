@@ -35,5 +35,6 @@
   "supersedes": [
     "port__agent_anthropic_adapter_py___is_stream_unavailable_error"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

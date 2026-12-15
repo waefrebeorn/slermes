@@ -32,5 +32,6 @@
   "py_fn_previous": "should_exit_with_failure",
   "notes": [
     "py_fn qualified 2026-12-13: should_exit_with_failure -> GatewayRunner.should_exit_with_failure (the attribute is a class member; the bare name is not on the module)"
-  ]
+  ],
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

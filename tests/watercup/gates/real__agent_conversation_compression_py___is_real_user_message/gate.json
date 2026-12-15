@@ -31,5 +31,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new cc102_*_json fixture ports in src/agent/conversation_compression.c (hex-wrapped fixtures; scaffolding/synthetic seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Real-user message classification incl. synthetic exclusion.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

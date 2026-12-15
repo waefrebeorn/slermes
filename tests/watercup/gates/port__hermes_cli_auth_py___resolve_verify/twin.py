@@ -13,8 +13,9 @@ class _Twin(TwinBase):
         import sys as _sys
         import os as _os
         from types import SimpleNamespace as _NS
-        _df = _sys.modules['hermes_cli.auth_device_flow']
-        _auth = _sys.modules['hermes_cli.auth']
+        import importlib as _il
+        _df = _il.import_module('hermes_cli.auth_device_flow')
+        _auth = _il.import_module('hermes_cli.auth')  # was _sys.modules[...] -> KeyError (never imported)
         _oif = _os.path.isfile
         _odv = _auth._default_verify
         _ossl = _df.ssl.create_default_context

@@ -36,5 +36,6 @@
   "supersedes": [
     "tools_file_tools_py___looks_like_read_file_line_numbered_content"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

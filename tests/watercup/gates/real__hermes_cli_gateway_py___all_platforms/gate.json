@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py___all_platforms"
   ],
   "note": "PORTED (measured shape). Platform enumeration with matrix hidden on win32 (seams fed).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

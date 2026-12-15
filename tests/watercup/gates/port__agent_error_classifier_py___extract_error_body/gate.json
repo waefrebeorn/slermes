@@ -35,5 +35,6 @@
     "Fixtures rebuilt 2026-12-13: the previous five inputs were blind strings (\"hello\", \"world\", \"\", ...) and the LIVE function raised JSONDecodeError on all of them, so the gate measured nothing. Each fixture is now an attribute double of an SDK exception: body/error code+message, numeric code with a symbolic status, a __cause__ chain, and a plain status with no body."
   ],
   "previous_classification": "REAL_GAP",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

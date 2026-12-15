@@ -31,5 +31,6 @@
   "supersedes": [
     "conversation_loop_image_error_max_dimension"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

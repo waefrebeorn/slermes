@@ -36,5 +36,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Dedupe walk added (provider_key + name/base_url/model triples); entry normalization rides the measured normalize_custom_provider_entry_json seam.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

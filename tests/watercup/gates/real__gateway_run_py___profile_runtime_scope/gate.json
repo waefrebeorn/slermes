@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). bind_state/scope seams fed; token reset packed.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

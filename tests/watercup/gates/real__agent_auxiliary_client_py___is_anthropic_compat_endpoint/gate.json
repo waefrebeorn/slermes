@@ -30,5 +30,6 @@
     "agent_auxiliary_client_py___is_anthropic_compat_endpoint"
   ],
   "note": "PORTED (measured).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

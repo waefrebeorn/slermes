@@ -32,5 +32,6 @@
   "notes": [
     "2026-12-14: mirrored from moa_loop_reference_messages. This gate folded the int return of the fake moa_u_reference_messages(const char*) -- always 0 -- and its fixtures were hello/world/''/test123/NULL, which are not message lists at all."
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

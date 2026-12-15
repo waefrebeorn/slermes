@@ -30,5 +30,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the old harness called gw_restart_pending_core and never touched the port. Rewired to json_strip_images_from_content (src/agent/context.c) with an identity contract; 2/2 MATCH.",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

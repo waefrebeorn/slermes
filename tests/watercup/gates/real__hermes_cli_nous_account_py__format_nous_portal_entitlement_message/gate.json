@@ -44,5 +44,6 @@
   ],
   "note": "PORTED (measured shape). Format entitlement message none arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 15 cups MATCH LIVE Python"
 }

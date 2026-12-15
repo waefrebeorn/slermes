@@ -41,5 +41,6 @@
     "port__agent_battery_py__read_battery"
   ],
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 13 cups MATCH LIVE Python"
 }

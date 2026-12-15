@@ -35,5 +35,6 @@
   ],
   "previous_classification": "REAL_GAP",
   "relabel_note": "Real port wired (src/agent/trajectory.c:62). Fixtures discriminate the three-way condition: open-only (true), open+close (false), close-only (false), neither (false), empty (false), and adjacent tags (false).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

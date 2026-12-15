@@ -41,5 +41,6 @@
   "supersedes": [
     "hermes_cli_model_setup_flows_py__bedrock_region_geo_prefix"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 13 cups MATCH LIVE Python"
 }

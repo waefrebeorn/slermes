@@ -32,5 +32,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). resolve_turn_limit logic + override routing; bridge config seam fed.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

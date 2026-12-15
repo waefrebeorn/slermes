@@ -34,5 +34,6 @@
   "supersedes": [
     "agent_auxiliary_client_py___managed_local_netloc"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

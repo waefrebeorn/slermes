@@ -43,5 +43,6 @@
   "relabel_note": "-> all 20 cups MATCH LIVE Python",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: hermes_constants_scratch_stuck.py does not expose shlex_quote (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 20 cups MATCH LIVE Python"
 }

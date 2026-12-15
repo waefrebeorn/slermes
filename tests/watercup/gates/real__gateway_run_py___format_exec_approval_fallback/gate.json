@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Direct port vs LIVE catalog/base_exec_approval helpers.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

@@ -40,5 +40,6 @@
     "port__hermes_cli_update_cmd_py___receipt_reports_stale_runtime"
   ],
   "note": "PORTED (measured shape). Receipt reports stale runtime arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

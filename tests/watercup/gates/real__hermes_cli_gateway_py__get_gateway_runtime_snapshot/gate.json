@@ -29,5 +29,6 @@
     "hermes_cli_gateway_py__get_gateway_runtime_snapshot"
   ],
   "note": "PORTED (measured shape). Runtime snapshot manager branches (seams fed).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

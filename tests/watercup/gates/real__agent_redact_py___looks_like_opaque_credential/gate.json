@@ -36,6 +36,7 @@
     "agent_redact_py___looks_like_opaque_credential"
   ],
   "previous_classification": "REAL_GAP",
-  "relabel_note": "Real port wired (src/agent/redact_gaps.c:49). It had been sitting behind a GAP sentinel, so a\ncorrect implementation was counted as missing. Verified 20/20 against live Python including both prefix\nbranches, the 16-hex and 20-token length thresholds and the >=2-character-class tail; see\ntests/test_opaque_credential_parity.py. ASCII fixtures only here: main() gets ANSI argv on Windows and mangles\nthe UTF-8 \u00ab prefix, which that test covers through a raw-byte file.",
-  "evidence_level": "unclassified_form"
+  "relabel_note": "Real port wired (src/agent/redact_gaps.c:49). It had been sitting behind a GAP sentinel, so a\ncorrect implementation was counted as missing. Verified 20/20 against live Python including both prefix\nbranches, the 16-hex and 20-token length thresholds and the >=2-character-class tail; see\ntests/test_opaque_credential_parity.py. ASCII fixtures only here: main() gets ANSI argv on Windows and mangles\nthe UTF-8 « prefix, which that test covers through a raw-byte file.",
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 9 cups MATCH LIVE Python"
 }

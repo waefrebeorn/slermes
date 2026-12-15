@@ -36,5 +36,6 @@
   ],
   "note": "PORTED (measured shape). Preset temperature absent arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

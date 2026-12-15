@@ -19,5 +19,6 @@
     "{\"override\": null, \"valid\": [\"agent\"], \"bg_review\": false}",
     "{\"override\": \"agent\", \"valid\": [], \"bg_review\": true}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

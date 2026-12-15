@@ -26,5 +26,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Pid extraction from record dicts.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

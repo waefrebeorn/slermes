@@ -38,5 +38,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: obd_mark_seen returned an rc (-1 failure / 0 success) while the reference returns a bool (True on success, False on any error); -1 is truthy in C, inverting the contract. Nothing in src called it. Now returns 1/0; 5/5 MATCH.",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

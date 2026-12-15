@@ -43,5 +43,6 @@
     "{\"rc\": 0, \"stdout\": null, \"stderr\": null}"
   ],
   "out_of_domain_raises": "AttributeError",
-  "out_of_domain_reason": "the reference calls .strip() on subprocess output it assumes is str; a null stdout raises AttributeError, so the input has no defined answer."
+  "out_of_domain_reason": "the reference calls .strip() on subprocess output it assumes is str; a null stdout raises AttributeError, so the input has no defined answer.",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

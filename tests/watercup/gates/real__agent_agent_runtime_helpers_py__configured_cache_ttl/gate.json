@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to agent_runtime_helpers_configured_cache_ttl (agent_runtime_helpers.c) through the real config loader, materializing the twin's stubbed config dict as config.yaml in a temp SLERMES_HOME per case; 9 cases (twin-default 1h, 5m, 1h, auto -> None, empty-config twin-default arm, prompt_caching without cache_ttl -> None, off -> None, numeric ttl -> None, unrelated keys -> None). Port fixes, both found by measuring: (1) _raw_cache_ttl_from_config defaulted a missing cache_ttl to \"5m\" where Python .get(..., \"auto\") yields \"auto\" (-> None here); (2) it json_free()d the borrowed prompt_caching node returned by json_object_get -- heap corruption (critical error c0000374 under gdb) on every call.",
   "note": "PORTED (measured shape). Configured cache ttl config arm (seam primed).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 9 cups MATCH LIVE Python"
 }

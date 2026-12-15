@@ -35,5 +35,6 @@
   ],
   "note": "PORTED (measured shape). Status code from value HTTP text arm.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

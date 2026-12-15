@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Multiplex homes fed via reserved list; resolver-raise seam fed.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

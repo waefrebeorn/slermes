@@ -51,5 +51,6 @@
   "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
-  "moved_from": "tools/approval.py"
+  "moved_from": "tools/approval.py",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

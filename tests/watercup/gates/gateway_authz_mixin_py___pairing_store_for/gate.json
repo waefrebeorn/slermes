@@ -34,5 +34,6 @@
   "supersedes": [
     "port__gateway_authz_mixin_py___pairing_store_for"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

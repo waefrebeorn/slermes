@@ -36,5 +36,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to is_oauth_token (provider_anthropic.c) with twin key default mirrored; 12 cases (absent/empty -> twin default False, sk-ant-oat OAuth, usr/svc/admin/api Console families rejected, eyJ JWT, cc- token, unknown sk-ant- family still OAuth, unrelated prefix rejected, sk-ant-admix near-miss not excluded). Port fix: the provider port excluded only sk-ant-api; usr/svc/admin keys classified OAuth via the bare sk-ant- prefix. Sibling normalize_model_name and _is_bedrock_model_id gates re-measure MATCH after the fix.",
   "note": "PORTED (measured shape). Is oauth token api-key arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

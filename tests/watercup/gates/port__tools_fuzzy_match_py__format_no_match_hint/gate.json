@@ -19,5 +19,6 @@
     "{\"error\": \"Multiple matches\", \"match_count\": 2, \"old_string\": \"x\", \"content\": \"y\", \"hint\": \"h\"}",
     "{\"error\": null, \"match_count\": 0, \"old_string\": \"x\", \"content\": \"y\", \"hint\": \"h\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

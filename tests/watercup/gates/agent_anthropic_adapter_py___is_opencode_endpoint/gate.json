@@ -41,5 +41,6 @@
   "moved_from": "agent/anthropic_adapter.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/anthropic_adapter.py -> agent/anthropic_endpoints.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

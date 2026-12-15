@@ -36,5 +36,6 @@
     "real__utils_py__atomic_yaml_write",
     "utils_py__atomic_yaml_write"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 11 cups MATCH LIVE Python"
 }

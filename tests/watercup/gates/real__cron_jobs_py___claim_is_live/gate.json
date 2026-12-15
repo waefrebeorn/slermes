@@ -42,5 +42,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Age-window liveness; owner-death probed only for pid-shaped claims (absent here).",
   "evidence_level": "unclassified_form",
-  "last_verdict": ""
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

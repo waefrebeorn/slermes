@@ -37,5 +37,6 @@
   "supersedes": [
     "agent_anthropic_adapter_py___ensure_leading_user_turn"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

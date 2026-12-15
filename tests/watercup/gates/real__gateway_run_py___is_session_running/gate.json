@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Runner instance via object.__new__ + primed session map.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

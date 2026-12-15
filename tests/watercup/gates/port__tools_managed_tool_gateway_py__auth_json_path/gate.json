@@ -17,5 +17,6 @@
     "{\"home\": \"C:/home/u\"}",
     "{\"home\": \"D:/h\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

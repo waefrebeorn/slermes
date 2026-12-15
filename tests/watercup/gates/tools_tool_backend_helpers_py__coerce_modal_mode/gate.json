@@ -51,5 +51,6 @@
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
     "extra_src += src/tools/tool_backend_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "-> all 21 cups MATCH LIVE Python"
 }

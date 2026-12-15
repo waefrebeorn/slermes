@@ -32,5 +32,6 @@
   ],
   "note": "PORTED (measured shape). Estimate chunk bytes framing floor.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

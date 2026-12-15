@@ -36,5 +36,6 @@
   "out_of_domain_raises": "AttributeError",
   "notes": "Fixtures are real hex colours so the palette maths is exercised, not just the fallback.",
   "previous_classification": "REAL_GAP",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

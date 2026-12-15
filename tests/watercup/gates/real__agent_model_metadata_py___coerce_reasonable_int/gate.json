@@ -47,5 +47,6 @@
   ],
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured: 18/18 cups MATCH LIVE Python. Python rejects bool, does int(value.strip().replace(',', '')) inside try/except, then checks minimum <= result <= maximum (both BOUNDS configurable and inclusive). The C skipped only leading spaces/tabs, treated a trailing newline as a parse error, and rejected every underscore -- int('1_024') is 1024 in Python, and single underscores are legal only BETWEEN digits. All three are fixed and pinned; bounds are exercised as named args.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 18 cups MATCH LIVE Python"
 }

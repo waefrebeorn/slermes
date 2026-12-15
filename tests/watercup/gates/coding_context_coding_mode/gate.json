@@ -47,5 +47,6 @@
     "real__agent_coding_context_py___coding_mode",
     "real__agent_coding_context_py__coding_ctx_mode"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 22 cups MATCH LIVE Python"
 }

@@ -39,5 +39,6 @@
     "agent_verification_evidence_py___canonical_tokens"
   ],
   "note": "PORTED (measured shape). Canonical tokens dot-slash strip arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

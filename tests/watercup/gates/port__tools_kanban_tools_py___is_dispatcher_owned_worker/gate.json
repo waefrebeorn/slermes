@@ -20,5 +20,6 @@
     "{\"ctx_raises\": true}"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

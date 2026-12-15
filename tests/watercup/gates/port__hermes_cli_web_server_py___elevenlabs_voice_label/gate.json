@@ -37,5 +37,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new ws39_elevenlabs_voice_label_json. wc_fast MATCH, 6 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

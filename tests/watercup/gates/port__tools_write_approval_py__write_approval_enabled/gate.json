@@ -12,7 +12,7 @@
   ],
   "py_module": "approval/write_approval.py",
   "py_fn": "write_approval_enabled",
-  "relabel_note": "Re-verified 2026-12-13: the gate named the wrong module (tools/write_approval.py). The live function is approval/write_approval.py:write_approval_enabled \u2014 repointed py_module in gate.json AND twin.py PY_MODULE; 7/7 MATCH, C unchanged.",
+  "relabel_note": "Re-verified 2026-12-13: the gate named the wrong module (tools/write_approval.py). The live function is approval/write_approval.py:write_approval_enabled — repointed py_module in gate.json AND twin.py PY_MODULE; 7/7 MATCH, C unchanged.",
   "inputs": [
     "{\"in_subsystems\": true, \"cfg_value\": true}",
     "{\"in_subsystems\": true, \"cfg_value\": \"Yes\"}",
@@ -23,5 +23,6 @@
     "{\"in_subsystems\": true, \"cfg_value\": 1}"
   ],
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

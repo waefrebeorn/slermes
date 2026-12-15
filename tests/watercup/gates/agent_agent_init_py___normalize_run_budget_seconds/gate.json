@@ -46,5 +46,6 @@
   "supersedes": [
     "real__agent_agent_init_py___normalize_run_budget_seconds"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 16 cups MATCH LIVE Python"
 }

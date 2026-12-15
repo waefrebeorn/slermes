@@ -19,5 +19,6 @@
     "{\"content\": \"aaa bbbbbbbb ccc\", \"old_string\": \"bbbbbbbb\", \"new_string\": \"bbbbbbbb\"}",
     "{\"content\": \"has OLD and NEWSTRING9 inside\", \"old_string\": \"OLD\", \"new_string\": \"NEWSTRING9\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

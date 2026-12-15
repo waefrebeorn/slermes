@@ -9,7 +9,7 @@
   "inputs": [
     "png|clipboard info",
     "none|clipboard info",
-    "furl|POSIX path of (the clipboard as \u00abclass furl\u00bb)",
+    "furl|POSIX path of (the clipboard as «class furl»)",
     "png|return 42"
   ],
   "extra_src": [
@@ -37,5 +37,6 @@
   "classification": "PORTED",
   "previous_classification": "PORTED",
   "note": "PORTED (measured). clipboard_macos_osascript aligned to LIVE _osascript: stdout verbatim on rc0, empty string on any failure (was: stripped capture or NULL).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

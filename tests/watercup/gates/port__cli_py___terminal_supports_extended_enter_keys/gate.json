@@ -31,5 +31,6 @@
   "moved_from": "cli.py",
   "notes": [
     "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/cli_terminal_input.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

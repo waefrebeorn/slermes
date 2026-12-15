@@ -32,5 +32,6 @@
   "note": "PORTED (measured shape). Compressed requires-user-turn already-present path.",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-10): new cc103_*_json fixture ports in src/agent/conversation_compression.c (hex-wrapped fixtures; drop-stale/record-absorbed/inflight seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

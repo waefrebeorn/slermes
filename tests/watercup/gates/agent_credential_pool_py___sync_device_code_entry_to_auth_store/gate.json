@@ -34,5 +34,6 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new fixture port (cp60_sync_device_code_json in src/agent/credential_pool.c; hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

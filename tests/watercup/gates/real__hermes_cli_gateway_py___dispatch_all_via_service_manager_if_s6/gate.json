@@ -29,5 +29,6 @@
     "hermes_cli_gateway_py___dispatch_all_via_service_manager_if_s6"
   ],
   "note": "PORTED (measured shape). s6 --all dispatch fan-out (manager seam).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

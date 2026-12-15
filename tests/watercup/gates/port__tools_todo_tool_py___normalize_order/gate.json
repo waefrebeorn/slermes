@@ -19,5 +19,6 @@
     "{\"items\": [{\"status\": \"pending\", \"parent\": \"p1\"}, {\"status\": \"in_progress\"}]}",
     "{\"items\": [{\"status\": \"pending\"}, {\"status\": \"done\"}]}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

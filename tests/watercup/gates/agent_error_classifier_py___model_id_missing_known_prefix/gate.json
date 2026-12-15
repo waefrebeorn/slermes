@@ -20,5 +20,6 @@
     "{\"model\": \"  \", \"provider\": \"openai\", \"suggested\": \"x/y\"}",
     "{\"model\": \"gpt-5\", \"provider\": \"openai\", \"raises\": true}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

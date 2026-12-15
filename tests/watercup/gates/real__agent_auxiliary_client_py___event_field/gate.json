@@ -36,5 +36,6 @@
   "supersedes": [
     "real__agent_codex_runtime_py___event_field"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

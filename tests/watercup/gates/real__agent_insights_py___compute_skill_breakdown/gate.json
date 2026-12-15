@@ -31,5 +31,6 @@
   "relabel_note": "measured: 5/5 cups MATCH LIVE Python. The first run failed 2 cases and the cause was real: the tuple sort is reverse=True, so a full tie is broken by the skill NAME DESCENDING ('z' before 'a'), not ascending. The fixture with three equal totals is what caught it.",
   "notes": "percentage is float text via json_float_repr (int 0 when the action total is 0). last_used_at is copied through (number or null) and folds to 0 for sorting.",
   "previous_classification": "REAL_GAP",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

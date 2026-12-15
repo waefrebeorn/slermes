@@ -33,5 +33,6 @@
   "note": "PORTED (measured shape). Content budget length with per-image price (CHARS_PER_TOKEN=4 fed).",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cc_content_length_for_budget (dict-top-level repr-length divergence documented in port, unmeasured). wc_fast MATCH, 7 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

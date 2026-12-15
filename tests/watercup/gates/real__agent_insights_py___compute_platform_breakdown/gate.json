@@ -31,5 +31,6 @@
   "relabel_note": "measured: 5/5 cups MATCH LIVE Python, and the payload is byte-identical (compared ins_compute_platform_breakdown against json.dumps of the live method on the same fixtures, including the missing-source and empty-string-source cases).",
   "notes": "Fixtures are arrays of session rows with missing/empty source and a tie in session count: Python's sorted(reverse=True) is stable, so ties must keep first-appearance order, which a qsort would not reproduce.",
   "previous_classification": "REAL_GAP",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

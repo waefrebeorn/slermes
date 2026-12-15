@@ -38,5 +38,6 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "relabel_note": "New port: src/gateway/hosted_room_grant.c (hrp_b64decode), 23/23 against live Python. Three non-obvious behaviours reproduced: padding is computed from the RAW length before cleaning (so a space that is harmless in a sized string is fatal in a padded one), characters outside the alphabet are discarded rather than rejected, and an all-'=' remainder after the last complete group is ignored.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 13 cups MATCH LIVE Python"
 }

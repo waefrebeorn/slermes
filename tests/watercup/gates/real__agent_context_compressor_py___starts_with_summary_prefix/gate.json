@@ -29,5 +29,6 @@
   "previous_classification": "DUPLICATE",
   "relabel_note": "-> all 2 cups MATCH LIVE Python",
   "superseded_by": "agent_context_compressor_py___starts_with_summary_prefix",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new cc104_*_json fixture ports in src/agent/conversation_compression.c (hex-wrapped fixtures; _db_persisted marker seam via fixture), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Persistence-marker strip for comparison copies.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

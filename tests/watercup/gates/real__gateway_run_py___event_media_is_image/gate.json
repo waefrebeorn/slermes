@@ -31,5 +31,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). image kind decision via port event-JSON shape.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

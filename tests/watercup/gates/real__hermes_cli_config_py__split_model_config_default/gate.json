@@ -42,5 +42,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Was PORT_BLIND. Port rewritten: python truthiness for model/provider picks, str() coercion incl. bool/dict reprs, falsy-scalar -> empty.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 16 cups MATCH LIVE Python"
 }

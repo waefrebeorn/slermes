@@ -28,5 +28,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/agent/model_metadata.c (defines c_fn mm_local_probe_disk_cache_path; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -26,9 +26,10 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: the twin built a __slots__=() receiver and then object.__setattr__ on it, which raises AttributeError \u2014 a twin defect, not a port one. slots now lists the attribute the fixture sets. 3/3 MATCH.",
+  "relabel_note": "Re-verified 2026-12-13: the twin built a __slots__=() receiver and then object.__setattr__ on it, which raises AttributeError — a twin defect, not a port one. slots now lists the attribute the fixture sets. 3/3 MATCH.",
   "note": "PORTED (measured shape). Thread timeout outcome read with mirror fallback.",
   "previous_classification": "DIVERGENT",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

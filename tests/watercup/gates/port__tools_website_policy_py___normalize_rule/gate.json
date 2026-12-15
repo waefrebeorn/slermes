@@ -22,5 +22,6 @@
     "{\"rule\": 42}",
     "{\"rule\": \"  https://sub.a.b.co:8443/p  \"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

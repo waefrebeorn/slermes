@@ -41,5 +41,6 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured: 12/12 cups MATCH LIVE Python on a function the C did not have at all. Three ordered stages, all pinned: (1) provider_profile_for_host(url, metadata=True) -- a profile claim beats a table row, and gemini is the only bundled profile declaring one; (2) _URL_TO_PROVIDER in Python's insertion order matched by base_url_host_matches; (3) \"-aiplatform.googleapis.com\" suffix -> vertex. The two rejection fixtures (moonshot.ai.evil, evil.com/moonshot.ai) are what separate this from a substring test.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py___systemd_error_indicates_start_limit"
   ],
   "note": "PORTED (measured shape). Start-limit error marker detection.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

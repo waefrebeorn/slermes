@@ -18,5 +18,6 @@
     "{\"content\": \"a\\nb\\nc\", \"matches\": [[0, 1], [2, 3], [4, 5]], \"cap\": 2}",
     "{\"content\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"matches\": [[10, 12]], \"cap\": 5}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

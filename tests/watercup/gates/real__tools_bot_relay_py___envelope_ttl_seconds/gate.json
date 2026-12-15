@@ -30,5 +30,6 @@
     "py_module re-pointed 2026-12-13: tools/bot_relay.py -> bots/relay.py (upstream split: the module exists, the function moved)"
   ],
   "previous_classification": "STUB_GATE",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

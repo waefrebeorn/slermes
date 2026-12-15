@@ -17,5 +17,6 @@
     "{\"interrupted_current\": true}",
     "{\"interrupted_current\": false}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

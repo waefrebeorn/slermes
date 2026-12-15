@@ -34,5 +34,6 @@
   ],
   "note": "PORTED (measured shape). Passthrough from wire empty arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

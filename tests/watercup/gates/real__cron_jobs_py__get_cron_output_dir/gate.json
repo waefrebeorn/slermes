@@ -39,5 +39,5 @@
   ],
   "note": "PORTED (measured core). Was PORT_BLIND over printf stub. Core returns the store output_dir verbatim (real fn resolves via cronjobs_output_dir).",
   "evidence_level": "unclassified_form",
-  "last_verdict": ""
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

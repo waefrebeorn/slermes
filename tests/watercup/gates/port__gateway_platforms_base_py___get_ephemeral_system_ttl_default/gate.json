@@ -33,10 +33,11 @@
   "classification": "PORTED",
   "py_fn_repaired_from": "_get_ephemeral_system_ttl_default",
   "previous_classification": "DIVERGENT",
-  "relabel_note": "Re-verified 2026-12-13: the twin raised RuntimeError for the unreadable-config fixture, but the reference wraps the read in _or_default(thunk, 0, exc=(TypeError, ValueError)) \u2014 a RuntimeError escapes and the C (which answers 0) looked wrong. The real config loader surfaces TypeError/ValueError, so the twin raises ValueError now; 4/4 MATCH.",
+  "relabel_note": "Re-verified 2026-12-13: the twin raised RuntimeError for the unreadable-config fixture, but the reference wraps the read in _or_default(thunk, 0, exc=(TypeError, ValueError)) — a RuntimeError escapes and the C (which answers 0) looked wrong. The real config loader surfaces TypeError/ValueError, so the twin raises ValueError now; 4/4 MATCH.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/gateway/platforms/base_cores.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

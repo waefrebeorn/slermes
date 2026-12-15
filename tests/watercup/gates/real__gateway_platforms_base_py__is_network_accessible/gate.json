@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). IP-literal + mapped + hostname resolution branches.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

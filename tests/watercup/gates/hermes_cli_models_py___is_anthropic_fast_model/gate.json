@@ -35,5 +35,6 @@
   "supersedes": [
     "port__hermes_cli_models_py___is_anthropic_fast_model"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

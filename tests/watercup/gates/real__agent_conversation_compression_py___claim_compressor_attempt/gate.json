@@ -30,5 +30,6 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the frozen receiver must ACCEPT its initial value and RAISE on the later assignment (that is what makes the reference return 0). Slots list the attribute, __setattr__ raises, initial value set via object.__setattr__. 3/3 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

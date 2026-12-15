@@ -44,5 +44,6 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/approval_quoted_newlines.py -> approval/detection/quoted_newlines.py (quarry git rename record)"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

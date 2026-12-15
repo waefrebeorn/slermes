@@ -39,5 +39,6 @@
   "supersedes": [
     "port__hermes_cli_codex_runtime_switch_py__check_codex_binary_ok"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

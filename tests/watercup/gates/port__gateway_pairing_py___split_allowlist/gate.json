@@ -35,5 +35,6 @@
     "a,b,",
     "x\f,y\u000b"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

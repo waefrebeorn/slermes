@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). declined_send/ambiguous classification via real result shapes (structured raw_response).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

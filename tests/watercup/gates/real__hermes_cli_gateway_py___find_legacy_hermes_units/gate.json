@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py___find_legacy_hermes_units"
   ],
   "note": "PORTED (measured shape). Legacy unit scan with ExecStart markers (search-path seam).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

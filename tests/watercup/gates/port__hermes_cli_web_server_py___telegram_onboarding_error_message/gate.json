@@ -39,5 +39,6 @@
   "previous_classification": "STUB_GATE",
   "measured": "PY TARGET GONE",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

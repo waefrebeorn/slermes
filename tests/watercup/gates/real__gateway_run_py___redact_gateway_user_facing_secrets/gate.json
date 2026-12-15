@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured) if port matches egress redaction on fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

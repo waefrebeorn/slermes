@@ -18,5 +18,6 @@
     "{\"vendor\": \"xai\", \"vendor_env\": null, \"domain_env\": \"example.org\", \"scheme\": \"https\", \"default_domain\": \"nousresearch.com\"}",
     "{\"vendor\": \"open-ai\", \"vendor_env\": \"\", \"domain_env\": \"\", \"scheme\": \"http\", \"default_domain\": \"gw.internal\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

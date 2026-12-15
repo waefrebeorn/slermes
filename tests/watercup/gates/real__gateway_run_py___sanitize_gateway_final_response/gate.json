@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Port interrupt-prefix fixed; EOS-sentinel strip not ported (no fixture).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

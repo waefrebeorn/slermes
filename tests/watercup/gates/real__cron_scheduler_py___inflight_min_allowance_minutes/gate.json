@@ -28,5 +28,6 @@
   "note": "PORTED (measured shape). Inflight allowance config/env resolution (seams primed).",
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

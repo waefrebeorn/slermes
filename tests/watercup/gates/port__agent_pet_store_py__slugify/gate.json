@@ -42,5 +42,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/agent/pet/pet_store.c (defines c_fn pet_slugify; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

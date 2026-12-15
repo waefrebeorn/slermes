@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py__print_legacy_unit_warning"
   ],
   "note": "PORTED (measured shape). Legacy unit warning prints (guidance normalized).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

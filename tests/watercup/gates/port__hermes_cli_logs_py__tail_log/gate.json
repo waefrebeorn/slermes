@@ -34,5 +34,6 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the twin normalised the temp home with replace(str(home)) but log_file_path() renders the path with the user home compacted to \"~\", so the printed header kept the raw temp path while the harness emits <HOME>. Normalisation now tries the native, forward-slash and \"~\"-compacted forms. 5/5 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): new mm94_*_json fixture ports in src/agent/model_metadata.c (hex-wrapped fixtures; unpriced-field/image-cost seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Estimate request tokens rough arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

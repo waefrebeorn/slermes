@@ -35,5 +35,6 @@
   "py_fn_previous": "_strip_skill_scaffolding",
   "notes": [
     "py_fn qualified 2026-12-13: _strip_skill_scaffolding -> MemoryManager._strip_skill_scaffolding (the attribute is a class member; the bare name is not on the module)"
-  ]
+  ],
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

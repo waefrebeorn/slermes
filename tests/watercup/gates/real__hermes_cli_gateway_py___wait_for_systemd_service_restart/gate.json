@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py___wait_for_systemd_service_restart"
   ],
   "note": "PORTED (measured shape). Systemd restart wait immediate-active path (guidance normalized).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

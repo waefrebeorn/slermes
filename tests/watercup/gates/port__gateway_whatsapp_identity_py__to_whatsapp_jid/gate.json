@@ -36,5 +36,6 @@
   "classification": "PORTED",
   "relabel_note": "-> all 5 cups MATCH LIVE Python",
   "previous_classification": "REAL_GAP",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

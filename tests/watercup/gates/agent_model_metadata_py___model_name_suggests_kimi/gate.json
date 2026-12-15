@@ -44,5 +44,6 @@
   "supersedes": [
     "real__agent_model_metadata_py___model_name_suggests_kimi"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

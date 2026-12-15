@@ -33,5 +33,6 @@
   ],
   "note": "PORTED (measured shape). Stale streak attr read arm.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

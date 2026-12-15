@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Marker removal + known-ext unconditional strip; extensionless gated by validation seam.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

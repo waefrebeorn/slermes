@@ -46,5 +46,6 @@
   "supersedes": [
     "agent_verification_evidence_py___strip_command_prefix"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 18 cups MATCH LIVE Python"
 }

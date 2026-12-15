@@ -39,5 +39,6 @@
     "extra_src += src/agent/transcript_repair.c (defines c_fn is_content_blank; the harness never linked it) 2026-12-13",
     "ported 2026-12-13: JSON-in/JSON-out port in src/persistence/session_turns.c"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

@@ -24,10 +24,11 @@
     "{\"tools\": [{\"function\": {\"name\": \"\"}}]}"
   ],
   "notes": [
-    "2026-12-14: the port was `char *render_tool_bridge_sections(void) { return strdup(\"\"); }` -- an empty prompt section for every call, so the model was never told which tools it had or how to call them. It now builds TOOL_CALL_CONTRACT + newline + json.dumps(specs, ensure_ascii=False) when there are specs, and a 'Tool choice hint: ...' section when tool_choice is not None. ensure_ascii=False is why it uses json_dumps_utf8 (added to libjson this session): a non-ASCII description must stay raw UTF-8 rather than become \\uXXXX. Verified by differential test against CPython, including \u65e5\u672c\u8a9e and an emoji, read from a FILE -- argv on this box transcodes non-ASCII to '?' (cp1252), which is why the fixtures here use \\uXXXX escapes."
+    "2026-12-14: the port was `char *render_tool_bridge_sections(void) { return strdup(\"\"); }` -- an empty prompt section for every call, so the model was never told which tools it had or how to call them. It now builds TOOL_CALL_CONTRACT + newline + json.dumps(specs, ensure_ascii=False) when there are specs, and a 'Tool choice hint: ...' section when tool_choice is not None. ensure_ascii=False is why it uses json_dumps_utf8 (added to libjson this session): a non-ASCII description must stay raw UTF-8 rather than become \\uXXXX. Verified by differential test against CPython, including 日本語 and an emoji, read from a FILE -- argv on this box transcodes non-ASCII to '?' (cp1252), which is why the fixtures here use \\uXXXX escapes."
   ],
   "previous_classification": null,
   "classification": "PORTED",
   "relabel_note": "-> all 10 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

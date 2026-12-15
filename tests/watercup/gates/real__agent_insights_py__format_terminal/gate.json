@@ -33,7 +33,8 @@
     "insights_format_terminal"
   ],
   "relabel_note": "measured: 6/6 cups MATCH LIVE Python (the 6th byte-exact on a 4.3 KB report with every section populated). First run failed 1 case: an empty report WITHOUT \"days\" -- Python's empty branch is report.get('days', 30) while the populated branch indexes report['days'], and the port had one value.",
-  "notes": "Byte-exact layout: box header centres the label with padding = 58 - len(label) - 2 (floor-divided), column widths are CHARACTER counts (a bar block is 3 UTF-8 bytes), cost label is 4dp under a cent, tools cut at 15 with '... and N more', skills at 10 with '\u2014' for a falsy last_used_at.",
+  "notes": "Byte-exact layout: box header centres the label with padding = 58 - len(label) - 2 (floor-divided), column widths are CHARACTER counts (a bar block is 3 UTF-8 bytes), cost label is 4dp under a cent, tools cut at 15 with '... and N more', skills at 10 with '—' for a falsy last_used_at.",
   "previous_classification": "REAL_GAP",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

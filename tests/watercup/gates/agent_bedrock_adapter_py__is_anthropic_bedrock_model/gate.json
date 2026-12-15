@@ -41,5 +41,6 @@
   "supersedes": [
     "real__agent_bedrock_adapter_py__is_anthropic_bedrock_model"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

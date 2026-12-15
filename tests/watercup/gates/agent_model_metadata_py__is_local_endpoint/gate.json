@@ -53,5 +53,6 @@
   "supersedes": [
     "model_metadata_is_local_endpoint"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 21 cups MATCH LIVE Python"
 }

@@ -34,5 +34,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_find_ad_hoc_match (verification_evidence.c, rewritten over ve_split_shell_segments + ve_segment_status_pub with the posix=True/False retry; signature gained exit_code, caller verification_classify updated) with twin strengthened to materialize $SCRIPT under the real tempdir; 10 cases (bare script -> [], script+args, non-ad-hoc -> None, && chain status gate exit 1 vs 0, ;-sequence status passthrough exit 3, pipeline hides status -> None, background & -> None, unbalanced quote -> None, || hides status -> None). The old port used its own segment tokenizer and ignored segment status entirely. Sibling _ad_hoc_script_args re-measures MATCH.",
   "note": "PORTED (measured shape). Find ad hoc match status None arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

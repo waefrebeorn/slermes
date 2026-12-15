@@ -31,5 +31,6 @@
   "relabel_note": "measured: 5/5 cups MATCH LIVE Python, first run. Covers the blank-line layout of \"\\n\".join(lines), {:,} grouping, 4dp sub-cent cost + bucket filtering, first-5/first-8 cuts, name truncation at 25, platforms>1 rule, last-used suffix, 12AM/1PM clock and empty-report text.",
   "notes": "format_cost_label is Decimal(str(x)) in Python; the port rounds the double with %.4f/%.2f, which agrees except on exact half-way decimals -- fixtures avoid those.",
   "previous_classification": "REAL_GAP",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

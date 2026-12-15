@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py___print_systemd_start_limit_wait"
   ],
   "note": "PORTED (measured shape). Start-limit wait print block (hermes->slermes guidance normalized).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

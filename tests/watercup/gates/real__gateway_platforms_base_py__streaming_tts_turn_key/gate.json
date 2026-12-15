@@ -31,5 +31,6 @@
   "moved_from": "gateway/platforms/base.py",
   "notes": [
     "py_module re-pointed 2026-12-13: gateway/platforms/base.py -> gateway/platforms/base_streaming_tts.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

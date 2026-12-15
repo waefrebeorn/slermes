@@ -25,5 +25,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Outbound scope metadata fill-if-absent.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

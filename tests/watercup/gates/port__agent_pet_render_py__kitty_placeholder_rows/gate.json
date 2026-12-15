@@ -41,5 +41,6 @@
   "moved_from": "agent/pet/render.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/pet/render.py -> agent/terminal_image.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

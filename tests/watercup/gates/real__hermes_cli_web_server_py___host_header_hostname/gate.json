@@ -68,5 +68,6 @@
     "test123",
     "NULL"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 31 cups MATCH LIVE Python"
 }

@@ -32,5 +32,6 @@
     "gateway_run_py___gateway_surface_passes_raw_text"
   ],
   "note": "PORTED (measured core).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

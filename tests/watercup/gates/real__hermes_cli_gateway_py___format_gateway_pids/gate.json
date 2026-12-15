@@ -29,5 +29,6 @@
     "hermes_cli_gateway_py___format_gateway_pids"
   ],
   "note": "PORTED (measured shape). Gateway pid list formatting with limit ellipsis.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -41,5 +41,6 @@
   ],
   "note": "PORTED (measured shape). Is actual local base url localhost arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

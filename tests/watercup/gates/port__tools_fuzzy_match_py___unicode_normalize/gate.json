@@ -18,5 +18,6 @@
     "{\"fx_hex\": \"7b2274657874223a2022785c753230313973222c20226d6170223a207b225c7532303139223a202227227d7d\"}",
     "{\"fx_hex\": \"7b2274657874223a2022706c61696e222c20226d6170223a207b227a223a20227a7a227d7d\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -39,5 +39,6 @@
   "supersedes": [
     "port__hermes_cli_auth_py___coerce_ttl_seconds"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

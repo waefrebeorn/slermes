@@ -29,5 +29,6 @@
     "2026-12-14: py_module repointed from the shim tools/bot_relay.py to bots/relay.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like __init__ resolved to nothing."
   ],
   "previous_classification": "STUB_GATE",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

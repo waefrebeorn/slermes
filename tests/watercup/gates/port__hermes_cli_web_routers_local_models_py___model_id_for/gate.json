@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "measured": "MATCH",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

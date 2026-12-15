@@ -35,5 +35,6 @@
     "agent_verification_evidence_py___summarize_output"
   ],
   "note": "PORTED (measured shape). Summarize output short arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

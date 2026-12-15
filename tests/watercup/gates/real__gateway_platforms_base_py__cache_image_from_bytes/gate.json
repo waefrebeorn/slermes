@@ -26,5 +26,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Magic-sniff + size validation fed; uuid/dir patched deterministic in twin.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

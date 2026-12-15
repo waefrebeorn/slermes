@@ -32,5 +32,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured). Port rewritten to LIVE session-key semantics (ns/profile/thread).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

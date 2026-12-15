@@ -39,5 +39,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/hermes_cli/dashboard_auth/dashboard_auth_cookies.c (defines c_fn dash_cookie_path; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

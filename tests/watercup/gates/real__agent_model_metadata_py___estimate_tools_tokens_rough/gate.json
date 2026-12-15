@@ -13,7 +13,7 @@
     "[{\"type\":\"function\",\"function\":{\"name\":\"noparams\",\"description\":\"no parameters here\"}}]",
     "[\"x\",{\"type\":\"function\",\"function\":{\"name\":\"a\",\"description\":\"b\",\"parameters\":{}}}]",
     "[{\"name\":\"bare\",\"description\":\"unwrapped tool\",\"parameters\":{}}]",
-    "[{\"type\":\"function\",\"function\":{\"name\":\"x\",\"description\":\"\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435\",\"parameters\":{}}}]",
+    "[{\"type\":\"function\",\"function\":{\"name\":\"x\",\"description\":\"Описание\",\"parameters\":{}}}]",
     "[{}]",
     "[{\"function\":\"notadict\",\"name\":\"fallback\",\"description\":\"fn is not a dict\"}]"
   ],
@@ -41,5 +41,6 @@
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/provider_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "-> all 9 cups MATCH LIVE Python"
 }

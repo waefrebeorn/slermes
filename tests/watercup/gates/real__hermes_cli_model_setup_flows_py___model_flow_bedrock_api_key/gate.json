@@ -34,5 +34,6 @@
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_bedrock_api_key"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

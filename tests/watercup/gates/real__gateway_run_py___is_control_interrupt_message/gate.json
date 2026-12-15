@@ -34,5 +34,6 @@
     "gateway_run_py___is_control_interrupt_message"
   ],
   "note": "PORTED (measured). Port fixed: evicted reason added to table.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

@@ -33,5 +33,6 @@
     "gateway_run_py___looks_like_profile_conflict_from_cmdline"
   ],
   "note": "PORTED (measured core). Tokenizer: whitespace tokens fed (shlex quoting excluded).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

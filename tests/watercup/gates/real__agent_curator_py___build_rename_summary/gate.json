@@ -32,5 +32,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to curator_build_rename_summary_json (curator_ports.c, new chain port: set diffs, heuristic via curator_classify_removed_skills_json, absorbed_into declarations, reconciler arms, fenced-yaml model block via json_parse_yaml_real) with twin strengthened to pass fixture values (the generated twin passed empty inputs for every fixture); 8 cases (empty, no-evidence prune, heuristic consolidation + pin line, declared absorbed_into consolidation, declared prune via empty absorbed_into, 12-entry cap with overflow line, model YAML consolidation, no-removal empty). The 'hermes curator ...' lines are reference output reproduced byte-for-byte. Unmeasured: non-string names in before/after sets, model entries with missing fields (cleaning mirrors _entries), fence variants beyond ```yaml.",
   "note": "PORTED (measured shape). Build rename summary empty arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

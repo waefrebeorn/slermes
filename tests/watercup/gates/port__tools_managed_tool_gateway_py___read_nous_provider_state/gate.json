@@ -20,5 +20,6 @@
     "{\"state\": null, \"is_guest\": false, \"guest_allowed\": true}",
     "{\"state\": {\"x\": 1}, \"raises\": true}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

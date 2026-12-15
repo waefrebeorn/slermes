@@ -18,7 +18,7 @@
     "\t https://z \n",
     "//",
     "a/",
-    "\u3000https://q/\u3000",
+    "　https://q/　",
     "abc ",
     " abc",
     "abc\t",
@@ -37,5 +37,6 @@
   ],
   "extra_src": [
     "src/agent/model_metadata.c"
-  ]
+  ],
+  "last_verdict": "-> all 19 cups MATCH LIVE Python"
 }

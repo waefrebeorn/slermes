@@ -34,5 +34,6 @@
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the twin died with AttributeError on web.json_response (aiohttp absent in the sandbox) where the C correctly answers 401. Twin installs the web stub (json.dumps body + status + headers); 7/7 MATCH.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

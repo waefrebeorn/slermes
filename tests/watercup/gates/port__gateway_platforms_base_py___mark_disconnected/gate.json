@@ -32,5 +32,6 @@
   "py_fn_repaired_from": "_mark_disconnected",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Fatal-skip vs write decision.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

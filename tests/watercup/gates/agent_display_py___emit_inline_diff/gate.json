@@ -33,5 +33,6 @@
   "supersedes": [
     "port__agent_display_py___emit_inline_diff"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

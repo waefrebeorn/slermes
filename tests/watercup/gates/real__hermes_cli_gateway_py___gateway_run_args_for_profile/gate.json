@@ -28,5 +28,6 @@
     "hermes_cli_gateway_py___gateway_run_args_for_profile"
   ],
   "note": "PORTED (measured shape). Profile gateway run argv via runtime_command seam.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

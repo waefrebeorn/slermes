@@ -32,5 +32,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to digest_history (background_review.c) with twin messages default mirrored, rendering the twin count:<len> projection; 8 cases (absent -> 0, short passthrough, exactly-tail passthrough, 25-msg digest-collapsed count, 30-msg count, keep-extension past one tool result (26), past two (27), all-tool tail returns everything (30)). Port fixes: digest line building now mirrors Python (newline->space replacement before slicing, assistant tools line emitted even with empty text, missing tool names read \"?\" per dict call). Runner fix (tests/watercup/wc_fast.c): per-input argv slots were fixed 512-byte buffers that silently truncated long fixtures (severed JSON reaching harnesses; direct runs matched while wc_fast reported 6 mismatches) -- argv strings and inputs_json are now heap allocated.",
   "note": "PORTED (measured shape). Digest history empty arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

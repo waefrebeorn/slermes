@@ -20,5 +20,6 @@
     "{\"scoped_raises_unscoped\": true, \"scoped\": null, \"env\": null}",
     "{\"scoped_raises_unscoped\": false, \"scoped\": \"   \", \"env\": \"envtok\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

@@ -36,5 +36,6 @@
   "relabel_note": "Re-verified 2026-12-13: the \"Google\" fixture was measuring a PLUGIN alias. hermes_cli.models._PROVIDER_ALIASES is a _CatalogAliases dict whose .get() falls back to provider-plugin catalog_aliases resolved per bound home; with plugins it has 94 entries and maps google->gemini, in the gate sandbox it has 88 built-ins and does not contain google. Same source file, same interpreter: environment-dependent reference, not a port defect. Dropped the plugin alias and fixtured a built-in one (claude->anthropic).",
   "note": "PORTED (measured shape). Normalize provider alias arm (probe-adjusted).",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

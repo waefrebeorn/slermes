@@ -30,5 +30,6 @@
     "gateway_platforms_base_py___path_under_denied_prefix"
   ],
   "note": "PORTED (measured core). Deny-prefix match with own-home carve-out.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

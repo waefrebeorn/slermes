@@ -44,5 +44,6 @@
   "moved_from": "hermes_cli/auth.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/auth.py -> hermes_cli/auth_device_flow.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

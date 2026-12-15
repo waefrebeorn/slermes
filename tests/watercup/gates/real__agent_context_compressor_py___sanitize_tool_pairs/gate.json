@@ -28,5 +28,6 @@
   "previous_classification": "DUPLICATE",
   "superseded_by": "agent_context_compressor_sanitize_tool_pairs",
   "relabel_note": "-> all 1 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

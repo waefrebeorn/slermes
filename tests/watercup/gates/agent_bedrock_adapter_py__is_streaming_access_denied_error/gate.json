@@ -33,5 +33,6 @@
   "supersedes": [
     "port__agent_bedrock_adapter_py__is_streaming_access_denied_error"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

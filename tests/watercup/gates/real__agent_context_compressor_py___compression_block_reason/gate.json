@@ -29,5 +29,6 @@
   "note": "PORTED (measured shape). Block-reason precedence cooldown>backoff>ineffective.",
   "previous_classification": "DEAD_PATH",
   "relabel_note": "-> all 3 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -34,5 +34,6 @@
   "supersedes": [
     "hermes_cli_backup_py__list_quick_snapshots"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

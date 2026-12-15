@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
   "relabel_note": "PORTED (measured 2026-12-08): harness was already wired correctly; the twin died importing hermes_cli.pty_bridge on Windows (top-level POSIX fcntl import). Twin now stubs fcntl/termios/pty (documented env shim; _clamp_dimension is pure). wc_fast MATCH, 5 crossed fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

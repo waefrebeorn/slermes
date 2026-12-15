@@ -33,5 +33,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). ISO fixtures offset-aware only (naive local-tz excluded).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

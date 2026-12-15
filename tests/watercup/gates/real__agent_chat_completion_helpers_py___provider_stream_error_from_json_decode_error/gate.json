@@ -29,5 +29,6 @@
   "note": "PORTED (measured shape). Provider stream error from JSON decode error type.",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-10): cc133_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; sanitize/redact seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

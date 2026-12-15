@@ -22,5 +22,6 @@
     "{\"raw\": \"example.com/path?q=1\"}",
     "{\"raw\": \"justaword\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

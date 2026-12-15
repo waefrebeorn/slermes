@@ -41,5 +41,6 @@
     "py_module re-pointed 2026-12-13: tools/approval_floors.py -> approval/floors.py (quarry git rename record)",
     "extra_src += src/tools/approval_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

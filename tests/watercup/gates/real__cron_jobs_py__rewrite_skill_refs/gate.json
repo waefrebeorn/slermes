@@ -41,5 +41,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Consolidated wins over pruned; dedupe + legacy realign.",
   "evidence_level": "unclassified_form",
-  "last_verdict": ""
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

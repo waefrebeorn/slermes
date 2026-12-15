@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). envs/getenv/discover seams fed; policy strings derived by twin via real fn.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

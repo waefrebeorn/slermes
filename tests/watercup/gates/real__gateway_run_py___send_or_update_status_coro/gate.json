@@ -31,5 +31,6 @@
     "gateway_run_py___send_or_update_status_coro"
   ],
   "note": "PORTED (measured shape). Async dispatch decision with fake adapter.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

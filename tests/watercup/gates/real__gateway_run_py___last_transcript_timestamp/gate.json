@@ -33,5 +33,6 @@
     "run_last_transcript_timestamp"
   ],
   "note": "PORTED (measured core).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

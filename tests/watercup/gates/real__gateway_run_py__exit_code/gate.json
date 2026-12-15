@@ -32,5 +32,6 @@
   "py_fn_previous": "exit_code",
   "notes": [
     "py_fn qualified 2026-12-13: exit_code -> GatewayRunner.exit_code (the attribute is a class member; the bare name is not on the module)"
-  ]
+  ],
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

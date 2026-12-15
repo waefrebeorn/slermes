@@ -35,5 +35,6 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured: 10/10 cups MATCH LIVE Python. Flat window keys first, max_tokens only as the last-resort OUTPUT-cap fallback; bool is an int in Python so true -> 1 and false -> None; floats truncate toward zero (4095.9 -> 4095); a string is rejected.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

@@ -13,7 +13,7 @@
     "{\"fx_hex\": \"7b2274657874223a20223c7468696e6b3e6f70656e2073746179733c2f7468696e6b3e227d\"}",
     "{\"fx_hex\": \"7b2274657874223a2022613c2f6d6d3a7468696e6b3e20205c742062227d\"}"
   ],
-  "notes": "Orphan close-tag stripping (src/agent/think_scrubber.c::strip_orphan vs LIVE agent/think_scrubber.py::StreamingThinkScrubber._strip_orphan_close_tags). Covers all 5 close tags, case-mangling, adjacency, trailing-whitespace swallow, non-tags kept. Documented non-traced divergence: LIVE has a '</' not-in-text fast-path return; C lacks it \u2014 outputs identical either way, twin asserts traced result == LIVE result on every input.",
+  "notes": "Orphan close-tag stripping (src/agent/think_scrubber.c::strip_orphan vs LIVE agent/think_scrubber.py::StreamingThinkScrubber._strip_orphan_close_tags). Covers all 5 close tags, case-mangling, adjacency, trailing-whitespace swallow, non-tags kept. Documented non-traced divergence: LIVE has a '</' not-in-text fast-path return; C lacks it — outputs identical either way, twin asserts traced result == LIVE result on every input.",
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-10): new ts89_*_json fixture ports in src/agent/think_scrubber.c (hex-wrapped fixtures; byte-indexed, ASCII fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
@@ -21,5 +21,6 @@
     "lib/libjson/json.c",
     "src/agent/think_scrubber.c"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

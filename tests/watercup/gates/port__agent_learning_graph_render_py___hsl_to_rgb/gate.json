@@ -28,5 +28,6 @@
   ],
   "classification": "PORTED",
   "relabel_note": "harness called the real port; gap_sentinel() replaced (was measuring nothing)",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

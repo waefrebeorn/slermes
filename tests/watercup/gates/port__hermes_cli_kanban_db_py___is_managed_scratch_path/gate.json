@@ -41,5 +41,6 @@
   "moved_from": "hermes_cli/kanban_db.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/kanban_db.py -> hermes_cli/kanban_db_workspace.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

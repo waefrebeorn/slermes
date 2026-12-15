@@ -28,5 +28,6 @@
     "gateway_status_py___snapshot_gateway_children"
   ],
   "note": "PORTED (measured shape). Gateway children snapshot (psutil seam).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

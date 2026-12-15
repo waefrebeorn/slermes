@@ -29,5 +29,6 @@
   "relabel_note": "PORTED (measured 2026-12-10): cc175_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; loop/canon/api-mode seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Json equal equal-dicts arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

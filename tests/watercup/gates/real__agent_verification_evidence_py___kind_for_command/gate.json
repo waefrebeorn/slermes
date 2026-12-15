@@ -39,5 +39,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_kind_for_command (verification_evidence.c, pre-existing faithful port); the twin already passed the fixture canonical, so harness/inputs changed (was expected-echo). 15 cases (pytest default, eslint/ruff lint precedence over check, mypy/tsc typecheck, 'ty' substring inside 'empty' -> typecheck, build, fmt/format precedence over check, healthcheck -> check, test+check -> test, empty/null -> test, uppercase BUILD lowered, lint-before-build ordering). Sibling _summarize_output re-measures MATCH. No port change needed.",
   "note": "PORTED (measured shape). Kind for command pytest arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 15 cups MATCH LIVE Python"
 }

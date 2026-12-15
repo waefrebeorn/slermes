@@ -34,5 +34,6 @@
   "classification": "PORTED",
   "previous_classification": "UNMEASURED",
   "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy calling the port with 0 args (BUILDFAIL). Rewired with walker parameter crossing modelled (bare/use_https/prefix from inputs[i], [i+1], [i+2]); fixtures cover bare, __Host- and __Secure- arms. wc_fast MATCH.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

@@ -37,5 +37,6 @@
   "na_class": "zero-params",
   "previous_classification": "STUB_GATE",
   "relabel_note": "PORTED (measured 2026-12-09): new ul38_update_marker_path_json. wc_fast MATCH, 4 fixtures.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

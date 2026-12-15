@@ -37,5 +37,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-08): harness rewired to classify_cron_error. wc_fast MATCH, 11 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 11 cups MATCH LIVE Python"
 }

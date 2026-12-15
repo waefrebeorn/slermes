@@ -29,5 +29,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Ephemeral-row predicate fed (real scaffolding rows would need session_rules fixtures).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

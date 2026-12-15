@@ -22,5 +22,6 @@
   "moved_from": "tools/slash_confirm.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/slash_confirm.py -> approval/slash_confirm.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

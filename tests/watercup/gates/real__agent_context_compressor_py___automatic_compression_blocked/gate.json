@@ -28,5 +28,6 @@
   "note": "PORTED (measured shape). Blocked gate refreshes durable guards once when locally blocked.",
   "previous_classification": "DEAD_PATH",
   "relabel_note": "-> all 2 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

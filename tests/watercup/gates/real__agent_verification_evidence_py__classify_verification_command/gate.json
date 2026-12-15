@@ -35,5 +35,6 @@
     "agent_verification_evidence_py__classify_verification_command"
   ],
   "note": "PORTED (measured shape). Classify verification command empty None arm (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

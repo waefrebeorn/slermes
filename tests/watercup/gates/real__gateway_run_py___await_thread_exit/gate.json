@@ -32,5 +32,6 @@
     "gateway_run_py___await_thread_exit"
   ],
   "note": "PORTED (measured core). Poll timing unmeasured (deadline fixtures at 0.05s).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

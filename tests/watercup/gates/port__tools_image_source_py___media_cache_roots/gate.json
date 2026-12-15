@@ -18,5 +18,6 @@
     "{\"home\": \"C:/home/u\", \"subdirs\": []}",
     "{\"home\": \"D:/h\", \"subdirs\": [\"a\"]}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -28,5 +28,6 @@
   "evidence_level": "unclassified_form",
   "previous_classification": "DIVERGENT",
   "relabel_note": "Re-verified 2026-12-13: the harness strncat-ed into an UNINITIALISED pack[512], so the cup carried stack garbage before the real content; it also declared an unrelated gateway function. pack[0]=0 added; 2/2 MATCH.",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

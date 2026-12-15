@@ -36,5 +36,6 @@
     "agent_verification_evidence_py__verification_status"
   ],
   "note": "PORTED (measured shape). Verification status unverified arm, in-memory sqlite seam (probe-adjusted).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 9 cups MATCH LIVE Python"
 }

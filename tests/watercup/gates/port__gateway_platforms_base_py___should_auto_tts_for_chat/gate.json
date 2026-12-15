@@ -38,5 +38,6 @@
   "supersedes": [
     "gateway_platforms_base_py___should_auto_tts_for_chat"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

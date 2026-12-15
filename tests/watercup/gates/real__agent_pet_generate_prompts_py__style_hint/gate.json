@@ -38,5 +38,6 @@
   ],
   "extra_src": [
     "src/agent/pet/generate/prompts.c"
-  ]
+  ],
+  "last_verdict": "-> all 20 cups MATCH LIVE Python"
 }

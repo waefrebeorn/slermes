@@ -36,5 +36,6 @@
     "port__gateway_platforms_base_py__is_command"
   ],
   "previous_py_module": "gateway/platforms/base.py",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

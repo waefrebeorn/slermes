@@ -31,5 +31,6 @@
     "gateway_platforms_base_py___path_lacks_deliverable_extension"
   ],
   "note": "PORTED (measured core). MEDIA_DELIVERY_EXTS table mirrored.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

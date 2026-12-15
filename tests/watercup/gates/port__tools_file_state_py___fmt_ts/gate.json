@@ -36,5 +36,6 @@
   "out_of_domain_reason": "time.localtime(-2.5) raises OSError [Errno 22] Invalid argument on Windows, so the twin answers an error cup while the C port formats 1969-12-31 18:59:57. Verified: python -c \"time.localtime(-2.5)\" raises; the cup is the exception, not a value.",
   "out_of_domain_raises": "OSError",
   "previous_classification": "REAL_GAP",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

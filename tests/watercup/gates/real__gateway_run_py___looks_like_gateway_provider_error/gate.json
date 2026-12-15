@@ -37,5 +37,6 @@
     "gateway_run_py___looks_like_gateway_provider_error"
   ],
   "note": "PORTED (measured). Marker-regex family (provider + first-8 connection markers).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

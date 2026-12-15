@@ -41,5 +41,6 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "relabel_note": "REWIRED: was bound to hermes_cli_pt_input_extras_lock_variants in partial_compress.c, a stub that ignored its argument and returned an empty json array (constant cup for all fixtures). Now bound to the real pti_lock_variants and the stub delegates to the same offsets.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

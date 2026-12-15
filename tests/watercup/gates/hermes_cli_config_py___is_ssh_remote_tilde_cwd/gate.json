@@ -47,5 +47,6 @@
   "out_of_domain_reason": "backend==\"ssh\" with cwd=None: the reference evaluates cwd.startswith(\"~/\") on None and raises AttributeError, while a C port returns false. A raise has no comparable cup, so the input is out of domain and the runner re-verifies the raise on every run.",
   "notes": [
     "extra_src += src/hermes_cli/config_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
-  ]
+  ],
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

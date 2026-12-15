@@ -38,5 +38,6 @@
   "supersedes": [
     "port__agent_auxiliary_client_py__resolve_compression_fast_lane"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

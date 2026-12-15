@@ -27,5 +27,6 @@
   "previous_classification": null,
   "classification": "PORTED",
   "relabel_note": "-> all 8 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

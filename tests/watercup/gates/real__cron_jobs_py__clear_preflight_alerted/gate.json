@@ -39,5 +39,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured core). Alert-once marker set/clear via _set_alert_flag.",
   "evidence_level": "unclassified_form",
-  "last_verdict": ""
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

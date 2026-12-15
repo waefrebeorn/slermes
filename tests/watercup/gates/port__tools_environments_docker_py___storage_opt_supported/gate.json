@@ -27,5 +27,6 @@
   "moved_from": "tools/environments/docker.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/environments/docker.py -> terminal_backends/docker.py (module moved; function present there)"
-  ]
+  ],
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

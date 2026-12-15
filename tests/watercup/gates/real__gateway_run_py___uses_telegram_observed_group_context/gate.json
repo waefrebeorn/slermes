@@ -32,5 +32,6 @@
     "gateway_run_py___uses_telegram_observed_group_context"
   ],
   "note": "PORTED (measured core).",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

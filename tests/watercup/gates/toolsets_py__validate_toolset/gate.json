@@ -25,5 +25,6 @@
   "moved_from": "toolsets.py",
   "notes": [
     "py_module re-pointed 2026-12-13: toolsets.py -> tools/toolsets.py (upstream split: the module exists, the function moved)"
-  ]
+  ],
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

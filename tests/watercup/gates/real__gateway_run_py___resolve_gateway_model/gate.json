@@ -30,5 +30,6 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured core). Config/trial seams fed.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

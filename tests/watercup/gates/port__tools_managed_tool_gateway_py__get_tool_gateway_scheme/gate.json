@@ -19,5 +19,6 @@
     "{\"env\": \" ftp\", \"default_scheme\": \"https\"}",
     "{\"env\": \"http\", \"default_scheme\": \"https\"}"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

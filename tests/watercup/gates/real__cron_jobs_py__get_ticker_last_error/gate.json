@@ -45,5 +45,5 @@
   ],
   "note": "PORTED (measured core). Lines[1:] joined+stripped; <2 lines -> None.",
   "evidence_level": "unclassified_form",
-  "last_verdict": ""
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

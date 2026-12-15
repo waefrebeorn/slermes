@@ -38,5 +38,6 @@
   ],
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured: 10/10 cups MATCH LIVE Python. re.sub(r'^(https?://)localhost(?=[:/]|$)') -- scheme-anchored, lowercase-only, boundary excludes 'localhostfoo' and 'localhost.localdomain', and a localhost inside a query string is untouched.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

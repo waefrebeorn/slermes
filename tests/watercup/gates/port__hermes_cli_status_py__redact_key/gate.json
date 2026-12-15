@@ -30,5 +30,6 @@
   "classification": "PORTED",
   "relabel_note": "PORTED (measured 2026-12-09): new cfg37_redact_key_json (live fn in config). wc_fast MATCH, 2 fixtures.",
   "previous_classification": "STUB_GATE",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

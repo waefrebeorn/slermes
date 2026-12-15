@@ -43,5 +43,6 @@
   "supersedes": [
     "update_cmd_is_fork"
   ],
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

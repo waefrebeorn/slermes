@@ -33,5 +33,6 @@
   "classification": "PORTED",
   "previous_classification": "REAL_GAP",
   "relabel_note": "measured: 8/8 cups MATCH LIVE Python with five distinct non-zero results (170, 9, 20, 7, 14) plus three zeros. The old port strstr'd \"image_url\" in the raw text and returned an invented '85 base + 170 per tile' number: wrong counter, wrong multiplier.",
-  "evidence_level": "unclassified_form"
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }
