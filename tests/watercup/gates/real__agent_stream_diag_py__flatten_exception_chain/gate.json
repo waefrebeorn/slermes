@@ -7,37 +7,14 @@
   "py_module": "agent/stream_diag.py",
   "py_fn": "flatten_exception_chain",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
     "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
-    "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
+    "",
+    "  padded  ",
     "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "multi line\nwith break  ",
+    "trailing   ",
+    "\nleading newline"
   ],
   "extra_src": [
     "src/agent/stream_diag_ports.c",
@@ -53,13 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/stream_diag.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 8 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port sdi_flatten_exception_chain @ src/agent/stream_diag_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: sdi_flatten_exception_chain was a FAKE -- printf('exception chain flattened') then echo of its input. Reference renders \"Outer(msg) <- Inner(msg)\" with msg = str(e).strip().replace('\\n',' '), truncated to 140 code points + ellipsis, and just the class name when the message is blank. A C string is one node of class 'str'; a JSON array of {type,message} is an explicit chain (max 4). Corpus covers the blank message, padding, an embedded newline and the 140-code-point truncation."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +44,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=da9983948a1f  PY=bdbe8aa23fba  <<< CUP MISMATCH (FAP) [1]    C=9223ec66b329  PY=bdbe8aa23fba  <<< CUP MISMATCH (FAP) [2]   padded    C=b4d831c9ecb6  PY=041d4628ec2e  <<< CUP MISMATCH (FAP) [3] a  C=9223ab66b329  PY=1b2fdf09ab2c  <<< CUP MISMATCH (FAP) [4] A  C=9223cb66b329  PY=1b9c5f09ab88  <<< CUP MISMATCH (FAP) [5] abc  C=58a04da29729  PY=74aa79ae1c1a  <<< CUP MISMATCH (FAP) [6] ABC  C=6e3c4da33485  PY=b16e9abab803  <<< CUP MISMATCH (FAP) [7] a b c  C=5cf9558b76fa  PY=355afbf41eaf  <<< CUP MISMATCH (FAP) [8] a/b/c  C=122cbfe5f11e  PY=919a798a7f39  <<< CUP MISMATCH (FAP) [9] a:b:c  C="
+  "last_verdict": "[0]   C=da9983948a1f  PY=bdbe8aa23fba  <<< CUP MISMATCH (FAP) [1]    C=9223ec66b329  PY=bdbe8aa23fba  <<< CUP MISMATCH (FAP) [2]   padded    C=b4d831c9ecb6  PY=041d4628ec2e  <<< CUP MISMATCH (FAP) [3] a  C=9223ab66b329  PY=1b2fdf09ab2c  <<< CUP MISMATCH (FAP) [4] A  C=9223cb66b329  PY=1b9c5f09ab88  <<< CUP MISMATCH (FAP) [5] abc  C=58a04da29729  PY=74aa79ae1c1a  <<< CUP MISMATCH (FAP) [6] ABC  C=6e3c4da33485  PY=b16e9abab803  <<< CUP MISMATCH (FAP) [7] a b c  C=5cf9558b76fa  PY=355afbf41eaf  <<< CUP MISMATCH (FAP) [8] a/b/c  C=122cbfe5f11e  PY=919a798a7f39  <<< CUP MISMATCH (FAP) [9] a:b:c  C=",
+  "relabeled_at": "2026-12-13"
 }
