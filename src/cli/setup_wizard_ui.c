@@ -48,7 +48,11 @@
         char prompt[64];
         snprintf(prompt, sizeof(prompt), "%s [%d-%d]", label, min_val, max_val);
         wiz_prompt(prompt);
-        if (!read_line(input, sizeof(input))) continue;
+        /* EOF (closed/redirected stdin, e.g. stdin=DEVNULL) MUST return the default: the reference
+         * documents this ("no stdin: accept the default so the caller proceeds unattended instead of
+         * failing the whole command") and prompt_yes_no/prompt_str already do it. `continue` here spun
+         * forever at 100% CPU -- that is what left a harness binary burning a core for 26 hours. */
+        if (!read_line(input, sizeof(input))) return default_val;
         if (input[0] == '\0') return default_val;
         int v = atoi(input);
         if (v >= min_val && v <= max_val) return v;

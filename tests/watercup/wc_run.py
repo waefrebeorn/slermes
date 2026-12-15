@@ -1265,15 +1265,50 @@ def _harness_sandbox(name):
     return d
 
 
+def _kill_tree(pid):
+    """Kill a harness AND anything it spawned (system(), a shell, a subprocess)."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
+                           capture_output=True, timeout=30)
+    except Exception:
+        pass
+
+
+def _run_harness_once(args, cwd, name):
+    """Run one harness invocation with stdin at EOF and a hard 60 s timeout.
+
+    stdin is DEVNULL: a harness that calls an interactive prompt must see EOF, not the runner's own
+    stdin. TimeoutExpired kills the whole process TREE -- a harness that spun in an EOF retry loop
+    (`prompt_int` did `if (!read_line(...)) continue;`) survived `subprocess.run`'s kill of the direct
+    child and burned a core for 26 hours. It is now a named failure of the gate.
+    """
+    p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
+                         text=True, encoding="utf-8", errors="replace", cwd=cwd)
+    try:
+        so, se = p.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        _kill_tree(p.pid)
+        try:
+            p.kill()
+            p.communicate(timeout=10)
+        except Exception:
+            pass
+        raise RuntimeError(
+            "HARNESS TIMEOUT for %s after 60s (killed, process tree) -- an interactive prompt at EOF or an "
+            "infinite loop; fix the port or the harness" % name)
+    return type("R", (), {"returncode": p.returncode, "stdout": so or "", "stderr": se or ""})()
+
+
 def run_harness(out, g):
     args = [out, g["c_fn"]] + [str(x) for x in g["inputs"]]
     sandbox = _harness_sandbox(g["name"])
-    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, cwd=sandbox)
+    r = _run_harness_once(args, sandbox, g["name"])
     if r.returncode != 0:
         # Fall back to the old CWD before declaring a crash: a harness that
         # resolves a fixture by repo-relative path must keep working, and the
         # fallback keeps that behaviour rather than turning a green gate red.
-        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, cwd=REPO)
+        r = _run_harness_once(args, REPO, g["name"])
     if r.returncode != 0:
         raise RuntimeError(
             "HARNESS CRASH for %s (exit %d): %s"
