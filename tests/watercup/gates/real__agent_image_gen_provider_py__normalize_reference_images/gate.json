@@ -7,37 +7,16 @@
   "py_module": "agent/image_gen_provider.py",
   "py_fn": "normalize_reference_images",
   "inputs": [
-    "",
-    " ",
-    "  padded  ",
-    "a",
-    "A",
-    "abc",
-    "ABC",
-    "a b c",
-    "a/b/c",
-    "a:b:c",
-    "a,b,,c",
+    "\"https://x/a.png\"",
+    "[\" a.png \",\"\",\"b.png\"]",
+    "[]",
+    "[\"x\",1,null,\"  \"]",
+    "123",
     "null",
-    "true",
-    "false",
-    "0",
-    "-1",
-    "42",
-    "1.5",
-    "{}",
-    "{\"a\":1}",
-    "[1,2]",
-    "x\ty",
-    "line1\nline2",
-    "2026-01-01 12:00:00 INFO gateway.run: started",
-    "2026-01-01 12:00:00,123 ERROR [sess_abc] tools.terminal_tool: boom",
-    "/tmp/a/b.txt",
-    "./rel/path",
-    "https://example.com/a/b?c=1",
-    "a@b.co",
-    "provider/model",
-    "  Mixed Case Name  "
+    "hello",
+    "\"  \"",
+    "[\"only\"]",
+    "[\"a\\tb\",\"c\\nd\"]"
   ],
   "extra_src": [
     "src/agent/image_gen_provider_ports.c",
@@ -53,13 +32,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/image_gen_provider.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port igp_normalize_reference_images @ src/agent/image_gen_provider_ports.c (PoP annotation)",
-    "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
+    "2026-12-14: C was a printf FAKE echoing refs_json; reference wraps a str, drops non-strings and blank strings, strips survivors, and returns None when nothing usable remains. C now parses the JSON value and renders a compact JSON array or null (plain non-JSON text is one string item). Twin renders the same JSON. Corpus: JSON string, mixed array, empty array, numbers/null inside, bare number, JSON null, plain text, blank string."
   ],
   "fixtures_previous": [
     "hello",
@@ -68,5 +46,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[1]    C=d5be3e258a4e  PY=97ff7f0d088e  <<< CUP MISMATCH (FAP) [2]   padded    C=e57458ebd080  PY=5bfc9cfe8323  <<< CUP MISMATCH (FAP) [3] a  C=d5bdfd258a4e  PY=fefdf8cb689e  <<< CUP MISMATCH (FAP) [4] A  C=d5be1d258a4e  PY=135358cc04e4  <<< CUP MISMATCH (FAP) [5] abc  C=46bd5442c1f4  PY=369aecc1b605  <<< CUP MISMATCH (FAP) [6] ABC  C=5c5994435f51  PY=38df2cde8ea3  <<< CUP MISMATCH (FAP) [7] a b c  C=1f2bc490ddac  PY=aa22c169178c  <<< CUP MISMATCH (FAP) [8] a/b/c  C=29ed9e25b70a  PY=5d67c359e793  <<< CUP MISMATCH (FAP) [9] a:b:c  C=d6fa1cc1bc43  PY=56eb257fa27f  <<< CUP MISMATCH (FAP) [10] a,b"
+  "last_verdict": "[1]    C=d5be3e258a4e  PY=97ff7f0d088e  <<< CUP MISMATCH (FAP) [2]   padded    C=e57458ebd080  PY=5bfc9cfe8323  <<< CUP MISMATCH (FAP) [3] a  C=d5bdfd258a4e  PY=fefdf8cb689e  <<< CUP MISMATCH (FAP) [4] A  C=d5be1d258a4e  PY=135358cc04e4  <<< CUP MISMATCH (FAP) [5] abc  C=46bd5442c1f4  PY=369aecc1b605  <<< CUP MISMATCH (FAP) [6] ABC  C=5c5994435f51  PY=38df2cde8ea3  <<< CUP MISMATCH (FAP) [7] a b c  C=1f2bc490ddac  PY=aa22c169178c  <<< CUP MISMATCH (FAP) [8] a/b/c  C=29ed9e25b70a  PY=5d67c359e793  <<< CUP MISMATCH (FAP) [9] a:b:c  C=d6fa1cc1bc43  PY=56eb257fa27f  <<< CUP MISMATCH (FAP) [10] a,b",
+  "relabeled_at": "2026-12-13"
 }

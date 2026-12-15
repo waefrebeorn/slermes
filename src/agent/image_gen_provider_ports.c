@@ -14,6 +14,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "hermes_http.h"
+#include "json.h"
 
 /* Defined in src/tools/image_generation_tool.c; composes the requirements
  * check against the configured image-gen provider. */
@@ -96,11 +97,91 @@ char *igp_resolve_aspect_ratio(const char *value) {
 }
 
 /* PoP: igp_normalize_reference_images @ agent/image_gen_provider.py:normalize_reference_images */
+
+/* The previous body was a FAKE: printf("reference images normalized") then echo of its input.
+ *
+ * Reference:
+ *   if isinstance(value, str): value = [value]
+ *   if not isinstance(value, (list, tuple)): return None
+ *   return [item.strip() for item in value if isinstance(item, str) and item.strip()] or None
+ * The input is a JSON value (a JSON string, or an array of mixed values); the result is a JSON array or
+ * the literal null when nothing usable remains. Non-string items are dropped, blank strings are dropped,
+ * surviving strings are stripped. */
+static int igp_wsc(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
+}
+
 char *igp_normalize_reference_images(const char *refs_json) {
-    /* Python: coerce to clean list of url/path strings. */
-    if (!refs_json) return strdup("[]");
-    printf("reference images normalized\n");
-    return strdup(refs_json);
+    if (!refs_json) return strdup("null");
+    /* accept a bare non-JSON text as a string value (fixtures are sometimes plain words) */
+    json_t *v = json_parse(refs_json, NULL);
+    json_t *arr = NULL;
+    int temporary = 0;
+    if (!v) {
+        /* plain text -> a single string item, NOT an error: reference gets a str and wraps it */
+        char *out = (char *)malloc(strlen(refs_json) * 2 + 8);
+        if (!out) return strdup("null");
+        size_t o = 0, L = strlen(refs_json);
+        while (L > 0 && igp_wsc(refs_json[L-1])) L--;
+        const char *b = refs_json;
+        while (*b && igp_wsc(*b)) { b++; L--; }
+        if (L == 0) { free(out); return strdup("null"); }
+        out[o++] = '[';
+        out[o++] = '"';
+        for (size_t i = 0; i < L; i++) {
+            unsigned char c = (unsigned char)b[i];
+            if (c == '"' || c == '\\') { out[o++] = '\\'; out[o++] = (char)c; }
+            else if (c == '\n') { out[o++] = '\\'; out[o++] = 'n'; }
+            else if (c == '\t') { out[o++] = '\\'; out[o++] = 't'; }
+            else if (c == '\r') { out[o++] = '\\'; out[o++] = 'r'; }
+            else out[o++] = (char)c;
+        }
+        out[o++] = '"'; out[o++] = ']'; out[o] = '\0';
+        return out;
+    }
+    if (v->type == JSON_OBJECT || v->type == JSON_NUMBER || v->type == JSON_BOOL || v->type == JSON_NULL) {
+        json_free(v);
+        return strdup("null");
+    }
+    if (v->type == JSON_STRING) { arr = v; temporary = 1; }
+    size_t cap = 256, o = 0;
+    char *out = (char *)malloc(cap);
+    if (!out) { json_free(v); return strdup("null"); }
+    out[o++] = '[';
+    int first = 1, any = 0;
+    for (int pass = 0; pass < (temporary ? 1 : (int)v->c.count); pass++) {
+        const char *sval = NULL;
+        if (temporary) sval = v->str_val ? v->str_val : "";
+        else {
+            json_t *el = v->c.items[pass];
+            if (el && el->type == JSON_STRING) sval = el->str_val ? el->str_val : "";
+        }
+        if (!sval) continue;
+        const char *b = sval;
+        while (*b && igp_wsc(*b)) b++;
+        size_t L = strlen(b);
+        while (L > 0 && igp_wsc(b[L-1])) L--;
+        if (L == 0) continue;
+        size_t need = o + L * 6 + 8;
+        if (need > cap) { cap = need * 2; out = (char *)realloc(out, cap); if (!out) { json_free(v); return strdup("null"); } }
+        if (!first) out[o++] = ',';
+        first = 0; any = 1;
+        out[o++] = '"';
+        for (size_t i = 0; i < L; i++) {
+            unsigned char c = (unsigned char)b[i];
+            if (c == '"' || c == '\\') { out[o++] = '\\'; out[o++] = (char)c; }
+            else if (c == '\n') { out[o++] = '\\'; out[o++] = 'n'; }
+            else if (c == '\t') { out[o++] = '\\'; out[o++] = 't'; }
+            else if (c == '\r') { out[o++] = '\\'; out[o++] = 'r'; }
+            else if (c < 0x20) o += (size_t)sprintf(out + o, "\\u%04x", c);
+            else out[o++] = (char)c;
+        }
+        out[o++] = '"';
+    }
+    json_free(v);
+    if (!any) { free(out); return strdup("null"); }
+    out[o++] = ']'; out[o] = '\0';
+    return out;
 }
 
 /* PoP: igp_images_cache_dir @ agent/image_gen_provider.py:_images_cache_dir */
