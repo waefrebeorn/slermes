@@ -57,14 +57,12 @@ static void decode_escapes(char *s) {
     *o = '\0';
 }
 
-static void run_one(const char *input) {
+static void run_one(const char *model_in, const char *provider_in) {
     char buf[1024];
-    snprintf(buf, sizeof buf, "%s", input);
+    snprintf(buf, sizeof buf, "%s", model_in);
     decode_escapes(buf);
-    char *tab = strchr(buf, '\t');
-    const char *provider = buf;
     const char *model = buf;
-    if (tab) { *tab = '\0'; provider = buf; model = tab + 1; }
+    const char *provider = provider_in;
 
     WCUP_BEGIN("normalize_model_for_provider");
 
@@ -149,7 +147,8 @@ static void run_one(const char *input) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s normalize_model_for_provider <prov\\tmodel...>\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) run_one(argv[i]);
+    if (argc < 3) { fprintf(stderr, "usage: %s normalize_model_for_provider <model>...\n", argv[0]); return 2; }
+    int n = argc - 2;
+    for (int i = 0; i < n; i++) run_one(argv[2 + i], argv[2 + (i + 1) % n]);
     return 0;
 }
