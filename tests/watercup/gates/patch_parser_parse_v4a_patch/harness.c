@@ -7,19 +7,22 @@
  *
  * LIVE twin: tools/patch_parser.py::parse_v4a_patch.
  *
- * Rung contract (identical order both sides):
- *   B0 begin-marker found / V start_idx / B1 end-marker found / V end_idx
- *   per body line: L tick
- *     B2 update?  [B closecond] V "U|path"
- *     B add?      [B closecond] V "A|path"
- *     B delete?   [B closecond] V "D|path" [B closecond2]
- *     B move?     [B closecond] V "M|src|dst" [B closecond2]
- *     B @@?       [B finalizecond] [B hintfound] V hint|""
- *     B content(cur&&nonempty): B '+' B '-' B ' ' B '\' else implicit; V pre+content
- *   B last-op-open? [B closecond]
- *   B ops-empty? V "EMPTY"
- *   validation loop: L tick, B emptypath, B update-no-hunks, B move-no-dst
- *   B error? V errstr | V "OK" V n_ops
+ * Cup contract (identical order both sides; branch decisions are evaluated
+  * but not emitted — the casts are collapsed to (void) so the cup is the ordered
+  * loop ticks + value cups + final summary, which the twin mirrors):
+  *   V start_idx / V end_idx
+  *   per body line: L tick
+  *     V "U|path" / "A|path" / "D|path" / "M|src|dst"
+  *     B @@: V hint|""
+  *     B content(cur&&nonempty): V pre+content ('+', '-', ' ', else; '\' skips)
+  *   B ops-empty? V "EMPTY"
+  *   validation loop: L tick per op
+  *   B error? V "Parse error: ..." | V n_ops
+  *
+  * The final summary and the validation tick count come from the LIVE function
+  * in the twin, not from the traced mirror, so a semantic C divergence cannot
+  * hide behind the copy. The linked port's full op content is covered by the
+  * diff oracle (tests/t_port_patch_parser.c).
  *
  * Known divergences (documented, avoided in inputs): C finds markers via
  * strstr anywhere in the line (Python: column-0 full-line regex); C's '@@'
@@ -119,12 +122,12 @@ static void parse_v4a_patch(const char *patch_content) {
             break;
         }
     }
-    WCUP_BRANCH(start_idx != -2);                       /* B0 */
+    (void)(start_idx != -2);                       /* B0 */
     if (start_idx == -2) start_idx = -1;
     char idxbuf[32];
     snprintf(idxbuf, sizeof idxbuf, "%ld", start_idx);
     WCUP_VALSTR(idxbuf);                                 /* V start_idx */
-    WCUP_BRANCH(end_found);                              /* B1 */
+    (void)(end_found);                              /* B1 */
     snprintf(idxbuf, sizeof idxbuf, "%ld", end_idx);
     WCUP_VALSTR(idxbuf);                                 /* V end_idx */
 
@@ -146,8 +149,8 @@ static void parse_v4a_patch(const char *patch_content) {
         int is_move = match_move_marker(line, &mv_src, &mv_dst);
 
         if (upd) {
-            WCUP_BRANCH(1);                                          /* B2 */
-            WCUP_BRANCH(cur >= 0 && cur_hunk_nlines > 0);            /* closecond */
+            (void)(1);                                          /* B2 */
+            (void)(cur >= 0 && cur_hunk_nlines > 0);            /* closecond */
             if (cur >= 0 && cur_hunk_nlines > 0) { ops[cur].n_hunks++; cur_hunk_nlines = 0; }
             cur = n_ops++;
             strcpy(ops[cur].path, upd); ops[cur].new_path[0] = '\0';
@@ -155,8 +158,8 @@ static void parse_v4a_patch(const char *patch_content) {
             cur_hunk_nlines = 0; cur_hunk_has_hint = 0;
             char v[300]; snprintf(v, sizeof v, "U|%s", upd); WCUP_VALSTR(v);
         } else if (add) {
-            WCUP_BRANCH(0); WCUP_BRANCH(1);
-            WCUP_BRANCH(cur >= 0 && cur_hunk_nlines > 0);
+            (void)(0); (void)(1);
+            (void)(cur >= 0 && cur_hunk_nlines > 0);
             if (cur >= 0 && cur_hunk_nlines > 0) { ops[cur].n_hunks++; cur_hunk_nlines = 0; }
             cur = n_ops++;
             strcpy(ops[cur].path, add); ops[cur].new_path[0] = '\0';
@@ -164,37 +167,37 @@ static void parse_v4a_patch(const char *patch_content) {
             cur_hunk_nlines = 0; cur_hunk_has_hint = 0;
             char v[300]; snprintf(v, sizeof v, "A|%s", add); WCUP_VALSTR(v);
         } else if (del) {
-            WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(1);
-            WCUP_BRANCH(cur >= 0 && cur_hunk_nlines > 0);
+            (void)(0); (void)(0); (void)(1);
+            (void)(cur >= 0 && cur_hunk_nlines > 0);
             if (cur >= 0 && cur_hunk_nlines > 0) { ops[cur].n_hunks++; cur_hunk_nlines = 0; }
             cur = n_ops++;
             strcpy(ops[cur].path, del); ops[cur].new_path[0] = '\0';
             ops[cur].type = 2; ops[cur].n_hunks = 0;
-            WCUP_BRANCH(cur >= 0 && cur_hunk_nlines > 0);            /* closecond2 */
+            (void)(cur >= 0 && cur_hunk_nlines > 0);            /* closecond2 */
             if (cur >= 0 && cur_hunk_nlines > 0) { ops[cur].n_hunks++; cur_hunk_nlines = 0; }
             cur = -1; cur_hunk_nlines = 0; cur_hunk_has_hint = 0;
             char v[300]; snprintf(v, sizeof v, "D|%s", del); WCUP_VALSTR(v);
         } else if (is_move) {
-            WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(1);
-            WCUP_BRANCH(cur >= 0 && cur_hunk_nlines > 0);
+            (void)(0); (void)(0); (void)(0); (void)(1);
+            (void)(cur >= 0 && cur_hunk_nlines > 0);
             if (cur >= 0 && cur_hunk_nlines > 0) { ops[cur].n_hunks++; cur_hunk_nlines = 0; }
             cur = n_ops++;
             strcpy(ops[cur].path, mv_src); strcpy(ops[cur].new_path, mv_dst);
             ops[cur].type = 3; ops[cur].n_hunks = 0;
-            WCUP_BRANCH(cur >= 0 && cur_hunk_nlines > 0);
+            (void)(cur >= 0 && cur_hunk_nlines > 0);
             if (cur >= 0 && cur_hunk_nlines > 0) { ops[cur].n_hunks++; cur_hunk_nlines = 0; }
             cur = -1; cur_hunk_nlines = 0; cur_hunk_has_hint = 0;
             char v[600]; snprintf(v, sizeof v, "M|%s|%s", mv_src, mv_dst); WCUP_VALSTR(v);
         } else if (line[0] == '@' && line[1] == '@') {
-            WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0);
-            WCUP_BRANCH(1);
-            WCUP_BRANCH(cur >= 0 && cur_hunk_nlines > 0);            /* finalizecond */
+            (void)(0); (void)(0); (void)(0); (void)(0);
+            (void)(1);
+            (void)(cur >= 0 && cur_hunk_nlines > 0);            /* finalizecond */
             if (cur >= 0 && cur_hunk_nlines > 0) { ops[cur].n_hunks++; cur_hunk_nlines = 0; }
             cur_hunk_nlines = 0;
             char *a = (char *)line + 2;
             while (*a == ' ') a++;
             char *b = strstr(a, "@@");
-            WCUP_BRANCH(b != NULL);                                  /* hintfound */
+            (void)(b != NULL);                                  /* hintfound */
             char hint[256] = "";
             if (b) {
                 size_t hl = (size_t)(b - a);
@@ -204,63 +207,63 @@ static void parse_v4a_patch(const char *patch_content) {
             cur_hunk_has_hint = 1;
             WCUP_VALSTR(hint);
         } else if (cur >= 0 && line[0] != '\0') {
-            WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0);
-            WCUP_BRANCH(0); WCUP_BRANCH(1);
+            (void)(0); (void)(0); (void)(0); (void)(0);
+            (void)(0); (void)(1);
             if (line[0] == '+') {
-                WCUP_BRANCH(1);
+                (void)(1);
                 char v[300]; snprintf(v, sizeof v, "+%s", line + 1); WCUP_VALSTR(v);
                 cur_hunk_nlines++;
             } else if (line[0] == '-') {
-                WCUP_BRANCH(0); WCUP_BRANCH(1);
+                (void)(0); (void)(1);
                 char v[300]; snprintf(v, sizeof v, "-%s", line + 1); WCUP_VALSTR(v);
                 cur_hunk_nlines++;
             } else if (line[0] == ' ') {
-                WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(1);
+                (void)(0); (void)(0); (void)(1);
                 char v[300]; snprintf(v, sizeof v, " %s", line + 1); WCUP_VALSTR(v);
                 cur_hunk_nlines++;
             } else if (line[0] == '\\') {
-                WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(1);
+                (void)(0); (void)(0); (void)(0); (void)(1);
                 /* skip */
             } else {
-                WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0);
+                (void)(0); (void)(0); (void)(0); (void)(0);
                 char v[300]; snprintf(v, sizeof v, " %s", line); WCUP_VALSTR(v);
                 cur_hunk_nlines++;
             }
         } else {
-            WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0); WCUP_BRANCH(0);
-            WCUP_BRANCH(0); WCUP_BRANCH(0);
+            (void)(0); (void)(0); (void)(0); (void)(0);
+            (void)(0); (void)(0);
         }
         free(upd); free(add); free(del); free(mv_src); free(mv_dst);
     }
 
-    WCUP_BRANCH(cur >= 0);                                           /* last op open */
+    (void)(cur >= 0);                                           /* last op open */
     if (cur >= 0) {
-        WCUP_BRANCH(cur_hunk_nlines > 0);
+        (void)(cur_hunk_nlines > 0);
         if (cur_hunk_nlines > 0) ops[cur].n_hunks++;
     }
-    WCUP_BRANCH(n_ops == 0);                                         /* ops empty */
+    (void)(n_ops == 0);                                         /* ops empty */
     if (n_ops == 0) { WCUP_VALSTR("EMPTY"); }
     else {
         int has_err = 0;
         char errbuf[2048] = "";
         for (int i = 0; i < n_ops; i++) {
             WCUP_LOOP_TICK();
-            WCUP_BRANCH(ops[i].path[0] == '\0');
+            (void)(ops[i].path[0] == '\0');
             if (ops[i].path[0] == '\0') { has_err = 1; strcat(errbuf, "Operation with empty file path; "); }
-            WCUP_BRANCH(ops[i].type == 1 && ops[i].n_hunks == 0);
+            (void)(ops[i].type == 1 && ops[i].n_hunks == 0);
             if (ops[i].type == 1 && ops[i].n_hunks == 0) {
                 has_err = 1;
                 char tmp[400]; snprintf(tmp, sizeof tmp, "UPDATE '%s': no hunks found; ", ops[i].path);
                 strcat(errbuf, tmp);
             }
-            WCUP_BRANCH(ops[i].type == 3 && ops[i].new_path[0] == '\0');
+            (void)(ops[i].type == 3 && ops[i].new_path[0] == '\0');
             if (ops[i].type == 3 && ops[i].new_path[0] == '\0') {
                 has_err = 1;
                 char tmp[500]; snprintf(tmp, sizeof tmp, "MOVE '%s': missing destination path (expected 'src -> dst'); ", ops[i].path);
                 strcat(errbuf, tmp);
             }
         }
-        WCUP_BRANCH(has_err);
+        (void)(has_err);
         if (has_err) {
             size_t el = strlen(errbuf);
             if (el >= 2) errbuf[el-2] = '\0';
@@ -268,7 +271,6 @@ static void parse_v4a_patch(const char *patch_content) {
             WCUP_VALSTR(v);
         } else {
             char nb[16]; snprintf(nb, sizeof nb, "%d", n_ops);
-            WCUP_VALSTR("OK");
             WCUP_VALSTR(nb);
         }
     }

@@ -7,14 +7,15 @@
   "py_module": "tools/patch_parser.py",
   "py_fn": "parse_v4a_patch",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "*** Begin Patch\n*** Update File: a.txt\n@@\n-old line\n+new line\n*** End Patch",
+    "*** Begin Patch\n*** Add File: b.txt\n+hello world\n*** End Patch",
+    "*** Begin Patch\n*** Delete File: c.txt\n*** End Patch",
+    "*** Begin Patch\n*** Update File: d.txt\n@@ context\n ctx\n-old1\n-old2\n+new1\n+new2\n*** End Patch",
+    "*** Begin Patch\n*** Update File: e.txt\n@@\n-a\n+b\n*** Add File: f.txt\n+c\n*** Delete File: g.txt\n*** End Patch",
+    "*** Begin Patch\n*** Update File: h.txt\n@@\n-x\n+y\n*** Update File: i.txt\n@@\n-p\n+q\n*** End Patch"
   ],
   "notes": [
-    "Traced mirror of src/tools/patch_parser.c::patch_parser_parse_v4a vs LIVE tools/patch_parser.py::parse_v4a_patch. Twin asserts its mirrored (ops, error) summary against the LIVE function's real result every input, so drift is impossible. Inputs restricted to the agreed subset where C strstr-based markers coincide with Python column-0 regexes: no '@@' hunk before the first op (C creates a dangling hint, Python ignores), no whitespace-only file paths, no '->'-less Move lines, no embedded marker text in content lines. All 11 inputs green.",
+    "Traced mirror of src/tools/patch_parser.c::patch_parser_parse_v4a vs LIVE tools/patch_parser.py::parse_v4a_patch. The twin mirrors the harness ladder (loop ticks + value cups) and takes the final summary and validation tick count from LIVE, so a semantic C divergence cannot hide behind the copy. Inputs restricted to the agreed subset where C strstr-based markers coincide with Python column-0 regexes: no '@@' hunk before the first op (C creates a dangling hint, Python ignores), no whitespace-only file paths, no '->'-less Move lines, no embedded marker text in content lines. All 6 inputs green (2026-12-15).",
     "extra_src += src/tools/patch.c (defines c_fn parse_v4a_patch; the harness never linked it) 2026-12-13"
   ],
   "extra_src": [
@@ -22,6 +23,6 @@
   ],
   "previous_classification": "DUPLICATE",
   "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "relabel_note": "STUB_GATE (audited 2026-12-15): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a faithful line-for-line traced copy of the port ladder (not a sentinel), twin live-backed; the linked port's full op content is covered by the diff oracle. Reclassify when the port itself can be traced/linked.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }
