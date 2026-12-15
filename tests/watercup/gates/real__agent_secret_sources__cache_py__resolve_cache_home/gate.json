@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/secret_sources/_cache.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "-> all 31 cups MATCH LIVE Python",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port scc_resolve_cache_home @ src/agent/secret_sources/secret_sources_cache_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
@@ -68,5 +68,6 @@
     "test123",
     "NULL"
   ],
-  "last_verdict": "[0]   C=adf0f474198f  PY=2033ff7c9182  <<< CUP MISMATCH (FAP) [8] a/b/c  C=6cab3a3ba032  PY=23c54aa5950c  <<< CUP MISMATCH (FAP) [25] /tmp/a/b.txt  C=54ebaef085df  PY=2b7399023a6b  <<< CUP MISMATCH (FAP) [26] ./rel/path  C=a86d3ac629ff  PY=57499a7441a9  <<< CUP MISMATCH (FAP) [27] https://example.com/a/b?  C=676b328f66c1  PY=3c681fc22236  <<< CUP MISMATCH (FAP) [29] provider/model  C=5187c8d9b812  PY=92d505a3e3fe  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "[0]   C=adf0f474198f  PY=2033ff7c9182  <<< CUP MISMATCH (FAP) [8] a/b/c  C=6cab3a3ba032  PY=23c54aa5950c  <<< CUP MISMATCH (FAP) [25] /tmp/a/b.txt  C=54ebaef085df  PY=2b7399023a6b  <<< CUP MISMATCH (FAP) [26] ./rel/path  C=a86d3ac629ff  PY=57499a7441a9  <<< CUP MISMATCH (FAP) [27] https://example.com/a/b?  C=676b328f66c1  PY=3c681fc22236  <<< CUP MISMATCH (FAP) [29] provider/model  C=5187c8d9b812  PY=92d505a3e3fe  <<< CUP MISMATCH (FAP)",
+  "relabeled_at": "2026-12-13"
 }

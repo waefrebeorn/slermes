@@ -31,14 +31,64 @@ bool scc_is_fresh(double fetched_at, long ttl_seconds, double now) {
 }
 
 /* PoP: scc_resolve_cache_home @ agent/secret_sources/_cache.py:resolve_cache_home */
+
+/* Reference:
+ *     if home_path is None: home_path = get_hermes_home()
+ *     return home_path
+ * The parameter is annotated Optional[Path], so the value reaching the function is a Path and its STRING is
+ * the normalised form: separators collapse to the platform separator, "." components are dropped, a trailing
+ * separator is removed, and the empty path becomes ".". Measured on Windows: "" -> ".", "a/b/c" -> "a\\b\\c",
+ * "./rel/path" -> "rel\\path". NULL falls back to the Hermes home ($HERMES_HOME, else ~/.hermes). The previous
+ * body returned the raw string and treated "" as NULL ($HOME). */
+static int scc_is_sep(char c) { return c == '/' || c == '\\'; }
+
 char *scc_resolve_cache_home(const char *home_path) {
-    /* Python: hermes home for cache paths. */
-    if (home_path && *home_path) return strdup(home_path);
-    const char *h = getenv("HERMES_HOME");
-    if (h && *h) return strdup(h);
-    h = getenv("HOME");
-    if (h && *h) return strdup(h);
-    return strdup(".");
+    if (!home_path) {
+        const char *h = getenv("HERMES_HOME");
+        if (h && *h) return strdup(h);
+        const char *uh = getenv("USERPROFILE");
+        if (!uh || !*uh) uh = getenv("HOME");
+        if (uh && *uh) {
+            char buf[1200];
+            snprintf(buf, sizeof buf, "%s%s.hermes", uh, scc_is_sep(uh[strlen(uh) - 1]) ? "" : "/");
+            return strdup(buf);
+        }
+        return strdup(".");
+    }
+    char out[2048];
+    size_t o = 0;
+    int rooted = scc_is_sep(home_path[0]);
+    const char *q = home_path;
+#ifdef _WIN32
+    const char sep = '\\';
+#else
+    const char sep = '/';
+#endif
+    int just_drive = 0;
+    if (home_path[0] && home_path[1] == ':' && ((home_path[0] >= 'A' && home_path[0] <= 'Z') || (home_path[0] >= 'a' && home_path[0] <= 'z'))) {
+        out[o++] = home_path[0]; out[o++] = ':';
+        q = home_path + 2;
+        rooted = scc_is_sep(*q);
+        just_drive = 1;
+    }
+    if (rooted) { while (scc_is_sep(*q)) q++; out[o++] = sep; just_drive = 0; }
+    while (*q) {
+        while (scc_is_sep(*q)) q++;
+        if (!*q) break;
+        const char *st = q;
+        while (*q && !scc_is_sep(*q)) q++;
+        size_t len = (size_t)(q - st);
+        if (len == 1 && st[0] == '.') continue;
+        /* "C:x" / "a:b:c": WindowsPath keeps the drive glued to the first component when there is no root --
+         * str(Path("a:b:c")) is "a:b:c", not "a:\b:c". */
+        if (just_drive) just_drive = 0;
+        else if (o > 0 && out[o - 1] != sep && o + 1 < sizeof out) out[o++] = sep;
+        if (o + len >= sizeof out) len = sizeof out - o - 1;
+        memcpy(out + o, st, len);
+        o += len;
+    }
+    out[o] = '\0';
+    return strdup(o ? out : ".");
 }
 
 /* PoP: scc_init @ agent/secret_sources/_cache.py:__init__ */
