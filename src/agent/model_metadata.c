@@ -2243,10 +2243,12 @@ char *strip_codex_context_variant_suffix(const char *model) {
      * namespace is Hermes' own, so no catalog/allowlist read belongs here
      * (an ineligible alias like gpt-5.5-900k IS stripped; only the larger
      * context window needs eligibility evidence). Vendor prefix preserved. */
+    /* str.strip() strips all six ASCII whitespace chars: \f and \v included (measured: "abc\f" -> "abc") */
     const char *p = model ? model : "";
-    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') p++;
     const char *e = p + strlen(p);
-    while (e > p && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r')) e--;
+    while (e > p && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r' ||
+                     e[-1] == '\f' || e[-1] == '\v')) e--;
     size_t raw_len = (size_t)(e - p);
     char *raw = malloc(raw_len + 1);
     if (!raw) return NULL;

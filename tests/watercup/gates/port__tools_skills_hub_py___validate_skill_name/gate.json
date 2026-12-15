@@ -31,12 +31,16 @@
     "./x",
     "/abs/path",
     "~",
-    "a\tb"
+    "a\tb",
+    "abc\f",
+    "abc\u000b",
+    "\tabc\n"
   ],
   "evidence_level": "unclassified_form",
   "moved_from": "tools/skills_hub.py",
   "notes": [
-    "2026-12-14: GATE WAS SELF-FULFILLING. The C (sh45_validate_skill_name_json) read normalized/exc out of the fixture and echoed them; the twin monkeypatched _normalize_bundle_path with the same fake. Nobody measured the port. Rewired to the REAL port hub_normalize_skill_name (src/skills_hub.c) and the LIVE _validate_skill_name; fixtures are raw names. Also fixed hub_normalize_bundle_path: the reference rejects a ':' in ANY path component (drive letters and NTFS alternate data streams, 'file.py:payload'), the C only checked a leading drive letter. Corpus: plain, padded, space, path separator, colon, traversal, empty, dot, backslash, nested, doubled separator, ./ prefix, absolute, tilde, tab."
+    "2026-12-14: GATE WAS SELF-FULFILLING. The C (sh45_validate_skill_name_json) read normalized/exc out of the fixture and echoed them; the twin monkeypatched _normalize_bundle_path with the same fake. Nobody measured the port. Rewired to the REAL port hub_normalize_skill_name (src/skills_hub.c) and the LIVE _validate_skill_name; fixtures are raw names. Also fixed hub_normalize_bundle_path: the reference rejects a ':' in ANY path component (drive letters and NTFS alternate data streams, 'file.py:payload'), the C only checked a leading drive letter. Corpus: plain, padded, space, path separator, colon, traversal, empty, dot, backslash, nested, doubled separator, ./ prefix, absolute, tilde, tab.",
+    "2026-12-14: + whitespace fixtures 'abc\\f', 'abc\\u000b', '\\tabc\\n' -- Python str.strip() strips \\f and \\v too; hub_normalize_bundle_path only stripped space/tab/newline/CR, so those diverged (found by real__agent_model_metadata_py__strip_codex_context_variant_suffix)."
   ],
-  "last_verdict": "-> all 18 cups MATCH LIVE Python"
+  "last_verdict": "-> all 21 cups MATCH LIVE Python"
 }

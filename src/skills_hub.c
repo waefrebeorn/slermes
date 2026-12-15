@@ -1578,12 +1578,14 @@ bool hub_normalize_bundle_path(const char *path_value, const char *field_name,
     if (!path_value || !path_value[0] || !out || out_len == 0) return false;
     char *tmp = strdup(path_value);
     if (!tmp) return false;
-    /* strip whitespace */
+    /* strip whitespace -- Python str.strip() also strips \f and \v (both are whitespace in
+     * str.isspace()), so "abc\f" is the name "abc", not a rejected path */
     char *s = tmp;
-    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\f' || *s == '\v') s++;
     size_t raw_len = strlen(s);
     while (raw_len > 0 && (s[raw_len-1] == ' ' || s[raw_len-1] == '\t' ||
-                            s[raw_len-1] == '\n' || s[raw_len-1] == '\r')) {
+                            s[raw_len-1] == '\n' || s[raw_len-1] == '\r' ||
+                            s[raw_len-1] == '\f' || s[raw_len-1] == '\v')) {
         s[--raw_len] = '\0';
     }
     if (raw_len == 0) { free(tmp); return false; }

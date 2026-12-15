@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "bw_fingerprint_json",
-  "py_module": "hermes_cli/auth_nous.py",
+  "py_module": "agent/secret_sources/bitwarden.py",
   "py_fn": "_token_fingerprint",
   "inputs": [
     "{\"material\": \"test-token-123\"}",
@@ -40,7 +40,8 @@
   "moved_from": "agent/secret_sources/bitwarden.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/secret_sources/bitwarden.py -> hermes_cli/auth_nous.py (upstream split: the module exists, the function moved)",
-    "extra_src += src/agent/secret_sources/bitwarden_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/agent/secret_sources/bitwarden_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source",
+    "2026-12-14: py_module reverted to agent/secret_sources/bitwarden.py. The 2026-12-13 re-point sent this gate to hermes_cli/auth_nous.py::_token_fingerprint, a DIFFERENT function (12 hex, None when blank); this C port (bw_fingerprint_json) is bitwarden._token_fingerprint == _cache.fingerprint (16 hex, never None)."
   ],
-  "last_verdict": "[0] {\"material\": \"test-token  C=854fbb842db9  PY=65d7ef01e973  <<< CUP MISMATCH (FAP) [1] {\"material\": \"\"}  C=d0b8e865677f  PY=5e56dfde49a9  <<< CUP MISMATCH (FAP) [2] {\"material\": \"abc\"}  C=305a79172b33  PY=b7ae527bbfb1  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }
