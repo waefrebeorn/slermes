@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
+  "classification": "GAP",
   "dead_python_path": "gateway/memory_monitor.py",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2): wc_fast NO HARNESS; def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
   "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies start_memory_monitoring is FILEMISSING in gateway/memory_monitor.py."
 }

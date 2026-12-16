@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "GAP",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
   "moved_from": "tools/voice_mode.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/voice_mode.py -> speech/voice/mode.py (quarry git rename record)"

@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
+  "classification": "GAP",
+  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
   "supersedes": [
     "port__hermes_cli_mcp_catalog_py___parse_manifest",
     "port__hermes_cli_plugins_py___parse_manifest"

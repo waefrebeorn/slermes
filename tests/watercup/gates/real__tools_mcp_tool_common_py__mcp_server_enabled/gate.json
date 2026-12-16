@@ -20,7 +20,7 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "GAP",
   "inputs": [
     "{}",
     "{\"enabled\": true}",
@@ -43,7 +43,7 @@
     "{\"disabled\": \"bogus\"}"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/mcp_tool_common.py is gone from the quarry",
+  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13"
 }

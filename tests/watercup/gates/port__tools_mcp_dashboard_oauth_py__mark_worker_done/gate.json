@@ -30,10 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "GAP",
   "py_fn_repaired_from": "mark_worker_done",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): the labeled py_module source file does not exist in the hermes-agent quarry (checked on disk, not by import), so no verdict can measure it.",
+  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
   "supersedes": [
     "tools_mcp_dashboard_oauth_py__mark_worker_done"
   ]
