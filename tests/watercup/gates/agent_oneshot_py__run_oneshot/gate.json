@@ -35,8 +35,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "GATE_DEFECT 2026-12-16: the Python port now exists (agent/oneshot.py with render_template/run_oneshot matching the real C impls in src/agent/oneshot.c), but the twin's live load raises `ImportError: cannot import name 'bind_session_data_use' from 'tools.connectors.data_use'` \u2014 an upstream defect (the name is absent from the hermes-agent repo itself). Cannot measure live parity until the upstream import is fixed. Reclassified from STUB_GATE.",
   "supersedes": [
     "hermes_cli_oneshot_py__run_oneshot",
     "port__agent_oneshot_py__run_oneshot",
