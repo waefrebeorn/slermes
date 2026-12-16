@@ -36,8 +36,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "original inputs were flat; inputs now span adaptive 4.6/4.7, legacy manual-thinking 3.7/3.5, non-Claude and a real Kimi slug. Port bug: the C dropped the whole Kimi-family branch, so every non-Claude model returned false. wf_kimi_family added (exact k3 + the reference prefix set). 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "original inputs were flat; inputs now span adaptive 4.6/4.7, legacy manual-thinking 3.7/3.5, non-Claude and a real Kimi slug. Port bug: the C dropped the whole Kimi-family branch, so every non-Claude model returned false. wf_kimi_family added (exact k3 + the reference prefix set). 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__agent_anthropic_adapter_py___supports_adaptive_thinking"
   ],

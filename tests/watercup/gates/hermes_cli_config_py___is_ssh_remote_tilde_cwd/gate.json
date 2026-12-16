@@ -33,8 +33,8 @@
     "src"
   ],
   "previous_classification": "DIVERGENT",
-  "classification": "GREEN",
-  "relabel_note": "Re-verified 2026-12-13: 9/10 cups MATCH; backend==\"ssh\" with cwd=None makes the reference raise AttributeError (no None guard), so that input is declared out of domain and the runner re-verifies the raise. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: 9/10 cups MATCH; backend==\"ssh\" with cwd=None makes the reference raise AttributeError (no None guard), so that input is declared out of domain and the runner re-verifies the raise. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__hermes_cli_config_py___is_ssh_remote_tilde_cwd"
   ],

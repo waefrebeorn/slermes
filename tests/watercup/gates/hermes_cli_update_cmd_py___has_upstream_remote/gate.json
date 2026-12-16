@@ -18,12 +18,12 @@
   "cflags": [],
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
+  "classification": "PORTED",
   "note": "PORTED (4/4 against live Python, batched with _is_fork 9/9). Fixture NAMES a repo state and each side builds it independently (fresh dir, git init, upstream remote only for the 'upstream' fixture), so the gate measures a PROCESS result. Three real defects fell out: (1) the port began with (void)git_cmd and resolved 'git' from PATH, so a caller-supplied git was ignored; (2) web_git_run went through popen/cmd.exe, which cannot launch anything when the runner's environment is stripped -- replaced with CreateProcessA + inherited pipe + GetExitCodeProcess, matching subprocess.run(list) semantics; (3) the harness built its fixture with system(), which needs a shell, so git init silently failed and a CORRECT port was scored PORT BLIND -- now _spawnv, and a failed fixture build exits 3 as a harness defect instead of a false cup.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/update_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work)."
 }

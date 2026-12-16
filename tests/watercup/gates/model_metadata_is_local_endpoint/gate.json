@@ -26,8 +26,8 @@
     "2026-12-14: GATE DEFECT, measured. It traced a SECOND implementation (provider_metadata.c::is_local_endpoint) that no caller uses -- process_transport.c calls mm_is_local_endpoint -- and required the twin to mirror a B1..B5 rung ladder branch-for-branch. Its fixtures were 'hello'/'world'/''/'test123'/'NULL', which are not endpoints, so it measured the ladder and nothing about endpoint classification (a crash here means Ollama/LM-Studio timeouts stop being auto-bumped over Tailscale, RFC-1918 or container DNS). Rewritten against the real port with base URLs covering loopback, 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10, an unqualified host, container-internal DNS, bracketed IPv6 loopback, and public hosts that must be false."
   ],
   "previous_classification": "DUPLICATE",
-  "classification": "GREEN",
-  "relabel_note": "-> all 14 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "-> all 14 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "agent_model_metadata_py__is_local_endpoint",
   "last_verdict": "-> all 14 cups MATCH LIVE Python",

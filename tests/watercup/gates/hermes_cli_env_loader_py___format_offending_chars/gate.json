@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): new el_format_offending_json. wc_fast MATCH, 6 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new el_format_offending_json. wc_fast MATCH, 6 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__hermes_cli_env_loader_py___format_offending_chars"
   ],

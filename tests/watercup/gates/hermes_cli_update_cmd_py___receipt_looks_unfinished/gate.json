@@ -36,8 +36,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to ucf_receipt_looks_unfinished (update_cmd_fleet.c, new faithful port) with twin strengthened to pass the fixture receipt (the generated twin rendered six fixed receipts for every input); 14 cases (empty receipt, clean success, nonzero exit, failed/partial outcomes, incomplete gateway restart, refused+stop_reason, refused alone, stop_reason with exit 0, bool-false exit_code counting as success via Python == 0, string \"0\" exit_code unfinished, null and absent receipts -> exc:AttributeError). The older w15 port diverges on bool exit codes; this port mirrors Python membership/equality exactly, with non-dict receipts raising AttributeError through the exc out-param. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to ucf_receipt_looks_unfinished (update_cmd_fleet.c, new faithful port) with twin strengthened to pass the fixture receipt (the generated twin rendered six fixed receipts for every input); 14 cases (empty receipt, clean success, nonzero exit, failed/partial outcomes, incomplete gateway restart, refused+stop_reason, refused alone, stop_reason with exit 0, bool-false exit_code counting as success via Python == 0, string \"0\" exit_code unfinished, null and absent receipts -> exc:AttributeError). The older w15 port diverges on bool exit codes; this port mirrors Python membership/equality exactly, with non-dict receipts raising AttributeError through the exc out-param. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___receipt_looks_unfinished"
   ],

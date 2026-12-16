@@ -36,8 +36,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "GREEN",
-  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python.",
+  "classification": "PORTED",
+  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "previous_relabel_note": "phantom py_fn: agent/agent_runtime_helpers.py does not expose intent_ack_continuation_enabled (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_agent_runtime_helpers_py__intent_ack_continuation_enabled"
 }

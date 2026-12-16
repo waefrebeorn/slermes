@@ -31,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
-  "relabel_note": "port written in src/cron/scheduler_provider.c; harness calls it | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "port written in src/cron/scheduler_provider.c; harness calls it | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

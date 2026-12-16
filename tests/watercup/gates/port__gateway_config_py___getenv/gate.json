@@ -27,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): new gwcfg_getenv_json (scope seam). wc_fast MATCH, 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gwcfg_getenv_json (scope seam). wc_fast MATCH, 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "measured": "PORT BLIND",
   "note": "PORTED (measured shape). Getenv env-set arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",

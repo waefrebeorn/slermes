@@ -31,8 +31,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): new ks_session_called_terminal port. wc_fast MATCH, 8 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ks_session_called_terminal port. wc_fast MATCH, 8 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "kanban_stop_session_called_kanban_terminal",
     "port__agent_kanban_stop_py__session_called_kanban_terminal"

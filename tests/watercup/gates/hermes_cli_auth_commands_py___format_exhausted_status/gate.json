@@ -37,8 +37,8 @@
     "src"
   ],
   "previous_classification": "DIVERGENT",
-  "classification": "GREEN",
-  "relabel_note": "Re-verified 2026-12-13: the TWIN was defective, not the port. Its SimpleNamespace receiver omitted cooldown_kind/transient_strikes, so fixtures 8-9 raised AttributeError inside _exhausted_ttl while the C computed the real answer. Added the two attributes (the real PooledCredential always has them); C unchanged; wc_run 14/14 MATCH LIVE Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: the TWIN was defective, not the port. Its SimpleNamespace receiver omitted cooldown_kind/transient_strikes, so fixtures 8-9 raised AttributeError inside _exhausted_ttl while the C computed the real answer. Added the two attributes (the real PooledCredential always has them); C unchanged; wc_run 14/14 MATCH LIVE Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__hermes_cli_auth_commands_py___format_exhausted_status"
   ],

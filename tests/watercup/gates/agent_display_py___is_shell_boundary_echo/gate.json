@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "fixtures were degenerate; inputs now span a real echo with an echo flag, a ${VAR} and an _exit= marker (all boundary echoes) vs a non-echo command and plain echo output. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "fixtures were degenerate; inputs now span a real echo with an echo flag, a ${VAR} and an _exit= marker (all boundary echoes) vs a non-echo command and plain echo output. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__agent_display_py___is_shell_boundary_echo"
   ],

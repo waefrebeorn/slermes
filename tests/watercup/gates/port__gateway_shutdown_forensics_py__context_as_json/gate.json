@@ -29,9 +29,9 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new sf_context_as_json_json (sorted-keys render). wc_fast MATCH, 3 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED (measured 2026-12-08): new sf_context_as_json_json (sorted-keys render). wc_fast MATCH, 3 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/gateway/shutdown_forensics.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

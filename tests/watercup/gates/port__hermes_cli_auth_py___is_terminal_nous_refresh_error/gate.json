@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): new au_is_terminal_refresh_json (flow seam). wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new au_is_terminal_refresh_json (flow seam). wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "note": "PORTED (measured shape). Is terminal nous refresh error arm (owner located, probe-adjusted).",
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",

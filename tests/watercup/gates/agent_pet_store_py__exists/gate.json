@@ -26,8 +26,8 @@
   ],
   "py_fn_repaired_from": "exists",
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): new pet_sprite_exists port. wc_fast MATCH, 2 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new pet_sprite_exists port. wc_fast MATCH, 2 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/pet/pet_store.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

@@ -37,9 +37,9 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new au_codex_expiring_json (JWT decode, time seam). wc_fast MATCH, 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED (measured 2026-12-08): new au_codex_expiring_json (JWT decode, time seam). wc_fast MATCH, 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "moved_from": "hermes_cli/auth.py",
   "notes": [

@@ -46,8 +46,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): harness already called the real port. Port fixes: faithful _mime_main (split ';', strip, lower) was missing (case/params/whitespace diverged); _is_text_resource NULL returned 1 (Python False) and used +json/+xml substring rules absent from Python's exact mime set. wc_fast MATCH, 14 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness already called the real port. Port fixes: faithful _mime_main (split ';', strip, lower) was missing (case/params/whitespace diverged); _is_text_resource NULL returned 1 (Python False) and used +json/+xml substring rules absent from Python's exact mime set. wc_fast MATCH, 14 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 14 cups MATCH LIVE Python"

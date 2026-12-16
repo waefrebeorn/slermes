@@ -28,8 +28,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): DEAD_PATH label was wrong (checked against cron/scheduler.py, but the def lives in cron/scheduler_delivery.py:177). Harness wired to inchannel_seed_allowed (src/cron/scheduler_gaps.c); bogus no-arg twin call() override removed (fn is kw-only required; shared walker now passes is_dm/user_id). wc_fast MATCH, 0 mismatches over 5 discriminating JSON cases (dm/null, group+user, group+null, group+empty, dm+user). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): DEAD_PATH label was wrong (checked against cron/scheduler.py, but the def lives in cron/scheduler_delivery.py:177). Harness wired to inchannel_seed_allowed (src/cron/scheduler_gaps.c); bogus no-arg twin call() override removed (fn is kw-only required; shared walker now passes is_dm/user_id). wc_fast MATCH, 0 mismatches over 5 discriminating JSON cases (dm/null, group+user, group+null, group+empty, dm+user). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
   "supersedes": [
     "port__cron_scheduler_py___inchannel_seed_allowed"

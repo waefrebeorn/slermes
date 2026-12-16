@@ -28,8 +28,8 @@
   ],
   "py_fn_repaired_from": "_log_no_available_entries",
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): new cpl_log_no_available_json throttle port. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cpl_log_no_available_json throttle port. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__agent_credential_pool_py___log_no_available_entries"
   ],

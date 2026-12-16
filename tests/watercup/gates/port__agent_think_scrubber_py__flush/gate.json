@@ -26,10 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
+  "classification": "PORTED",
   "py_fn_repaired_from": "flush",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new ts89_*_json fixture ports in src/agent/think_scrubber.c (hex-wrapped fixtures; byte-indexed, ASCII fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED (measured 2026-12-10): new ts89_*_json fixture ports in src/agent/think_scrubber.c (hex-wrapped fixtures; byte-indexed, ASCII fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

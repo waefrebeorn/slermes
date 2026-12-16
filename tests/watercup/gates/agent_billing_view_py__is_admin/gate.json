@@ -32,8 +32,8 @@
   ],
   "py_fn_repaired_from": "is_admin",
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to biv_is_admin. wc_fast MATCH, 8 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to biv_is_admin. wc_fast MATCH, 8 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

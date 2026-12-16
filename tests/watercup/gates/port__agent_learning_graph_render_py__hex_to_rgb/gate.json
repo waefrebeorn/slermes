@@ -30,8 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
-  "relabel_note": "measured: 7/8 cups MATCH LIVE Python after fixing four port divergences (every leading # is stripped, trailing whitespace stripped, strict two-char hex parsing instead of sscanf %x prefix parsing, whole-result fallback), a twin rendering of the tuple as r,g,b, and replacing noise fixtures with real hex inputs. The NULL cup is declared out of domain with a re-checked reason. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "measured: 7/8 cups MATCH LIVE Python after fixing four port divergences (every leading # is stripped, trailing whitespace stripped, strict two-char hex parsing instead of sscanf %x prefix parsing, whole-result fallback), a twin rendering of the tuple as r,g,b, and replacing noise fixtures with real hex inputs. The NULL cup is declared out of domain with a re-checked reason. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "inputs_out_of_domain": [
     "NULL"
   ],

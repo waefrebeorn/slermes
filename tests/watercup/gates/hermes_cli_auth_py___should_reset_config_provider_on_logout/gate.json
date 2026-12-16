@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "DIVERGENT",
-  "classification": "GREEN",
-  "relabel_note": "Re-verified 2026-12-13: the provider registry is a home-aware mapping whose _view() reads row.id/row.name, so the twin's bare object() stand-in raised AttributeError inside the lookup on every registry hit. Row is a SimpleNamespace(id=\"openai\", name=\"openai\"); 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: the provider registry is a home-aware mapping whose _view() reads row.id/row.name, so the twin's bare object() stand-in raised AttributeError inside the lookup on every registry hit. Row is a SimpleNamespace(id=\"openai\", name=\"openai\"); 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__hermes_cli_auth_py___should_reset_config_provider_on_logout"
   ],

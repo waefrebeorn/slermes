@@ -36,8 +36,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "port bug: the C matched \"opus-4-6\" (a 1M-context beta model) instead of the real fast-mode set. Rewritten to the reference normalization (strip vendor/date, x.y -> x-y) against {opus-4-8, opus-5, opus-5-5, fable-5-2, mythos-5-2}. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C matched \"opus-4-6\" (a 1M-context beta model) instead of the real fast-mode set. Rewritten to the reference normalization (strip vendor/date, x.y -> x-y) against {opus-4-8, opus-5, opus-5-5, fable-5-2, mythos-5-2}. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__agent_anthropic_adapter_py___supports_fast_mode"
   ],

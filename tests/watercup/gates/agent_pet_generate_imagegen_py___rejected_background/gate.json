@@ -30,8 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "real__agent_pet_generate_imagegen_py___rejected_background"
   ],

@@ -30,8 +30,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "fixtures were degenerate (all non-matching); inputs now include the real https://api.kimi.com/coding prefix plus negatives. 5/5 MATCH LIVE Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "fixtures were degenerate (all non-matching); inputs now include the real https://api.kimi.com/coding prefix plus negatives. 5/5 MATCH LIVE Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "moved_from": "agent/anthropic_adapter.py",
   "notes": [

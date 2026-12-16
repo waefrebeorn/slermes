@@ -35,8 +35,8 @@
   "py_fn_repaired_from": "can_change_plan",
   "notes": "Can a user change the plan: server capability when supplied, else the legacy OWNER/ADMIN role. Input is '<raw>|<role>' (empty raw = None). Hand twin builds a real OrgRoleCapability; the C side returns the value instead of printing it, which is why the generated gate saw a constant.",
   "hand_written": true,
-  "classification": "GREEN",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

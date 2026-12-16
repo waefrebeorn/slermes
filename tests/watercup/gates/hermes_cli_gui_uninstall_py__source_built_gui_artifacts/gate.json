@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The harness declared the char*-returning port as int and cupped a pointer; it now cups the returned string, the twin renders the live Path list in the same C repr (backslashes, single quotes, escaping), and fixtures are real absolute paths. 4/4 cups match live Python. | 2026-12-16: FIXED \u2014 C used 'slermes-agent' but upstream Python reads 'hermes-agent' dir; corrected in src/hermes_cli/gui_uninstall.c. Re-measured: all 4 cups MATCH LIVE Python.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The harness declared the char*-returning port as int and cupped a pointer; it now cups the returned string, the twin renders the live Path list in the same C repr (backslashes, single quotes, escaping), and fixtures are real absolute paths. 4/4 cups match live Python. | 2026-12-16: FIXED \u2014 C used 'slermes-agent' but upstream Python reads 'hermes-agent' dir; corrected in src/hermes_cli/gui_uninstall.c. Re-measured: all 4 cups MATCH LIVE Python. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "last_verdict": "all 4 cups match live Python (2026-12-15)",
   "supersedes": [
     "port__hermes_cli_gui_uninstall_py__source_built_gui_artifacts"

@@ -30,8 +30,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "port bug: the C missed the \"unexpected event order\" branch and returned true for any InvokeModelWithResponseStream message, while the reference falls through to the access-denied check for that action. Rewritten to match. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C missed the \"unexpected event order\" branch and returned true for any InvokeModelWithResponseStream message, while the reference falls through to the access-denied check for that action. Rewritten to match. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__agent_anthropic_adapter_py___is_stream_unavailable_error"
   ],

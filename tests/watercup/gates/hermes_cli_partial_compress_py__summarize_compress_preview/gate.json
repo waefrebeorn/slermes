@@ -28,8 +28,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The harness declared the json-typed port as int(const char*) and cupped a pointer; it now parses the JSON-object fixture and calls the port, cupping json_dumps_default. The twin's default JSON-object call passes the kwargs and the norm uses json.dumps default separators. Fixtures are real history/partial/keep_last/focus/approx objects. 5/5 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The harness declared the json-typed port as int(const char*) and cupped a pointer; it now parses the JSON-object fixture and calls the port, cupping json_dumps_default. The twin's default JSON-object call passes the kwargs and the norm uses json.dumps default separators. Fixtures are real history/partial/keep_last/focus/approx objects. 5/5 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "last_verdict": "all 5 cups match live Python (2026-12-15)",
   "supersedes": [
     "port__hermes_cli_partial_compress_py__summarize_compress_preview"

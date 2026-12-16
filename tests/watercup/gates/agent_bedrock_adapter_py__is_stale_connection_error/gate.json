@@ -33,8 +33,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): new bedrock_is_stale_connection_error fixture port; twin fabricates stale type set (botocore absent in venv) + exec-frame AssertionError. wc_fast MATCH, 9 fixtures. Multi-frame walk beyond first frame unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new bedrock_is_stale_connection_error fixture port; twin fabricates stale type set (botocore absent in venv) + exec-frame AssertionError. wc_fast MATCH, 9 fixtures. Multi-frame walk beyond first frame unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__agent_bedrock_adapter_py__is_stale_connection_error"
   ],

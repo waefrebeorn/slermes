@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "GREEN",
+  "classification": "PORTED",
   "previous_classification": "json_out_de_static",
-  "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: all cups MATCH LIVE Python. Nothing about the port changed -- the gate was simply never counted by the board. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: all cups MATCH LIVE Python. Nothing about the port changed -- the gate was simply never counted by the board. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/gateway/shutdown_forensics.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

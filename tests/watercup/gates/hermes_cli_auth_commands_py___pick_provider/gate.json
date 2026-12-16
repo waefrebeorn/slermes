@@ -30,8 +30,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__hermes_cli_auth_commands_py___pick_provider"
   ],

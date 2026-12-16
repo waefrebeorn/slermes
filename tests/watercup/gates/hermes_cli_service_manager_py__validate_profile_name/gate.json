@@ -28,8 +28,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "GREEN",
-  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The C port already matched the live semantics; the thin twin cupped an int/None while the C harness cups 'code:err', and did not map the live ValueError. The twin now returns (0, '') or (-1, str(exc)) and cups the same 'code:err' string. 5/5 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The C port already matched the live semantics; the thin twin cupped an int/None while the C harness cups 'code:err', and did not map the live ValueError. The twin now returns (0, '') or (-1, str(exc)) and cups the same 'code:err' string. 5/5 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "last_verdict": "all 5 cups match live Python (2026-12-15)",
   "supersedes": [
     "port__hermes_cli_service_manager_py__validate_profile_name"

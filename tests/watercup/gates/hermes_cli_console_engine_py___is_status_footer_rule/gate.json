@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "fixtures were degenerate; inputs now span an 8-dash rule, a 7-dash non-rule, indented dashes, a plain word, a dash with an embedded letter (non-rule) and a 5-dash non-rule. 6/6 MATCH. (The py also accepts U+2500 box dashes; the harness mangles non-ASCII argv, so that path is covered by inspection only.) | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "fixtures were degenerate; inputs now span an 8-dash rule, a 7-dash non-rule, indented dashes, a plain word, a dash with an embedded letter (non-rule) and a 5-dash non-rule. 6/6 MATCH. (The py also accepts U+2500 box dashes; the harness mangles non-ASCII argv, so that path is covered by inspection only.) | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__hermes_cli_console_engine_py___is_status_footer_rule"
   ],

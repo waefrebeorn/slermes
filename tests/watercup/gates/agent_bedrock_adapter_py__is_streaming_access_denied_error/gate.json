@@ -28,8 +28,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "port bug: the C matched the action name case-sensitively while the Python lowercases the message first, so every input returned 0 (one cup). Now lowercases before matching. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C matched the action name case-sensitively while the Python lowercases the message first, so every input returned 0 (one cup). Now lowercases before matching. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "supersedes": [
     "port__agent_bedrock_adapter_py__is_streaming_access_denied_error"
   ],

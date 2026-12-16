@@ -24,8 +24,8 @@
     "2026-12-14: the 0.005 case is NOT a port bug -- the twin converted the fixture with Decimal(\"0.005\") (exact) while the harness uses atof (binary double, 0.005000000000000000104). Converted through a double, both answer $0.01."
   ],
   "previous_classification": "DUPLICATE",
-  "classification": "GREEN",
-  "relabel_note": "-> all 10 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__agent_billing_view_py__format_money",
   "last_verdict": "-> all 10 cups MATCH LIVE Python",

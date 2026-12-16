@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "DIVERGENT",
-  "classification": "GREEN",
-  "relabel_note": "Re-verified 2026-12-13: the twin patched _git_stdout (the wrapper) and raised, bypassing the real `with suppress(Exception)`; a failed git run must surface as subprocess.CalledProcessError from the INNER _git_run so the wrapper returns None, and a null stdout must reach .strip() to raise inside the same suppression. Twin patched at the inner runner; 4/4 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "PORTED",
+  "relabel_note": "Re-verified 2026-12-13: the twin patched _git_stdout (the wrapper) and raised, bypassing the real `with suppress(Exception)`; a failed git run must surface as subprocess.CalledProcessError from the INNER _git_run so the wrapper returns None, and a null stdout must reach .strip() to raise inside the same suppression. Twin patched at the inner runner; 4/4 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "moved_from": "hermes_cli/main.py",
