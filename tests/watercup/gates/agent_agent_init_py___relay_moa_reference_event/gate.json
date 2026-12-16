@@ -30,8 +30,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (restored 2026-12-08): _relay_moa_reference_event is a phantom — hasattr(agent.agent_init, '_relay_moa_reference_event') is False and no def exists in agent/*.py or hermes_cli/*.py. DEAD_PATH outranks DUPLICATE; keeper real__agent_agent_init_py___relay_moa_reference_event is equally phantom/DEAD_PATH.",
+  "classification": "STUB_GATE",
+  "relabel_note": "PORT BLIND \u2014 the C port (agent_agent_init_u_relay_moa_reference_event) prints 'relay skipped (no callback)' and returns 0 (traced-copy stub); does not compute from the argument. Reclassified from DEAD_PATH; needs the real implementation.",
   "previous_relabel_note": "phantom py_fn: agent/agent_init.py does not expose _relay_moa_reference_event (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_agent_init_py___relay_moa_reference_event"
 }
