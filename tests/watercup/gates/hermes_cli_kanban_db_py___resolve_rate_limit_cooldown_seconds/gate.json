@@ -29,8 +29,8 @@
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): kb_env_int_json. wc_fast MATCH, 4 fixtures.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): kb_env_int_json. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_kanban_db_py___resolve_rate_limit_cooldown_seconds"
   ],
