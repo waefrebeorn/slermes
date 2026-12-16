@@ -40,7 +40,7 @@
  * macOS/BSD doesn't provide it in <string.h> — provide fallback */
 #if defined(__APPLE__) || defined(__MACH__)
 #include <string.h> /* for the strcasestr fallback below */
-static inline const char *hermes_strcasestr(const char *haystack, const char *needle) {
+static inline const char *slermes_strcasestr(const char *haystack, const char *needle) {
     size_t nlen = strlen(needle);
     if (!nlen) return haystack;
     for (; *haystack; ++haystack)
@@ -48,7 +48,7 @@ static inline const char *hermes_strcasestr(const char *haystack, const char *ne
             return haystack;
     return NULL;
 }
-#define strcasestr(h, n) hermes_strcasestr(h, n)
+#define strcasestr(h, n) slermes_strcasestr(h, n)
 #endif
 
 /* Forward declarations for agent subsystem types */
