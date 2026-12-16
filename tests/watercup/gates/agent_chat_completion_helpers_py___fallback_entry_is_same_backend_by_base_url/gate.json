@@ -7,11 +7,10 @@
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_fallback_entry_is_same_backend_by_base_url",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "https://a/v1\tmodelA\topenai\thttps://a/v1\tmodelA\topenai",
+    "https://a/v1\tmodelA\topenai\thttps://b/v1\tmodelA\topenai",
+    "https://a/v1\tmodelA\topenai\thttps://a/v1\tmodelB\topenai",
+    "https://a/v1\tmodelA\topenai\thttps://a/v1\tmodelA\tanthropic"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +26,7 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified by measurement 2026-12-10 (tier 1/2): wc_fast verdict PY TARGET GONE; grep -rn 'def <fn>(' across quarry agent/hermes_cli/tools/gateway absent. Label stands.",
+  "classification": "STUB_GATE",
+  "relabel_note": "PORT BLIND \u2014 the C port (agent_chat_completion_helpers_u_fallback_entry_is_same_backe_rl) returns one constant cup for all inputs in this harness; does not compute from the argument. Reclassified from DEAD_PATH; needs the real implementation wired with a matching fixture format.",
   "previous_relabel_note": "phantom py_fn: agent/chat_completion_helpers.py does not expose _fallback_entry_is_same_backend_by_base_url (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

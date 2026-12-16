@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
+    PY_MODULE = "agent/auxiliary_client_port.py"
     PY_FN = "_fallback_entry_is_same_backend_by_base_url"
     C_FN = "agent_chat_completion_helpers_u_fallback_entry_is_same_backe_rl"
 
