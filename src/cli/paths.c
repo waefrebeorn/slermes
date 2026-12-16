@@ -94,7 +94,7 @@ void hermes_user_home(char *buf, size_t sz) {
 
 /* Mirror of Python tempfile.gettempdir(): TMPDIR, then TMP, then TEMP,
  * then the platform default (GetTempPathA on Windows, /tmp elsewhere). */
-void hermes_temp_dir(char *buf, size_t sz) {
+void slermes_temp_dir(char *buf, size_t sz) {
     if (!buf || sz == 0) return;
     buf[0] = '\0';
 #ifdef _WIN32
