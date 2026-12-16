@@ -13,8 +13,8 @@
 #include "noc_w12_updatecmd_c8ed08.h"
 
 static const char *const OFFICIAL_NORM[] = {
-    "https://github.com/NousResearch/slermes-agent",
-    "git@github.com:NousResearch/slermes-agent",
+    "https://github.com/NousResearch/hermes-agent",
+    "git@github.com:NousResearch/hermes-agent",
 };
 static const size_t OFFICIAL_NORM_N = sizeof(OFFICIAL_NORM) / sizeof(OFFICIAL_NORM[0]);
 
@@ -105,8 +105,8 @@ char *ug77_is_fork_json(const json_t *fx) {
     char norm[1024];
     ug77_norm_url(norm, sizeof norm, v->str_val);
     static const char *const official[] = {
-        "https://github.com/NousResearch/slermes-agent",
-        "git@github.com:NousResearch/slermes-agent", NULL};
+            "https://github.com/NousResearch/hermes-agent",
+            "git@github.com:NousResearch/hermes-agent", NULL};
     for (int i = 0; official[i]; i++) {
         if (strcmp(norm, official[i]) == 0) return strdup("False");
     }

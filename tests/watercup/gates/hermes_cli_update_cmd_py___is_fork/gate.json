@@ -18,7 +18,8 @@
     "SFRUUFM6Ly9HSVRIVUIuQ09NL05vdXNSZXNlYXJjaC9oZXJtZXMtYWdlbnQuZ2l0"
   ],
   "extra_src": [
-    "src/hermes_cli/update_cmd_is_fork.c"
+    "src/hermes_cli/update_cmd.c",
+    "lib/libjson/json.c"
   ],
   "cflags": [],
   "twin_source_exec": true,
