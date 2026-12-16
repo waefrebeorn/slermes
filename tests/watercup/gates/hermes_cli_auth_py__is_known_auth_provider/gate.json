@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "fixtures were degenerate; inputs now span known provider ids and an unknown one. 4/4 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "fixtures were degenerate; inputs now span known provider ids and an unknown one. 4/4 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_auth_py__is_known_auth_provider"
   ],

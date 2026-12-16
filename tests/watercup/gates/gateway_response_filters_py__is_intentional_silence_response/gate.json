@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "fixtures were degenerate; inputs now span the exact NO_REPLY/SILENT/NO REPLY markers vs prose mentioning NO_REPLY and blanks. 6/6 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "fixtures were degenerate; inputs now span the exact NO_REPLY/SILENT/NO REPLY markers vs prose mentioning NO_REPLY and blanks. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__gateway_response_filters_py__is_intentional_silence_response"
   ],

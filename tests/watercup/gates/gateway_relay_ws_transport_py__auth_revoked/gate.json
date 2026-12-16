@@ -26,8 +26,8 @@
   ],
   "py_fn_repaired_from": "auth_revoked",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

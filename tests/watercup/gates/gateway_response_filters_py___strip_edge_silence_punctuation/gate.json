@@ -49,8 +49,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "PORTED",
-  "relabel_note": "port bug: the C printed the answer but returned 0 and the harness cupped the int; rewrote the function to return the stripped string and the harness to cup it (WCUP_VALSTR). ASCII-only inputs (C ispunct is ASCII). 7/7 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "port bug: the C printed the answer but returned 0 and the harness cupped the int; rewrote the function to return the stripped string and the harness to cup it (WCUP_VALSTR). ASCII-only inputs (C ispunct is ASCII). 7/7 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__gateway_response_filters_py___strip_edge_silence_punctuation"
   ],
