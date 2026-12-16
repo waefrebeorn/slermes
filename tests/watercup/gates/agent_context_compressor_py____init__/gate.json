@@ -33,8 +33,8 @@
   ],
   "py_fn_repaired_from": "__init__",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_init_compressor_state ctor port. wc_fast MATCH, 9 fixtures. Provider-scoped threshold keys unmeasured (bare-key ranking only).",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_init_compressor_state ctor port. wc_fast MATCH, 9 fixtures. Provider-scoped threshold keys unmeasured (bare-key ranking only). | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "port__agent_context_compressor_py____init__"
   ],
