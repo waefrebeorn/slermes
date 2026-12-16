@@ -32,8 +32,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new gwt_parse_target_ref_json (parser seam). wc_fast MATCH, 7 fixtures.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): new gwt_parse_target_ref_json (parser seam). wc_fast MATCH, 7 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "previous_classification": "STUB_GATE",
   "supersedes": [
     "send_message_parse_target_ref"
