@@ -2,7 +2,7 @@
   "name": "agent_auxiliary_client_py___compression_config_claims_fast_lane",
   "kind": "port",
   "subsystem": "agent",
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "previous_classification": "STUB_GATE",
   "c_fn": "aux49_compression_config_claims_fast_lane_json",
   "c_src": "harness.c",
@@ -12,7 +12,7 @@
   ],
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_compression_config_claims_fast_lane",
-  "relabel_note": "PORTED (measured 2026-12-09): new aux49_compression_config_claims_fast_lane_json. wc_fast MATCH, 5 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-09): new aux49_compression_config_claims_fast_lane_json. wc_fast MATCH, 5 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "inputs": [
     "{\"provider\": \"openai\", \"model\": \"gpt-x\", \"non_reasoning\": true}",
     "{\"provider\": \"auto\", \"model\": \"gpt-x\", \"non_reasoning\": true}",
