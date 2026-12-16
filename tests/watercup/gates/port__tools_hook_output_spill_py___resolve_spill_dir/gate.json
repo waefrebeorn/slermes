@@ -2,7 +2,7 @@
   "name": "port__tools_hook_output_spill_py___resolve_spill_dir",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "DEAD_PATH",
+  "classification": "GAP",
   "previous_classification": "PORTED",
   "c_fn": "hos44_resolve_spill_dir_json",
   "c_src": "harness.c",
@@ -12,7 +12,7 @@
   ],
   "py_module": "agent/hook_output_spill.py",
   "py_fn": "_resolve_spill_dir",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/hook_output_spill.py is gone from the quarry",
+  "relabel_note": "GAP 2026-12-16: the gate's C fn is not defined in src/include/lib and the py_fn has no def in the labeled module \u2014 both sides non-existent under the gate name. Reclassified from DEAD_PATH (dead/missing reference).",
   "inputs": [
     "{\"directory_override\": null, \"session_id\": \"sess1\", \"home\": \"C:/home/u\"}",
     "{\"directory_override\": \"C:\\\\tmp\\\\spill\", \"session_id\": \"a/b\\\\c..d\", \"home\": \"C:/home/u\"}",

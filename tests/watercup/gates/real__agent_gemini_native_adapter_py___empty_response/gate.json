@@ -53,8 +53,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "GAP",
+  "relabel_note": "GAP 2026-12-16: the gate's C fn is not defined in src/include/lib and the py_fn has no def in the labeled module \u2014 both sides non-existent under the gate name. Reclassified from DEAD_PATH (dead/missing reference).",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: agent/gemini_native_adapter.py does not expose _empty_response (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [

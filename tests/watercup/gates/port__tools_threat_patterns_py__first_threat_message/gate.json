@@ -2,7 +2,7 @@
   "name": "port__tools_threat_patterns_py__first_threat_message",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "DEAD_PATH",
+  "classification": "GAP",
   "previous_classification": "PORTED",
   "c_fn": "tp45_first_threat_message_json",
   "c_src": "harness.c",
@@ -12,7 +12,7 @@
   ],
   "py_module": "approval/threat_patterns.py",
   "py_fn": "first_threat_message",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: ERROR: tools/threat_patterns.py is gone from the quarry",
+  "relabel_note": "GAP 2026-12-16: the gate's C fn is not defined in src/include/lib and the py_fn has no def in the labeled module \u2014 both sides non-existent under the gate name. Reclassified from DEAD_PATH (dead/missing reference).",
   "inputs": [
     "{\"findings\": []}",
     "{\"findings\": [\"prompt_injection\"]}",
