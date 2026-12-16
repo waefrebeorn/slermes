@@ -17,8 +17,8 @@
     "fixtures generated 2026-12-13 from the live signature (json style)"
   ],
   "previous_classification": "REAL_GAP",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE 2026-12-16: PORT BLIND \u2014 the C returns one constant cup for all inputs while the twin produced multiple distinct cups, so the port does not compute its result from the argument. Reclassified from REAL_GAP; needs the real implementation before it is a parity verdict.",
+  "classification": "GAP",
+  "relabel_note": "GAP 2026-12-16: the C PoP points at _repair_tool_call_arguments (src/agent/message_sanitization.c:1753, Python in agent/message_sanitization.py) but the gate's py_fn `repair_tool_call` in agent/agent_runtime_helpers.py has no `def` anywhere (grep finds none). Missing Python port under the gate's name \u2014 no parity can be measured. Reclassified from STUB_GATE.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "extra_src": [
     "src/tools/registry.c"
