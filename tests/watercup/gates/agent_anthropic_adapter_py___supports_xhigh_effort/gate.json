@@ -36,8 +36,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "same root cause as adaptive: the C never returned true for Kimi-family models. Inherits the fixed wf_kimi_family. 5/5 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "same root cause as adaptive: the C never returned true for Kimi-family models. Inherits the fixed wf_kimi_family. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_anthropic_adapter_py___supports_xhigh_effort"
   ],
