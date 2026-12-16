@@ -27,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted.",
+  "classification": "GAP",
+  "relabel_note": "No faithful C port: upstream redeem_codex_reset_credit does HTTP GET/POST to the Codex backend (credential resolve + consume) and returns a result; C port is a simplified stub (parses tab-separated status/state/result, prints JSON) that does not perform the network calls; inputs are placeholders (hello/Hello World-X//a_b-c/NULL), not tab-separated. GAP = no faithful C port without a mock HTTP layer.",
   "supersedes": [
     "port__agent_account_usage_py__redeem_codex_reset_credit"
   ],
