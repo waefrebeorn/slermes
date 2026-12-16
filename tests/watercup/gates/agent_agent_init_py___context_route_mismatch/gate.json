@@ -29,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (ffaf5473d0f9) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (ffaf5473d0f9) for all 5 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker. Reclassified -> GATE_DEFECT.",
   "previous_classification": "DUPLICATE",
   "previous_relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body.",
   "superseded_by": "real__agent_agent_init_py___context_route_mismatch",
