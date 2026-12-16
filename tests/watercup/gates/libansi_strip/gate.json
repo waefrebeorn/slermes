@@ -30,8 +30,8 @@
     "fixtures 2026-12-14: blind (hello/world/test123) -> SGR colours, 256-colour, OSC title, CSI erase, interleaved and bare text"
   ],
   "previous_classification": "DUPLICATE",
-  "classification": "PORTED",
-  "relabel_note": "-> all 10 cups MATCH LIVE Python",
+  "classification": "GREEN",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__tools_ansi_strip_py__strip_ansi",
   "last_verdict": "-> all 10 cups MATCH LIVE Python",

@@ -24,8 +24,8 @@
     "fixtures 2026-12-14: blind (hello/world/test123) -> epoch number, ISO with Z, ISO with offset, bracketed gateway form, bare clock time, empty, unparseable, null, zero and negative"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "-> all 10 cups MATCH LIVE Python",
+  "classification": "GREEN",
+  "relabel_note": "-> all 10 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "extra_src": [
     "src/gateway/message_timestamps.c"
