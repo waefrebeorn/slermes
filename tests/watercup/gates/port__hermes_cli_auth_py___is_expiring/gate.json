@@ -33,9 +33,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new au_is_expiring_json (_parse_iso_timestamp subset). wc_fast MATCH, 7 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-08): new au_is_expiring_json (_parse_iso_timestamp subset). wc_fast MATCH, 7 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }
