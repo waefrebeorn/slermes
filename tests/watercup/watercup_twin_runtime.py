@@ -138,7 +138,7 @@ def load_live(py_module: str):
     # DEAD_PATH whose py_fn was ported into slermes), load from slermes so the
     # gate measures slermes C against slermes Python instead of an absent ref.
     _s = os.environ.get("SLERMES_ROOT") or os.path.dirname(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # slermes root
     if py_module.endswith(".py") and not os.path.exists(os.path.join(_q, py_module.replace("/", os.sep))):
         if os.path.exists(os.path.join(_s, py_module.replace("/", os.sep))):
             _q = _s
