@@ -27,8 +27,8 @@
   ],
   "py_fn_repaired_from": "_sanitize",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new us_sanitize_json. wc_fast MATCH, 3 fixtures. | 2026-12-16: re-measured \u2014 real mismatch (sanitize). Left flagged.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): new us_sanitize_json. wc_fast MATCH, 3 fixtures. | 2026-12-16: re-measured \u2014 real mismatch (sanitize). Left flagged. | 2026-12-16: live fn raises AttributeError on all inputs (fixture doesn't fit signature) -> GATE_DEFECT, not a real C mismatch.",
   "supersedes": [
     "port__hermes_cli_urllib_security_py___sanitize"
   ],
