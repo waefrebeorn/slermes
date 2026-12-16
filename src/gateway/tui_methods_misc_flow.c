@@ -1,6 +1,6 @@
 /*
  * tui_methods_misc_flow.c — FLOW + leaf port of the TUI slash-exec misc
- * method surface (hermes-agent).
+ * method surface (the upstream).
  *
  * MODULE RESOLUTION: the task named tui_gateway/methods_misc.py, which does
  * NOT exist in the quarry. The TUI's miscellaneous slash.exec helpers (live

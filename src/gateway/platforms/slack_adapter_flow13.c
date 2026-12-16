@@ -1,6 +1,6 @@
 /*
  * slack_adapter_flow13.c -- FLOW cores, wave 13, of
- * plugins/platforms/slack/adapter.py (hermes-agent): the Slack plugin
+ * plugins/platforms/slack/adapter.py (the upstream): the Slack plugin
  * adapter's still-unclaimed remainder after flow1-12. Every ported name was
  * UNCLAIMED by a strict PoP grep of the whole main-only repo at port time
  * (each carries its PoP annotation at its definition below). No flow1-12

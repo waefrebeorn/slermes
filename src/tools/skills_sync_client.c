@@ -12,7 +12,7 @@
  * skill eligibility. Cluster 2 (ObjectSet/commit/tree building + wire client)
  * and Cluster 3 (push/pull/org sync) live in sibling files.
  *
- * The Python original: /home/wubu/hermes-agent-dev/tools/skills_sync_client.py
+ * The Python original: /home/wubu/the upstream-dev/tools/skills_sync_client.py
  */
 
 #define _POSIX_C_SOURCE 200809L

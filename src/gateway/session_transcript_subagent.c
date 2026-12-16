@@ -1,6 +1,6 @@
 /*
  * session_transcript_subagent_flow2.c — FLOW port of gateway/
- * session_transcript_subagent.py (hermes-agent), the 5 unclaimed defs:
+ * session_transcript_subagent.py (the upstream), the 5 unclaimed defs:
  *   unavailable, subagent_transcript, _child, roster (nested in _child), _read.
  *
  * Decision sequences only: every live collaborator call enters through ONE

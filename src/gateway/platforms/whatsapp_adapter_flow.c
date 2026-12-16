@@ -1,6 +1,6 @@
 /*
  * whatsapp_adapter_flow.c -- WhatsApp adapter bridge-lifecycle FLOW cores and
- * leaves of plugins/platforms/whatsapp/adapter.py (hermes-agent).
+ * leaves of plugins/platforms/whatsapp/adapter.py (the upstream).
  *
  * Ports the DECISION SEQUENCES of the bridge process-management tree:
  * port-listener discovery (netstat / lsof / ss / psutil), the fail-closed

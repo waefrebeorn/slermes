@@ -16,7 +16,7 @@ extern "C" {
  */
 
 /* PoP: w20_provider_9c3993_headers @ plugins/web/keenable/provider.py:_keenable_headers
- * {"X-Keenable-Title":"hermes-agent"} plus "Authorization": "Bearer <key>" when
+ * {"X-Keenable-Title":"the upstream"} plus "Authorization": "Bearer <key>" when
  * a key is present. */
 json_t *w20_provider_9c3993_headers(const char *api_key);
 

@@ -1,6 +1,6 @@
 /*
  * slack_adapter_flow6.c -- FLOW cores, wave 6, of
- * plugins/platforms/slack/adapter.py (hermes-agent): the Slack plugin
+ * plugins/platforms/slack/adapter.py (the upstream): the Slack plugin
  * adapter's STILL-UNCLAIMED remainder after flow (28), flow2 (26), flow3 (12),
  * flow4 (25) and flow5 (18). Every ported name was UNCLAIMED by a CRLF-aware
  * strict PoP grep of the whole main-only repo at port time (each carries its

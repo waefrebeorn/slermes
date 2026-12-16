@@ -1,5 +1,5 @@
 /* anthropic_adapter_flow2.c — FLOW port of 12 UNCLAIMED functions from
- * agent/anthropic_adapter.py (quarry = hermes-agent).
+ * agent/anthropic_adapter.py (quarry = the upstream).
  *
  * CODE-ONLY, gcc -fsyntax-only clean; only libjson is used.  Every entry point
  * is `static aa2_*` and carries a PoP annotation on the line immediately above

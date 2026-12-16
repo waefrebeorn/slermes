@@ -1,6 +1,6 @@
 /*
  * gateway_session_flow.c — FLOW cores + leaves of gateway/session.py
- * (hermes-agent): the PII/redaction decision helpers, the platform-note
+ * (the upstream): the PII/redaction decision helpers, the platform-note
  * builders, the routing-index mutation flows (release/restore/rekey/purge/
  * remove), the route-transition apply/recover/create cores and the small
  * self-model accessors (_lazy / _has_active_processes_safe / lookup / yolo).

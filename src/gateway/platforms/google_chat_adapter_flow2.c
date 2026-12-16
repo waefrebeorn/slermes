@@ -1,6 +1,6 @@
 /*
  * google_chat_adapter_flow2.c -- UNCLAIMED remainder FLOW cores of
- * plugins/platforms/google_chat/adapter.py (hermes-agent), second wave after
+ * plugins/platforms/google_chat/adapter.py (the upstream), second wave after
  * google_chat_adapter_flow claimed the module decision chains + inbound/typing
  * leaves. Ports the persisted thread-count store (load/get/incr/decr/_save),
  * the SA-credential loader chain (_load_sa_credentials_from + the adapter

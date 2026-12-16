@@ -1,7 +1,7 @@
 /*
  * feishu_adapter_flow9.c — Feishu/Lark adapter message-extraction, media/queue,
  * settings, webhook-limit and retry/lark-client FLOW cores of
- * plugins/platforms/feishu/adapter.py (hermes-agent).
+ * plugins/platforms/feishu/adapter.py (the upstream).
  *
  * NINTH remainder port beyond feishu_adapter_flow.c (message normalization),
  * feishu_adapter_flow2..flow8 (inbound/card, admission, SDK gates, outbound,

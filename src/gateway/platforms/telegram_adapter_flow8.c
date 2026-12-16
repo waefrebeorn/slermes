@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow8.c - Telegram adapter FLOW part 8 of
- * plugins/platforms/telegram/adapter.py (hermes-agent): the GROUP MENTION
+ * plugins/platforms/telegram/adapter.py (the upstream): the GROUP MENTION
  * GATING + OBSERVE/ROUTING DECISION surface left UNCLAIMED after
  * telegram_adapter_flow{,2,3,6,7}.c.  Every target below was confirmed
  * UNCLAIMED before this file was written; no flow 1-7 target is re-ported.

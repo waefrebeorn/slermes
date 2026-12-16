@@ -1,5 +1,5 @@
 /*
- * pm_packages_flow.c -- FLOW cores + leaves of pm/packages.py (hermes-agent):
+ * pm_packages_flow.c -- FLOW cores + leaves of pm/packages.py (the upstream):
  * the package-definition decision chains (BinaryPackage verify/probe/binary/
  * stage/_rel/_probe_env, the per-class fetch_url/latest_versions resolvers,
  * Nodejs.repair_staged_verification, the bionic/Dmgbuild verify dispatches)

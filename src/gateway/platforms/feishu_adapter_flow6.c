@@ -1,6 +1,6 @@
 /*
  * feishu_adapter_flow6.c — Feishu/Lark adapter media/extension/response/header
- * resolution FLOW cores of plugins/platforms/feishu/adapter.py (hermes-agent).
+ * resolution FLOW cores of plugins/platforms/feishu/adapter.py (the upstream).
  * SIXTH remainder port beyond feishu_adapter_flow.c (message normalization),
  * feishu_adapter_flow2.c (inbound-event / card-action),
  * feishu_adapter_flow3.c (inbound admission / mention gating),

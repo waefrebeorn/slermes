@@ -41,7 +41,7 @@ extern bool dashboard_local_update_managed_externally(void);
 #define UPDATE_AVAILABLE_NO_COUNT  -1
 /* SLERMES IDENTITY: the update source is the slermes repo (waefrebeorn/slermes),
  * NOT the Python upstream. The Python original pointed at
- * NousResearch/hermes-agent; the C port must never fetch or compare against
+ * NousResearch/the upstream; the C port must never fetch or compare against
  * the Python quarry — that repo is the source we port FROM, not the source
  * we update FROM. */
 #define UPSTREAM_REPO_URL          "https://github.com/waefrebeorn/slermes.git"
@@ -100,7 +100,7 @@ static char *walk_up_to_git(const char *start) {
 
 char *web_update_repo_root(void) {
     /* SLERMES IDENTITY: resolve the SLERMES checkout only. The Python
-     * original fell back to $HERMES_HOME/hermes-agent — that directory is
+     * original fell back to $HERMES_HOME/the upstream — that directory is
      * the PYTHON QUARRY (the repo we port FROM), and running git fetch
      * inside it would mutate the Python project's working tree. The C port
      * must never touch it. Slermes checkouts are found from the binary's
@@ -120,7 +120,7 @@ char *web_update_repo_root(void) {
         }
     }
 
-    /* 2. $SLERMES_HOME/hermes-agent — only a slermes-named checkout is a
+    /* 2. $SLERMES_HOME/the upstream — only a slermes-named checkout is a
      *    valid target; never $HERMES_HOME (Python home). */
     const char *home = slermes_home();
     if (home) {

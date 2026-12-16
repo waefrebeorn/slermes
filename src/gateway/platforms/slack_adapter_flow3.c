@@ -1,6 +1,6 @@
 /*
  * slack_adapter_flow3.c -- FLOW cores, wave 3, of
- * plugins/platforms/slack/adapter.py (hermes-agent): the Slack plugin
+ * plugins/platforms/slack/adapter.py (the upstream): the Slack plugin
  * adapter's STILL-UNCLAIMED pure leaves, boolean gates, key builders,
  * exception classifier and elapsed-status formatter after
  * slack_adapter_flow (28 leaves) and slack_adapter_flow2 (26 flows).

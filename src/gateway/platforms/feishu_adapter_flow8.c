@@ -1,7 +1,7 @@
 /*
  * feishu_adapter_flow8.c — Feishu/Lark adapter card/payload-builder, lifecycle,
  * batch-dispatch and connection-internals FLOW cores of
- * plugins/platforms/feishu/adapter.py (hermes-agent).
+ * plugins/platforms/feishu/adapter.py (the upstream).
  *
  * EIGHTH remainder port beyond feishu_adapter_flow.c (message normalization),
  * feishu_adapter_flow2..flow7 (inbound/card, admission, SDK gates, outbound,

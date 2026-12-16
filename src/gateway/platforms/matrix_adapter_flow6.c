@@ -1,6 +1,6 @@
 /*
  * matrix_adapter_flow6.c -- FLOW port of UNCLAIMED helpers of
- * plugins/platforms/matrix/adapter.py (hermes-agent): connect/E2EE lifecycle,
+ * plugins/platforms/matrix/adapter.py (the upstream): connect/E2EE lifecycle,
  * sync dispatch, inbound event/text build, media download/cache, markdown,
  * reply context, and the crypto-pickle migration remainder.
  *

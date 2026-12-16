@@ -1,6 +1,6 @@
 /*
  * signal_adapter_flow2.c — Signal adapter FLOW remainder of
- * plugins/platforms/signal/adapter.py (hermes-agent).
+ * plugins/platforms/signal/adapter.py (the upstream).
  *
  * Ports the DECISION SEQUENCES of the unclaimed remainder left after
  * signal_adapter_flow.c took the inbound SSE / sync-unwrap / group-mention /

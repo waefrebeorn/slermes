@@ -346,7 +346,7 @@ int gateway_runner_running_agent_count(const GatewayRunner *self)
 /* PoP: gateway_runner_has_setup_skill @ gateway/run.py:GatewayRunner._has_setup_skill */
 bool gateway_runner_has_setup_skill(const GatewayRunner *self)
 {
-    /* Python: tools.skill_manager_tool._find_skill("hermes-agent-setup").
+    /* Python: tools.skill_manager_tool._find_skill("the upstream-setup").
      * The skill resolver walks HERMES_HOME/skills then repo skills/ dirs
      * looking for <name>/SKILL.md — mirror that lookup. */
     (void)self;

@@ -1,6 +1,6 @@
 /*
  * session_kanban_flow2.c — FLOW port of the REMAINDER of the session_kanban
- * worker-turn surface (hermes-agent).
+ * worker-turn surface (the upstream).
  *
  * MODULE RESOLUTION: gateway/session_kanban.py itself is fully claimed by
  * src/gateway/tui_methods_kanban_flow.c (all 22 defs, incl. the six nested

@@ -1,6 +1,6 @@
 /*
  * conversation_messages_flow.c — transcript-contract FLOW cores of
- * persistence/conversation/messages.py (hermes-agent): the import/export
+ * persistence/conversation/messages.py (the upstream): the import/export
  * value helpers (_live_or_column, _count, _json_text, _same), the dataclass
  * validators (NewMessage/HeldMessage/HeldCoverage/CooldownSnapshot/
  * TranscriptRead __post_init__), the converters and projections

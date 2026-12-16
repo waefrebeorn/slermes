@@ -125,7 +125,7 @@ int uninst_uninstall_gateway_service(const char *arg) {
 
 /* PoP: uninst_u_hermes_path_markers @ hermes_cli/uninstall.py:_hermes_path_markers */
 int uninst_u_hermes_path_markers(const char *arg) {
-    /* Python: HERMES_HOME-rooted markers sweeping hermes-agent/git/node/
+    /* Python: HERMES_HOME-rooted markers sweeping the upstream/git/node/
      * venv sub-entries (prefix match on backslash-joined components).
      * Arg = hermes_home (defaults to ~/.hermes). */
     const char *root = (arg && *arg) ? arg : NULL;

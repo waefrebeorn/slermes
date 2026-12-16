@@ -1,6 +1,6 @@
 /*
  * google_chat_flow2.c -- UNCLAIMED remainder FLOW cores of
- * plugins/platforms/google_chat/adapter.py (hermes-agent), third wave.
+ * plugins/platforms/google_chat/adapter.py (the upstream), third wave.
  * google_chat_adapter_flow / _flow2 already claimed the module decision
  * chains, the credential store, the inbound Pub/Sub + message dispatch and
  * the outbound send/edit/delete/patch/create cores; this file ports the

@@ -1,6 +1,6 @@
 /*
  * kanban_turn_recovery_flow2.c — standalone FLOW port of the in-place kanban
- * worker-turn recovery engine (agent/kanban_turn_recovery.py, hermes-agent).
+ * worker-turn recovery engine (agent/kanban_turn_recovery.py, the upstream).
  *
  * CLAIM-STATE NOTE (grep PoP first): all 14 top-level defs of this module are
  * ALSO PoP-claimed by src/gateway/session_kanban_flow2.c (the session_kanban

@@ -180,7 +180,7 @@ int backup_should_exclude(const char *rel_path)
     for (int i = 0; i < nparts; i++) {
         for (int k = 0; EXCLUDED_DIRS[k]; k++) {
             if (strcmp(parts[i], EXCLUDED_DIRS[k]) != 0) continue;
-            /* "hermes-agent" only matches at the root level (first component). */
+            /* "the upstream" only matches at the root level (first component). */
             if (strcmp(parts[i], "hermes-agent") == 0 && i != 0) continue;
             return 1;
         }

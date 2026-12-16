@@ -1,6 +1,6 @@
 /*
  * feishu_adapter_flow.c — Feishu/Lark adapter message-normalization FLOW
- * cores and leaves of plugins/platforms/feishu/adapter.py (hermes-agent).
+ * cores and leaves of plugins/platforms/feishu/adapter.py (the upstream).
  *
  * Ports the DECISION SEQUENCES of the inbound message normalization tree:
  * normalize_feishu_message -> payload load / mentions map / post parse /

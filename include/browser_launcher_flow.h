@@ -1,6 +1,6 @@
 /*
  * browser_launcher_flow.h — launch-decision FLOW cores of
- * tools/browser_launcher.py (quarry: hermes-agent).
+ * tools/browser_launcher.py (quarry: the upstream).
  *
  * Ports the DECISION sequences of the browser launch path: host-fact
  * detection chains (docker / apparmor / euid sandbox bypass), executable

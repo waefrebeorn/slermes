@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow9.c - Telegram adapter FLOW part 9 of
- * plugins/platforms/telegram/adapter.py (hermes-agent): the remaining
+ * plugins/platforms/telegram/adapter.py (the upstream): the remaining
  * UNCLAIMED small surface left after telegram_adapter_flow{,2,3,6,7,8}.c.
  * Every target below was confirmed UNCLAIMED (not one of the 120 PoPs in
  * flows 1-8); no flow 1-8 target is re-ported.

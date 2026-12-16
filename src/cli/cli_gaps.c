@@ -337,7 +337,7 @@ const char *cli_subprocess_invoke(const char *module, const char *args) {
 
 const char *cli_gaps_module_path(const char *module_name) {
     /* Returns the path to the Python module for subprocess invocation.
-     * Format: /path/to/hermes-agent/hermes_cli/<module_name>.py
+     * Format: /path/to/the upstream/hermes_cli/<module_name>.py
      * Caller must free the returned string, or NULL if not found.
      */
     if (!module_name || !*module_name) return NULL;

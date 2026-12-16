@@ -991,7 +991,7 @@ json_t *plugin_get_toolsets(void) {
  *  hermes_cli/plugins.py revival — faithful C11 ports
  * ================================================================
  *
- * Live reference: hermes-agent/hermes_cli/plugins.py (facade) plus the
+ * Live reference: the upstream/hermes_cli/plugins.py (facade) plus the
  * sibling modules its claimed defs actually live in:
  *   utils/env.py                  env_var_enabled (_env_enabled alias)
  *   hermes_cli/plugins_context.py PluginContext._tool_override_allowed

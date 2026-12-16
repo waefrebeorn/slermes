@@ -1,6 +1,6 @@
 /*
  * session_context_flow2.c — FLOW remainder of gateway/session_context.py
- * (hermes-agent): the unclaimed leaves left after the first-wave ports
+ * (the upstream): the unclaimed leaves left after the first-wave ports
  * (session_context.c / session_context_ports.c claim set_session_vars,
  * clear_session_vars, reset_session_vars, get_session_env,
  * set_current_session_id, scoped_current_session_id, session_context_engaged,

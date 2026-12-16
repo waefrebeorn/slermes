@@ -1,6 +1,6 @@
 /*
  * tui_methods_session_flow2.c -- FLOW port of the UNCLAIMED remainder of
- * tui_gateway/methods_session.py (hermes-agent, SINGULAR -- there is no
+ * tui_gateway/methods_session.py (the upstream, SINGULAR -- there is no
  * methods_sessions.py).  Companion to tui_methods_sessions_flow.c (flow1,
  * which claimed 31 helper/handler funcs) and src/cli/port_methods_session.c
  * (5 leaf params).  Every function below was verified unclaimed by a CRLF-aware

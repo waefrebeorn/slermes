@@ -1,6 +1,6 @@
 /*
  * feishu_adapter_flow4.c — Feishu/Lark adapter SDK-BUILDER / DEPENDENCY-GATE
- * FLOW cores of plugins/platforms/feishu/adapter.py (hermes-agent). REMAINDER
+ * FLOW cores of plugins/platforms/feishu/adapter.py (the upstream). REMAINDER
  * port beyond feishu_adapter_flow.c (message normalization, 44 funcs),
  * feishu_adapter_flow2.c (inbound-event / card-action, 18 funcs) and
  * feishu_adapter_flow3.c (inbound admission / mention gating, 8 funcs).

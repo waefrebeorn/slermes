@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow9.c -- FLOW port of 16 UNCLAIMED defs of
- * plugins/platforms/discord/adapter.py (hermes-agent): recovery / slash
+ * plugins/platforms/discord/adapter.py (the upstream): recovery / slash
  * event building, task cancellation, media caching and YAML->env bridging.
  *
  * Each carries a PoP annotation at its definition below. None are claimed by

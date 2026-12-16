@@ -1,6 +1,6 @@
 /*
  * photon_adapter_flow.c — Photon Spectrum (iMessage) adapter FLOW cores and
- * leaves of plugins/platforms/photon/adapter.py (hermes-agent).
+ * leaves of plugins/platforms/photon/adapter.py (the upstream).
  *
  * Ports three coherent decision clusters:
  *  A. Inbound content-normalization tree: _normalize_content dispatch ladder,

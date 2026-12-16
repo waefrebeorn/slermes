@@ -49,7 +49,7 @@ char *bw_find_bws(const char *hermes_home) {
 
 /* PoP: bw_http_download @ agent/secret_sources/bitwarden.py:_http_download */
 char *bw_http_download(const char *url) {
-    /* Python: UA hermes-agent GET, timeout-bounded — REAL http_get. */
+    /* Python: UA the upstream GET, timeout-bounded — REAL http_get. */
     if (!url) return NULL;
     http_t *h = http_new(30);
     if (!h) return NULL;

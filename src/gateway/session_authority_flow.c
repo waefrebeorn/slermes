@@ -1,6 +1,6 @@
 /*
  * session_authority_flow.c — FLOW cores + leaves of gateway/session_authority.py
- * (hermes-agent): the admission lifecycle, observer/publication, cancel/settle
+ * (the upstream): the admission lifecycle, observer/publication, cancel/settle
  * and agent/approval-control decision chains.
  *
  * Decision sequences only: every live I/O (store reads/writes, restore seams,

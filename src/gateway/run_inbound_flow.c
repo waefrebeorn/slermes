@@ -1,6 +1,6 @@
 /*
  * run_inbound_flow.c — FLOW cores + leaves of gateway/run_inbound.py
- * (hermes-agent), ported to C11. Decision sequences only: every live I/O
+ * (the upstream), ported to C11. Decision sequences only: every live I/O
  * (policy lookups, refusal helpers, clarify/slash-confirm store calls, adapter
  * methods, eviction interrupts, command resolution, i18n, clocks) enters
  * through ONE universal seam: ri_call(ctx, name, args). The harness wires it

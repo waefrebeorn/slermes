@@ -1,6 +1,6 @@
 /*
  * buzz_adapter_flow.c — Buzz (Block Nostr relay) adapter FLOW cores and
- * leaves of plugins/platforms/buzz/adapter.py (hermes-agent).
+ * leaves of plugins/platforms/buzz/adapter.py (the upstream).
  *
  * Ports the DECISION SEQUENCES of the inbound event-gating / DM-classification
  * / thread-anchoring / event-meta state cluster, the CLI receipt/error text

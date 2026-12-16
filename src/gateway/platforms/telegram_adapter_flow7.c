@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow7.c - Telegram adapter FLOW part 7 of
- * plugins/platforms/telegram/adapter.py (hermes-agent): the ERROR -
+ * plugins/platforms/telegram/adapter.py (the upstream): the ERROR -
  * CLASSIFICATION / exception-graph / sender-attribution decision surface left
  * UNCLAIMED after telegram_adapter_flow{,2,3,6}.c.  Ported targets (all
  * PoP-claimed here, all confirmed UNCLAIMED before this file was written):

@@ -1,6 +1,6 @@
 /*
  * signal_adapter_flow.c — Signal adapter FLOW cores and leaves of
- * plugins/platforms/signal/adapter.py (hermes-agent).
+ * plugins/platforms/signal/adapter.py (the upstream).
  *
  * Ports the DECISION SEQUENCES of the inbound SSE-line dispatch / sync-message
  * unwrap / group-mention gating / attachment-collection cluster, the outbound

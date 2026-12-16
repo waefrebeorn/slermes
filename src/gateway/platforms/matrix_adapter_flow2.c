@@ -1,6 +1,6 @@
 /*
  * matrix_adapter_flow2.c -- FLOW remainder of
- * plugins/platforms/matrix/adapter.py (hermes-agent): the Matrix gateway
+ * plugins/platforms/matrix/adapter.py (the upstream): the Matrix gateway
  * adapter's UNCLAIMED authorization / invite-reconcile / DM-cache / reaction
  * / read-receipt / client-op / room-state / typing decision chains. The 36
  * flow1 siblings (matrix_adapter_flow.c) and create_room (matrix.c) are

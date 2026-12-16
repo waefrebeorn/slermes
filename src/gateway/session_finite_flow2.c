@@ -1,6 +1,6 @@
 /*
  * session_finite_flow2.c - FLOW remainder of gateway/session_finite.py
- * (hermes-agent): the UNCLAIMED admission-scoped finite consumers left after
+ * (the upstream): the UNCLAIMED admission-scoped finite consumers left after
  * tool_dispatch_flow2 claimed finite_turn_required (the ContextVar read).
  * Ported targets (6 - the module's full unclaimed ceiling; 7 top-level defs
  * minus the 1 claimed sibling):

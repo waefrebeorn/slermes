@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow13.c - Telegram adapter FLOW part 13 of
- * plugins/platforms/telegram/adapter.py (hermes-agent): the remainder batch
+ * plugins/platforms/telegram/adapter.py (the upstream): the remainder batch
  * left after telegram_adapter_flow{,2,3,6,7,8,9,10,11,12}. Every target below
  * was confirmed UNCLAIMED; no flow 1-12 target is re-ported.
  *

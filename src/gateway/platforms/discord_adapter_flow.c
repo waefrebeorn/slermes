@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow.c -- FLOW cores + leaves of
- * plugins/platforms/discord/adapter.py (hermes-agent): module-level helpers
+ * plugins/platforms/discord/adapter.py (the upstream): module-level helpers
  * (image extension, markdown link, intent guidance, snowflake time,
  * non-conversational metadata, ID cleaning, transport-error classification,
  * dependency probes, timeout budgets), the liveness-config knob chain

@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow7.c -- FLOW port of a coherent remainder subset of
- * plugins/platforms/discord/adapter.py (hermes-agent): standalone response /
+ * plugins/platforms/discord/adapter.py (the upstream): standalone response /
  * encoding helpers, forum-probe cache, allowed-mentions builder, Discord
  * config int + voice/playback timeout readers, approval-budget / batch-delay /
  * channel-prompt / audio-timeout decision helpers, attachment classification,

@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow6.c - Telegram adapter FLOW part 6 of
- * plugins/platforms/telegram/adapter.py (hermes-agent): the inbound update
+ * plugins/platforms/telegram/adapter.py (the upstream): the inbound update
  * normalization, entity/mention addressing and error-classification decision
  * surface left UNCLAIMED after telegram_adapter_flow{,2,3}.c.  Ported targets
  * (all PoP-claimed here, all confirmed UNCLAIMED before this file was written):

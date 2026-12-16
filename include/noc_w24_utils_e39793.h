@@ -6,7 +6,7 @@
  * the header set that goes with it, and the config coercion that turns a
  * comma-separated string / list / scalar into a trimmed string list.  The
  * host facts (``sys.version_info``, ``platform.system()``, the installed
- * hermes-agent version) and the network are seams: they arrive as values.
+ * the upstream version) and the network are seams: they arrive as values.
  */
 #ifndef NOC_W24_UTILS_E39793_H
 #define NOC_W24_UTILS_E39793_H

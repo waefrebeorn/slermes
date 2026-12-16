@@ -1,6 +1,6 @@
 /*
  * tui_methods_audit_flow.c -- FLOW + leaf port of tui_gateway/methods_session_control.py
- * (hermes-agent): the structured Desktop session-control audit surface --
+ * (the upstream): the structured Desktop session-control audit surface --
  * session.control.read (the stable allowlisted audit view of one live session's
  * goal/loop/heartbeat state), session.control (the closed intent-action set),
  * the safe snapshot projections, the canonical revision digest, the publish

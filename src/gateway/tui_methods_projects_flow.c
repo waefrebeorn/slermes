@@ -1,6 +1,6 @@
 /*
  * tui_methods_projects_flow.c -- FLOW + leaf port of tui_gateway/methods_projects.py
- * (hermes-agent): the Projects RPC surface -- per-profile multi-folder workspaces,
+ * (the upstream): the Projects RPC surface -- per-profile multi-folder workspaces,
  * repo discovery and the sidebar-tree input gathering.
  *
  * Ports the DECISION SEQUENCES -- branch order, error-code/message composition,

@@ -1,6 +1,6 @@
 /*
  * session_controls_flow2.c — REMAINING unclaimed FLOW cores of
- * gateway/session_controls.py (hermes-agent): the AuthorityConnection
+ * gateway/session_controls.py (the upstream): the AuthorityConnection
  * construction / capability projection, the host-scope property, the
  * voice-stop key, the resume-transcript projection, create/describe/info,
  * the session-listing validation + stored/title/live branches, submit's

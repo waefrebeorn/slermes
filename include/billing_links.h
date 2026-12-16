@@ -1,5 +1,5 @@
 /* billing_links.h — opaque interface for the faithful C11 port of
- * hermes-agent/agent/billing_links.py
+ * the upstream/agent/billing_links.py
  *
  * Provider-agnostic billing/credit-recovery link resolution. Pure logic:
  * no IO, no network. The dataclass BillingBlock is exposed as an opaque

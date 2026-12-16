@@ -1,6 +1,6 @@
 /*
  * session_authority_flow2.c — REMAINING unclaimed FLOW cores of
- * gateway/session_authority.py (hermes-agent): the routing/register half
+ * gateway/session_authority.py (the upstream): the routing/register half
  * (reserve/publish/name_lane/agent), the native admission write, the
  * receipt/cancel/resolve-unknown chains, interrupt, head refusal, native
  * recovery, automation admission and the submit pipeline.

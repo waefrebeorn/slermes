@@ -1,6 +1,6 @@
 /*
  * gateway_agent_flow2.c — UNCLAIMED event-handler / settings / server-request
- * FLOW remainder of hermes_cli/gateway_agent.py (hermes-agent), second wave
+ * FLOW remainder of hermes_cli/gateway_agent.py (the upstream), second wave
  * after port_gateway_agent_flow.c / gateway_agent_cli_flow.c claimed the
  * reasoning-route, submit-staging, interrupt, CLI-summary and rate-limit
  * cores. 36 methods of GatewayAgent (PoP annotations credit each definer):

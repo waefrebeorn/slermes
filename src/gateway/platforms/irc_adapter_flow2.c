@@ -1,6 +1,6 @@
 /*
  * irc_adapter_flow2.c — IRC adapter FLOW remainder of
- * plugins/platforms/irc/adapter.py (hermes-agent): the adapter construction /
+ * plugins/platforms/irc/adapter.py (the upstream): the adapter construction /
  * connect / disconnect lifecycle (IRCAdapter.__init__, connect, disconnect),
  * the interactive CLI setup flow (interactive_setup + its nested info /
  * _required helpers), the standalone-conn constructor (_StandaloneConn.__init__),

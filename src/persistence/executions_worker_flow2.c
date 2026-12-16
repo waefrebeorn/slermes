@@ -1,6 +1,6 @@
 /*
  * executions_worker_flow2.c — FLOW2 port of the UNCLAIMED remainder verbs of
- * persistence/sqlite/workers/executions.py (hermes-agent, READ-ONLY).
+ * persistence/sqlite/workers/executions.py (the upstream, READ-ONLY).
  *
  * A CRLF-aware PoP cross-check confirmed these defs are genuinely UNCLAIMED by
  * executions_worker_flow (which holds the other 24 defs). This is a NEW flow:

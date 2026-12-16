@@ -2,7 +2,7 @@
  * tui_methods_cron_flow.c -- FLOW + leaf port of the TUI cron method surface.
  *
  * The task named tui_gateway/methods_cron.py, which DOES NOT EXIST in the
- * quarry (hermes-agent). The real defining module of the TUI cron method
+ * quarry (the upstream). The real defining module of the TUI cron method
  * (the ``cron.manage`` JSON-RPC handler) is tui_gateway/methods_tools.py, so
  * every PoP below credits that module. This port takes the cron.manage handler
  * plus its UNCLAIMED RPC-wrapper machinery (_profile_scoped_rpc / _guarded /

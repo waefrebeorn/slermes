@@ -1,6 +1,6 @@
 /*
  * executions_worker_flow.c — FLOW port of the worker execution repository
- * verbs in persistence/sqlite/workers/executions.py (hermes-agent, READ-ONLY).
+ * verbs in persistence/sqlite/workers/executions.py (the upstream, READ-ONLY).
  *
  * A CRLF-aware PoP cross-check confirmed these defs are genuinely UNCLAIMED.
  * This is a decision-sequence port: each verb builds its wire payload from

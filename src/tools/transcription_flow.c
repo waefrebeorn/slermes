@@ -1,5 +1,5 @@
 /* transcription_flow.c — FLOW port of the UNCLAIMED transcription surface of
- * the quarry (hermes-agent). The task names the target
+ * the quarry (the upstream). The task names the target
  * "tools/transcription.py"; that file does not exist in the quarry — the
  * transcription surface is the tools/transcription_*.py family. This port
  * covers the three FULLY UNCLAIMED modules of that family (PoP grep census):

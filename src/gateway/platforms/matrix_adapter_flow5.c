@@ -1,6 +1,6 @@
 /*
  * matrix_adapter_flow5.c -- FLOW port of UNCLAIMED helpers of
- * plugins/platforms/matrix/adapter.py (hermes-agent): outbound/inbound mention
+ * plugins/platforms/matrix/adapter.py (the upstream): outbound/inbound mention
  * handling, media classification, device-key lookup, media-tool invocation,
  * YAML-config bridging, connection state and one-shot recovery-key path.
  *

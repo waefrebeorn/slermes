@@ -2,7 +2,7 @@
  * photon_auth_flow2.c — Photon dashboard auth FLOW port (second wave).
  *
  * Ports 40 UNCLAIMED module-level defs of plugins/platforms/photon/auth.py
- * (hermes-agent).  The only source PoP claim in this module is
+ * (the upstream).  The only source PoP claim in this module is
  * telegram_managed_bot.c:poll_for_token (auth.py:poll_for_token); that function
  * is deliberately NOT ported here.  Every function below carries a strict
  * `PoP: pa2_<name> @ plugins/platforms/photon/auth.py:<python_name>` annotation.

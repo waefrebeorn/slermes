@@ -1,6 +1,6 @@
 /*
  * platforms_helpers_flow.c — platform-helper FLOW cores of
- * gateway/platforms/helpers.py (hermes-agent): message formatting/chunking
+ * gateway/platforms/helpers.py (the upstream): message formatting/chunking
  * decision chains (clarify numbering, choice shortening, link-target keep,
  * table-aware split points, UTF-8 reply-file parts), platform capability
  * gates (Discord obfuscated channels, reply-document sender selection,

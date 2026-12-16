@@ -1,6 +1,6 @@
 /*
  * whatsapp_adapter_flow2.c -- WhatsApp adapter bridge session/token/auth/env
- * FLOW remainder of plugins/platforms/whatsapp/adapter.py (hermes-agent).
+ * FLOW remainder of plugins/platforms/whatsapp/adapter.py (the upstream).
  *
  * Ports the DECISION SEQUENCES of the UNCLAIMED second-wave cluster (the 30
  * bridge-lifecycle siblings live in whatsapp_adapter_flow.c and are SEAMED

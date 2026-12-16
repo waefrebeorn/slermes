@@ -1,6 +1,6 @@
 /*
  * tui_methods_tools_flow2.c — FLOW port of the UNCLAIMED remainder of
- * tui_gateway/methods_tools.py (hermes-agent): the slash-command dispatch
+ * tui_gateway/methods_tools.py (the upstream): the slash-command dispatch
  * cluster, the goal/loop/session-cluster helpers, the toolset/config helper
  * leaves and the memory/skills/worker helpers. flow1 (tui_methods_tools_flow.c)
  * and the cron/plugins/goals flows already claim the REST of methods_tools.py;

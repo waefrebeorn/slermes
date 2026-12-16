@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow3.c — Telegram adapter FLOW remainder part 3 of
- * plugins/platforms/telegram/adapter.py (hermes-agent): the pure/near-pure
+ * plugins/platforms/telegram/adapter.py (the upstream): the pure/near-pure
  * decision surface left unclaimed after telegram_adapter_flow(.c) and
  * telegram_adapter_flow2.c.  Ported targets (all PoP-claimed here, all
  * confirmed UNCLAIMED before this file was written):

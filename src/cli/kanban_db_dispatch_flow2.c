@@ -1,7 +1,7 @@
 /*
  * kanban_db_dispatch_flow2.c — FLOW port of the REMAINDER of the dead-worker
  * classification / crash-accounting cluster of hermes_cli/kanban_db_dispatch.py
- * (hermes-agent).
+ * (the upstream).
  *
  * MODULE RESOLUTION: hermes_cli/kanban_db_dispatch.py is partly claimed by
  * src/hermes_cli/port_kanban_db_dispatch.c, kanban_workers.c, kanban_db*.c and

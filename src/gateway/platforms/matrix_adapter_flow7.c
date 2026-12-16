@@ -1,6 +1,6 @@
 /*
  * matrix_adapter_flow7.c -- FLOW port of the remaining UNCLAIMED helpers of
- * plugins/platforms/matrix/adapter.py (hermes-agent): store-dir pinning,
+ * plugins/platforms/matrix/adapter.py (the upstream): store-dir pinning,
  * recovery-key output handling, inbound room gating, E2EE verification/reset,
  * crypto re-pickling, room identity, voice metadata, outbound mention regions,
  * invite scheduling and content-event send.

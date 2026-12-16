@@ -1,6 +1,6 @@
 /*
  * slack_adapter_flow.c -- FLOW cores + pure leaves of
- * plugins/platforms/slack/adapter.py (hermes-agent): the Slack plugin
+ * plugins/platforms/slack/adapter.py (the upstream): the Slack plugin
  * adapter's module-level decision chains (link-preview bool coercion, GFM
  * table wrap/align, Block-Kit mention recovery + inline rendering, dedupe
  * unescape, audio-extension routing, standalone post kwargs, response

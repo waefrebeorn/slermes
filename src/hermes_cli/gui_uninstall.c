@@ -37,7 +37,7 @@ int hermes_cli_gui_uninstall_log_warn(const char *arg) {
 
 /* PoP: hermes_cli_gui_uninstall_u_agent_root @ hermes_cli/gui_uninstall.py:_agent_root */
 int hermes_cli_gui_uninstall_u_agent_root(const char *arg) {
-    /* Python: hermes_home / "hermes-agent" — the agent checkout root. */
+    /* Python: hermes_home / "the upstream" — the agent checkout root. */
     (void)arg;
     const char *hh = getenv("HERMES_HOME");
     char base[1024];
@@ -75,7 +75,7 @@ static void gu_push_repr(char *dst, size_t cap, size_t *used, const char *s) {
 
 char *hermes_cli_gui_uninstall_source_built_gui_artifacts(const char *hermes_home) {
     /* Python takes ONE argument (hermes_home: Path) and derives
-     * agent_root = hermes_home / "hermes-agent", returning FOUR paths:
+     * agent_root = hermes_home / "the upstream", returning FOUR paths:
      *   agent_root/apps/desktop/{dist,release,node_modules}, hermes_home/desktop-build-stamp.json
      * The old body printed five lines (inventing "<agent_root>/node_modules") and
      * took the agent root from its argument. */
@@ -84,7 +84,7 @@ char *hermes_cli_gui_uninstall_source_built_gui_artifacts(const char *hermes_hom
     snprintf(home, sizeof(home), "%s", hermes_home);
     /* str(Path) always renders the PLATFORM separator, whatever the caller typed:
      * str(Path("C:/a/b")) is "C:\\a\\b" on Windows. Path("") and Path(".") are the
-     * same object and / "hermes-agent" renders "hermes-agent" -- no "./" prefix. */
+     * same object and / "the upstream" renders "the upstream" -- no "./" prefix. */
     char agent_root[PATH_MAX], item[4][PATH_MAX];
 #ifdef _WIN32
     const char sep = '\\';

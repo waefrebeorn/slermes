@@ -1,6 +1,6 @@
 /*
  * google_chat_adapter_flow.c -- FLOW cores + leaves of
- * plugins/platforms/google_chat/adapter.py (hermes-agent): the Google Chat
+ * plugins/platforms/google_chat/adapter.py (the upstream): the Google Chat
  * plugin adapter's module-level decision chains (thread/create body builders,
  * MIME routing, HttpError status + retryable classification, SA/path/email
  * redaction, proxy-error text chain, Google-owned-host SSRF guard, ADC foreign

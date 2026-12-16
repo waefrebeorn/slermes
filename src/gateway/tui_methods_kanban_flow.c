@@ -1,6 +1,6 @@
 /*
  * tui_methods_kanban_flow.c — FLOW + leaf port of the TUI kanban method
- * surface (hermes-agent).
+ * surface (the upstream).
  *
  * MODULE RESOLUTION: the task named tui_gateway/methods_kanban.py, which does
  * NOT exist in the quarry. The TUI's only kanban RPC verb is "kanban.run"

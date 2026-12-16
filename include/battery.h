@@ -1,5 +1,5 @@
 /* battery.h — opaque interface for the faithful C11 port of
- * hermes-agent/agent/battery.py
+ * the upstream/agent/battery.py
  *
  * Compact, colour-coded battery read-out for the CLI/TUI status bar.
  * The model + pure classification/formatting helpers are ported in

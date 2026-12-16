@@ -1,6 +1,6 @@
 /*
  * matrix_adapter_flow.c -- FLOW cores + leaves of
- * plugins/platforms/matrix/adapter.py (hermes-agent): the Matrix gateway
+ * plugins/platforms/matrix/adapter.py (the upstream): the Matrix gateway
  * adapter's config/credential decision chains (scoped-secret env readers,
  * E2EE mode resolution, bang-command dispatch, outbound chunk budget),
  * reply-fallback parsing, media-filename classification, URL log redaction,

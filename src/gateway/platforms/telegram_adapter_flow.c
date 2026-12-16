@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow.c — Telegram adapter FLOW cores of
- * plugins/platforms/telegram/adapter.py (hermes-agent): the DM-topic /
+ * plugins/platforms/telegram/adapter.py (the upstream): the DM-topic /
  * forum-thread send-routing decision chain (metadata readers, anchor
  * resolution, thread kwargs, chunk/single-send routing), the polling/send
  * error-classifier chain (exception-graph walk, PTB type probes, anchor /

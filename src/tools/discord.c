@@ -1,7 +1,7 @@
 /*
  * discord.c — P41: Discord server introspection and management tool.
  *
- * Port of Python hermes-agent tools/discord_tool.py.
+ * Port of Python the upstream tools/discord_tool.py.
  * Uses Discord REST API v10 with Bot token auth.
  * Single "discord" tool with action dispatch.
  *

@@ -1,6 +1,6 @@
 /*
  * feishu_adapter_flow2.c — Feishu/Lark adapter inbound-event + card-action FLOW
- * cores of plugins/platforms/feishu/adapter.py (hermes-agent). REMAINDER port:
+ * cores of plugins/platforms/feishu/adapter.py (the upstream). REMAINDER port:
  * the sibling feishu_adapter_flow.c owns the message-normalization tree (44
  * funcs); this file ports the UNCLAIMED synchronous event-handler / card-action
  * decision cluster (L2026-2443):

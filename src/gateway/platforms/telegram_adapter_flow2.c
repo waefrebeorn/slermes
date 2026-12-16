@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow2.c — Telegram adapter FLOW remainder of
- * plugins/platforms/telegram/adapter.py (hermes-agent): the polling
+ * plugins/platforms/telegram/adapter.py (the upstream): the polling
  * progress/lifecycle watchdog chain (fence, generation start, progress
  * recording, request-result observation, update counting, verifier staleness,
  * recovery-in-flight, ingress dispatch stall), the bot-identity / mention

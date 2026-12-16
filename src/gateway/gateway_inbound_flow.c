@@ -1,6 +1,6 @@
 /*
  * gateway_inbound_flow.c — session-authority + inbound-message FLOW cores of
- * gateway/session_authority.py and gateway/run_inbound.py (hermes-agent).
+ * gateway/session_authority.py and gateway/run_inbound.py (the upstream).
  *
  * Decision sequences only: every live I/O (store reads, restore seams, owner
  * identity, pairing stores, adapter sends, command resolution, i18n) enters

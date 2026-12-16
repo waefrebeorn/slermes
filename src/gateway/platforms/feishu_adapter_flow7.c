@@ -1,7 +1,7 @@
 /*
  * feishu_adapter_flow7.c — Feishu/Lark adapter proxy / onboarding / registration
  * / reaction / batch-helper FLOW cores of plugins/platforms/feishu/adapter.py
- * (hermes-agent).
+ * (the upstream).
  *
  * SEVENTH remainder port beyond feishu_adapter_flow.c (message normalization),
  * feishu_adapter_flow2.c (inbound-event / card-action), feishu_adapter_flow3.c

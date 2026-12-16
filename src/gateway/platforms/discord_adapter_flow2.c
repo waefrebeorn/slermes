@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow2.c -- FLOW remainder of
- * plugins/platforms/discord/adapter.py (hermes-agent): the per-adapter
+ * plugins/platforms/discord/adapter.py (the upstream): the per-adapter
  * authorization-gate cluster (_extra_or_env_flag and its flag wrappers,
  * _snapshot_gate_env / _gate_env / _gate_raw / _gate_csv_set and the
  * channel / allowlist / allow-bots readers, resolved_allowlist_user_ids),

@@ -1,6 +1,6 @@
 /*
  * tui_methods_flow.c — FLOW + leaf port of tui_gateway/methods_profiles.py
- * (hermes-agent): the profile JSON-RPC helper surface — parameter leaves,
+ * (the upstream): the profile JSON-RPC helper surface — parameter leaves,
  * best-effort wrappers, late-bound imports, profile resolution, profile.yaml
  * reads, roster session summaries, the ui_meta CAS writer and the model-pin
  * confirm handshake.

@@ -1,6 +1,6 @@
 /*
  * photon_adapter_flow2.c — Photon Spectrum (iMessage) adapter FLOW remainder
- * of plugins/platforms/photon/adapter.py (hermes-agent). Ports the UNCLAIMED
+ * of plugins/platforms/photon/adapter.py (the upstream). Ports the UNCLAIMED
  * second-wave clusters left after photon_adapter_flow.c (36 funcs) and
  * managed_tool_gateway.c (_parse_timestamp):
  *

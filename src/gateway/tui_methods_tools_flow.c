@@ -1,6 +1,6 @@
 /*
  * tui_methods_tools_flow.c — FLOW + leaf port of tui_gateway/methods_tools.py
- * (hermes-agent): the Plugins-hub RPC bodies (plugins.manage actions), the
+ * (the upstream): the Plugins-hub RPC bodies (plugins.manage actions), the
  * shared dispatch/activation helpers and the small pure leaves they compose.
  *
  * Ports the DECISION SEQUENCES — branch order, error-code/message composition,

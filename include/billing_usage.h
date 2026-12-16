@@ -1,5 +1,5 @@
 /* billing_usage.h — opaque interface for the faithful C11 port of
- * hermes-agent/agent/billing_usage.py
+ * the upstream/agent/billing_usage.py
  *
  * Shared dollar-denominated usage model for the billing/subscription surfaces.
  * Pure logic (no IO/network): parses an already-fetched account-info JSON

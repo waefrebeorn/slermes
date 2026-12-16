@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow13.c - Discord adapter FLOW part 13 of
- * plugins/platforms/discord/adapter.py (hermes-agent): the remainder batch
+ * plugins/platforms/discord/adapter.py (the upstream): the remainder batch
  * left after discord_adapter_flow{,2,5,6,7,8,9,10,11,12}. Every target below
  * was confirmed UNCLAIMED; no flow 1-12 target is re-ported.
  *

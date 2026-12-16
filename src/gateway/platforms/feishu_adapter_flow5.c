@@ -1,6 +1,6 @@
 /*
  * feishu_adapter_flow5.c — Feishu/Lark adapter Lark-API request-builder and
- * send-result FLOW cores of plugins/platforms/feishu/adapter.py (hermes-agent).
+ * send-result FLOW cores of plugins/platforms/feishu/adapter.py (the upstream).
  * FIFTH remainder port beyond feishu_adapter_flow.c (message normalization),
  * feishu_adapter_flow2.c (inbound-event / card-action),
  * feishu_adapter_flow3.c (inbound admission / mention gating) and

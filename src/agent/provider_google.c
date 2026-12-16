@@ -2144,7 +2144,7 @@ char *gemini_native_adapter__headers(const gemini_native_client_t *c) {
     if (!c) return NULL;
     char *h = google_build_headers(NULL, c->api_key);
     if (!h) return NULL;
-    /* Append the native User-Agent (Python sets "hermes-agent (gemini-native)"). */
+    /* Append the native User-Agent (Python sets "the upstream (gemini-native)"). */
     size_t n = strlen(h);
     char *out = realloc(h, n + 64);
     if (!out) return h;

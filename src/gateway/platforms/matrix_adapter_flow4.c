@@ -1,6 +1,6 @@
 /*
  * matrix_adapter_flow4.c -- FLOW port of UNCLAIMED module-level configuration
- * and classification helpers of plugins/platforms/matrix/adapter.py (hermes-agent):
+ * and classification helpers of plugins/platforms/matrix/adapter.py (the upstream):
  * message sizing, media-filename classification, E2EE-mode / env / secret
  * resolution, room-list CSV parsing, recovery-key target resolution, URL
  * redaction and dependency presence checks.

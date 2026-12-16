@@ -1,6 +1,6 @@
 /*
  * moa_loop_flow2.c — FLOW + leaves port of the UNCLAIMED remainder of
- * agent/moa_loop.py (quarry: hermes-agent, LIVE authority).
+ * agent/moa_loop.py (quarry: the upstream, LIVE authority).
  *
  * Claim landscape (grep PoP by PYTHON name first):
  *   - moa_loop_flow.c (flow1) faithfully ports 18 fan-out/aggregation cores;

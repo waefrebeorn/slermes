@@ -1,6 +1,6 @@
 /*
  * slack_adapter_flow2.c -- FLOW cores, wave 2, of
- * plugins/platforms/slack/adapter.py (hermes-agent): the Slack plugin
+ * plugins/platforms/slack/adapter.py (the upstream): the Slack plugin
  * adapter's REMAINING unclaimed decision chains after slack_adapter_flow
  * (28 claimed leaves): error-shape classifiers (SlackApiError response
  * codes, transient aiohttp transport vs permanent TLS), Block-Kit table

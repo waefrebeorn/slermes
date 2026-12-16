@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow11.c - Telegram adapter FLOW part 11 of
- * plugins/platforms/telegram/adapter.py (hermes-agent): a coherent batch of
+ * plugins/platforms/telegram/adapter.py (the upstream): a coherent batch of
  * UNCLAIMED defs left after telegram_adapter_flow{,2,3,6,7,8,9,10}.c. Every
  * target below was confirmed UNCLAIMED; no flow 1-10 target is re-ported.
  *

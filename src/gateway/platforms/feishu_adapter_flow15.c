@@ -1,6 +1,6 @@
 /*
  * feishu_adapter_flow15.c — Feishu/Lark adapter "remainders" FLOW cores of
- * plugins/platforms/feishu/adapter.py (hermes-agent).
+ * plugins/platforms/feishu/adapter.py (the upstream).
  *
  * FIFTEENTH remainder port beyond feishu_adapter_flow.c .. flow14. Ports 14
  * unclaimed defs (none is a TARGET of flows 1-14):

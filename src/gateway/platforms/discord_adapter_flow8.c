@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow8.c -- FLOW port of a coherent remainder subset of
- * plugins/platforms/discord/adapter.py (hermes-agent): tracker dunder + cache
+ * plugins/platforms/discord/adapter.py (the upstream): tracker dunder + cache
  * snapshot / creds accessors, voice-task cancellation + voice state probes,
  * slash auth gates, attachment/visibility helpers and websocket-abort.
  *

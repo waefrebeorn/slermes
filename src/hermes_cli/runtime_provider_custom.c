@@ -1,6 +1,6 @@
 /*
  * runtime_provider_custom.c — C11 port of upstream
- * hermes-agent/hermes_cli/runtime_provider_custom.py.
+ * the upstream/hermes_cli/runtime_provider_custom.py.
  *
  * Gates (one port file, partitioned dispatch):
  *   w30_runtimepro_33ebc6_p1 — provider-spec normalisation, config scanning,

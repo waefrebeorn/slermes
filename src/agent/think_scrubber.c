@@ -14,7 +14,7 @@
  *   - Orphan close tags (</tag> without matching open) always stripped.
  *   - Partial tags at delta boundaries held back until resolved.
  *
- * Ported from Python hermes-agent/agent/think_scrubber.py.
+ * Ported from Python the upstream/agent/think_scrubber.py.
  */
 
 #include "hermes_think_scrubber.h"

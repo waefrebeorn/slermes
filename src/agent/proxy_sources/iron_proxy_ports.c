@@ -77,7 +77,7 @@ char *ipx_install_iron_proxy(const char *hermes_home, const char *version) {
 
 /* PoP: ipx_http_download @ agent/proxy_sources/iron_proxy.py:_http_download */
 char *ipx_http_download(const char *url) {
-    /* Python: UA "hermes-agent", timeout-bounded GET — REAL http_get. */
+    /* Python: UA "the upstream", timeout-bounded GET — REAL http_get. */
     if (!url) return NULL;
     http_t *h = http_new(60);
     if (!h) return NULL;

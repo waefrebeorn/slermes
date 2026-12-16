@@ -8,7 +8,7 @@
  * PoP: w24_utils_e39793_constants @ plugins/platforms/qqbot/utils.py:<module>
  *
  * Seams: ``sys.version_info``, ``platform.system()`` and the installed
- * hermes-agent version (``importlib.metadata``) arrive as values, and no HTTP
+ * the upstream version (``importlib.metadata``) arrive as values, and no HTTP
  * client exists here.  Ported: the f-string User-Agent, the two json headers,
  * and ``coerce_list`` -- including Python ``str()``/``repr()`` rendering, since
  * the coercion appends whatever scalar it was handed (``None`` -> "None",

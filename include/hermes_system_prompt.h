@@ -31,7 +31,7 @@ extern "C" {
 /* Default AIAgent identity when no SOUL.md is present */
 extern const char *SYSPRMPT_DEFAULT_IDENTITY;
 
-/* Pointer to hermes-agent docs for user questions about Hermes itself */
+/* Pointer to the upstream docs for user questions about Hermes itself */
 extern const char *SYSPRMPT_HERMES_HELP;
 
 /* Memory tool usage guidance */

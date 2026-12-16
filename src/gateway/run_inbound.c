@@ -1,6 +1,6 @@
 /*
  * gateway_inbound_flow2.c — UNCLAIMED command-dispatch / admission FLOW
- * remainder of gateway/run_inbound.py (hermes-agent), second wave after
+ * remainder of gateway/run_inbound.py (the upstream), second wave after
  * gateway_inbound_flow.c / run_inbound_flow.c claimed the ingress, busy-path
  * and authority cores. 20 methods of GatewayInboundMixin:
  *

@@ -1079,7 +1079,7 @@ int apisg_interrupt_active_runs(api_server_adapter_t *adapter, const char *reaso
 
 /* PoP: apisg_resolve_model_name @ gateway/platforms/api_server.py:_resolve_model_name */
 char *apisg_resolve_model_name(const char *explicit_name) {
-    /* explicit override > active profile name > "hermes-agent". */
+    /* explicit override > active profile name > "the upstream". */
     char profile_name[128] = "";
     const char *profile = getenv("HERMES_PROFILE");
     if (profile && *profile && strcmp(profile, "default") != 0 &&

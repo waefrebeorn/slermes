@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow14.c - Discord adapter FLOW part 14 of
- * plugins/platforms/discord/adapter.py (hermes-agent): the record/register/
+ * plugins/platforms/discord/adapter.py (the upstream): the record/register/
  * refresh/reject remainder batch left after discord_adapter_flow1-13.
  * Every target below was confirmed UNCLAIMED.
  *

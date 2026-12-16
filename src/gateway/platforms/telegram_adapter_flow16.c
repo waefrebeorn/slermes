@@ -1,6 +1,6 @@
 /*
  * telegram_adapter_flow16.c - Telegram adapter FLOW part 16 of
- * plugins/platforms/telegram/adapter.py (hermes-agent): 16 remaining UNCLAIMED
+ * plugins/platforms/telegram/adapter.py (the upstream): 16 remaining UNCLAIMED
  * defs. No flow 1-15 target is re-ported. Every target below was confirmed
  * UNCLAIMED in the dotted-name aware live parity scan.
  *

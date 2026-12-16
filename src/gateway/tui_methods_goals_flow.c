@@ -1,6 +1,6 @@
 /*
  * tui_methods_goals_flow.c -- FLOW + leaf port of the TUI /goal command methods
- * (hermes-agent): hermes_cli/goal_command.py (the CLI's /goal semantics shared
+ * (the upstream): hermes_cli/goal_command.py (the CLI's /goal semantics shared
  * by every goal command surface -- the TUI's methods_tools.py:_cmd_goal calls
  * dispatch_goal_command) plus the UNCLAIMED gate/contract manager leaves of
  * hermes_cli/goals.py that the dispatcher composes (clear / add_gate /

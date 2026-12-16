@@ -712,7 +712,7 @@ char *ce_format_job(const json_t *job, const char *action) {
  * REAL_GAP closure batch — faithful ports of the remaining
  * hermes_cli/console_engine.py surface (capture, parser-tree model,
  * summary extraction + memoization, dispatch orchestration, engine
- * methods). Python truth: /home/wubu/hermes-agent-dev/hermes_cli/console_engine.py
+ * methods). Python truth: /home/wubu/the upstream-dev/hermes_cli/console_engine.py
  * ══════════════════════════════════════════════════════════════════════ */
 
 #include <stdarg.h>

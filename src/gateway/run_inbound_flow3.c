@@ -1,6 +1,6 @@
 /*
  * run_inbound_flow3.c — UNCLAIMED remainder FLOW of gateway/run_inbound.py
- * (hermes-agent), third wave after gateway_inbound_flow.c / run_inbound_flow.c
+ * (the upstream), third wave after gateway_inbound_flow.c / run_inbound_flow.c
  * (ingress, busy-path, clarify-release cores) and gateway_inbound_flow2.c
  * (command dispatch / admission) claimed their methods. 18 methods of
  * GatewayInboundMixin (pairing / ignored-DM, update-response write, clarify

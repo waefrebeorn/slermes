@@ -41,7 +41,7 @@ int web_update_behind(int force);
 
 /* Resolve the slermes repo root (the git checkout this binary was built
  * from): /proc/self/exe dirname walked up to a .git dir; falls back to
- * $HERMES_HOME/hermes-agent, then the CWD walk. Returns malloc'd path or
+ * $HERMES_HOME/the upstream, then the CWD walk. Returns malloc'd path or
  * NULL when no checkout is found. */
 char *web_update_repo_root(void);
 

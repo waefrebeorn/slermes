@@ -16,7 +16,7 @@ extern void config_py_recommended_update_command_for_method(const char *method, 
 extern char *cfg_get_managed_update_command(const char *managed_system);
 extern char *dashboard_procs_hermes_home_dir(void);
 
-/* Python: _OFFICIAL_REPO_CANONICAL = "github.com/nousresearch/hermes-agent". */
+/* Python: _OFFICIAL_REPO_CANONICAL = "github.com/nousresearch/the upstream". */
 #define BANNER_OFFICIAL_REPO_CANONICAL "github.com/nousresearch/hermes-agent"
 
 
@@ -204,7 +204,7 @@ static char *banner_git_short_hash_in(const char *repo_dir, const char *rev) {
 
 /* PoP: banner_resolve_repo_dir @ hermes_cli/banner.py:_resolve_repo_dir */
 char *banner_resolve_repo_dir(void) {
-    /* Prefer the running code's location; fall back to $HERMES_HOME/hermes-agent. */
+    /* Prefer the running code's location; fall back to $HERMES_HOME/the upstream. */
     static const char *candidates[2];
     char exe_dir[PATH_MAX];
     ssize_t n = readlink("/proc/self/exe", exe_dir, sizeof(exe_dir) - 1);

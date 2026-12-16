@@ -1,6 +1,6 @@
 /*
  * tui_methods_config_flow.c -- FLOW + leaf port of tui_gateway/methods_config.py
- * (hermes-agent): the config / projects / setup-readiness / diagnostics JSON-RPC
+ * (the upstream): the config / projects / setup-readiness / diagnostics JSON-RPC
  * helper surface -- display-word normalization, the config.get getter table
  * (named getters + lambdas), repo-discovery project handlers, the single-flighted
  * readiness shell, client-text redaction and the share_nous upload envelope.

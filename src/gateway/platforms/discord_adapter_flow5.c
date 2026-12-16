@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow5.c -- FLOW port of a coherent subset of
- * plugins/platforms/discord/adapter.py (hermes-agent): the Discord MESSAGE
+ * plugins/platforms/discord/adapter.py (the upstream): the Discord MESSAGE
  * CONSTRUCTION / CLASSIFICATION helpers -- content formatters
  * (format_message / format_tool_preview), reply-reference construction
  * (_message_reference_from_ids / _reply_reference_for_send), channel/thread

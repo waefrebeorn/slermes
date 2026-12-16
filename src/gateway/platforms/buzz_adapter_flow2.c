@@ -1,6 +1,6 @@
 /*
  * buzz_adapter_flow2.c — Buzz (Block Nostr relay) adapter FLOW remainder of
- * plugins/platforms/buzz/adapter.py (hermes-agent): the media-ref / attachment
+ * plugins/platforms/buzz/adapter.py (the upstream): the media-ref / attachment
  * cluster (_escape_unresolved_presentation_mention, _safe_attachment_filename,
  * _attachment_origin, _effective_port, _is_relay_media_url,
  * _find_relay_media_refs, _replace_media_refs, _parse_imeta_attachments,

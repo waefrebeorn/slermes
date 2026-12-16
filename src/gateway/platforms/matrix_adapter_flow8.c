@@ -1,6 +1,6 @@
 /*
  * matrix_adapter_flow8.c -- FLOW port of the remaining UNCLAIMED helpers of
- * plugins/platforms/matrix/adapter.py (hermes-agent): EA header, auth/E2EE
+ * plugins/platforms/matrix/adapter.py (the upstream): EA header, auth/E2EE
  * connect, capped media download, inbound media handling, reaction redaction,
  * approval/picker prompts, local-file upload, room-message send, markdown
  * fallback, standalone send/payloads, recovery-key output and handoff threads.

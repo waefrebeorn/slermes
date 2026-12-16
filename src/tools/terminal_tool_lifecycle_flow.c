@@ -1,6 +1,6 @@
 /*
  * terminal_tool_lifecycle_flow.c — command-execution lifecycle FLOW cores of
- * tools/terminal_tool.py + live splits (LIVE authority: hermes-agent @ 3371c03df6).
+ * tools/terminal_tool.py + live splits (LIVE authority: the upstream @ 3371c03df6).
  *
  * Ports decision sequences: call order, branch conditions, early returns,
  * exception->fallback paths, mutation order and dict insertion order. Every

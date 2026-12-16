@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow6.c -- FLOW port of a coherent remainder subset of
- * plugins/platforms/discord/adapter.py (hermes-agent): localization / approval
+ * plugins/platforms/discord/adapter.py (the upstream): localization / approval
  * notification formatting helpers, config/env gate readers, channel/user
  * allowlist classifiers, and the missed-message-backfill numeric readers.
  *

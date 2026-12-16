@@ -114,7 +114,7 @@ struct billing_block {
     char *message;
 };
 
-/* Faithful port of hermes-agent/agent/billing_links.py */
+/* Faithful port of the upstream/agent/billing_links.py */
 
 /* PoP: nous_billing_url @ agent/billing_links.py:_nous_billing_url */
 /* Best-effort Nous portal billing URL (text-surface fallback; Nous prefers

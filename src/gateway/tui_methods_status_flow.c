@@ -1,6 +1,6 @@
 /*
  * tui_methods_status_flow.c — FLOW + leaf port of the TUI session live-status
- * and registry surface (hermes-agent).
+ * and registry surface (the upstream).
  *
  * MODULE RESOLUTION: the task named tui_gateway/methods_status.py, which does
  * NOT exist in the quarry. The TUI's live session STATUS methods

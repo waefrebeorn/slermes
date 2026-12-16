@@ -296,8 +296,8 @@ static bool command_python_usable(const char *py) {
     return stat(py, &st) == 0 || access(py, F_OK) == 0;
 }
 
-/* Locate the directory that CONTAINS hermes_cli/ (i.e. the hermes-agent
- * source root). On this box that is C:\Users\<u>\hermes-agent; on a real
+/* Locate the directory that CONTAINS hermes_cli/ (i.e. the the upstream
+ * source root). On this box that is C:\Users\<u>\the upstream; on a real
  * install it is the agent payload root. Returns malloc'd path or NULL. */
 static char *cmd_python_find_agent_root(void) {
     const char *home = getenv("HERMES_HOME");

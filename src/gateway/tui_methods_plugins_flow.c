@@ -1,6 +1,6 @@
 /*
  * tui_methods_plugins_flow.c — FLOW + leaf port of the TUI plugin-method
- * surface (hermes-agent). The quarry has NO tui_gateway/methods_plugins.py;
+ * surface (the upstream). The quarry has NO tui_gateway/methods_plugins.py;
  * the real defining modules are the methods_*.py plugin family:
  *   tui_gateway/methods_plugin_catalog.py        (plugins.catalog.lookup)
  *   tui_gateway/methods_tools_plugin_commands.py (slash-command dispatch)

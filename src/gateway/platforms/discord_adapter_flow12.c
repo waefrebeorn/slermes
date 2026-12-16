@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow12.c — Discord adapter "remainders" FLOW cores of
- * plugins/platforms/discord/adapter.py (hermes-agent).
+ * plugins/platforms/discord/adapter.py (the upstream).
  *
  * TWELFTH remainder port beyond discord_adapter_flow.c .. flow11. Ports 16
  * genuinely unclaimed defs (dotted-name-aware claim parser confirmed none are

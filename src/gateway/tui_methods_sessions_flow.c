@@ -1,6 +1,6 @@
 /*
  * tui_methods_sessions_flow.c -- FLOW + leaf port of tui_gateway/methods_session.py
- * (hermes-agent): the session JSON-RPC helper surface -- handler plumbing
+ * (the upstream): the session JSON-RPC helper surface -- handler plumbing
  * (_session_arg / _session_method / _with_db), runtime-id minting, profile
  * build scopes, agent-in-context builds, cwd info, listing row summaries,
  * record/row projections, deny-listed listings, live-session snapshots, the

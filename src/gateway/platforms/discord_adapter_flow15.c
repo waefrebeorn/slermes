@@ -1,6 +1,6 @@
 /*
  * discord_adapter_flow15.c - Discord adapter FLOW part 15 of
- * plugins/platforms/discord/adapter.py (hermes-agent): the resolve/voice/
+ * plugins/platforms/discord/adapter.py (the upstream): the resolve/voice/
  * standalone/backfill/prompt remainder batch left after flow1-14.
  * Every target below was confirmed UNCLAIMED.
  *

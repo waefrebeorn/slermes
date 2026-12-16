@@ -1,5 +1,5 @@
 /* banner_boot_art.h — exact art constants ported from hermes_cli/banner.py.
- * GENERATED from /home/wubu/hermes-agent-dev/hermes_cli/banner.py
+ * GENERATED from /home/wubu/the upstream-dev/hermes_cli/banner.py
  * (HERMES_AGENT_LOGO + HERMES_CADUCEUS); do not hand-edit the art bytes. */
 #ifndef SLERMES_BANNER_BOOT_ART_H
 #define SLERMES_BANNER_BOOT_ART_H

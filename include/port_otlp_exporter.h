@@ -41,7 +41,7 @@ char *otlp_exporter_redact_for_export(const char *text);
 
 /* ── OTel SDK seam (C has no OTel runtime; these mirror Python's lazy-import
  *    failure mode so start_streaming short-circuits exactly like Python would
- *    when `pip install hermes-agent[otlp]` is absent). ────────────── */
+ *    when `pip install the upstream[otlp]` is absent). ────────────── */
 
 /* PoP: _require_sdk @ agent/monitoring/otlp_exporter.py:_require_sdk */
 /* Port of Python: lazily "importing" the OTel SDK. In C there is no OTel SDK,

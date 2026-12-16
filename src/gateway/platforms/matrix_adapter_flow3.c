@@ -1,6 +1,6 @@
 /*
  * matrix_adapter_flow3.c -- FLOW port of UNCLAIMED sync/event + reaction
- * methods of plugins/platforms/matrix/adapter.py (hermes-agent): the
+ * methods of plugins/platforms/matrix/adapter.py (the upstream): the
  * encrypted-drop warning, room allowlist gate, processing eyes ticks, reaction
  * routing, and the reaction-prompt claim/validate/expire/redact lifecycle.
  * The flow1/flow2 siblings and create_room are CLAIMED; every collaborator

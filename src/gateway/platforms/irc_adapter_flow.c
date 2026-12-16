@@ -1,6 +1,6 @@
 /*
  * irc_adapter_flow.c — IRC adapter FLOW cores and leaves of
- * plugins/platforms/irc/adapter.py (hermes-agent).
+ * plugins/platforms/irc/adapter.py (the upstream).
  *
  * Ports the DECISION SEQUENCES of the IRC protocol parse / nick-collision /
  * PRIVMSG-gating / dispatch cluster, the markdown-strip + UTF-8 chunk-split

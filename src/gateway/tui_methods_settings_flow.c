@@ -1,6 +1,6 @@
 /*
  * tui_methods_settings_flow.c -- FLOW + leaf port of tui_gateway/methods_config_set.py
- * (hermes-agent): the ``config.set`` settings surface -- one JSON-RPC method
+ * (the upstream): the ``config.set`` settings surface -- one JSON-RPC method
  * dispatched on ``key`` through _CONFIG_SETTERS, plus the shared managed-key
  * refusal, display-section write-back, model-switch stash and the per-key
  * setters (model/fast/busy/verbose/focus/yolo/reasoning/word/toggle/cwd/prompt/
