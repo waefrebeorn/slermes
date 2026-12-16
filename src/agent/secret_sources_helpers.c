@@ -309,13 +309,12 @@ char *op_protected_env_vars(const char *cfg_json) {
 }
 
 /* PoP: ssb_is_valid_env_name @ agent/secret_sources/base.py:is_valid_env_name */
-/* Regex ^[A-Za-z_][A-Za-z0-9_]*$ via re.match: $ also matches before a
- * single trailing newline. */
+/* Mirrors Python _ENV_NAME_RE.fullmatch: the WHOLE string must match
+ * ^[A-Za-z_][A-Za-z0-9_]*$, so a trailing newline makes it INVALID (fullmatch
+ * does not let $ flex before one newline the way re.match would). */
 bool ssb_is_valid_env_name(const char *name) {
     if (!name || !name[0]) return false;
     size_t n = strlen(name);
-    if (name[n - 1] == '\n') n--;
-    if (n == 0) return false;
     unsigned char c0 = (unsigned char)name[0];
     if (!((c0 >= 'A' && c0 <= 'Z') || (c0 >= 'a' && c0 <= 'z') || c0 == '_'))
         return false;
