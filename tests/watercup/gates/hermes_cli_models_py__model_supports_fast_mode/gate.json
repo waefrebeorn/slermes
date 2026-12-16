@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new md93_*_json fixture ports in src/hermes_cli/models.c (hex-wrapped fixtures; catalog/route/config seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-10): new md93_*_json fixture ports in src/hermes_cli/models.c (hex-wrapped fixtures; catalog/route/config seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_models_py__model_supports_fast_mode"
   ],
