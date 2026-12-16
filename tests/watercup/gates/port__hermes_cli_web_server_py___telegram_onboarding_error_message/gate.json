@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/web_server_messaging.py",
   "py_fn": "_telegram_onboarding_error_message",
   "inputs": [
-    "hello",
-    "world",
+    "bad_token",
+    "chat_not_found",
+    "invalid",
     "",
-    "test123",
-    "NULL"
+    "rate_limit"
   ],
   "extra_src": [
     "lib/libjson/json.c",
