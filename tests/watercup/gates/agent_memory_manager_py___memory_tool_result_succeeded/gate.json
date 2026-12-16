@@ -35,8 +35,8 @@
   ],
   "py_fn_repaired_from": "_memory_tool_result_succeeded",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new mm_memory_result_succeeded_json port. wc_fast MATCH, 11 fixtures (string-result hex-wrapped).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new mm_memory_result_succeeded_json port. wc_fast MATCH, 11 fixtures (string-result hex-wrapped). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/memory_manager_wrappers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

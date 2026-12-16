@@ -28,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "real__agent_moa_loop_py___degraded_notice"
   ],
