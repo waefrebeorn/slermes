@@ -32,9 +32,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cd_lookup_channel_type_json (directory seam). wc_fast MATCH, 3 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-08): new cd_lookup_channel_type_json (directory seam). wc_fast MATCH, 3 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/gateway/channel_directory.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

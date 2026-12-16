@@ -25,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "note": "PORTED (measured). Was DEAD_PATH via module-level hasattr miss on methods; C body was declared in cli_gaps2 header with no implementation -- now implemented in clipboard_helpers.c (counter++/filename/save/append-or-decrement) and measured over fake-powershell strat1/allfail with relative home on both sides.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 2 cups MATCH LIVE Python"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python",
+  "relabel_note": " | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker."
 }
