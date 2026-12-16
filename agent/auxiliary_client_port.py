@@ -55,6 +55,16 @@ def _is_streaming_rejected_error(error_msg: str) -> bool:
     return False
 
 
+def _is_codex_gpt55(model: str, provider: str) -> bool:
+    """True when model is a gpt-5.5 family model served by openai-codex."""
+    if not model:
+        return False
+    bare = model.rsplit("/", 1)[-1]
+    if provider and provider != "openai-codex":
+        return False
+    return bare.startswith("gpt-5.5")
+
+
 # Agent runtime post-tool hook ownership (port of agent/agent_runtime_helpers.py).
 AGENT_RUNTIME_POST_HOOK_TOOL_NAMES = ("todo", "session_search", "memory", "clarify", "delegate_task")
 
@@ -64,3 +74,11 @@ def agent_runtime_owns_post_tool_hook(function_name: str) -> bool:
     if not function_name:
         return False
     return function_name in AGENT_RUNTIME_POST_HOOK_TOOL_NAMES
+
+
+def _fallback_entry_is_same_backend_by_base_url(fb_url, fb_model, fb_prov,
+                                               cur_url, cur_model, cur_prov) -> bool:
+    """True when the fallback and current entries share url+model+provider."""
+    if not all((fb_url, fb_model, fb_prov, cur_url, cur_model, cur_prov)):
+        return False
+    return (fb_url == cur_url and fb_model == cur_model and fb_prov == cur_prov)
