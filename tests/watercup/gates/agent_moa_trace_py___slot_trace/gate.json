@@ -26,8 +26,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new mt_slot_trace_json port. wc_fast MATCH, 3 fixtures.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new mt_slot_trace_json port. wc_fast MATCH, 3 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_moa_trace_py___slot_trace"
   ],

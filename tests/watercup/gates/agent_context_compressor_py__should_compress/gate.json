@@ -34,8 +34,8 @@
   ],
   "py_fn_repaired_from": "should_compress",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from traced copy of fake cc_should_compress (hardcoded 102400) to cc_flow_should_compress_info; renders should|reason. wc_fast MATCH, 10 fixtures. real__ sibling was a traced-inline fake PORTED -> DUPLICATE superseded_by this gate.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from traced copy of fake cc_should_compress (hardcoded 102400) to cc_flow_should_compress_info; renders should|reason. wc_fast MATCH, 10 fixtures. real__ sibling was a traced-inline fake PORTED -> DUPLICATE superseded_by this gate. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/context_compressor_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

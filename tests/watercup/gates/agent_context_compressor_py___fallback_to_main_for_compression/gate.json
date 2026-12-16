@@ -31,8 +31,8 @@
   ],
   "py_fn_repaired_from": "_fallback_to_main_for_compression",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from traced copy to cc_flow_fallback_to_main_for_compression (NULL io seams). wc_fast MATCH, 7 fixtures.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from traced copy to cc_flow_fallback_to_main_for_compression (NULL io seams). wc_fast MATCH, 7 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "port__agent_context_compressor_py___fallback_to_main_for_compression"
   ],
