@@ -1,9 +1,7 @@
-"""twin for hermes_cli/service_manager.py:validate_profile_name.
+"""twin for hermes_cli/service_manager.py:validate_profile_name (canonical; port__ gate is superseded by this one).
 
-The live function raises ValueError; the C port returns -1 with the message in
-err. The twin maps the raise to (-1, message) and cups the same "code:err"
-string the C harness builds, so parity compares the rejection text, not an
-exception vs an int.
+The live raises ValueError on an invalid profile; the C returns -1 + message.
+The twin returns the cup string directly so the runner applies it.
 """
 import os
 import sys
@@ -12,6 +10,7 @@ from watercup_twin_runtime import TwinBase
 
 QUARRY = os.environ.get("HERMES_PY", r"C:\Users\eman5\hermes-agent")
 _NS = None
+
 
 
 def _load():
@@ -24,6 +23,7 @@ def _load():
     return _NS
 
 
+
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/service_manager.py"
     PY_FN = "validate_profile_name"
@@ -32,12 +32,13 @@ class _Twin(TwinBase):
     def call(self, inp, inputs, idx=0):
         try:
             _load().validate_profile_name(inp)
-            return (0, "")
+            return "0:"
         except ValueError as e:
-            return (-1, str(e))
+            return "-1:%s" % e
 
     def norm(self, c, result):
-        c.valstr("%d:%s" % (result[0], result[1]))
+        c.valstr(result)
+
 
 
 _t = _Twin()
