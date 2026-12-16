@@ -7,11 +7,12 @@
   "py_module": "tools/mcp/schema.py",
   "py_fn": "mcp_prefixed_tool_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "filesystem::read",
+    "filesystem::write",
+    "github::create_issue",
+    "server1::tool1",
+    "a::b",
+    "srv::my_tool"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict PORT BLIND (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
+  "classification": "GAP",
+  "relabel_note": "GAP 2026-12-16: the C port exists (src/tools/mcp_tool.c:2487, real snprintf 'mcp_%s_%s') but no Python implementation `def mcp_prefixed_tool_name` exists anywhere in the repo (grep across *.py finds none). Missing Python port \u2014 no parity can be measured. Reclassified from STUB_GATE (the old harness was a GAP sentinel).",
   "previous_classification": "UNMEASURED",
   "notes": [
     "extra_src += src/tools/mcp_tool.c (defines c_fn mcp_prefixed_tool_name; the harness never linked it) 2026-12-13"
