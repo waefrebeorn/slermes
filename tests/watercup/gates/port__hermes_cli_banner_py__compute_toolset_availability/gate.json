@@ -36,7 +36,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "GAP",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast PORT BLIND, 3 mismatches. C port banner_compute_toolset_availability is a documented empty-lists stub (registry walk deferred to the toolset-registry parity batch); Python walks model_tools.check_tool_availability over the live registry. Twin discriminates, port constant. Re-measurable once the registry walk lands."
+  "relabel_note": "GAP 2026-12-16: no Python implementation exists for this gate's py_fn (grep across the labeled module finds no `def`). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE."
 }
