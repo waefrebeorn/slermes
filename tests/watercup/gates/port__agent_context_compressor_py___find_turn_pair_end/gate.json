@@ -25,10 +25,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "note": "PORTED (measured shape). Turn-pair end via forward alignment seam.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc108_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "relabel_note": "PORTED (measured 2026-12-10): cc108_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -27,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "classification": "GREEN",
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "measured": "TWIN BLIND",
   "note": " PORTED 5/5. The gate was TWIN BLIND because the reference takes args as a DICT: string fixtures fell through isinstance(args, dict) and came back unchanged. Fixtures are now JSON objects keyed by parameter name (TwinBase.call binds those), the harness parses the same object and passes args re-serialised as JSON to the port, and both sides canonicalise to compact sorted JSON so a string-vs-dict SHAPE difference cannot masquerade as a value divergence. Redaction itself agrees for browser_type secrets and passes unchanged args through for other tools.",
   "evidence_level": "unclassified_form",

@@ -25,11 +25,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "note": "PORTED (measured shape). Auto-focus topic from recent real user turns (synthetic seam fed).",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 2 cups MATCH LIVE Python"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python",
+  "relabel_note": " | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker."
 }

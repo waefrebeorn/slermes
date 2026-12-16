@@ -25,10 +25,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "note": "PORTED (measured shape). Cooldown clear with cancellation fence (durable seams primed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_clear_compression_failure_cooldown (cancelled fence via _compression_cancelled_check). wc_fast MATCH, 3 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_clear_compression_failure_cooldown (cancelled fence via _compression_cancelled_check). wc_fast MATCH, 3 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/context_compressor_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
