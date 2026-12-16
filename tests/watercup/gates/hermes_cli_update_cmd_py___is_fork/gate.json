@@ -18,7 +18,7 @@
     "SFRUUFM6Ly9HSVRIVUIuQ09NL05vdXNSZXNlYXJjaC9oZXJtZXMtYWdlbnQuZ2l0"
   ],
   "extra_src": [
-    "src/hermes_cli/update_cmd.c"
+    "src/hermes_cli/update_cmd_is_fork.c"
   ],
   "cflags": [],
   "twin_source_exec": true,
@@ -30,5 +30,5 @@
     "extra_src += src/hermes_cli/update_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 9 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 real mismatch (is_fork; same family as main _is_fork; C impl in update_cmd_flow2.c). Left flagged."
+  "relabel_note": " | 2026-12-16: re-measured — real mismatch (is_fork; same family as main _is_fork; C impl in update_cmd_flow2.c). Left flagged."
 }

@@ -464,10 +464,10 @@ double uc_parse_restart_sec(const char *raw, double default_sec)
 /* ── Constants ─────────────────────────────────────────────────────────── */
 
 const char *const UC_OFFICIAL_REPO_URLS[] = {
-    "https://github.com/NousResearch/slermes-agent.git",
-    "git@github.com:NousResearch/slermes-agent.git",
-    "https://github.com/NousResearch/slermes-agent",
-    "git@github.com:NousResearch/slermes-agent",
+    "https://github.com/NousResearch/hermes-agent.git",
+    "git@github.com:NousResearch/hermes-agent.git",
+    "https://github.com/NousResearch/hermes-agent",
+    "git@github.com:NousResearch/hermes-agent",
     NULL,
 };
 
