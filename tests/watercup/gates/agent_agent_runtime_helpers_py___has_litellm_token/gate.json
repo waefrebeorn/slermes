@@ -30,8 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured MISMATCH. Two problems: the fixtures were generator placeholders passed as BOTH arguments (the harness indexes in[(idx)%n] for each), and the C split tokens on a space only where python's str.split() breaks on any whitespace -- so 'x\\tlitellm' was False in C and True in the reference. Split widened to all six whitespace characters; fixtures now carry value|delimiters explicitly.",
+  "classification": "GREEN",
+  "relabel_note": "measured MISMATCH. Two problems: the fixtures were generator placeholders passed as BOTH arguments (the harness indexes in[(idx)%n] for each), and the C split tokens on a space only where python's str.split() breaks on any whitespace -- so 'x\\tlitellm' was False in C and True in the reference. Split widened to all six whitespace characters; fixtures now carry value|delimiters explicitly. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "extra_src": [
     "src/agent/agent_runtime_helpers.c",
     "lib/libjson/json.c"
