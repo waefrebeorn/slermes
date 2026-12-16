@@ -13,7 +13,7 @@
     "brave-origin",
     "chromium"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "note": "PORTED 5/5. The stub returned \"/tmp/hermes-profile-copy\" for every browser on every platform; the port now returns <hermes home>/browser-profile/<browser> with the platform separator. The RED run before this was a one-character bug in the HARNESS normaliser, not in the port: it moved the tail to hit+5 while replacing with \"<HOME>\" (6 bytes), so every line came out as \"<HOME\\browser-profile\\brave\" with the closing '>' eaten. Dumping the harness line under WCUP_DEBUG=1 found it in one run after four runs of inferring from cup hashes -- the same lesson as 45d9893bb3293faa: print the string, do not decode the hash.",
   "supersedes": [
     "port__hermes_cli_browser_connect_py__real_profile_copy_dir"
@@ -25,5 +25,6 @@
   "notes": [
     "extra_src += src/hermes_cli/browser_connect_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python",
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

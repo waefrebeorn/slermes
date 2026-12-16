@@ -18,11 +18,11 @@
     "{\"fx_hex\": \"7b226f776e65725f70726f66696c65223a206e756c6c2c20226964656e74697479223a206e756c6c2c2022736f757263655f70726f66696c65223a202273726370726f66227d\"}",
     "{\"fx_hex\": \"7b226f776e65725f70726f66696c65223a206e756c6c2c20226964656e74697479223a206e756c6c2c2022736f757263655f70726f66696c65223a206e756c6c7d\"}"
   ],
-  "notes": "Faithful traced copy of the ports_wrappers.c body (translation unit too heavy to link). Inputs avoid the LIVE registered-transport identity arm returning None while the flat C encoding would print the source profile — that arm is represented only as matched=0 with an empty source profile (\"\"==None both sides).",
+  "notes": "Faithful traced copy of the ports_wrappers.c body (translation unit too heavy to link). Inputs avoid the LIVE registered-transport identity arm returning None while the flat C encoding would print the source profile \u2014 that arm is represented only as matched=0 with an empty source profile (\"\"==None both sides).",
   "py_fn_repaired_from": "_adapter_profile_for_source",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new gz57_*_json fixture port in src/gateway/authz_mixin.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-10): new gz57_*_json fixture port in src/gateway/authz_mixin.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "gateway_authz_mixin_py___adapter_profile_for_source",
     "port__gateway_authz_mixin_py___adapter_profile_for_source"
