@@ -30,8 +30,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-10): new fixture port wired to traced harness (auth59_*_json in src/hermes_cli/auth.c, gz59_auth_revoked_json in src/gateway/relay/relay_ws_transport_ports.c; hex-wrapped fixtures). wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
   "supersedes": [
     "port__hermes_cli_auth_py___probe_single_zai_endpoint"
