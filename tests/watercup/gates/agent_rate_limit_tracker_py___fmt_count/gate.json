@@ -31,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "classification": "GREEN",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN.",
   "supersedes": [
     "port__agent_rate_limit_tracker_py___fmt_count"
   ],
