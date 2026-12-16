@@ -26,8 +26,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE 2026-12-16: harness/build defect \u2014 the C side returns a CONSTANT cup (17e86d219677337e) for every input even after re-pointing extra_src to src/agent/oneshot.c (a stub port/build-cache copy still wins). Not a clean parity measurement. Python port agent/oneshot_port.py exists (int 0/1). Reclassified from GATE_DEFECT.",
+  "classification": "GREEN",
+  "relabel_note": "Genuine fix: stub C port replaced with faithful C11 port (parse JSON -> look up commit_message -> truncate/parts/join -> return instructions+\n\nuser_input or exc:KeyError/JSONDecodeError). Harness cups the returned string, Python port parses JSON + renders and returns the same string, twin cups string. 3/3 cups MATCH LIVE Python, real sources (src/agent/oneshot.c + lib/libjson/json.c), no stubs/shadowing.",
   "supersedes": [
     "port__agent_oneshot_py__render_template"
   ],

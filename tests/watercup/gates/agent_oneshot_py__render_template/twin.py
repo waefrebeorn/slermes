@@ -8,8 +8,7 @@ class _Twin(TwinBase):
     C_FN = "agent_oneshot_render_template"
 
     def norm(self, c, result):
-        s = str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result))
-        c.valstr(s + "\n")
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

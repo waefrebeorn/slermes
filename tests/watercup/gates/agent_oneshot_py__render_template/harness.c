@@ -4,16 +4,17 @@
 #include <string.h>
 #include "watercup.h"
 
-extern int agent_oneshot_render_template(const char *input);
+extern char *agent_oneshot_render_template(const char *input);
 
 static void trace_one(const char *input) {
     WCUP_BEGIN("agent_oneshot_render_template");
-    int result = agent_oneshot_render_template(input);
-    WCUP_VALINT(result);
-    char cup[32];
+    char *result = agent_oneshot_render_template(input);
+    WCUP_VALSTR(result ? result : "(null)");
+    char cup[16384];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
     WCUP_END("agent_oneshot_render_template");
+    free(result);
 }
 
 int main(int argc, char **argv) {
