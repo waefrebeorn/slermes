@@ -36,7 +36,7 @@
   "py_fn_repaired_from": "_has_compressed_summary_metadata",
   "previous_classification": "STUB_GATE",
   "classification": "GATE_DEFECT",
-  "relabel_note": "PORTED (measured 2026-12-08): Port fix: full Python truthiness (0/[]/{} were true). wc_fast MATCH, 11 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
+  "relabel_note": "PORTED (measured 2026-12-08): Port fix: full Python truthiness (0/[]/{} were true). wc_fast MATCH, 11 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "port__agent_context_compressor_py___has_compressed_summary_metadata"
   ],

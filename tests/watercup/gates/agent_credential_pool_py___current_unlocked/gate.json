@@ -29,8 +29,8 @@
   ],
   "py_fn_repaired_from": "_current_unlocked",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cpl_current_unlocked_json port. wc_fast MATCH, 5 fixtures.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new cpl_current_unlocked_json port. wc_fast MATCH, 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_credential_pool_py___current_unlocked"
   ],

@@ -38,8 +38,8 @@
   ],
   "py_fn_repaired_from": "has_available",
   "previous_classification": "DIVERGENT",
-  "classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: the twin stand-in omitted PooledCredential.extra, and __getattr__ falls back to self.extra for unset fields (cooldown_kind, transient_strikes), so every probe raised AttributeError while the C answered. extra added; 14/14 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "Re-verified 2026-12-13: the twin stand-in omitted PooledCredential.extra, and __getattr__ falls back to self.extra for unset fields (cooldown_kind, transient_strikes), so every probe raised AttributeError while the C answered. extra added; 14/14 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
