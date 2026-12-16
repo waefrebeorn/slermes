@@ -83,7 +83,7 @@ char *hermes_nous_portal_tags_json(void)
         return NULL;
 
     snprintf(buf, sizeof(buf),
-        "[\"product=hermes-agent\",\"%s\"]", client_tag);
+        "[\"product=slermes-agent\",\"%s\"]", client_tag);
     free(client_tag);
     return strdup(buf);
 }

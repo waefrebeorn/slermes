@@ -256,8 +256,8 @@ void
 cfg_recommended_update_command_for_method(const char *method, char *out, size_t cap)
 {
     static const struct { const char *k, *v; } table[] = {
-        {"apt", "pkg upgrade hermes-agent"},
-        {"docker", "docker pull nousresearch/hermes-agent:latest"},
+        {"apt", "pkg upgrade slermes-agent"},
+        {"docker", "docker pull nousresearch/slermes-agent:latest"},
     };
     if (!out || cap == 0)
         return;

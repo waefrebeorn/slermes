@@ -865,7 +865,7 @@ void provider_profiles_register_builtin(void)
         p->base_url = xstrdup_("https://api.moonshot.ai/v1");
         p->fixed_temperature_mode = PROFILE_TEMP_OMIT;
         p->default_max_tokens = 32000;
-        p->default_headers_json = xstrdup_("{\"User-Agent\":\"hermes-agent/1.0\"}");
+        p->default_headers_json = xstrdup_("{\"User-Agent\":\"slermes-agent/1.0\"}");
         p->default_aux_model = xstrdup_("kimi-k2-turbo-preview");
         p->fetch_models = pp_kimi_models;
         p->build_api_kwargs_extras = pp_kimi_kwargs;
@@ -876,7 +876,7 @@ void provider_profiles_register_builtin(void)
         pcn->base_url = xstrdup_("https://api.moonshot.cn/v1");
         pcn->fixed_temperature_mode = PROFILE_TEMP_OMIT;
         pcn->default_max_tokens = 32000;
-        pcn->default_headers_json = xstrdup_("{\"User-Agent\":\"hermes-agent/1.0\"}");
+        pcn->default_headers_json = xstrdup_("{\"User-Agent\":\"slermes-agent/1.0\"}");
         pcn->default_aux_model = xstrdup_("kimi-k2-turbo-preview");
         pcn->fetch_models = pp_kimi_models;
         pcn->build_api_kwargs_extras = pp_kimi_kwargs;

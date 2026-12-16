@@ -194,7 +194,7 @@ static void check_version(void) {
     if (!home) home = "/home/wubu";
     char pyproject[512];
     snprintf(pyproject, sizeof(pyproject),
-             "%s/hermes-agent-dev/pyproject.toml", home);
+             "%s/slermes-agent-dev/pyproject.toml", home);
     if (file_exists(pyproject)) doc_ok("Python project manifest", pyproject);
     else doc_info("Python project not in default location");
 }
@@ -261,7 +261,7 @@ static void check_plugins(void) {
     const char *home = getenv("HOME");
     if (!home) home = "/home/wubu";
     char bundled[512], user_p[512];
-    snprintf(bundled, sizeof(bundled), "%s/hermes-agent-dev/plugins", home);
+    snprintf(bundled, sizeof(bundled), "%s/slermes-agent-dev/plugins", home);
     snprintf(user_p, sizeof(user_p), "%s/.hermes/plugins", home);
     if (file_exists(bundled)) doc_ok("Bundled plugins", bundled);
     if (file_exists(user_p)) doc_ok("User plugins", user_p);

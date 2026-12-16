@@ -268,7 +268,7 @@ bool _download_file(const char *url, const char *dest, int timeout) {
     return written == resp->body_len;
 }
 
-#define TIRITH_COSIGN_IDENTITY_REGEXP     "^https://github.com/hermes-agent-ai/tirith/\\.github/workflows/" \
+#define TIRITH_COSIGN_IDENTITY_REGEXP     "^https://github.com/slermes-agent-ai/tirith/\\.github/workflows/" \
     "[^/]+@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$"
 #define TIRITH_COSIGN_ISSUER "https://token.actions.githubusercontent.com"
 
@@ -404,7 +404,7 @@ char* extract_tirith_binary(const char *tar_path, const char *dest_dir, const ch
     return strdup(dest_path);
 }
 
-static const char *TIRITH_REPO = "hermes-agent-ai/tirith";
+static const char *TIRITH_REPO = "slermes-agent-ai/tirith";
 
 /* Process-level resolved-path cache (Python _resolved_path /
  * _INSTALL_FAILED sentinel / _install_failure_reason). */

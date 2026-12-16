@@ -48,7 +48,7 @@ char *w6_steward_ec934f_steward_update_message(const char *steward) {
     if (!strcmp(steward, STEWARD_APT_TERMUX))
         return dupstr("✗ This Hermes runs from a Termux APT package.\n\n"
             "The package manager owns the code tree. Update with:\n"
-            "  pkg upgrade hermes-agent");
+            "  pkg upgrade slermes-agent");
     return cat3("✗ This Hermes install is managed by ", steward,
         ".\n\nThe tree has no git checkout, so `hermes update` cannot update it.\n"
         "Update it with the tool that installed it.");
@@ -74,16 +74,16 @@ char *w6_steward_ec934f_steward_uninstall_message(const char *steward, const cha
     if (!strcmp(steward, STEWARD_DOCKER))
         return dupstr("✗ This Hermes runs from a Docker image.\n\n"
             "There is no code to uninstall — remove the container and image:\n"
-            "  docker rm <container> && docker rmi nousresearch/hermes-agent\n\n"
+            "  docker rm <container> && docker rmi nousresearch/slermes-agent\n\n"
             PREAMBLE DATA_CLI);
     if (!strcmp(steward, STEWARD_APT_TERMUX))
         return dupstr("✗ This Hermes was installed by a Termux APT package.\n\n"
             "The package manager owns the code tree — uninstall it with:\n"
-            "  pkg uninstall hermes-agent\n\n" PREAMBLE DATA_CLI);
+            "  pkg uninstall slermes-agent\n\n" PREAMBLE DATA_CLI);
     if (!strcmp(steward, STEWARD_NIX))
         return dupstr("✗ This Hermes was installed by Nix.\n\n"
             "The store path is immutable — uninstall it the same way you\n"
-            "installed it: remove hermes-agent from your flake / profile\n"
+            "installed it: remove slermes-agent from your flake / profile\n"
             "(e.g. `nix profile remove`), then rebuild.\n\n" PREAMBLE DATA_CLI);
     return cat3("✗ Hermes is managed by ", steward,
         ".\n\nThe tree has no git checkout, so the uninstaller will not remove it.\n"

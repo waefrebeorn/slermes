@@ -1969,10 +1969,10 @@ int main_u_is_fork(const char *arg) {
     while (n > 0 && norm[n-1] == '/') norm[--n] = '\0';
     if (n >= 4 && strcmp(norm + n - 4, ".git") == 0) norm[n-4] = '\0';
     static const char *const official[] = {
-        "https://github.com/NousResearch/hermes-agent.git",
-        "git@github.com:NousResearch/hermes-agent.git",
-        "https://github.com/NousResearch/hermes-agent",
-        "git@github.com:NousResearch/hermes-agent", NULL};
+        "https://github.com/NousResearch/slermes-agent.git",
+        "git@github.com:NousResearch/slermes-agent.git",
+        "https://github.com/NousResearch/slermes-agent",
+        "git@github.com:NousResearch/slermes-agent", NULL};
     for (int i = 0; official[i]; i++) {
         char o[1024];
         snprintf(o, sizeof(o), "%s", official[i]);
@@ -1998,7 +1998,7 @@ int main_u_add_upstream_remote(const char *arg) {
     /* Python: git remote add upstream <OFFICIAL_REPO_URL>; True on exit 0. */
     char cmd[4096];
     { char *_q = hcsstuck_shlex_quote((arg && *arg) ? arg : "."); snprintf(cmd, sizeof(cmd),
-             "git -C %s remote add upstream https://github.com/NousResearch/hermes-agent.git >/dev/null 2>&1",
+             "git -C %s remote add upstream https://github.com/NousResearch/slermes-agent.git >/dev/null 2>&1",
              _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 }
@@ -2359,7 +2359,7 @@ int main_u_hermes_exe_shims(const char *arg) {
     int is_windows = arg[0] == '1';
     if (!is_windows) { printf("\n"); return 0; }
     const char *dir = t1 ? t1 + 1 : "";
-    const char *names = t2 ? t2 + 1 : "hermes hermes-agent hermes-acp hermes-gateway";
+    const char *names = t2 ? t2 + 1 : "hermes slermes-agent hermes-acp hermes-gateway";
     const char *p = names;
     int first = 1;
     while (*p) {

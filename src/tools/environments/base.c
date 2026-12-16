@@ -1337,7 +1337,7 @@ json_t *w30_base_0c99d4_wrap_command(const json_t *in) {
         pv_push(&P, sb_take(&b));
     }
 
-    pv_push(&P, xdup("export AI_AGENT=\"${AI_AGENT:-hermes-agent}\" HERMES_AGENT=\"${HERMES_AGENT:-true}\""));
+    pv_push(&P, xdup("export AI_AGENT=\"${AI_AGENT:-slermes-agent}\" HERMES_AGENT=\"${HERMES_AGENT:-true}\""));
     pv_push(&P, xdup("export GIT_PAGER=\"${GIT_PAGER:-cat}\" PAGER=\"${PAGER:-cat}\""));
 
     pv_push(&P, cd_with_fallback(quoted_cwd ? quoted_cwd : "", fb_marker));

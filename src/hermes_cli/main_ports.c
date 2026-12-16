@@ -1463,7 +1463,7 @@ void mn_advertise_agent_env(void)
 {
     /* setdefault: never clobber an outer harness */
     if (!getenv("AI_AGENT"))
-        setenv("AI_AGENT", "hermes-agent", 0);   /* public harness registry id */
+        setenv("AI_AGENT", "slermes-agent", 0);   /* public harness registry id */
     if (!getenv("HERMES_AGENT"))
         setenv("HERMES_AGENT", "true", 0);       /* Hermes-specific marker */
 }

@@ -429,7 +429,7 @@ bool memory_storage_plugin_init(memory_storage_t *st, void *plugin_reg, const ch
             const char *home = getenv("HOME");
             if (!home) home = slermes_home_fallback();
             snprintf(plugin_path, sizeof(plugin_path),
-                     "%s/hermes-agent-dev/C/src/plugins/plugin_honcho.so", home);
+                     "%s/slermes-agent-dev/C/src/plugins/plugin_honcho.so", home);
             plug = plugin_load(plugin_path);
             if (plug) {
 /* PoP: get_default_memory_path @ plugins/platforms/yuanbao/adapter.py:add */

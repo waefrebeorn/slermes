@@ -240,7 +240,7 @@ static int bk_path_is_link(const char *full) {
 
 static int bk_should_exclude_rel(const char *rel) {
     if (in_excluded_root_dir(rel) == 1) return 1;
-    static const char *excl_dirs[] = {"hermes-agent", "__pycache__", ".git", "node_modules", "backups", "state-snapshots", "checkpoints", "browser-profiles", "browser-profile", ".venv", "venv", "site-packages", ".cache", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache", NULL};
+    static const char *excl_dirs[] = {"slermes-agent", "__pycache__", ".git", "node_modules", "backups", "state-snapshots", "checkpoints", "browser-profiles", "browser-profile", ".venv", "venv", "site-packages", ".cache", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache", NULL};
     static const char *excl_names[] = {".backup.lock", "gateway.pid", "cron.pid", NULL};
     static const char *excl_prefixes[] = {"state.db.pre-update-emergency-", "state.db.retired-wal-", NULL};
     static const char *excl_suffixes[] = {".pyc", ".pyo", ".db-wal", ".db-shm", ".db-journal", NULL};
@@ -262,7 +262,7 @@ static int bk_should_exclude_rel(const char *rel) {
     for (size_t i = 0; i < np; i++) {
         int is_excl = 0;
         for (int j = 0; excl_dirs[j]; j++) if (strcmp(parts[i], excl_dirs[j]) == 0) { is_excl = 1; break; }
-        if (is_excl && !(strcmp(parts[i], "hermes-agent") == 0 && i != 0)) return 1;
+        if (is_excl && !(strcmp(parts[i], "slermes-agent") == 0 && i != 0)) return 1;
     }
     const char *name = parts[np - 1];
     for (int j = 0; excl_names[j]; j++) if (strcmp(name, excl_names[j]) == 0) return 1;
@@ -315,11 +315,11 @@ static void bk_walk_backup(const char *root, const char *rel, bk_strlist_t *out,
         struct stat fst;
         int is_dir_follow = (stat(childfull, &fst) == 0 && S_ISDIR(fst.st_mode));
         if (is_dir_follow) {
-            static const char *excl_dirs[] = {"hermes-agent", "__pycache__", ".git", "node_modules", "backups", "state-snapshots", "checkpoints", "browser-profiles", "browser-profile", ".venv", "venv", "site-packages", ".cache", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache", NULL};
+            static const char *excl_dirs[] = {"slermes-agent", "__pycache__", ".git", "node_modules", "backups", "state-snapshots", "checkpoints", "browser-profiles", "browser-profile", ".venv", "venv", "site-packages", ".cache", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache", NULL};
             int in_excl = 0;
             for (int j = 0; excl_dirs[j]; j++) if (strcmp(name, excl_dirs[j]) == 0) { in_excl = 1; break; }
             int is_root = !(rel && *rel);
-            if (in_excl && !(strcmp(name, "hermes-agent") == 0 && !is_root)) continue;
+            if (in_excl && !(strcmp(name, "slermes-agent") == 0 && !is_root)) continue;
             if (in_excluded_root_dir(childrel) == 1) continue;
             if (bk_path_is_link(childfull)) continue;
             if (bk_stage_name_ok(name) && bk_is_stage(childfull, name)) { bk_reclaim_stage(childfull, name); continue; }

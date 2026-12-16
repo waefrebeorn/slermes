@@ -623,7 +623,7 @@ bool gw_detached_restart(void) {
     }
 
     execl("/proc/self/exe", "slermes", "gateway", "--handoff", NULL);
-    execl("/home/wubu/hermes-agent-dev/slermes/slermes", "slermes", "gateway", "--handoff", NULL);
+    execl("/home/wubu/slermes-agent-dev/slermes/slermes", "slermes", "gateway", "--handoff", NULL);
     return true;
 }
 

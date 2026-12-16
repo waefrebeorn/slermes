@@ -34,7 +34,7 @@
 
 /* --- Excluded directory names (any level) --- */
 static const char *EXCLUDED_DIRS[] = {
-    "hermes-agent", "__pycache__", ".git", "node_modules", "backups",
+    "slermes-agent", "__pycache__", ".git", "node_modules", "backups",
     "checkpoints", ".venv", "venv", "site-packages", ".cache", ".tox",
     ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache",
     "browser-profiles", "browser-profile", "state-snapshots", NULL,
@@ -181,7 +181,7 @@ int backup_should_exclude(const char *rel_path)
         for (int k = 0; EXCLUDED_DIRS[k]; k++) {
             if (strcmp(parts[i], EXCLUDED_DIRS[k]) != 0) continue;
             /* "the upstream" only matches at the root level (first component). */
-            if (strcmp(parts[i], "hermes-agent") == 0 && i != 0) continue;
+            if (strcmp(parts[i], "slermes-agent") == 0 && i != 0) continue;
             return 1;
         }
     }

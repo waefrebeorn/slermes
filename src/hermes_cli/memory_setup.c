@@ -50,8 +50,8 @@ static char *find_provider_dir_c(const char *name)
     char path[4096];
     /* Bundled candidates */
     const char *bundled_bases[] = {
-        "/home/wubu/hermes-agent-dev/plugins/memory",
-        "/home/wubu/.hermes/hermes-agent/plugins/memory",
+        "/home/wubu/slermes-agent-dev/plugins/memory",
+        "/home/wubu/.hermes/slermes-agent/plugins/memory",
         NULL
     };
     for (int i = 0; bundled_bases[i]; i++) {

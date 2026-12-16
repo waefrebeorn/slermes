@@ -1310,7 +1310,7 @@ int tools_config_run_post_setup(const char *post_setup_key) {
         if (browser_running_in_docker()) {
             display_print_warning("    Chromium is missing but you're running in Docker.");
             display_print_info("    Pull the latest image to get the bundled Chromium:");
-            display_print_info("      docker pull ghcr.io/nousresearch/hermes-agent:latest");
+            display_print_info("      docker pull ghcr.io/nousresearch/slermes-agent:latest");
             free(browser_cmd);
             return 0;
         }

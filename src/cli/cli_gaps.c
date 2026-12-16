@@ -50,9 +50,9 @@ static char *resolve_hermes_python_dir(void) {
 
     /* Check common locations */
     const char *checks[] = {
-        "/usr/local/lib/hermes-agent/hermes_cli",
-        "/usr/lib/hermes-agent/hermes_cli",
-        "/opt/hermes-agent/hermes_cli",
+        "/usr/local/lib/slermes-agent/hermes_cli",
+        "/usr/lib/slermes-agent/hermes_cli",
+        "/opt/slermes-agent/hermes_cli",
         NULL
     };
     for (int i = 0; checks[i]; i++) {

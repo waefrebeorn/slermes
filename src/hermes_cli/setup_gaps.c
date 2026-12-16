@@ -419,7 +419,7 @@ static const char *const SG_BLANK_INTRO[] = {
     "Forced on: Provider & Model, File Operations, Terminal, Vision, Skills.",
     "Everything else (web, browser, code exec, memory,",
     "delegation, cron, plugins, MCP, \xe2\x80\xa6) starts disabled. The",
-    "essential `hermes-agent` skill is always kept so the agent",
+    "essential `slermes-agent` skill is always kept so the agent",
     "can help you drive and configure Hermes itself.",
     NULL
 };
@@ -434,7 +434,7 @@ static const char *const SG_MACOS_TIP[] = {
 };
 
 static const char *const SG_WALK_OPTOUT[] = {
-    "No skills seeded (except the essential `hermes-agent`",
+    "No skills seeded (except the essential `slermes-agent`",
     "skill). A .no-bundled-skills marker keeps future",
     "`hermes update` runs from re-injecting them. Opt back in any",
     "time with `hermes skills opt-in --sync`."

@@ -125,7 +125,7 @@ char *web_update_repo_root(void) {
     const char *home = slermes_home();
     if (home) {
         char candidate[4096];
-        snprintf(candidate, sizeof candidate, "%s/hermes-agent", home);
+        snprintf(candidate, sizeof candidate, "%s/slermes-agent", home);
         struct stat st;
         char probe[4096];
         snprintf(probe, sizeof probe, "%s/.git", candidate);

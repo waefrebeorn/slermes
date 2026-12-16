@@ -569,7 +569,7 @@ static json_t *rp_wst_init(rp_io_t *io, const json_t *in, json_t *st)
     if (!rp_bool(in, "websockets_available", true)) {
         return rp_mkraise("RuntimeError",
             "WebSocketRelayTransport requires the 'websockets' package "
-            "(a hermes-agent core dependency).");
+            "(a slermes-agent core dependency).");
     }
     const json_t *url = rp_get(in, "url");
     const json_t *platform = rp_get(in, "platform");

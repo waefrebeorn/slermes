@@ -153,7 +153,7 @@ char *cfg_get_container_exec_info(const char *hermes_home) {
     FILE *f = fopen(path, "rb");
     if (!f) return NULL;
     char *backend = strdup("docker");
-    char *cname = strdup("hermes-agent");
+    char *cname = strdup("slermes-agent");
     char *euser = strdup("hermes");
     char *hbin = strdup("/data/current-package/bin/hermes");
     char line[2048];

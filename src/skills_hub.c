@@ -1984,7 +1984,7 @@ const char *github_source_trust_level_for(github_source_t *src, const char *iden
     static const char *trusted_repos[] = {
         "anthropics/skills", "openai/skills", "nvidia/skills",
         "huggingface/skills", "minimax-ai/cli", "garrytan/gstack",
-        "NousResearch/hermes-agent", NULL
+        "NousResearch/slermes-agent", NULL
     };
     for (size_t i = 0; trusted_repos[i]; i++) {
         if (strcasecmp(repo_buf, trusted_repos[i]) == 0) return "trusted";

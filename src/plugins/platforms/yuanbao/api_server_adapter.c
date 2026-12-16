@@ -380,7 +380,7 @@ api_server_adapter_t *api_server_adapter_create(const gw_platform_config_t *conf
         if (profile && *profile && strcmp(profile, "default") != 0 && strcmp(profile, "custom") != 0) {
             strncpy(adapter->model_name, profile, sizeof(adapter->model_name) - 1);
         } else {
-            strcpy(adapter->model_name, "hermes-agent");
+            strcpy(adapter->model_name, "slermes-agent");
         }
     }
 

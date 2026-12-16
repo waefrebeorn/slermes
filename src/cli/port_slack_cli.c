@@ -151,7 +151,7 @@ char *sl_build_full_manifest(const char *bot_name, const char *bot_description,
         const char *sn = slashes[i], *sd = slashes[i + 1], *su = slashes[i + 2];
         if (i) *p++ = ',';
         p += sprintf(p, "{\"command\":\"/%s\",\"description\":\"%s\",\"should_escape\":false,"
-                        "\"url\":\"https://hermes-agent.local/slack/commands\"",
+                        "\"url\":\"https://slermes-agent.local/slack/commands\"",
                      sn, sd ? sd : "");
         if (su && su[0]) p += sprintf(p, ",\"usage_hint\":\"%s\"", su);
         *p++ = '}';

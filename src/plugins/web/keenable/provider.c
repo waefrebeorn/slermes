@@ -206,7 +206,7 @@ static char *ke_origin_error(int status, const char *body) {
 
 json_t *w20_provider_9c3993_headers(const char *api_key) {
     json_t *o = json_object();
-    json_set(o, "X-Keenable-Title", json_string("hermes-agent"));
+    json_set(o, "X-Keenable-Title", json_string("slermes-agent"));
     if (api_key && api_key[0]) {
         char *value = ke_concat("Bearer ", api_key);
         json_set(o, "Authorization", json_string(value ? value : ""));

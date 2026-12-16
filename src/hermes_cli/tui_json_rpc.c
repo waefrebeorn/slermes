@@ -800,7 +800,7 @@ static const char *rpc_cron_manage(const void *params, char *scratch, size_t sz)
 static const char *rpc_skills_manage(const void *params, char *scratch, size_t sz) {
     (void)params;
     snprintf(scratch, sz,
-        "{\"skills\":[\"hermes-agent\",\"slermes\"],\"total\":2,\"auto_discover\":true}");
+        "{\"skills\":[\"slermes-agent\",\"slermes\"],\"total\":2,\"auto_discover\":true}");
     return scratch;
 }
 /* Port of Python: tui_gateway/server.py:skills.reload */

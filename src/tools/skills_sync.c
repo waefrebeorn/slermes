@@ -1091,7 +1091,7 @@ json_t *sync_skills(bool quiet)
             /* LIVE: essential skills survive suppression —
              * "suppressed and not in _essential_names()" gates the skip. */
             /* LIVE ESSENTIAL_SKILLS = frozenset({"the upstream"}) */
-            bool is_essential = strcmp(skill_name, "hermes-agent") == 0;
+            bool is_essential = strcmp(skill_name, "slermes-agent") == 0;
             if (is_essential) {
                 is_suppressed = false;
             }

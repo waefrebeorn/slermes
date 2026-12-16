@@ -923,7 +923,7 @@ static json_t *as2_recover_or_record_model(as2_env *e, const json_t *in) {
     }
     char *resolved_key = strdup(gsk ? gsk : "");
     json_t *lrm = as2_st_obj(e, "last_resolved_model");
-    const char *model_name = as2_st_str(e, "model_name", "hermes-agent");
+    const char *model_name = as2_st_str(e, "model_name", "slermes-agent");
     if (model[0] == '\0') {
         const json_t *rec = lrm ? json_obj_get(lrm, resolved_key) : NULL;
         if (!as2_truth(rec)) rec = lrm ? json_obj_get(lrm, "*") : NULL;
@@ -1281,7 +1281,7 @@ static json_t *as2_handle_health(as2_env *e, const json_t *in) {
     if (as2_is_raise(ver)) return ver;
     json_t *data = json_object();
     json_set(data, "status", json_string("ok"));
-    json_set(data, "platform", json_string("hermes-agent"));
+    json_set(data, "platform", json_string("slermes-agent"));
     json_set(data, "version", ver ? ver : json_null());
     json_t *a = json_object();
     json_set(a, "data", data);
@@ -1308,7 +1308,7 @@ static json_t *as2_handle_models(as2_env *e, const json_t *in) {
         json_t *rm = as2_call(e, "resolve_model_name", a);
         if (as2_is_raise(rm)) return rm;
         model_name = strdup(as2_sval(rm)); json_free(rm);
-    } else model_name = strdup(as2_st_str(e, "model_name", "hermes-agent"));
+    } else model_name = strdup(as2_st_str(e, "model_name", "slermes-agent"));
     json_t *models = json_array();
     /* _model(model_name, model_name, None) */
     {
@@ -1405,8 +1405,8 @@ static json_t *as2_handle_capabilities(as2_env *e, const json_t *in) {
         "explicit split-runtime mode is enabled."));
     json_t *data = json_object();
     json_set(data, "object", json_string("hermes.api_server.capabilities"));
-    json_set(data, "platform", json_string("hermes-agent"));
-    json_set(data, "model", json_string(as2_st_str(e, "model_name", "hermes-agent")));
+    json_set(data, "platform", json_string("slermes-agent"));
+    json_set(data, "model", json_string(as2_st_str(e, "model_name", "slermes-agent")));
     json_set(data, "auth", auth);
     json_set(data, "runtime", runtime);
     json_set(data, "features", features);

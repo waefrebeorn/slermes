@@ -1072,9 +1072,9 @@ void config_recommended_update_command_at(const char *root, char *out, size_t ou
     if (cfg_is_nix_method(method)) {
         snprintf(out, out_sz, "%s", CFG_NIX_UPDATE_MSG);
     } else if (strcmp(method, "docker") == 0) {
-        snprintf(out, out_sz, "docker pull nousresearch/hermes-agent:latest");
+        snprintf(out, out_sz, "docker pull nousresearch/slermes-agent:latest");
     } else if (strcmp(method, "apt") == 0) {
-        snprintf(out, out_sz, "pkg upgrade hermes-agent");
+        snprintf(out, out_sz, "pkg upgrade slermes-agent");
     } else {
         snprintf(out, out_sz, "hermes update");
     }

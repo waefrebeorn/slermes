@@ -35,8 +35,8 @@
 #include "noc_w5_hermesconst_b6148b.h"
 
 /* GitHub's raw API: */
-#define GITHUB_API "https://api.github.com/repos/waefrebeorn/hermes-agent/releases/latest"
-#define UPSTREAM_REPO_URL "https://github.com/waefrebeorn/hermes-agent.git"
+#define GITHUB_API "https://api.github.com/repos/waefrebeorn/slermes-agent/releases/latest"
+#define UPSTREAM_REPO_URL "https://github.com/waefrebeorn/slermes-agent.git"
 
 /* ── git helper (POPEN-based, independent of any other .c file) ─── */
 static char *bgc_git_stdout(const char *repo_dir, const char *argv[], int argc) {
@@ -267,7 +267,7 @@ int banner_check_via_local_git(const char *repo_dir) {
 
     const char *url_args[] = { "remote", "get-url", "origin" };
     char *origin_url = bgc_git_stdout(repo_dir, url_args, 3);
-    if (origin_url && strstr(origin_url, "github.com/waefrebeorn/hermes-agent.git")) {
+    if (origin_url && strstr(origin_url, "github.com/waefrebeorn/slermes-agent.git")) {
         const char *head_args[] = { "rev-parse", "HEAD" };
         char *head_rev_bytes = bgc_git_stdout(repo_dir, head_args, 2);
         free(origin_url);

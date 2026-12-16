@@ -41,7 +41,7 @@
 #endif
 
 /* _HERMES_EXECUTABLES / _HERMES_PYTHON_MODULES / _HERMES_PYTHON_SCRIPTS */
-static const char *const HS_EXECUTABLES[] = {"hermes", "hermes-agent", "hermes-acp"};
+static const char *const HS_EXECUTABLES[] = {"hermes", "slermes-agent", "hermes-acp"};
 static const char *const HS_MODULES[] = {"acp_adapter", "hermes_cli.main"};
 static const char *const HS_SCRIPTS[] = {"hermes_cli/main.py", "run_agent.py"};
 /* _HOME_FLAGS / _PROFILE_FLAGS / _STATE_DB_NAMES */

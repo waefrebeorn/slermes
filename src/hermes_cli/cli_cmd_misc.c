@@ -329,10 +329,10 @@ static char *cmd_python_find_agent_root(void) {
         char uhome[1024];
         hermes_user_home(uhome, sizeof(uhome));
         if (uhome[0]) {
-            snprintf(probe, sizeof(probe), "%s/hermes-agent/hermes_cli", uhome);
+            snprintf(probe, sizeof(probe), "%s/slermes-agent/hermes_cli", uhome);
             if (access(probe, F_OK) == 0) {
-                char *root = malloc(strlen(uhome) + sizeof("/hermes-agent"));
-                if (root) snprintf(root, strlen(uhome) + sizeof("/hermes-agent"), "%s/hermes-agent", uhome);
+                char *root = malloc(strlen(uhome) + sizeof("/slermes-agent"));
+                if (root) snprintf(root, strlen(uhome) + sizeof("/slermes-agent"), "%s/slermes-agent", uhome);
                 return root;
             }
         }

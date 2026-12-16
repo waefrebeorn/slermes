@@ -329,7 +329,7 @@ char *peer_ensure_bot_chat(const char *base, const char *key, char **out_error) 
                 asprintf(out_error,
                          "Peer already has a '%s' session but it is hidden and the "
                          "peer's gateway is too old to expose hidden sessions to this "
-                         "lookup (HTTP 400: %s). Update the peer's hermes-agent, or "
+                         "lookup (HTTP 400: %s). Update the peer's slermes-agent, or "
                          "unhide the session there: PATCH /api/sessions/<id> "
                          "{\"hidden\": false}.",
                          PEER_BOT_CHAT_TITLE, err);

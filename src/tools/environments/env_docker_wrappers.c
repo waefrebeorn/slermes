@@ -350,7 +350,7 @@ int envd_u_find_reusable_container(const char *arg) {
     const char *tab = strchr(arg, '\t');
     int state = arg[0] == '1';
     if (!state) { printf("\n"); return 0; }
-    printf("%s (hermes-agent + task + profile labels; egress label included when on; never matches foreign hermes-* names)\n", tab ? tab + 1 : "none");
+    printf("%s (slermes-agent + task + profile labels; egress label included when on; never matches foreign hermes-* names)\n", tab ? tab + 1 : "none");
     return 0;
 }
 

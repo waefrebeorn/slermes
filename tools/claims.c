@@ -96,7 +96,7 @@ static void need(const json_t *o, const char *key, const char **dst) {
 
 static const char *quarry_path(void) {
     const char *q = getenv("WATERCUP_QUARRY");
-    return (q && *q) ? q : "../hermes-agent";
+    return (q && *q) ? q : "../slermes-agent";
 }
 
 static void check_pair(const char *id, const char *label, const char *repo,

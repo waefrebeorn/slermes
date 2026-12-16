@@ -14,7 +14,7 @@
 #include <string.h>
 #include <strings.h>
 
-#define OFFICIAL_REPOSITORY "NousResearch/hermes-agent"
+#define OFFICIAL_REPOSITORY "NousResearch/slermes-agent"
 
 /* v<major>.<minor>.<patch> core, matching STABLE_TAG_RE's numeric rules. */
 static int parse_core(const char *s, size_t *pos) {

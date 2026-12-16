@@ -1002,7 +1002,7 @@ static char *web_extract_delegate(const char *url, const char *extract_prompt, i
     const char *home = getenv("SLERMES_HOME") ? getenv("SLERMES_HOME") :
                        getenv("HOME") ? getenv("HOME") : ".";
     snprintf(script_path, sizeof(script_path),
-             "%s/hermes-agent-dev/C/scripts/web_extract_delegate.py", home);
+             "%s/slermes-agent-dev/C/scripts/web_extract_delegate.py", home);
 
     /* Check if script exists at project path; fallback to home scripts dir */
     struct stat st;

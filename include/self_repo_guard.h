@@ -16,7 +16,7 @@ extern "C" {
 
 /* Build-time repo root (parent of the checkout containing src/tools). */
 #ifndef SRG_REPO_ROOT
-#define SRG_REPO_ROOT "/home/wubu/hermes-agent-dev"
+#define SRG_REPO_ROOT "/home/wubu/slermes-agent-dev"
 #endif
 
 typedef struct srg_heredoc {

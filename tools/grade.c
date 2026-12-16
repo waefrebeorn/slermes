@@ -114,7 +114,7 @@ int main(int argc, char **argv) {
     const char *root = ".";
     const char *index = ".testbin/areas.tsv";
     const char *py = getenv("WATERCUP_PYTHON");
-    if (!py || !*py) py = exists("../hermes-agent/.venv/Scripts/python.exe") ? "../hermes-agent/.venv/Scripts/python.exe" : "python";
+    if (!py || !*py) py = exists("../slermes-agent/.venv/Scripts/python.exe") ? "../slermes-agent/.venv/Scripts/python.exe" : "python";
     const char *only = NULL;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];

@@ -379,7 +379,7 @@ int skills_get_json(char *buf, size_t bufsz) {
     if (!g_skills_valid) {
         skill_info_t skills[MAX_SKILLS];
         int count = skills_discover(skills, MAX_SKILLS,
-            "/home/wubu/hermes-agent-dev/skills");
+            "/home/wubu/slermes-agent-dev/skills");
         skills_build_json(count, skills);
     }
     strncpy(buf, g_skills_json, bufsz - 1);

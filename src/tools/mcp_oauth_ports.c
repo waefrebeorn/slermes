@@ -221,7 +221,7 @@ static const int MCPO_CIMD_PORTS[] = {27890, 27891, 27892, 27893, 27894};
 #define MCPO_MAX_RESERVED_SOCKETS 8
 
 #define CIMD_METADATA_URL \
-    "https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json"
+    "https://nousresearch.github.io/slermes-agent/docs/oauth/client-metadata.json"
 
 /* Reserved bound-but-not-listening sockets keyed by port (FIFO eviction for
  * ephemeral reservations; pinned CIMD ports are never evicted). */

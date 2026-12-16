@@ -580,7 +580,7 @@ static char *dbg_upload_paste_rs(const char *content)
     if (!client) return NULL;
     http_response_t *resp = http_request(client, HTTP_POST, DBG_PASTE_RS_URL,
                                          "Content-Type: text/plain; charset=utf-8\r\n"
-                                         "User-Agent: hermes-agent/debug-share",
+                                         "User-Agent: slermes-agent/debug-share",
                                          content, content ? strlen(content) : 0);
     char *url = NULL;
     if (resp && resp->status >= 200 && resp->status < 300 &&
@@ -624,7 +624,7 @@ static char *dbg_upload_dpaste_com(const char *content, int expiry_days)
     char headers[256];
     snprintf(headers, sizeof(headers),
              "Content-Type: multipart/form-data; boundary=%s\r\n"
-             "User-Agent: hermes-agent/debug-share", BOUNDARY);
+             "User-Agent: slermes-agent/debug-share", BOUNDARY);
 
     http_client_t *client = http_client_new(30);
     char *url = NULL;
@@ -989,7 +989,7 @@ int debug_run_debug_delete(const char *const *urls, int n)
             if (client) {
                 http_response_t *resp = http_request(
                     client, HTTP_DELETE, target,
-                    "User-Agent: hermes-agent/debug-share", NULL, 0);
+                    "User-Agent: slermes-agent/debug-share", NULL, 0);
                 ok = resp && resp->status >= 200 && resp->status < 300;
                 if (resp) http_response_free(resp);
                 http_client_free(client);

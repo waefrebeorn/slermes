@@ -13,8 +13,8 @@
 #include "noc_w12_updatecmd_c8ed08.h"
 
 static const char *const OFFICIAL_NORM[] = {
-    "https://github.com/NousResearch/hermes-agent",
-    "git@github.com:NousResearch/hermes-agent",
+    "https://github.com/NousResearch/slermes-agent",
+    "git@github.com:NousResearch/slermes-agent",
 };
 static const size_t OFFICIAL_NORM_N = sizeof(OFFICIAL_NORM) / sizeof(OFFICIAL_NORM[0]);
 
@@ -78,7 +78,7 @@ json_t *w12_updatecmd_c8ed08_classify_fetch_failure(const char *stderr_text) {
     if (strstr(s, "Authentication failed") != NULL)
         return json_string("✗ Authentication failed — check your git credentials or SSH key.");
     if (strstr(s, "Permission denied (publickey)") != NULL || strstr(s, "Host key verification failed") != NULL)
-        return json_string("✗ SSH authentication failed — check your SSH key is added to GitHub, or switch `origin` to HTTPS: `git remote set-url origin https://github.com/NousResearch/hermes-agent.git`.");
+        return json_string("✗ SSH authentication failed — check your SSH key is added to GitHub, or switch `origin` to HTTPS: `git remote set-url origin https://github.com/NousResearch/slermes-agent.git`.");
     return json_string("✗ Failed to fetch updates from origin.");
 }
 
@@ -105,8 +105,8 @@ char *ug77_is_fork_json(const json_t *fx) {
     char norm[1024];
     ug77_norm_url(norm, sizeof norm, v->str_val);
     static const char *const official[] = {
-        "https://github.com/NousResearch/hermes-agent",
-        "git@github.com:NousResearch/hermes-agent", NULL};
+        "https://github.com/NousResearch/slermes-agent",
+        "git@github.com:NousResearch/slermes-agent", NULL};
     for (int i = 0; official[i]; i++) {
         if (strcmp(norm, official[i]) == 0) return strdup("False");
     }

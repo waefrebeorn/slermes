@@ -734,7 +734,7 @@ static const pf_cred_t PF_EXPORT_STORES[] = {
 #define PF_N_EXPORT ((int)(sizeof PF_EXPORT_STORES / sizeof PF_EXPORT_STORES[0]))
 
 static const char *const PF_HERMES_ARGV_MARKERS[] = {"hermes_cli.main", "hermes-gateway", "tui_gateway"};
-static const char *const PF_CONSOLE_SCRIPT_NAMES[] = {"hermes", "hermes-agent", "hermes-acp"};
+static const char *const PF_CONSOLE_SCRIPT_NAMES[] = {"hermes", "slermes-agent", "hermes-acp"};
 static const char PF_PROFILE_NAME_RULE[] =
     "Use lowercase letters, numbers, '-' or '_', starting with a letter or number, up to 64 characters";
 

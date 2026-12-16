@@ -26,7 +26,7 @@
 #include <string.h>
 #include "noc_w24_provider_4aa510.h"
 
-#define TV_CLIENT_NAME "hermes-agent"
+#define TV_CLIENT_NAME "slermes-agent"
 #define TV_NAME "tavily"
 #define TV_DISPLAY_NAME "Tavily"
 #define TV_KEY_ENV "TAVILY_API_KEY"

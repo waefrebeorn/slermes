@@ -80,9 +80,9 @@ struct json_t *w9_sourcecheck_3eff52_branch_remote(int embedded, const char *rep
     const char *repo = repository ? repository : "";
     const char *orig = origin ? origin : "";
     const char *branch = selected_branch ? selected_branch : "";
-    int official_ssh = repo[0] && ieq(repo, "NousResearch/hermes-agent")
+    int official_ssh = repo[0] && ieq(repo, "NousResearch/slermes-agent")
                        && (istarts(orig, "git@") || istarts(orig, "ssh://"));
     if (embedded || (official_ssh && strcmp(branch, "main") != 0))
-        return json_string("https://github.com/NousResearch/hermes-agent.git");
+        return json_string("https://github.com/NousResearch/slermes-agent.git");
     return json_string("origin");
 }

@@ -228,7 +228,7 @@ int main(int argc, char **argv) {
         const char *e = getenv("WATERCUP_PYTHON");
         struct stat st;
         if (e && *e) g_python = e;
-        else if (stat("../hermes-agent/.venv/Scripts/python.exe", &st) == 0) g_python = "../hermes-agent/.venv/Scripts/python.exe";
+        else if (stat("../slermes-agent/.venv/Scripts/python.exe", &st) == 0) g_python = "../slermes-agent/.venv/Scripts/python.exe";
         else g_python = "python";
     }
     if (repeat < 2) repeat = 2;

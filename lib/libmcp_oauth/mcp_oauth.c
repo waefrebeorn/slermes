@@ -866,7 +866,7 @@ char *mcp_oauth_build_auth(const char *server_name,
              "&code_challenge=%s&code_challenge_method=S256"
              "%s%s",
              auth_endpoint,
-             client_id ? client_id : "hermes-agent",
+             client_id ? client_id : "slermes-agent",
              redirect_uri,
              code_challenge,
              scope ? "&scope=" : "",
@@ -927,7 +927,7 @@ char *mcp_oauth_build_auth(const char *server_name,
 
     char *tokens_json = mcp_oauth_exchange_code(
         token_url,
-        client_id ? client_id : "hermes-agent",
+        client_id ? client_id : "slermes-agent",
         auth_code,
         code_verifier,
         redirect_uri);

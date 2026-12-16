@@ -1324,7 +1324,7 @@ static char *xai_build_authorize_url(const char *redirect_uri,
         "&state=%s"
         "&nonce=%s"
         "&plan=generic"
-        "&referrer=hermes-agent",
+        "&referrer=slermes-agent",
         XAI_OAUTH_AUTH_ENDPOINT,
         XAI_OAUTH_CLIENT_ID,
         ruri, XAI_OAUTH_SCOPE, cch, st, non);

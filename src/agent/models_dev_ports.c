@@ -145,7 +145,7 @@ char *mdv_fetch_models_dev(const char *cache_path, long max_age_seconds) {
     http_resp_t *r = NULL;
     http_t *h = http_new(30);
     if (h) {
-        r = http_get(h, url, "User-Agent: hermes-agent");
+        r = http_get(h, url, "User-Agent: slermes-agent");
         if (r && r->status == 200 && r->body) {
             mdv_save_disk_cache(cache_path, r->body);
             char *out = strdup(r->body);
@@ -413,7 +413,7 @@ char *mdv_fetch_models_dev_from_network(void) {
     http_t *h = http_new(15);
     if (!h) return NULL;
     http_resp_t *r = http_get(h, MODELS_DEV_URL,
-                              "User-Agent: hermes-agent\r\n"
+                              "User-Agent: slermes-agent\r\n"
                               "Accept: application/json\r\n");
     char *result = NULL;
     if (r && r->status == 200 && r->body) {

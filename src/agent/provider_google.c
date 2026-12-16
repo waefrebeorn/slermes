@@ -2148,7 +2148,7 @@ char *gemini_native_adapter__headers(const gemini_native_client_t *c) {
     size_t n = strlen(h);
     char *out = realloc(h, n + 64);
     if (!out) return h;
-    snprintf(out + n, 64, "\r\nUser-Agent: hermes-agent (gemini-native)");
+    snprintf(out + n, 64, "\r\nUser-Agent: slermes-agent (gemini-native)");
     return out;
 }
 

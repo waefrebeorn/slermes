@@ -987,7 +987,7 @@ bool profile_clone_ignore(const char *source_dir, const char *dir,
     bool is_default = def && strcmp(srcfull, def) == 0;
     free(def);
     if (is_default) {
-        static const char *INFRA[] = {"hermes-agent",".worktrees","profiles",
+        static const char *INFRA[] = {"slermes-agent",".worktrees","profiles",
             "bin","node_modules",NULL};
         for (int i = 0; INFRA[i]; i++)
             if (strcmp(entry, INFRA[i]) == 0) return true;
@@ -1010,7 +1010,7 @@ bool profile_export_ignore(const char *root_dir, const char *dir,
     char rootfull[PATH_MAX];
     snprintf(rootfull, sizeof(rootfull), "%s", root_dir);
     if (strcmp(full, rootfull) == 0) {
-        static const char *EXPORT[] = {"hermes-agent",".worktrees","profiles",
+        static const char *EXPORT[] = {"slermes-agent",".worktrees","profiles",
             "bin","node_modules","logs","cache",".cache","state.db","sessions",
             "backups","state-snapshots","checkpoints","cron",NULL};
         for (int i = 0; EXPORT[i]; i++)

@@ -34,7 +34,7 @@ static const catalog_entry_t CATALOG[] = {
         "only mail that needs a reply today, is from a manager/family "
         "member, or mentions a deadline. Pipe candidates through the "
         "urgency classifier (run `python3 -m cron.scripts.classify_items "
-        "--threshold 7 --criteria ...` from the hermes-agent install \xe2\x80\x94 "
+        "--threshold 7 --criteria ...` from the slermes-agent install \xe2\x80\x94 "
         "resolve the script path at run time, do not assume a fixed "
         "location) and deliver ONLY what it returns. If nothing "
         "clears the bar, respond with [SILENT] so the user is not "

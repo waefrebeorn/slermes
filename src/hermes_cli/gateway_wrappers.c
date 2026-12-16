@@ -809,7 +809,7 @@ int cgw_has_legacy_hermes_units(const char *arg) {
     int found = 0;
     while ((de = readdir(d)) != NULL) {
         const char *nm = de->d_name;
-        if ((strncmp(nm, "hermes", 6) == 0 || strncmp(nm, "hermes-agent", 12) == 0)
+        if ((strncmp(nm, "hermes", 6) == 0 || strncmp(nm, "slermes-agent", 12) == 0)
             && strstr(nm, ".service")) { found = 1; break; }
     }
     closedir(d);

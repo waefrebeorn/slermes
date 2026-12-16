@@ -143,7 +143,7 @@ int uninst_u_hermes_path_markers(const char *arg) {
     snprintf(r, sizeof(r), "%s", root);
     size_t rl = strlen(r);
     while (rl > 0 && (r[rl-1] == '\\' || r[rl-1] == '/')) r[--rl] = '\0';
-    static const char *const subs[] = {"hermes-agent", "git", "node", "venv", NULL};
+    static const char *const subs[] = {"slermes-agent", "git", "node", "venv", NULL};
     for (int i = 0; subs[i]; i++) printf("%s\\%s\n", r, subs[i]);
     return 0;
 }

@@ -44,7 +44,7 @@ char *cli_tools_osv_check__query_osv(const char *package, const char *ecosystem,
     http_t *http = http_client_new(10 /* _TIMEOUT */);
     if (!http) { free(body); return NULL; }
     http_resp_t *resp = http_request(http, HTTP_POST, endpoint,
-        "Content-Type: application/json\r\nUser-Agent: hermes-agent-osv-check/1.0\r\nAccept: application/json",
+        "Content-Type: application/json\r\nUser-Agent: slermes-agent-osv-check/1.0\r\nAccept: application/json",
         body, strlen(body));
     free(body);
     if (!resp || resp->status < 200 || resp->status >= 300 || !resp->body) {

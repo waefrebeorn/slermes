@@ -947,7 +947,7 @@ void cmd_dump(const char *args, agent_state_t *state) {
     /* Upstream sync status */
     {
         char buf[256];
-        FILE *fp = popen("cd /home/wubu/hermes-agent-dev && git rev-list --count HEAD --not upstream/main 2>/dev/null || echo 0", "r");
+        FILE *fp = popen("cd /home/wubu/slermes-agent-dev && git rev-list --count HEAD --not upstream/main 2>/dev/null || echo 0", "r");
         int ahead = 0;
         if (fp) {
             if (fgets(buf, sizeof(buf), fp)) ahead = atoi(buf);

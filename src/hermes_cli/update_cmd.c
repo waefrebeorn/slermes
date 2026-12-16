@@ -464,10 +464,10 @@ double uc_parse_restart_sec(const char *raw, double default_sec)
 /* ── Constants ─────────────────────────────────────────────────────────── */
 
 const char *const UC_OFFICIAL_REPO_URLS[] = {
-    "https://github.com/NousResearch/hermes-agent.git",
-    "git@github.com:NousResearch/hermes-agent.git",
-    "https://github.com/NousResearch/hermes-agent",
-    "git@github.com:NousResearch/hermes-agent",
+    "https://github.com/NousResearch/slermes-agent.git",
+    "git@github.com:NousResearch/slermes-agent.git",
+    "https://github.com/NousResearch/slermes-agent",
+    "git@github.com:NousResearch/slermes-agent",
     NULL,
 };
 
@@ -2185,7 +2185,7 @@ void uc_sync_with_upstream_if_needed(const char *git_cmd[], const char *cwd,
 
         printf("\n");
         printf("ℹ Your fork is not tracking the official Hermes repository.\n");
-        printf("  This means you may miss updates from NousResearch/hermes-agent.\n");
+        printf("  This means you may miss updates from NousResearch/slermes-agent.\n");
         printf("\n");
         printf("Add official repo as 'upstream' remote? [Y/n]: ");
         fflush(stdout);
@@ -3513,7 +3513,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
 
     char zip_url[512];
     snprintf(zip_url, sizeof(zip_url),
-             "https://github.com/NousResearch/hermes-agent/archive/refs/heads/%s.zip",
+             "https://github.com/NousResearch/slermes-agent/archive/refs/heads/%s.zip",
              branch);
 
     printf("→ Downloading latest version...\n");
@@ -3528,8 +3528,8 @@ int uc_update_via_zip(const char *branch, const char *project_root)
 
     char zip_path[4096];
     char extracted[4096];
-    snprintf(zip_path, sizeof(zip_path), "%s/hermes-agent-%s.zip", tmp_dir, branch);
-    snprintf(extracted, sizeof(extracted), "%s/hermes-agent-%s", tmp_dir, branch);
+    snprintf(zip_path, sizeof(zip_path), "%s/slermes-agent-%s.zip", tmp_dir, branch);
+    snprintf(extracted, sizeof(extracted), "%s/slermes-agent-%s", tmp_dir, branch);
 
     /* Download the ZIP using curl */
     char dl_cmd[8192];

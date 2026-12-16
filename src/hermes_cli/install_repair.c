@@ -226,7 +226,7 @@ size_t install_repair_quarantine_running_hermes_exe(const char *scripts_dir,
     snprintf(root, sizeof(root), "%s/../../", scripts_dir);
     size_t n_names = 0;
     char **names = install_repair_load_console_script_names(root, &n_names);
-    const char *fallback[] = { "hermes", "hermes-agent", "hermes-acp" };
+    const char *fallback[] = { "hermes", "slermes-agent", "hermes-acp" };
     bool have_set = n_names > 0;
     /* always add "hermes-gateway" */
     size_t total = (have_set ? n_names : 3) + 1;

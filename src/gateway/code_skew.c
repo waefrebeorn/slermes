@@ -81,7 +81,7 @@
  /* Port of Python: _fingerprint */
  const char *code_skew_fingerprint(void) {
      /* Use the project root - in slermes this is the slermes directory */
-     const char *project_root = "/home/wubu/hermes-agent-dev/slermes";
+     const char *project_root = "/home/wubu/slermes-agent-dev/slermes";
 
      const char *fp = read_git_revision_fingerprint(project_root);
      if (fp) {

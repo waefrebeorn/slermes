@@ -47,7 +47,7 @@ char *sh_guarded_http_get(const char *url) {
     if (blocked) return NULL;
     http_t *c = http_new(20);
     if (!c) return NULL;
-    http_resp_t *r = http_get(c, url, "User-Agent: hermes-agent");
+    http_resp_t *r = http_get(c, url, "User-Agent: slermes-agent");
     char *out = NULL;
     if (r && r->status == 200 && r->body) out = strdup(r->body);
     if (r) http_resp_free(r);

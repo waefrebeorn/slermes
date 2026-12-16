@@ -15,8 +15,8 @@
 #include <ctype.h>
 
 static const char *SS_OWN_PREFIXES[] = {
-    "nousresearch/hermes-agent/skills/",
-    "skills-sh/nousresearch/hermes-agent/",
+    "nousresearch/slermes-agent/skills/",
+    "skills-sh/nousresearch/slermes-agent/",
 };
 
 static int ss_is_ws(unsigned char c) {

@@ -1089,7 +1089,7 @@ json_t *dt2_check_npm_audit(dt2_io_t *io) {
     if (final_termux) {
         DT2_INFO(io, "Termux compatibility fallbacks:");
         static const char *NOTES[] = {
-            "Termux uses the Hermes APT package: pkg install hermes-agent.",
+            "Termux uses the Hermes APT package: pkg install slermes-agent.",
             "Matrix E2EE extra is excluded on Termux (python-olm currently fails to build).",
             "Local faster-whisper extra is excluded on Termux (ctranslate2/av build path unavailable).",
             "STT fallback: use Groq Whisper (set GROQ_API_KEY) or OpenAI Whisper (set VOICE_TOOLS_OPENAI_KEY).",

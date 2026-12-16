@@ -237,7 +237,7 @@ char *igp_save_url_image(const char *url) {
     if (!url) return NULL;
     http_t *h = http_new(30);
     if (!h) return NULL;
-    http_resp_t *r = http_get(h, url, "User-Agent: hermes-agent");
+    http_resp_t *r = http_get(h, url, "User-Agent: slermes-agent");
     char *path = NULL;
     if (r && r->status == 200 && r->body && r->body_len > 0) {
         char *dir = igp_images_cache_dir();

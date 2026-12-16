@@ -119,7 +119,7 @@ json_t *w13_mainagent_07d4b1_monitoring_lines(const struct json_t *mon, int otlp
         snprintf(line, sizeof(line), "  OTLP endpoint:  not configured (monitoring.export.otlp)");
     }
     PUSH(line);
-    snprintf(line, sizeof(line), "  OTel SDK:       %s (optional extra: hermes-agent[otlp])",
+    snprintf(line, sizeof(line), "  OTel SDK:       %s (optional extra: slermes-agent[otlp])",
              otlp_available ? "installed" : "not installed");
     PUSH(line);
     PUSH("");

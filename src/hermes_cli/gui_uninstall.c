@@ -43,7 +43,7 @@ int hermes_cli_gui_uninstall_u_agent_root(const char *arg) {
     char base[1024];
     if (hh && *hh) snprintf(base, sizeof(base), "%s", hh);
     else snprintf(base, sizeof(base), "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
-    printf("%s/hermes-agent\n", base);
+    printf("%s/slermes-agent\n", base);
     return 0;
 }
 
@@ -95,7 +95,7 @@ char *hermes_cli_gui_uninstall_source_built_gui_artifacts(const char *hermes_hom
 #endif
     const char *anchor = home;
     if (strcmp(anchor, ".") == 0) anchor = "";
-    snprintf(agent_root, sizeof agent_root, "%s%s%s", anchor, *anchor ? (const char[]){sep, 0} : "", "hermes-agent");
+    snprintf(agent_root, sizeof agent_root, "%s%s%s", anchor, *anchor ? (const char[]){sep, 0} : "", "slermes-agent");
     snprintf(item[0], PATH_MAX, "%s%capps%cdesktop%cdist", agent_root, sep, sep, sep);
     snprintf(item[1], PATH_MAX, "%s%capps%cdesktop%crelease", agent_root, sep, sep, sep);
     snprintf(item[2], PATH_MAX, "%s%capps%cdesktop%cnode_modules", agent_root, sep, sep, sep);

@@ -361,7 +361,7 @@ bool gateway_runner_has_setup_skill(const GatewayRunner *self)
     /* _find_skill walks the HERMES_HOME skills dir; a skill "exists" when
      * its SKILL.md is present on disk. */
     char cand[1152];
-    snprintf(cand, sizeof(cand), "%s/skills/hermes-agent-setup/SKILL.md", home);
+    snprintf(cand, sizeof(cand), "%s/skills/slermes-agent-setup/SKILL.md", home);
     struct stat st;
     return stat(cand, &st) == 0 && S_ISREG(st.st_mode);
 }

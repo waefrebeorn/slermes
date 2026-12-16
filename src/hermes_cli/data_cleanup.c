@@ -257,7 +257,7 @@ json_t *w9_datacleanup_07fe4b_plan(const json_t *spec) {
     add_prot(&c, c.store_lock);
     if (!strcmp(c.home, c.machine)) add_prot(&c, joinp(c.machine, "profiles"));
     if (c.bundle) add_prot(&c, resolve_virtual(&c, c.bundle));
-    if (c.canonical_present) add_prot(&c, joinp(c.home, "hermes-agent"));
+    if (c.canonical_present) add_prot(&c, joinp(c.home, "slermes-agent"));
 
     Ent *home_ent = find_ent(&c, c.home);
     if (home_ent && home_ent->dir) {

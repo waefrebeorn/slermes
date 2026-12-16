@@ -17,7 +17,7 @@ extern char *cfg_get_managed_update_command(const char *managed_system);
 extern char *dashboard_procs_hermes_home_dir(void);
 
 /* Python: _OFFICIAL_REPO_CANONICAL = "github.com/nousresearch/the upstream". */
-#define BANNER_OFFICIAL_REPO_CANONICAL "github.com/nousresearch/hermes-agent"
+#define BANNER_OFFICIAL_REPO_CANONICAL "github.com/nousresearch/slermes-agent"
 
 
 /* PoP: banner_format_context_length @ hermes_cli/banner.py:_format_context_length */
@@ -218,7 +218,7 @@ char *banner_resolve_repo_dir(void) {
     }
     char *home = dashboard_procs_hermes_home_dir();
     static char alt[PATH_MAX];
-    if (home) { snprintf(alt, sizeof(alt), "%s/hermes-agent", home); free(home); candidates[1] = alt; }
+    if (home) { snprintf(alt, sizeof(alt), "%s/slermes-agent", home); free(home); candidates[1] = alt; }
     else candidates[1] = NULL;
     for (int i = 0; i < 2; i++) {
         if (!candidates[i]) continue;
@@ -304,7 +304,7 @@ int banner_check_for_updates(void) {
     if (embedded && *embedded && banner_is_full_sha(embedded)) {
         /* _check_via_rev: compare embedded rev to upstream main tip. */
         char *argv[] = { (char*)"git", (char*)"ls-remote",
-                         (char*)"https://github.com/NousResearch/hermes-agent.git",
+                         (char*)"https://github.com/NousResearch/slermes-agent.git",
                          (char*)"refs/heads/main", NULL };
         char *out = banner_git_stdout_in(".", argv, 10);
         if (out) {

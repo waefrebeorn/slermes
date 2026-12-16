@@ -57,14 +57,14 @@ static const char TTLF_SILENT_BACKGROUND_HINT[] =
 
 static const char TTLF_HOMEBREW_CI_POLLER_HINT[] =
     "This looks like a homebrewed CI poller built from `gh pr view --json statusCheckRollup` an"
-    "d/or `gh pr checks | jq`. That shape has burned us repeatedly in hermes-agent dev work (PR"
+    "d/or `gh pr checks | jq`. That shape has burned us repeatedly in slermes-agent dev work (PR"
     "s #31329, #31448, #31695, #31709, #31745, #32264, #33131) — stdout buffering kills output "
     "capture, jq null-key edge cases silently exit the loop, conclusion-vs-status field confusi"
     "on exits early with bogus all-green verdicts, TTY-only summary banners never appear when p"
     "iped. Use the canonical snippets in the green-ci-policy skill instead: the exit-code-drive"
     "n `gh pr checks $PR >/dev/null` (rc 0 = green, 8 = pending, else fail) for exit-on-first-f"
     "ail behavior, or the column-2 awk-on-tabs poller (`awk -F\"\\t\" \"$2==\\\"pending\\\"\"`)"
-    " for sharded matrices. Load skill_view(name='github/hermes-agent-dev', file_path='referenc"
+    " for sharded matrices. Load skill_view(name='github/slermes-agent-dev', file_path='referenc"
     "es/green-ci-policy.md') for the verbatim snippets. If you must roll a custom loop with ric"
     "h structured output, write each tick to a known file (`tee -a $TMPDIR/ci.log`) and rely on"
     " `process_manage(action='log')` to read THAT file — do not rely on background-process stdo"

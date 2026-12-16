@@ -14,7 +14,7 @@ const onboarding_task_t ONB_TASKS[] = {
       "Explain how Hermes works",
       ONB_GATE_NEVER, "",
       {
-        "hermes-agent",
+        "slermes-agent",
         "claude-design",
         "p5js",
         NULL
@@ -130,7 +130,7 @@ const onboarding_task_t ONB_TASKS[] = {
       {
         "apple-reminders",
         "apple-notes",
-        "hermes-agent",
+        "slermes-agent",
         NULL
     },
       "set up their Mac helpers: one real reminder, one real note and a morning routine",
@@ -268,7 +268,7 @@ const onboarding_task_t ONB_OWN_TASK = { "own",
   "",
   ONB_GATE_NEVER, "",
   {
-        "hermes-agent",
+        "slermes-agent",
         NULL
     },
   "build the task they named in their own words",

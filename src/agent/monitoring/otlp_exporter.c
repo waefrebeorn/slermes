@@ -441,7 +441,7 @@ char *otlp_exporter_span_attrs(const char *event_json)
 bool otlp_exporter_require_sdk(char **err_out) {
     if (err_out) {
         *err_out = strdup("OTLP export requires the optional dependency. "
-                          "Install with: pip install 'hermes-agent[otlp]' "
+                          "Install with: pip install 'slermes-agent[otlp]' "
                           "(OTLP SDK not available in native build)");
     }
     return false;
@@ -568,7 +568,7 @@ otlp_streamer_t *otlp_exporter_start_streaming(const char *config_json) {
      * SDK missing" path: log a warning and return NULL (never raises). */
     hermes_log(LOG_WARNING, "otlp",
               "monitoring.export.otlp.enabled but the OTLP SDK is not "
-              "available in this native build; install 'hermes-agent[otlp]' "
+              "available in this native build; install 'slermes-agent[otlp]' "
               "on the Python side. Export disabled.");
     return NULL;
 }

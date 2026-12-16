@@ -418,7 +418,7 @@ json_t *models_fetch_deepinfra_catalog(http_fetch_fn fetch, void *ctx, int force
     }
 
     char *body = NULL; size_t blen = 0;
-    char *headers = strdup("{\"User-Agent\":\"hermes-agent\"}");
+    char *headers = strdup("{\"User-Agent\":\"slermes-agent\"}");
     const char *api_key = getenv("DEEPINFRA_API_KEY");
     if (api_key && api_key[0]) {
         free(headers);

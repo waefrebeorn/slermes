@@ -2048,7 +2048,7 @@ static json_t *md2_owns_installed_desktop_apps(md2_io_t *io, json_t *in) {
     json_t *root = md2_call(io, "get_default_hermes_root", a);
     json_free(a);
     if (md2_raised(root)) { json_free(rs1); return md2_propagate(root); }
-    char *j = md2_pjoin(md2_jstr(root), "hermes-agent");
+    char *j = md2_pjoin(md2_jstr(root), "slermes-agent");
     json_free(root);
     json_t *rs2 = md2_path_resolve(io, j);
     free(j);

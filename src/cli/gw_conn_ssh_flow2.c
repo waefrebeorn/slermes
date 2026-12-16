@@ -824,7 +824,7 @@ static json_t *gcs2_locate_hermes(const gcs2_seams_t *s, const json_t *remote_pa
     }
     /* bash -lc 'command -v hermes' */
     json_t *r=gcs2_exec(s,"bash -lc 'command -v hermes'");
-    const char *cands[]={"~/.local/bin/hermes","/usr/local/bin/hermes","~/.hermes/hermes-agent/venv/bin/hermes"};
+    const char *cands[]={"~/.local/bin/hermes","/usr/local/bin/hermes","~/.hermes/slermes-agent/venv/bin/hermes"};
     char *found=strdup("");
     if (!gcs2_is_raise(r)) { char *t=gcs2_strip_dup(gcs2_out_str(r)); json_free(r); if(*t){ char *nl=strrchr(t,'\n'); char *last=nl?gcs2_strip_dup(nl+1):gcs2_strip_dup(t); free(found); found=last; } free(t); }
     else json_free(r);

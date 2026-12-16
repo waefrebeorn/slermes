@@ -40,7 +40,7 @@ const char *SYSPRMPT_DEFAULT_IDENTITY =
 
 const char *SYSPRMPT_HERMES_HELP =
     "If the user asks about configuring, setting up, or using Slermes "
-    "itself, load the `hermes-agent` skill with skill_view(name='hermes-agent') "
+    "itself, load the `slermes-agent` skill with skill_view(name='slermes-agent') "
     "before answering. Docs: https://hermes-agent.nousresearch.com/docs";
 
 const char *SYSPRMPT_MEMORY_GUIDANCE =

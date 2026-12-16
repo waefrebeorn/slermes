@@ -966,7 +966,7 @@ static json_t *gem_long_decode_cap(gem_ctx *ctx, const json_t *max_tokens, const
 /* PoP: gem_api_client @ agent/gemini_native_adapter.py:_api_client */
 static json_t *gem_api_client(gem_ctx *ctx) {
     json_t *a = json_object();
-    json_set(a, "product", json_string("hermes-agent"));
+    json_set(a, "product", json_string("slermes-agent"));
     json_t *r = gem_call(ctx, "hermes_user_agent", a);
     if (gem_exc_pending(ctx)) { if (r) json_free(r); return NULL; }
     return r ? r : json_null();

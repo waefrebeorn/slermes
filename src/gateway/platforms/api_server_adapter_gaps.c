@@ -1086,8 +1086,8 @@ char *apisg_resolve_model_name(const char *explicit_name) {
         strcmp(profile, "custom") != 0)
         snprintf(profile_name, sizeof(profile_name), "%s", profile);
     const char *resolved = msw_resolve_effective_model(
-        explicit_name ? explicit_name : "", profile_name, "hermes-agent");
-    return strdup(resolved && *resolved ? resolved : "hermes-agent");
+        explicit_name ? explicit_name : "", profile_name, "slermes-agent");
+    return strdup(resolved && *resolved ? resolved : "slermes-agent");
 }
 
 /* PoP: apisg_http_route_table @ gateway/platforms/api_server.py:_http_route_table */
