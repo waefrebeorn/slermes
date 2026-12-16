@@ -28,7 +28,7 @@
  * (string-content strip never calls them); they only satisfy the linker for
  * unrelated code in the linked translation units. */
 char *hermes_redact(const char *s) { return s ? strdup(s) : NULL; }
-char *hermes_redact_force(const char *s) { return s ? strdup(s) : NULL; }
+char *slermes_redact_force(const char *s) { return s ? strdup(s) : NULL; }
 long get_model_context_length(const char *model) { (void)model; return 200000L; }
 
 int main(int argc, char **argv) {
