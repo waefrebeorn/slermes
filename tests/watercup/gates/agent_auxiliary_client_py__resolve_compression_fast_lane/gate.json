@@ -33,8 +33,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewritten to the port's seam signature, mirroring _fallback_provider_from_label + _normalize_aux_provider (custom:/codex arms; alias-table and main-provider arms unmeasured) and _fast_lane_config_fields (non_reasoning via reasoning_effort none). wc_fast MATCH, 10 fixtures.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewritten to the port's seam signature, mirroring _fallback_provider_from_label + _normalize_aux_provider (custom:/codex arms; alias-table and main-provider arms unmeasured) and _fast_lane_config_fields (non_reasoning via reasoning_effort none). wc_fast MATCH, 10 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker. Reclassified -> GATE_DEFECT.",
   "supersedes": [
     "port__agent_auxiliary_client_py__resolve_compression_fast_lane"
   ],
