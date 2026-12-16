@@ -3,7 +3,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "agent/auxiliary_client_port.py"
     PY_FN = "_is_timeout_error"
     C_FN = "is_timeout_error"
 

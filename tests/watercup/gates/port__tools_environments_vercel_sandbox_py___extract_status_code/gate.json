@@ -33,8 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "GAP",
+  "relabel_note": "GAP 2026-12-16: the py_fn `_extract_status_code` has no def in tools/environments/vercel_sandbox.py (missing Python port); the C fn is a stub. Reclassified from DEAD_PATH.",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_environments_vercel_sandbox_py___extract_status_code"

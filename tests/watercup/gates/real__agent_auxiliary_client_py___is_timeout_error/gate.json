@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_timeout_error",
-  "py_module": "agent/auxiliary_client.py",
+  "py_module": "agent/auxiliary_client_port.py",
   "py_fn": "_is_timeout_error",
   "inputs": [
     "",
@@ -53,8 +53,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "classification": "NON_DISCRIMINATING",
+  "relabel_note": "NON_DISCRIMINATING 2026-12-16: the C port returns ONE constant cup (7191babbb79bf127) for the fixtures \u2014 the fixtures do not vary the answer, so parity cannot be proven here. The main (non-real__) is_timeout_error gate is GREEN with real fixtures; this real__ variant uses a placeholder corpus. Reclassified from DEAD_PATH/GREEN attempt.",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "agent_auxiliary_client_py___is_timeout_error"
