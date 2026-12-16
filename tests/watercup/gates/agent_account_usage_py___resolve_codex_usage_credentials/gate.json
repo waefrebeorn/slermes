@@ -27,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "two separate facts. (1) The C body is the pre-computed-answer shape: it parses 'tier\\tstate\\tresult' out of its own argument and echoes the result, so it can never disagree with a harness. (2) A faithful port needs the credential pool, the native runtime resolver and the OAuth singleton store (python: explicit key -> native resolver -> direct pool select), none of which is reachable from argv. So this is a real gap with an impurity boundary, not a measurement that failed and not something a fixture can close.",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE 2026-12-16: PORT BLIND \u2014 the C returns one constant cup for all inputs while the twin produced multiple distinct cups, so the port does not compute its result from the argument. Reclassified from REAL_GAP; needs the real implementation before it is a parity verdict.",
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "port__agent_account_usage_py___resolve_codex_usage_credentials"
