@@ -10,23 +10,6 @@
 
 
 /* === dissolved from ports_wrappers.c === */
-/* PoP: agent_oneshot_u_commit_message_template @ agent/oneshot.py:_commit_message_template */
-int agent_oneshot_u_commit_message_template(const char *arg) {
-    /* Python: commit msg template. Arg =
-     * "has_diff\thas_recent\thas_avoid\tstate\tresult". */
-    if (!arg || !*arg) { printf("\n\n"); return 0; }
-    const char *t1 = strchr(arg, '\t');
-    const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
-    const char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
-    const char *t4 = t3 ? strchr(t3 + 1, '\t') : NULL;
-    int state = t3 && t3[1] == '1';
-    if (!state) { printf("\n\n"); return 0; }
-    printf("commit template: recent=%s diff=%s avoid=%s\n",
-           (t1 && t1[1] == '1') ? "yes" : "no", arg[0] == '1' ? "yes" : "no",
-           (t2 && t2[1] == '1') ? "yes" : "no");
-    return 0;
-}
-
 /* PoP: agent_oneshot_render_template @ agent/oneshot.py:render_template */
 static const char *ONESHOT_COMMIT_INSTRUCTIONS =
     "You write git commit messages. Given a diff of staged changes, write ONE concise Conventional Commits message describing what the change does and why.\n"
@@ -51,6 +34,57 @@ static void oneshot_truncate_cstr(const char *text, long limit, char *out, size_
     }
     while (bytes > 0 && (text[bytes-1]==' '||text[bytes-1]=='\t'||text[bytes-1]=='\n'||text[bytes-1]=='\r'||text[bytes-1]=='\f'||text[bytes-1]=='\v')) bytes--;
     snprintf(out, outsz, "%.*s\n\xe2\x80\xa6(truncated)", (int)bytes, text);
+}
+
+char *agent_oneshot_u_commit_message_template(const char *arg) {
+    /* _commit_message_template(variables) -> (instructions, user_input) or KeyError.
+       Input JSON: {"variables": {diff, recent_commits, avoid}} (a dict). */
+    if (!arg) return strdup("exc:TypeError: arg is null");
+    char *err = NULL;
+    json_t *doc = json_parse(arg, &err);
+    if (!doc) return strdup("exc:JSONDecodeError");
+    json_t *vars = json_obj_get(doc, "variables");
+    if (!vars || vars->type != JSON_OBJECT) vars = json_object();
+    const char *diff_v = json_get_str(vars, "diff", "");
+    const char *recent_v = json_get_str(vars, "recent_commits", "");
+    const char *avoid_v = json_get_str(vars, "avoid", "");
+    char diff[20000], recent[20000], avoid[2000];
+    oneshot_truncate_cstr(diff_v, 12000, diff, sizeof diff);
+    oneshot_truncate_cstr(recent_v, 1500, recent, sizeof recent);
+    const char *a = avoid_v;
+    while (*a=='\'' || *a=='\t' || *a=='\n' || *a=='\r') a++;
+    const char *ae = a + strlen(a);
+    while (ae > a && (ae[-1]=='\'' || ae[-1]=='\t' || ae[-1]=='\n' || ae[-1]=='\r')) ae--;
+    size_t alen = (size_t)(ae - a);
+    if (alen >= sizeof avoid) alen = sizeof avoid - 1;
+    memcpy(avoid, a, alen); avoid[alen] = '\0';
+    oneshot_truncate_cstr(avoid, 1000, avoid, sizeof avoid);
+    char recent_part[40000], diff_part[40000], avoid_part[40000];
+    const char *parts[3]; size_t parts_len = 0;
+    if (recent[0] != '\0' && strspn(recent, " \t\n\r") != strlen(recent)) {
+        snprintf(recent_part, sizeof recent_part,
+                 "Recent commit subjects from this repo (match their style/conventions):\n%s", recent);
+        parts[parts_len++] = recent_part;
+    }
+    snprintf(diff_part, sizeof diff_part, "Diff to describe:\n%s", diff[0] ? diff : "(no textual diff available)");
+    parts[parts_len++] = diff_part;
+    if (avoid[0] != '\0') {
+        snprintf(avoid_part, sizeof avoid_part,
+                 "You already proposed the message below and the user wants a different one. Write a NEW message with different wording (and, if reasonable, a different emphasis or scope framing) \u2014 do not repeat it:\n%s", avoid);
+        parts[parts_len++] = avoid_part;
+    }
+    size_t total = strlen(ONESHOT_COMMIT_INSTRUCTIONS) + 2;
+    for (size_t i = 0; i < parts_len; i++) total += strlen(parts[i]) + 2;
+    char *out = malloc(total + 1);
+    if (!out) { json_free(doc); return NULL; }
+    strcpy(out, ONESHOT_COMMIT_INSTRUCTIONS);
+    strcat(out, "\n\n");
+    for (size_t i = 0; i < parts_len; i++) {
+        strcat(out, parts[i]);
+        if (i + 1 < parts_len) strcat(out, "\n\n");
+    }
+    json_free(doc);
+    return out;
 }
 
 char *agent_oneshot_render_template(const char *arg) {

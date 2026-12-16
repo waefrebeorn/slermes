@@ -117,7 +117,12 @@ def _evict_foreign_package(top: str) -> list:
     return evicted
 
 
-def load_live(py_module: str):
+def load_live(py_module: str, root=None):
+    """Load a quarry module inside its real package context.
+
+    root: base directory for py_module (defaults to the quarry). When set,
+    py_module is resolved under root instead of the quarry, so a gate can
+    point its Python fn at slermes's port (where it matches the C fn)."""
     """Load a quarry module inside its real package context.
 
     Relative imports (from .config import ...) need ancestor packages
@@ -130,7 +135,7 @@ def load_live(py_module: str):
     # hermes_cli/claw.py and tools/browser_camofox.py, which are gone from the tree.
     # .../<repo>/tests/watercup/this file -> four levels up is the repo's parent,
     # where the quarry sits beside slermes.
-    _q = os.environ.get("HERMES_QUARRY") or os.path.join(
+    _q = root or os.environ.get("HERMES_QUARRY") or os.path.join(
         os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
             os.path.abspath(__file__))))),
         "hermes-agent")
@@ -433,11 +438,13 @@ class TwinBase:
     not a false MATCH)."""
 
     PY_MODULE = ""
+    PY_ROOT = ""
     PY_FN = ""
     C_FN = ""
 
     def __init__(self):
-        self._mod = load_live(self.PY_MODULE)
+        self._root = type(self).PY_ROOT or os.environ.get("HERMES_QUARRY")
+        self._mod = load_live(self.PY_MODULE, self._root)
         self._fn = resolve_fn(self._mod, self.PY_FN)
         # Only a twin that relies on the shared walker needs a resolved function.
         # A twin that overrides call() reaches its target its own way (building the
