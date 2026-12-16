@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "relabel_note": "STUB_GATE 2026-12-15: DEAD_PATH was mislabeled — the labeled module has no module-level `project`, but CodexEventProjector.project is a class method (verified in the quarry source), so the gate's py_fn is a method, not a phantom. The C port cep_project/sub-projects are stub echoes (strdup(input) / \"{}\"), so the gate cannot be a parity verdict until the real projector is ported and the twin calls the class method.",
   "previous_relabel_note": "DEAD_PATH (2026-12-08): project is a phantom \u2014 hasattr(agent.transports.codex_event_projector, 'project') is False (verified by import during the UNMEASURED bulk triage).",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port cep_project @ src/agent/transports/codex_event_projector_ports.c (PoP annotation)",
