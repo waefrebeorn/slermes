@@ -28,8 +28,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cookie port dac_set_session_provider_json. wc_fast MATCH, 5 fixtures.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new cookie port dac_set_session_provider_json. wc_fast MATCH, 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_cookies_py__set_session_provider_cookie"
   ],
