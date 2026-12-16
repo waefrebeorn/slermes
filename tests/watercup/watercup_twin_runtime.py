@@ -134,8 +134,16 @@ def load_live(py_module: str):
         os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
             os.path.abspath(__file__))))),
         "hermes-agent")
+    # slermes fallback: when the quarry lacks the module but slermes has it (a
+    # DEAD_PATH whose py_fn was ported into slermes), load from slermes so the
+    # gate measures slermes C against slermes Python instead of an absent ref.
+    _s = os.environ.get("SLERMES_ROOT") or os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     if py_module.endswith(".py") and not os.path.exists(os.path.join(_q, py_module.replace("/", os.sep))):
-        raise PyTargetGone(py_module, None)
+        if os.path.exists(os.path.join(_s, py_module.replace("/", os.sep))):
+            _q = _s
+        else:
+            raise PyTargetGone(py_module, None)
 
     # A BARE name ("croniter") is a third-party module, not a path inside the
     # quarry: spec_from_file_location then looked for <quarry>/croniter.py and died
