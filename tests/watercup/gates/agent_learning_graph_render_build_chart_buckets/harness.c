@@ -14,7 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../../include/hermes_json.h"
+#include "hermes_json.h"
 #include "watercup.h"
 
 char *learning_graph_render_build_chart_buckets(const char *nodes_json,
