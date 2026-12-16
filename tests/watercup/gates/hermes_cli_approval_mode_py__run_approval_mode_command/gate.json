@@ -36,8 +36,8 @@
     "src"
   ],
   "previous_classification": "REAL_GAP",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE 2026-12-16: PORT BLIND \u2014 the C returns one constant cup for all inputs while the twin produced multiple distinct cups, so the port does not compute its result from the argument. Reclassified from REAL_GAP; needs the real implementation before it is a parity verdict.",
+  "classification": "GAP",
+  "relabel_note": "GAP 2026-12-16: no Python implementation `run_approval_mode_command` exists in hermes_cli/approval_mode.py (grep finds no def). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE.",
   "supersedes": [
     "port__hermes_cli_approval_mode_py__run_approval_mode_command"
   ],
