@@ -20,8 +20,8 @@
     "2026-12-14: the harness carried its own `static` copy of the function with WCUP_BRANCH/LOOP_TICK instrumentation, so it measured the copy, not the port -- and a cup encoding the C control ladder cannot match an uninstrumented Python twin, which is why even the three no-newline fixtures mismatched. Rewritten to call the real port and fold the returned string. The port itself was also wrong in three measured ways against approval/detection/quoted_newlines.py: the fast path tested only \\n (reference tests \\r too), a quoted \\r was not masked (reference: 'a CR too: PowerShell rules treat it as a break'), and quoted $(...)/backtick substitutions were masked as data although their bodies are EXECUTABLE and are re-scanned with a fresh quote state, so \"$(grep x f\\nreboot)\" must keep that newline as a command boundary. The faithful port already existed as appquote_mask_quoted_newlines, so the naive body delegates now. Fixtures pin all three: CR-only, quoted CR, and a substitution inside double quotes."
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "PORTED",
-  "relabel_note": "-> all 8 cups MATCH LIVE Python",
+  "classification": "GREEN",
+  "relabel_note": "-> all 8 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__tools_approval_py___mask_quoted_newlines"
