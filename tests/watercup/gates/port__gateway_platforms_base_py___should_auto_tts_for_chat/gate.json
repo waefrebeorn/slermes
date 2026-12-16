@@ -29,12 +29,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "py_fn_repaired_from": "_should_auto_tts_for_chat",
   "previous_classification": "PORTED",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "note": "PORTED (measured core). Explicit on wins, explicit off, else default.",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured MATCH on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with gateway_platforms_base_py___should_auto_tts_for_chat; this gate is the keeper",
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured MATCH on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with gateway_platforms_base_py___should_auto_tts_for_chat; this gate is the keeper | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "gateway_platforms_base_py___should_auto_tts_for_chat"
   ],

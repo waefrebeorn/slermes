@@ -28,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new whk_is_loopback_host_json. wc_fast MATCH, 6 fixtures.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): new whk_is_loopback_host_json. wc_fast MATCH, 6 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "note": "PORTED (measured shape). Is loopback host arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",

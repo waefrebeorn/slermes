@@ -35,10 +35,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/whatsapp_cloud.py",
-  "relabel_note": "port bug: the C returned dotless extensions with a \"bin\" fallback, but the Python returns dotted extensions (\".jpg\") and None for unknown. Rewrote the function to the dotted/None contract and updated its caller to consume the dotted form (still producing name.jpg / name.bin). 6/6 MATCH.",
+  "relabel_note": "port bug: the C returned dotless extensions with a \"bin\" fallback, but the Python returns dotted extensions (\".jpg\") and None for unknown. Rewrote the function to the dotted/None contract and updated its caller to consume the dotted form (still producing name.jpg / name.bin). 6/6 MATCH. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "measured": "PY TARGET GONE",
   "evidence_level": "unclassified_form",
