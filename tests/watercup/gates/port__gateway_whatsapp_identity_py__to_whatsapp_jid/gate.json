@@ -7,11 +7,11 @@
   "py_module": "gateway/whatsapp_identity.py",
   "py_fn": "to_whatsapp_jid",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "15551234567",
+    "+15551234567",
+    "447700900123",
+    "0123456789",
+    "abc"
   ],
   "extra_src": [
     "lib/libjson/json.c",

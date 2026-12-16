@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/model_normalize.py",
   "py_fn": "_normalize_for_deepseek",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "deepseek-chat",
+    "DeepSeek-Chat",
+    " DEEPSEEK-CHAT ",
+    "model/deepSeek-v2",
+    ""
   ],
   "extra_src": [
     "lib/libjson/json.c",
