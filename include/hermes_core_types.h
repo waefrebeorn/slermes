@@ -1308,7 +1308,7 @@ void hermes_config_merge(hermes_config_t *dst, const hermes_config_t *src);
  * It does NOT pad with zeros; nothing in this tree reads past the terminator. */
 #ifndef HERMES_STRLCPY_DEFINED
 #define HERMES_STRLCPY_DEFINED
-static inline size_t hermes_strlcpy(char *dst, const char *src, size_t cap) {
+static inline size_t slermes_strlcpy(char *dst, const char *src, size_t cap) {
     size_t n;
     if (!dst || cap == 0) return 0;
     if (!src) { dst[0] = '\0'; return 0; }
@@ -1319,9 +1319,12 @@ static inline size_t hermes_strlcpy(char *dst, const char *src, size_t cap) {
     memcpy(dst, src, n);
 #endif
     dst[n] = '\0';
-    return n;
-}
-#endif /* HERMES_STRLCPY_DEFINED */
+        return n;
+    }
+    /* Transition alias: unconverted callers keep compiling until the burn-down
+     * reaches them; delete once hermes_strlcpy is gone. */
+    #define hermes_strlcpy slermes_strlcpy
+    #endif /* HERMES_STRLCPY_DEFINED */
 #ifndef HERMES_STRSTR_LOWER_DEFINED
 #define HERMES_STRSTR_LOWER_DEFINED
 /* Case-insensitive "does haystack contain needle". Every call site in the tree uses it as a
