@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "PORT BLIND \u2014 the C port (ccp_start) spawns a background thread; stateful/threaded, not a pure function of the argument. Reclassified from DEAD_PATH; needs the real implementation wired without thread state.",
+  "classification": "GAP",
+  "relabel_note": "GAP 2026-12-16: no Python implementation exists for this gate's py_fn (grep across the labeled module finds no `def`). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE.",
   "supersedes": [
     "port__agent_conversation_compression_py__start"
   ]

@@ -28,8 +28,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "STUB_GATE",
-  "relabel_note": "PORT BLIND \u2014 the C port returns 0 for any non-empty arg (traced-copy stub); does not compute from the argument. Reclassified from DEAD_PATH; needs the real implementation.",
+  "classification": "GAP",
+  "relabel_note": "GAP 2026-12-16: no Python implementation exists for this gate's py_fn (grep across the labeled module finds no `def`). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE.",
   "previous_relabel_note": "phantom py_fn: agent/bounded_response.py does not expose _safe_close (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "supersedes": [
     "port__agent_bounded_response_py___safe_close"
