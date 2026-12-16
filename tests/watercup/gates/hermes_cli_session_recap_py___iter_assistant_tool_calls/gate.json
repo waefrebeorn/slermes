@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new sr_iter_tool_calls_json. wc_fast MATCH, 4 fixtures (hex-wrapped).",
+  "classification": "GAP",
+  "relabel_note": "PORTED (measured 2026-12-08): new sr_iter_tool_calls_json. wc_fast MATCH, 4 fixtures (hex-wrapped). | 2026-12-16: upstream hermes_cli/session_recap.py is gone from the quarry (no live Python to measure) -> GAP.",
   "supersedes": [
     "port__hermes_cli_session_recap_py___iter_assistant_tool_calls"
   ],
