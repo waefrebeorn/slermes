@@ -12,7 +12,7 @@ class _Twin(TwinBase):
 
     def norm(self, c, result):
         if isinstance(result, (dict, list)):
-            c.valstr(_json.dumps(result, separators=(",", ":")))
+            c.valstr(_json.dumps(result))
         else:
             c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
 
