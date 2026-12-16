@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "classification": "STUB_GATE",
+  "relabel_note": "sentinel harness; c_fn lives in whole-CLI .c (cli_hermes_cli_methods.c), not feasibly wired minimally",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: cli.py does not expose _restore_session_yolo (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "last_verdict": "CONSTANT DIVERGENCE: C answers 47c8e23cc4ef6773 and Python answers ebfe3ad3e6e44e53 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"

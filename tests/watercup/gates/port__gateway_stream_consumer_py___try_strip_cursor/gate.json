@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "classification": "STUB_GATE",
+  "relabel_note": "sentinel harness; c_fn lives in whole-CLI .c (stream_consumer.c), not feasibly wired minimally",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: gateway/stream_consumer.py does not expose _try_strip_cursor (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "last_verdict": "CONSTANT DIVERGENCE: C answers b57c98c83b54cfe7 and Python answers d9d95af94b1139b3 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
