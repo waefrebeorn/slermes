@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auxc_is_unsupported_temperature_error",
-  "py_module": "agent/auxiliary_client.py",
+  "c_fn": "is_unsupported_temperature_error",
+  "py_module": "agent/auxiliary_client_port.py",
   "py_fn": "_is_unsupported_temperature_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "Unsupported parameter: temperature",
+    "temperature must be 0-2",
+    "ok response",
+    "parameter is not supported: temperature",
+    "plain"
   ],
   "extra_src": [
     "lib/libjson/json.c",

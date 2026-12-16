@@ -176,12 +176,12 @@ def load_live(py_module: str):
             __import__(anc)
         except Exception:
             m = types.ModuleType(anc)
-            m.__path__ = [os.path.join(str(QUARRY), *parts[:i])]
+            m.__path__ = [os.path.join(str(_q), *parts[:i])]
             m.__package__ = anc
             sys.modules[anc] = m
-    spec = ilu.spec_from_file_location(mod_name, os.path.join(str(QUARRY), *parts) + ".py")
+    spec = ilu.spec_from_file_location(mod_name, os.path.join(str(_q), *parts) + ".py")
     if spec is None or spec.loader is None:
-        raise ImportError(f"watercup twin: cannot load {py_module} from {QUARRY}")
+        raise ImportError(f"watercup twin: cannot load {py_module} from {_q}")
     mod = ilu.module_from_spec(spec)
     mod.__package__ = ".".join(parts[:-1])
     sys.modules[mod_name] = mod
