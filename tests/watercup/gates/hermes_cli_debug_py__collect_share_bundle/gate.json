@@ -26,9 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "measured: cup MISMATCH against live python. Triage the gate first (harness cup type, fixtures, twin norm) before touching the body.",
+  "classification": "NON_DISCRIMINATING",
+  "relabel_note": "PyNotComparable 2026-12-16: the live returns a full log/dump with timestamps, absolute paths and volatile content that cannot be cup-compared across runs; the fixtures cannot produce a stable parity verdict. Needs a normalized/locked fixture before it is a parity verdict.",
   "supersedes": [
     "port__hermes_cli_debug_py__collect_share_bundle"
-  ]
+  ],
+  "previous_classification": "REAL_GAP"
 }
