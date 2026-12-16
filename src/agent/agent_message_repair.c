@@ -579,7 +579,7 @@ int repair_message_sequence_with_cursor(message_t **messages, int *count,
 
 /* Corruption marker injected into tool results when arguments were corrupted */
 #define TOOL_CALL_ARGS_CORRUPTION_MARKER \
-    "[hermes-agent: tool call arguments were corrupted in this session and " \
+    "[slermes-agent: tool call arguments were corrupted in this session and " \
     "have been dropped to keep the conversation alive. See issue #15236.]"
 
 /* Sanitize tool call arguments in place.

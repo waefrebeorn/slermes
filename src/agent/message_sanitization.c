@@ -28654,7 +28654,7 @@ char *cc274_print_completion_json(const json_t *fx) {
     if (ok && aid[0]) {
         buf = (char *)malloc(strlen(aid) + 40);
         if (buf) {
-            sprintf(buf, "=== hermes-update completed %s ===", aid);
+            sprintf(buf, "=== slermes-update completed %s ===", aid);
             json_array_append(prints, json_string(buf));
             free(buf);
         }
@@ -28971,7 +28971,7 @@ static void cc276_append_completion_prints(const json_t *fx, json_t *prints, con
     if (av && av->type == JSON_STRING && cc276_is_hex32(aid)) {
         buf = (char *)malloc(strlen(aid) + 40);
         if (buf) {
-            sprintf(buf, "=== hermes-update completed %s ===", aid);
+            sprintf(buf, "=== slermes-update completed %s ===", aid);
             json_array_append(prints, json_string(buf));
             free(buf);
         }
