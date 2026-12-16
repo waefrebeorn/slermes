@@ -15,9 +15,9 @@
   ],
   "notes": "Markdown memory-entry extraction (traced copy of src/hermes_cli/agent_import.c::ai_extract_markdown_entries vs LIVE hermes_cli/agent_import.py::extract_markdown_entries). Covers headings/bullets/tables/code fences, banned-heading filtering, heading-stack pops, paragraph joining, and normalize_text dedup. KNOWN divergences avoided by input choice: marker-only bullets like '-   ' make C skip silently while Python flushes the pending paragraph there; Python strips/lowercases via regex classes identically otherwise.",
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
   "dead_python_path": "hermes_cli/agent_import.py",
-  "relabel_note": "DEAD_PATH verified by measurement 2026-12-10 (tier 1/2): wc_fast verdict PY TARGET GONE; grep -rn 'def <fn>(' across quarry agent/hermes_cli/tools/gateway absent. Label stands.",
+  "relabel_note": "PORT BLIND \u2014 the C port (wc_extract) is a watercup helper, not the agent_import.extract_markdown_entries port; no parity callable. Reclassified from DEAD_PATH; needs the real implementation.",
   "previous_relabel_note": "python module hermes_cli/agent_import.py does not import, so extract_markdown_entries can never be reached; the gate is a dead path, not a port gap",
   "supersedes": [
     "port__hermes_cli_agent_import_py__extract_markdown_entries"

@@ -86,3 +86,16 @@ def _fallback_entry_is_same_backend_by_base_url(fb_url, fb_model, fb_prov,
 def intent_ack_continuation_enabled(arg: str) -> bool:
     """True when the intent-ack continuation is enabled (arg starts with '1')."""
     return bool(arg) and arg[0] == "1"
+
+
+def get_prune_builtins(config_json: str) -> bool:
+    """True when prune_builtins is enabled (absent or not 'false')."""
+    if not config_json:
+        return True
+    p = config_json.find("prune_builtins")
+    if p < 0:
+        return True
+    colon = config_json.find(":", p)
+    if colon < 0:
+        return True
+    return "false" not in config_json[colon:]

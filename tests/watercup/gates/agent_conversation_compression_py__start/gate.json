@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "classification": "STUB_GATE",
+  "relabel_note": "PORT BLIND \u2014 the C port (ccp_start) spawns a background thread; stateful/threaded, not a pure function of the argument. Reclassified from DEAD_PATH; needs the real implementation wired without thread state.",
   "supersedes": [
     "port__agent_conversation_compression_py__start"
   ]

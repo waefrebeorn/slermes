@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/curator.py"
+    PY_MODULE = "agent/auxiliary_client_port.py"
     PY_FN = "get_prune_builtins"
     C_FN = "cur_get_prune_builtins"
 

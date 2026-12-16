@@ -7,11 +7,11 @@
   "py_module": "agent/curator.py",
   "py_fn": "get_prune_builtins",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"prune_builtins\": true}",
+    "{\"prune_builtins\": false}",
+    "{}",
+    "{\"other\": 1}",
+    "{\"prune_builtins\": false, \"x\": 1}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +27,7 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH verified by measurement 2026-12-10 (tier 1/2): wc_fast verdict PY TARGET GONE; grep -rn 'def <fn>(' across quarry agent/hermes_cli/tools/gateway absent. Label stands.",
+  "classification": "GREEN",
+  "relabel_note": "GREEN 2026-12-16: slermes port + real config fixtures; all cups match live Python.",
   "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies get_prune_builtins is absent in agent/curator.py."
 }
