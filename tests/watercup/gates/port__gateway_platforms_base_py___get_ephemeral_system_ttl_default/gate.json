@@ -30,10 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "py_fn_repaired_from": "_get_ephemeral_system_ttl_default",
   "previous_classification": "DIVERGENT",
-  "relabel_note": "Re-verified 2026-12-13: the twin raised RuntimeError for the unreadable-config fixture, but the reference wraps the read in _or_default(thunk, 0, exc=(TypeError, ValueError)) — a RuntimeError escapes and the C (which answers 0) looked wrong. The real config loader surfaces TypeError/ValueError, so the twin raises ValueError now; 4/4 MATCH.",
+  "relabel_note": "Re-verified 2026-12-13: the twin raised RuntimeError for the unreadable-config fixture, but the reference wraps the read in _or_default(thunk, 0, exc=(TypeError, ValueError)) \u2014 a RuntimeError escapes and the C (which answers 0) looked wrong. The real config loader surfaces TypeError/ValueError, so the twin raises ValueError now; 4/4 MATCH. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [

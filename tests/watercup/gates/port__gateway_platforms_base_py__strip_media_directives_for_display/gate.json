@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "measured": "FIXTURE UNFIT",
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",

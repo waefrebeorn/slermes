@@ -28,10 +28,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "py_fn_repaired_from": "_mark_disconnected",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Fatal-skip vs write decision.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 2 cups MATCH LIVE Python"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python",
+  "relabel_note": " | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker."
 }
