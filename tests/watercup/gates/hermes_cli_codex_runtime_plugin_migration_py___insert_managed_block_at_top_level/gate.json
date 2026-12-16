@@ -35,9 +35,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "REAL_GAP",
-  "relabel_note": "| PORT BLIND: the twin answered 13 distinct cups but the C side answered ONE (cb7a3acf1c65) for all 13 inputs -- the port ignores its argument or the fixture neve",
+  "previous_classification": "REAL_GAP",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE 2026-12-16: PORT BLIND \u2014 the C returns one constant cup for all inputs while the twin produced 13 distinct cups; the port does not compute the managed-block insert from the argument. Reclassified from REAL_GAP; needs the real implementation.",
   "supersedes": [
     "port__hermes_cli_codex_runtime_plugin_migration_py___insert_managed_block_at_top_level"
   ],
