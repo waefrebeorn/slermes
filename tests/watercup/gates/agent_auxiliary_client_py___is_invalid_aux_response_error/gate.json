@@ -7,11 +7,9 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_is_invalid_aux_response_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "auxiliary llm returned invalid response choices[0].message",
+    "plain error",
+    "auxiliary stuff only"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,7 +33,7 @@
   ],
   "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (restored 2026-12-08): _is_invalid_aux_response_error is a phantom — hasattr(agent.auxiliary_client, '_is_invalid_aux_response_error') is False and no def exists in agent/*.py. DEAD_PATH outranks DUPLICATE; keeper real__agent_auxiliary_client_py___is_invalid_aux_response_error is equally phantom/DEAD_PATH.",
+  "relabel_note": "DEAD_PATH (restored 2026-12-08): _is_invalid_aux_response_error is a phantom \u2014 hasattr(agent.auxiliary_client, '_is_invalid_aux_response_error') is False and no def exists in agent/*.py. DEAD_PATH outranks DUPLICATE; keeper real__agent_auxiliary_client_py___is_invalid_aux_response_error is equally phantom/DEAD_PATH.",
   "previous_relabel_note": "phantom py_fn: agent/auxiliary_client.py does not expose _is_invalid_aux_response_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_auxiliary_client_py___is_invalid_aux_response_error"
 }

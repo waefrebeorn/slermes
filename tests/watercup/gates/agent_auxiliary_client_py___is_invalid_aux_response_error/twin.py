@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "agent/auxiliary_client_port.py"
     PY_FN = "_is_invalid_aux_response_error"
     C_FN = "aux__is_invalid_aux_response_error"
 

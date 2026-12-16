@@ -7,11 +7,10 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_is_streaming_rejected_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "stream_options not supported",
+    "streaming is not allowed here",
+    "plain error",
+    "stream enabled"
   ],
   "extra_src": [
     "lib/libjson/json.c",

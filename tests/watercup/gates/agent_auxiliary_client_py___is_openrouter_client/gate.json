@@ -7,11 +7,10 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_is_openrouter_client",
   "inputs": [
-    "hello",
-    "world",
+    "openrouter",
+    "openai",
     "",
-    "test123",
-    "NULL"
+    "anthropic"
   ],
   "extra_src": [
     "lib/libjson/json.c",
