@@ -482,7 +482,7 @@ int main(int argc, char **argv) {
                 int n = plugin_registry_discover(plugs, pdir);
                 /* Also scan source tree plugins directory for dev */
                 char dev_pdir[4096];
-                snprintf(dev_pdir, sizeof(dev_pdir), "%s/hermes-agent-dev/C/src/plugins", hermes_home);
+                snprintf(dev_pdir, sizeof(dev_pdir), "%s/slermes-dev/C/src/plugins", hermes_home);
                 n += plugin_registry_discover(plugs, dev_pdir);
 
                 if (n > 0) {
