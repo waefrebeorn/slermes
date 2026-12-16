@@ -23,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "note": "PORTED (measured shape). Synthetic scaffolding row detection.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker, not a slermes parity gap. Reclassified PORTED -> GATE_DEFECT.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "last_verdict": "-> all 1 cups MATCH LIVE Python"
