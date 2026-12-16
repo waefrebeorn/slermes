@@ -15,13 +15,17 @@
     "include",
     "-I"
   ],
-  "classification": "PORTED",
+  "classification": "NON_DISCRIMINATING",
   "inputs": [
+    "gpt-4",
+    "gpt-4o",
+    "claude-3",
+    "unknown-model",
     ""
   ],
   "note": "data parity for the context catalogue (132 entries)",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python",
+  "previous_classification": "NON_DISCRIMINATING",
+  "relabel_note": "NON_DISCRIMINATING 2026-12-16: DEFAULT_CONTEXT_LENGTHS is a constant dict; the harness produced 1 cup for 5 inputs (PORT BLIND/arity), so the fixtures cannot vary the return. Needs a per-input cup (or a different harness shape) before it can be a parity verdict.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
