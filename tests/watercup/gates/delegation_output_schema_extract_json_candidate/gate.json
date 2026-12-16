@@ -19,8 +19,8 @@
     "Fixtures rebuilt 2026-12-13 (blind \"hello\"/\"world\" before): prose around an object, a fenced block with a json tag, no JSON at all, an early array plus a later object (the earliest-opener rule), a nested object, a bare array, and empty text."
   ],
   "previous_classification": "REAL_GAP",
-  "classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: the harness externd extract_json_candidate, which is not the port (that symbol returns JSON-escaped text); the port is delegation_extract_json_candidate. Once wired, one real defect remained: the \"already starts with the opener\" fast path returned the whole trimmed text, so a fenced body kept its trailing newline where the reference cuts the span at the outermost closer. 7/7 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "Re-verified 2026-12-13: the harness externd extract_json_candidate, which is not the port (that symbol returns JSON-escaped text); the port is delegation_extract_json_candidate. Once wired, one real defect remained: the \"already starts with the opener\" fast path returned the whole trimmed text, so a fenced body kept its trailing newline where the reference cuts the span at the outermost closer. 7/7 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__tools_delegation_output_schema_py__extract_json_candidate"
   ],

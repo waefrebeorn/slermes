@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new gateway_authz_mixin_auth_env getenv port (scope arm unmeasured). wc_fast MATCH, 6 fixtures.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new gateway_authz_mixin_auth_env getenv port (scope arm unmeasured). wc_fast MATCH, 6 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__gateway_authz_mixin_py___auth_env"
   ],

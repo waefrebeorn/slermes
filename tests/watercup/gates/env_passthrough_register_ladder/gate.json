@@ -26,8 +26,8 @@
     "2026-12-14: GATE DEFECT, measured. c_fn was 'vars' (a PoP annotation token, not a C symbol), py_module was 'tools/env_passthrough.py' (wrong package; the function is in terminal_backends/), and the twin folded the constant string 'void', so every Python cup was identical for every input -- the gate could not fail for a real reason. Rewritten against the real port and the real reference, with the observable the reference actually returns: the JSON list of REFUSED names. Fixtures now include the two blocklisted provider-credential spellings (case-folded: the remote-exec env builder resolves names via os.getenv, which is case-insensitive on Windows) so refusal and acceptance are distinguishable -- 'hello'/'PATH' return [], 'OPENAI_API_KEY' returns itself."
   ],
   "previous_classification": "REAL_GAP",
-  "classification": "PORTED",
-  "relabel_note": "-> all 7 cups MATCH LIVE Python",
+  "classification": "GREEN",
+  "relabel_note": "-> all 7 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__tools_env_passthrough_py__register_env_passthrough"
   ],
