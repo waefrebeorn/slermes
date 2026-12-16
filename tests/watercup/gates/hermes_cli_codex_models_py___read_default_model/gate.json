@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cm_read_default_model (basic-string TOML subset). wc_fast MATCH, 6 fixtures.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new cm_read_default_model (basic-string TOML subset). wc_fast MATCH, 6 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_codex_models_py___read_default_model"
   ],

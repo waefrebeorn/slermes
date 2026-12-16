@@ -30,8 +30,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "PORTED",
-  "relabel_note": "port bug: same int-return/print stub. Rewrote to return the bare-or-quoted/escaped string; harness cups it. Empty key must return quoted-empty \"\" per Python. 7/7 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "port bug: same int-return/print stub. Rewrote to return the bare-or-quoted/escaped string; harness cups it. Empty key must return quoted-empty \"\" per Python. 7/7 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_codex_runtime_plugin_migration_py___quote_key"
   ],

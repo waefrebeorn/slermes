@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "port bug: same printf-but-always-return-0 pattern. Fixed the match branch to return 1. 6/6 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "port bug: same printf-but-always-return-0 pattern. Fixed the match branch to return 1. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_codex_runtime_plugin_migration_py___looks_like_test_tempdir"
   ],
