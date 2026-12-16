@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "cli_hermes_cli.h"
 
 int hcli_consume_pending_resume_selection(hcli_t *self, const char *text);
 
