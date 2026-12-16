@@ -14,7 +14,7 @@ class _Twin(TwinBase):
         if _ic.iscoroutine(result):
             import asyncio as _aio
             result = _aio.run(result)
-        c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
+        c.valstr(_j.dumps(result, separators=(",", ":")) if result is not None else "null")
 
 
 _t = _Twin()

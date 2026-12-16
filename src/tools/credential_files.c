@@ -118,7 +118,11 @@ json_node_t* cli_tools_credential_files_get_skills_directory_mount(const char *c
         return mounts;
     }
     char skills_dir[768];
+    #ifdef _WIN32
+    snprintf(skills_dir, sizeof(skills_dir), "%s\\skills", home);
+#else
     snprintf(skills_dir, sizeof(skills_dir), "%s/skills", home);
+#endif
     char container_path[256];
     snprintf(container_path, sizeof(container_path), "%s/skills",
              container_base ? container_base : "/root/.hermes");
