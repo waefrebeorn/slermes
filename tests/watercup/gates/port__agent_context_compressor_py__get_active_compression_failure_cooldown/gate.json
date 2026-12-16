@@ -30,10 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "note": "PORTED (measured shape). Active cooldown local-state read.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_get_active_compression_failure_cooldown (local/refresh/store/hygiene arms; store via seam). wc_fast MATCH, 8 fixtures. Store-interface (_persistence) path unmeasured -- gate drives the session_db getter path.",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_get_active_compression_failure_cooldown (local/refresh/store/hygiene arms; store via seam). wc_fast MATCH, 8 fixtures. Store-interface (_persistence) path unmeasured -- gate drives the session_db getter path. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/context_compressor_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

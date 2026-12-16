@@ -32,8 +32,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

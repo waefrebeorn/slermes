@@ -29,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new ax87_*_json fixture ports in src/agent/auxiliary_client.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH 4/5; coerce gate MATCH via wc_run.py (all 7 cups identical) - its wc_fast twin-server chunk hits the documented home-resolution import trap (runtime shim extended).",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-10): new ax87_*_json fixture ports in src/agent/auxiliary_client.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH 4/5; coerce gate MATCH via wc_run.py (all 7 cups identical) - its wc_fast twin-server chunk hits the documented home-resolution import trap (runtime shim extended). | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "previous_classification": "REAL_GAP",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
