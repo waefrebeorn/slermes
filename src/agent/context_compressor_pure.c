@@ -20,7 +20,7 @@
 #include <ctype.h>
 #include <time.h>
 
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include "hermes_json.h"
 #include "noc_w8_imagetoken_c457d3.h"
 #include "libregex/hermes_regex.h"
@@ -292,7 +292,7 @@ char *cc_redact_compaction_text(const char *text) {
     /* Python force=True overrides security.redact_secrets=false — a summary is
      * a persistence boundary. The C redactor honors the config opt-out, so we
      * use the force variant which always redacts. */
-    return hermes_redact_force(text ? text : "");
+    return slermes_redact_force(text ? text : "");
 }
 
 /* ── _serialized_length_for_budget ────────────────────────────────────── */

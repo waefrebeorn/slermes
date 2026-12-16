@@ -17,7 +17,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "port_otlp_exporter.h"
 #include "port_agent_monitoring_health_export.h"
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include "hermes_gateway_health.h"
 #include "hermes_logger.h"
 #include "libjson/json.h"
@@ -94,7 +94,7 @@ bool otlp_exporter_is_enabled(const char *config_json)
 
 /* ── redact_for_export ────────────────────────────────────────── */
 /* Port of agent/monitoring/redaction.py:redact_for_export.
- * Calls hermes_redact_force (the C port of redact_sensitive_text(force=True)),
+ * Calls slermes_redact_force (the C port of redact_sensitive_text(force=True)),
  * then applies the regex passes from redaction.py. */
 
 static char *redact_substr(const char *text, size_t start, size_t end, const char *replacement)
@@ -123,8 +123,8 @@ static char *sub_first(char *text, const char *needle, const char *repl)
 static char *redact_for_export_impl(const char *text, bool rewrite_secret_literals)
 {
     if (!text) return NULL;
-    /* Step 1: hermes_redact_force (redact_sensitive_text force=True) */
-    char *out = hermes_redact_force(text);
+    /* Step 1: slermes_redact_force (redact_sensitive_text force=True) */
+    char *out = slermes_redact_force(text);
     if (!out) return strdup("[redaction-unavailable]");
 
     /* Step 2: Bearer tokens  */
@@ -397,7 +397,7 @@ char *otlp_exporter_span_attrs(const char *event_json)
             snprintf(key, sizeof(key), "hermes.%s", col);
             if (vj->type == JSON_STRING) {
                 const char *v = vj->str_val;
-                /* redact_for_export(v): hermes_redact_force (force=True), then
+                /* redact_for_export(v): slermes_redact_force (force=True), then
                  * Bearer/token/secret-literal/Bearer-residue/email/UUID/phone
                  * regex passes. Python wraps in try/except -> "[redaction-unavailable]". */
                 char *out_str = otlp_exporter_redact_for_export(v);

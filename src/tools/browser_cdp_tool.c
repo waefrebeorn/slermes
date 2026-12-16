@@ -16,7 +16,7 @@
 #include <string.h>
 #include <time.h>
 
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 
 #define CDP_DOCS_URL "https://chromedevtools.github.io/devtools-protocol/"
 
@@ -216,7 +216,7 @@ char *browser_dialog_tool__browser_dialog_check(void)
  *  The real implementations already exist in the browser_tool_* modules;
  *  these wrappers bind them to the browser_cdp_tool.py method names so the
  *  parity port is honest (no stubs):
- *    _redact_cdp_output        -> hermes_redact()
+ *    _redact_cdp_output        -> slermes_redact()
  *    _private_page_guard_error -> browser_blocked_private_page_action()
  *    _browser_cdp_private_guard -> browser_url_is_private() +
  *                                 browser_is_always_blocked_url() /
@@ -226,10 +226,10 @@ char *browser_dialog_tool__browser_dialog_check(void)
 /* PoP: browser_cdp_tool__redact_cdp_output @ tools/browser_cdp_tool.py:_redact_cdp_output */
 /* Redact sensitive text from a CDP/HTML payload before it is surfaced.
  * Returns a malloc'd redacted string (caller frees); NULL on alloc failure.
- * When redaction is disabled hermes_redact returns a copy of the input. */
+ * When redaction is disabled slermes_redact returns a copy of the input. */
 char *browser_cdp_tool__redact_cdp_output(const char *html) {
     if (!html) return NULL;
-    return hermes_redact(html);
+    return slermes_redact(html);
 }
 
 /* PoP: string @ tools/browser_cdp_tool.py:_private_page_guard_error */

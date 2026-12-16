@@ -5,7 +5,7 @@
 
 #include "debug_cli.h"
 #include "slermes_py_helpers.h"
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -206,7 +206,7 @@ void debug_free_pending(debug_pending_t *arr, int n) {
 /* PoP: debug_redact_log_text @ hermes_cli/debug.py:_redact_log_text */
 char *debug_redact_log_text(const char *text) {
     if (!text || !*text) return xstrdup(text ? text : "");
-    char *red = hermes_redact(text);          /* force-redact secrets */
+    char *red = slermes_redact(text);          /* force-redact secrets */
     /* mask email addresses: user@host.tld -> [REDACTED_EMAIL] */
     /* tokenize and replace */
     size_t L = strlen(red);

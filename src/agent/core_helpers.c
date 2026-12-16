@@ -212,8 +212,8 @@ char *mcf_summarize_manual_compression(long before_count, long after_count,
 char *trace_upload_redact(const char *text, bool enabled)
 {
     if (!enabled || !text || !*text) return text ? strdup(text) : NULL;
-    extern char *hermes_redact_force(const char *s);
-    char *r = hermes_redact_force(text);
+    extern char *slermes_redact_force(const char *s);
+    char *r = slermes_redact_force(text);
     return r ? r : strdup(text);
 }
 

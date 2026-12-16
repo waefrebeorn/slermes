@@ -645,7 +645,7 @@ const char *memory_tool_get_memory_dir(void) { return ""; }
 int memory_tool_apply_batch(void) { return 0; }
 
 /* Hermes redact */
-char *stub_shadowed_hermes_redact(const char *text) { (void)text; return strdup("***"); }
+char *stub_shadowed_slermes_redact(const char *text) { (void)text; return strdup("***"); }
 
 /* Config migrate */
 int stub_shadowed_hermes_config_migrate(void) { return 0; }

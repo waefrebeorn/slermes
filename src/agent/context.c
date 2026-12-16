@@ -801,7 +801,7 @@ void collect_path_mentions(const char *text, const char **result, int *count, in
  *  (v671 gap-closure batch — closes REAL_GAPs, oracle-verified.)
  * ================================================================ */
 
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 
 /* ── Module constants (mirrors agent/context_compressor.py) ─────────────── */
 static const char *CC_SKILL_PRUNED_MARKER_PREFIX = "[SKILL_PRUNED:";
@@ -888,7 +888,7 @@ int context_compressor__extract_pruned_skill_names(const char *text,
 /* Deterministic restore of prune markers the summarizer dropped. Mirrors the
  * Python: build the marker for each skill missing from *summary*, append under
  * "## Pruned Skills", route the block through _redact_compaction_text (C:
- * hermes_redact), append to summary. Caller frees *out. */
+ * slermes_redact), append to summary. Caller frees *out. */
 /* Forward declaration (definition follows below). */
 int context_compressor__reinject_pruned_skill_markers(const char *summary,
                                                        const char **skill_names,
@@ -945,7 +945,7 @@ int context_compressor__reinject_pruned_skill_markers(const char *summary,
     }
     off += snprintf(buf + off, cap - (size_t)off, "%s", CC_PRUNED_SKILLS_FOOTER);
     /* _redact_compaction_text(block) */
-    char *redacted = hermes_redact(buf);
+    char *redacted = slermes_redact(buf);
     free(buf);
     for (int i = 0; i < nmiss; i++) free(missing[i]);
     free(missing);

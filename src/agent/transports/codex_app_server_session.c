@@ -22,7 +22,7 @@
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "codex_app_server_session.h"
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -260,7 +260,7 @@ static char *format_error_with_stderr(codex_session_t *s, const char *prefix,
     if (!tail || !tail[0] || !tail[0]) { free(tail); return base; }
 
     /* Redact secrets */
-    char *redacted = hermes_redact(tail);
+    char *redacted = slermes_redact(tail);
     free(tail);
 
     size_t result_len = strlen(base) + 32 + strlen(redacted);
@@ -1067,7 +1067,7 @@ codex_turn_result_t *codex_session_compact_thread(
  * type are defined in conversation_compression.h. We bind our transport entry
  * points onto that vtable here. */
 #include "conversation_compression.h"
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 
 static cc_codex_compact_result_t codex_route_compact_thunk(void *session) {
     cc_codex_compact_result_t out = { .error = NULL, .interrupted = false,

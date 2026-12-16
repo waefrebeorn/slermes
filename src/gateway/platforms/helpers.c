@@ -8,7 +8,7 @@
 #include "hermes_json.h"
 #include "hermes_gateway_core.h"
 #include "hermes_system_prompt.h"
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -179,7 +179,7 @@ static char *gw_sub_secret(gw_regex_slot_t *slot, const char *text) {
  * _GATEWAY_SECRET_PATTERNS belt-and-suspenders pass. */
 static char *gw_redact_gateway_secrets(const char *text) {
     if (!text) return NULL;
-    char *red = hermes_redact(text);
+    char *red = slermes_redact(text);
     char *cur = red ? red : strdup(text);
     if (!cur) return NULL;
     for (int i = 0; i < G_SECRET_COUNT; i++) {

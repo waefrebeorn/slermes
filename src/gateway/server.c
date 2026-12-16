@@ -39,7 +39,7 @@
 #include "port_gateway_run_deps.h"
 #include "agent_estop.h"      /* estop gate + /pause */
 #include "hermes_cli/cli_cmd_parity.h"   /* cmd_pause (estop engage/disengage) */
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include "hermes_tirith.h"
 #include "hermes_cron.h"
 extern void hermes_user_home(char *buf, size_t sz);
@@ -1110,9 +1110,9 @@ void process_update(const char *platform, const char *chat_id, const char *text)
     session_agent->stream_data = NULL;
     if (resp) {
         /* P159: Redact secrets before sending response to chat.
-           hermes_redact() handles API keys, tokens, JWTs, and
+           slermes_redact() handles API keys, tokens, JWTs, and
            configured patterns via key:value and free-text prefix matching. */
-        char *redacted = hermes_redact(resp);
+        char *redacted = slermes_redact(resp);
         /* P160: Sanitize provider errors for Telegram. The turn core already
            sanitizes when routed through the runner; this stays for the
            agent_chat fallback path and is idempotent on clean text. */

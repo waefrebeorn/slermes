@@ -1,4 +1,4 @@
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #define _POSIX_C_SOURCE 200809L
 /*
  * trace_upload.c — canonical C11 port of agent/trace_upload.py.
@@ -32,10 +32,10 @@ int agent_trace_upload_u_now_iso(const char *arg) {
 /* PoP: agent_trace_upload_u_content_to_blocks @ agent/trace_upload.py:_content_to_blocks
  * content -> Anthropic blocks: list -> per-part, None -> [], str -> [text],
  * anything else -> [text json.dumps(content)]. _redact delegates to
- * hermes_redact_force when enabled, else identity. */
+ * slermes_redact_force when enabled, else identity. */
 static char *_tu_redactable(const char *text, int enabled) {
     if (!enabled || !text || !text[0]) return strdup(text ? text : "");
-    char *r = hermes_redact_force(text);
+    char *r = slermes_redact_force(text);
     return r ? r : strdup(text);
 }
 /* {"type": "text", "text": <t>} with python's default ", " / ": " separators. */

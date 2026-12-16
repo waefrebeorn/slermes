@@ -442,7 +442,7 @@ bool cch_provider_stream_text_may_be_sse(const char *text) {
 #include "../../include/prompt_cache_scope.h"
 #include "../../include/port_agent_relay_runtime.h"
 extern char *msz_sanitize_surrogates(const char *text);   /* agent/message_sanitization_ports.c */
-extern char *hermes_redact_force(const char *input);      /* agent/redact.c force=True */
+extern char *slermes_redact_force(const char *input);      /* agent/redact.c force=True */
 extern long long cch_stale_streak_get(void);
 extern void cch_stale_streak_bump(void);
 
@@ -752,7 +752,7 @@ cch_provider_stream_error_t *cch_provider_stream_error_from_json_decode_error(
 
     /* safe_text = redact_sensitive_text(_sanitize_surrogates(raw), force=True)[:LIMIT] */
     char *sanitized = msz_sanitize_surrogates(raw_text ? raw_text : "");
-    char *safe_text = hermes_redact_force(sanitized ? sanitized : "");
+    char *safe_text = slermes_redact_force(sanitized ? sanitized : "");
     free(sanitized);
     free(raw_text);
     if (safe_text && strlen(safe_text) > CCH_PROVIDER_STREAM_ERROR_TEXT_LIMIT)

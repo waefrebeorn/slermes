@@ -27,7 +27,7 @@
 #include "hermes_url_safety.h"
 #include "hermes_auth.h"
 #include <sys/stat.h>
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include "context_compressor_pure.h"  /* cc_reinject_pruned_skill_markers, context_compressor__extract_pruned_skill_names */
 
 /* ================================================================
@@ -465,7 +465,7 @@ static char *llm_compress_messages(const message_t **msgs, size_t count,
 
         /* Redact sensitive data before serialization (matches Python redact_sensitive_text) */
         const char *raw_content = msgs[i]->content ? msgs[i]->content : "";
-        char *redacted = hermes_redact(raw_content);
+        char *redacted = slermes_redact(raw_content);
         const char *content = redacted ? redacted : raw_content;
         size_t clen = strlen(content);
 

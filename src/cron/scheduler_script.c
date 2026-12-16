@@ -9,7 +9,7 @@
  * plus the _sanitize_subprocess_env core from tools/environments/local.py
  * (name blocklist + dynamic-secret predicate + venv marker strip).
  *
- * Opaque plumbing reused: slermes_home(), hermes_redact(),
+ * Opaque plumbing reused: slermes_home(), slermes_redact(),
  * config_py_load_config_impl(), cronjobs_heartbeat_run_claim().
  */
 
@@ -48,7 +48,7 @@ static const char *home_fallback_dir(const char *dotdir) {
 }
 
 extern char **environ;
-extern char *hermes_redact(const char *input);   /* agent/redact.c */
+extern char *slermes_redact(const char *input);   /* agent/redact.c */
 
 /* ================================================================
  * Script timeout resolution
@@ -353,7 +353,7 @@ static char *strip_inplace(char *s)
 static char *redact_or_marker(const char *text)
 {
     if (!text) return strdup("");
-    char *red = hermes_redact(text);
+    char *red = slermes_redact(text);
     if (!red) return strdup("[REDACTED - redaction failed]");
     return red;
 }

@@ -7,7 +7,7 @@
 
 #include "hermes_core_types.h"
 #include "hermes_json.h"
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -296,8 +296,8 @@ char *hermes_sanitize_output(const char *tool_name, const char *raw_output) {
         result = file_cleaned;
     }
 
-    /* Step 4: Redact secrets using hermes_redact */
-    char *redacted = hermes_redact(result);
+    /* Step 4: Redact secrets using slermes_redact */
+    char *redacted = slermes_redact(result);
     if (redacted) {
         free(result);
         result = redacted;

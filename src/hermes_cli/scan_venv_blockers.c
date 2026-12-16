@@ -13,7 +13,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include "gateway_status.h"
 #include "hermes_json.h"
 
@@ -60,7 +60,7 @@ char *scanvb_redact_sensitive_cmdline(const char *cmdline) {
     /* Python: generic secret redaction then long-flag redaction.
      * If the generic redactor fails, return "<redacted>". */
     if (!cmdline) return strdup("");
-    char *redacted = hermes_redact_force(cmdline);
+    char *redacted = slermes_redact_force(cmdline);
     if (!redacted) return strdup("<redacted>");
 
     /* Conservative long-flag pass: preserve flag name, replace value and

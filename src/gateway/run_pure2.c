@@ -10,7 +10,7 @@
  * NOT ported here and remain REAL_GAP.
  *
  * Reuses existing C infra: hermes_get_home(), hermes_config_t /
- * hermes_config_load(), hermes_redact(), json_node_t (hermes_json.h), getenv().
+ * hermes_config_load(), slermes_redact(), json_node_t (hermes_json.h), getenv().
  */
 
 /* strcasestr and friends are GNU extensions — musl (alpine) needs

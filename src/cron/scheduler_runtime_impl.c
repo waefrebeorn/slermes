@@ -50,7 +50,7 @@
 #include "gateway/platforms/base.h"  /* gw_extract_media / validate_media_delivery_path */
 #include "hermes_gateway_mirror.h"    /* mirror_to_session */
 #include "gw_server_internals.h"      /* session_get_or_create */
-#include "hermes_redact.h"             /* hermes_redact */
+#include "slermes_redact.h"             /* slermes_redact */
 #include "hermes_logger.h"             /* hermes_log */
 #include "hermes_tool_config.h"        /* tool_config_get_bool */
 #include "port_config_py_helpers.h"    /* config_py_load_config_impl */
@@ -122,7 +122,7 @@ char *scheduler_summarize_cron_failure_for_delivery(const char *job_id,
     if (!job_id) job_id = "<unknown>";
     if (!error) error = "unknown error";
 
-    char *safe = hermes_redact(error);
+    char *safe = slermes_redact(error);
 
     size_t n = strlen(job_id) + strlen(safe) + 160;
     char *out = malloc(n);

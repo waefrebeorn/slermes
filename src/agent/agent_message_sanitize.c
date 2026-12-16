@@ -7,7 +7,7 @@
  *
  *   1. Surrogate character sanitization  (sanitize_surrogates)
  *   2. Think block stripping              (inline tag stripper)
- *   3. Secret redaction                   (hermes_redact)
+ *   3. Secret redaction                   (slermes_redact)
  */
 
 #include "hermes_core_types.h"
@@ -16,7 +16,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 
-#include "hermes_redact.h"
+#include "slermes_redact.h"
 #include "hermes_sanitize.h"
 
 /* ================================================================
@@ -548,7 +548,7 @@ bool hermes_message_sanitize(message_t *msg) {
 
     /* Step 4: Redact sensitive text from content */
     if (msg->content) {
-        char *redacted = hermes_redact(msg->content);
+        char *redacted = slermes_redact(msg->content);
         if (redacted) {
             free(msg->content);
             msg->content = redacted;
@@ -568,7 +568,7 @@ bool hermes_message_sanitize(message_t *msg) {
     /* Step 6: Redact sensitive text from tool call arguments */
     for (int i = 0; i < msg->tool_calls_count && i < 64; i++) {
         if (msg->tool_calls[i].arguments[0]) {
-            char *redacted = hermes_redact(msg->tool_calls[i].arguments);
+            char *redacted = slermes_redact(msg->tool_calls[i].arguments);
             if (redacted) {
                 strncpy(msg->tool_calls[i].arguments, redacted,
                         sizeof(msg->tool_calls[i].arguments) - 1);

@@ -42,7 +42,7 @@ extern void hermes_state_update_session_runtime_lock(hermes_state_db_t *db,
                                                      const char *provider,
                                                      const char *model,
                                                      const char *lock_key);
-extern char *hermes_redact_force(const char *input);
+extern char *slermes_redact_force(const char *input);
 extern const char *get_hermes_home(void);
 extern int bcb_browser_control_enabled(const json_t *config);
 extern int bcb_browser_control_developer_mode(const json_t *config);
@@ -2882,7 +2882,7 @@ void apisg_make_run_event_callback(api_server_adapter_t *adapter, const char *ru
             if ((strcmp(*key, "goal") == 0 || strcmp(*key, "summary") == 0 ||
                  strcmp(*key, "output_tail") == 0) &&
                 json_is_string(v)) {
-                char *red = hermes_redact_force(v->str_val);
+                char *red = slermes_redact_force(v->str_val);
                 json_set(event, *key, json_string(red ? red : ""));
                 free(red);
             } else {
@@ -2895,7 +2895,7 @@ void apisg_make_run_event_callback(api_server_adapter_t *adapter, const char *ru
     if (!event) return;
     if (preview && (strcmp(event_type, "subagent.start") == 0) &&
         !json_obj_get(event, "preview")) {
-        char *red = hermes_redact_force(preview);
+        char *red = slermes_redact_force(preview);
         json_set(event, "preview", json_string(red ? red : ""));
         free(red);
     }

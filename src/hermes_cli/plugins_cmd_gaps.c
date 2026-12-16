@@ -24,7 +24,7 @@
 
 #include "hermes_json.h"
 #include "plugins_gaps.h"
-#include "hermes_redact.h"              /* hermes_redact_force() */
+#include "slermes_redact.h"              /* slermes_redact_force() */
 #include "port_web_server_paths.h"      /* get_hermes_home() */
 #include "port_config_py_helpers.h"     /* config_py_load_config_readonly() */
 #include "plugin_guard.h"               /* plugin_guard_scan_plugin() */
@@ -502,7 +502,7 @@ char *safe_git_error(const completed_process_t *result, const char *source_url) 
         free(scrubbed);
     }
     /* redact_sensitive_text */
-    char *redacted = hermes_redact_force(error);
+    char *redacted = slermes_redact_force(error);
     free(error);
     return redacted ? redacted : strdup("");
 }

@@ -715,7 +715,7 @@ static bool redact_is_enabled(void) {
  *  Main redaction function
  * ================================================================ */
 
-/* Port of Python plugins/platforms/bluebubbles/adapter.py: Consolidated in hermes_redact —
+/* Port of Python plugins/platforms/bluebubbles/adapter.py: Consolidated in slermes_redact —
  * mask_secret, _mask_token, _redact_query_string,
  * _redact_url_query_params, _redact_url_userinfo,
  * _redact_http_request_target_query_params, _redact_form_body,
@@ -836,7 +836,7 @@ static char *redact_core(const char *input, bool force) {
     return result;
 }
 
-char *hermes_redact(const char *input) {
+char *slermes_redact(const char *input) {
     return redact_core(input, false);
 }
 
@@ -867,7 +867,7 @@ char *hermes_redact(const char *input) {
  * prefixes produced three different wrong lengths (16/18/17) from one bug -- that pattern is what identified
  * it.
  */
-char *hermes_redact_force(const char *input) {
+char *slermes_redact_force(const char *input) {
     return redact_core(input, true);
 }
 
@@ -875,7 +875,7 @@ char *hermes_redact_force(const char *input) {
  *  Custom pattern management
  * ================================================================ */
 
-bool hermes_redact_add_pattern(const char *pattern) {
+bool slermes_redact_add_pattern(const char *pattern) {
     if (!pattern || g_custom_count >= MAX_REDACT_PATTERNS) return false;
 
     redact_pattern_t *pat = &g_custom_patterns[g_custom_count];
@@ -913,12 +913,12 @@ bool hermes_redact_add_pattern(const char *pattern) {
     return false;
 }
 
-void hermes_redact_clear_patterns(void) {
+void slermes_redact_clear_patterns(void) {
     g_custom_count = 0;
 }
 
 /* Load patterns from config string (comma-separated) */
-void hermes_redact_load_config(const char *patterns_str) {
+void slermes_redact_load_config(const char *patterns_str) {
     if (!patterns_str) return;
 
     char copy[1024];
@@ -932,7 +932,7 @@ void hermes_redact_load_config(const char *patterns_str) {
         while (end > tok && (*end == ' ' || *end == '\t')) *end-- = '\0';
 
         if (*tok)
-            hermes_redact_add_pattern(tok);
+            slermes_redact_add_pattern(tok);
         tok = strtok(NULL, ",");
     }
 }
@@ -942,7 +942,7 @@ void hermes_redact_load_config(const char *patterns_str) {
  * Still redacts JWT tokens, URLs, DB connstrings, and free-text API key
  * prefixes. Equivalent to Python redact_sensitive_text(code_file=True). */
 /* Port of Python plugins/platforms/bluebubbles/adapter.py:redact_sensitive_text() with code_file=True. */
-char *hermes_redact_code_file(const char *input) {
+char *slermes_redact_code_file(const char *input) {
     if (!input) return NULL;
 
     /* Check if redaction is enabled */

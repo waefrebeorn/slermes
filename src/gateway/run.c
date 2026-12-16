@@ -28,7 +28,7 @@
 #include "gateway_run_pure2.h"  /* gw_load_gateway_config() */
 #include "hermes_core_types.h"    /* bool */
 #include "hermes_gateway_runner.h" /* GatewayRunner opaque */
-#include "hermes_redact.h"        /* hermes_redact */
+#include "slermes_redact.h"        /* slermes_redact */
 #include "hermes_skill_commands.h" /* skill_cmd_* functions */
 #include "../tools/process_registry.h"  /* native process reaping */
 
@@ -397,8 +397,8 @@ void gw_redact_secrets(const char *text, char *out, size_t out_size)
     out[0] = '\0';
     if (!text) return;
 
-    /* Primary: delegate to hermes_redact() */
-    char *primary = hermes_redact(text);
+    /* Primary: delegate to slermes_redact() */
+    char *primary = slermes_redact(text);
     apply_secret_patterns(primary ? primary : text, out, out_size);
     free(primary);
 }
@@ -409,8 +409,8 @@ void gw_redact_approval_command(const char *cmd, char *out, size_t out_size)
     if (!out || out_size == 0) return;
     out[0] = '\0';
     const char *src = cmd ? cmd : "";
-    /* hermes_redact with force=true (hermes_redact always forces) */
-    char *primary = hermes_redact(src);
+    /* slermes_redact with force=true (slermes_redact always forces) */
+    char *primary = slermes_redact(src);
     apply_secret_patterns(primary ? primary : src, out, out_size);
     free(primary);
 }
