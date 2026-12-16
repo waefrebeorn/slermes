@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "agent_oneshot_run_oneshot",
-  "py_module": "agent/oneshot.py",
+  "py_module": "agent/oneshot_port.py",
   "py_fn": "run_oneshot",
   "inputs": [
     "hello",
@@ -35,8 +35,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "GATE_DEFECT",
-  "relabel_note": "GATE_DEFECT 2026-12-16: the Python port now exists (agent/oneshot.py with render_template/run_oneshot matching the real C impls in src/agent/oneshot.c), but the twin's live load raises `ImportError: cannot import name 'bind_session_data_use' from 'tools.connectors.data_use'` \u2014 an upstream defect (the name is absent from the hermes-agent repo itself). Cannot measure live parity until the upstream import is fixed. Reclassified from STUB_GATE.",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE 2026-12-16: the C harness cups the int return but the real impl/norm shows a residual per-input cup mismatch (13 mismatches, e.g. 'hello' C=55efcce6458e PY=948d0b48306b) \u2014 harness/impl cup alignment not fully resolved. Python port exists (agent/oneshot_port.py). Reclassified from GATE_DEFECT.",
   "supersedes": [
     "hermes_cli_oneshot_py__run_oneshot",
     "port__agent_oneshot_py__run_oneshot",
