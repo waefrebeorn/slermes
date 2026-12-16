@@ -37,8 +37,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to ec_extract_status_code; dict-response arm fixed (ResponseMetadata-only). wc_fast MATCH, 14 fixtures. Real dict-response without metadata unmeasured.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to ec_extract_status_code; dict-response arm fixed (ResponseMetadata-only). wc_fast MATCH, 14 fixtures. Real dict-response without metadata unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_error_classifier_py___extract_status_code"
   ],

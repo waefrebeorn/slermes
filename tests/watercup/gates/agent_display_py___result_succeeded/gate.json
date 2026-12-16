@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "port bug: the C used substring checks (\"success\": true / any \"error\" word) instead of JSON semantics, so {\"success\": false} and plain text both read as success. Rewritten to the reference JSON logic. 6/6 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "port bug: the C used substring checks (\"success\": true / any \"error\" word) instead of JSON semantics, so {\"success\": false} and plain text both read as success. Rewritten to the reference JSON logic. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_display_py___result_succeeded"
   ],
