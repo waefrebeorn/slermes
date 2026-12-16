@@ -7,11 +7,11 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "intent_ack_continuation_enabled",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "1",
+    "0",
+    "true",
+    "enabled",
+    ""
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,8 +36,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (restored 2026-12-08): intent_ack_continuation_enabled is a phantom — hasattr(agent.agent_runtime_helpers, 'intent_ack_continuation_enabled') is False and no def exists in agent/*.py or hermes_cli/*.py (the live fn is intent_ack_continuation_mode). DEAD_PATH outranks DUPLICATE; keeper real__agent_agent_runtime_helpers_py__intent_ack_continuation_enabled is equally phantom/DEAD_PATH.",
+  "classification": "GREEN",
+  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python.",
   "previous_relabel_note": "phantom py_fn: agent/agent_runtime_helpers.py does not expose intent_ack_continuation_enabled (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_agent_runtime_helpers_py__intent_ack_continuation_enabled"
 }

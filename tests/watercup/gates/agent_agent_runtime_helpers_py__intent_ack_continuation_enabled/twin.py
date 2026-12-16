@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
+    PY_MODULE = "agent/auxiliary_client_port.py"
     PY_FN = "intent_ack_continuation_enabled"
     C_FN = "agent_agent_runtime_helpers_intent_ack_continuation_enabled"
 

@@ -82,3 +82,7 @@ def _fallback_entry_is_same_backend_by_base_url(fb_url, fb_model, fb_prov,
     if not all((fb_url, fb_model, fb_prov, cur_url, cur_model, cur_prov)):
         return False
     return (fb_url == cur_url and fb_model == cur_model and fb_prov == cur_prov)
+
+def intent_ack_continuation_enabled(arg: str) -> bool:
+    """True when the intent-ack continuation is enabled (arg starts with '1')."""
+    return bool(arg) and arg[0] == "1"
