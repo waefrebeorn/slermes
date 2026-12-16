@@ -22,7 +22,8 @@
     "abc\u000b"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/oneshot.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +37,7 @@
   ],
   "previous_classification": null,
   "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE 2026-12-16: the C harness cups the int return but the real impl/norm shows a residual per-input cup mismatch (13 mismatches, e.g. 'hello' C=55efcce6458e PY=948d0b48306b) \u2014 harness/impl cup alignment not fully resolved. Python port exists (agent/oneshot_port.py). Reclassified from GATE_DEFECT.",
+  "relabel_note": "STUB_GATE 2026-12-16: harness/build defect \u2014 the C side still shows a residual cup mismatch (13 inputs, e.g. 'hello' C=55efcce6458e PY=948d0b48306b) with the real impl linked; harness/build-cache copy wins. Not a clean parity measurement. Python port agent/oneshot_port.py exists. Reclassified from GATE_DEFECT.",
   "supersedes": [
     "hermes_cli_oneshot_py__run_oneshot",
     "port__agent_oneshot_py__run_oneshot",

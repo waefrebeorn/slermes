@@ -12,7 +12,8 @@
     "{\"name\": \"  padded  \", \"variables\": {}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/oneshot.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +27,7 @@
   ],
   "previous_classification": null,
   "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE 2026-12-16: the C harness returns a CONSTANT cup (17e86d219677337e) for every input \u2014 PORT BLIND stub harness (does not wire the real impl to vary). Python port agent/oneshot_port.py exists (returns int 0/1 matching the C contract). Reclassified from GATE_DEFECT.",
+  "relabel_note": "STUB_GATE 2026-12-16: harness/build defect \u2014 the C side returns a CONSTANT cup (17e86d219677337e) for every input even after re-pointing extra_src to src/agent/oneshot.c (a stub port/build-cache copy still wins). Not a clean parity measurement. Python port agent/oneshot_port.py exists (int 0/1). Reclassified from GATE_DEFECT.",
   "supersedes": [
     "port__agent_oneshot_py__render_template"
   ],
