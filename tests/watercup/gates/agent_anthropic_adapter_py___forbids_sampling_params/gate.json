@@ -36,8 +36,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "fixtures were degenerate; inputs now include an Opus 4.7 (forbids) and a 4.6/legacy family (accepts) plus non-Claude negatives. Port bug found: the C legacy list was missing \"claude-opus-4-1\"/\"claude-opus-4.1\", so the 4.1 family was classified as forbidding. Both entries added from the reference list. 5/5 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "fixtures were degenerate; inputs now include an Opus 4.7 (forbids) and a 4.6/legacy family (accepts) plus non-Claude negatives. Port bug found: the C legacy list was missing \"claude-opus-4-1\"/\"claude-opus-4.1\", so the 4.1 family was classified as forbidding. Both entries added from the reference list. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_anthropic_adapter_py___forbids_sampling_params"
   ],

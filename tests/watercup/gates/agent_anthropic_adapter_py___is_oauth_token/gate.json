@@ -32,8 +32,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "port bug: the C only accepted sk-ant-/eyJ and excluded just sk-ant-api, so sk-ant-usr/svc/admin were misclassified as OAuth and cc- tokens were missed. Rewritten to the reference order (exclude the four Console families, then accept sk-ant-/eyJ/cc-). 7/7 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "port bug: the C only accepted sk-ant-/eyJ and excluded just sk-ant-api, so sk-ant-usr/svc/admin were misclassified as OAuth and cc- tokens were missed. Rewritten to the reference order (exclude the four Console families, then accept sk-ant-/eyJ/cc-). 7/7 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "moved_from": "agent/anthropic_adapter.py",
   "notes": [

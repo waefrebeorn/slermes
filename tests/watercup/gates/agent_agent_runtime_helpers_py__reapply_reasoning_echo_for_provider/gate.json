@@ -2,7 +2,7 @@
   "name": "agent_agent_runtime_helpers_py__reapply_reasoning_echo_for_provider",
   "kind": "port",
   "subsystem": "agent",
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
   "c_fn": "ar49_reapply_reasoning_echo_for_provider_json",
   "c_src": "harness.c",
@@ -12,7 +12,7 @@
   ],
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "reapply_reasoning_echo_for_provider",
-  "relabel_note": "PORTED (measured 2026-12-09): new ar49_reapply_reasoning_echo_for_provider_json. wc_fast MATCH, 2 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-09): new ar49_reapply_reasoning_echo_for_provider_json. wc_fast MATCH, 2 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "inputs": [
     "{\"messages\": [{\"role\": \"assistant\", \"reasoning_content\": \" \"}], \"route\": [\"mistral\", false], \"count\": 2}",
     "{\"messages\": [], \"route\": [\"deepseek\", true], \"count\": 0}"
