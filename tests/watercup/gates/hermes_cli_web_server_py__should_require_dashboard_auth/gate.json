@@ -28,8 +28,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new ws_should_require_auth_json (explicit hosts arm). wc_fast MATCH, 5 fixtures.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): new ws_should_require_auth_json (explicit hosts arm). wc_fast MATCH, 5 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "port__hermes_cli_web_server_py__should_require_dashboard_auth"
   ],

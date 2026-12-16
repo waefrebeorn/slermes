@@ -25,8 +25,8 @@
     "2026-12-14: GATE DEFECT, measured. c_fn was 'wc_i18n_t', which exists nowhere in the tree; the harness carried its own static traced copy of resolve_alias/normalize_lang/catalog_lookup/format_string plus a B1..B4 branch ladder, and the twin had to reproduce that ladder exactly -- a copy measured against a hand-mirrored control flow, so it could not fail behaviourally. Fixtures were the non-keys hello/world/test123, where both sides simply echo the input. Rewritten against the real port i18n_t_lang with explicit lang='en' on both sides, so the answer does not depend on getenv/config language resolution (a separate known divergence: i18n.c reads getenv directly, the reference falls back to config.yaml). Real catalog keys are now in the corpus, so a stale embedded catalog shows up as a real mismatch instead of passing silently."
   ],
   "previous_classification": "REAL_GAP",
-  "classification": "PORTED",
-  "relabel_note": "-> all 5 cups MATCH LIVE Python",
+  "classification": "GREEN",
+  "relabel_note": "-> all 5 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_i18n_py__t"
   ],

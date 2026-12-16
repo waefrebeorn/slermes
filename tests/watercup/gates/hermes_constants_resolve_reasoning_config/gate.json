@@ -31,12 +31,12 @@
     "{\"cfg\": {\"model\": {\"default\": \"gpt-5\"}, \"agent\": {\"reasoning_effort\": \"max\"}}, \"model\": \"\"}"
   ],
   "notes": [
-    "Reasoning-effort resolution chokepoint. Per-model tolerant lookup (canonical model-name variants) runs via the LINKED real port (hermes_constants_reasoning.c); the resolve_config body is a faithful traced copy; reasoning_parse_effort is a verbatim copy of the slash_commands.c leaf parser. Inputs encoded as <model>|<cfg-json>. Covers: null/empty cfg, global effort (valid/case-insensitive/disabled-bool/True/none/bogus), derived model from string and dict model sections, per-model hits via exact, aggregator-strip, and dot/dash spelling-tolerant variants, miss falling back to global. Twin B3 branches on truthy overrides — avoid explicitly-empty overrides objects in inputs (C treats {} as present, LIVE's `or {}` makes it absent).",
+    "Reasoning-effort resolution chokepoint. Per-model tolerant lookup (canonical model-name variants) runs via the LINKED real port (hermes_constants_reasoning.c); the resolve_config body is a faithful traced copy; reasoning_parse_effort is a verbatim copy of the slash_commands.c leaf parser. Inputs encoded as <model>|<cfg-json>. Covers: null/empty cfg, global effort (valid/case-insensitive/disabled-bool/True/none/bogus), derived model from string and dict model sections, per-model hits via exact, aggregator-strip, and dot/dash spelling-tolerant variants, miss falling back to global. Twin B3 branches on truthy overrides \u2014 avoid explicitly-empty overrides objects in inputs (C treats {} as present, LIVE's `or {}` makes it absent).",
     "extra_src += src/hermes_constants_scratch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new hc_resolve_reasoning_json. wc_fast MATCH, 7 fixtures.",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new hc_resolve_reasoning_json. wc_fast MATCH, 7 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }
