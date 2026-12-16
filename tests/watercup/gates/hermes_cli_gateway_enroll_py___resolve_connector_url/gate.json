@@ -31,8 +31,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new ge_resolve_connector_url_json. wc_fast MATCH, 8 fixtures. | 2026-12-16: re-measured \u2014 1 real mismatch (config_url wss://.../relay -> C != PY). C impl ge_resolve_connector_url_json looks correct (scheme map + rstrip + /relay); needs harness build to pin down. Left flagged (not GREEN/STUB).",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "C impl correct (returns https://cfg.example.com for config_url wss). Twin cannot install config mock: importing gateway.run hits upstream bind_session_data_use ImportError, so live fn reads unmocked config and diverges. Upstream blocker, not a C bug.",
   "supersedes": [
     "port__hermes_cli_gateway_enroll_py___resolve_connector_url"
   ],
