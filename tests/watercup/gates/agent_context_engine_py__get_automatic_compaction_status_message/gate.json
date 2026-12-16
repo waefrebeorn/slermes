@@ -26,9 +26,9 @@
     "src"
   ],
   "py_fn_repaired_from": "get_automatic_compaction_status_message",
-  "previous_classification": "STUB_GATE",
-  "classification": "REAL_GAP",
-  "relabel_note": "PORT BLIND: the twin answered 3 distinct cups but the C side answered ONE (f3086e1fce20) for all 3 inputs -- the port ignores its argument or the fixture never reaches it; the cups cannot be compared.",
+  "previous_classification": "REAL_GAP",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE 2026-12-16: PORT BLIND \u2014 the C returns one constant cup for all inputs while the twin produced 3 distinct cups, so the port does not compute the status message from its argument. Reclassified from REAL_GAP; needs the real status-message implementation before it is a parity verdict.",
   "notes": [
     "extra_src += src/agent/context_engine.c (defines c_fn agent_context_engine_get_automatic_compaction_status_message; the harness never linked it) 2026-12-13",
     "fixtures generated 2026-12-13 from the live signature (json style)"
