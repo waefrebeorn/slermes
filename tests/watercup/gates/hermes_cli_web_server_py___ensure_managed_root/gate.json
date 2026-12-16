@@ -7,13 +7,12 @@
   "py_module": "hermes_cli/web_server_files.py",
   "py_fn": "_ensure_managed_root",
   "inputs": [
-    "hello",
-    "world",
+    "C:/Users/eman5/slermes",
+    "C:/Windows/win.ini",
     "",
-    "test123",
-    "NULL",
-    "C:/Users/eman5/slermes/src/hermes_cli/web_server_schema_path.c",
-    "C:/Users/eman5/slermes/src/hermes_cli/web_server_schema_path.c/sub"
+    "C:/no/such/dir/xyz",
+    "C:/Users/eman5/",
+    "C:/"
   ],
   "extra_src": [
     "lib/libjson/json.c",

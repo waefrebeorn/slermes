@@ -806,19 +806,36 @@ int ws_ensure_managed_root(const char *path) {
             snprintf(expanded, sizeof expanded, "%s%s", home, path + 1);
         }
         path = expanded;
-    }
-    /* mkdir -p */
+            }
+            /* A bare drive root ("C:/" or "C:") already exists as a volume; verify and
+             * succeed without trying to mkdir the drive letter. */
+            {
+                struct stat dst;
+                int drv = (path[0] != '\0' && path[1] == ':' &&
+                           (path[2] == '\0' ||
+                            ((path[2] == '/' || path[2] == '\\') && path[3] == '\0')));
+                if (drv && stat(path, &dst) == 0 && S_ISDIR(dst.st_mode)) return 0;
+            }
+            /* mkdir -p */
     char *p = strdup(path);
     if (!p) return -1;
     char *slash = p;
-    while ((slash = strchr(slash + 1, '/')) != NULL) {
-        *slash = '\0';
-        if (mkdir(p, 0755) != 0 && errno != EEXIST) {
-            free(p);
-            return -1;
+        while ((slash = strchr(slash + 1, '/')) != NULL) {
+            *slash = '\0';
+            if (mkdir(p, 0755) != 0 && errno != EEXIST) {
+                struct stat dst;
+                /* A drive root ("C:") is a volume, not creatable via mkdir; if it
+                 * already exists as a directory, treat it as the parent. */
+                int drive_root = (p[0] != '\0' && p[1] == ':' && p[2] == '\0');
+                if (drive_root && stat(p, &dst) == 0 && S_ISDIR(dst.st_mode)) {
+                    *slash = '/';
+                    continue;
+                }
+                free(p);
+                return -1;
+            }
+            *slash = '/';
         }
-        *slash = '/';
-    }
     if (mkdir(p, 0755) != 0 && errno != EEXIST) {
         free(p);
         return -1;
