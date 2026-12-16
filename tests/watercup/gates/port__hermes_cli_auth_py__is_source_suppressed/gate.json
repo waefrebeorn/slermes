@@ -31,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new auth54_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (suppress/unsuppress: MATCH REFUSED1 = ERROR:RuntimeError raise-spec case agreed).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth54_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (suppress/unsuppress: MATCH REFUSED1 = ERROR:RuntimeError raise-spec case agreed). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "note": "PORTED (measured shape). Is source suppressed classifier (probe-adjusted).",
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
