@@ -35,9 +35,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new vs_status_detail_json. wc_fast MATCH, 4 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-08): new vs_status_detail_json. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "verification_stop_status_detail"
   ],

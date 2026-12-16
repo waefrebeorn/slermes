@@ -35,9 +35,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new os_truncate_json. wc_fast MATCH, 5 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-08): new os_truncate_json. wc_fast MATCH, 5 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/oneshot.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

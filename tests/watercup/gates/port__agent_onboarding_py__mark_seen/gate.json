@@ -30,14 +30,14 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "supersedes": [
     "agent_onboarding_py__mark_seen"
   ],
   "refixture_note": "inputs chosen because the twin's answer varies across them; the previous fixture produced one cup for all",
   "evidence_level": "unclassified_form",
   "previous_classification": "DIVERGENT",
-  "relabel_note": "Re-verified 2026-12-13: obd_mark_seen returned an rc (-1 failure / 0 success) while the reference returns a bool (True on success, False on any error); -1 is truthy in C, inverting the contract. Nothing in src called it. Now returns 1/0; 5/5 MATCH.",
+  "relabel_note": "Re-verified 2026-12-13: obd_mark_seen returned an rc (-1 failure / 0 success) while the reference returns a bool (True on success, False on any error); -1 is truthy in C, inverting the contract. Nothing in src called it. Now returns 1/0; 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "relabeled_at": "2026-12-13",
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

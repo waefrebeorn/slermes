@@ -22,8 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python",
+  "classification": "GREEN",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "note": "PORTED (measured shape). Controller __init__ default config arm (probe-adjusted).",
   "previous_classification": "STUB_GATE",
   "relabeled_at": "2026-12-13",

@@ -35,12 +35,13 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "fixture_note": "kitty_placeholder_rows takes (cols, rows) and returns list[str]; the fixture feeds 'cols,rows' pairs, including the max(1,...) clamps (0,0 and -3) and a row index past the end of the 297-entry diacritic table (300 rows -> the last diacritic repeats).",
   "evidence_level": "unclassified_form",
   "moved_from": "agent/pet/render.py",
   "notes": [
     "py_module re-pointed 2026-12-13: agent/pet/render.py -> agent/terminal_image.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "-> all 7 cups MATCH LIVE Python"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python",
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }
