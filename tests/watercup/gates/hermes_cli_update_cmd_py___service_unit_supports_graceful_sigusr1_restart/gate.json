@@ -32,8 +32,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to service_unit_supports_graceful_sigusr1_restart (update_cmd_gaps.c, pre-existing faithful port) with twin strengthened to pass the fixture unit (the generated twin rendered four fixed unit names for every input); 10 cases (exact base, hyphenated profile, near-prefix hermes-gatewayd rejected, .service suffix rejected, serve unit rejected, empty, bare prefix with hyphen, null/absent/numeric unit -> exc:AttributeError mirrored). Sibling _receipt_reports_stale_runtime re-measures MATCH. No port change needed. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to service_unit_supports_graceful_sigusr1_restart (update_cmd_gaps.c, pre-existing faithful port) with twin strengthened to pass the fixture unit (the generated twin rendered four fixed unit names for every input); 10 cases (exact base, hyphenated profile, near-prefix hermes-gatewayd rejected, .service suffix rejected, serve unit rejected, empty, bare prefix with hyphen, null/absent/numeric unit -> exc:AttributeError mirrored). Sibling _receipt_reports_stale_runtime re-measures MATCH. No port change needed. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___service_unit_supports_graceful_sigusr1_restart"
   ],

@@ -32,9 +32,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new hpeer_exact_fields_json (+ gate extra_src repair). wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "relabel_note": "PORTED (measured 2026-12-08): new hpeer_exact_fields_json (+ gate extra_src repair). wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

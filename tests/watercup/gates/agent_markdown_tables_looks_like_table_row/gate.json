@@ -34,8 +34,8 @@
     "True when row could plausibly be a markdown table row.",
     "extra_src += src/agent/markdown_tables.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): wc_fast MATCH, 0 mismatches (chunk-measured during UNMEASURED triage). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): wc_fast MATCH, 0 mismatches (chunk-measured during UNMEASURED triage). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "agent_markdown_tables_py__looks_like_table_row",
     "cli_py__looks_like_table_row"

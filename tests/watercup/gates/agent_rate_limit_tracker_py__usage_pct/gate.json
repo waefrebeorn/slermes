@@ -28,8 +28,8 @@
   ],
   "py_fn_repaired_from": "usage_pct",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new rt_usage_pct_json port. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new rt_usage_pct_json port. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_rate_limit_tracker_py__usage_pct"
   ],

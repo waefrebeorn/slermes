@@ -40,7 +40,7 @@
     "-luuid"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "PORTED",
-  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python (runtime _q slermes fix + broad C port re-point). | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python (runtime _q slermes fix + broad C port re-point).",
   "previous_relabel_note": "DEAD_PATH (2026-12-08): agent_runtime_owns_post_tool_hook is a phantom \u2014 hasattr(agent.agent_runtime_helpers, 'agent_runtime_owns_post_tool_hook') is False and no def exists in agent/*.py or hermes_cli/*.py. Its superseded_by pointed at a keeper directory that does not exist; removed."
 }

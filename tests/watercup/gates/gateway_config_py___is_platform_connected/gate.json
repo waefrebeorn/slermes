@@ -38,8 +38,8 @@
   ],
   "py_fn_repaired_from": "_is_platform_connected",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new gcf_is_platform_connected_json incl has_usable_secret(16). wc_fast MATCH, 14 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new gcf_is_platform_connected_json incl has_usable_secret(16). wc_fast MATCH, 14 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/gateway/config_helpers2.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

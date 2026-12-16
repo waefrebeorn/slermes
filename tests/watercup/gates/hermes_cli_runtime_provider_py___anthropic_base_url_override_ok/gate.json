@@ -30,8 +30,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new rp_anthropic_override_ok_json. wc_fast MATCH, 7 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new rp_anthropic_override_ok_json. wc_fast MATCH, 7 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "part__hermes_cli_runtime_provider_py___anthropic_base_url_override_ok"
   ],

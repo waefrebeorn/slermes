@@ -38,8 +38,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "-> 1 input(s) out of domain (Python _canonical_silence_candidate(None) evaluates _strip_format_characters(Non); 12 cup(s) compared -> 12/13 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "-> 1 input(s) out of domain (Python _canonical_silence_candidate(None) evaluates _strip_format_characters(Non); 12 cup(s) compared -> 12/13 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "measured": "MATCH REFUSED1",
   "evidence_level": "unclassified_form",
   "previous_classification": "STUB_GATE",

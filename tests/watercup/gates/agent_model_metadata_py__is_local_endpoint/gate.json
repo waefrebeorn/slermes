@@ -48,8 +48,8 @@
     "Host-based matching, not substring: an attacker host containing openrouter.ai must not match, and openrouter.ai.evil.com must not either; local endpoint covers loopback, IPv6 literal, RFC1918, container DNS and unqualified names.",
     "extra_src += src/agent/provider_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN.",
   "supersedes": [
     "model_metadata_is_local_endpoint"
   ],

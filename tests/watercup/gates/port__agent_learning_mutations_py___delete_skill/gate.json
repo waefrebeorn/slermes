@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "-> all 4 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "-> all 4 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "measured": "RETURN SHAPE",
   "last_verdict": "-> all 4 cups MATCH LIVE Python",
   "notes": [

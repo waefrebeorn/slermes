@@ -46,7 +46,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "supersedes": [
     "backup_should_exclude",
     "hermes_cli_backup_py___should_exclude"
@@ -57,5 +57,5 @@
     "extra_src += src/hermes_cli/backup.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 20 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work)."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

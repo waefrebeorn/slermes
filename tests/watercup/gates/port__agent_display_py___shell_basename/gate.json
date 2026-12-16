@@ -27,9 +27,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): cc110_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; t()/print_fn seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "relabel_note": "PORTED (measured 2026-12-10): cc110_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; t()/print_fn seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

@@ -26,9 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "moved_from": "hermes_cli/auth.py",

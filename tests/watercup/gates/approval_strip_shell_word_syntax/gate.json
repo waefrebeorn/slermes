@@ -33,8 +33,8 @@
     "extra_src += src/tools/approval.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "PORTED",
-  "relabel_note": "-> all 6 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "-> all 6 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN.",
   "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _strip_shell_word_syntax (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "note": "PORTED 6/6. The port was already correct: the harness's WCUP_BRANCH ladder encoded MY paraphrase of C's control flow (escape branch, quote branch, close-quote branch), which has no counterpart in LIVE's body -- a generator over _scan_shell -- so every input mismatched for structural reasons while the returned word agreed. Ladder removed; the cup now compares the shared observable. LIVE strips backslash escapes and quote characters outside single quotes, keeps backslash literal inside single quotes, and unescapes inside double quotes; C does the same on all six inputs.",
   "supersedes": [

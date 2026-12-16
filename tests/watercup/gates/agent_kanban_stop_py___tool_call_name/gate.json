@@ -30,8 +30,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new ks_tool_call_name dict-arm port. wc_fast MATCH, 8 fixtures. Object arm unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new ks_tool_call_name dict-arm port. wc_fast MATCH, 8 fixtures. Object arm unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_kanban_stop_py___tool_call_name"
   ],

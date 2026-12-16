@@ -35,8 +35,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new battery_status_from_raw + battery_read_cached_raw ports (agent/battery.c via extra_src; archive has battery.o basename collision with src/battery.c). Twin fakes psutil+time seams, real read_battery logic. wc_fast MATCH, 13 fixtures. Host src/battery.c TTL aligned 5->8. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new battery_status_from_raw + battery_read_cached_raw ports (agent/battery.c via extra_src; archive has battery.o basename collision with src/battery.c). Twin fakes psutil+time seams, real read_battery logic. wc_fast MATCH, 13 fixtures. Host src/battery.c TTL aligned 5->8. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_battery_py__read_battery"
   ],

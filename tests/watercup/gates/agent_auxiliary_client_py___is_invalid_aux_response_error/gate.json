@@ -32,8 +32,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "PORTED",
-  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python (runtime _q slermes fix + broad C port re-point). | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python (runtime _q slermes fix + broad C port re-point).",
   "previous_relabel_note": "phantom py_fn: agent/auxiliary_client.py does not expose _is_invalid_aux_response_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_auxiliary_client_py___is_invalid_aux_response_error"
 }

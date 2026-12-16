@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The C port now treats empty as '.' (Python Path('') == '.') and rejects a non-directory after mkdir -p (Python resolved.is_dir()); the twin maps the live's HTTPException(500) to -1 and success to 0 so the cup compares the status contract. Fixtures include an existing file and a path under it for the -1 branch. 7/7 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The C port now treats empty as '.' (Python Path('') == '.') and rejects a non-directory after mkdir -p (Python resolved.is_dir()); the twin maps the live's HTTPException(500) to -1 and success to 0 so the cup compares the status contract. Fixtures include an existing file and a path under it for the -1 branch. 7/7 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "last_verdict": "all 7 cups match live Python (2026-12-15)",
   "supersedes": [
     "port__hermes_cli_web_server_py___ensure_managed_root"

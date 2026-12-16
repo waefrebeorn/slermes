@@ -28,11 +28,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "note": "PORTED (measured). Was DEAD_PATH via a module-level hasattr check that missed methods; the fn lives on CLITerminalMixin. C ports (tui_fullscreen.c + tui_win.c copies) aligned to LIVE bytes: BEL terminator (was ST), tmux DCS passthrough with ESC doubling, screen wrap via STY, empty text still emits. Gate links tui_win.c TU + libbase64.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 5 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work)."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

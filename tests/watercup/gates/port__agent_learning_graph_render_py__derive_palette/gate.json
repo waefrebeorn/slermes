@@ -27,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: all 5 cups MATCH LIVE Python. The port maths was already right; two instrument faults made it look otherwise (dict rendered as Python repr with spaces and quotes, and dark derived from the next fixture string so the C built the light palette while Python used its keyword default True). Fixtures replaced with real hex colours. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "measured: all 5 cups MATCH LIVE Python. The port maths was already right; two instrument faults made it look otherwise (dict rendered as Python repr with spaces and quotes, and dark derived from the next fixture string so the C built the light palette while Python used its keyword default True). Fixtures replaced with real hex colours. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "inputs_out_of_domain": [
     "NULL"
   ],

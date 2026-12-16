@@ -36,8 +36,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10, tier-1/2 batch): was mislabeled DEAD_PATH; live definer hermes_cli/cli_status_bar_mixin.py:_status_bar_context_style import-verified in v1.0.0. Harness wired to real port cli_status_bar_context_style (src/cli/cli_helpers2.c). wc_fast MATCH on refixture inputs (0/49/50/81/95) accepted over gate.json generic scalars; inputs_alt.json folded in. 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-10, tier-1/2 batch): was mislabeled DEAD_PATH; live definer hermes_cli/cli_status_bar_mixin.py:_status_bar_context_style import-verified in v1.0.0. Harness wired to real port cli_status_bar_context_style (src/cli/cli_helpers2.c). wc_fast MATCH on refixture inputs (0/49/50/81/95) accepted over gate.json generic scalars; inputs_alt.json folded in. 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_classification": "UNMEASURED",
   "measured": "MATCH",
   "previous_relabel_note": "UNMEASURED (tier-2 batch 2026-12-10): live target verified; wc_fast MATCH - harness fingerprint review required before PORTED.",

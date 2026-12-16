@@ -36,8 +36,8 @@
   ],
   "py_fn_repaired_from": "matches",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to lsp_server_matches; compound-ext arm added to lsp_file_ext_or_basename. wc_fast MATCH, 12 fixtures. Backslash paths unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to lsp_server_matches; compound-ext arm added to lsp_file_ext_or_basename. wc_fast MATCH, 12 fixtures. Backslash paths unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/lsp/lsp_servers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

@@ -27,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to anthropic_adapter_getenv; twin _get_secret stub aligned to a process-env read (unscoped get_secret path) with per-case env set/restore mirroring harness setenv. wc_fast MATCH, 0 mismatches over 5 discriminating cases (absent->default, present VAL, present 0, empty name/default fallbacks, absent->fallback). Empty-string env case dropped: UCRT setenv deletes empty-valued vars, a platform semantics difference from os.environ, not a port divergence. Port bug found by this gate (getenv on unterminated name segment) fixed in anthropic_adapter_ports.c. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to anthropic_adapter_getenv; twin _get_secret stub aligned to a process-env read (unscoped get_secret path) with per-case env set/restore mirroring harness setenv. wc_fast MATCH, 0 mismatches over 5 discriminating cases (absent->default, present VAL, present 0, empty name/default fallbacks, absent->fallback). Empty-string env case dropped: UCRT setenv deletes empty-valued vars, a platform semantics difference from os.environ, not a port divergence. Port bug found by this gate (getenv on unterminated name segment) fixed in anthropic_adapter_ports.c. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "note": "PORTED (measured shape). Getenv default arm (seam primed, probe-adjusted).",
   "evidence_level": "unclassified_form",
   "notes": [

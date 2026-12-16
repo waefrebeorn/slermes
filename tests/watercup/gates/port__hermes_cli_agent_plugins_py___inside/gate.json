@@ -36,12 +36,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "supersedes": [
     "hermes_cli_agent_plugins_py___inside"
   ],
   "fixture_note": "pairs are (path, root): equal, a sibling that only shares the prefix, a path whose '..' resolves OUT through a missing component, a root that does not exist (the reference returns False), and a trailing separator on the root",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 10 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work)."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

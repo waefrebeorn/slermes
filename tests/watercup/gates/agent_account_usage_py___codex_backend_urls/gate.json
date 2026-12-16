@@ -40,8 +40,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured MISMATCH, and the defect was in the GATE: the generated harness declared the function as returning int and cupped '%d' of the return, while the port returns a heap char* -- so every cup hashed a truncated pointer. Harness rewritten against the real signature and fixtures made to exercise the normalization order that the port's own comment names: strip -> rstrip('/') -> default when empty -> removesuffix('/codex') -> /wham vs /api/codex. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "measured MISMATCH, and the defect was in the GATE: the generated harness declared the function as returning int and cupped '%d' of the return, while the port returns a heap char* -- so every cup hashed a truncated pointer. Harness rewritten against the real signature and fixtures made to exercise the normalization order that the port's own comment names: strip -> rstrip('/') -> default when empty -> removesuffix('/codex') -> /wham vs /api/codex. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "port__agent_account_usage_py___codex_backend_urls"

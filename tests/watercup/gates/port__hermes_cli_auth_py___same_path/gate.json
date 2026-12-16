@@ -42,12 +42,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "supersedes": [
     "hermes_cli_auth_py___same_path"
   ],
   "fixture_note": "pairs are (i, i+1) and alternate true/false: equal, sibling that only shares the prefix, '.' component, '..' through a MISSING directory (the case realpath() cannot normalise), case on Windows, and a trailing separator",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 10 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work)."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

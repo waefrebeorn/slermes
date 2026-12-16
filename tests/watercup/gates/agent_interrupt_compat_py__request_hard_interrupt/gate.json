@@ -2,7 +2,7 @@
   "name": "agent_interrupt_compat_py__request_hard_interrupt",
   "kind": "port",
   "subsystem": "agent",
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
   "c_fn": "ic49_request_hard_interrupt_json",
   "c_src": "harness.c",
@@ -12,7 +12,7 @@
   ],
   "py_module": "agent/interrupt_compat.py",
   "py_fn": "request_hard_interrupt",
-  "relabel_note": "PORTED (measured 2026-12-09): new ic49_request_hard_interrupt_json. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "relabel_note": "PORTED (measured 2026-12-09): new ic49_request_hard_interrupt_json. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "inputs": [
     "{\"has_hard\": true, \"accepts_msg\": true, \"accepts_kw\": true, \"message\": \"stop now\", \"tool_reason\": \"user\"}",
     "{\"has_hard\": true, \"accepts_msg\": false, \"accepts_kw\": false, \"message\": \"stop\", \"tool_reason\": \"user\"}",

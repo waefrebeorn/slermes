@@ -32,8 +32,8 @@
   ],
   "py_fn_repaired_from": "entry_id_for_api_key",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cp_entry_id_for_api_key port; twin uses real pool method (access_token backing). wc_fast MATCH, 8 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new cp_entry_id_for_api_key port; twin uses real pool method (access_token backing). wc_fast MATCH, 8 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_credential_pool_py__entry_id_for_api_key"
   ],

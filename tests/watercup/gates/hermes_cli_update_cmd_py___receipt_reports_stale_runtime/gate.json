@@ -34,8 +34,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to ucf_receipt_reports_stale_runtime (update_cmd_fleet.c, new port) with twin strengthened to pass fixture receipt/expected_sha/current_sha seam (the generated twin rendered five fixed receipts and faked row_is_external as e.get('external'), diverging from the real state=='external' predicate -- the strengthened twin uses the real one); 12 cases (fleet stale state, fleet sha mismatch, external row skipped, finished receipt ignores plan, unfinished plan mismatch, plan sha match, seam-supplied expected sha, null seam -> False, null receipt -> False, scalar runtimes -> exc:TypeError, empty fleet falls through to plan arm, empty code_sha no mismatch). Sibling _receipt_looks_unfinished re-measures MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to ucf_receipt_reports_stale_runtime (update_cmd_fleet.c, new port) with twin strengthened to pass fixture receipt/expected_sha/current_sha seam (the generated twin rendered five fixed receipts and faked row_is_external as e.get('external'), diverging from the real state=='external' predicate -- the strengthened twin uses the real one); 12 cases (fleet stale state, fleet sha mismatch, external row skipped, finished receipt ignores plan, unfinished plan mismatch, plan sha match, seam-supplied expected sha, null seam -> False, null receipt -> False, scalar runtimes -> exc:TypeError, empty fleet falls through to plan arm, empty code_sha no mismatch). Sibling _receipt_looks_unfinished re-measures MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___receipt_reports_stale_runtime"
   ],

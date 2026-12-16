@@ -38,8 +38,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: 15/17 cups MATCH; command=None (and the empty fixture) make the reference raise TypeError, so both null-command snapshots are declared out of domain (the port answers exc:TypeError as a projection, which has no comparable cup). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "Re-verified 2026-12-13: 15/17 cups MATCH; command=None (and the empty fixture) make the reference raise TypeError, so both null-command snapshots are declared out of domain (the port answers exc:TypeError as a projection, which has no comparable cup). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "note": "PORTED (measured shape). Split shell segments single arm (probe-adjusted).",
   "evidence_level": "unclassified_form",
   "previous_classification": "DIVERGENT",

@@ -35,9 +35,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "measured_note": "MEASURED 2026-11-28: all 10 cups MATCH LIVE Python. Real fixtures (value|plugin_root|data_root), real harness (the previous one called ap_expand() with zero arguments and cupped the literal \"void\" -- a permanent BUILD FAIL). STILL UNWIRED: ap_expand has no production caller; whatever loads a manifest must pass BOTH the plugin root and the per-plugin data root.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 10 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work)."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

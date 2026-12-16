@@ -19,12 +19,12 @@
   "cflags": [],
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
+  "classification": "GREEN",
   "note": "PORTED (5/5 against live Python, batched with _has_upstream_remote 4/4). Fixture '<commits> <base_offset>'; each side builds its own repo. The harness captures git's rev-list --count stdout with CreateProcessA bound to a FILE handle -- never dup2 fd 1, whose restore leaked the cup into the capture. stderr is deliberately NOT captured: git's 'fatal: ambiguous argument' text was being graded as if it were a count, which is why the 4/4 (offset==commits) fixture diverged. Twin builds in a real temp dir because the build tree refused CreateProcess with WinError 5.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/update_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work)."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

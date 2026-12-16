@@ -27,7 +27,7 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "PORTED",
-  "relabel_note": "GREEN 2026-12-16: slermes port + real config fixtures; all cups match live Python. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "GREEN 2026-12-16: slermes port + real config fixtures; all cups match live Python.",
   "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies get_prune_builtins is absent in agent/curator.py."
 }

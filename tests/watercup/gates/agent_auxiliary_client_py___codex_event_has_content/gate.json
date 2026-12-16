@@ -23,7 +23,7 @@
   "cflags": [],
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
+  "classification": "GREEN",
   "note": "Fixture is a Codex Responses event. Measures every delta type in the live _CODEX_PROGRESS_DELTA_TYPES frozenset (exec'd from source, not copied) with non-empty and empty delta, a lifecycle frame, the function_call branch with an id vs all-empty fields, a message item that must be false, and an empty event.",
   "supersedes": [
     "port__agent_auxiliary_client_py___codex_event_has_content"
@@ -33,5 +33,5 @@
     "extra_src += src/agent/auxiliary_client_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 9 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work)."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

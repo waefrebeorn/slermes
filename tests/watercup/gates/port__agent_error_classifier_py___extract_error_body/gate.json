@@ -28,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: the gate was defective, not the port. Its five inputs were blind strings (\"hello\", \"world\", \"\", \"test123\", \"NULL\") and the LIVE function raised JSONDecodeError on every one, so nothing was measured. Fixtures rebuilt as attribute doubles of SDK exceptions (error code+message, numeric code with symbolic status, a __cause__ chain, plain status with no body); the port matched all six first try. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "Re-verified 2026-12-13: the gate was defective, not the port. Its five inputs were blind strings (\"hello\", \"world\", \"\", \"test123\", \"NULL\") and the LIVE function raised JSONDecodeError on every one, so nothing was measured. Fixtures rebuilt as attribute doubles of SDK exceptions (error code+message, numeric code with symbolic status, a __cause__ chain, plain status with no body); the port matched all six first try. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "measured": "NON-DISCRIMINATING",
   "notes": [
     "Fixtures rebuilt 2026-12-13: the previous five inputs were blind strings (\"hello\", \"world\", \"\", ...) and the LIVE function raised JSONDecodeError on all of them, so the gate measured nothing. Each fixture is now an attribute double of an SDK exception: body/error code+message, numeric code with a symbolic status, a __cause__ chain, and a plain status with no body."

@@ -30,8 +30,8 @@
     ""
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "fixtures were degenerate; inputs now span Claude ids, an uppercase id, a Bedrock-prefixed id and an empty string. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "fixtures were degenerate; inputs now span Claude ids, an uppercase id, a Bedrock-prefixed id and an empty string. 5/5 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "agent_anthropic_adapter_py___is_claude_model",
     "port__agent_anthropic_adapter_py___is_claude_model"

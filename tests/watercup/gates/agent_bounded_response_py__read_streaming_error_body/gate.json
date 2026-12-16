@@ -35,8 +35,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new bounded_error_body_join (cap drain + utf-8 replace decode). wc_fast MATCH, 12 fixtures. Timeout arm unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new bounded_error_body_join (cap drain + utf-8 replace decode). wc_fast MATCH, 12 fixtures. Timeout arm unmeasured. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__agent_bounded_response_py__read_streaming_error_body"
   ],

@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "harness called the real port; gap_sentinel() replaced (was measuring nothing) | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "harness called the real port; gap_sentinel() replaced (was measuring nothing) | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

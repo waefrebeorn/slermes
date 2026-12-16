@@ -29,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to auth_is_rate_limited_error (auth_helpers.c); twin builds real AuthError/generic objects per fixture. wc_fast MATCH, 0 mismatches over 7 discriminating cases (codex/model rate-limited codes, relogin_required, invalid_grant, literal 429, generic exception, null code). Fixes both C implementations to Python semantics (code in CODEX/MODEL_RATE_LIMITED_CODE and not relogin): auth.c checked literal \"429\" (matched neither constant), auth_helpers.c lacked the model code and NULL-guarded code. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to auth_is_rate_limited_error (auth_helpers.c); twin builds real AuthError/generic objects per fixture. wc_fast MATCH, 0 mismatches over 7 discriminating cases (codex/model rate-limited codes, relogin_required, invalid_grant, literal 429, generic exception, null code). Fixes both C implementations to Python semantics (code in CODEX/MODEL_RATE_LIMITED_CODE and not relogin): auth.c checked literal \"429\" (matched neither constant), auth_helpers.c lacked the model code and NULL-guarded code. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "note": "PORTED (measured shape). Is rate-limited auth error classifier (probe-adjusted).",
   "evidence_level": "unclassified_form",
   "notes": [

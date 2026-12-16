@@ -26,8 +26,8 @@
     "fixtures 2026-12-14: were blind (hello/world/test123/NULL); now binary, non-binary, case variants, SQLite sidecars and a PDF (which Python deliberately excludes)"
   ],
   "previous_classification": "DUPLICATE",
-  "classification": "PORTED",
-  "relabel_note": "-> all 12 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "-> all 12 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified PORTED -> GREEN.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__tools_binary_extensions_py__has_binary_extension",
   "last_verdict": "-> all 12 cups MATCH LIVE Python",

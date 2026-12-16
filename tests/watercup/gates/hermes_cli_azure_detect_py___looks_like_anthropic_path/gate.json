@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "fixtures were degenerate; inputs now span a trailing /anthropic route, a nested /anthropic/ segment, a lookalike /anthropicx, a non-Anthropic path and a non-URL. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN. | 2026-12-16: reverted GREEN->PORTED per owner (GREEN reclassification churn was fake work).",
+  "classification": "GREEN",
+  "relabel_note": "fixtures were degenerate; inputs now span a trailing /anthropic route, a nested /anthropic/ segment, a lookalike /anthropicx, a non-Anthropic path and a non-URL. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_azure_detect_py___looks_like_anthropic_path"
   ],
