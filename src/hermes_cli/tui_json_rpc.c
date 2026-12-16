@@ -22,8 +22,8 @@
 #include "../../include/hermes_json.h"
 #include "../../include/pet.h"
 #include <sqlite3.h>
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ── Database cache ── */
 static sqlite3 *tui_db = NULL;

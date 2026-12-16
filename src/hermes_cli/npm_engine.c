@@ -18,15 +18,15 @@
 #include <sys/wait.h>
 #include <sys/types.h>
 #include "libjson/json.h"
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -379,7 +379,7 @@ bool ne_upgrade_managed_npm(const char *npm, const char *npm_range,
     }
 
     /* Create temp dir */
-    char tmpdir[1024]; snprintf(tmpdir, sizeof(tmpdir), "%s/hermes-npm-upgrade-XXXXXX", hermes_temp_dir_cached());
+    char tmpdir[1024]; snprintf(tmpdir, sizeof(tmpdir), "%s/hermes-npm-upgrade-XXXXXX", slermes_temp_dir_cached());
     if (mkdtemp(tmpdir) == NULL) {
         if (!quiet) fprintf(stderr, "  ✗ Could not create temp dir\n");
         return false;

@@ -36,18 +36,18 @@
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
 static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
-    extern void hermes_temp_dir(char *, size_t);
+    extern void slermes_temp_dir(char *, size_t);
     char td[1024];
-    hermes_temp_dir(td, sizeof(td));
+    slermes_temp_dir(td, sizeof(td));
     snprintf(buf, sz, "%s/%s", td, name);
 }
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -1008,7 +1008,7 @@ static void ww_detector_halt_locked(ww_detector_t *det)
     /* Create the stop marker so the Python capture loop exits; the C
      * reader thread then falls out of fgets and can be joined. */
     char stop_file[96];
-    snprintf(stop_file, sizeof(stop_file), "%s/hermes-ww-stop-%ld", hermes_temp_dir_cached(), (long)getpid());
+    snprintf(stop_file, sizeof(stop_file), "%s/hermes-ww-stop-%ld", slermes_temp_dir_cached(), (long)getpid());
     FILE *mf = fopen(stop_file, "w");
     if (mf) fclose(mf);
     pthread_t th = det->thread;
@@ -1069,7 +1069,7 @@ void *ww_detector_run(void *arg)
 
     /* Stop marker so the Python capture loop can exit on halt. */
     char stop_file[96];
-    snprintf(stop_file, sizeof(stop_file), "%s/hermes-ww-stop-%ld", hermes_temp_dir_cached(), (long)getpid());
+    snprintf(stop_file, sizeof(stop_file), "%s/hermes-ww-stop-%ld", slermes_temp_dir_cached(), (long)getpid());
     unlink(stop_file);
 
     /* Build the capture command. The mic loop + ML inference run in the
@@ -1670,7 +1670,7 @@ bool ww_engine_process(ww_engine_t *eng, const int16_t *frame, size_t n)
      * the verdict captured on stdout; the C side applies the shared
      * confirmation-streak policy — the engine-rule part, not model math. */
     char tmp[64];
-    snprintf(tmp, sizeof(tmp), "%s/hermes-ww-frame-%ld.bin", hermes_temp_dir_cached(), (long)getpid());
+    snprintf(tmp, sizeof(tmp), "%s/hermes-ww-frame-%ld.bin", slermes_temp_dir_cached(), (long)getpid());
 
     FILE *out = fopen(tmp, "wb");
     if (!out) return false;

@@ -15,14 +15,14 @@
 #include <libgen.h>
 #include <fnmatch.h>
 #include <ctype.h>
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 /* True when path == root or under root/ (root trailing separators ignored). */
@@ -459,7 +459,7 @@ bool is_safe_path(const char *path) {
         /* Resolved path must be under HOME, /tmp/, or /dev/ */
         const char *home = getenv("HOME");
         bool under_home = home && strncmp(resolved, home, strlen(home)) == 0;
-        bool under_tmp = path_under_root(resolved, hermes_temp_dir_cached());
+        bool under_tmp = path_under_root(resolved, slermes_temp_dir_cached());
         bool under_dev = strncmp(resolved, "/dev/", 5) == 0;
         bool under_proc_self = strncmp(resolved, "/proc/self/", 11) == 0;
         free(resolved);
@@ -476,7 +476,7 @@ bool is_safe_path(const char *path) {
         hermes_user_home(homebuf, sizeof(homebuf));
         if (path[0] == '/' && strncmp(path, homebuf, strlen(homebuf)) != 0) {
             /* Allow temp dir and common paths */
-            if (!path_under_root(path, hermes_temp_dir_cached()) && strncmp(path, "/dev/", 5) != 0)
+            if (!path_under_root(path, slermes_temp_dir_cached()) && strncmp(path, "/dev/", 5) != 0)
                 return false;
         }
     }

@@ -10,9 +10,9 @@
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
 static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
-    extern void hermes_temp_dir(char *, size_t);
+    extern void slermes_temp_dir(char *, size_t);
     char td[1024];
-    hermes_temp_dir(td, sizeof(td));
+    slermes_temp_dir(td, sizeof(td));
     snprintf(buf, sz, "%s/%s", td, name);
 }
 /* ── Revival wave 2: injected seam I/O + Python exception model ─────────────

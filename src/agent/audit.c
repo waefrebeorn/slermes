@@ -20,18 +20,18 @@
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
 static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
-    extern void hermes_temp_dir(char *, size_t);
+    extern void slermes_temp_dir(char *, size_t);
     char td[1024];
-    hermes_temp_dir(td, sizeof(td));
+    slermes_temp_dir(td, sizeof(td));
     snprintf(buf, sz, "%s/%s", td, name);
 }
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -68,7 +68,7 @@ bool audit_init(const char *log_dir) {
     } else {
         const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
-        if (!home) home = hermes_temp_dir_cached();
+        if (!home) home = slermes_temp_dir_cached();
         snprintf(log_path, sizeof(log_path), "%s/.slermes/logs/security.log", home);
 
         /* Ensure logs directory exists */
@@ -89,7 +89,7 @@ bool audit_init(const char *log_dir) {
             pthread_mutex_unlock(&g_audit_mutex);
             return false;
         }
-        snprintf(g_audit_path, sizeof(g_audit_path), "%s/hermes_security.log", hermes_temp_dir_cached());
+        snprintf(g_audit_path, sizeof(g_audit_path), "%s/hermes_security.log", slermes_temp_dir_cached());
     }
 
     setbuf(g_audit_file, NULL); /* Unbuffered */

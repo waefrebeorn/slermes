@@ -31,8 +31,8 @@
 #include <termios.h>
 #include <poll.h>
 #include <fcntl.h>
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 #ifndef _XOPEN_SOURCE
 #define _XOPEN_SOURCE 700
 #endif
@@ -57,12 +57,12 @@ char *daytona_run_command(const char *command, int timeout_sec);
 #include <util.h>
 #endif
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -712,7 +712,7 @@ static char *run_command_docker(const char *command, int timeout_sec,
 
     /* Write command to temp script to avoid shell quoting issues */
     char tmpfile[64];
-    snprintf(tmpfile, sizeof(tmpfile), "%s/hermes_docker_XXXXXX", hermes_temp_dir_cached());
+    snprintf(tmpfile, sizeof(tmpfile), "%s/hermes_docker_XXXXXX", slermes_temp_dir_cached());
     int fd = mkstemp(tmpfile);
     if (fd < 0) {
         char buf[256];
@@ -915,7 +915,7 @@ static char *run_command_docker(const char *command, int timeout_sec,
 /* M35: Modal execution backend — run command via Modal CLI */
 static char *run_command_modal(const char *command, int timeout_sec) {
     if (!command) return strdup("{\"error\": \"No command provided\"}");
-    char tmpfile[1024]; snprintf(tmpfile, sizeof(tmpfile), "%s/hermes_modal_XXXXXX", hermes_temp_dir_cached());
+    char tmpfile[1024]; snprintf(tmpfile, sizeof(tmpfile), "%s/hermes_modal_XXXXXX", slermes_temp_dir_cached());
     int fd = mkstemp(tmpfile);
     if (fd < 0) return strdup("{\"error\": \"mkstemp failed\"}");
 

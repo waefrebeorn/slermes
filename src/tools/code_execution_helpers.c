@@ -33,8 +33,8 @@ static void code_exec_handle_rpc_file(const char *req_path) {
     unlink(req_path);
 }
 #include "hermes_logger.h"
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* PoP: code_exec_assemble_stdout_result @ tools/code_execution_tool.py:_assemble_stdout_result */
 char *code_exec_assemble_stdout_result(const char *stdout_text, const char *stderr_text, int exit_code) {

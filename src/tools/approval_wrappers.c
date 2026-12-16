@@ -11,8 +11,8 @@
 #include <ctype.h>
 #include "hermes_json.h"
 extern void hermes_user_home(char *buf, size_t sz);
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* PoP: appr_u_prepare_smart_approval_observer @ tools/approval.py:_prepare_smart_approval_observer */
 int appr_u_prepare_smart_approval_observer(const char *arg) {

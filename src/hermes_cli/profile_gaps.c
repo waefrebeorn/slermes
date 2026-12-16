@@ -38,12 +38,12 @@
 #include "libjson/json.h"
 #include "port_utils_ports.h"
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -248,7 +248,7 @@ char *profile_export_profile(const char *name) {
     strftime(stamp, sizeof(stamp), "%Y%m%d_%H%M%S", &tm_buf);
 
     char archive_path[PATH_MAX];
-    snprintf(archive_path, sizeof(archive_path), "%s/hermes_profile_%s_%s.tar", hermes_temp_dir_cached(), canon, stamp);
+    snprintf(archive_path, sizeof(archive_path), "%s/hermes_profile_%s_%s.tar", slermes_temp_dir_cached(), canon, stamp);
 
     char cmd[4096];
     snprintf(cmd, sizeof(cmd),

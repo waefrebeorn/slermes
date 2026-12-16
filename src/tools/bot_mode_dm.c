@@ -12,8 +12,8 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <ctype.h>
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,12 +31,12 @@ static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_te
 #include "bot_mode_probe.h"
 #include "bot_mode_dm.h"
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -393,7 +393,7 @@ char *bot_mode_dm_resolve_local_name(const char *target,
  */
 char *bot_mode_dm_write_dm_file(const char *content)
 {
-    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/hermes-dm-XXXXXX.txt", hermes_temp_dir_cached());
+    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/hermes-dm-XXXXXX.txt", slermes_temp_dir_cached());
     int fd = mkstemps(tmpl, 4);
     if (fd < 0)
         return NULL;

@@ -11,8 +11,8 @@
 
 #include "control_socket.h"
 #include "slermes_py_helpers.h"
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 #include "gateway_status.h"
 #include "hermes_crypto.h"
 #include <stdio.h>
@@ -28,10 +28,10 @@ static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_te
 #include <time.h>
 
 /* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -120,7 +120,7 @@ char *control_socket_fallback_socket_path(const char *home)
         return cand;
     }
     free(cand);
-    cand = cs_fmt("%s/hermes-gw-%s.sock", hermes_temp_dir_cached(), h);
+    cand = cs_fmt("%s/hermes-gw-%s.sock", slermes_temp_dir_cached(), h);
     free(h);
     return cand; /* returned even when too long — bind fails non-fatally */
 }

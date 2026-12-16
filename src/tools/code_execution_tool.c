@@ -13,8 +13,8 @@
 #include <unistd.h>
 #include <regex.h>
 #include "hermes_core_types.h"
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* Built-in helpers available inside the sandbox without import. */
 static const char *BUILTIN_HELPERS[] = {"json_parse", "shell_quote", "retry", NULL};

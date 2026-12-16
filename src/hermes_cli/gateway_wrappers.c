@@ -18,10 +18,10 @@
 #include "noc_w5_hermesconst_b6148b.h"
 
 /* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 /* True when path == root or under root/ (root trailing separators ignored). */
@@ -1317,7 +1317,7 @@ int cgw_u_refuse_temp_home_service_write(const char *arg) {
         while (eol < hay + dlen && *eol != '\n' && *eol != '\r' && *eol != '"' && *eol != ' ') eol++;
         {
             static const char *roots[] = {"/tmp/", "/var/tmp/", "/private/tmp/", "/private/var/tmp/"};
-            bool is_temp = path_under_root(val, hermes_temp_dir_cached());
+            bool is_temp = path_under_root(val, slermes_temp_dir_cached());
             size_t ri;
             for (ri = 0; ri < sizeof(roots) / sizeof(roots[0]) && !is_temp; ri++)
                 is_temp = strncmp(val, roots[ri], strlen(roots[ri])) == 0;

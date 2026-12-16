@@ -917,9 +917,9 @@ typedef struct {
 /* FIFO path under the temp dir (was a baked /tmp literal). */
 static const char *rpc_fifo_path(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
+    extern void slermes_temp_dir(char *, size_t);
     char td[1024];
-    hermes_temp_dir(td, sizeof(td));
+    slermes_temp_dir(td, sizeof(td));
     snprintf(buf, sizeof(buf), "%s/slermes-tui-rpc", td);
     return buf;
 }

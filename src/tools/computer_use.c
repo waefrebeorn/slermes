@@ -25,12 +25,12 @@
 #include <unistd.h>
 #include <time.h>
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -210,7 +210,7 @@ static cu_capture_t *x11_capture(const char *mode, const char *app) {
     /* Try ImageMagick import for screenshot */
     if (_has_cmd("import")) {
         char tmp_path[256];
-        snprintf(tmp_path, sizeof(tmp_path), "%s/cu_capture_%d.png", hermes_temp_dir_cached(), getpid());
+        snprintf(tmp_path, sizeof(tmp_path), "%s/cu_capture_%d.png", slermes_temp_dir_cached(), getpid());
 
         char cmd[512];
         snprintf(cmd, sizeof(cmd),
@@ -511,7 +511,7 @@ static cu_capture_t *wayland_capture(const char *mode, const char *app) {
     /* grim -p outputs PNG to stdout; capture -o for the whole screen */
     /* Use grim with no args = full screen, outputs PNG to stdout */
     char tmp_path[256];
-    snprintf(tmp_path, sizeof(tmp_path), "%s/cu_capture_%d.png", hermes_temp_dir_cached(), getpid());
+    snprintf(tmp_path, sizeof(tmp_path), "%s/cu_capture_%d.png", slermes_temp_dir_cached(), getpid());
 
     /* grim captures full screen, writes to file */
     char cmd[1024];

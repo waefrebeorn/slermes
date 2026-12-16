@@ -1325,8 +1325,8 @@ static inline size_t slermes_strlcpy(char *dst, const char *src, size_t cap) {
      * reaches them; delete once hermes_strlcpy is gone. */
     #define hermes_strlcpy slermes_strlcpy
     /* Transition alias: unconverted callers keep compiling until the burn-down
- * reaches them; delete once hermes_temp_dir is gone. */
-#define hermes_temp_dir slermes_temp_dir
+ * reaches them; delete once slermes_temp_dir is gone. */
+#define slermes_temp_dir slermes_temp_dir
 #endif /* HERMES_STRLCPY_DEFINED */
 #ifndef HERMES_STRSTR_LOWER_DEFINED
 #define HERMES_STRSTR_LOWER_DEFINED

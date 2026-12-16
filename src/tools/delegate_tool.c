@@ -24,12 +24,12 @@
 #include "hermes_i18n.h"
 #include "port_delegate_tool_ports.h"
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -671,7 +671,7 @@ int dlg_finalize_child_results(char *results_json,
         int task_index = 0;
         json_t *ti = json_obj_get(entry, "task_index");
         if (ti && ti->type == JSON_NUMBER) task_index = (int)ti->num_val;
-        snprintf(spill_path, sizeof(spill_path), "%s/slermes_subagent_summary_%d.txt", hermes_temp_dir_cached(), task_index);
+        snprintf(spill_path, sizeof(spill_path), "%s/slermes_subagent_summary_%d.txt", slermes_temp_dir_cached(), task_index);
         FILE *fp = fopen(spill_path, "w");
         if (fp) { fputs(s, fp); fclose(fp); }
 

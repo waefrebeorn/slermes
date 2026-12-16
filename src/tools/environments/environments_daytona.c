@@ -14,12 +14,12 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -228,7 +228,7 @@ int cli_tools_environments_daytona__before_execute(
     /* Sync files from remote sandbox to host */
     if (sync_mode && strcmp(sync_mode, "full") == 0) {
         char local_dest[256];
-        snprintf(local_dest, sizeof(local_dest), "%s/daytona_%s_hermes.tar", hermes_temp_dir_cached(), sandbox_id);
+        snprintf(local_dest, sizeof(local_dest), "%s/daytona_%s_hermes.tar", slermes_temp_dir_cached(), sandbox_id);
         cli_tools_environments_daytona__daytona_bulk_download(
             sandbox_id, ".hermes", local_dest);
         /* Actually apply the downloaded tar to the host via the real

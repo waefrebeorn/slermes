@@ -382,7 +382,7 @@
 #include "hermes_auth.h"
 #include <ctype.h>
 extern void hermes_user_home(char *buf, size_t sz);
-extern void hermes_temp_dir(char *buf, size_t sz);
+extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Partial-compress keep-count clamp.

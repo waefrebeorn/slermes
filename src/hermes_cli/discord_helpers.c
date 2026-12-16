@@ -15,7 +15,7 @@
 #include "hermes_logger.h"
 #include "noc_w5_hermesconst_b6148b.h"
 extern void hermes_user_home(char *buf, size_t sz);
-extern void hermes_temp_dir(char *buf, size_t sz);
+extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* PoP: discord_get_bot_token @ tools/discord_tool.py:_get_bot_token */

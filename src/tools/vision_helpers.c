@@ -25,12 +25,12 @@
 #include "base64.h"
 #include "noc_w5_hermesconst_b6148b.h"
 
-/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+/* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
-static const char *hermes_temp_dir_cached(void) {
+static const char *slermes_temp_dir_cached(void) {
     static char buf[1024];
-    extern void hermes_temp_dir(char *, size_t);
-    hermes_temp_dir(buf, sizeof(buf));
+    extern void slermes_temp_dir(char *, size_t);
+    slermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -261,7 +261,7 @@ char *vision_download_image(const char *url, int timeout_sec)
     if (!url || !url[0]) return NULL;
     if (strncmp(url, "http://", 7) != 0 && strncmp(url, "https://", 8) != 0)
         return NULL;
-    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/slermes-vision-dl-XXXXXX", hermes_temp_dir_cached());
+    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/slermes-vision-dl-XXXXXX", slermes_temp_dir_cached());
     int fd = mkstemp(tmpl);
     if (fd < 0) return NULL;
     close(fd);
@@ -289,7 +289,7 @@ char *vision_resize_image_for_vision(const char *path, int max_dim)
     struct stat st;
     if (stat(path, &st) != 0) return NULL;
     char out[PATH_MAX];
-    snprintf(out, sizeof(out), "%s/slermes-vision-resized-XXXXXX", hermes_temp_dir_cached());
+    snprintf(out, sizeof(out), "%s/slermes-vision-resized-XXXXXX", slermes_temp_dir_cached());
     int fd = mkstemp(out);
     if (fd < 0) return NULL;
     close(fd);
@@ -338,7 +338,7 @@ char *vision_rasterize_svg_to_png(const char *svg_path)
 {
     if (!svg_path || !svg_path[0]) return NULL;
     char out[PATH_MAX];
-    snprintf(out, sizeof(out), "%s/slermes-vision-svg-XXXXXX.png", hermes_temp_dir_cached());
+    snprintf(out, sizeof(out), "%s/slermes-vision-svg-XXXXXX.png", slermes_temp_dir_cached());
     /* mkstemps with .png suffix */
     int fd = mkstemps(out, 4);
     if (fd < 0) return NULL;
@@ -377,7 +377,7 @@ char *vision_normalize_to_supported_image(const char *path)
     /* HEIC/AVIF -> JPEG */
     if (strcmp(fmt, "heic") == 0 || strcmp(fmt, "avif") == 0) {
         char out[PATH_MAX];
-        snprintf(out, sizeof(out), "%s/slermes-vision-norm-XXXXXX.jpg", hermes_temp_dir_cached());
+        snprintf(out, sizeof(out), "%s/slermes-vision-norm-XXXXXX.jpg", slermes_temp_dir_cached());
         int fd = mkstemps(out, 4);
         if (fd < 0) return NULL;
         close(fd);

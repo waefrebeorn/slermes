@@ -25,8 +25,8 @@
 #include "browser_tool_platform.h"
 #include "browser_extension_router.h"
 extern void hermes_user_home(char *buf, size_t sz);
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 json_t *browser_supervisor_get_or_start(const char *session_key);
 void browser_supervisor_stop_all(void);
 

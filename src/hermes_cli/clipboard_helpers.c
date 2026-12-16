@@ -16,8 +16,8 @@
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include "cli_hermes_cli.h"
-extern void hermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
+extern void slermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ── Named constants (single source; values mirror LIVE clipboard.py) ── */
 #define CLIP_T_PROBE_S        3    /* _probe timeout=3 (xclip/wl-paste/convert legs) */
