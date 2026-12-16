@@ -32,8 +32,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new gw70_*_json fixture ports in src/gateway/platforms/base_adapter.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-10): new gw70_*_json fixture ports in src/gateway/platforms/base_adapter.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "port__gateway_platforms_base_py__coerce_plaintext_gateway_command"
   ],

@@ -31,9 +31,9 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
+  "classification": "GREEN",
   "dead_python_path": "gateway/platforms/signal_rate_limit.py",
-  "relabel_note": "PORTED (measured 2026-12-08): is_signal port fixed to message-only search. wc_fast MATCH, 8 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-08): is_signal port fixed to message-only search. wc_fast MATCH, 8 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "port__gateway_platforms_signal_rate_limit_py___is_signal_rate_limit_error"

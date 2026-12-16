@@ -30,8 +30,8 @@
   ],
   "py_fn_repaired_from": "_is_animation_url",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to gw_base__is_animation_url. wc_fast MATCH, 6 fixtures.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to gw_base__is_animation_url. wc_fast MATCH, 6 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "supersedes": [
     "port__gateway_platforms_base_py___is_animation_url"
   ],

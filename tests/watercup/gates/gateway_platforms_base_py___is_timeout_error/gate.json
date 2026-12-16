@@ -30,8 +30,8 @@
   ],
   "py_fn_repaired_from": "_is_timeout_error",
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to gwb_is_timeout_error. wc_fast MATCH, 6 fixtures.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to gwb_is_timeout_error. wc_fast MATCH, 6 fixtures. | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/gateway/platforms/base_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
