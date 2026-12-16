@@ -21,7 +21,7 @@
   ],
   "cflags": [],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
+  "classification": "GREEN",
   "note": "PORTED (8/8 against live Python). Replaces a STUB_GATE whose fixtures were 'hello'/'world'. Fixture is argv0 text; both sides build a CalledProcessError with cmd=that text, so this measures the STRING-cmd path the reference actually takes: shlex.split inside _called_process_error_cmd_parts, separator normalisation, the {git, git.exe} set, case folding and gitk/git.cmd negatives. The port needed upd_called_process_error_is_git_str (a shlex-compatible splitter) to be faithful: with the argv-based entry point alone it answered True for 'C:\\Program Files\\Git\\cmd\\git.exe' where the reference answers False.",
   "twin_source_exec": true,
   "supersedes": [
@@ -31,5 +31,6 @@
   "notes": [
     "extra_src += src/hermes_cli/update_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 8 cups MATCH LIVE Python"
+  "last_verdict": "-> all 8 cups MATCH LIVE Python",
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }
