@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
+#include "cli_hermes_cli.h"
 
 /* No C port exists — this is a REAL_GAP function */
 static const char *gap_sentinel(const char *input) {

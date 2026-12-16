@@ -14,7 +14,8 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cli/hermes_cli_agent_b3.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-12): py_fn absent from labeled module by import + hasattr at slermes HEAD 9486eb869; a same-name def elsewhere was not accepted as a move.",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "C port wired (real call hcli_* + header + extra_src builds); Python LIVE hits upstream import defect: bind_session_data_use not defined in tools/connectors/data_use.py (hermes-agent repo) -> ImportError on all inputs",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: cli.py does not expose _print_user_message_preview (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "last_verdict": "CONSTANT DIVERGENCE: C answers bfa598989305bb99 and Python answers 3b93b2ac52061aec on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
