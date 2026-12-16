@@ -35,8 +35,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified)",
+  "classification": "GREEN",
+  "relabel_note": "measured: all cups MATCH LIVE Python (previously unclassified) | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "real__hermes_cli_nous_subscription_py___uses_gateway"
   ],

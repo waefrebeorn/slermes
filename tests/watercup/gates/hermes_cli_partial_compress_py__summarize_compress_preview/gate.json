@@ -7,12 +7,12 @@
   "py_module": "hermes_cli/partial_compress.py",
   "py_fn": "summarize_compress_preview",
   "inputs": [
-      "{\"history\": [{\"role\": \"user\", \"content\": \"hi\"}], \"partial\": false, \"keep_last\": 0, \"focus_topic\": null, \"approx_tokens\": 10}",
-      "{\"history\": [{\"role\": \"user\", \"content\": \"a\"}, {\"role\": \"assistant\", \"content\": \"b\"}], \"partial\": true, \"keep_last\": 1, \"focus_topic\": \"topic\", \"approx_tokens\": 50}",
-      "{\"history\": [{\"role\": \"user\", \"content\": \"c1\"}, {\"role\": \"assistant\", \"content\": \"c2\"}, {\"role\": \"user\", \"content\": \"c3\"}], \"partial\": true, \"keep_last\": 5, \"focus_topic\": null, \"approx_tokens\": 0}",
-      "{\"history\": [{\"role\": \"user\", \"content\": \"d1\"}, {\"role\": \"assistant\", \"content\": \"d2\"}], \"partial\": false, \"keep_last\": 2, \"focus_topic\": \"f\", \"approx_tokens\": 7}",
-      "{\"history\": [], \"partial\": true, \"keep_last\": 1, \"focus_topic\": null, \"approx_tokens\": 0}"
-    ],
+    "{\"history\": [{\"role\": \"user\", \"content\": \"hi\"}], \"partial\": false, \"keep_last\": 0, \"focus_topic\": null, \"approx_tokens\": 10}",
+    "{\"history\": [{\"role\": \"user\", \"content\": \"a\"}, {\"role\": \"assistant\", \"content\": \"b\"}], \"partial\": true, \"keep_last\": 1, \"focus_topic\": \"topic\", \"approx_tokens\": 50}",
+    "{\"history\": [{\"role\": \"user\", \"content\": \"c1\"}, {\"role\": \"assistant\", \"content\": \"c2\"}, {\"role\": \"user\", \"content\": \"c3\"}], \"partial\": true, \"keep_last\": 5, \"focus_topic\": null, \"approx_tokens\": 0}",
+    "{\"history\": [{\"role\": \"user\", \"content\": \"d1\"}, {\"role\": \"assistant\", \"content\": \"d2\"}], \"partial\": false, \"keep_last\": 2, \"focus_topic\": \"f\", \"approx_tokens\": 7}",
+    "{\"history\": [], \"partial\": true, \"keep_last\": 1, \"focus_topic\": null, \"approx_tokens\": 0}"
+  ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/cli/cli_gaps.c"
@@ -28,9 +28,9 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-    "classification": "PORTED",
-    "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The harness declared the json-typed port as int(const char*) and cupped a pointer; it now parses the JSON-object fixture and calls the port, cupping json_dumps_default. The twin's default JSON-object call passes the kwargs and the norm uses json.dumps default separators. Fixtures are real history/partial/keep_last/focus/approx objects. 5/5 cups match live Python.",
-    "last_verdict": "all 5 cups match live Python (2026-12-15)",
+  "classification": "GREEN",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The harness declared the json-typed port as int(const char*) and cupped a pointer; it now parses the JSON-object fixture and calls the port, cupping json_dumps_default. The twin's default JSON-object call passes the kwargs and the norm uses json.dumps default separators. Fixtures are real history/partial/keep_last/focus/approx objects. 5/5 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "last_verdict": "all 5 cups match live Python (2026-12-15)",
   "supersedes": [
     "port__hermes_cli_partial_compress_py__summarize_compress_preview"
   ],
