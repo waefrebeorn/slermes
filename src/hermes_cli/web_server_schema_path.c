@@ -793,7 +793,8 @@ char **ws_media_serve_roots(void) {
  */
 /* PoP: ws_ensure_managed_root @ hermes_cli/web_server_files.py:_ensure_managed_root */
 int ws_ensure_managed_root(const char *path) {
-    if (!path || !*path) return -1;
+    if (!path) return -1;
+    if (!*path) path = ".";   /* Python: Path("") is "." and succeeds */
     /* Expand user */
     char expanded[4096];
     if (path[0] == '~' && (path[1] == '/' || path[1] == '\0')) {
@@ -819,6 +820,11 @@ int ws_ensure_managed_root(const char *path) {
         *slash = '/';
     }
     if (mkdir(p, 0755) != 0 && errno != EEXIST) {
+        free(p);
+        return -1;
+    }
+    struct stat st;
+    if (stat(p, &st) != 0 || !S_ISDIR(st.st_mode)) {   /* Python: resolved.is_dir() */
         free(p);
         return -1;
     }
