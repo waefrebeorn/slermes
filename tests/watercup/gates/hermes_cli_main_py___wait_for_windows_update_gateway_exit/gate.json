@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python",
+  "classification": "GREEN",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
