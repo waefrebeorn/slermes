@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/env_loader.py",
   "py_fn": "_load_dotenv_with_fallback",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "C:/Users/eman5/slermes/.testbin/envfix\\valid.env",
+    "C:/Users/eman5/slermes/.testbin/envfix\\quoted.env",
+    "C:/Users/eman5/slermes/.testbin/envfix\\comments.env",
+    "C:/Users/eman5/slermes/.testbin/envfix\\invalid.env",
+    "C:/Users/eman5/slermes/.testbin/envfix\\empty.env"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
+  "previous_classification": "STUB_GATE",
   "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "relabel_note": "STUB_GATE 2026-12-16: the C port is a mock (prints and returns a constant, never reads the file); with real .env fixtures the live returns a constant too, so the gate reports CONSTANT DIVERGENCE and cannot discriminate branches. Needs the real port (read .env, utf-8->latin-1 fallback, sanitize) and fixtures that vary the return before it is a parity verdict.",
   "supersedes": [
     "port__hermes_cli_env_loader_py___load_dotenv_with_fallback"
   ],
