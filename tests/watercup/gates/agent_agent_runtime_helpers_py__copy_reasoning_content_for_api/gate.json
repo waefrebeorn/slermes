@@ -2,7 +2,7 @@
   "name": "agent_agent_runtime_helpers_py__copy_reasoning_content_for_api",
   "kind": "port",
   "subsystem": "agent",
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "STUB_GATE",
   "c_fn": "ar49_copy_reasoning_content_for_api_json",
   "c_src": "harness.c",
@@ -12,7 +12,7 @@
   ],
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "copy_reasoning_content_for_api",
-  "relabel_note": "PORTED (measured 2026-12-09): new ar49_copy_reasoning_content_for_api_json. wc_fast MATCH, 2 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-09): new ar49_copy_reasoning_content_for_api_json. wc_fast MATCH, 2 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "inputs": [
     "{\"source\": {\"content\": \"hi\", \"reasoning_content\": \"pad\"}, \"api\": {\"content\": \"hi\"}, \"route\": [\"deepseek\", true]}",
     "{\"source\": {\"role\": \"assistant\"}, \"api\": {}, \"route\": []}"

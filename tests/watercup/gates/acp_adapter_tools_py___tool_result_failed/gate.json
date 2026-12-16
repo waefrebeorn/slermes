@@ -29,8 +29,8 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
-  "relabel_note": "port bug: the C only tested an \"ok\" boolean and treated unparseable input as failed, so every input collapsed to one cup. Rewritten to the full reference: executor-error prefix, exit_code/returncode, ok/success false, non-dict stays success. 6/6 MATCH.",
+  "classification": "GREEN",
+  "relabel_note": "port bug: the C only tested an \"ok\" boolean and treated unparseable input as failed, so every input collapsed to one cup. Rewritten to the full reference: executor-error prefix, exit_code/returncode, ok/success false, non-dict stays success. 6/6 MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }
