@@ -29,11 +29,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "note": "PORTED (measured). Harness was a gap_sentinel constant while the real port already existed as w17_clitermina_e2aba1_should_auto_attach_clipboard_image in cli_terminal_input.c; rewired to call it. LIVE: not pasted_text.strip() -- whitespace-only pastes auto-attach.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/cli_terminal_input.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 7 cups MATCH LIVE Python"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python",
+  "relabel_note": " | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

@@ -36,9 +36,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "GATE_DEFECT",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cli_apply_backslash_cont_json. wc_fast MATCH, 5 fixtures (hex-wrapped).",
+  "relabel_note": "PORTED (measured 2026-12-08): new cli_apply_backslash_cont_json. wc_fast MATCH, 5 fixtures (hex-wrapped). | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
   "evidence_level": "unclassified_form",
   "moved_from": "cli.py",
   "notes": [
