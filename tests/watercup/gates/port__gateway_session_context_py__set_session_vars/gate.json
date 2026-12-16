@@ -29,9 +29,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "GREEN",
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Both sides set session vars then read back the 7 fields the port models: Python get_session_env (contextvar-first), C getenv. Subset scope: the other 12 Python vars (source/chat_type/session_id/profile/actor...) have no C port fields and are unmeasured. 4 fixtures. wc_fast MATCH.",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Both sides set session vars then read back the 7 fields the port models: Python get_session_env (contextvar-first), C getenv. Subset scope: the other 12 Python vars (source/chat_type/session_id/profile/actor...) have no C port fields and are unmeasured. 4 fixtures. wc_fast MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }
