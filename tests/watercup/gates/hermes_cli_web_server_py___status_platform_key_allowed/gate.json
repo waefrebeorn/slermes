@@ -28,7 +28,7 @@
   ],
   "previous_classification": "UNMEASURED",
   "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: no Python implementation `_status_platform_key_allowed` exists in hermes_cli/web_routers/status.py (grep finds no def). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE.",
+  "relabel_note": "GAP 2026-12-16: no Python implementation exists for this gate's py_fn (grep across the labeled module finds no `def`). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE.",
   "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
   "supersedes": [
     "port__hermes_cli_web_server_py___status_platform_key_allowed"
