@@ -187,9 +187,8 @@ static json_t *parse_string(parse_ctx *ctx) {
 /* Route all double formatting through json_float_repr(), which is the existing
  * byte-for-byte CPython float-repr (see its full comment below). That keeps
  * integral values as "1.0"/"0.0" (CPython json.dumps keeps the .0) and avoids
- * the old "%.0f"/"%.17g" heuristic. */
-static int json_float_repr(double v, char *buf, size_t cap);
-
+ * the old "%.0f"/"%.17g" heuristic. json.h already declares json_float_repr,
+ * so no forward declaration is needed here. */
 static void json_double_text(char *buf, size_t cap, double v) {
     json_float_repr(v, buf, cap);
 }
