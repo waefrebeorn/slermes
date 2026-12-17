@@ -106,12 +106,16 @@ char *igr_register_decide(const json_t *fx) {
     const char *cls_name = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
     const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "type_name") : NULL;
     const char *type_name = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    /* Py twin defaults the actual type to "object" when type_name is empty/missing
+       (twin.py: type(fx.get("type_name") or "object", (), {})()); mirror that so the
+       is_instance=False error string matches exactly. */
+    const char *actual_type = (type_name && type_name[0]) ? type_name : "object";
     if (!is_instance) {
         char c0 = cls_name[0];
         const char *article = (c0 == 'A' || c0 == 'E' || c0 == 'I' || c0 == 'O' || c0 == 'U') ? "an" : "a";
         snprintf(buf, sizeof(buf),
                  "exc:TypeError:register_provider() expects %s %s instance, got %s",
-                 article, cls_name, type_name);
+                 article, cls_name, actual_type);
         return strdup(buf);
     }
     const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;

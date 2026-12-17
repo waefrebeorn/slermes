@@ -184,14 +184,14 @@ static json_t *parse_string(parse_ctx *ctx) {
     return n;
 }
 
-/* CPython's json emits the three non-finite doubles as bare Infinity / -Infinity / NaN (a documented extension of
- * JSON), and parses them back. %.17g would print "inf"/"nan", which neither CPython nor any JSON reader accepts.
- * The cast inside the integer test is also undefined for inf, so the non-finite cases are decided first. */
+/* Route all double formatting through json_float_repr(), which is the existing
+ * byte-for-byte CPython float-repr (see its full comment below). That keeps
+ * integral values as "1.0"/"0.0" (CPython json.dumps keeps the .0) and avoids
+ * the old "%.0f"/"%.17g" heuristic. */
+static int json_float_repr(double v, char *buf, size_t cap);
+
 static void json_double_text(char *buf, size_t cap, double v) {
-    if (isnan(v)) { snprintf(buf, cap, "NaN"); return; }
-    if (isinf(v)) { snprintf(buf, cap, v < 0 ? "-Infinity" : "Infinity"); return; }
-    if (v == (double)(long long)v) snprintf(buf, cap, "%.0f", v);
-    else snprintf(buf, cap, "%.17g", v);
+    json_float_repr(v, buf, cap);
 }
 
 /* CPython's repr() of a float, byte for byte.
