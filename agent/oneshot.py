@@ -56,7 +56,7 @@ def _commit_message_template(arg):
         vars = {}
     diff = _truncate(vars.get("diff", ""), 12000)
     recent = _truncate(vars.get("recent_commits", ""), 1500)
-    avoid = _truncate(vars.get("avoid", ""), 1000)
+    avoid = _truncate(str(vars.get("avoid") or "").strip(), 1000)
 
     parts = []
     if recent and recent.strip():

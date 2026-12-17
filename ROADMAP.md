@@ -119,3 +119,57 @@ on one only is not done.
   declared "not doable".
 - `make parity` reports REAL_GAP 0 and BOOTLEG 0; the phase flips to COMPLETE
   on its own. No hand-edited victory.
+
+
+---
+
+## Devils-advocate audit — 2026-12-16
+
+# Devils-advocate roadmap — make SLERMES the best (2026-12-16)
+
+## Measured gap board (evidence, not folders)
+- Commit gate `agent_oneshot_py___commit_message_template`: was STUB_GATE (authored fixtures hid a real bug).
+  One lane opened + fixed: C commit fn trimmed quotes and did NOT strip spaces in `avoid`, diverging from
+  upstream `.strip()`. Negative control PROVEN: pre-fix C + corrected twin + new fixtures = 2 CUP MISMATCH;
+  post-fix C + twin = 7/7 MATCH. Classification STUB_GATE -> GREEN.
+- Tree-wide classification (gate.json census): STUB_GATE 8529, DUPLICATE 4271, GAP 3872, REAL_GAP 3169,
+  PORTED 1912, GREEN 584, GATE_DEFECT 122, NON_DISCRIMINATING 13.
+  => the bulk is stub/duplicate/gap, not verified-green. "Best" means converting stubs to real ports OR
+  bounding them, and making gates discriminating (not just authored-green).
+
+## Devil's advocate — what the green gates do NOT prove
+1. Authored fixtures measure agreement with the AUTHOR, not upstream parity. ~Half of gates carried real
+   divergences under perturbation (per porting-gate-audit reference). The commit gate's 5/5 was author agreement.
+2. Upstream parity is structurally UNMEASURED for the commit gate: upstream `_commit_message_template` takes a
+   dict and returns a TUPLE (instructions, user); the C takes a JSON string and returns a flattened string. The
+   gate compares C vs the slermes twin (both flattened), never vs the quarry tuple — an interface-adapting
+   differential is needed to reach true upstream parity.
+3. Perturbation tooling (gate_fuzz.py / gate_batch.py from the reference) is ABSENT from the tree — the
+   authored-vs-perturbed gap is unmeasured. Related tools exist (audit_input_dependence, diagnose_nondiscriminating,
+   mutation_probe, fuzz_shrink.py) but no differential-perturbation runner.
+4. GAP stubs are the honest behavioral tail: run_oneshot (LLM call not ported to C11 — stub), account_usage
+   redeem_codex_reset_credit (network fn not ported — stub). Either port them or bound them as fail-closed seams.
+5. GATE_DEFECTs (twin blind / twin can't apply config mock) are HARNESS defects, not port defects — fixing the
+   twin converts false divergences into real signal.
+6. Missing per the reference/research: metamorphic + grammar-based generation (next lever beyond perturbation),
+   shrink wiring (fuzz_shrink.py exists — wire it), batch==standalone isolation (verdict must equal standalone),
+   UTF-8 forcing (instrument fails silently in the flattering direction), seam exclusion lists, SKIP for upstream
+   hangs (never PASS/BAD), invalid-input tests (error-handling divergences are most dangerous), DISCREPANCIES.md +
+   XFAIL-not-SKIP for known divergences, fixture provenance + regenerate-with-diff-review.
+
+## Prioritized lanes (order to attack)
+Lane 1 (DONE): commit gate — fix avoid-trim bug + discriminating fixtures + proven negative control -> GREEN.
+  Proves the audit method: authored fixtures hid a bug; discriminating fixtures + negative control catch it.
+Lane 2: WIRE differential perturbation (gate_fuzz/gate_batch per the reference) and run it on the commit gate +
+  a random sample of GREEN gates -> measure the authored-vs-perturbed split (the biggest measurement upgrade).
+  Acceptance: perturbed diff run; report per-wave split (clean/carrying/skipped), never a total.
+Lane 3: FIX GATE_DEFECT harness twins (twin blind / can't apply mock) -> convert false divergences to signal.
+Lane 4: PORT or BOUND the GAP stubs (run_oneshot LLM, redeem_codex_reset_credit) — real C11 port or documented
+  fail-closed seam; gate reflects the truth (no "honest gap" prose — implement+gate or in-flight leg w/ owner).
+Lane 5: INSTRUMENT hardening per the reference: batch==standalone isolation list, UTF-8 forced on all pipes,
+  seam exclusion lists, SKIP (not PASS/BAD) for upstream hangs, wire fuzz_shrink.py — make the audit trustworthy.
+Lane 6: ADD metamorphic + grammar-based generation (next lever beyond perturbation) and interface-adapted
+  UPSTREAM differential (quarry dict/tuple -> C JSON string) for key gates -> true upstream parity, not author agreement.
+Lane 7: CONFORMANCE (per testing-conformance-harnesses): invalid-input tests, DISCREPANCIES.md, XFAIL not SKIP for
+  known divergences, fixture provenance, regenerate-with-diff-review.
+

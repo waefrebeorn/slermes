@@ -52,9 +52,9 @@ char *agent_oneshot_u_commit_message_template(const char *arg) {
     oneshot_truncate_cstr(diff_v, 12000, diff, sizeof diff);
     oneshot_truncate_cstr(recent_v, 1500, recent, sizeof recent);
     const char *a = avoid_v;
-    while (*a=='\'' || *a=='\t' || *a=='\n' || *a=='\r') a++;
+    while (*a==' ' || *a=='\t' || *a=='\n' || *a=='\r') a++;
     const char *ae = a + strlen(a);
-    while (ae > a && (ae[-1]=='\'' || ae[-1]=='\t' || ae[-1]=='\n' || ae[-1]=='\r')) ae--;
+    while (ae > a && (ae[-1]==' ' || ae[-1]=='\t' || ae[-1]=='\n' || ae[-1]=='\r')) ae--;
     size_t alen = (size_t)(ae - a);
     if (alen >= sizeof avoid) alen = sizeof avoid - 1;
     memcpy(avoid, a, alen); avoid[alen] = '\0';
