@@ -184,7 +184,10 @@ def load_live(py_module: str, root=None):
             m.__path__ = [os.path.join(str(_q), *parts[:i])]
             m.__package__ = anc
             sys.modules[anc] = m
-    spec = ilu.spec_from_file_location(mod_name, os.path.join(str(_q), *parts) + ".py")
+    _py_path = os.path.join(str(_q), *parts)
+    if not _py_path.endswith(".py"):
+        _py_path += ".py"
+    spec = ilu.spec_from_file_location(mod_name, _py_path)
     if spec is None or spec.loader is None:
         raise ImportError(f"watercup twin: cannot load {py_module} from {_q}")
     mod = ilu.module_from_spec(spec)
