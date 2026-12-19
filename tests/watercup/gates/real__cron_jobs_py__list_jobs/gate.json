@@ -34,11 +34,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured core). Normalized listing with enabled filter; execution lookups empty in sandbox (null fields).",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: list_jobs reads latest_executions()/live_executions() from the REAL executions sqlite DB; the twin sandboxed jobs.json but not that store, so the cup carried this box's live cron rows (pid, timestamps, uuid). Twin now stubs both lookups from the fixture (empty default); 3/3 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=f87a8161e88f  PY=c564d8b17f24  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=b18a2baac497  PY=1648b1bee478  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: list_jobs reads latest_executions()/live_executions() from the REAL executions sqlite DB; the twin sandboxed jobs.json but not that store, so the cup carried this box's live cron rows (pid, timestamps, uuid). Twin now stubs both lookups from the fixture (empty default); 3/3 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=f87a8161e88f  PY=c564d8b17f24  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=b18a2baac497  PY=1648b1bee478  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix (int literals dump bare digits, parse_int=int(num_str) parity); re-measured all cups MATCH LIVE Python in the 108-gate cron pool rerun.",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "-> all 3 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

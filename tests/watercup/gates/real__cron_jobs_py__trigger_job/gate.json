@@ -38,10 +38,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured core). Via update core; queued restore slot preserved.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 5 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=a671dbdb1c49  PY=fd8112bc2167  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=a52d219a1f8b  PY=079eabe89db5  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=a671dbdb1c49  PY=fd8112bc2167  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=a52d219a1f8b  PY=079eabe89db5  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix (int literals dump bare digits, parse_int=int(num_str) parity); re-measured all cups MATCH LIVE Python in the 108-gate cron pool rerun."
 }

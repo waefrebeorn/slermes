@@ -36,10 +36,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured core). Bounded recent (20) + JSONL append.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 3 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"filename\": \"telemetry_  C=50230836cd2e  PY=9c44a22554e1  <<< CUP MISMATCH (FAP) ; [1] {\"filename\": \"telemetry_  C=9403f4446ec9  PY=102cdc6e3d55  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"filename\": \"telemetry_  C=50230836cd2e  PY=9c44a22554e1  <<< CUP MISMATCH (FAP) ; [1] {\"filename\": \"telemetry_  C=9403f4446ec9  PY=102cdc6e3d55  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix (int literals dump bare digits, parse_int=int(num_str) parity); re-measured all cups MATCH LIVE Python in the 108-gate cron pool rerun."
 }
