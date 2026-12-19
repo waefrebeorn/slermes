@@ -15,6 +15,7 @@ class _Twin(TwinBase):
         mod = _sys.modules.get("hermes_cli.goals")
         _mgr = object.__new__(mod.GoalManager)
         _mgr.session_id = "sess-fixture"
+        _mgr._judged = None
         _st = fx.get("state")
         _mgr._state = mod.GoalState.from_json(_json.dumps(_st)) if isinstance(_st, dict) else None
         _orig_t = mod.time.time
