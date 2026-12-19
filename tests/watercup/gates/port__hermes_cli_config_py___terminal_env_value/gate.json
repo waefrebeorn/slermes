@@ -33,12 +33,12 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_terminal_env_value_json. wc_fast MATCH, 7 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [5] {\"value\": [1, \"two\"]}  C=f05394b579b4  PY=87620966c81c  <<< CUP MISMATCH (FAP) ; [6] {\"value\": {\"a\": 1}}  C=2dd41097af5c  PY=dfd20abd9a3b  <<< CUP MISMATCH (FAP)",
+  "classification": "GREEN",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_terminal_env_value_json. wc_fast MATCH, 7 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [5] {\"value\": [1, \"two\"]}  C=f05394b579b4  PY=87620966c81c  <<< CUP MISMATCH (FAP) ; [6] {\"value\": {\"a\": 1}}  C=2dd41097af5c  PY=dfd20abd9a3b  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 7 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

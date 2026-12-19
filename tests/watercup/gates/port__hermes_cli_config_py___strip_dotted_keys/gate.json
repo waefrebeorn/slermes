@@ -31,10 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured). Was generated GATE DEFECT harness. LIVE walk is cfg_get plain per-segment (no greedy) -- C port already matches; pack sorts stripped set on both sides (LIVE returns a set).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 8 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"a\":{\"b\":1,\"c\":2},\"d\":3  C=3ebd19673040  PY=f0248918d7e8  <<< CUP MISMATCH (FAP) ; [1] {\"a\":{\"b\":1}}|[\"a.b.c\"]  C=55b72b4ac41a  PY=df7a88398142  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"a\":{\"b\":1,\"c\":2},\"d\":3  C=3ebd19673040  PY=f0248918d7e8  <<< CUP MISMATCH (FAP) ; [1] {\"a\":{\"b\":1}}|[\"a.b.c\"]  C=55b72b4ac41a  PY=df7a88398142  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python."
 }

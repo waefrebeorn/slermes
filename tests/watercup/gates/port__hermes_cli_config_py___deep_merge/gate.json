@@ -29,10 +29,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured). Was gap_sentinel harness; real port config_py_deep_merge -> config_deep_merge measured over BASE|OVERRIDE JSON fixtures incl. None-over-section (#58277). That cup exposed a missing None-guard in config_pure.c config_deep_merge -- fixed (None over dict ignored, matching LIVE).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 6 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"a\":1,\"b\":{\"x\":1,\"y\":2}  C=266bbaa9a4ea  PY=a7735fcc1b88  <<< CUP MISMATCH (FAP) ; [1] {\"b\":{\"x\":1}}|{\"b\":null}  C=4e94a38457ac  PY=4592a4615dad  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"a\":1,\"b\":{\"x\":1,\"y\":2}  C=266bbaa9a4ea  PY=a7735fcc1b88  <<< CUP MISMATCH (FAP) ; [1] {\"b\":{\"x\":1}}|{\"b\":null}  C=4e94a38457ac  PY=4592a4615dad  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python."
 }

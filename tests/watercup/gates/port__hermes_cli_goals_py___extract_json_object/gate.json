@@ -36,12 +36,12 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new gl26_extract_json_object_json (hex-wrapped). wc_fast MATCH, 7 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"raw_hex\": \"7b2261223a2  C=a28f9687091d  PY=d1cfa959a91c  <<< CUP MISMATCH (FAP) ; [1] {\"raw_hex\": \"6060606a736  C=ae17bba0261c  PY=bc3a9c129106  <<< CUP MISMATCH (FAP)",
+  "classification": "GREEN",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl26_extract_json_object_json (hex-wrapped). wc_fast MATCH, 7 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"raw_hex\": \"7b2261223a2  C=a28f9687091d  PY=d1cfa959a91c  <<< CUP MISMATCH (FAP) ; [1] {\"raw_hex\": \"6060606a736  C=ae17bba0261c  PY=bc3a9c129106  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/goals.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 7 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

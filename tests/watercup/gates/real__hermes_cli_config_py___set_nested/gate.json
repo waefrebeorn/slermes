@@ -33,10 +33,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured). Was gap_sentinel/generated harness (GATE DEFECT). C port rewritten faithfully: escape-aware split, greedy literal-key match, phantom-sibling refusal, LIVE setdefault semantics (scalar intermediate errors; greedy-matched scalar replaced per LIVE). Error kind collapses to err pack.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 10 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"a\":{\"b\":1}}|a.b|2  C=7867b9f33eb2  PY=db4a6db0b58b  <<< CUP MISMATCH (FAP) ; [1] {\"a\":{\"b\":1}}|a.c.d|{\"x\"  C=7e660c6e874c  PY=6709dd2e028c  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"a\":{\"b\":1}}|a.b|2  C=7867b9f33eb2  PY=db4a6db0b58b  <<< CUP MISMATCH (FAP) ; [1] {\"a\":{\"b\":1}}|a.c.d|{\"x\"  C=7e660c6e874c  PY=6709dd2e028c  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python."
 }

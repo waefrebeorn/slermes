@@ -35,10 +35,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured). Was NON_DISCRIMINATING (constant differing packs). C bug fixed: empty-string names were rejected; LIVE accepts them as unique keys (isinstance str only).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 12 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] [{\"name\":\"a\",\"v\":1},{\"na  C=47b1db208ca0  PY=5dbccff6d107  <<< CUP MISMATCH (FAP) ; [11] [{\"name\":\"x\",\"nested\":{\"  C=a4ddedc49dc3  PY=2f23c34654b6  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] [{\"name\":\"a\",\"v\":1},{\"na  C=47b1db208ca0  PY=5dbccff6d107  <<< CUP MISMATCH (FAP) ; [11] [{\"name\":\"x\",\"nested\":{\"  C=a4ddedc49dc3  PY=2f23c34654b6  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python."
 }

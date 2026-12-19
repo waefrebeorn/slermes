@@ -34,10 +34,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured core). Was PORT_BLIND over a no-op stub. Decision core mirrors LIVE target selection (scope dict, routed/launch-only environ exclusion, None deletes).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 7 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [6] BAR|v|{\"x\":1}|0|0  C=dff5f9ee892c  PY=64e2938d666f  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [6] BAR|v|{\"x\":1}|0|0  C=dff5f9ee892c  PY=64e2938d666f  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python."
 }

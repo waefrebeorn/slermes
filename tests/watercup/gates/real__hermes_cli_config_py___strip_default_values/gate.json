@@ -37,10 +37,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured). Was PORT_BLIND over a divergent port (single-key preserve, type-strict equality, empty-dict kept). Rewritten: tuple-path preserve (+root _config_version), python equality (bool/number cross, deep eq, absent-default==None), empty-subtree drop.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 13 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"a\":1,\"b\":2}|{\"a\":1,\"b\"  C=172cde4f8eea  PY=fd42e7c515bb  <<< CUP MISMATCH (FAP) ; [1] {\"a\":{\"x\":1,\"y\":2}}|{\"a\"  C=f78dcf0096d3  PY=03e6e3b7f32f  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"a\":1,\"b\":2}|{\"a\":1,\"b\"  C=172cde4f8eea  PY=fd42e7c515bb  <<< CUP MISMATCH (FAP) ; [1] {\"a\":{\"x\":1,\"y\":2}}|{\"a\"  C=f78dcf0096d3  PY=03e6e3b7f32f  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python."
 }

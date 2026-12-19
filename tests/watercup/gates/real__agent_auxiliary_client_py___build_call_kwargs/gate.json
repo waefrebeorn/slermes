@@ -37,11 +37,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured core, simplified seam set: fixed-temp/forbids/forwards/max-key/custom-inherited/session seams fed; profile projection + reasoning clamp/floor + affinity merge not cupped (fixtures keep them inert).",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: two real defects in the port's dump. (1) json_dumps_default renders doubles with %.17g, so temperature 0.7 became 0.69999999999999996 and timeout 30.0 became 30; the core now rewrites float-looking tokens with libjson's json_float_repr (CPython repr: shortest round-trip + \".0\"). (2) the first rewrite used realloc to SHRINK the buffer and then memmove'd the tail from beyond the new size, dropping the closing brace; it now builds a new buffer. 5/5 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [2] {\"provider\": \"openai\", \"  C=559239c696c8  PY=b46b802717bc  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: two real defects in the port's dump. (1) json_dumps_default renders doubles with %.17g, so temperature 0.7 became 0.69999999999999996 and timeout 30.0 became 30; the core now rewrites float-looking tokens with libjson's json_float_repr (CPython repr: shortest round-trip + \".0\"). (2) the first rewrite used realloc to SHRINK the buffer and then memmove'd the tail from beyond the new size, dropping the closing brace; it now builds a new buffer. 5/5 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [2] {\"provider\": \"openai\", \"  C=559239c696c8  PY=b46b802717bc  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python.",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

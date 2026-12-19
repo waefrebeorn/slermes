@@ -27,13 +27,13 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "relabel_note": "PORTED (measured 2026-12-08): new lp32_loops_config_json (config seam). wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"config\": {\"loops\": {\"m  C=a4d00878fa83  PY=fc10f0962ddf  <<< CUP MISMATCH (FAP)",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new lp32_loops_config_json (config seam). wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"config\": {\"loops\": {\"m  C=a4d00878fa83  PY=fc10f0962ddf  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python.",
   "note": "PORTED (measured shape). Loops config empty arm (seam primed, probe-adjusted).",
-  "previous_classification": "PORTED",
+  "previous_classification": "DIVERGENT",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/loops.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

@@ -36,10 +36,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured). Was ERROR (generated harness passed strings as dict -> LIVE raised). C rewritten to _locate_nested semantics: escape-aware split, greedy literal match, list indices incl. negative wrap. Missing packs 'missing' (_MISSING).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 13 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] {\"a\":{\"b\":1}}|a.b  C=6c08e84d7f03  PY=c4b47b6d437b  <<< CUP MISMATCH (FAP) ; [2] {\"models\":{\"grok-4.6\":{\"  C=270b51081974  PY=14f5b9248464  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] {\"a\":{\"b\":1}}|a.b  C=6c08e84d7f03  PY=c4b47b6d437b  <<< CUP MISMATCH (FAP) ; [2] {\"models\":{\"grok-4.6\":{\"  C=270b51081974  PY=14f5b9248464  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python."
 }

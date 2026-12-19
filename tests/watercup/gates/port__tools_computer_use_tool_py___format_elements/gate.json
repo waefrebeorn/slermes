@@ -29,9 +29,9 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-09): new cut41_format_elements_json. wc_fast MATCH, 3 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"elements\": [{\"index\":   C=21dfb26605c9  PY=ac482f83aadc  <<< CUP MISMATCH (FAP) ; [2] {\"elements\": [{\"index\":   C=c0dc0733f5a3  PY=97b126ba3525  <<< CUP MISMATCH (FAP)",
+  "classification": "GREEN",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED (measured 2026-12-09): new cut41_format_elements_json. wc_fast MATCH, 3 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"elements\": [{\"index\":   C=21dfb26605c9  PY=ac482f83aadc  <<< CUP MISMATCH (FAP) ; [2] {\"elements\": [{\"index\":   C=c0dc0733f5a3  PY=97b126ba3525  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python.",
   "supersedes": [
     "tools_computer_use_tool_py___format_elements"
   ],
@@ -39,5 +39,5 @@
   "notes": [
     "extra_src += src/tools/computer_use_tool.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 3 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }
