@@ -26,13 +26,13 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "GREEN",
   "supersedes": [
     "gateway_run_py___resolve_runtime_agent_kwargs"
   ],
   "note": "PORTED (measured core). Runtime-provider seams fed; kwargs assembly mirrored.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 2 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): twin blind/non-discriminating;"
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): twin blind/non-discriminating; | GREEN 2026-12-19: twin-blind fixed (fake resolve_runtime_with_fallback lacked target_model kwarg the reference passes; TypeError became constant raise:ERR cup); re-measured all 2 cups MATCH LIVE Python."
 }

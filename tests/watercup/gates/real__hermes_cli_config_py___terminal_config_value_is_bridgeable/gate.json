@@ -34,9 +34,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DEAD_PATH",
   "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed (static helper); exposed via public wrapper.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 10 cups MATCH LIVE Python",
-  "relabel_note": "audit-note 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): []"
+  "relabel_note": "audit-note 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): [] | DEAD_PATH 2026-12-19 board audit shard run: PY TARGET GONE _terminal_config_value_is_bridgeable does not exist in the live tree (twin called None on all inputs) -- measures a function Python removed.",
+  "previous_classification": "PORTED"
 }

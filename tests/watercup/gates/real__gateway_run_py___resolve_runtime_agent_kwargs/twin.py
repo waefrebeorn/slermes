@@ -20,7 +20,7 @@ class _Twin(TwinBase):
         mod = self._mod
         import hermes_cli.runtime_provider as _rp
         saved = (_rp.resolve_runtime_with_fallback, _rp.format_runtime_provider_error, _rp._get_model_config, mod._load_gateway_config, mod.pre_agent_fallback_notice)
-        def _resolve(cfg):
+        def _resolve(cfg, target_model=None, **kw):
             if fx.get("raises"):
                 raise RuntimeError("boom")
             return (fx.get("runtime") or {}, fx.get("fallback"))

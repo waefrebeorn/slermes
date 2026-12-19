@@ -41,10 +41,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "previous_classification": "PORTED",
+  "classification": "DIVERGENT",
+  "previous_classification": "GATE_DEFECT",
   "note": "PORTED (measured core). Was BUILD_FAIL (0-arg harness over canned stub). Decision core over injected subcall verdicts (stamp/sanitize/migrations/warnings/missing lists/raw cfg); twin patches every subcall incl. lazy imports. Interactive prompts modelled as EOF-skips.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 7 cups MATCH LIVE Python",
-  "relabel_note": "audit-note 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): ['GATE DEFECT']"
+  "last_verdict": "-> 5 cup mismatches (FAP)",
+  "relabel_note": "audit-note 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): ['GATE DEFECT'] | DIVERGENT 2026-12-19: twin kwarg defects fixed (run_migrations config/effects kwargs, disable_suspicious_mcp_servers effects, _warn_invalid_platform_toolsets config positional); gate now measures: 5 cup mismatches (FAP) e.g. [0] C=bd0c46888b30 PY=21ba69aaf5dc."
 }

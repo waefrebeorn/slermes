@@ -11,7 +11,7 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        import tools.approval_context as _ctx
+        import approval.context as _ctx
         mod = self._mod   # the module under test is approval/gate.py now; sys.modules["tools.approval"] is not loaded
         _orig = getattr(_ctx, "_get_approval_config", None)
         if _orig is not None:

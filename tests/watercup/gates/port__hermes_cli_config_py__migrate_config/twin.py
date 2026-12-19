@@ -26,13 +26,14 @@ class _Twin(TwinBase):
         def fake_persist(cfg):
             persisted["cfg"] = copy.deepcopy(cfg)
 
-        def fake_warn_toolsets(results, quiet):
+        def fake_warn_toolsets(config, results, quiet):
             results["warnings"].extend(p.get("toolset_warn") or [])
 
-        def fake_disable(results, quiet):
+        def fake_disable(config, results, quiet, effects=None):
             results["warnings"].extend(p.get("mcp_warn") or [])
 
-        def fake_run_migrations(current_ver, results, quiet, unversioned=False):
+        def fake_run_migrations(current_ver, results, quiet, config=None, effects=None,
+                                unversioned=False, config_only=False, stop_at_failure=True):
             results["warnings"].extend(p.get("mig_warn") or [])
             failed = p.get("mig_failed", 0)
             return failed or None

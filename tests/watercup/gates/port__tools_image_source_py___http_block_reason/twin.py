@@ -13,7 +13,7 @@ class _Twin(TwinBase):
         import os as _os
         fx = _json.loads(inp)
         mod = _sys.modules.get('tools.image_source')
-        import utils.url_safety as _us
+        import tools.url_safety as _us
         import tools.website_policy as _wp
         _o1 = getattr(_us, "is_safe_url", None)
         _o2 = getattr(_wp, "check_website_access", None)

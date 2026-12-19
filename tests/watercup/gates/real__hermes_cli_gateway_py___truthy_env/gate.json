@@ -6,7 +6,7 @@
   "c_fn": "hermes_cli_gateway_u_truthy_env",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_truthy_env",
-  "classification": "PORTED",
+  "classification": "DEAD_PATH",
   "inputs": [
     "1",
     "true",
@@ -32,7 +32,7 @@
     "hermes_cli_gateway_py___truthy_env"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python | audit-note 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): []  ",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python | audit-note 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): []   | DEAD_PATH 2026-12-19 board audit shard run: PY TARGET GONE _truthy_env does not exist in the live tree (twin called None on all inputs) -- measures a function Python removed.",
   "evidence_level": "unclassified_form",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
