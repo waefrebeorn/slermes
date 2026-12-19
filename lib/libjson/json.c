@@ -176,7 +176,7 @@ static json_t *parse_string(parse_ctx *ctx) {
     buf[len] = '\0';
     if (!match(ctx, '"')) { free(buf); set_error(ctx, "Unterminated string"); return NULL; }
 
-    json_t *n = (json_t *)xmalloc(sizeof(json_t));
+    json_t *n = (json_t *)calloc(1, sizeof(json_t));
     if (!n) { free(buf); return NULL; }
     n->type = JSON_STRING;
     n->str_val = buf;
@@ -317,16 +317,18 @@ static json_t *parse_number(parse_ctx *ctx) {
     memcpy(tmp, start, len);
     tmp[len] = '\0';
 
-    json_t *n = (json_t *)xmalloc(sizeof(json_t));
+    json_t *n = (json_t *)calloc(1, sizeof(json_t));
     if (!n) return NULL;
     n->type = JSON_NUMBER;
     n->num_val = strtod(tmp, NULL);
+    n->int_lit = (strchr(tmp, '.') == NULL && strchr(tmp, 'e') == NULL
+                  && strchr(tmp, 'E') == NULL);
     return n;
 }
 
 static json_t *parse_array(parse_ctx *ctx) {
     if (++ctx->depth > JSON_MAX_DEPTH) { set_error(ctx, "Nesting too deep (max %d)", JSON_MAX_DEPTH); ctx->depth--; return NULL; }
-    json_t *arr = (json_t *)xmalloc(sizeof(json_t));
+    json_t *arr = (json_t *)calloc(1, sizeof(json_t));
     if (!arr) { ctx->depth--; return NULL; }
     arr->type = JSON_ARRAY;
     arr->c.items = NULL;
@@ -356,7 +358,7 @@ static json_t *parse_array(parse_ctx *ctx) {
 
 static json_t *parse_object(parse_ctx *ctx) {
     if (++ctx->depth > JSON_MAX_DEPTH) { set_error(ctx, "Nesting too deep (max %d)", JSON_MAX_DEPTH); ctx->depth--; return NULL; }
-    json_t *obj = (json_t *)xmalloc(sizeof(json_t));
+    json_t *obj = (json_t *)calloc(1, sizeof(json_t));
     if (!obj) { ctx->depth--; return NULL; }
     obj->type = JSON_OBJECT;
     obj->c.items = NULL;
@@ -397,7 +399,7 @@ static json_t *parse_value(parse_ctx *ctx) {
         case '{': ctx->pos++; return parse_object(ctx);
         case '[': ctx->pos++; return parse_array(ctx);
         case 't': case 'f': {
-            json_t *n = (json_t *)xmalloc(sizeof(json_t));
+            json_t *n = (json_t *)calloc(1, sizeof(json_t));
             if (!n) return NULL;
             n->type = JSON_BOOL;
             if (strncmp(ctx->pos, "true", 4) == 0) { n->bool_val = true; ctx->pos += 4; }
@@ -406,7 +408,7 @@ static json_t *parse_value(parse_ctx *ctx) {
             return n;
         }
         case 'n': {
-            json_t *n = (json_t *)xmalloc(sizeof(json_t));
+            json_t *n = (json_t *)calloc(1, sizeof(json_t));
             if (!n) return NULL;
             n->type = JSON_NULL;
             if (strncmp(ctx->pos, "null", 4) != 0) { free(n); set_error(ctx, "Expected 'null'"); return NULL; }
@@ -420,21 +422,21 @@ static json_t *parse_value(parse_ctx *ctx) {
              * "case count changed: 157 -> 145". */
             if ((size_t)(ctx->end - ctx->pos) >= 8 && !strncmp(ctx->pos, "Infinity", 8)) {
                 ctx->pos += 8;
-                json_t *n = (json_t *)xmalloc(sizeof(json_t));
+                json_t *n = (json_t *)calloc(1, sizeof(json_t));
                 if (!n) return NULL;
                 n->type = JSON_NUMBER; n->num_val = INFINITY;
                 return n;
             }
             if ((size_t)(ctx->end - ctx->pos) >= 9 && !strncmp(ctx->pos, "-Infinity", 9)) {
                 ctx->pos += 9;
-                json_t *n = (json_t *)xmalloc(sizeof(json_t));
+                json_t *n = (json_t *)calloc(1, sizeof(json_t));
                 if (!n) return NULL;
                 n->type = JSON_NUMBER; n->num_val = -INFINITY;
                 return n;
             }
             if ((size_t)(ctx->end - ctx->pos) >= 3 && !strncmp(ctx->pos, "NaN", 3)) {
                 ctx->pos += 3;
-                json_t *n = (json_t *)xmalloc(sizeof(json_t));
+                json_t *n = (json_t *)calloc(1, sizeof(json_t));
                 if (!n) return NULL;
                 n->type = JSON_NUMBER; n->num_val = NAN;
                 return n;
@@ -498,14 +500,14 @@ json_t *json_parse_file(const char *path, char **error_msg) {
  * ================================================================ */
 
 json_t *json_null(void) {
-    json_t *n = (json_t *)xmalloc(sizeof(json_t));
+    json_t *n = (json_t *)calloc(1, sizeof(json_t));
     if (!n) return NULL;
     n->type = JSON_NULL;
     return n;
 }
 
 json_t *json_bool(bool val) {
-    json_t *n = (json_t *)xmalloc(sizeof(json_t));
+    json_t *n = (json_t *)calloc(1, sizeof(json_t));
     if (!n) return NULL;
     n->type = JSON_BOOL;
     n->bool_val = val;
@@ -513,7 +515,7 @@ json_t *json_bool(bool val) {
 }
 
 json_t *json_number(double val) {
-    json_t *n = (json_t *)xmalloc(sizeof(json_t));
+    json_t *n = (json_t *)calloc(1, sizeof(json_t));
     if (!n) return NULL;
     n->type = JSON_NUMBER;
     n->num_val = val;
@@ -533,7 +535,7 @@ json_t *json_string_n(const char *val, size_t len) {
 }
 
 json_t *json_string(const char *val) {
-    json_t *n = (json_t *)xmalloc(sizeof(json_t));
+    json_t *n = (json_t *)calloc(1, sizeof(json_t));
     if (!n) return NULL;
     n->type = JSON_STRING;
     n->str_val = xstrdup(val ? val : "");
@@ -542,7 +544,7 @@ json_t *json_string(const char *val) {
 }
 
 json_t *json_array(void) {
-    json_t *n = (json_t *)xmalloc(sizeof(json_t));
+    json_t *n = (json_t *)calloc(1, sizeof(json_t));
     if (!n) return NULL;
     n->type = JSON_ARRAY;
     n->c.items = NULL;
@@ -552,7 +554,7 @@ json_t *json_array(void) {
 }
 
 json_t *json_object(void) {
-    json_t *n = (json_t *)xmalloc(sizeof(json_t));
+    json_t *n = (json_t *)calloc(1, sizeof(json_t));
     if (!n) return NULL;
     n->type = JSON_OBJECT;
     n->c.items = NULL;
@@ -915,12 +917,24 @@ static void dmp_number(dmp_t *d, double v) {
     dmp_puts(d, tmp);
 }
 
+static void dmp_number_node(dmp_t *d, const json_t *v) {
+    char tmp[64];
+    if (v->int_lit && v->num_val == v->num_val && v->num_val > -9.0e15 && v->num_val < 9.0e15) {
+        if (v->num_val == 0.0 && signbit(v->num_val)) snprintf(tmp, sizeof(tmp), "0");
+        else snprintf(tmp, sizeof(tmp), "%.0f", v->num_val);
+        dmp_puts(d, tmp);
+        return;
+    }
+    json_double_text(tmp, sizeof(tmp), v->num_val);
+    dmp_puts(d, tmp);
+}
+
 static void dmp_node(dmp_t *d, const json_t *v) {
     if (!v) { dmp_puts(d, "null"); return; }
     switch (v->type) {
         case JSON_NULL: dmp_puts(d, "null"); break;
         case JSON_BOOL: dmp_puts(d, v->bool_val ? "true" : "false"); break;
-        case JSON_NUMBER: dmp_number(d, v->num_val); break;
+        case JSON_NUMBER: dmp_number_node(d, v); break;
         case JSON_STRING: dmp_escape(d, v->str_val, v->str_len); break;
         case JSON_ARRAY:
             dmp_put(d, "[", 1);
@@ -1020,7 +1034,11 @@ json_t *json_copy(const json_t *node) {
     switch (node->type) {
         case JSON_NULL:  return json_null();
         case JSON_BOOL:  return json_bool(node->bool_val);
-        case JSON_NUMBER: return json_number(node->num_val);
+        case JSON_NUMBER: {
+            json_t *c = json_number(node->num_val);
+            if (c) c->int_lit = node->int_lit;
+            return c;
+        }
         case JSON_STRING: return json_string_n(node->str_val, node->str_len);
         case JSON_ARRAY: {
             json_t *c = json_array();

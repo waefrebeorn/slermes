@@ -37,6 +37,7 @@ typedef struct json_t json_t;
 
 struct json_t {
     json_type_t type;
+    bool        int_lit;
     union {
         bool        bool_val;
         double      num_val;

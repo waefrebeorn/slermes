@@ -2787,6 +2787,8 @@ int cronjobs_remove_job_core(json_t *jobs, const char *ref, const char **err_kin
     return 1;
 }
 
+static int cfg_is_recoverable_error_job(const json_t *job);
+
 json_t *cronjobs_pause_job_core(json_t *jobs, const char *ref, const json_t *reason_node,
                                 long long now_epoch, long long hermes_off,
                                 const char **err_kind) {
@@ -2798,6 +2800,11 @@ json_t *cronjobs_pause_job_core(json_t *jobs, const char *ref, const json_t *rea
         return NULL;
     }
     if (!resolved) return NULL;
+    if (cronjobs_is_terminal_job(resolved) && !cfg_is_recoverable_error_job(resolved)) {
+        json_free(resolved);
+        if (err_kind) *err_kind = "unknown:ValueError";
+        return NULL;
+    }
     char *cid = xstrdup(json_object_get_string(resolved, "id", ""));
     json_free(resolved);
     char nowbuf[64];
