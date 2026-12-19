@@ -27,10 +27,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: 5/5 cups MATCH LIVE Python. The first run failed 2 cases and the cause was real: the tuple sort is reverse=True, so a full tie is broken by the skill NAME DESCENDING ('z' before 'a'), not ascending. The fixture with three equal totals is what caught it.",
+  "classification": "DIVERGENT",
+  "relabel_note": "measured: 5/5 cups MATCH LIVE Python. The first run failed 2 cases and the cause was real: the tuple sort is reverse=True, so a full tie is broken by the skill NAME DESCENDING ('z' before 'a'), not ascending. The fixture with three equal totals is what caught it. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] [{\"skill\":\"pdf\",\"view_co  C=dbc8f7c46925  PY=2e711d10360e  <<< CUP MISMATCH (FAP) ; [4] [{\"skill\":\"b\",\"view_coun  C=4b35e9ef09e0  PY=7ddf72be1c50  <<< CUP MISMATCH (FAP)",
   "notes": "percentage is float text via json_float_repr (int 0 when the action total is 0). last_used_at is copied through (number or null) and folds to 0 for sorting.",
-  "previous_classification": "REAL_GAP",
+  "previous_classification": "PORTED",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

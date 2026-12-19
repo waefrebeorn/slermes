@@ -45,8 +45,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured). Was PORT_BLIND over a string-only toy. Extracted the measured formatter from get_config_value core into a shared JSON fn (yaml emitter with LIVE dump indent).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 21 cups MATCH LIVE Python"
+  "last_verdict": "-> all 21 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [12] json|42  C=fc849b53760d  PY=dbf263748ffd  <<< CUP MISMATCH (FAP) ; [13] json|{\"a\":1}  C=98554c37baa3  PY=5ae08bfdfc07  <<< CUP MISMATCH (FAP)"
 }

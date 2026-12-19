@@ -6,7 +6,7 @@
   "c_fn": "agent_monitoring_gateway_health_export_u_gateway_health_config",
   "py_module": "agent/monitoring/gateway_health_export.py",
   "py_fn": "_gateway_health_config",
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "inputs": [
     "{\"monitoring\":{\"gateway_health_export\":{\"enabled\":true,\"interval\":30}}}",
     "{\"monitoring\":{\"gateway_health_export\":{}}}",
@@ -23,7 +23,7 @@
     "lib/libjson/json.c"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"monitoring\":{\"gateway_  C=0eba4b09bb33  PY=4da29fa5139b  <<< CUP MISMATCH (FAP) ; [8] {\"monitoring\":{\"gateway_  C=8e7e1f8ad4a4  PY=16a55e8d92fb  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/monitoring/gateway_health_export.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

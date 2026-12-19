@@ -34,11 +34,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core). Counter + bounded recent + JSONL.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"state\": {\"count\": 0, \"  C=ab78190a7e80  PY=0c506ebc514d  <<< CUP MISMATCH (FAP)",
   "relabeled_at": "2026-12-13",
   "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

@@ -38,9 +38,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fix: limit<1 was clamped to 1, diverging from Python text[:limit-1] negative-index semantics at limit=0 (returned the 1-char text instead of the ellipsis). Now mirrors the Python slice exactly. wc_fast MATCH, 5 crossed fixtures incl. limit-0 arms.",
+  "classification": "DEAD_PATH",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fix: limit<1 was clamped to 1, diverging from Python text[:limit-1] negative-index semantics at limit=0 (returned the 1-char text instead of the ellipsis). Now mirrors the Python slice exactly. wc_fast MATCH, 5 crossed fixtures incl. limit-0 arms. | DEAD_PATH 2026-12-19 board audit shard run: ERROR hermes_cli/session_recap.py is gone from the quarry (worktree and HEAD both lack the module; functions deleted upstream). Reference absent, nothing to measure. | DEAD_PATH 2026-12-19 board audit shard run (clean rerun): ERROR hermes_cli/session_recap.py is gone from the quarry (worktree and HEAD both lack the module; functions deleted upstream). Reference absent, nothing to measure.",
   "evidence_level": "unclassified_form",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"

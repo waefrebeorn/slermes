@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_terminal_env_var_json (map seam). wc_fast MATCH, 4 fixtures.",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_terminal_env_var_json (map seam). wc_fast MATCH, 4 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [3] {\"key\": \"terminal.\", \"ma  C=2ec19ec2d5a0  PY=9958a5cbf06b  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

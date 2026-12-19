@@ -39,8 +39,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core). Was ERROR (generated harness). Implemented resolution chain in config.c: env-config-key branch (pre-resolved env_value), platforms display redirect + gateway legacy fallback, _get_nested lookup, secret masking via the measured redact helpers, _format_config_get_value semantics (json/bool/null/YAML-subset emitter/scalars). Omitted with notes: env-setting (.env file) branch arrives pre-resolved as env_value; phantom-key stderr notice rides with the _validate_config_key schema port.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 15 cups MATCH LIVE Python"
+  "last_verdict": "-> all 15 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [6] json|model|-1|{\"model\":{  C=9c2ab7a43768  PY=a1add21389b3  <<< CUP MISMATCH (FAP)"
 }

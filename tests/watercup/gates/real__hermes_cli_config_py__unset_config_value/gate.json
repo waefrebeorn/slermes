@@ -35,8 +35,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core). Was ERROR (generated harness: strings as dicts). Decision core: managed/key-managed exits, env branches via verdicts, redirect+legacy nested unsets (measured), terminal env side-removal. Stdout wording not cupped.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 10 cups MATCH LIVE Python"
+  "last_verdict": "-> all 10 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] a.b|{\"a\":{\"b\":1,\"c\":2}}|  C=522ac71f40c7  PY=57135e592c25  <<< CUP MISMATCH (FAP) ; [1] a.b|{\"a\":{\"c\":2}}|0|0|0|  C=c7f636461f2a  PY=446f26f1059c  <<< CUP MISMATCH (FAP)"
 }

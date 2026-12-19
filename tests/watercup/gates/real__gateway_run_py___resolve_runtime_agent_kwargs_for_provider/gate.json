@@ -32,5 +32,6 @@
   ],
   "note": "PORTED (measured core). Runtime-provider seam fed.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 2 cups MATCH LIVE Python"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python",
+  "relabel_note": "audit-note 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): ['GATE DEFECT']"
 }

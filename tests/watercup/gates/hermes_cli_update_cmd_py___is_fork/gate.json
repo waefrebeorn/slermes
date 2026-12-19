@@ -23,13 +23,13 @@
   ],
   "cflags": [],
   "twin_source_exec": true,
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
+  "previous_classification": "PORTED",
+  "classification": "STUB_GATE",
   "note": "Fixture is the origin URL. Measures the trailing-slash and .git normalisation on BOTH sides of the comparison, every entry in the live OFFICIAL_REPO_URLS set (exec'd from source, not copied), a fork URL, the empty string, and a case variant that must answer FORK because the comparison is case-sensitive.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/update_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 9 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: re-measured — real mismatch (is_fork; same family as main _is_fork; C impl in update_cmd_flow2.c). Left flagged."
+  "relabel_note": " | 2026-12-16: re-measured \u2014 real mismatch (is_fork; same family as main _is_fork; C impl in update_cmd_flow2.c). Left flagged. | STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): reference/twin load error: ERROR: BUILD FAIL (link) for hermes_cli_update_cmd_py___is_fork"
 }

@@ -15,7 +15,7 @@
     "include",
     "-I"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "inputs": [
     "{\"home\": \"/home/u\", \"file\": \"{\\\"a\\\":{\\\"context_length\\\":128000},\\\"b\\\":{\\\"context_length\\\":8192}}\"}",
     "{\"home\": \"/home/u\", \"file\": \"{\\\"a\\\":{\\\"x\\\":1},\\\"b\\\":\\\"notadict\\\",\\\"c\\\":5,\\\"d\\\":null,\\\"e\\\":[1,2]}\"}",
@@ -26,8 +26,8 @@
     "{\"home\": \"/home/u\", \"file\": \"{}\"}"
   ],
   "note": "keeps only dict-valued entries; non-dict top level, bad JSON and missing file all give EMPTY; BOM tolerated",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "-> all 7 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "-> all 7 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"home\": \"/home/u\", \"fil  C=799933b2b44a  PY=80fab3cd6e9b  <<< CUP MISMATCH (FAP) ; [1] {\"home\": \"/home/u\", \"fil  C=8ad24e032064  PY=29e6fc99ec61  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [

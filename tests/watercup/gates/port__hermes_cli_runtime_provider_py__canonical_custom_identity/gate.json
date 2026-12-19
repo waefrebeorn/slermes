@@ -7,7 +7,7 @@
   "py_module": "hermes_cli/runtime_provider_custom.py",
   "py_fn": "canonical_custom_identity",
   "inputs": [
-    "{\"fx_hex\": \"7b7d\"}"
+    "{\"fx_hex\": \"7b7dx\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",

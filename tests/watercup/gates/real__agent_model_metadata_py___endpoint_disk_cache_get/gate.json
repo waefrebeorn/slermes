@@ -15,7 +15,7 @@
     "include",
     "-I"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "inputs": [
     "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 10, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\"}",
     "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 299, \"models\": {\"gpt-x\": {\"context_length\": 128000}}}], \"normalized\": \"http://h:1\"}",
@@ -27,8 +27,8 @@
     "{\"entries\": [{\"key\": \"http://h:1\", \"age\": 5, \"models\": [1, 2]}], \"normalized\": \"http://h:1\"}"
   ],
   "note": "300s TTL on the 'at' stamp; a non-dict models value is a MISS; keyed by the normalized base url",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "new port, measured 8/8 against LIVE Python. The C function that carried this name returned the literal \"{}\" for every key, so the memo always looked empty -- it never consulted the file at all. Real semantics: a 300s TTL on the entry's 'at' stamp (>= stale), keyed by the NORMALIZED base url, and a non-dict 'models' value reads as a MISS rather than being handed to a caller that will subscript it.",
+  "previous_classification": "PORTED",
+  "relabel_note": "new port, measured 8/8 against LIVE Python. The C function that carried this name returned the literal \"{}\" for every key, so the memo always looked empty -- it never consulted the file at all. Real semantics: a 300s TTL on the entry's 'at' stamp (>= stale), keyed by the NORMALIZED base url, and a non-dict 'models' value reads as a MISS rather than being handed to a caller that will subscript it. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"entries\": [{\"key\": \"ht  C=fc82e303a843  PY=cea195962498  <<< CUP MISMATCH (FAP) ; [1] {\"entries\": [{\"key\": \"ht  C=fc82e303a843  PY=cea195962498  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

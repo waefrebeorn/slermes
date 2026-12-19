@@ -29,9 +29,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "measured: 7/7 cups MATCH LIVE Python, all seven distinct. Python is a DFS generator (dict yields itself, then values in insertion order; list recurses into items; other types yield nothing). The old port counted '{' characters -- wrong order, wrong set, and fooled by braces inside strings.",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
+  "relabel_note": "measured: 7/7 cups MATCH LIVE Python, all seven distinct. Python is a DFS generator (dict yields itself, then values in insertion order; list recurses into items; other types yield nothing). The old port counted '{' characters -- wrong order, wrong set, and fooled by braces inside strings. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"a\":1,\"b\":{\"c\":2,\"d\":[{  C=5462391bfee1  PY=b6390ecb1517  <<< CUP MISMATCH (FAP) ; [1] {\"x\":{\"y\":{\"z\":{\"w\":1}}}  C=ebc9869a47d0  PY=b9e969a7e6c5  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

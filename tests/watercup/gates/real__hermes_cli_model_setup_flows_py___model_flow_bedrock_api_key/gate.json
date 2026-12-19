@@ -28,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "re-measured: all 6 cups MATCH LIVE Python. Seam port msf_model_flow_bedrock_api_key in model_setup_flows_common.c. The flow itself is small; the seams it calls are scripted in the fixture (resolve pair, API-key answer incl. the None/\"\" cancel branches, curated model count, pick, initial config) and _persist_model is seam-plugged so the flow's own finish (mantle provider entry + bedrock.region) is what the C port builds and the twin records. py_module already correct (model_setup_flows_bedrock.py).",
-  "previous_classification": "DEAD_PATH",
+  "classification": "DIVERGENT",
+  "relabel_note": "re-measured: all 6 cups MATCH LIVE Python. Seam port msf_model_flow_bedrock_api_key in model_setup_flows_common.c. The flow itself is small; the seams it calls are scripted in the fixture (resolve pair, API-key answer incl. the None/\"\" cancel branches, curated model count, pick, initial config) and _persist_model is seam-plugged so the flow's own finish (mantle provider entry + bedrock.region) is what the C port builds and the twin records. py_module already correct (model_setup_flows_bedrock.py). | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] {\"region\": \"us-east-1\",   C=a5848697d157  PY=f1ede0431b36  <<< CUP MISMATCH (FAP) ; [1] {\"region\": \"eu-central-1  C=c813c886fdac  PY=25e585a9b9c2  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "PORTED",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_bedrock_api_key"
   ],

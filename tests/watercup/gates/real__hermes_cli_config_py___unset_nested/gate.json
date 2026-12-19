@@ -35,11 +35,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "supersedes": [
     "config_unset_nested"
   ],
   "note": "PORTED (measured). Was UNMEASURED (PORT_BLIND, plain-split C walk). Rewritten to _locate_nested semantics with LIVE empty-dict prune climb (lists/non-empty stop it). 12 cups MATCH.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 12 cups MATCH LIVE Python"
+  "last_verdict": "-> all 12 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 8 cup mismatches (FAP); first mismatches: [0] {\"a\":{\"b\":1,\"c\":2}}|a.b  C=1e38def6fe14  PY=65c1d46e8980  <<< CUP MISMATCH (FAP) ; [3] {\"a\":{\"b\":{\"c\":1},\"d\":2}  C=2b40b56c7e49  PY=d8b6c45be6dd  <<< CUP MISMATCH (FAP)"
 }

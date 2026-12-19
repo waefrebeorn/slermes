@@ -31,10 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new gl27_is_waiting_json (pid/session/delegation seams). wc_fast MATCH, 9 fixtures.",
+  "classification": "DIVERGENT",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl27_is_waiting_json (pid/session/delegation seams). wc_fast MATCH, 9 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [2] {\"state\": {\"goal\": \"ship  C=a04fd502af20  PY=51f25e14e40a  <<< CUP MISMATCH (FAP) ; [5] {\"state\": {\"goal\": \"ship  C=a04fd502af20  PY=51f25e14e40a  <<< CUP MISMATCH (FAP)",
   "note": "PORTED (measured shape). Is waiting no-state arm (owner located).",
-  "previous_classification": "STUB_GATE",
+  "previous_classification": "PORTED",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/goals.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

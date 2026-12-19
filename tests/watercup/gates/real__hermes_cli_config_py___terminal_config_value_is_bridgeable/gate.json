@@ -37,5 +37,6 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Was NON_DISCRIMINATING. Port existed (static helper); exposed via public wrapper.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 10 cups MATCH LIVE Python"
+  "last_verdict": "-> all 10 cups MATCH LIVE Python",
+  "relabel_note": "audit-note 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): []"
 }

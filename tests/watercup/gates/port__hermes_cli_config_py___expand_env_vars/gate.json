@@ -31,8 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured). Was PORT_BLIND. JSON recursion core added; string expander delegates to measured _env_expand_match semantics (was shell-style ${VAR:-def}).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 7 cups MATCH LIVE Python"
+  "last_verdict": "-> all 7 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [3] {\"k${WC_TVAR}\":1}  C=ab5b486ed9a4  PY=97d4b7620e75  <<< CUP MISMATCH (FAP) ; [5] 42  C=8dd766d5abdd  PY=91d5f1074cc9  <<< CUP MISMATCH (FAP)"
 }

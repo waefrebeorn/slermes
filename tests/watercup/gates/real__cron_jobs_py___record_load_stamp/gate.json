@@ -34,8 +34,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core). Was PORT_BLIND. Depth-gated stamp recording mirrors LIVE _jobs_lock_state semantics.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 4 cups MATCH LIVE Python"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] 1|[1,2,3]  C=ba62d9085980  PY=41b481ea868f  <<< CUP MISMATCH (FAP) ; [1] 0|[1,2,3]  C=aaf36b1a9de3  PY=1687f78bb559  <<< CUP MISMATCH (FAP)"
 }

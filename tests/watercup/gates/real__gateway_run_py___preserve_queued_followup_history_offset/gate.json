@@ -27,8 +27,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 3 cups MATCH LIVE Python"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"current\": {\"history_of  C=eee96ba83e51  PY=47282be93cbb  <<< CUP MISMATCH (FAP) ; [1] {\"current\": {\"history_of  C=000156f1bd56  PY=fa1b091c40ed  <<< CUP MISMATCH (FAP)"
 }

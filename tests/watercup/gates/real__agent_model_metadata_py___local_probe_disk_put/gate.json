@@ -15,7 +15,7 @@
     "include",
     "-I"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "inputs": [
     "{\"entries\": [], \"kind\": \"local\", \"key\": \"a@http://h:1\", \"value\": {\"window\": 8192}}",
     "{\"entries\": [{\"key\": \"local:fresh\", \"age\": 10, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"a\", \"value\": 1}",
@@ -26,8 +26,8 @@
     "{\"raw_file\": \"{\\\"bad\\\":{\\\"value\\\":1,\\\"ts\\\":\\\"not-a-number\\\"}}\", \"kind\": \"local\", \"key\": \"a\", \"value\": 1}"
   ],
   "note": "prunes >= ttl (300 exactly is stale), drops non-dict and ts-less siblings, writes value THEN ts, atomic; a non-numeric ts aborts the whole put",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 7/7 against LIVE Python. Prunes siblings at >= ttl (exactly 300s is stale), drops non-dict entries, treats a ts-LESS sibling as long expired, writes 'value' then 'ts' in that order, and now writes ATOMICALLY through util_atomic_json_write instead of fopen(path,\"w\") -- a truncated memo reads as {} and silently disables the disk L2. A sibling whose ts is present but NOT a number aborts the entire put in Python (exception inside the try), so the port returns without writing rather than 'repairing' the file; that divergence is pinned by the last fixture.",
+  "previous_classification": "PORTED",
+  "relabel_note": "measured 7/7 against LIVE Python. Prunes siblings at >= ttl (exactly 300s is stale), drops non-dict entries, treats a ts-LESS sibling as long expired, writes 'value' then 'ts' in that order, and now writes ATOMICALLY through util_atomic_json_write instead of fopen(path,\"w\") -- a truncated memo reads as {} and silently disables the disk L2. A sibling whose ts is present but NOT a number aborts the entire put in Python (exception inside the try), so the port returns without writing rather than 'repairing' the file; that divergence is pinned by the last fixture. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 7 cup mismatches (FAP); first mismatches: [0] {\"entries\": [], \"kind\":   C=b92ddb0cddd7  PY=72038742d265  <<< CUP MISMATCH (FAP) ; [1] {\"entries\": [{\"key\": \"lo  C=83d6c9d0cc20  PY=bc6638574e8a  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

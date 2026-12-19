@@ -33,10 +33,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "py_fn_repaired_from": "_add_line_numbers",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new fo43_add_line_numbers_json. wc_fast MATCH, 4 fixtures.",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new fo43_add_line_numbers_json. wc_fast MATCH, 4 fixtures. | STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): reference/twin load error: ERROR: cannot import name 'LintMixin' from 'tools.builtin.files.lint' (C:\\Users\\eman5\\hermes-agent\\tools\\built",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/tools/file_operations.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

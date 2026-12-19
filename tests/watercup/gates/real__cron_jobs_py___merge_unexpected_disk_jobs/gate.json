@@ -39,8 +39,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured; corrupt fail-closed + str-id coercion fixed).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 6 cups MATCH LIVE Python"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"disk\": \"{\\\"jobs\\\": [{\\  C=4a3c93294e73  PY=5960a435d8b8  <<< CUP MISMATCH (FAP) ; [1] {\"disk\": \"{\\\"jobs\\\": [{\\  C=b45c677361d7  PY=505146901de4  <<< CUP MISMATCH (FAP)"
 }

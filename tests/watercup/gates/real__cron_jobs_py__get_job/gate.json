@@ -34,11 +34,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core). Find-by-id over loaded records + normalize.",
   "supersedes": [
     "port__cli_py__get_job"
   ],
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 3 cups MATCH LIVE Python"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=3d8e9907bbf7  PY=7a8d36a21afa  <<< CUP MISMATCH (FAP) ; [2] {\"jobs\": [{\"id\": \"j1\", \"  C=9d1c74c2c755  PY=5be7cd53fa51  <<< CUP MISMATCH (FAP)"
 }

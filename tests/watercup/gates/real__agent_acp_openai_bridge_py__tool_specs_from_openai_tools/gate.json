@@ -29,9 +29,9 @@
   "notes": [
     "2026-12-14: the port was `char *tool_specs_from_openai_tools(void) { return strdup(\"[]\"); }` -- a constant that answered an empty list for every payload. It now flattens OpenAI tools into {name, description, parameters} and skips malformed entries, exactly like the reference. Verified first by differential test against CPython (13/13 cases: nested function dicts, blank and whitespace names, non-str names, null descriptions, array parameters, allowlist filtering, stripped allowlist match)."
   ],
-  "previous_classification": null,
-  "classification": "PORTED",
-  "relabel_note": "-> all 13 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "classification": "DIVERGENT",
+  "relabel_note": "-> all 13 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [8] {\"tools\": [{\"function\":   C=4cc55e8ae52d  PY=60bb79246d42  <<< CUP MISMATCH (FAP)",
   "relabeled_at": "2026-12-13",
   "last_verdict": "-> all 13 cups MATCH LIVE Python"
 }

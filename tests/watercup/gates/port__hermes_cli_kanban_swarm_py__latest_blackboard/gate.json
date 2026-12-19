@@ -28,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new ksw31_latest_blackboard_json (comments seam, hex-wrapped). wc_fast MATCH, 2 fixtures.",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ksw31_latest_blackboard_json (comments seam, hex-wrapped). wc_fast MATCH, 2 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"fx_hex\": \"7b22636f6d6d  C=21480a017754  PY=fdf68ff5fe2d  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/kanban_lifecycle.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

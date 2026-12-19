@@ -24,9 +24,9 @@
   "notes": [
     "2026-12-14: the port was `char *stringify_provider_map(void) { return strdup(\"{}\"); }` -- a constant, so every providers: mapping became empty. It now copies the mapping with coerce_provider_id() on each key and drops keys that coerce to blank, like the reference; the YAML int-key case (\"2070\") is the one that matters, since unquoted YAML loads it as an int and string lookups then fail. Verified 10/10 by differential test against CPython."
   ],
-  "previous_classification": null,
-  "classification": "PORTED",
-  "relabel_note": "-> all 8 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "classification": "DIVERGENT",
+  "relabel_note": "-> all 8 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"a\": {\"x\": 1}, \"  a  \":  C=8fe35e3c9cf2  PY=08bb97c6bf86  <<< CUP MISMATCH (FAP) ; [2] {\" a \": {\"k\": 1}, \"\": {\"  C=5bc23b066449  PY=b8609e89113a  <<< CUP MISMATCH (FAP)",
   "relabeled_at": "2026-12-13",
   "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

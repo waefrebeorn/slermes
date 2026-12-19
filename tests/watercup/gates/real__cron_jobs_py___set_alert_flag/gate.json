@@ -37,8 +37,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core). Prior-value return; clear pops the key.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 4 cups MATCH LIVE Python"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=a9b00d71bb8a  PY=bd9e7f6648bc  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=21760f77ccb5  PY=b30b5048a862  <<< CUP MISMATCH (FAP)"
 }

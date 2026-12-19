@@ -34,9 +34,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new foc43_normalize_read_pagination_json. wc_fast MATCH, 5 fixtures.",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new foc43_normalize_read_pagination_json. wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [2] {\"offset\": -3, \"limit\":   C=db4ac03a7886  PY=daefba63bed8  <<< CUP MISMATCH (FAP) ; [4] {\"offset\": null, \"limit\"  C=fdf06c3a8c25  PY=daefba63bed8  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "moved_from": "tools/file_operations.py",
   "notes": [

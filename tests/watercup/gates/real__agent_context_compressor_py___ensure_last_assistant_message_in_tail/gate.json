@@ -26,10 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured shape). Assistant tail anchoring with backward alignment.",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new cc106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; finder/alignment seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; finder/alignment seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"fx_hex\": \"7b226375745f  C=c2e3c1dc58b7  PY=62c255aa0fe3  <<< CUP MISMATCH (FAP) ; [3] {\"fx_hex\": \"7b226375745f  C=e0f45e6ac087  PY=62c255aa0fe3  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

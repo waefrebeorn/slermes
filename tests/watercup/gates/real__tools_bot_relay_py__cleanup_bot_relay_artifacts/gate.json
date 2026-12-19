@@ -22,14 +22,14 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python",
+  "classification": "DIVERGENT",
+  "relabel_note": "-> all 1 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"expected\": \"1:False\"}  C=11832ac34744  PY=1be2389b0bc3  <<< CUP MISMATCH (FAP)",
   "note": "PORTED (measured shape). Cleanup bot relay artifacts arm (probe-adjusted).",
   "moved_from": "tools/bot_relay.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/bot_relay.py -> bots/relay.py (upstream split: the module exists, the function moved)"
   ],
-  "previous_classification": "STUB_GATE",
+  "previous_classification": "PORTED",
   "relabeled_at": "2026-12-13",
   "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

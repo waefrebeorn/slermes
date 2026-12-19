@@ -53,10 +53,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "-> all 31 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "-> all 31 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [20] [1,2]  C=d898c1c53a3d  PY=a29b84addaf3  <<< CUP MISMATCH (FAP)",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port msc_sanitize_moonshot_tools @ src/agent/moonshot_schema_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

@@ -13,7 +13,9 @@
   ],
   "extra_src": [
     "src/hermes_cli/heartbeat.c",
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "C:/Users/eman5/slermes/src/agent/prompt_builder.c",
+    "C:/Users/eman5/slermes/src/agent/context_compressor_pure.c"
   ],
   "cflags": [
     "-I",

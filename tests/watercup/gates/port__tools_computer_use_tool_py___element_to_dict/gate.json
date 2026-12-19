@@ -29,9 +29,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new cut41_element_to_dict_json. wc_fast MATCH, 3 fixtures.",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new cut41_element_to_dict_json. wc_fast MATCH, 3 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"index\": 3, \"role\": \"bu  C=ec9c4e51e001  PY=a732b41b7ce4  <<< CUP MISMATCH (FAP) ; [1] {\"index\": 1, \"role\": \"te  C=0b23c6161d6e  PY=90c22428f407  <<< CUP MISMATCH (FAP)",
   "supersedes": [
     "tools_computer_use_tool_py___element_to_dict"
   ],

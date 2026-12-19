@@ -35,9 +35,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): MISMATCH was harness-side -- the twin's shared walker converts the literal \"NULL\" fixture to None (Python _is_fork(None)=False) while the traced harness passed the 4-char string \"NULL\" (fork=True). Harness now passes NULL for that sentinel. py_module corrected update_cmd.py -> hermes_cli/update_cmd_git.py (where _is_fork and OFFICIAL_REPO_URLS live). 8 fixtures incl. both official URL forms. wc_fast MATCH.",
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): MISMATCH was harness-side -- the twin's shared walker converts the literal \"NULL\" fixture to None (Python _is_fork(None)=False) while the traced harness passed the 4-char string \"NULL\" (fork=True). Harness now passes NULL for that sentinel. py_module corrected update_cmd.py -> hermes_cli/update_cmd_git.py (where _is_fork and OFFICIAL_REPO_URLS live). 8 fixtures incl. both official URL forms. wc_fast MATCH. | STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): reference/twin load error: ERROR: BUILD FAIL (link) for port__hermes_cli_update_cmd_py___is_fork",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "superseded_by": "hermes_cli_update_cmd_py___is_fork",
   "supersedes": [

@@ -35,9 +35,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
   "note": "PORTED (measured). Was BUILD FAIL over a stub returning []. Implemented the recursive walk (underscore-skip, pre-order missing entries, moa.presets skip) over current/defaults JSON params; twin patches DEFAULT_CONFIG/load_config.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 8 cups MATCH LIVE Python"
+  "last_verdict": "-> all 8 cups MATCH LIVE Python",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"a\":1}|{\"a\":0,\"b\":2}  C=7c7dd0976c38  PY=b500b3e952a8  <<< CUP MISMATCH (FAP) ; [1] {\"a\":{\"x\":1}}|{\"a\":{\"x\":  C=0ac362e0a6fd  PY=23472cecafeb  <<< CUP MISMATCH (FAP)"
 }

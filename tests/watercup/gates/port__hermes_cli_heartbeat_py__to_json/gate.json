@@ -24,10 +24,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new hb28_to_json_json. wc_fast MATCH, 2 fixtures.",
+  "classification": "DIVERGENT",
+  "relabel_note": "PORTED (measured 2026-12-08): new hb28_to_json_json. wc_fast MATCH, 2 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"state\": {\"prompt\": \"ch  C=c18f6885f79f  PY=8be56ae75150  <<< CUP MISMATCH (FAP) ; [1] {\"state\": {\"prompt\": \"on  C=e89bc18d5467  PY=78622aca94af  <<< CUP MISMATCH (FAP)",
   "note": "PORTED (measured shape). To json arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE",
+  "previous_classification": "PORTED",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/heartbeat.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

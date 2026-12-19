@@ -32,11 +32,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new uc74_*_json fixture ports in src/hermes_cli/update_cmd.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new uc74_*_json fixture ports in src/hermes_cli/update_cmd.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): reference/twin load error: ERROR: BUILD FAIL (link) for port__hermes_cli_update_cmd_py___called_process_error_cmd_parts",
   "note": "PORTED (measured shape). Called process error cmd parts list arm (probe-adjusted).",
   "twin_source_exec": true,
-  "previous_classification": "STUB_GATE",
+  "previous_classification": "PORTED",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

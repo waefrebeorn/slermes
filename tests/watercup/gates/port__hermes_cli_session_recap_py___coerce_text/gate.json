@@ -35,9 +35,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new sr36_coerce_text_json. wc_fast MATCH, 6 fixtures.",
+  "classification": "DEAD_PATH",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new sr36_coerce_text_json. wc_fast MATCH, 6 fixtures. | DEAD_PATH 2026-12-19 board audit shard run: ERROR hermes_cli/session_recap.py is gone from the quarry (worktree and HEAD both lack the module; functions deleted upstream). Reference absent, nothing to measure. | DEAD_PATH 2026-12-19 board audit shard run (clean rerun): ERROR hermes_cli/session_recap.py is gone from the quarry (worktree and HEAD both lack the module; functions deleted upstream). Reference absent, nothing to measure.",
   "supersedes": [
     "sessionrecap_coerce_text"
   ],

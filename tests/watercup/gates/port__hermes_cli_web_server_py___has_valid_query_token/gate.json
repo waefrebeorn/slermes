@@ -27,10 +27,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-09): new ws39_has_valid_query_token_json. wc_fast MATCH, 5 fixtures.",
+  "classification": "DIVERGENT",
+  "relabel_note": "PORTED (measured 2026-12-09): new ws39_has_valid_query_token_json. wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"redeemed\": false, \"pat  C=0ff9d3cb09d9  PY=6c9fee26fdcc  <<< CUP MISMATCH (FAP) ; [2] {\"redeemed\": false, \"pat  C=0ff9d4cb09d9  PY=6c9fee26fdcc  <<< CUP MISMATCH (FAP)",
   "note": "PORTED (measured shape). Has valid query token bad arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE",
+  "previous_classification": "PORTED",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/web_server.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

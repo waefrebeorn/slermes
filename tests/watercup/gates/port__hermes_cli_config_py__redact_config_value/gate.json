@@ -40,13 +40,14 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
+  "classification": "DIVERGENT",
+  "previous_classification": "PORTED",
   "note": "PORTED (measured). Was BUILD FAIL over an invented first4+**** stub. Implemented recursive structural masking per LIVE: secret-key classification (env-set/suffixes/folded leaf), maskable text (bool/number/string), ${VAR} placeholder exemption, mask_secret semantics (control strip, <12 -> ***, head4...tail4), depth>20 passthrough.",
   "evidence_level": "unclassified_form",
   "moved_from": "hermes_cli/config.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/config.py -> hermes_cli/config_secret_display.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "-> all 13 cups MATCH LIVE Python"
+  "last_verdict": "-> all 13 cups MATCH LIVE Python",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [4] {\"token_count\":12345,\"to  C=7db12de4cc3c  PY=8c6aaa37118f  <<< CUP MISMATCH (FAP) ; [8] {\"list\":[{\"secret\":\"tops  C=a7c24441e7cf  PY=ad9f748ef7cb  <<< CUP MISMATCH (FAP)"
 }

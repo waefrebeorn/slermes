@@ -25,10 +25,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: GoalGate.frozen (dict[str,str], default_factory=dict) was missing from the C gate builder, so asdict() shape differed. Added it. 3/3 MATCH.",
+  "classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: GoalGate.frozen (dict[str,str], default_factory=dict) was missing from the C gate builder, so asdict() shape differed. Added it. 3/3 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"state\": {\"goal\": \"ship  C=87d5ff62c1b8  PY=092b9357e27b  <<< CUP MISMATCH (FAP) ; [1] {\"state\": {\"goal\": \"mini  C=fd2f8dc84a19  PY=f881c169459a  <<< CUP MISMATCH (FAP)",
   "note": "PORTED (measured shape). To json goal round-trip arm (probe-adjusted).",
-  "previous_classification": "DIVERGENT",
+  "previous_classification": "PORTED",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [

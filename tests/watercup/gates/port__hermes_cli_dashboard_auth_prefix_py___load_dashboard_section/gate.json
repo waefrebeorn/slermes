@@ -31,11 +31,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new px26_load_section_json (load_config seam). wc_fast MATCH, 5 fixtures.",
+  "previous_classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new px26_load_section_json (load_config seam). wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"config\": {\"dashboard\":  C=01d7db50caa0  PY=8b74af897213  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/dashboard_auth/prefix.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"

@@ -26,11 +26,13 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_run_py___resolve_runtime_agent_kwargs"
   ],
   "note": "PORTED (measured core). Runtime-provider seams fed; kwargs assembly mirrored.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 2 cups MATCH LIVE Python"
+  "last_verdict": "-> all 2 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): twin blind/non-discriminating;"
 }

@@ -38,8 +38,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "note": "PORTED (measured core). Merge-unexpected + corrupt refusal; replace bypasses both.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] {\"disk\": null, \"jobs\": [  C=1b84434c87d4  PY=4766f8a8407a  <<< CUP MISMATCH (FAP) ; [1] {\"disk\": \"{\\\"jobs\\\": [{\\  C=4202fe33e07a  PY=fab651f32122  <<< CUP MISMATCH (FAP)"
 }

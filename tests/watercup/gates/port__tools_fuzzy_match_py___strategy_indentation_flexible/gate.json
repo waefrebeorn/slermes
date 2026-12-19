@@ -10,7 +10,7 @@
     "lib/libjson/json.c",
     "src/tools/fuzzy_match_helpers.c"
   ],
-  "classification": "PORTED",
+  "classification": "DIVERGENT",
   "inputs": [
     "{\"content\": \"  hello\\n  world\\n\", \"pattern\": \"hello\\nworld\"}",
     "{\"content\": \"a\\nb\\n\", \"pattern\": \"zzz\"}",
@@ -22,7 +22,7 @@
     "{\"content\": \"only\\n\", \"pattern\": \"\"}"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"content\": \"  hello\\n    C=2f6d36fcbd3a  PY=990ac029184f  <<< CUP MISMATCH (FAP) ; [2] {\"content\": \"x\\n  y\\n\",   C=ada120bd9709  PY=2a3aa7a3c835  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }
