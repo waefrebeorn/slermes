@@ -805,15 +805,25 @@ static void ser_put_escaped_n(ser_ctx *s, const char *str, size_t len) {
     ser_putc(s, '"');
 }
 
+static void ser_number_node(ser_ctx *s, const json_t *v) {
+    char tmp[64];
+    if (v->int_lit && v->num_val == v->num_val && v->num_val > -9.0e15 && v->num_val < 9.0e15) {
+        if (v->num_val == 0.0 && signbit(v->num_val)) snprintf(tmp, sizeof(tmp), "0");
+        else snprintf(tmp, sizeof(tmp), "%.0f", v->num_val);
+        ser_puts(s, tmp);
+        return;
+    }
+    json_double_text(tmp, sizeof(tmp), v->num_val);
+    ser_puts(s, tmp);
+}
+
 static void ser_node(ser_ctx *s, const json_t *n, int depth, int indent) {
     if (!n) { ser_puts(s, "null"); return; }
     switch (n->type) {
         case JSON_NULL:  ser_puts(s, "null"); break;
         case JSON_BOOL:  ser_puts(s, n->bool_val ? "true" : "false"); break;
         case JSON_NUMBER: {
-            char tmp[64];
-            json_double_text(tmp, sizeof(tmp), n->num_val);
-            ser_puts(s, tmp);
+            ser_number_node(s, n);
             break;
         }
         case JSON_STRING: ser_put_escaped_n(s, n->str_val, n->str_len); break;

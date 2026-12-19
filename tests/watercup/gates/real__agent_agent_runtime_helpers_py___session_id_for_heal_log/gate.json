@@ -27,10 +27,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "relabel_note": "PORTED (measured 2026-12-08): harness wired to session_id_for_heal_log (agent_runtime_helpers_gaps.c) through the real logger session context (hermes_log_set_context per case, twin stub mirrored); 6 cases (absent -> sess9 twin default, explicit id, empty -> sess9, null -> sess9, numeric 123 -> \"123\", hyphenated id). Port fix: the gaps stub returned \"\" unconditionally; it now reads the logger context via a new hermes_log_session_id() getter (logger.c/hermes_logger.h). Caveats: the C context buffer is 64 bytes (ids over 63 chars truncate, unlike Python) and the import-failure -> \"\" arm is unmeasured (C has no import failure). | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [4] {\"session_id\":123}  C=137474883f85  PY=b745ceb3ff34  <<< CUP MISMATCH (FAP)",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to session_id_for_heal_log (agent_runtime_helpers_gaps.c) through the real logger session context (hermes_log_set_context per case, twin stub mirrored); 6 cases (absent -> sess9 twin default, explicit id, empty -> sess9, null -> sess9, numeric 123 -> \"123\", hyphenated id). Port fix: the gaps stub returned \"\" unconditionally; it now reads the logger context via a new hermes_log_session_id() getter (logger.c/hermes_logger.h). Caveats: the C context buffer is 64 bytes (ids over 63 chars truncate, unlike Python) and the import-failure -> \"\" arm is unmeasured (C has no import failure). | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [4] {\"session_id\":123}  C=137474883f85  PY=b745ceb3ff34  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int literals bare (ser_node int_lit, same class as dmp fix); re-measured all 6 cups MATCH LIVE Python.",
   "note": "PORTED (measured shape). Session id for heal log primed context (seam primed).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 6 cups MATCH LIVE Python",
-  "previous_classification": "PORTED"
+  "previous_classification": "DIVERGENT"
 }
