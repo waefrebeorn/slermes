@@ -12,12 +12,13 @@ class _Twin(TwinBase):
         import sys as _sys
         fx = _json.loads(inp)
         mod = _sys.modules.get("hermes_cli.config")
-        _orig = mod.TERMINAL_CONFIG_ENV_MAP
-        mod.TERMINAL_CONFIG_ENV_MAP = fx.get("map") or {}
+        import hermes_cli.terminal_env as _te
+        _orig = _te.TERMINAL_CONFIG_ENV_MAP
+        _te.TERMINAL_CONFIG_ENV_MAP = fx.get("map") or {}
         try:
             r = mod.terminal_config_env_var_for_key(fx.get("key") or "")
         finally:
-            mod.TERMINAL_CONFIG_ENV_MAP = _orig
+            _te.TERMINAL_CONFIG_ENV_MAP = _orig
         return "null" if r is None else r
 
     def norm(self, c, result):
