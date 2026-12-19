@@ -522,6 +522,12 @@ json_t *json_number(double val) {
     return n;
 }
 
+json_t *json_number_int(double val) {
+    json_t *n = json_number(val);
+    if (n) n->int_lit = true;
+    return n;
+}
+
 json_t *json_string_n(const char *val, size_t len) {
     json_t *n = calloc(1, sizeof(*n));
     if (!n) return NULL;

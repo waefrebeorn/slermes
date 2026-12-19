@@ -25,10 +25,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "relabel_note": "Re-verified 2026-12-13: same missing GoalGate.frozen field as to_json; asdict() emits it always. 3/3 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"raw_hex\": \"7b22676f616  C=be165baa6d77  PY=9d0933b54e6c  <<< CUP MISMATCH (FAP) ; [1] {\"raw_hex\": \"7b22676f616  C=e29fef5e930b  PY=2fcd1922dd11  <<< CUP MISMATCH (FAP)",
+  "classification": "GREEN",
+  "relabel_note": "Re-verified 2026-12-13: same missing GoalGate.frozen field as to_json; asdict() emits it always. 3/3 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"raw_hex\": \"7b22676f616  C=be165baa6d77  PY=9d0933b54e6c  <<< CUP MISMATCH (FAP) ; [1] {\"raw_hex\": \"7b22676f616  C=e29fef5e930b  PY=2fcd1922dd11  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_int built int literals bare (json_number_int int_lit); re-measured all 3 cups MATCH LIVE Python.",
   "note": "PORTED (measured shape). From json parsed-state arm (probe-adjusted).",
-  "previous_classification": "PORTED",
+  "previous_classification": "DIVERGENT",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [

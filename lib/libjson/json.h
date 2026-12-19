@@ -67,6 +67,7 @@ json_t *json_parse_file(const char *path, char **error_msg);
 json_t *json_null(void);
 json_t *json_bool(bool val);
 json_t *json_number(double val);
+json_t *json_number_int(double val);
 json_t *json_string(const char *val);
 json_t *json_string_n(const char *val, size_t len);
 json_t *json_array(void);

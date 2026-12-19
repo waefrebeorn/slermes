@@ -62,7 +62,7 @@ typedef json_t json_node_t;
 #define json_node_get_double(v)    ((v) ? (v)->num_val : 0.0)
 
 /* Integer builder (convenience) */
-#define json_int(v)                json_number((double)(v))
+#define json_int(v)                json_number_int((double)(v))
 
 /* Double builder (convenience) */
 #define json_double(v)             json_number((double)(v))
