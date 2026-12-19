@@ -19,6 +19,19 @@ SLERMES_RELEASE_DATE ?= 2026.5.29
 WINLIBS_GCC := $(wildcard C:/winlibs/mingw64/bin/gcc.exe)
 WINLIBS_GXX := $(wildcard C:/winlibs/mingw64/bin/g++.exe)
 
+# ccache (and the winlibs tools) read USERPROFILE/LOCALAPPDATA on Windows and die with
+# "The USERPROFILE environment variable must be set" when a login shell scrubbed them,
+# which turned every unexported build invocation into a ccache error. Default them from
+# the Windows environment itself (never a hardcoded path) so recipes work from any shell.
+ifeq ($(USERPROFILE),)
+USERPROFILE := $(shell cmd /c echo %USERPROFILE% 2>/dev/null | tr -d "\r")
+export USERPROFILE
+endif
+ifeq ($(LOCALAPPDATA),)
+LOCALAPPDATA := $(shell cmd /c echo %LOCALAPPDATA% 2>/dev/null | tr -d "\r")
+export LOCALAPPDATA
+endif
+
 ifeq ($(origin CC),default)
     ifneq ($(WINLIBS_GCC),)
         ifneq ($(shell command -v ccache 2>/dev/null),)

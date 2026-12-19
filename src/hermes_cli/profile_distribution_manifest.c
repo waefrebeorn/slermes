@@ -127,7 +127,7 @@ char *hermes_cli_profile_distribution_read_manifest_json(const char *profile_dir
         json_t *arr = json_array();
         for (size_t i = 0; i < envr->c.count; i++) {
             json_t *one = pd_env_entry(envr->c.items[i]);
-            if (!one) { json_free(arr); free(name); json_free(out); json_free(d); return strdup("error"); }
+            if (!one) { json_free(arr); json_free(out); json_free(d); return strdup("error"); }
             json_append(arr, one);
         }
         json_set(out, "env_requires", arr);

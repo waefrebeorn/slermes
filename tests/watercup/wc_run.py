@@ -112,6 +112,23 @@ if not os.environ.get("WATERCUP_REAL_HERMES_HOME"):
     os.environ["SLERMES_HOME"] = _WC_SANDBOX_HOME
     os.environ["HERMES_HOME"] = _WC_SANDBOX_HOME
 
+# ccache dies with "The USERPROFILE environment variable must be set" when the runner
+# was launched from a shell that scrubbed the Windows profile vars, and every harness
+# compile then errors instead of caching. Default them from the Windows environment
+# itself (never a hardcoded path) before any compiler wrapper runs.
+if os.name == "nt":
+    for _var in ("USERPROFILE", "LOCALAPPDATA"):
+        if not os.environ.get(_var):
+            try:
+                _out = subprocess.run(["cmd", "/c", "echo", "%" + _var + "%"],
+                                      capture_output=True, text=True,
+                                      timeout=10).stdout
+                _val = _out.replace("\r", "").replace("\n", "").strip()
+                if _val:
+                    os.environ[_var] = _val
+            except Exception:
+                pass
+
 # Install browser guard + comprehensive interactive-flow guard BEFORE any LIVE
 # module imports. This patches all browser-spawn paths, hermes CLI entry points,
 # and web-research tool flows so watercup can never launch a real browser,
@@ -882,13 +899,7 @@ def build_harness(gate_dir, g, force=False):
         _syslibs0 = _plat_syslibs(["-lm", "-lssl", "-lcrypto", "-ldl", "-lpthread",
                      "-lz", "-lpcre2-8", "-ltre", "-lasound"])
         import glob as _glob0
-        _main_objs0 = sorted(
-            _glob0.glob(os.path.join(REPO, "src", "**", "*.o"),
-                        recursive=True) +
-            _glob0.glob(os.path.join(REPO, "lib", "**", "*.o"),
-                        recursive=True))
-        _main_objs0 = [o for o in _main_objs0
-                       if os.path.basename(o) != "main.o"]
+        _main_objs0 = [_watercup_object_archive()]
         if _main_objs0:
             _t0 = ([_linker(), "-Wl,--allow-multiple-definition",
                     "-Wl,--start-group"] + _main_objs0
