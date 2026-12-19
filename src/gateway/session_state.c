@@ -15,7 +15,7 @@
 
 /* Distinct json_t address used as the _UNSET_TIER sentinel (like Python's
  * module-level `object()`). We never serialize it or free it. */
-static json_t g_unset_tier = { JSON_NULL, { .str_val = (char *)"_UNSET_TIER" } };
+static json_t g_unset_tier = { .type = JSON_NULL, .int_lit = false, { .str_val = (char *)"_UNSET_TIER" } };
 
 json_t *relay_session_state_unset_tier(void) { return &g_unset_tier; }
 
