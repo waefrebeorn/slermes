@@ -6,7 +6,7 @@
   "c_fn": "gateway_config_u_coerce_dict",
   "py_module": "gateway/config.py",
   "py_fn": "_coerce_dict",
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "inputs": [
     "{\"a\":1}",
     "{}",
@@ -24,11 +24,11 @@
   "supersedes": [
     "gateway_config_py___coerce_dict"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"a\":1}  C=e7b5b884506f  PY=23aff331b3a2  <<< CUP MISMATCH (FAP) ; [6] {\"a\":{\"b\":2}}  C=7aa6fcaee6b2  PY=f2d42b9f6eb8  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"a\":1}  C=e7b5b884506f  PY=23aff331b3a2  <<< CUP MISMATCH (FAP) ; [6] {\"a\":{\"b\":2}}  C=7aa6fcaee6b2  PY=f2d42b9f6eb8  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/gateway/config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 8 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

@@ -6,7 +6,7 @@
   "c_fn": "agent_monitoring_otlp_exporter_u_otlp_config",
   "py_module": "agent/monitoring/otlp_exporter.py",
   "py_fn": "_otlp_config",
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "inputs": [
     "{\"monitoring\":{\"export\":{\"otlp\":{\"endpoint\":\"http://x\"}}}}",
     "{\"monitoring\":{\"export\":{}}}",
@@ -19,8 +19,8 @@
     "src/agent/monitoring/otlp_exporter.c",
     "lib/libjson/json.c"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [5] {\"monitoring\":{\"export\":  C=b57d70483d2e  PY=efd91884b4e2  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [5] {\"monitoring\":{\"export\":  C=b57d70483d2e  PY=efd91884b4e2  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "supersedes": [
     "real__agent_monitoring_gateway_health_export_py___otlp_config"
   ],
@@ -28,5 +28,5 @@
   "notes": [
     "extra_src += src/agent/monitoring/otlp_exporter.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 6 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

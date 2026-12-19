@@ -29,10 +29,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured shape). Content budget length with per-image price (CHARS_PER_TOKEN=4 fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cc_content_length_for_budget (dict-top-level repr-length divergence documented in port, unmeasured). wc_fast MATCH, 7 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [4] {\"content\": 12345}  C=ba125f08bfed  PY=ba125d08bfed  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cc_content_length_for_budget (dict-top-level repr-length divergence documented in port, unmeasured). wc_fast MATCH, 7 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [4] {\"content\": 12345}  C=ba125f08bfed  PY=ba125d08bfed  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 7 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

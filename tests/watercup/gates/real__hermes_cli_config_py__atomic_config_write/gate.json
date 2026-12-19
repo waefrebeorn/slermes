@@ -33,10 +33,10 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured decision+semantic-write). Was PORT_BLIND. Omission guard added (recursive _omitted_config_paths core); pack compares token + re-read dump (LIVE writes YAML, port JSON -- byte format intentionally not cupped). _refuse_failed_read/redacted-credential guards outside fixture shapes (noted).",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 6 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"a\":1}|{\"a\":2,\"b\":3}  C=517630573d5c  PY=5780b4b06611  <<< CUP MISMATCH (FAP) ; [3] -|{\"a\":1}  C=20b5a3d890ba  PY=a2c5b16efb2d  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"a\":1}|{\"a\":2,\"b\":3}  C=517630573d5c  PY=5780b4b06611  <<< CUP MISMATCH (FAP) ; [3] -|{\"a\":1}  C=20b5a3d890ba  PY=a2c5b16efb2d  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python."
 }

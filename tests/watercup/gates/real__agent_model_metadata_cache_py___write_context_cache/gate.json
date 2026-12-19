@@ -16,7 +16,7 @@
     "include",
     "-I"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "inputs": [
     "{\"cache\":{\"a\":1}}",
     "{\"cache\":{\"m@http://h:1\":8192}}",
@@ -28,11 +28,11 @@
     "{\"cache\":{\"a\":1,\"b\":2},\"confirmed\":{\"b\":2}}"
   ],
   "note": "new port: dict -> yaml_dump_json -> atomic replace, read back through the C reader; a fixture with an empty confirmed dict must NOT write the section (Python truthiness)",
-  "previous_classification": "PORTED",
-  "relabel_note": "new port, measured 8/8 against LIVE Python. mm_write_context_cache builds {context_lengths, bedrock_confirmed_v1?}, dumps with yaml_dump_json (byte-compatible with safe_dump) and writes through util_atomic_yaml_write (temp + fsync + replace, so a kill mid-dump cannot truncate the cache into {}). The harness writes into a fresh temp home and reads the file BACK THROUGH THE C READER, so the cup covers dump + atomic replace + parse; the pairs are sorted ACROSS sections because the reference sorts the whole list (sorting per section matched by accident until a fixture had entries in both). Python truthiness is pinned: an empty confirmed dict must NOT write the section. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 7 cup mismatches (FAP); first mismatches: [0] {\"cache\":{\"a\":1}}  C=b6affbb04c90  PY=7aa16b235d8a  <<< CUP MISMATCH (FAP) ; [1] {\"cache\":{\"m@http://h:1\"  C=3c96d34927a6  PY=be7ed5478445  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "new port, measured 8/8 against LIVE Python. mm_write_context_cache builds {context_lengths, bedrock_confirmed_v1?}, dumps with yaml_dump_json (byte-compatible with safe_dump) and writes through util_atomic_yaml_write (temp + fsync + replace, so a kill mid-dump cannot truncate the cache into {}). The harness writes into a fresh temp home and reads the file BACK THROUGH THE C READER, so the cup covers dump + atomic replace + parse; the pairs are sorted ACROSS sections because the reference sorts the whole list (sorting per section matched by accident until a fixture had entries in both). Python truthiness is pinned: an empty confirmed dict must NOT write the section. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 7 cup mismatches (FAP); first mismatches: [0] {\"cache\":{\"a\":1}}  C=b6affbb04c90  PY=7aa16b235d8a  <<< CUP MISMATCH (FAP) ; [1] {\"cache\":{\"m@http://h:1\"  C=3c96d34927a6  PY=be7ed5478445  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 8 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

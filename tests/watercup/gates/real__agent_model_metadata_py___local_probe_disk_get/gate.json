@@ -15,7 +15,7 @@
     "include",
     "-I"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "inputs": [
     "{\"entries\": [{\"key\": \"local:m@http://h:1\", \"age\": 10, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"m@http://h:1\"}",
     "{\"entries\": [{\"key\": \"local:m@http://h:1\", \"age\": 299, \"value\": {\"window\": 8192}}], \"kind\": \"local\", \"key\": \"m@http://h:1\"}",
@@ -27,11 +27,11 @@
     "{\"entries\": [{\"key\": \"local:k\", \"age\": 5, \"value\": {\"a\": [1, 2]}}], \"kind\": \"local\", \"key\": \"k\"}"
   ],
   "note": "TTL 300s: >= ttl is stale (299 fresh, 301 stale); a null or missing value and a missing entry are all NONE; kind:key composite",
-  "previous_classification": "PORTED",
-  "relabel_note": "measured 8/8 against LIVE Python. TTL is 300s and the age test is >= ttl, so 299 is fresh and 301 is stale; the entry must be a DICT; a null value, a MISSING value and a missing entry are all NONE (returning the text 'null' would look like a cached answer of None to every caller); the memo key is the composite 'kind:key'. Added mm_load_json_dict_file so a BOM does not silently empty the memo here while the reference (utf-8-sig) still reads it. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"entries\": [{\"key\": \"lo  C=ab4e1cd5b887  PY=576ae3e2fe16  <<< CUP MISMATCH (FAP) ; [1] {\"entries\": [{\"key\": \"lo  C=ab4e1cd5b887  PY=576ae3e2fe16  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "measured 8/8 against LIVE Python. TTL is 300s and the age test is >= ttl, so 299 is fresh and 301 is stale; the entry must be a DICT; a null value, a MISSING value and a missing entry are all NONE (returning the text 'null' would look like a cached answer of None to every caller); the memo key is the composite 'kind:key'. Added mm_load_json_dict_file so a BOM does not silently empty the memo here while the reference (utf-8-sig) still reads it. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"entries\": [{\"key\": \"lo  C=ab4e1cd5b887  PY=576ae3e2fe16  <<< CUP MISMATCH (FAP) ; [1] {\"entries\": [{\"key\": \"lo  C=ab4e1cd5b887  PY=576ae3e2fe16  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 8 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

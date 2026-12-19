@@ -16,7 +16,7 @@
     "include",
     "-I"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "inputs": [
     "{\"file\": \"\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 8192, \"source\": \"\"}",
     "{\"file\": \"context_lengths:\\n  m@http://h:1: 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 8192, \"source\": \"\"}",
@@ -29,11 +29,11 @@
     "{\"file\": \"bedrock_confirmed_v1:\\n  m@http://h:1/: 8192\\n\", \"model\": \"m\", \"base_url\": \"http://h:1\", \"length\": 8192, \"source\": \"\"}"
   ],
   "note": "non-positive guard, trailing-slash canonical key, provenance revocation for the alias triple, no-op skip, YAML write",
-  "previous_classification": "PORTED",
-  "relabel_note": "measured 9/9 against LIVE Python on the first run. The C body that existed was a DIFFERENT function wearing the name: no non-positive guard, no source parameter, no provenance revocation, key built from the RAW base_url (so /v1 and /v1/ were two entries), and it serialised JSON into a .yaml path. The port is now: length <= 0 returns without touching the file; key = model@base_url with trailing slashes stripped; the alias triple (key, model@base_url, key/) is popped from bedrock_confirmed_v1 on EVERY generic write so an older writer cannot leave mismatched evidence, then re-asserted only for source == bedrock-confirmed-v1; and the write is skipped when both the value and the confirmed map are unchanged. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 7 cup mismatches (FAP); first mismatches: [0] {\"file\": \"\", \"model\": \"m  C=089e12088eed  PY=886ff51a05d7  <<< CUP MISMATCH (FAP) ; [1] {\"file\": \"context_length  C=089e12088eed  PY=886ff51a05d7  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "measured 9/9 against LIVE Python on the first run. The C body that existed was a DIFFERENT function wearing the name: no non-positive guard, no source parameter, no provenance revocation, key built from the RAW base_url (so /v1 and /v1/ were two entries), and it serialised JSON into a .yaml path. The port is now: length <= 0 returns without touching the file; key = model@base_url with trailing slashes stripped; the alias triple (key, model@base_url, key/) is popped from bedrock_confirmed_v1 on EVERY generic write so an older writer cannot leave mismatched evidence, then re-asserted only for source == bedrock-confirmed-v1; and the write is skipped when both the value and the confirmed map are unchanged. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 7 cup mismatches (FAP); first mismatches: [0] {\"file\": \"\", \"model\": \"m  C=089e12088eed  PY=886ff51a05d7  <<< CUP MISMATCH (FAP) ; [1] {\"file\": \"context_length  C=089e12088eed  PY=886ff51a05d7  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 9 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

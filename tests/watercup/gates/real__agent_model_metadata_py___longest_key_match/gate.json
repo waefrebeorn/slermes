@@ -15,7 +15,7 @@
     "include",
     "-I"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "inputs": [
     "{\"table\": [[\"gpt-5\", 128000], [\"gpt-5.4-mini\", 256000]], \"model\": \"gpt-5.4-mini\"}",
     "{\"table\": [[\"gpt-5.4-mini\", 256000], [\"gpt-5\", 128000]], \"model\": \"gpt-5.4-mini\"}",
@@ -29,11 +29,11 @@
     "{\"table\": [[\"a\", 1]], \"model\": \"\"}"
   ],
   "note": "longest key first; ties keep TABLE order (stable reverse sort); family-default keys and the solar fold both exercised",
-  "previous_classification": "PORTED",
-  "relabel_note": "measured 10/10 against LIVE Python. Two ordering facts are pinned: longest key first, so gpt-5.4-mini beats its gpt-5 catch-all regardless of table position; and -- because Python's sorted(..., reverse=True) is STABLE -- equal-length keys keep TABLE ORDER, so the fixture pair ('ai-glm' before 'glm-5') must answer 'ai-glm' and the reversed table must answer 'glm-5'. A non-stable sort would pass the first and fail the second. Also covers the solar family-default key ('solar-pro-' as the last path segment) and the empty-string model. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"table\": [[\"gpt-5\", 128  C=fa7ed4236b26  PY=f3c81810e5d2  <<< CUP MISMATCH (FAP) ; [1] {\"table\": [[\"gpt-5.4-min  C=fa7ed4236b26  PY=f3c81810e5d2  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "measured 10/10 against LIVE Python. Two ordering facts are pinned: longest key first, so gpt-5.4-mini beats its gpt-5 catch-all regardless of table position; and -- because Python's sorted(..., reverse=True) is STABLE -- equal-length keys keep TABLE ORDER, so the fixture pair ('ai-glm' before 'glm-5') must answer 'ai-glm' and the reversed table must answer 'glm-5'. A non-stable sort would pass the first and fail the second. Also covers the solar family-default key ('solar-pro-' as the last path segment) and the empty-string model. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"table\": [[\"gpt-5\", 128  C=fa7ed4236b26  PY=f3c81810e5d2  <<< CUP MISMATCH (FAP) ; [1] {\"table\": [[\"gpt-5.4-min  C=fa7ed4236b26  PY=f3c81810e5d2  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/agent/port_model_metadata.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 10 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

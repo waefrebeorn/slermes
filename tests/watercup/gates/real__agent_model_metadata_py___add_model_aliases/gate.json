@@ -28,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "measured: 6/6 cups MATCH LIVE Python on the RESULTING cache (key set and insertion order). Python: cache[model_id] = entry, then setdefault(split('/', 1)[1]) -- for \"a/\" that tail is the EMPTY string and setdefault creates it; the C required a non-empty tail, so \"a/\" produced no alias. Also covers setdefault not overwriting an existing bare key. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"cache\":{},\"model_id\":\"  C=c70228b03e2b  PY=72943593d39c  <<< CUP MISMATCH (FAP) ; [1] {\"cache\":{},\"model_id\":\"  C=46194c40093d  PY=62f441470132  <<< CUP MISMATCH (FAP)",
+  "classification": "GREEN",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "measured: 6/6 cups MATCH LIVE Python on the RESULTING cache (key set and insertion order). Python: cache[model_id] = entry, then setdefault(split('/', 1)[1]) -- for \"a/\" that tail is the EMPTY string and setdefault creates it; the C required a non-empty tail, so \"a/\" produced no alias. Also covers setdefault not overwriting an existing bare key. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"cache\":{},\"model_id\":\"  C=c70228b03e2b  PY=72943593d39c  <<< CUP MISMATCH (FAP) ; [1] {\"cache\":{},\"model_id\":\"  C=46194c40093d  PY=62f441470132  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 6 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }
