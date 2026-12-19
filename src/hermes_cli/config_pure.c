@@ -123,9 +123,11 @@ json_t *config_normalize_max_turns(const json_t *config_in)
     } else if (agent_in->type == JSON_OBJECT) {
         agent = json_copy(agent_in);
     } else {
-        /* dict(non-dict) raises TypeError/ValueError in LIVE */
-        json_free(config);
-        return NULL;
+        /* LIVE section_mapping reads any non-mapping (str/list/number/bool) as {}
+         * with a warning (#144067): loading keeps working. dict(non-dict) no longer
+         * raises upstream; mirror the ignore-and-continue, attach the empty section
+         * because "agent" in config is true. */
+        agent = json_object();
     }
     if (!agent) { json_free(config); return NULL; }
 
