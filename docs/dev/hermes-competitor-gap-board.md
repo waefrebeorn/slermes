@@ -96,9 +96,12 @@ $ slermes diff      # no output, killed at 12 s
 $ slermes approvals # no output, killed at 12 s
 ```
 
-That is a product-quality defect independent of the missing feature: an
-unknown CLI command must exit non-zero with usage, never wait on an HTTP
-socket.
+That was a product-quality defect independent of the missing feature: an
+unknown single-word CLI command now exits non-zero with usage instead of
+waiting on an HTTP socket. Multi-word arguments remain a chat prompt by
+design (`slermes context foo` is a message, not the command). Verified
+against a configured temp home: `context`, `plan`, `diff`, `approvals` each
+rc=2 with `Command '...' is not ported in this build.`
 
 ## 3. Wiring map — code exists, exposure does not
 
