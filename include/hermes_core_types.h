@@ -1248,7 +1248,6 @@ bool hermes_config_migrate(hermes_config_t *cfg, const char *config_dir);
  * Returns true on success. */
 bool hermes_config_setup_interactive(const char *config_dir);
 bool hermes_config_setup_noninteractive(const char *config_dir);
-bool hermes_config_setup_primeintellect(const char *config_dir);
 bool hermes_config_setup_section(const char *config_dir, const char *section);
 bool hermes_config_setup_quick(const char *config_dir);
 bool hermes_config_setup_portal(void);

@@ -680,50 +680,53 @@ void cmd_setup(const char *args, agent_state_t *state) {
 
     /* Parse args for flags and section */
     bool non_interactive = false;
-    bool quick_mode = false;
-    bool reset_mode = false;
-    bool portal_mode = false;
-        bool prime_mode = false;
+        bool quick_mode = false;
+        bool reset_mode = false;
+        bool portal_mode = false;
+        bool old_prime_mode = false;
         bool reconfigure = false;
         char section[32] = "";
 
-    if (args && args[0]) {
-        char buf[256];
-        snprintf(buf, sizeof(buf), "%s", args);
-        char *save = NULL;
-        const char *tok = strtok_r(buf, " ", &save);
-        while (tok) {
-            if (strcmp(tok, "--non-interactive") == 0 || strcmp(tok, "-n") == 0)
-                non_interactive = true;
-            else if (strcmp(tok, "--quick") == 0 || strcmp(tok, "-q") == 0)
-                quick_mode = true;
-            else if (strcmp(tok, "--reset") == 0 || strcmp(tok, "-r") == 0)
-                reset_mode = true;
-            else if (strcmp(tok, "--reconfigure") == 0)
-                reconfigure = true;
-            else if (strcmp(tok, "--portal") == 0 || strcmp(tok, "-p") == 0)
-                            portal_mode = true;
-                        else if (strcmp(tok, "--primeintellect") == 0 || strcmp(tok, "--prime") == 0)
-                            prime_mode = true;
-            else if (strcmp(tok, "model") == 0 || strcmp(tok, "tts") == 0 ||
-                     strcmp(tok, "terminal") == 0 || strcmp(tok, "gateway") == 0 ||
-                     strcmp(tok, "tools") == 0 || strcmp(tok, "agent") == 0)
-                snprintf(section, sizeof(section), "%s", tok);
-            tok = strtok_r(NULL, " ", &save);
-        }
-    }
-
-    /* Handle --portal: one-shot Nous Portal setup */
-        if (portal_mode) {
-            hermes_config_setup_portal();
-            return;
+        if (args && args[0]) {
+            char buf[256];
+            snprintf(buf, sizeof(buf), "%s", args);
+            char *save = NULL;
+            const char *tok = strtok_r(buf, " ", &save);
+            while (tok) {
+                if (strcmp(tok, "--non-interactive") == 0 || strcmp(tok, "-n") == 0)
+                    non_interactive = true;
+                else if (strcmp(tok, "--quick") == 0 || strcmp(tok, "-q") == 0)
+                    quick_mode = true;
+                else if (strcmp(tok, "--reset") == 0 || strcmp(tok, "-r") == 0)
+                    reset_mode = true;
+                else if (strcmp(tok, "--reconfigure") == 0)
+                    reconfigure = true;
+                else if (strcmp(tok, "--portal") == 0 || strcmp(tok, "-p") == 0)
+                                portal_mode = true;
+                            else if (strcmp(tok, "--primeintellect") == 0 || strcmp(tok, "--prime") == 0)
+                                old_prime_mode = true;
+                else if (strcmp(tok, "model") == 0 || strcmp(tok, "tts") == 0 ||
+                         strcmp(tok, "terminal") == 0 || strcmp(tok, "gateway") == 0 ||
+                         strcmp(tok, "tools") == 0 || strcmp(tok, "agent") == 0)
+                    snprintf(section, sizeof(section), "%s", tok);
+                tok = strtok_r(NULL, " ", &save);
+            }
         }
 
-        /* Handle --primeintellect: write a working PrimeIntellect custom config. */
-        if (prime_mode) {
-            hermes_config_setup_primeintellect(home);
-            return;
-        }
+        /* Handle --portal: one-shot Nous Portal setup */
+            if (portal_mode) {
+                hermes_config_setup_portal();
+                return;
+            }
+
+            /* The PrimeIntellect shortcut was removed: it baked one provider/model
+             * into setup and used it as the onboarding evidence. Route the old flag
+             * to the generic wizard instead. */
+            if (old_prime_mode) {
+                printf("'slermes setup --primeintellect' was removed.\n");
+                printf("Run 'slermes setup' to choose a provider or a custom endpoint.\n");
+                return;
+            }
 
     /* Handle --reset: delete config */
     if (reset_mode) {

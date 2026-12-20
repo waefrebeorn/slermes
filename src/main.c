@@ -254,20 +254,32 @@ int main(int argc, char **argv) {
     }
 
     if (argc > 1 && strcmp(argv[1], "setup") == 0) {
-        bool prime_mode = false, non_interactive = false;
-        for (int i = 2; i < argc; i++) {
-            if (strcmp(argv[i], "--primeintellect") == 0 ||
-                strcmp(argv[i], "--prime") == 0) prime_mode = true;
-            else if (strcmp(argv[i], "--non-interactive") == 0 ||
-                     strcmp(argv[i], "-n") == 0) non_interactive = true;
-        }
-        extern bool hermes_config_setup_primeintellect(const char *);
-        extern bool hermes_config_setup_noninteractive(const char *);
-        if (prime_mode) { hermes_config_setup_primeintellect(NULL); return 0; }
-        if (non_interactive) { hermes_config_setup_noninteractive(NULL); return 0; }
-        hermes_config_setup_interactive(NULL);
+            bool non_interactive = false;
+            bool help = false;
+            bool old_prime = false;
+            for (int i = 2; i < argc; i++) {
+                if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0)
+                    help = true;
+                else if (strcmp(argv[i], "--non-interactive") == 0 ||
+                         strcmp(argv[i], "-n") == 0) non_interactive = true;
+                else if (strcmp(argv[i], "--primeintellect") == 0 ||
+                         strcmp(argv[i], "--prime") == 0) old_prime = true;
+            }
+            if (help) {
+                printf("Usage: slermes setup [--quick] [--non-interactive] [--reset] [--portal] [section]\n");
+                printf("Sections: model, tts, terminal, gateway, tools, agent\n");
                 return 0;
             }
+            if (old_prime) {
+                printf("'slermes setup --primeintellect' was removed.\n");
+                printf("Run 'slermes setup' to choose a provider or a custom endpoint.\n");
+                return 2;
+            }
+            extern bool hermes_config_setup_noninteractive(const char *);
+            if (non_interactive) { hermes_config_setup_noninteractive(NULL); return 0; }
+            hermes_config_setup_interactive(NULL);
+            return 0;
+        }
 
             if (argc > 1 && strcmp(argv[1], "doctor") == 0) {
                 printf("=== Slermes Doctor ===\n\n");

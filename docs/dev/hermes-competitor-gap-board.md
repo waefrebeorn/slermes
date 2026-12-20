@@ -16,7 +16,7 @@ Port: `C:/Users/eman5/slermes` (`slermes.exe` 0.15.1-slermes, 39 MB)
 | Slash-command registry | **91** `CommandDef` names in `hermes_cli/commands.py` | **83** entries in `CLI_COMMAND_REGISTRY` | 20 name-set differences; some are aliases |
 | Builtin tools | **62** in `toolsets.BUILTIN_TOOL_NAMES` | **144** registered (`slermes tools`) | 1 Python name absent (`browser_exec`); 83 C-only names (fine-grained browser tools etc.) |
 | MCP server | reference server | `mcp-serve` verified: `initialize` + `tools/list` + `tools/call` | works; one tool name missing (below) |
-| Default first-run chat | works with configured provider | **fails fast** with onboarding instead of stub/hang (one-shot and interactive) | clean home exits 2 with `No provider configured` + `slermes setup --primeintellect`; `setup --primeintellect` then chat returns OK123 |
+| Default first-run chat | works with configured provider | **fails fast** with onboarding instead of stub/hang (one-shot and interactive) | clean home exits 2 with `No provider configured` + `slermes setup`; `setup` then chat with a configured provider works |
 | Runtime Python needed | yes, by definition | none (C11 binary) | structural advantage |
 | DLL dependencies | packaged by Hermes installer | binary needs the winlibs/MSYS2 DLL closure on PATH | packaging gap |
 
@@ -140,21 +140,16 @@ be preferred over re-porting when the handler is already present and gated.
   chat-completion POST.
 - **Custom provider trust** (`src/agent/provider_metadata.c`): `provider:
   openai` with a non-OpenAI `base_url` correctly refused to send the key
-  (`provider-security`). Added PrimeIntellect metadata + the
-  `INTELLECT-4` model row; configuring `provider: primeintellect` now trusts
-  `https://api.pinference.ai/api/v1` and the one-shot chat returns
-  `SLERMES_OK`.
-- **Onboarding for the PrimeIntellect path** (`src/main.c`,
-  `src/hermes_cli/config_setup.c`): `slermes setup --primeintellect` and
-  `slermes setup --non-interactive` now write a minimal custom config
-  (`provider: custom`, base_url, `${PRIME_API_KEY}`) and persist the key to
-  `.env` instead of leaving the stub. Verified from a fresh temp home with
-  the key present **only** in `.env`: chat returns `SETUP_OK` / `NI_OK`.
-  `HERMES_MODEL` / `SLERMES_MODEL` override the default free model.
-  `SLERMES_HOME` alone was previously ignored by config/home resolution;
-  `resolve_slermes_home()` now falls back to `HERMES_HOME`, and `load_env()`
-  follows the same order. Verified fresh setup+chat with only
-  `SLERMES_HOME`, only `HERMES_HOME`, and no env (default `~/.slermes`).
+  (`provider-security`). Any custom provider listed in the metadata table now
+  trusts its own `base_url`; the shortcut provider entry and the
+  `PrimeIntellect/INTELLECT-4` model row were removed so setup and model
+  defaults stay provider-neutral.
+- **Onboarding** (`src/main.c`, `src/cli/cli.c`,
+  `src/hermes_cli/config_setup.c`): clean homes exit 2 with a generic
+  `Run: slermes setup` / provider-key hint. `slermes setup` and
+  `/setup` remain the single provider-neutral path; the removed
+  `--primeintellect` flag now prints a redirect instead of silently ignoring
+  the user's choice.
 
 ## 4. Honest gate state (do not mistake PoP for parity)
 
@@ -207,18 +202,17 @@ Order is by user-visible cost, not by source bytes.
    provider/model/base_url, validates the key, and makes `doctor` test a
    round-trip. `slermes "hello"` must return a model answer on a clean home.
    **Progress:** the request path now works end-to-end; two root causes were
-   fixed during this pass (see §3). A temp home configured with
-   `provider: primeintellect` returned `SLERMES_OK`. Explicit onboarding now
-   works: `slermes setup --primeintellect` (or `--non-interactive`) writes a
-   working custom config and `.env`; fresh homes with only
-   `SLERMES_HOME` or only `HERMES_HOME` were verified to chat after a path
-   resolution fix. The remaining gap is the bare default: a clean
-   `~/.slermes` still starts on the stub until setup is run.
-   Exit criterion: fresh `SLERMES_HOME` -> setup -> one-shot chat, no manual
-      YAML editing — met for `--primeintellect`; bare default still needs the
-      wizard/first-run path. Remaining security step: Windows reports the
-      generated `.env` as 0644 (the `chmod` call is not effective there), so
-      ACL hardening of the key file is still owed.
+      fixed during this pass (see §3). A temp home configured with a generic
+      custom provider returns `SLERMES_OK`. Explicit onboarding now works:
+      `slermes setup` writes a provider-neutral config and `.env`; fresh homes
+      with only `SLERMES_HOME` or only `HERMES_HOME` were verified to chat after
+      a path resolution fix. The remaining gap is the bare default: a clean
+      `~/.slermes` still starts on the stub until setup is run.
+      Exit criterion: fresh `SLERMES_HOME` -> setup -> one-shot chat, no manual
+         YAML editing — met for the generic wizard path; bare default still needs
+         the wizard/first-run path. Remaining security step: Windows reports the
+         generated `.env` as 0644 (the `chmod` call is not effective there), so
+         ACL hardening of the key file is still owed.
 2. **One agent loop for every entry point.** CLI one-shot, slash commands,
    gateway turns, MCP `tools/call`, and API-server chat must all reach the
    same loop with session persistence, streaming, approvals, and compaction.

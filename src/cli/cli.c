@@ -625,8 +625,8 @@ int cli_main(int argc, char **argv) {
                 printf("No provider configured");
                 printf(stub ? " (config points at the local stub)" : " (no config file)");
                 printf(".\n");
-                printf("Run: slermes setup --primeintellect   (free INTELLECT-4)\n");
-                printf("Or set PRIME_API_KEY and re-run.\n");
+                printf("Run: slermes setup\n");
+                                printf("Or set your provider API key in ~/.slermes/.env and re-run.\n");
                 agent_free(&g_cli.agent);
                 return 2;
             }
