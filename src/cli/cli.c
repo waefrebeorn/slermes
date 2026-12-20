@@ -613,9 +613,15 @@ int cli_main(int argc, char **argv) {
             struct stat st;
             bool cfg_exists = (stat(g_cli.config.config_path, &st) == 0);
             bool stub = g_cli.config.model[0]
-                     && strcmp(g_cli.config.model, "stub-model") == 0
-                     && strcmp(g_cli.config.base_url, "http://127.0.0.1:8899/v1") == 0;
-            if (!cfg_exists || stub) {
+                             && strcmp(g_cli.config.model, "stub-model") == 0
+                             && strcmp(g_cli.config.base_url, "http://127.0.0.1:8899/v1") == 0;
+                    bool local_cmd = false;
+                    if (argc > 1 && argv[1][0] != '-') {
+                        char slash[512];
+                        snprintf(slash, sizeof(slash), "/%s", argv[1]);
+                        local_cmd = (commands_resolve(slash) != NULL);
+                    }
+                    if ((!cfg_exists || stub) && !local_cmd) {
                 printf("No provider configured");
                 printf(stub ? " (config points at the local stub)" : " (no config file)");
                 printf(".\n");
