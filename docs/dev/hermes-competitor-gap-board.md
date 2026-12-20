@@ -99,10 +99,10 @@ $ slermes approvals
   Usage: /approvals status (mode toggle not ported)
 ```
 
-`/diff` is fully wired (working/staged/all, `--stat`, paths) and `/approvals`
-status is wired. The mode toggle is still not ported. `context` and `plan`
-remain unported and exit rc=2 with `Command '...' is not ported in this
-build.`
+`/diff` is fully wired (working/staged/all, `--stat`, paths), `/approvals`
+status is wired, and `/init` prints the AGENTS.md prompt. The approval mode
+toggle is still not ported. `context` and `plan` remain unported and exit
+rc=2 with `Command '...' is not ported in this build.`
 
 ## 3. Wiring map — code exists, exposure does not
 
@@ -232,9 +232,10 @@ Order is by user-visible cost, not by source bytes.
 
 ### P1 — The workflows people use daily
 
-4. **Close the command exposure gap.** `/diff` is wired and `/approvals
-   status` prints the mode; the mode toggle, `context`, `plan`, `login`,
-   `mcp`, `init`, and `loop` still need wiring or an honest error. Add
+4. **Close the command exposure gap.** `/diff` is wired, `/approvals`
+   status prints the mode, and `/init` prints the AGENTS.md prompt; the
+   approval mode toggle, `context`, `plan`, `login`, `mcp`, and `loop`
+   still need wiring or an honest error. Add
    `sessions`, `model`, `config`, `memory`, `skills`, `plugins`, `secrets`
    to the help surface. Exit criterion: command audit has 0 hangs and 0
    unrecognized builtin names.

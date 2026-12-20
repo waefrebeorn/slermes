@@ -417,6 +417,7 @@ static const char FH_HELP[]  = "help-pages\x1f<page>";
 /* Wired from commands_mixin_wrappers.c (implemented, previously unreferenced). */
 extern int ccm_handle_approvals_command(const char *args);
 extern int ccm_handle_diff_command(const char *args);
+extern int ccm_handle_init_command(const char *args);
 static void cmd_approvals_status(const char *args, agent_state_t *state) {
     (void)state;
     (void)ccm_handle_approvals_command(args);
@@ -424,6 +425,10 @@ static void cmd_approvals_status(const char *args, agent_state_t *state) {
 static void cmd_diff(const char *args, agent_state_t *state) {
     (void)state;
     (void)ccm_handle_diff_command(args);
+}
+static void cmd_init(const char *args, agent_state_t *state) {
+    (void)state;
+    (void)ccm_handle_init_command(args);
 }
 
 const command_def_t COMMANDS[] = {
@@ -444,6 +449,7 @@ const command_def_t COMMANDS[] = {
     {.name="/backup", .alias=NULL, .description="Backup config, .env, and sessions", .category="Config", .args_hint="[config|full]", .subcommands="config,full", .handler=cmd_backup, .cli_only=true, .gateway_only=false},
     {.name="/approvals", .alias=NULL, .description="Show current dangerous-command approval mode", .category="Config", .args_hint="[status]", .subcommands="status", .handler=cmd_approvals_status, .cli_only=true, .gateway_only=false},
     {.name="/diff", .alias=NULL, .description="Show git changes in the working directory", .category="Info", .args_hint="[staged|all|session] [--stat] [path...]", .subcommands="staged,all,session", .handler=cmd_diff, .cli_only=true, .gateway_only=false},
+    {.name="/init", .alias=NULL, .description="Generate or update AGENTS.md project instructions from a repo scan", .category="Tools & Skills", .args_hint="[notes]", .subcommands=NULL, .handler=cmd_init, .cli_only=true, .gateway_only=false},
     {.name="/topic", .alias="/t", .description="Set the system topic/personality", .category="Config", .args_hint="<text>", .subcommands=NULL, .handler=cmd_topic},
     {.name="/tools", .alias=NULL, .description="List available tools and their status", .category="Tools", .args_hint=NULL, .subcommands=NULL, .handler=cmd_tools, .cli_only=true, .gateway_only=false},
     {.name="/tools-verify", .alias=NULL, .description="Verify all expected tools are registered", .category="Tools", .args_hint=NULL, .subcommands=NULL, .handler=cmd_tools_verify, .cli_only=true, .gateway_only=false},
