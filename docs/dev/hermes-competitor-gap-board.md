@@ -16,7 +16,7 @@ Port: `C:/Users/eman5/slermes` (`slermes.exe` 0.15.1-slermes, 39 MB)
 | Slash-command registry | **91** `CommandDef` names in `hermes_cli/commands.py` | **83** entries in `CLI_COMMAND_REGISTRY` | 20 name-set differences; some are aliases |
 | Builtin tools | **62** in `toolsets.BUILTIN_TOOL_NAMES` | **144** registered (`slermes tools`) | 1 Python name absent (`browser_exec`); 83 C-only names (fine-grained browser tools etc.) |
 | MCP server | reference server | `mcp-serve` verified: `initialize` + `tools/list` + `tools/call` | works; one tool name missing (below) |
-| Default first-run chat | works with configured provider | **fails** with the checked-in stub config | P0 |
+| Default first-run chat | works with configured provider | **fails fast** with onboarding instead of stub/hang (one-shot and interactive) | clean home exits 2 with `No provider configured` + `slermes setup --primeintellect`; `setup --primeintellect` then chat returns OK123 |
 | Runtime Python needed | yes, by definition | none (C11 binary) | structural advantage |
 | DLL dependencies | packaged by Hermes installer | binary needs the winlibs/MSYS2 DLL closure on PATH | packaging gap |
 
@@ -64,7 +64,7 @@ and failed; **NOT TESTED** = no safe non-interactive probe was run.
 | MCP HTTP server | reference | VERIFIED | JSON-RPC `initialize`, `tools/list`, `tools/call` on :9100 |
 | MCP simple tool execution | reference | VERIFIED | `strip_ansi` returns `"original_length": 12` / `"stripped_length": 3`, matching Python integers |
 | First-run provider config | `setup`, `model`, `auth` | `setup`/`init` exist; no `auth` top-level; default is stub | `~/.slermes/config.yaml` = `provider: openai`, `model: stub-model`, `base_url: http://127.0.0.1:8899/v1` |
-| One-shot chat | VERIFIED (Hermes runs this session) | VERIFIED with a configured custom endpoint; default stub still fails | `slermes "Reply with exactly SLERMES_OK"` → `SLERMES_OK` on a temp home with `provider: primeintellect`, after the TLS body-write fix |
+| One-shot chat | VERIFIED (Hermes runs this session) | VERIFIED with a configured custom endpoint; clean/stub config now exits 2 with onboarding | `slermes "Reply with exactly SLERMES_OK"` → `SLERMES_OK` on a temp home with `provider: primeintellect`, after the TLS body-write fix; clean home rc=2 onboarding (54c5dc4d57) |
 | Interactive CLI | reference | exists | `slermes` enters line-editor loop |
 | TUI | reference TUI | exists (`--tui`, ncurses) | not smoke-tested |
 | Gateway | reference multi-platform | starts but no platforms | `gateway` → `TELEGRAM_BOT_TOKEN not set` + `No platforms could be started` |
