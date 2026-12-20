@@ -21,6 +21,39 @@
 #include <stdbool.h>
 #include <unistd.h>
 
+#ifdef _WIN32
+#include <windows.h>
+static char g_git_path[1024];
+static int wd_resolve_git(void) {
+    if (g_git_path[0]) return 0;
+    wchar_t wbuf[MAX_PATH];
+    DWORD n = SearchPathW(NULL, L"git.exe", NULL, MAX_PATH, wbuf, NULL);
+    if (n == 0 || n >= MAX_PATH) {
+        const wchar_t *cands[] = {
+            L"C:/Program Files/Git/bin/git.exe",
+            L"C:/Program Files (x86)/Git/bin/git.exe",
+            NULL
+        };
+        for (int i = 0; cands[i]; i++) {
+            if (GetFileAttributesW(cands[i]) != INVALID_FILE_ATTRIBUTES) {
+                wcscpy(wbuf, cands[i]);
+                n = wcslen(wbuf);
+                break;
+            }
+        }
+    }
+    if (n == 0) return -1;
+    char utf[1024];
+    if (!WideCharToMultiByte(CP_UTF8, 0, wbuf, -1, utf, sizeof(utf), NULL, NULL))
+        return -1;
+    for (char *p = utf; *p; ++p) if (*p == '\\') *p = '/';
+    snprintf(g_git_path, sizeof(g_git_path), "%s", utf);
+    return 0;
+}
+#else
+static int wd_resolve_git(void) { return 0; }
+#endif
+
 #define GIT_TIMEOUT_S       15
 #define GIT_TIMEOUT_S_STAT  5
 #define MAX_UNTRACKED_FILES 50
@@ -30,22 +63,43 @@
 /* PoP: wd_run @ tools/working_diff.py:_run */
 static int wd_run(const char *cwd, const char **args, int arg_count,
                   char *out, size_t out_len) {
-    /* Build: git -c core.quotePath=false <args...> */
-    size_t need = 64;
-    for (int i = 0; i < arg_count; i++) need += strlen(args[i]) + 4;
+    const char *gitcmd = g_git_path[0] ? g_git_path : "git";
+    size_t need = strlen(gitcmd) + 128;
+    for (int i = 0; i < arg_count; i++) need += strlen(args[i]) + 8;
     char *cmd = malloc(need);
     if (!cmd) return -1;
     size_t off = 0;
-    int n = snprintf(cmd, need, "git -c core.quotePath=false");
+#ifdef _WIN32
+    int n = snprintf(cmd, need, "\"%s\" -c core.quotePath=false", gitcmd);
     off = (size_t)(n > 0 ? n : 0);
     for (int i = 0; i < arg_count; i++) {
-        /* Quote each arg with shell single-quotes (paths with spaces). */
+        cmd[off++] = ' ';
+        cmd[off++] = '"';
+        for (const char *p = args[i]; *p; ++p) cmd[off++] = *p;
+        cmd[off++] = '"';
+    }
+    cmd[off] = '\0';
+    size_t cdn = need + strlen(cwd) + 128;
+    char *cd_cmd = malloc(cdn);
+    if (!cd_cmd) { free(cmd); return -1; }
+    snprintf(cd_cmd, cdn, "cd /d \"%s\" && %s 2>&1", cwd, cmd);
+    free(cmd);
+    FILE *fp = popen(cd_cmd, "r");
+    free(cd_cmd);
+#else
+    /* POSIX: quote the git path and every argument with single quotes. */
+    need = strlen(gitcmd) + 64;
+    for (int i = 0; i < arg_count; i++) need += strlen(args[i]) + 4;
+    cmd = realloc(cmd, need);
+    if (!cmd) return -1;
+    int n = snprintf(cmd, need, "%s -c core.quotePath=false", gitcmd);
+    off = (size_t)(n > 0 ? n : 0);
+    for (int i = 0; i < arg_count; i++) {
         size_t arg_len = strlen(args[i]);
         cmd[off++] = ' ';
         cmd[off++] = '\'';
         for (size_t j = 0; j < arg_len; j++) {
             if (args[i][j] == '\'') {
-                /* '\'' inside single quotes: close, escape, reopen */
                 memcpy(cmd + off, "'\\''", 4);
                 off += 4;
             } else {
@@ -55,16 +109,11 @@ static int wd_run(const char *cwd, const char **args, int arg_count,
         cmd[off++] = '\'';
     }
     cmd[off] = '\0';
-
     char cd_cmd[need + 64];
-    /* Wrap the cd+git in a subshell with stderr merged so cd failures (e.g.
-     * nonexistent cwd) are captured into the output stream instead of
-     * escaping to the harness's own stderr. This mirrors Python's
-     * subprocess.run(..., cwd=...) which raises a clean OSError. */
     snprintf(cd_cmd, sizeof(cd_cmd), "(cd '%s' && %s) 2>&1", cwd, cmd);
     free(cmd);
-
     FILE *fp = popen(cd_cmd, "r");
+#endif
     if (!fp) return -1;
     if (out && out_len > 0) {
         size_t got = fread(out, 1, out_len - 1, fp);
@@ -163,17 +212,17 @@ wd_diff_result_t wd_collect_working_diff(const char *cwd, const char *mode,
         return res;
     }
 
-    /* git available? */
-    if (access("/usr/bin/git", X_OK) != 0 && access("/bin/git", X_OK) != 0) {
-        res.error = strdup("git is not installed or not on PATH.");
-        return res;
-    }
+    /* Resolve git once (Windows PATH or standard install locations). */
+        if (wd_resolve_git() != 0) {
+            res.error = strdup("git is not installed or not on PATH.");
+            return res;
+        }
 
     /* inside a work tree? */
     char probe[64];
     int code = wd_run(cwd, (const char *[]){ "rev-parse", "--is-inside-work-tree" }, 2,
-                      probe, sizeof(probe));
-    if (code == -1 || strstr(probe, "cd:") != NULL) {
+                          probe, sizeof(probe));
+        if (code == -1 || strstr(probe, "cd:") != NULL) {
         /* spawn failure (cd into nonexistent cwd, git missing) — Python
          * surfaces this as "git failed: <OSError>" via subprocess. */
         char err[192];

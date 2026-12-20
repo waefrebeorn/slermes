@@ -90,18 +90,19 @@ Conversely, commands absent from that registry fall through to the model as
 chat input. With the stub provider that means a **hang**, not an error:
 
 ```text
-$ slermes context   # no output, killed at 12 s
-$ slermes plan      # no output, killed at 12 s
-$ slermes diff      # no output, killed at 12 s
-$ slermes approvals # no output, killed at 12 s
+$ slermes diff --stat
+  Unstaged:
+   src/hermes_cli/commands.c  | 14 ++++
+   src/tools/working_diff.c   | 87 +++++++++++++-----
+$ slermes approvals
+  Approval mode: ask
+  Usage: /approvals status (mode toggle not ported)
 ```
 
-That was a product-quality defect independent of the missing feature: an
-unknown single-word CLI command now exits non-zero with usage instead of
-waiting on an HTTP socket. Multi-word arguments remain a chat prompt by
-design (`slermes context foo` is a message, not the command). Verified
-against a configured temp home: `context`, `plan`, `diff`, `approvals` each
-rc=2 with `Command '...' is not ported in this build.`
+`/diff` is fully wired (working/staged/all, `--stat`, paths) and `/approvals`
+status is wired. The mode toggle is still not ported. `context` and `plan`
+remain unported and exit rc=2 with `Command '...' is not ported in this
+build.`
 
 ## 3. Wiring map — code exists, exposure does not
 
@@ -231,13 +232,12 @@ Order is by user-visible cost, not by source bytes.
 
 ### P1 — The workflows people use daily
 
-4. **Close the command exposure gap.** Route the 20 missing slash names
-   (`context`, `plan`, `diff`, `approvals`, `login`, `mcp`, `init`, `loop`,
-   etc.) to existing handlers where present; otherwise print an honest
-   "not ported" error. Add `sessions`, `model`, `config`, `memory`,
-   `skills`, `plugins`, `secrets` to the help surface. Exit criterion:
-   `check_tool_parity`-style command audit has 0 hangs and 0 unrecognized
-   builtin names.
+4. **Close the command exposure gap.** `/diff` is wired and `/approvals
+   status` prints the mode; the mode toggle, `context`, `plan`, `login`,
+   `mcp`, `init`, and `loop` still need wiring or an honest error. Add
+   `sessions`, `model`, `config`, `memory`, `skills`, `plugins`, `secrets`
+   to the help surface. Exit criterion: command audit has 0 hangs and 0
+   unrecognized builtin names.
 5. **~~Register `manage_connections`~~ — DONE.** Registered through the
    registry adapter in `src/tools/connectors/tool.c`; MCP
    `tools/call manage_connections {"action":"status"}` returns

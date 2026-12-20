@@ -767,7 +767,7 @@ int ccm_handle_indicator_command(const char *args) {
 int ccm_handle_approvals_command(const char *args) {
     const char *mode = get_approval_mode();
     printf("  Approval mode: %s\n", mode ? mode : "default");
-    printf("  \033[2mUsage: /approvals [on|off|status]\033[0m\n");
+        printf("  \033[2mUsage: /approvals status\033[0m (mode toggle not ported)\n");
     (void)args;
     return 0;
 }

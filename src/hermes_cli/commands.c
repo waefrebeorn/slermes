@@ -414,6 +414,18 @@ static const char FH_GOAL[]  = "goal-add\x1fadd <criterion>" FH_SEP_PAIR
 static const char FH_MODEL[] = "model-runtime\x1f--runtime [auto|codex_app_server]";
 static const char FH_HELP[]  = "help-pages\x1f<page>";
 
+/* Wired from commands_mixin_wrappers.c (implemented, previously unreferenced). */
+extern int ccm_handle_approvals_command(const char *args);
+extern int ccm_handle_diff_command(const char *args);
+static void cmd_approvals_status(const char *args, agent_state_t *state) {
+    (void)state;
+    (void)ccm_handle_approvals_command(args);
+}
+static void cmd_diff(const char *args, agent_state_t *state) {
+    (void)state;
+    (void)ccm_handle_diff_command(args);
+}
+
 const command_def_t COMMANDS[] = {
     {.name="/new", .alias="/n", .description="Start a new conversation session", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_new},
     {.name="/clear", .alias="/c", .description="Clear conversation context", .category="Session", .args_hint=NULL, .subcommands=NULL, .handler=cmd_clear, .cli_only=true, .gateway_only=false},
@@ -430,6 +442,8 @@ const command_def_t COMMANDS[] = {
     {.name="/setup", .alias=NULL, .description="Setup wizard: provider, model, API key. Sections: model|tts|terminal|gateway|tools|agent", .category="Config", .args_hint="[--quick|--non-interactive|--reset|--portal|section]", .subcommands="model,tts,terminal,gateway,tools,agent", .handler=cmd_setup, .cli_only=true, .gateway_only=false},
     {.name="/uninstall", .alias=NULL, .description="Uninstall Slermes: removes binary, config, .env", .category="Config", .args_hint=NULL, .subcommands=NULL, .handler=cmd_uninstall, .cli_only=true, .gateway_only=false},
     {.name="/backup", .alias=NULL, .description="Backup config, .env, and sessions", .category="Config", .args_hint="[config|full]", .subcommands="config,full", .handler=cmd_backup, .cli_only=true, .gateway_only=false},
+    {.name="/approvals", .alias=NULL, .description="Show current dangerous-command approval mode", .category="Config", .args_hint="[status]", .subcommands="status", .handler=cmd_approvals_status, .cli_only=true, .gateway_only=false},
+    {.name="/diff", .alias=NULL, .description="Show git changes in the working directory", .category="Info", .args_hint="[staged|all|session] [--stat] [path...]", .subcommands="staged,all,session", .handler=cmd_diff, .cli_only=true, .gateway_only=false},
     {.name="/topic", .alias="/t", .description="Set the system topic/personality", .category="Config", .args_hint="<text>", .subcommands=NULL, .handler=cmd_topic},
     {.name="/tools", .alias=NULL, .description="List available tools and their status", .category="Tools", .args_hint=NULL, .subcommands=NULL, .handler=cmd_tools, .cli_only=true, .gateway_only=false},
     {.name="/tools-verify", .alias=NULL, .description="Verify all expected tools are registered", .category="Tools", .args_hint=NULL, .subcommands=NULL, .handler=cmd_tools_verify, .cli_only=true, .gateway_only=false},
