@@ -25,13 +25,13 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "relabel_note": "PORTED (measured 2026-12-08): new hb28_from_json_json (hex-wrapped). wc_fast MATCH, 3 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"raw_hex\": \"7b2270726f6  C=a425db60c53c  PY=99203a1ec3e6  <<< CUP MISMATCH (FAP) ; [1] {\"raw_hex\": \"7b2270726f6  C=8bd1a9a464a1  PY=feba92423231  <<< CUP MISMATCH (FAP)",
+  "classification": "GREEN",
+  "relabel_note": "PORTED (measured 2026-12-08): new hb28_from_json_json (hex-wrapped). wc_fast MATCH, 3 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"raw_hex\": \"7b2270726f6  C=a425db60c53c  PY=99203a1ec3e6  <<< CUP MISMATCH (FAP) ; [1] {\"raw_hex\": \"7b2270726f6  C=8bd1a9a464a1  PY=feba92423231  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: fresh rebuild after json_int fix; re-measured all cups MATCH LIVE Python (div rerun had stale cached exe).",
   "note": "PORTED (measured shape). From json arm (probe-adjusted).",
-  "previous_classification": "PORTED",
+  "previous_classification": "DIVERGENT",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/hermes_cli/heartbeat.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 3 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }

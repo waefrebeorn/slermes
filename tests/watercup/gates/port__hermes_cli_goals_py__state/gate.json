@@ -24,14 +24,14 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "GREEN",
   "note": "PORTED (measured shape). State property identity arm (owner located, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: the port dumped the fixture dict verbatim; the reference returns a GoalState whose asdict() emits every dataclass field (frozen={}, contract defaults). GoalGate.frozen was missing from the C builder entirely. Added it (json_copy, never a shared node) and routed state through gl27_build_state like to_json. 2/2 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [1] {\"state\": {\"goal\": \"ship  C=d1bc58d66160  PY=489033c8e486  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "Re-verified 2026-12-13: the port dumped the fixture dict verbatim; the reference returns a GoalState whose asdict() emits every dataclass field (frozen={}, contract defaults). GoalGate.frozen was missing from the C builder entirely. Added it (json_copy, never a shared node) and routed state through gl27_build_state like to_json. 2/2 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [1] {\"state\": {\"goal\": \"ship  C=d1bc58d66160  PY=489033c8e486  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: fresh rebuild after json_int fix; re-measured all cups MATCH LIVE Python (div rerun had stale cached exe).",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/hermes_cli/goals.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 2 cups MATCH LIVE Python"
+  "last_verdict": "-> all cups MATCH LIVE Python"
 }
