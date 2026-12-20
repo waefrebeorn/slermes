@@ -53,6 +53,7 @@ every third-party dependency. Nothing is N/A; nothing is "not doable".
 | Doc | Description |
 |----------|-------------|
 | [Parity Summary](parity-summary.md) | Live sentinel + how to read the numbers |
+| [Hermes Competitor Gap Board](dev/hermes-competitor-gap-board.md) | Measured usage/workflow comparison + P0–P3 priority |
 | [Parity Ledger](../PARITY_LEDGER.md) | Dated snapshot of all three audits |
 | [Port Stages](port-stages.md) | Per-module funnel S0–S6 (generator-owned) |
 | [Real Gap List](real-gap-list.md) | Every REAL_GAP, function level (generator-owned) |

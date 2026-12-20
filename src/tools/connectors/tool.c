@@ -9,6 +9,7 @@
  */
 #include "noc_w19_tool_6f4666.h"
 #include "slermes_py_helpers.h"
+#include "registry.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -486,4 +487,40 @@ json_t *w19_tool_6f4666_manage_connections(json_t *args) {
     json_free(normalized);
     free(action);
     return out;
+}
+
+/* ---- tool-registry adapter ----
+ * The ported entry point returns a json_t tree; the registry contract is a
+ * char* handler taking args_json. Keep the adapter at the module boundary so
+ * the port itself stays a faithful value-for-value function. */
+static char *manage_connections_handler(const char *args_json, const char *task_id) {
+    (void)task_id;
+    json_t *args = NULL;
+    json_t *out;
+    char *serialized;
+
+    if (args_json && *args_json)
+        args = json_parse(args_json, NULL);
+    if (!args || args->type != JSON_OBJECT) {
+        json_free(args);
+        args = json_object();
+    }
+    out = w19_tool_6f4666_manage_connections(args);
+    if (!out)
+        out = json_object();
+    serialized = json_serialize(out);
+    json_free(out);
+    json_free(args);
+    return serialized ? serialized : strdup("{\"error\":\"serialize failed\"}");
+}
+
+void registry_init_connectors(void) {
+    registry_register("manage_connections",
+        "Manage hosted app accounts and MCP servers: display, status, connect, reconnect, rename, install, enable, authorize.",
+        "{\"type\":\"object\",\"properties\":{"
+          "\"action\":{\"type\":\"string\",\"description\":\"display|status|connect|reconnect|rename|install|enable|authorize\"},"
+          "\"connectors\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
+          "\"to\":{\"type\":\"string\"}},"
+        "\"required\":[]}",
+        manage_connections_handler);
 }

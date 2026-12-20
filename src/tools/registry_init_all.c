@@ -20,6 +20,7 @@ void registry_init_browser(void);
 void registry_init_clarify(void);
 void registry_init_close_terminal(void);
 void registry_init_computer_use(void);
+void registry_init_connectors(void);
 void registry_init_cron_cmd(void);
 void registry_init_cronjob(void);
 void registry_init_curator_backup(void);
@@ -80,6 +81,7 @@ void hermes_tools_register_all(void)
     registry_init_clarify();
     registry_init_close_terminal();
     registry_init_computer_use();
+    registry_init_connectors();
     registry_init_cron_cmd();
     registry_init_cronjob();
     registry_init_curator_backup();

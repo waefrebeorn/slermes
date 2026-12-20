@@ -44,9 +44,9 @@ static char *ansi_strip_handler(const char *args_json, const char *task_id) {
     }
 
     json_node_t *result = json_new_object();
-    json_object_set(result, "original_length", json_new_number((double)strlen(text)));
+    json_object_set(result, "original_length", json_int(strlen(text)));
     json_object_set(result, "stripped", json_new_string(stripped));
-    json_object_set(result, "stripped_length", json_new_number((double)strlen(stripped)));
+    json_object_set(result, "stripped_length", json_int(strlen(stripped)));
     free(stripped);
 
     json_free(args);
@@ -80,9 +80,9 @@ static char *strip_unicode_tags_handler(const char *args_json, const char *task_
     }
 
     json_node_t *result = json_new_object();
-    json_object_set(result, "original_length", json_new_number((double)strlen(text)));
+    json_object_set(result, "original_length", json_int(strlen(text)));
     json_object_set(result, "stripped", json_new_string(clean));
-    json_object_set(result, "stripped_length", json_new_number((double)strlen(clean)));
+    json_object_set(result, "stripped_length", json_int(strlen(clean)));
     free(clean);
 
     json_free(args);
