@@ -602,14 +602,32 @@ int cli_main(int argc, char **argv) {
     }
 
     /* Check for help flag */
-    if (arg_has_help || (argc > 1 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0))) {
-        cli_print_usage();
-        agent_free(&g_cli.agent);
-        return 0;
-    }
+        if (arg_has_help || (argc > 1 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0))) {
+            cli_print_usage();
+            agent_free(&g_cli.agent);
+            return 0;
+        }
 
-    /* Check for one-shot mode */
-    if (argc > 1) {
+        /* Fail fast on a clean install instead of firing a stub HTTP request. */
+        {
+            struct stat st;
+            bool cfg_exists = (stat(g_cli.config.config_path, &st) == 0);
+            bool stub = g_cli.config.model[0]
+                     && strcmp(g_cli.config.model, "stub-model") == 0
+                     && strcmp(g_cli.config.base_url, "http://127.0.0.1:8899/v1") == 0;
+            if (!cfg_exists || stub) {
+                printf("No provider configured");
+                printf(stub ? " (config points at the local stub)" : " (no config file)");
+                printf(".\n");
+                printf("Run: slermes setup --primeintellect   (free INTELLECT-4)\n");
+                printf("Or set PRIME_API_KEY and re-run.\n");
+                agent_free(&g_cli.agent);
+                return 2;
+            }
+        }
+
+        /* Check for one-shot mode */
+if (argc > 1) {
         const char *session_id = NULL;
         int arg_start = 1;
         if (argc > 2 && strcmp(argv[1], "--session") == 0) {
