@@ -2450,9 +2450,9 @@ SAVE_AND_FINISH:
     setup_print_summary(&cfg);
         if (setup_mode == 2) {
             printf("\n✅ Minimal baseline applied:\n");
-            printf("  Toolsets: file, terminal, vision, skills (everything else off)\n");
-            printf("  Compression, memory, checkpoints: off\n");
-            printf("  Enable later: slermes tools / slermes config\n");
+                    printf("  Optional providers skipped (gateway, TTS, web/image tools)\n");
+                    printf("  Compression, memory, checkpoints: off\n");
+                    printf("  Enable later: slermes tools / slermes config\n");
         }
         return true;
 }
