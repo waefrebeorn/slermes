@@ -126,6 +126,8 @@ be preferred over re-porting when the handler is already present and gated.
   `json_int` instead of `json_new_number`; verified through MCP as `12` / `3`.
 - `make -j8 slermes` rc=0 after both changes; `check_tool_parity.py` now
   reports only `browser_exec` missing.
+- `slermes --help` now advertises `commands [page]`; the paged slash registry
+  is reachable top-level (`slermes commands 1` … `5`, page 5/5).
 - **TLS POST body send** (`lib/libhttp/http.c`): `SSL_write` was called once
   with the whole buffer and any positive partial result was treated as a full
   send; the next write then failed with `SSL_ERROR_SSL`. Replaced with a

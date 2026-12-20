@@ -417,7 +417,8 @@ void cli_print_usage(void) {
     printf("  plugins            List installed plugins\n");
     printf("  secrets            Manage secrets\n");
     printf("  skills             Manage installed skills\n");
-    printf("  --tui              Start the terminal UI (requires ncurses)\n");
+        printf("  commands [page]    List slash commands (paged; page 1 by default)\n");
+        printf("  --tui              Start the terminal UI (requires ncurses)\n");
     printf("\nSlash commands (interactive mode): /help for full list\n");
 }
 
@@ -690,6 +691,28 @@ int cli_main(int argc, char **argv) {
                 agent_close_db(&g_cli.agent);
                 agent_free(&g_cli.agent);
                 return 0;
+            }
+
+            /* Hermes commands that have no C handler yet. Without this guard
+             * they fall through as a one-word chat prompt and wait on the
+             * provider socket (or hang forever with the stub config). Fail
+             * closed with a clear message instead of pretending they ran. */
+            if (arg_start + 1 == argc) {
+                static const char *unported[] = {
+                    "context", "plan", "diff", "approvals", "review", "rewind",
+                    "palette", "worktree", "autoprune", "discard", "refine",
+                    "wake", "loop", "mute", "login", NULL
+                };
+                for (int u = 0; unported[u]; u++) {
+                    if (strcmp(cmd, unported[u]) == 0) {
+                        fprintf(stderr,
+                            "Command '%s' is not ported in this build. "
+                            "Try /help for the commands that are available.\n", cmd);
+                        agent_close_db(&g_cli.agent);
+                        agent_free(&g_cli.agent);
+                        return 2;
+                    }
+                }
             }
         }
 
