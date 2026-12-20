@@ -129,6 +129,7 @@ static const provider_metadata_t PROVIDERS[] = {
     {"azure_foundry","Azure AI Foundry","https://YOUR_PROJECT.openai.azure.com", true, true, true},
     {"xiaomi",      "Xiaomi",       "https://api.xiaomi.com/v1",              true, false, true},
     {"qwen_oauth",  "Qwen OAuth",   "https://dashscope.aliyuncs.com/v1",      true, false, true},
+    {"primeintellect","PrimeIntellect","https://api.pinference.ai/api/v1",   true, false, true},
     {NULL, NULL, NULL, false, false, false},
 };
 
@@ -165,6 +166,7 @@ static const model_metadata_t MODELS[] = {
     {"nemotron-3-ultra","Nemotron 3 Ultra",131072, 8192, MODEL_CAP_FUNCTION_CALLING|MODEL_CAP_STREAMING,   0.00,  0.00},
     {"nemotron-3-super","Nemotron 3 Super",131072, 8192, MODEL_CAP_FUNCTION_CALLING|MODEL_CAP_STREAMING,   0.35,  0.40},
     {"nemotron-3-nano", "Nemotron 3 Nano", 131072, 4096, MODEL_CAP_FUNCTION_CALLING|MODEL_CAP_STREAMING,   0.30,  0.35},
+    {"PrimeIntellect/INTELLECT-4", "INTELLECT-4", 1048576, 131072, MODEL_CAP_FUNCTION_CALLING|MODEL_CAP_STREAMING|MODEL_CAP_THINKING, 0.00, 0.00},
     /* Default fallback */
     {NULL,               "Unknown",         32768, 4096, MODEL_CAP_FUNCTION_CALLING|MODEL_CAP_STREAMING,   1.00,  4.00},
 };

@@ -206,9 +206,37 @@ static bool socket_send_all(int fd, const char *data, size_t len, int timeout_se
     return true;
 }
 
-/* ================================================================
- *  SSL
- * ================================================================ */
+/* Sleep helper is defined later in this file; declare it for the nonblocking retry path. */
+static void sleep_ms(int timeout_ms);
+
+/* TLS writes have the same partial-write rules as socket writes. SSL_write
+ * may accept fewer bytes than requested; treating that as success and then
+ * writing the next buffer (headers, then body) corrupts the record sequence
+ * and the second write fails with SSL_ERROR_SSL. Loop until every byte is
+ * accepted, and retry WANT_READ/WANT_WRITE instead of failing the request. */
+static bool ssl_send_all(SSL *ssl, const char *data, size_t len, int timeout_sec) {
+    size_t off = 0;
+    while (off < len) {
+        size_t chunk = len - off;
+        if (chunk > 16384) chunk = 16384;   /* one TLS record per call */
+        int n = SSL_write(ssl, data + off, (int)chunk);
+        if (n > 0) {
+            off += (size_t)n;
+            continue;
+        }
+        int err = SSL_get_error(ssl, n);
+        if (err == SSL_ERROR_WANT_READ || err == SSL_ERROR_WANT_WRITE) {
+            /* Blocking sockets normally do not take this path, but a TLS
+             * key update can; let OpenSSL make progress instead of dropping
+             * the connection. */
+            if (timeout_sec > 0) sleep_ms(1);
+            continue;
+        }
+        return false;
+    }
+    return true;
+}
+
 
 /* Dechunk (when the response says so) and check the declared length.
  *
@@ -943,7 +971,7 @@ static http_resp_t *do_request(http_t *h, http_method_t method,
 
         /* Send headers */
         bool ok;
-        if (ssl) ok = SSL_write(ssl, req, (int)req_len) > 0;
+        if (ssl) ok = ssl_send_all(ssl, req, req_len, h->timeout_sec);
         else ok = socket_send_all(fd, req, req_len, h->timeout_sec);
         free(req);
 
@@ -964,7 +992,7 @@ static http_resp_t *do_request(http_t *h, http_method_t method,
 
         /* Send body */
         if (body && body_len > 0) {
-            if (ssl) ok = SSL_write(ssl, body, (int)body_len) > 0;
+            if (ssl) ok = ssl_send_all(ssl, body, body_len, h->timeout_sec);
             else ok = socket_send_all(fd, body, body_len, h->timeout_sec);
             if (!ok) {
                 if (ssl) { SSL_shutdown(ssl); SSL_free(ssl); }
@@ -1344,14 +1372,14 @@ int http_stream_request(http_t *h, http_method_t method,
 
     /* Send headers */
     bool ok;
-    if (ssl) ok = SSL_write(ssl, req, (int)req_len) > 0;
+    if (ssl) ok = ssl_send_all(ssl, req, req_len, h->timeout_sec);
     else ok = socket_send_all(fd, req, req_len, h->timeout_sec);
     free(req);
     if (!ok) { if (ssl) SSL_free(ssl); close(fd); return -1; }
 
     /* Send body separately (fix: was double-sending body — req already contained body) */
     if (body && body_len > 0) {
-        if (ssl) ok = SSL_write(ssl, body, (int)body_len) > 0;
+        if (ssl) ok = ssl_send_all(ssl, body, body_len, h->timeout_sec);
         else ok = socket_send_all(fd, body, body_len, h->timeout_sec);
         if (!ok) { if (ssl) SSL_free(ssl); close(fd); return -1; }
     }

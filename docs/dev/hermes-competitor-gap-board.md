@@ -64,7 +64,7 @@ and failed; **NOT TESTED** = no safe non-interactive probe was run.
 | MCP HTTP server | reference | VERIFIED | JSON-RPC `initialize`, `tools/list`, `tools/call` on :9100 |
 | MCP simple tool execution | reference | VERIFIED | `strip_ansi` returns `"original_length": 12` / `"stripped_length": 3`, matching Python integers |
 | First-run provider config | `setup`, `model`, `auth` | `setup`/`init` exist; no `auth` top-level; default is stub | `~/.slermes/config.yaml` = `provider: openai`, `model: stub-model`, `base_url: http://127.0.0.1:8899/v1` |
-| One-shot chat | VERIFIED (Hermes runs this session) | **FAIL** | `slermes "Reply with exactly TEST_OK"` → `HTTP request failed` |
+| One-shot chat | VERIFIED (Hermes runs this session) | VERIFIED with a configured custom endpoint; default stub still fails | `slermes "Reply with exactly SLERMES_OK"` → `SLERMES_OK` on a temp home with `provider: primeintellect`, after the TLS body-write fix |
 | Interactive CLI | reference | exists | `slermes` enters line-editor loop |
 | TUI | reference TUI | exists (`--tui`, ncurses) | not smoke-tested |
 | Gateway | reference multi-platform | starts but no platforms | `gateway` → `TELEGRAM_BOT_TOKEN not set` + `No platforms could be started` |
@@ -126,6 +126,18 @@ be preferred over re-porting when the handler is already present and gated.
   `json_int` instead of `json_new_number`; verified through MCP as `12` / `3`.
 - `make -j8 slermes` rc=0 after both changes; `check_tool_parity.py` now
   reports only `browser_exec` missing.
+- **TLS POST body send** (`lib/libhttp/http.c`): `SSL_write` was called once
+  with the whole buffer and any positive partial result was treated as a full
+  send; the next write then failed with `SSL_ERROR_SSL`. Replaced with a
+  record-sized loop (`ssl_send_all`, 16 KiB chunks) on both request paths.
+  This was the actual `HTTP request failed` cause for every large
+  chat-completion POST.
+- **Custom provider trust** (`src/agent/provider_metadata.c`): `provider:
+  openai` with a non-OpenAI `base_url` correctly refused to send the key
+  (`provider-security`). Added PrimeIntellect metadata + the
+  `INTELLECT-4` model row; configuring `provider: primeintellect` now trusts
+  `https://api.pinference.ai/api/v1` and the one-shot chat returns
+  `SLERMES_OK`.
 
 ## 4. Honest gate state (do not mistake PoP for parity)
 
@@ -177,6 +189,11 @@ Order is by user-visible cost, not by source bytes.
    (`stub-model`, localhost:8899) with a setup flow that writes a real
    provider/model/base_url, validates the key, and makes `doctor` test a
    round-trip. `slermes "hello"` must return a model answer on a clean home.
+   **Progress:** the request path now works end-to-end; two root causes were
+   fixed during this pass (see §3). A temp home configured with
+   `provider: primeintellect` returned `SLERMES_OK`. The remaining gap is
+   onboarding: the default `~/.slermes/config.yaml` is still the stub, and
+   `setup` does not yet write/validate a custom endpoint.
    Exit criterion: fresh `SLERMES_HOME` -> setup -> one-shot chat, no manual
    YAML editing.
 2. **One agent loop for every entry point.** CLI one-shot, slash commands,
