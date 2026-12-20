@@ -67,20 +67,21 @@ static const char *CRED_SUFFIXES[] = {"_API_KEY", "_TOKEN", "_SECRET", "_KEY", N
 static bool load_env(void) {
     /* Determine HERMES_HOME */
     const char *home_env = getenv("SLERMES_HOME");
-    char hermes_home[512];
-    if (home_env && *home_env) {
-        snprintf(hermes_home, sizeof(hermes_home), "%s", home_env);
-    } else {
-        const char *user_home = getenv("HOME");
-        if (!user_home) return false;
-        /* Try ~/.slermes first, then ~/.hermes */
-        snprintf(hermes_home, sizeof(hermes_home), "%s/.slermes", user_home);
-        if (access(hermes_home, F_OK) != 0) {
-            snprintf(hermes_home, sizeof(hermes_home), "%s/.hermes", user_home);
-            if (access(hermes_home, F_OK) != 0)
-                return false; /* No Hermes home found */
-        }
-    }
+        if (!home_env || !home_env[0]) home_env = getenv("HERMES_HOME");
+        char hermes_home[512];
+        if (home_env && home_env[0]) {
+            snprintf(hermes_home, sizeof(hermes_home), "%s", home_env);
+        } else {
+                const char *user_home = getenv("HOME");
+                if (!user_home) return false;
+                /* Try ~/.slermes first, then ~/.hermes */
+                snprintf(hermes_home, sizeof(hermes_home), "%s/.slermes", user_home);
+                if (access(hermes_home, F_OK) != 0) {
+                    snprintf(hermes_home, sizeof(hermes_home), "%s/.hermes", user_home);
+                    if (access(hermes_home, F_OK) != 0)
+                        return false; /* No Hermes home found */
+                }
+            }
 
     /* Build .env path */
     char env_path[1024];
@@ -253,13 +254,23 @@ int main(int argc, char **argv) {
     }
 
     if (argc > 1 && strcmp(argv[1], "setup") == 0) {
-        extern bool hermes_config_setup_interactive(const char *);
+        bool prime_mode = false, non_interactive = false;
+        for (int i = 2; i < argc; i++) {
+            if (strcmp(argv[i], "--primeintellect") == 0 ||
+                strcmp(argv[i], "--prime") == 0) prime_mode = true;
+            else if (strcmp(argv[i], "--non-interactive") == 0 ||
+                     strcmp(argv[i], "-n") == 0) non_interactive = true;
+        }
+        extern bool hermes_config_setup_primeintellect(const char *);
+        extern bool hermes_config_setup_noninteractive(const char *);
+        if (prime_mode) { hermes_config_setup_primeintellect(NULL); return 0; }
+        if (non_interactive) { hermes_config_setup_noninteractive(NULL); return 0; }
         hermes_config_setup_interactive(NULL);
-        return 0;
-    }
+                return 0;
+            }
 
-    if (argc > 1 && strcmp(argv[1], "doctor") == 0) {
-        printf("=== Slermes Doctor ===\n\n");
+            if (argc > 1 && strcmp(argv[1], "doctor") == 0) {
+                printf("=== Slermes Doctor ===\n\n");
         printf("-- Binary --\n  Version: %s\n\n", SLERMES_VERSION);
         printf("-- Config --\n");
         hermes_config_t cfg;

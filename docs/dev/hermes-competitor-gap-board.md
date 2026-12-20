@@ -138,6 +138,17 @@ be preferred over re-porting when the handler is already present and gated.
   `INTELLECT-4` model row; configuring `provider: primeintellect` now trusts
   `https://api.pinference.ai/api/v1` and the one-shot chat returns
   `SLERMES_OK`.
+- **Onboarding for the PrimeIntellect path** (`src/main.c`,
+  `src/hermes_cli/config_setup.c`): `slermes setup --primeintellect` and
+  `slermes setup --non-interactive` now write a minimal custom config
+  (`provider: custom`, base_url, `${PRIME_API_KEY}`) and persist the key to
+  `.env` instead of leaving the stub. Verified from a fresh temp home with
+  the key present **only** in `.env`: chat returns `SETUP_OK` / `NI_OK`.
+  `HERMES_MODEL` / `SLERMES_MODEL` override the default free model.
+  `SLERMES_HOME` alone was previously ignored by config/home resolution;
+  `resolve_slermes_home()` now falls back to `HERMES_HOME`, and `load_env()`
+  follows the same order. Verified fresh setup+chat with only
+  `SLERMES_HOME`, only `HERMES_HOME`, and no env (default `~/.slermes`).
 
 ## 4. Honest gate state (do not mistake PoP for parity)
 
@@ -191,11 +202,17 @@ Order is by user-visible cost, not by source bytes.
    round-trip. `slermes "hello"` must return a model answer on a clean home.
    **Progress:** the request path now works end-to-end; two root causes were
    fixed during this pass (see §3). A temp home configured with
-   `provider: primeintellect` returned `SLERMES_OK`. The remaining gap is
-   onboarding: the default `~/.slermes/config.yaml` is still the stub, and
-   `setup` does not yet write/validate a custom endpoint.
+   `provider: primeintellect` returned `SLERMES_OK`. Explicit onboarding now
+   works: `slermes setup --primeintellect` (or `--non-interactive`) writes a
+   working custom config and `.env`; fresh homes with only
+   `SLERMES_HOME` or only `HERMES_HOME` were verified to chat after a path
+   resolution fix. The remaining gap is the bare default: a clean
+   `~/.slermes` still starts on the stub until setup is run.
    Exit criterion: fresh `SLERMES_HOME` -> setup -> one-shot chat, no manual
-   YAML editing.
+      YAML editing — met for `--primeintellect`; bare default still needs the
+      wizard/first-run path. Remaining security step: Windows reports the
+      generated `.env` as 0644 (the `chmod` call is not effective there), so
+      ACL hardening of the key file is still owed.
 2. **One agent loop for every entry point.** CLI one-shot, slash commands,
    gateway turns, MCP `tools/call`, and API-server chat must all reach the
    same loop with session persistence, streaming, approvals, and compaction.

@@ -1819,6 +1819,67 @@ static void setup_pick_model(char *out_model, size_t out_size,
 /* ── Public setup entry points ──────────────────────────────────── */
 
 /* Port of Python hermes_cli/setup.py:cmd_setup(non_interactive=True). */
+/* Write a working custom-endpoint config for PrimeIntellect's free
+ * INTELLECT-4, using ${PRIME_API_KEY} from the environment/.env. The key is
+ * never printed or stored inline; the config references the env var.
+ * Port of hermes_cli setup's custom-endpoint flow (hermes model). */
+bool hermes_config_setup_primeintellect(const char *config_dir) {
+    char dir[4096];
+    if (config_dir && config_dir[0]) {
+        snprintf(dir, sizeof(dir), "%s", config_dir);
+    } else {
+        const char *home = getenv("SLERMES_HOME");
+        if (!home) home = getenv("HERMES_HOME");
+        if (!home) home = getenv("HOME");
+        if (!home) { fprintf(stderr, "Error: cannot determine home.\n"); return false; }
+        if (getenv("SLERMES_HOME") || getenv("HERMES_HOME"))
+            snprintf(dir, sizeof(dir), "%s", home);
+        else
+            snprintf(dir, sizeof(dir), "%s/.slermes", home);
+    }
+    if (!dir[0]) { fprintf(stderr, "Error: cannot determine home.\n"); return false; }
+
+    const char *key = getenv("PRIME_API_KEY");
+    if (!key || !key[0]) {
+        printf("PRIME_API_KEY is not set.\n");
+        printf("Set it in your shell or in %s/.env, then re-run setup --primeintellect.\n", dir);
+        return false;
+    }
+
+    const char *model = getenv("HERMES_MODEL");
+    if (!model) model = getenv("SLERMES_MODEL");
+    if (!model || !model[0]) model = "PrimeIntellect/INTELLECT-4-free";
+
+    struct stat st;
+    if (stat(dir, &st) != 0) mkdir(dir, 0700);
+    char path[4096];
+    snprintf(path, sizeof(path), "%s/config.yaml", dir);
+
+    FILE *fp = fopen(path, "w");
+    if (!fp) { fprintf(stderr, "Error: cannot write %s\n", path); return false; }
+    fprintf(fp,
+        "# Hermes C Config Export\n\n"
+        "model:\n"
+        "  default: \"%s\"\n"
+        "  provider: custom\n"
+        "  base_url: \"https://api.pinference.ai/api/v1\"\n"
+        "  api_mode: chat_completions\n"
+        "  api_key: \"${PRIME_API_KEY}\"\n"
+        "api_key: \"${PRIME_API_KEY}\"\n",
+        model);
+    fclose(fp);
+
+    setup_save_env("PRIME_API_KEY", key);
+    char envpath[4096];
+    snprintf(envpath, sizeof(envpath), "%s/.env", dir);
+    chmod(envpath, 0600);
+    printf("✅ Setup complete. Config: %s\n", path);
+    printf("Provider: custom (PrimeIntellect) | Model: %s\n", model);
+    printf("Key: ${PRIME_API_KEY} (saved in %s/.env, never printed)\n", dir);
+    printf("Run './slermes \"Reply with exactly OK\"' to verify.\n");
+    return true;
+}
+
 bool hermes_config_setup_noninteractive(const char *config_dir) {
     char dir[4096];
     if (config_dir && config_dir[0])
@@ -1833,6 +1894,10 @@ bool hermes_config_setup_noninteractive(const char *config_dir) {
             snprintf(dir, sizeof(dir), "%s/.slermes", home ? home : ".");
     }
     if (!dir[0]) { fprintf(stderr, "Error: cannot determine home.\n"); return false; }
+
+    const char *prime_key = getenv("PRIME_API_KEY");
+    if (prime_key && prime_key[0])
+        return hermes_config_setup_primeintellect(dir);
 
     printf("\n=== Non-Interactive Setup ===\n\n");
     struct { const char *var; const char *provider; const char *key; } probes[] = {

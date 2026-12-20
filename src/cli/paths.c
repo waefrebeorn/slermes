@@ -37,10 +37,11 @@ static void resolve_slermes_home(char *buf, size_t sz) {
     const char *ov = hc_get_hermes_home_override();
     if (ov && *ov) { snprintf(buf, sz, "%s", ov); return; }
     const char *env = getenv("SLERMES_HOME");
-    if (env && env[0]) {
-        snprintf(buf, sz, "%s", env);
-        return;
-    }
+        if (!env || !env[0]) env = getenv("HERMES_HOME");
+        if (env && env[0]) {
+            snprintf(buf, sz, "%s", env);
+            return;
+        }
     hermes_user_home(buf, sz);
     size_t n = strlen(buf);
     /* Join with the platform separator and NORMALISE what is already there: hermes_user_home can

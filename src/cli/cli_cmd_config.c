@@ -683,8 +683,9 @@ void cmd_setup(const char *args, agent_state_t *state) {
     bool quick_mode = false;
     bool reset_mode = false;
     bool portal_mode = false;
-    bool reconfigure = false;
-    char section[32] = "";
+        bool prime_mode = false;
+        bool reconfigure = false;
+        char section[32] = "";
 
     if (args && args[0]) {
         char buf[256];
@@ -701,7 +702,9 @@ void cmd_setup(const char *args, agent_state_t *state) {
             else if (strcmp(tok, "--reconfigure") == 0)
                 reconfigure = true;
             else if (strcmp(tok, "--portal") == 0 || strcmp(tok, "-p") == 0)
-                portal_mode = true;
+                            portal_mode = true;
+                        else if (strcmp(tok, "--primeintellect") == 0 || strcmp(tok, "--prime") == 0)
+                            prime_mode = true;
             else if (strcmp(tok, "model") == 0 || strcmp(tok, "tts") == 0 ||
                      strcmp(tok, "terminal") == 0 || strcmp(tok, "gateway") == 0 ||
                      strcmp(tok, "tools") == 0 || strcmp(tok, "agent") == 0)
@@ -711,10 +714,16 @@ void cmd_setup(const char *args, agent_state_t *state) {
     }
 
     /* Handle --portal: one-shot Nous Portal setup */
-    if (portal_mode) {
-        hermes_config_setup_portal();
-        return;
-    }
+        if (portal_mode) {
+            hermes_config_setup_portal();
+            return;
+        }
+
+        /* Handle --primeintellect: write a working PrimeIntellect custom config. */
+        if (prime_mode) {
+            hermes_config_setup_primeintellect(home);
+            return;
+        }
 
     /* Handle --reset: delete config */
     if (reset_mode) {
