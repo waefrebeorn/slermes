@@ -2077,22 +2077,30 @@ bool hermes_config_setup_interactive(const char *config_dir) {
     snprintf(path, sizeof(path), "%s/config.yaml", dir);
     bool is_existing = (stat(path, &st) == 0);
 
-    /* ── Setup mode: Quick (Nous Portal) vs Full ── */
-    int setup_mode = 0;
-    if (!is_existing) {
-        /* First-time setup — offer quick setup */
-        const char *mode_choices[] = {
-            "Quick Setup (Nous Portal) — free OAuth login, no API keys (recommended)",
-            "Full setup — configure every provider & option yourself",
-        };
-        setup_mode = setup_prompt_choice(
-            "How would you like to set up Slermes?",
-            mode_choices, 2, 0);
-    }
-    /* For existing installs, always go to full setup */
+    /* ── Setup mode: power choice (Nous / own key / Blank Slate) ── */
+        int setup_mode = 0;
+        if (!is_existing) {
+            const char *power_choices[] = {
+                "Sign in to Nous Portal — 300+ models + web, image, browser tools",
+                "Use my own API key or a subscription",
+                "Blank Slate — everything off except the bare minimum"
+            };
+            int power = setup_prompt_choice(
+                "How do you want to power Slermes?",
+                power_choices, 3, 0);
+            if (power == 2) setup_mode = 2;
+            else if (power == 0) setup_mode = 0;
+            else setup_mode = 1;
+        }
+        /* For existing installs, always go to full setup */
 
     /* Variables for all sections */
-    hermes_config_t cfg;
+        if (setup_mode == 2) {
+            printf("\n=== Blank Slate Setup ===\n\n");
+            printf("Everything starts OFF. Provider & Model, File Operations,\n");
+            printf("Terminal, Vision and Skills stay on; everything else starts off.\n\n");
+        }
+        hermes_config_t cfg;
     hermes_config_defaults(&cfg);
     snprintf(cfg.config_path, sizeof(cfg.config_path), "%s", path);
     char apikey[2048] = {0};
@@ -2295,20 +2303,27 @@ bool hermes_config_setup_interactive(const char *config_dir) {
     setup_terminal_backend(&cfg);
 
     /* ── Section 3: Agent Settings (only for first install) ── */
-    if (!is_existing) {
-        setup_apply_default_agent_settings(&cfg);
-    } else {
-        setup_agent_settings(&cfg);
-    }
+        if (setup_mode == 2) {
+            setup_apply_default_agent_settings(&cfg);
+            cfg.compress_enabled = false;
+            cfg.agent.verbose_level = 0;
+            cfg.agent.max_iterations = 90;
+            snprintf(cfg.memory.provider, sizeof(cfg.memory.provider), "none");
+            cfg.checkpoints.enabled = false;
+        } else if (!is_existing) {
+            setup_apply_default_agent_settings(&cfg);
+        } else {
+            setup_agent_settings(&cfg);
+        }
 
     /* ── Section 4: Messaging Platforms ── */
     const char *gw_choices[] = {
         "Configure messaging now (recommended)",
         "Skip — configure later",
     };
-    int gw_choice = setup_prompt_choice(
-        "Connect a messaging platform? (Telegram, Slack, etc.)",
-        gw_choices, 2, 0);
+    int gw_choice = setup_mode == 2 ? 1 : setup_prompt_choice(
+            "Connect a messaging platform? (Telegram, Slack, etc.)",
+            gw_choices, 2, 0);
 
     if (gw_choice == 0) {
         setup_gateway(&cfg);
@@ -2319,9 +2334,9 @@ bool hermes_config_setup_interactive(const char *config_dir) {
         "Configure Text-to-Speech now",
         "Skip — use default (Edge TTS)",
     };
-    int tts_choice = setup_prompt_choice(
-        "Set up Text-to-Speech?",
-        tts_choices, 2, 1);
+    int tts_choice = setup_mode == 2 ? 1 : setup_prompt_choice(
+            "Set up Text-to-Speech?",
+            tts_choices, 2, 1);
     if (tts_choice == 0) {
         setup_tts(&cfg);
     }
@@ -2331,9 +2346,9 @@ bool hermes_config_setup_interactive(const char *config_dir) {
         "Configure tools now (web search, image gen, credential pool)",
         "Skip — configure later via 'slermes config'",
     };
-    int tools_choice = setup_prompt_choice(
-        "Set up tool providers?",
-        tools_choices, 2, 1);
+    int tools_choice = setup_mode == 2 ? 1 : setup_prompt_choice(
+            "Set up tool providers?",
+            tools_choices, 2, 1);
     if (tools_choice == 0) {
         /* Web search */
         if (setup_prompt_yes_no("Configure web search provider?", false)) {
@@ -2433,7 +2448,13 @@ SAVE_AND_FINISH:
         printf("\nSetup complete! Edit .env to add API keys.\n");
 
     setup_print_summary(&cfg);
-    return true;
+        if (setup_mode == 2) {
+            printf("\n✅ Minimal baseline applied:\n");
+            printf("  Toolsets: file, terminal, vision, skills (everything else off)\n");
+            printf("  Compression, memory, checkpoints: off\n");
+            printf("  Enable later: slermes tools / slermes config\n");
+        }
+        return true;
 }
 
 /* ================================================================
