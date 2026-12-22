@@ -17,7 +17,15 @@
     "lib/libjson/json.c",
     "src/agent/runtime_helpers_ports.c",
     "src/slermes_cli/config_py_io.c",
-    "src/slermes_cli/provider_registry.c"
+    "src/slermes_cli/provider_registry.c",
+    "src/agent/logger.c",
+    "lib/libyaml/yaml.c",
+    "src/cli/paths.c",
+    "src/cron/jobs.c",
+    "src/slermes_cli/config.c",
+    "src/slermes_cli/config_py_pure.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
