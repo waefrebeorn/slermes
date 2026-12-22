@@ -1561,11 +1561,16 @@ static void h_cron_jobs(void) {
             }
             int obj_len = (int)(obj_end - obj_start);
             char *obj = malloc(obj_len + 1);
-            memcpy(obj, obj_start, obj_len);
-            obj[obj_len] = '\0';
-            free(data);
-            JSON("%s", obj);
-            free(obj);
+            if (obj) {
+                memcpy(obj, obj_start, obj_len);
+                obj[obj_len] = '\0';
+                free(data);
+                JSON("%s", obj);
+                free(obj);
+            } else {
+                free(data);
+                JSON("{\"error\":\"oom\"}");
+            }
             return;
         } else if (strcmp(job_sub, "patch") == 0 || strcmp(job_sub, "update") == 0) {
             /* PATCH /api/cron/jobs/{id} — update job */
